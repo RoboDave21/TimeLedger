@@ -1,0 +1,27 @@
+import type { YearDays } from './day'
+import type { AdjustmentsDoc, BookingsDoc, HolidaysDoc } from './ledger'
+import type { ProjectsDoc } from './project'
+import type { Settings } from './settings'
+
+/**
+ * The named JSON documents in the data folder (besides the per-year day files).
+ * File name = `<DocName>.json`.
+ */
+export interface DocTypes {
+  settings: Settings
+  projects: ProjectsDoc
+  holidays: HolidaysDoc
+  adjustments: AdjustmentsDoc
+  bookings: BookingsDoc
+}
+
+export type DocName = keyof DocTypes
+
+/** Everything the app knows, loaded into memory at startup. */
+export interface AppData extends DocTypes {
+  /** Day entries per calendar year, keyed by year ("2026"). */
+  days: Record<string, YearDays>
+}
+
+/** Version of the on-disk data format. Bump + migrate when a breaking change is made. */
+export const DATA_FORMAT_VERSION = 1

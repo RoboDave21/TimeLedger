@@ -1,0 +1,65 @@
+import type { ClockMinutes, Hc, IsoDate } from './units'
+
+/**
+ * What a clocked interval counts as.
+ *  - office / homeoffice: normal work, subject to frame time and break rules
+ *  - paidAbsence: paid non-work time inside the day (e.g. doctor's visit); counts as credited time
+ *  - flextime: partial-day time off in lieu; does NOT count as credited time
+ */
+export type IntervalKind = 'office' | 'homeoffice' | 'paidAbsence' | 'flextime'
+
+/** One clock-in / clock-out pair ("Kommen" / "Gehen" in GFOS). */
+export interface TimeInterval {
+  start: ClockMinutes
+  /** null while the interval is still open (clocked in, not yet out). */
+  end: ClockMinutes | null
+  kind: IntervalKind
+  /** Free text from the time system, e.g. "Arztbesuch". */
+  note?: string
+}
+
+/**
+ * Whole-day absence types.
+ *  - vacation: consumes vacation entitlement; flextime neutral
+ *  - sick / otherPaid: flextime neutral, consumes nothing
+ *  - flextime: day off in lieu; flextime balance decreases by the day's target
+ * Public holidays are NOT stored here - they come from the holiday calendar.
+ */
+export type AbsenceType = 'vacation' | 'sick' | 'flextime' | 'otherPaid'
+
+export interface Absence {
+  type: AbsenceType
+  /**
+   * Hours covered by the absence. Omit for a full day (= the day's target hours).
+   * Set for partial absences (e.g. half a vacation day) in combination with intervals.
+   */
+  hc?: Hc
+}
+
+/** Hours of one day assigned to one project. */
+export interface Allocation {
+  projectId: string
+  hc: Hc
+  note?: string
+}
+
+/**
+ * Everything the user recorded for one calendar day.
+ * Days without any data are simply absent from storage.
+ */
+export interface DayEntry {
+  date: IsoDate
+  intervals: TimeInterval[]
+  absence?: Absence
+  /**
+   * Manual override of the rule-computed worked hours, used when the time system
+   * credited something different (e.g. approved work outside the frame time).
+   */
+  workedOverrideHc?: Hc
+  /** Free comment for the day ("Bemerkung"). */
+  note?: string
+  allocations: Allocation[]
+}
+
+/** All day entries of one calendar year, keyed by date. Stored as days-<year>.json. */
+export type YearDays = Record<IsoDate, DayEntry>

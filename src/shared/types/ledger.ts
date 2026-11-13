@@ -1,0 +1,75 @@
+import type { Hc, IsoDate } from './units'
+
+/** A public or company holiday. Target hours are 0 on these days. */
+export interface Holiday {
+  date: IsoDate
+  name: string
+}
+
+/**
+ * Stored as holidays.json. Holidays are kept as an explicit, editable list per
+ * year (key "2026"). A year is generated from the built-in Austrian calendar
+ * the first time it is needed.
+ */
+export type HolidaysDoc = Record<string, Holiday[]>
+
+/**
+ * Manual correction of a balance, e.g. a flextime payout ("Umbuchung GLZ-Saldo")
+ * or a correction made by HR.
+ */
+export interface Adjustment {
+  id: string
+  date: IsoDate
+  /** Positive adds to the balance, negative subtracts. */
+  hc: Hc
+  note: string
+}
+
+/** Stored as adjustments.json. */
+export interface AdjustmentsDoc {
+  flextime: Adjustment[]
+  vacation: Adjustment[]
+}
+
+/** Hours of one project on one day that were booked in SAP. */
+export interface BookedItem {
+  date: IsoDate
+  projectId: string
+  hc: Hc
+}
+
+/** One row of the SAP booking table, already formatted for display/copy. */
+export interface BookingLine {
+  projectId: string
+  name: string
+  sendingCostCenter: string
+  activityType: string
+  receiver: string
+  hc: Hc
+  unit: string
+  personnelNo: string
+  text: string
+}
+
+/**
+ * A booking the user marked as "entered in SAP". The sum of all records' items
+ * for a (date, project) pair is what counts as already booked.
+ */
+export interface BookingRecord {
+  id: string
+  /** ISO timestamp when the booking was marked as done. */
+  createdAt: string
+  from: IsoDate
+  to: IsoDate
+  /** Human readable period, e.g. "Oktober 2026". */
+  periodLabel: string
+  /** Snapshot of the exported table. */
+  lines: BookingLine[]
+  /** Per-day detail used to compute what is still unbooked. */
+  items: BookedItem[]
+}
+
+/** Stored as bookings.json. */
+export interface BookingsDoc {
+  records: BookingRecord[]
+}

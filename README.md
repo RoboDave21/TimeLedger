@@ -1,0 +1,48 @@
+# TimeLedger
+
+Desktop app for recording working hours, assigning them to projects and preparing
+SAP bookings. Windows, Electron, no administrator rights needed.
+
+## What it does
+
+- Records clock-in / clock-out times per day (typed in or pasted from the time system).
+- Calculates credited hours the way the time system does (frame time, break rules).
+- Lets you assign each day's hours to projects, several weeks at a glance.
+- Tracks flextime balance and remaining vacation.
+- Produces the SAP booking table for a day, week, month or any period, ready to
+  copy and paste, and remembers what has already been booked.
+- Shows statistics about where the time went.
+
+## Getting started (development)
+
+Requires [Node.js](https://nodejs.org) 22 or newer.
+
+```
+npm install
+npm run dev        # start the app
+```
+
+Other commands are listed in `AGENTS.md`.
+
+## Building the installer
+
+```
+npm run dist
+```
+
+Creates `release/TimeLedger-Setup-<version>.exe` (per-user installer) and
+`release/TimeLedger-Portable-<version>.exe` (no installation at all).
+
+## Documentation
+
+- `AGENTS.md` - entry point for AI assistants working on the code
+- `docs/CODEMAP.md` - which file does what
+- `docs/ARCHITECTURE.md` - how the parts fit together
+- `docs/CONVENTIONS.md` - coding rules
+- `docs/features/` - one document per feature
+- `docs/history/` - why things were decided the way they were
+
+## Your data
+
+All data is stored as plain JSON files in one folder (see Settings -> Data in the
+app). Nothing is sent anywhere. Back up or sync that folder as you like.

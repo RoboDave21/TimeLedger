@@ -1,0 +1,88 @@
+import type { ClockMinutes, Hc, IsoDate, Minutes, PerWeekday } from './units'
+
+/** Who is booking. Used for the SAP export. */
+export interface Profile {
+  firstName: string
+  lastName: string
+  /** SAP personnel number ("PersNr"). */
+  personnelNo: string
+  /** Own cost center = SAP sending cost center ("SendStelle"). */
+  costCenter: string
+  /** SAP activity type ("SLstArt"). Usually equal to the cost center. */
+  activityType: string
+}
+
+/**
+ * How the time system (GFOS) turns clock times into credited hours.
+ * Derived from real statements, see docs/features/time-rules.md.
+ */
+export interface TimeRules {
+  /** Work before this time is not credited. null = no limit. */
+  frameStart: ClockMinutes | null
+  /** Work after this time is not credited. null = no limit. */
+  frameEnd: ClockMinutes | null
+  /** Minimum unpaid break per weekday. 0 = no break rule on that weekday. */
+  minBreakByWeekday: PerWeekday<Minutes>
+  /** The break rule only applies to the part of the day worked beyond this duration. */
+  breakAppliesAfter: Minutes
+  /** Only gaps between intervals inside this window count as a taken break. */
+  breakWindowStart: ClockMinutes
+  breakWindowEnd: ClockMinutes
+}
+
+export interface FlextimeSettings {
+  /** Flextime ("GLZ") balance at the start of `startDate`, before that day is counted. */
+  startBalanceHc: Hc
+  /** Days before this date are ignored for the flextime balance. */
+  startDate: IsoDate
+}
+
+export interface VacationSettings {
+  /** Yearly entitlement in hours (e.g. 192.5 h = 19250). */
+  entitlementHcPerYear: Hc
+  /** Hours carried over INTO the given year, keyed by year ("2026"). */
+  carryOverHcByYear: Record<string, Hc>
+}
+
+/** Columns of the SAP booking table, in SAP order. */
+export type BookingColumn =
+  | 'name'
+  | 'sendingCostCenter'
+  | 'activityType'
+  | 'receiver'
+  | 'hours'
+  | 'unit'
+  | 'personnelNo'
+  | 'text'
+
+export interface BookingSettings {
+  /**
+   * Template for the SAP text column. Placeholders: {lastName} {firstName} {period}.
+   * The project name is appended as " - <name>" for categories that request it.
+   */
+  textTemplate: string
+  /** Language used for month names inside {period}. */
+  periodLanguage: 'de' | 'en'
+  decimalSeparator: ',' | '.'
+  /** Columns included by "Copy for SAP", in SAP order. */
+  copyColumns: BookingColumn[]
+  includeHeaderRow: boolean
+}
+
+export interface UiSettings {
+  theme: 'system' | 'light' | 'dark'
+  /** Show Saturday/Sunday columns even when they hold no data. */
+  showWeekends: boolean
+}
+
+/** Stored as settings.json. */
+export interface Settings {
+  profile: Profile
+  /** Target ("Soll") hours per weekday, Monday first. */
+  targetHcByWeekday: PerWeekday<Hc>
+  timeRules: TimeRules
+  flextime: FlextimeSettings
+  vacation: VacationSettings
+  booking: BookingSettings
+  ui: UiSettings
+}

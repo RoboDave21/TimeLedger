@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+out/
+dist/
+release/
+coverage/
+*.tsbuildinfo
+
+# Private reference material (company data) - NEVER commit
+private/
+*.xlsx
+*.xlsm
+*.xls
+Stunden_*.txt
+
+# Local app data used during development
+.dev-data/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json

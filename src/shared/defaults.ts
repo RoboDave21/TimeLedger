@@ -1,0 +1,115 @@
+import type { AdjustmentsDoc, AppData, BookingsDoc, Category, ProjectsDoc, Settings } from './types'
+
+/**
+ * Factory defaults for a fresh installation. No personal or company data here -
+ * that only ever lives in the user's data folder.
+ */
+
+/** Stable ids of the built-in categories (users may rename them or add more). */
+export const CATEGORY_IDS = {
+  costCenter: 'cat-cost-center',
+  development: 'cat-development',
+  execution: 'cat-execution',
+  offer: 'cat-offer',
+  other: 'cat-other'
+} as const
+
+export function defaultCategories(): Category[] {
+  return [
+    {
+      id: CATEGORY_IDS.costCenter,
+      name: 'Cost center',
+      color: '#64748b',
+      appendProjectNameToText: true,
+      sortIndex: 0
+    },
+    {
+      id: CATEGORY_IDS.development,
+      name: 'Development',
+      color: '#7c3aed',
+      appendProjectNameToText: false,
+      sortIndex: 1
+    },
+    {
+      id: CATEGORY_IDS.execution,
+      name: 'Execution',
+      color: '#0891b2',
+      appendProjectNameToText: false,
+      sortIndex: 2
+    },
+    {
+      id: CATEGORY_IDS.offer,
+      name: 'Offers',
+      color: '#d97706',
+      appendProjectNameToText: false,
+      sortIndex: 3
+    },
+    {
+      id: CATEGORY_IDS.other,
+      name: 'Other',
+      color: '#be185d',
+      appendProjectNameToText: false,
+      sortIndex: 4
+    }
+  ]
+}
+
+export function defaultSettings(today: string): Settings {
+  const year = today.slice(0, 4)
+  return {
+    profile: { firstName: '', lastName: '', personnelNo: '', costCenter: '', activityType: '' },
+    // Mon-Thu 8.5 h, Fri 4.5 h = 38.5 h per week
+    targetHcByWeekday: [850, 850, 850, 850, 450, 0, 0],
+    timeRules: {
+      frameStart: 6 * 60 + 45, // 06:45
+      frameEnd: 19 * 60, // 19:00
+      minBreakByWeekday: [30, 30, 30, 30, 0, 0, 0],
+      breakAppliesAfter: 6 * 60,
+      breakWindowStart: 11 * 60, // 11:00
+      breakWindowEnd: 14 * 60 // 14:00
+    },
+    flextime: { startBalanceHc: 0, startDate: `${year}-01-01` },
+    vacation: { entitlementHcPerYear: 19250, carryOverHcByYear: {} },
+    booking: {
+      textTemplate: '{lastName}: {period}',
+      periodLanguage: 'de',
+      decimalSeparator: ',',
+      copyColumns: [
+        'name',
+        'sendingCostCenter',
+        'activityType',
+        'receiver',
+        'hours',
+        'unit',
+        'personnelNo',
+        'text'
+      ],
+      includeHeaderRow: false
+    },
+    ui: { theme: 'system', showWeekends: false }
+  }
+}
+
+export function defaultProjects(): ProjectsDoc {
+  return { categories: defaultCategories(), projects: [] }
+}
+
+export function defaultAdjustments(): AdjustmentsDoc {
+  return { flextime: [], vacation: [] }
+}
+
+export function defaultBookings(): BookingsDoc {
+  return { records: [] }
+}
+
+/** Complete empty data set for a fresh installation. */
+export function defaultAppData(today: string): AppData {
+  return {
+    settings: defaultSettings(today),
+    projects: defaultProjects(),
+    holidays: {},
+    adjustments: defaultAdjustments(),
+    bookings: defaultBookings(),
+    days: {}
+  }
+}

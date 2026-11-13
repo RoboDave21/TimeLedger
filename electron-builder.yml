@@ -1,0 +1,25 @@
+# Packaging config. Builds a per-user Windows installer (no admin rights needed)
+# and a portable .exe. Run: npm run dist   -> output in ./release
+appId: com.robodave.timeledger
+productName: TimeLedger
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+  createDesktopShortcut: true
+  artifactName: ${productName}-Setup-${version}.${ext}
+portable:
+  artifactName: ${productName}-Portable-${version}.${ext}
