@@ -72,7 +72,7 @@ or thin bars (`CategoryDot`), never as backgrounds or text colour.
 | `TextArea` | notes | `rows`, `invalid` | |
 | `Select` | short fixed lists (<15) | `value`, `onChange(value)`, `options` | projects (ProjectPicker), 2-4 visible options (SegmentedControl) |
 | `DateInput` | one date as `IsoDate` | `value`, `onChange(iso or null)`, `min`, `max` | |
-| `HoursInput` | entering `Hc` | `value`, `onCommit(hc or null)`, `decimals`, `allowEmpty`, `size`, `invalid`; forwards `ref`, `onKeyDown` | display only (HoursValue) |
+| `HoursInput` | entering `Hc` | `value`, `onCommit(hc or null)`, `decimals`, `allowEmpty`, `size`, `invalid`; forwards `ref`, `onKeyDown`; while focused and untouched it follows outside value changes (undo) | display only (HoursValue) |
 | `ClockInput` | entering a clock time (`ClockMinutes`) | same as HoursInput | durations |
 | `Checkbox` | on/off inside forms and lists | `checked`, `onChange(bool)`, `label`, `indeterminate` | settings that apply at once (Switch) |
 | `Switch` | settings that apply immediately | `checked`, `onChange`, `label` | choices confirmed by a Save button |
@@ -110,6 +110,7 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | `CategoryDot` | category marker | `category` or `color`, `size` |
 | `ProjectLabel` | a project anywhere in the UI | `project`, `category?`, `showCode`, `hideDot` (archived = muted + icon) |
 | `ProjectPicker` / `ProjectPickerPanel` | choosing a project | `onSelect(id)`, `recentIds`, `excludeIds`, `includeArchived`, `onCreate(query)`, `trigger` |
+| `ProjectFormDialog` | create a project (e.g. from the picker's "Create project") or edit one: name, SAP code, category, pinned | `onClose`, `project` (edit mode), `initialName`, `initialCategoryId`, `onSaved(id)`; mount only while open |
 | `SaveIndicator` | save status | `compact` |
 | `TopBarActions` | put view controls into the top bar | children |
 

@@ -107,6 +107,7 @@ Components that know hours and projects; exported from `common/index.ts`. Doc:
 | Hours display | `HoursValue/` |
 | Project display | `ProjectLabel/ProjectLabel.tsx`, `ProjectLabel/CategoryDot.tsx` |
 | Project picker (groups: Pinned, Recent, categories) | `ProjectPicker/ProjectPicker.tsx`, `ProjectPicker/useProjectPickerModel.tsx`, `ProjectPicker/projectGroups.ts` (+ test) |
+| Create / edit project dialog | `ProjectFormDialog/ProjectFormDialog.tsx` |
 | Save status | `SaveIndicator/` |
 | Top-bar slot for views | `TopBarActions/TopBarActions.tsx` |
 
@@ -130,7 +131,7 @@ Paths relative to `src/renderer/`. Work packages 4-7 replace the placeholder vie
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
-| Timesheet (placeholder) | `features/timesheet/TimesheetView.tsx` | - | - | - |
+| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `week/*` (cards, rows, cells), `panel/*` (day panel), `state/*` (scrolling, UI store, focus, menu) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Booking (placeholder) | `features/booking/BookingView.tsx` | - | - | - |
 | Insights (placeholder) | `features/insights/InsightsView.tsx` | - | - | - |
 | Projects (placeholder) | `features/projects/ProjectsView.tsx` | - | - | - |

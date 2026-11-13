@@ -1,0 +1,15 @@
+.card {
+  /* Off-screen cards skip layout and paint; the size placeholder is set inline. */
+  content-visibility: auto;
+  margin-bottom: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+/* The current week: an accent line on the left. */
+.current {
+  border-color: var(--color-accent-border);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}

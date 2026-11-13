@@ -1,0 +1,77 @@
+/*
+ * The list of week cards. Column widths are shared by every card so the days
+ * line up down the page. They depend only on the list width (container query
+ * units) and the number of day columns, never on a card's content:
+ *  - day columns share the room left by the minimum label and the total,
+ *    between 68 and 136 px;
+ *  - the label column takes what the days leave over (up to 420 px);
+ *  - the total column (1fr in the card template) absorbs the rest.
+ */
+.list {
+  container-type: inline-size;
+  /* Scroll position is kept by hand (state/scrollAnchor.ts). */
+  overflow-anchor: none;
+  --ts-label-min: 212px;
+  --ts-total-w: 104px;
+}
+
+.list > * {
+  --ts-room: calc(100cqi - 2px - var(--ts-total-w) - var(--ts-reserve, 0px));
+  --ts-day-w: clamp(
+    68px,
+    calc((var(--ts-room) - var(--ts-label-min)) / var(--ts-day-count, 5)),
+    136px
+  );
+  --ts-label-w: clamp(
+    var(--ts-label-min),
+    calc(var(--ts-room) - var(--ts-day-count, 5) * var(--ts-day-w)),
+    420px
+  );
+}
+
+/* With the day panel open on a wide window, keep the cards clear of it. */
+@media (min-width: 1400px) {
+  .withPanel {
+    margin-right: calc(var(--ts-panel-w, 420px) - var(--space-6) + var(--space-4));
+  }
+}
+
+.sentinel {
+  height: 1px;
+}
+
+.banner {
+  margin-bottom: var(--space-4);
+}
+
+.bannerActions {
+  display: inline-flex;
+  gap: var(--space-1-5);
+}
+
+/* Top-bar controls */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.jump {
+  width: 118px;
+  margin-right: var(--space-2);
+}
+
+.narrow {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: inline-flex;
+  }
+}

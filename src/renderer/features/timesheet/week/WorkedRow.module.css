@@ -1,0 +1,17 @@
+.value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.target {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+
+.marker {
+  align-self: center;
+  color: var(--color-text-subtle);
+}

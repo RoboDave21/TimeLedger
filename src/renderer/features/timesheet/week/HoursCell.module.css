@@ -1,0 +1,63 @@
+/* An hour cell: the input looks like plain text until hovered or focused. */
+
+.wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* Two classes to win over the shared input look (Input.module.css). */
+.wrap .input {
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-base);
+}
+
+.wrap .input:hover:not(:focus) {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.wrap .input:focus {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* The "rest of the day" hint shows only while the empty cell is focused. */
+.wrap .input::placeholder {
+  color: transparent;
+}
+
+.wrap .input:focus::placeholder {
+  color: var(--color-text-subtle);
+}
+
+/* Small corner markers: note (top right), booked in SAP (bottom left). */
+.noteMark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-top: 6px solid var(--color-accent);
+  border-left: 6px solid transparent;
+  border-top-right-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.bookedMark {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-success-solid);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.bookedChanged {
+  background: var(--color-warning-solid);
+  opacity: 1;
+}

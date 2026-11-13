@@ -1,0 +1,64 @@
+/**
+ * Helpers for editing the clock intervals of a day in the day panel: defaults
+ * for a new line, per-line validation messages, and finding the day to copy
+ * times from.
+ */
+import { addDays } from '@shared/calendar'
+import type { ClockMinutes, DayEntry, IntervalKind, IsoDate, TimeInterval } from '@shared/types'
+import { formatClock } from '@shared/util'
+
+/** Start of the first interval of an empty day. */
+export const DEFAULT_START: ClockMinutes = 7 * 60 + 30
+
+/**
+ * A new interval appended after the existing ones: it starts where the last
+ * one ended (07:30 on an empty day) and keeps the last one's kind, so a home
+ * office day stays home office. The end is open until the user types it.
+ */
+export function newInterval(existing: readonly TimeInterval[]): TimeInterval {
+  const last = existing[existing.length - 1]
+  if (!last) return { start: DEFAULT_START, end: null, kind: 'office' }
+  const kind: IntervalKind = last.kind === 'homeoffice' ? 'homeoffice' : 'office'
+  return { start: last.end ?? last.start, end: null, kind }
+}
+
+/** Messages per interval (same order as the input); empty array = fine. */
+export function intervalProblems(intervals: readonly TimeInterval[]): string[][] {
+  return intervals.map((iv, i) => {
+    const out: string[] = []
+    if (iv.end === null) out.push('No end time yet')
+    else if (iv.end <= iv.start) out.push('Ends before it starts')
+    else {
+      for (let j = 0; j < intervals.length; j++) {
+        const other = intervals[j]
+        if (j === i || other.end === null || other.end <= other.start) continue
+        if (iv.start < other.end && other.start < iv.end) {
+          out.push(`Overlaps ${formatClock(other.start)}-${formatClock(other.end)}`)
+        }
+      }
+    }
+    return out
+  })
+}
+
+/** How far back "Copy times from previous working day" looks. */
+const COPY_LOOKBACK_DAYS = 31
+
+/** The latest day before `date` that has clock intervals (within a month), if any. */
+export function previousDayWithTimes(
+  date: IsoDate,
+  getEntry: (date: IsoDate) => DayEntry | undefined
+): DayEntry | undefined {
+  for (let i = 1; i <= COPY_LOOKBACK_DAYS; i++) {
+    const entry = getEntry(addDays(date, -i))
+    if (entry && entry.intervals.length > 0) return entry
+  }
+  return undefined
+}
+
+/** Compact text of the intervals: "07:10-11:42 / 12:07-16:41" (open end shown as "..."). */
+export function intervalsText(intervals: readonly TimeInterval[]): string {
+  return intervals
+    .map((iv) => `${formatClock(iv.start)}-${iv.end === null ? '...' : formatClock(iv.end)}`)
+    .join(' / ')
+}

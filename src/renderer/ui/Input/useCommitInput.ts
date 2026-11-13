@@ -50,6 +50,20 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
     committed.current = null
   }, [value])
 
+  // The value changed from outside while the field is focused but untouched
+  // (undo, "fill the rest"): show the new value instead of the stale draft,
+  // otherwise leaving the field would commit the old value again.
+  const shownFormatted = useRef(formatted)
+  const focusedEl = useRef<HTMLInputElement | null>(null)
+  useLayoutEffect(() => {
+    const previous = shownFormatted.current
+    shownFormatted.current = formatted
+    if (previous === formatted || draft === null || draft !== previous) return
+    setDraft(formatted)
+    // Keep the "typing replaces the value" behaviour.
+    selectAfterRender.current = focusedEl.current
+  }, [formatted])
+
   const parseDraft = (text: string): { ok: boolean; v: T | null } => {
     const t = text.trim()
     if (t === '') return { ok: allowEmpty, v: null }
@@ -81,6 +95,7 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
       'data-pending': dirty ? 'true' : 'false',
       onChange: (e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value),
       onFocus: (e: FocusEvent<HTMLInputElement>) => {
+        focusedEl.current = e.currentTarget
         setDraft(formatted)
         e.currentTarget.select()
         skipMouseUp.current = true
@@ -92,6 +107,7 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
         skipMouseUp.current = false
       },
       onBlur: (e: FocusEvent<HTMLInputElement>) => {
+        focusedEl.current = null
         commit()
         setDraft(null)
         opts.onBlur?.(e)
