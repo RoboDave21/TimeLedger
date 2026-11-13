@@ -1,3 +1,4 @@
+import { useT } from '@renderer/i18n'
 import { Tooltip, cx } from '@renderer/ui'
 import { useNav } from '../navStore'
 import { availableViews, type ViewDef } from '../views'
@@ -14,8 +15,12 @@ export function Sidebar({ collapsed, onCollapsedChange }: SidebarProps) {
   const views = availableViews()
   const main = views.filter((v) => !v.devOnly)
   const dev = views.filter((v) => v.devOnly)
+  const t = useT()
   return (
-    <nav className={cx(styles.sidebar, collapsed && styles.collapsed)} aria-label="Main">
+    <nav
+      className={cx(styles.sidebar, collapsed && styles.collapsed)}
+      aria-label={t('shell.mainNavigation')}
+    >
       <div className={styles.brand}>
         <span className={styles.mark} aria-hidden>
           TL
@@ -42,11 +47,12 @@ export function Sidebar({ collapsed, onCollapsedChange }: SidebarProps) {
 function NavItem({ view, collapsed }: { view: ViewDef; collapsed: boolean }) {
   const active = useNav((s) => s.view === view.id)
   const goTo = useNav((s) => s.goTo)
+  const label = useT()(view.labelKey)
   const Icon = view.icon
   return (
     <li>
       <Tooltip
-        content={view.label}
+        content={label}
         shortcut={view.shortcut}
         placement="right"
         describe={false}
@@ -56,11 +62,11 @@ function NavItem({ view, collapsed }: { view: ViewDef; collapsed: boolean }) {
           type="button"
           className={cx(styles.item, active && styles.active)}
           aria-current={active ? 'page' : undefined}
-          aria-label={collapsed ? view.label : undefined}
+          aria-label={collapsed ? label : undefined}
           onClick={() => goTo(view.id)}
         >
           <Icon size={18} aria-hidden />
-          {!collapsed && <span className={styles.label}>{view.label}</span>}
+          {!collapsed && <span className={styles.label}>{label}</span>}
         </button>
       </Tooltip>
     </li>

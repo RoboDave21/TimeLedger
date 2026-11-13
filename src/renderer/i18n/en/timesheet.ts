@@ -1,0 +1,115 @@
+/** English texts of the Timesheet screen: the month, the week lines and the week grid. */
+export const timesheet = {
+  noProjectsTitle: 'Add projects to assign your hours',
+  noProjectsText:
+    'The timesheet shows your times already. To assign the hours, create projects or import them from your old workbook.',
+  weekends: 'Weekends',
+  weekendsTip: 'Show Saturday and Sunday columns even without data',
+  year: {
+    label: 'Month',
+    previous: 'Previous year',
+    next: 'Next year',
+    monthEmpty: '{month}: no hours recorded',
+    monthFigures: '{month}: {worked} h worked, {booked} h booked',
+    monthFiguresShare: '{month}: {worked} h worked, {share} on projects, {booked} h booked'
+  },
+  month: {
+    weeks: 'Weeks {first} - {last}',
+    expandAll: 'Expand all',
+    collapseAll: 'Collapse all',
+    byProject: '{month} by project',
+    showPanel: 'Show {month} by project',
+    hidePanel: 'Hide this panel',
+    subtitle: '{range}, as booked in SAP',
+    noProjectHours: 'No hours on projects in this month yet.',
+    assignedTooMuch: 'Assigned too much',
+    shareLabel: 'Share on projects {share}',
+    bookedOf: '{booked} h of {assigned} h booked',
+    bookMonth: 'Book {month}',
+    targetTip:
+      'Scheduled hours. Vacation, flextime off, sick leave, doctor’s visits and public holidays are already deducted.'
+  },
+  figures: {
+    target: 'Target',
+    worked: 'Worked',
+    absence: 'Absence',
+    overtime: 'Overtime',
+    onProjects: 'On projects',
+    shareOnProjects: 'Share on projects',
+    restCostCenter: 'Rest, cost center',
+    restStays: 'Rest, stays on cost center',
+    wholeWeek: 'Whole week',
+    total: 'Total',
+    sap: 'SAP',
+    plus: 'plus',
+    minus: 'minus',
+    overtimeTip: 'Worked {worked} h, target {target} h',
+    overtimeTipAbsences: 'Worked {worked} h, target {target} h (absences {absences} h deducted)'
+  },
+  week: {
+    collapse: '{week}, collapse',
+    lineLabel: '{week}, {range}',
+    lineLabelShare: '{week}, {range}, {share} on projects',
+    gridLabel: '{week} hours',
+    otherHalf: '{range} in {month}',
+    wholeWeekTip: 'Hours for the week without a specific day',
+    wholeWeekLabel: 'Whole week: {tip}',
+    restOfWeek: 'Rest of the week',
+    actions: 'Week actions',
+    actionsLabel: '{week} actions',
+    clearAll: 'Clear all allocations of this week',
+    clearTitle: 'Clear all project hours of {week}?',
+    clearMessage:
+      'The hours assigned to projects in this week - on single days and for the week as a whole - are removed. Clock times and absences stay. You can undo this with Ctrl+Z.',
+    clearConfirm: 'Clear allocations',
+    book: 'Book this week',
+    likeLastWeek: 'Like last week',
+    likeLastWeekReason: 'Like last week ({reason})',
+    likeLastWeekTip: "Assigns last week's project shares to this week as whole-week hours",
+    noLastWeekHours: 'Last week has no hours on active projects',
+    noWorkedHours: 'This week has no worked hours yet',
+    replaceTitle: 'Replace the week hours of {week}?',
+    replaceMessage:
+      "The {hours} h assigned to the week as a whole are replaced by last week's split. Hours on single days stay. You can undo this with Ctrl+Z.",
+    nothingToAssign: 'Nothing to assign in {week} - all worked hours are on projects'
+  },
+  booking: {
+    booked: 'Booked in SAP',
+    partial: 'Partly booked in SAP',
+    changed: 'Changed after booking - book again',
+    notBooked: 'not booked'
+  },
+  over: {
+    badge: '{hours} over',
+    tip: 'More hours assigned than worked'
+  },
+  row: {
+    actions: 'Row actions',
+    actionsLabel: '{name} actions',
+    fillEveryDay: 'Fill the rest of every day',
+    fillAsWeek: 'Fill the rest as week hours',
+    clearRow: 'Clear row',
+    dayCell: '{name}, {day}, hours',
+    weekCell: '{name}, whole week, hours',
+    total: '{name}, total of the week'
+  },
+  cell: {
+    fillRest: 'Fill the rest',
+    note: 'Note...',
+    editNote: 'Edit note...',
+    rest: 'Rest {hours}',
+    withNote: '{label}, note: {note}',
+    booked: 'Booked {hours} h',
+    bookedChanged: 'Booked {booked} h, now {now} h',
+    nothingLeftDay: 'Nothing left to assign on this day',
+    nothingLeftWeek: 'Nothing left to assign in this week',
+    notePlaceholder: 'Note for these hours'
+  },
+  dayHead: {
+    label: '{day}. {details}. Open day details'
+  },
+  dayMenu: {
+    clearAbsence: 'Clear absence',
+    openDetails: 'Open details'
+  }
+}

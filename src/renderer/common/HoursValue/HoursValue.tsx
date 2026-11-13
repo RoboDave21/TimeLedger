@@ -1,5 +1,5 @@
-import { formatHc } from '@shared/util'
 import type { Hc } from '@shared/types'
+import { useFormat } from '@renderer/i18n'
 import { cx, type Tone } from '@renderer/ui'
 import styles from './HoursValue.module.css'
 
@@ -27,7 +27,7 @@ export interface HoursValueProps {
 
 /**
  * The one way to display an Hc value: tabular digits, a real minus sign,
- * consistent decimals. Use it everywhere hours are shown, including inside
+ * consistent decimals, the decimal separator of the UI language. Use it everywhere hours are shown, including inside
  * StatTile values and table cells.
  */
 export function HoursValue({
@@ -43,11 +43,12 @@ export function HoursValue({
   className,
   title
 }: HoursValueProps) {
+  const fmt = useFormat()
   const isZero = hc === 0
   const text =
     isZero && zeroText !== undefined
       ? zeroText
-      : formatHc(hc, { decimals, trimZeros, showPlus }).replace(/^-/, '−')
+      : fmt.hours(hc, { decimals, trimZeros, showPlus }).replace(/^-/, '−')
   const signTone: Tone | undefined = toneBySign
     ? hc > 0
       ? 'success'
@@ -67,7 +68,7 @@ export function HoursValue({
       title={title}
     >
       {text}
-      {unit && <span className={styles.unit}>&nbsp;h</span>}
+      {unit && <span className={styles.unit}>{' h'}</span>}
     </span>
   )
 }

@@ -7,6 +7,7 @@
  */
 import { ChevronRight } from 'lucide-react'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
+import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, SplitBar } from '@renderer/ui'
 import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { BookingMark } from './BookingMark'
@@ -23,10 +24,20 @@ export interface WeekLineProps {
 
 export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
   const { monday, start, summary } = model
-  const title = weekTitle(monday)
-  const range = segmentRangeLabel(model.segment, model.saturdayHasData, model.sundayHasData)
+  const lang = useLanguage()
+  const t = useT()
+  const fmt = useFormat()
+  const title = weekTitle(lang, monday)
+  const range = segmentRangeLabel(lang, model.segment, model.saturdayHasData, model.sundayHasData)
   const hasHours = summary.workedHc > 0 || summary.assignedHc > 0
-  const share = hasHours ? `, ${summary.sharePct ?? 0}% on projects` : ''
+  const label = hasHours
+    ? t('timesheet.week.lineLabelShare', {
+        week: title,
+        range,
+        share: fmt.percent(summary.sharePct ?? 0)
+      })
+    : t('timesheet.week.lineLabel', { week: title, range })
+  const off = summary.offKinds?.map((k) => t(`days.${k}`)).join(', ')
   return (
     <div className={styles.line} data-week={start}>
       <button
@@ -34,7 +45,7 @@ export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
         className={cx(styles.cells, styles.cellsAll)}
         aria-expanded={false}
         onClick={onToggle}
-        aria-label={`${title}, ${range}${share}`}
+        aria-label={label}
       >
         <ChevronRight size={16} className={styles.chevron} aria-hidden />
         <span className={styles.title}>{title}</span>
@@ -53,7 +64,7 @@ export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
             {summary.overAssignedHc > 0 && <OverBadge hc={summary.overAssignedHc} />}
           </span>
         ) : (
-          <span className={styles.empty}>{summary.offLabel ?? '–'}</span>
+          <span className={styles.empty}>{off ?? '–'}</span>
         )}
         <WeekFigures summary={summary} />
       </button>

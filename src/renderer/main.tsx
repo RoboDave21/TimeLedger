@@ -4,9 +4,11 @@ import './ui/styles/tokens.css'
 import './ui/styles/base.css'
 import { App } from './app/App'
 import { applyTheme, readCachedTheme } from './app/theme'
+import { applyLanguage, readCachedLanguage } from './i18n'
 
-// Apply the last used theme before the first paint (settings load later).
+// Apply the last used theme and language before the first paint (settings load later).
 applyTheme(readCachedTheme())
+applyLanguage(readCachedLanguage())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

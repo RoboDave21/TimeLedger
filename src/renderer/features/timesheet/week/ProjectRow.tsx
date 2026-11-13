@@ -14,6 +14,7 @@ import type { DayComputed } from '@shared/rules'
 import type { Allocation, DayEntry, Hc, Project } from '@shared/types'
 import { batch, fillRemaining, fillWeekRemaining } from '@renderer/data'
 import { CategoryDot, HoursValue } from '@renderer/common'
+import { useLanguage, useT } from '@renderer/i18n'
 import { cx, DropdownMenu, IconButton } from '@renderer/ui'
 import { dayName } from '../logic/weekLabel'
 import { projectHcIn, projectHcOn, projectNoteOn } from '../logic/weekSummary'
@@ -44,13 +45,15 @@ export interface ProjectRowProps {
 function ProjectRowImpl(p: ProjectRowProps) {
   const { segment, projectId: id, project, visible } = p
   const start = segment.range.from
-  const name = project?.name ?? 'Unknown project'
+  const t = useT()
+  const lang = useLanguage()
+  const name = project?.name ?? t('common.unknownProject')
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
 
   const fillDays = (): void =>
-    batch('Fill the rest of the week', () => {
+    batch('fillWeekRest', () => {
       visible.forEach((d, i) => {
         if (p.inSegment[i]) fillRemaining(d.date, id)
       })
@@ -70,17 +73,27 @@ function ProjectRowImpl(p: ProjectRowProps) {
       </span>
       <span className={styles.actions}>
         <DropdownMenu
-          aria-label={`${name} actions`}
+          aria-label={t('timesheet.row.actionsLabel', { name })}
           items={[
-            { label: 'Fill the rest of every day', onSelect: fillDays },
-            { label: 'Fill the rest as week hours', onSelect: () => fillWeekRemaining(start, id) },
+            { label: t('timesheet.row.fillEveryDay'), onSelect: fillDays },
             {
-              label: 'Clear row',
+              label: t('timesheet.row.fillAsWeek'),
+              onSelect: () => fillWeekRemaining(start, id)
+            },
+            {
+              label: t('timesheet.row.clearRow'),
               disabled: dayTotal === 0 && weekHc === 0,
               onSelect: () => clearProjectRow(segment, id)
             }
           ]}
-          trigger={(t) => <IconButton {...t} icon={MoreHorizontal} size="sm" label="Row actions" />}
+          trigger={(props) => (
+            <IconButton
+              {...props}
+              icon={MoreHorizontal}
+              size="sm"
+              label={t('timesheet.row.actions')}
+            />
+          )}
         />
       </span>
     </>
@@ -98,14 +111,14 @@ function ProjectRowImpl(p: ProjectRowProps) {
           hc={weekHc}
           bookedHc={bookedHc(p.booked, start, id, 'week')}
           remainingHc={p.segmentRestHc}
-          ariaLabel={`${name}, whole week, hours`}
+          ariaLabel={t('timesheet.row.weekCell', { name })}
           className={cx(grid.cell, grid.weekCol)}
         />
       }
       total={
         dayTotal + weekHc > 0 && <HoursValue hc={dayTotal + weekHc} trimZeros dimZero={false} />
       }
-      totalLabel={`${name}, total of the week`}
+      totalLabel={t('timesheet.row.total', { name })}
     >
       {visible.map((d, i) =>
         p.inSegment[i] ? (
@@ -117,7 +130,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
             note={projectNoteOn(p.visibleEntries[i], id)}
             bookedHc={bookedHc(p.booked, d.date, id)}
             remainingHc={Math.min(d.unassignedHc, p.segmentRestHc)}
-            ariaLabel={`${name}, ${dayName(d.date)}, hours`}
+            ariaLabel={t('timesheet.row.dayCell', { name, day: dayName(lang, d.date) })}
             className={p.colClasses[i]}
           />
         ) : (

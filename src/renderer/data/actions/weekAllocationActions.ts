@@ -44,7 +44,7 @@ export function setWeekAllocation(segmentStart: IsoDate, projectId: string, hc: 
   assertSegmentStart(segmentStart)
   assertHc(hc, 'Project hours')
   if (hc > 0) assertProject(projectId)
-  return commit('Edit week hours', (data) => {
+  return commit('editWeekHours', (data) => {
     const list = getWeekAllocations(data, segmentStart)
     const index = list.findIndex((a) => a.projectId === projectId)
     const others = list.filter((a) => a.projectId !== projectId)
@@ -65,7 +65,7 @@ export function setWeekAllocationNote(
 ): boolean {
   assertSegmentStart(segmentStart)
   const text = optionalText(note)
-  return commit('Edit week note', (data) => {
+  return commit('editWeekNote', (data) => {
     const list = getWeekAllocations(data, segmentStart)
     if (!list.some((a) => a.projectId === projectId)) return data
     const next = list.map((a) => {
@@ -80,7 +80,7 @@ export function setWeekAllocationNote(
 /** Removes every week-level row of a segment (day allocations stay). */
 export function clearWeekAllocations(segmentStart: IsoDate): boolean {
   assertSegmentStart(segmentStart)
-  return commit('Clear week hours', (data) => withWeekList(data, segmentStart, []))
+  return commit('clearWeekHours', (data) => withWeekList(data, segmentStart, []))
 }
 
 /** Adds the segment's whole rest to a project's week-level hours. Returns the hours added. */
@@ -114,6 +114,6 @@ export function applyLikeLastWeek(segmentStart: IsoDate): Map<string, Hc> {
   })
   if (plan.size === 0) return plan
   const list: Allocation[] = [...plan].map(([projectId, hc]) => ({ projectId, hc }))
-  commit('Like last week', (d) => withWeekList(d, segmentStart, list))
+  commit('likeLastWeek', (d) => withWeekList(d, segmentStart, list))
   return plan
 }

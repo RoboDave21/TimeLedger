@@ -1,16 +1,17 @@
 import { useEffect } from 'react'
 import { initStore, useLoadStatus, useSettings } from '@renderer/data'
+import { useApplyLanguage } from '@renderer/i18n'
 import { AppShell } from './AppShell'
 import { LoadErrorScreen, LoadingScreen } from './StartupScreens'
 import { useApplyTheme } from './theme'
 
 /**
- * Root component: loads the data once, keeps the theme in sync with the
- * settings, and shows loading / error / the app shell.
+ * Root component: loads the data once, keeps the theme and the language in
+ * sync with the settings, and shows loading / error / the app shell.
  */
 export function App() {
   const { status, errorMessage } = useLoadStatus()
-  const theme = useSettings().ui.theme
+  const { theme, language } = useSettings().ui
 
   useEffect(() => {
     void initStore()
@@ -18,6 +19,7 @@ export function App() {
 
   // Until the data is loaded the settings are defaults; keep the cached theme meanwhile.
   useApplyTheme(status === 'ready' ? theme : null)
+  useApplyLanguage(status === 'ready' ? language : null)
 
   if (status === 'loading') return <LoadingScreen />
   if (status === 'error') return <LoadErrorScreen message={errorMessage} />

@@ -42,7 +42,7 @@ export function addProject(input: NewProjectInput): string {
   }
   const notes = optionalText(input.notes)
   if (notes) project.notes = notes
-  commit('Add project', (data) => withProjects(data, [...data.projects.projects, project]))
+  commit('addProject', (data) => withProjects(data, [...data.projects.projects, project]))
   return project.id
 }
 
@@ -52,7 +52,7 @@ export function updateProject(id: string, patch: ProjectPatch): boolean {
     patch = { ...patch, name: assertNonEmpty(patch.name, 'Project name') }
   if (patch.code !== undefined) patch = { ...patch, code: patch.code.trim() }
   if (patch.categoryId !== undefined) assertCategory(getData(), patch.categoryId)
-  return commit('Edit project', (data) => {
+  return commit('editProject', (data) => {
     const list = data.projects.projects
     const index = list.findIndex((p) => p.id === id)
     if (index < 0) return data
@@ -95,7 +95,7 @@ export function deleteProject(id: string): boolean {
   const data = getData()
   if (!data.projects.projects.some((p) => p.id === id) || isProjectReferenced(data, id))
     return false
-  return commit('Delete project', (d) =>
+  return commit('deleteProject', (d) =>
     withProjects(
       d,
       d.projects.projects.filter((p) => p.id !== id)

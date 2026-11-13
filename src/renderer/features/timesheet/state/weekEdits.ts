@@ -5,12 +5,10 @@
  */
 import type { WeekSegment } from '@shared/calendar'
 import type { Hc, IsoDate } from '@shared/types'
-import { formatHc } from '@shared/util'
 import { applyLikeLastWeek, batch, setAllocation, setWeekAllocation } from '@renderer/data'
+import { currentT, formatFor, getLanguage } from '@renderer/i18n'
 import { confirm, toast } from '@renderer/ui'
 import { addRows } from './timesheetUi'
-
-const hours = (hc: Hc) => formatHc(hc, { trimZeros: true })
 
 /** Sets a project's week-level hours of the segment; 0 removes them. The row stays visible. */
 export function setWeekHours(segmentStart: IsoDate, projectId: string, hc: Hc): void {
@@ -21,7 +19,7 @@ export function setWeekHours(segmentStart: IsoDate, projectId: string, hc: Hc): 
 /** Removes a project's day hours in the segment and its week-level hours (one undo step). */
 export function clearProjectRow(segment: WeekSegment, projectId: string): void {
   addRows(segment.range.from, [projectId])
-  batch('Clear row', () => {
+  batch('clearRow', () => {
     for (const date of segment.dates) setAllocation(date, projectId, 0)
     setWeekAllocation(segment.range.from, projectId, 0)
   })
@@ -33,16 +31,19 @@ export function clearProjectRow(segment: WeekSegment, projectId: string): void {
  * day hours stay).
  */
 export async function runLikeLastWeek(segment: WeekSegment, weekAssignedHc: Hc): Promise<void> {
-  const week = segment.isoWeek
+  const t = currentT()
+  const fmt = formatFor(getLanguage())
+  const week = fmt.weekLabel(segment.isoWeek)
   if (weekAssignedHc > 0) {
     const ok = await confirm({
-      title: `Replace the week hours of week ${week}?`,
-      message: `The ${hours(weekAssignedHc)} h assigned to the week as a whole are replaced by last week's split. Hours on single days stay. You can undo this with Ctrl+Z.`,
-      confirmLabel: 'Replace'
+      title: t('timesheet.week.replaceTitle', { week }),
+      message: t('timesheet.week.replaceMessage', {
+        hours: fmt.hours(weekAssignedHc, { trimZeros: true })
+      }),
+      confirmLabel: t('common.replace')
     })
     if (!ok) return
   }
   const plan = applyLikeLastWeek(segment.range.from)
-  if (plan.size === 0)
-    toast.info(`Nothing to assign in week ${week} - all worked hours are on projects`)
+  if (plan.size === 0) toast.info(t('timesheet.week.nothingToAssign', { week }))
 }

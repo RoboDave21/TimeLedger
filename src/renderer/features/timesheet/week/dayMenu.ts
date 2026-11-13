@@ -3,13 +3,14 @@
  * kind of all work intervals of the day), Vacation, Sick, Flextime off, Clear
  * absence, Open details. Labels come from logic/dayKinds.ts.
  */
-import type { DayEntry, IntervalKind, IsoDate } from '@shared/types'
+import type { DayEntry, IntervalKind, IsoDate, Language } from '@shared/types'
 import { setAbsence, setIntervals } from '@renderer/data'
+import { translate } from '@renderer/i18n'
 import type { MenuEntry } from '@renderer/ui'
 import {
-  ABSENCE_LABELS,
+  absenceLabel,
   CHOOSABLE_ABSENCES,
-  DAY_KIND_LABELS,
+  dayKindLabel,
   isWorkInterval,
   workKindOf
 } from '../logic/dayKinds'
@@ -17,7 +18,7 @@ import { openDayPanel } from '../state/timesheetUi'
 
 const checked = (on: boolean, label: string): string => (on ? `${label} ✓` : label)
 
-export function dayMenu(date: IsoDate, entry: DayEntry | undefined): MenuEntry[] {
+export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefined): MenuEntry[] {
   const intervals = entry?.intervals ?? []
   const hasWork = intervals.some((iv) => isWorkInterval(iv.kind))
   const work = workKindOf(entry)
@@ -29,7 +30,7 @@ export function dayMenu(date: IsoDate, entry: DayEntry | undefined): MenuEntry[]
     )
   }
   const workItem = (kind: 'office' | 'homeoffice'): MenuEntry => ({
-    label: checked(work === kind, DAY_KIND_LABELS[kind]),
+    label: checked(work === kind, dayKindLabel(lang, kind)),
     disabled: !hasWork,
     onSelect: () => setWork(kind)
   })
@@ -38,11 +39,15 @@ export function dayMenu(date: IsoDate, entry: DayEntry | undefined): MenuEntry[]
     workItem('homeoffice'),
     { type: 'separator' },
     ...CHOOSABLE_ABSENCES.map((type) => ({
-      label: checked(absence === type, ABSENCE_LABELS[type]),
+      label: checked(absence === type, absenceLabel(lang, type)),
       onSelect: () => setAbsence(date, { type })
     })),
-    { label: 'Clear absence', disabled: !absence, onSelect: () => setAbsence(date, undefined) },
+    {
+      label: translate(lang, 'timesheet.dayMenu.clearAbsence'),
+      disabled: !absence,
+      onSelect: () => setAbsence(date, undefined)
+    },
     { type: 'separator' },
-    { label: 'Open details', onSelect: () => openDayPanel(date) }
+    { label: translate(lang, 'timesheet.dayMenu.openDetails'), onSelect: () => openDayPanel(date) }
   ]
 }

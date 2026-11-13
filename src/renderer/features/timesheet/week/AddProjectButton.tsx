@@ -13,6 +13,7 @@ import { recentProjectIds } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
 import { ProjectFormDialog, ProjectPicker } from '@renderer/common'
 import { getData } from '@renderer/data'
+import { useT } from '@renderer/i18n'
 import { focusDateForNewRow } from '../logic/gridNav'
 import { pickerRecentIds } from '../logic/weekRows'
 import { focusCellSoon } from '../state/gridFocus'
@@ -37,6 +38,7 @@ export interface AddProjectButtonProps {
 export function AddProjectButton(p: AddProjectButtonProps) {
   const [open, setOpen] = useState(false)
   const [createName, setCreateName] = useState<string | null>(null)
+  const t = useT()
 
   // Computed only while the picker is open, so typing in the week stays cheap.
   const recentIds = useMemo(() => {
@@ -61,10 +63,10 @@ export function AddProjectButton(p: AddProjectButtonProps) {
         recentIds={recentIds}
         hidePinned
         onCreate={(name) => setCreateName(name)}
-        trigger={(t) => (
-          <button {...t} type="button" className={styles.button}>
+        trigger={(props) => (
+          <button {...props} type="button" className={styles.button}>
             <Plus size={14} aria-hidden />
-            Add project
+            {t('ui.projects.addProject')}
           </button>
         )}
       />

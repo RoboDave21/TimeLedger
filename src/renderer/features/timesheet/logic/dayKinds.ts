@@ -1,11 +1,14 @@
 /**
  * The six kinds of a day the owner works with - Office, Home office,
  * Vacation, Flextime off, Doctor's visit, Sick - plus "Other absence" for old
- * data. One place for their English names and their fixed badge tones, so no
- * component spells them out on its own (mapping documented in docs/DESIGN.md).
+ * data. One place for their names (dictionary keys `days.<kind>`) and their
+ * fixed badge tones, so no component spells them out on its own (mapping
+ * documented in docs/DESIGN.md). Like all timesheet logic, functions that
+ * return text take the language as their first parameter.
  */
 import type { AbsenceByKind } from '@shared/rules'
-import type { AbsenceType, DayEntry, IntervalKind } from '@shared/types'
+import type { AbsenceType, DayEntry, IntervalKind, Language } from '@shared/types'
+import { translate } from '@renderer/i18n'
 
 export type DayKind =
   'office' | 'homeoffice' | 'vacation' | 'flextime' | 'doctor' | 'sick' | 'other'
@@ -13,14 +16,9 @@ export type DayKind =
 /** Badge tones used for the kinds (a subset of the ui `Tone`). */
 export type DayKindTone = 'neutral' | 'info' | 'flextime'
 
-export const DAY_KIND_LABELS: Record<DayKind, string> = {
-  office: 'Office',
-  homeoffice: 'Home office',
-  vacation: 'Vacation',
-  flextime: 'Flextime off',
-  doctor: "Doctor's visit",
-  sick: 'Sick',
-  other: 'Other absence'
+/** "Office", "Home office", "Vacation", ... ("Büro", "Homeoffice", "Urlaub", ...). */
+export function dayKindLabel(lang: Language, kind: DayKind): string {
+  return translate(lang, `days.${kind}`)
 }
 
 /** One fixed tone per kind, the same in badges, the day panel and the month panel. */
@@ -51,17 +49,19 @@ export const ABSENCE_KIND: Record<AbsenceType, DayKind> = {
 }
 
 /** "Vacation", "Sick", "Flextime off", "Other absence". */
-export const ABSENCE_LABELS: Record<AbsenceType, string> = {
-  vacation: DAY_KIND_LABELS.vacation,
-  sick: DAY_KIND_LABELS.sick,
-  flextime: DAY_KIND_LABELS.flextime,
-  otherPaid: DAY_KIND_LABELS.other
+export function absenceLabel(lang: Language, type: AbsenceType): string {
+  return dayKindLabel(lang, ABSENCE_KIND[type])
 }
 
+const INTERVAL_KIND_ORDER = ['office', 'homeoffice', 'paidAbsence', 'flextime'] as const
+
 /** Interval kinds offered in the day panel, in this order. */
-export const INTERVAL_KIND_OPTIONS: { value: IntervalKind; label: string }[] = (
-  ['office', 'homeoffice', 'paidAbsence', 'flextime'] as const
-).map((value) => ({ value, label: DAY_KIND_LABELS[INTERVAL_KIND[value]] }))
+export function intervalKindOptions(lang: Language): { value: IntervalKind; label: string }[] {
+  return INTERVAL_KIND_ORDER.map((value) => ({
+    value,
+    label: dayKindLabel(lang, INTERVAL_KIND[value])
+  }))
+}
 
 /** Absences that can be newly chosen ("Other absence" only stays when already set). */
 export const CHOOSABLE_ABSENCES: readonly AbsenceType[] = ['vacation', 'sick', 'flextime']
@@ -90,14 +90,19 @@ export function dayBadges(entry: DayEntry | undefined): DayKind[] {
 }
 
 /** Absence hours per kind as labelled lines ("Other" only when present), for tooltips. */
-export function absenceLines(a: AbsenceByKind): { kind: DayKind; label: string; hc: number }[] {
-  const lines: { kind: DayKind; label: string; hc: number }[] = [
-    { kind: 'vacation', label: DAY_KIND_LABELS.vacation, hc: a.vacation },
-    { kind: 'doctor', label: DAY_KIND_LABELS.doctor, hc: a.doctor },
-    { kind: 'flextime', label: DAY_KIND_LABELS.flextime, hc: a.flextimeOff },
-    { kind: 'sick', label: DAY_KIND_LABELS.sick, hc: a.sick }
+export function absenceLines(
+  lang: Language,
+  a: AbsenceByKind
+): { kind: DayKind; label: string; hc: number }[] {
+  const line = (kind: DayKind, hc: number) => ({ kind, label: dayKindLabel(lang, kind), hc })
+  const lines = [
+    line('vacation', a.vacation),
+    line('doctor', a.doctor),
+    line('flextime', a.flextimeOff),
+    line('sick', a.sick)
   ]
-  if (a.other > 0) lines.push({ kind: 'other', label: 'Other', hc: a.other })
+  if (a.other > 0)
+    lines.push({ kind: 'other', label: translate(lang, 'days.otherShort'), hc: a.other })
   return lines
 }
 

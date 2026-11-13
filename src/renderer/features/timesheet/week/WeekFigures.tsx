@@ -5,6 +5,7 @@
  * column 8 (rendered by the caller).
  */
 import { HoursValue } from '@renderer/common'
+import { useFormat, useLanguage } from '@renderer/i18n'
 import { Tooltip } from '@renderer/ui'
 import { overtimeTip } from '../logic/dayTexts'
 import { weekOvertimeHc, type WeekSummary } from '../logic/weekSummary'
@@ -13,6 +14,8 @@ import styles from './WeekLine.module.css'
 
 export function WeekFigures({ summary }: { summary: WeekSummary }) {
   const overtime = weekOvertimeHc(summary)
+  const lang = useLanguage()
+  const fmt = useFormat()
   return (
     <>
       <span className={styles.hours}>
@@ -23,7 +26,7 @@ export function WeekFigures({ summary }: { summary: WeekSummary }) {
       <span className={styles.overtime}>
         {overtime !== null && (
           <Tooltip
-            content={overtimeTip(summary.workedHc, summary.absenceHc, summary.targetHc)}
+            content={overtimeTip(lang, summary.workedHc, summary.absenceHc, summary.targetHc)}
             describe={false}
           >
             <span>
@@ -33,7 +36,7 @@ export function WeekFigures({ summary }: { summary: WeekSummary }) {
         )}
       </span>
       <span className={styles.share}>
-        {summary.sharePct === null ? '' : `${summary.sharePct}%`}
+        {summary.sharePct === null ? '' : fmt.percent(summary.sharePct)}
       </span>
     </>
   )

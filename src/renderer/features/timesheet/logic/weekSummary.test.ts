@@ -5,7 +5,7 @@ import { dayEntry, iv, testData, withDays } from '@shared/demo'
 import { computeRange } from '@shared/rules'
 import type { DayEntry } from '@shared/types'
 import {
-  offLabel,
+  offKinds,
   projectHcIn,
   projectHcOn,
   projectNoteOn,
@@ -50,7 +50,7 @@ describe('summarizeWeek', () => {
       { projectId: 'b', dayHc: 0, weekHc: 200, totalHc: 200 }
     ])
     expect(s.booking).toBe('none')
-    expect(s.offLabel).toBeNull()
+    expect(s.offKinds).toBeNull()
     // Only Monday and Tuesday have times: the target of the other days does not count.
     expect(s.targetHc).toBe(1700)
     expect(s.overtimeHc).toBe(-900)
@@ -88,7 +88,7 @@ describe('project hours', () => {
   })
 })
 
-describe('offLabel', () => {
+describe('offKinds', () => {
   it('names a week that is entirely vacation and holidays', () => {
     const data = withDays(testData('2026-11-13'), [
       ...['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'].map((d) =>
@@ -97,11 +97,11 @@ describe('offLabel', () => {
     ])
     // 25 Dec 2026 is a holiday (Friday).
     const days = computeRange(data, { from: '2026-12-21', to: '2026-12-27' }, '2026-11-13')
-    expect(offLabel(days)).toBe('Vacation, Holiday')
+    expect(offKinds(days)).toEqual(['vacation', 'holiday'])
   })
   it('is null when a working day is neither', () => {
     const data = testData('2026-11-13')
     const days = computeRange(data, { from: MON, to: '2026-11-15' }, '2026-11-13')
-    expect(offLabel(days)).toBeNull()
+    expect(offKinds(days)).toBeNull()
   })
 })

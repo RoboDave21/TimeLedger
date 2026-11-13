@@ -5,8 +5,9 @@
  * has worked hours not booked yet. The tooltip gives the month's figures.
  */
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
-import { monthName, monthShort, type YearMonth } from '@shared/calendar'
-import { formatHc } from '@shared/util'
+import type { YearMonth } from '@shared/calendar'
+import { formatFor, translate, useFormat, useLanguage, useT } from '@renderer/i18n'
+import type { Language } from '@shared/types'
 import { Button, cx, IconButton, Tooltip } from '@renderer/ui'
 import { useYearMarks, type MonthStatus } from './useYearMarks'
 import styles from './YearStrip.module.css'
@@ -19,26 +20,31 @@ export interface YearStripProps {
   onToday: () => void
 }
 
-const hours = (hc: number) => formatHc(hc, { trimZeros: true, decimals: 1 })
-
-function tooltip(year: number, s: MonthStatus): string {
-  const title = `${monthName(s.month, 'en')} ${year}`
+function tooltip(lang: Language, year: number, s: MonthStatus): string {
+  const f = formatFor(lang)
+  const month = f.monthYear(year, s.month)
   const { workedHc, sharePct, bookedHc } = s.summary
-  if (s.mark === 'none') return `${title}: no hours recorded`
-  const share = sharePct === null ? '' : `, ${sharePct}% on projects`
-  return `${title}: ${hours(workedHc)} h worked${share}, ${hours(bookedHc)} h booked`
+  if (s.mark === 'none') return translate(lang, 'timesheet.year.monthEmpty', { month })
+  const hours = (hc: number) => f.hours(hc, { trimZeros: true, decimals: 1 })
+  const params = { month, worked: hours(workedHc), booked: hours(bookedHc) }
+  return sharePct === null
+    ? translate(lang, 'timesheet.year.monthFigures', params)
+    : translate(lang, 'timesheet.year.monthFiguresShare', { ...params, share: f.percent(sharePct) })
 }
 
 export function YearStrip({ selected, current, onSelect, onToday }: YearStripProps) {
   const { year } = selected
   const marks = useYearMarks(year)
+  const lang = useLanguage()
+  const t = useT()
+  const fmt = useFormat()
   return (
-    <nav className={styles.strip} aria-label="Month">
+    <nav className={styles.strip} aria-label={t('timesheet.year.label')}>
       <div className={styles.year}>
         <IconButton
           icon={ChevronLeft}
           size="sm"
-          label="Previous year"
+          label={t('timesheet.year.previous')}
           onClick={() => onSelect({ year: year - 1, month: selected.month })}
         />
         <span className={styles.yearText} aria-live="polite">
@@ -47,11 +53,11 @@ export function YearStrip({ selected, current, onSelect, onToday }: YearStripPro
         <IconButton
           icon={ChevronRight}
           size="sm"
-          label="Next year"
+          label={t('timesheet.year.next')}
           onClick={() => onSelect({ year: year + 1, month: selected.month })}
         />
         <Button size="sm" variant="ghost" onClick={onToday}>
-          Today
+          {t('common.today')}
         </Button>
       </div>
       <div className={styles.months}>
@@ -59,7 +65,7 @@ export function YearStrip({ selected, current, onSelect, onToday }: YearStripPro
           const isSelected = s.month === selected.month
           const isCurrent = year === current.year && s.month === current.month
           return (
-            <Tooltip key={s.month} content={tooltip(year, s)} describe={false}>
+            <Tooltip key={s.month} content={tooltip(lang, year, s)} describe={false}>
               <button
                 type="button"
                 className={cx(
@@ -69,10 +75,10 @@ export function YearStrip({ selected, current, onSelect, onToday }: YearStripPro
                 )}
                 aria-pressed={isSelected}
                 aria-current={isCurrent ? 'date' : undefined}
-                aria-label={tooltip(year, s)}
+                aria-label={tooltip(lang, year, s)}
                 onClick={() => onSelect({ year, month: s.month })}
               >
-                {monthShort(s.month)}
+                {fmt.monthShort(s.month)}
                 <span className={styles.mark} aria-hidden>
                   {s.mark === 'booked' && <Check size={12} className={styles.booked} />}
                   {s.mark === 'open' && <span className={styles.dot} />}

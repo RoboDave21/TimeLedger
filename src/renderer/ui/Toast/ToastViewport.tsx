@@ -4,11 +4,13 @@ import { cx } from '../internal/cx'
 import { Portal } from '../internal/Portal'
 import { dismissToast, useToastStore, type ToastItem } from './toast'
 import styles from './Toast.module.css'
+import { useT } from '@renderer/i18n'
 
 const ICONS = { success: CircleCheck, error: OctagonX, info: Info }
 
 /** Renders the toasts from `toast.*`. Mounted once by the app shell. */
 export function ToastViewport() {
+  const t = useT()
   const toasts = useToastStore((s) => s.toasts)
   return (
     <Portal>
@@ -17,7 +19,7 @@ export function ToastViewport() {
         data-layer=""
         aria-live="polite"
         role="region"
-        aria-label="Notifications"
+        aria-label={t('ui.notifications')}
       >
         {toasts.map((t) => (
           <Toast key={t.id} item={t} />
@@ -28,6 +30,7 @@ export function ToastViewport() {
 }
 
 function Toast({ item }: { item: ToastItem }) {
+  const t = useT()
   const [paused, setPaused] = useState(false)
   const remaining = useRef(item.duration)
 
@@ -70,7 +73,7 @@ function Toast({ item }: { item: ToastItem }) {
         type="button"
         className={styles.close}
         onClick={() => dismissToast(item.id)}
-        aria-label="Dismiss notification"
+        aria-label={t('ui.dismissNotification')}
       >
         <X size={14} aria-hidden />
       </button>

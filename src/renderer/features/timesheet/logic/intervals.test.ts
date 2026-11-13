@@ -28,7 +28,7 @@ describe('newInterval', () => {
 describe('intervalProblems', () => {
   it('reports open, reversed and overlapping intervals', () => {
     expect(
-      intervalProblems([
+      intervalProblems('en', [
         iv('07:00', '12:00'),
         iv('11:00', '15:00'),
         iv('16:00', null),
@@ -40,7 +40,7 @@ describe('intervalProblems', () => {
       ['No end time yet'],
       ['Ends before it starts']
     ])
-    expect(intervalProblems([iv('07:00', '12:00'), iv('12:00', '15:00')])).toEqual([[], []])
+    expect(intervalProblems('en', [iv('07:00', '12:00'), iv('12:00', '15:00')])).toEqual([[], []])
   })
 })
 

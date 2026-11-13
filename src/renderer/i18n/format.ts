@@ -1,0 +1,131 @@
+/**
+ * The ONE place components format numbers and dates for display. Everything
+ * follows the UI language: German decimal comma, "42 %", "KW 46", "Mo 9.",
+ * "9. - 13. Nov", Austrian month names; English decimal point, "Week 46",
+ * "Mon 9", "9 - 13 Nov". Clock times are "07:30" in both. Use `useFormat()`
+ * in components and `formatFor(language)` in pure logic and tests.
+ */
+import {
+  formatDateLong,
+  formatDateRange,
+  formatDateShort,
+  formatDayMonthShort,
+  formatDayName,
+  formatMonthYear,
+  formatWeekdayDay,
+  formatWeekLabel,
+  monthShort,
+  uiMonthName,
+  weekdayLong,
+  weekdayShort
+} from '@shared/calendar'
+import type { ClockMinutes, Hc, IsoDate, Language, Minutes } from '@shared/types'
+import {
+  decimalSeparator,
+  formatClock,
+  formatDuration,
+  formatHc,
+  formatPercent
+} from '@shared/util'
+
+export interface HoursFormatOptions {
+  /** Decimals (default 2: "8.50"). */
+  decimals?: 1 | 2
+  /** Drop trailing zeros ("8.5", "7"). */
+  trimZeros?: boolean
+  /** "+1.25" for positive values. */
+  showPlus?: boolean
+  /** Append " h". */
+  unit?: boolean
+}
+
+export interface Format {
+  language: Language
+  decimalSeparator: ',' | '.'
+  /** 850 -> "8.50" / "8,50"; with `unit` "8.50 h". */
+  hours: (hc: Hc, opts?: HoursFormatOptions) => string
+  /** Like `hours` with a "+" for positive values ("+0.7"). */
+  signedHours: (hc: Hc, opts?: Omit<HoursFormatOptions, 'showPlus'>) => string
+  /** 42 -> "42%" / "42 %". */
+  percent: (pct: number) => string
+  /** 450 -> "07:30" (both languages). */
+  clock: (min: ClockMinutes) => string
+  /** 65 -> "1:05" (both languages). */
+  duration: (min: Minutes) => string
+  /** 13 -> "13 min", 75 -> "1 h 15 min". */
+  minutes: (min: Minutes) => string
+  /** "Mon 9 Nov" / "Mo 9. Nov" */
+  dateShort: (date: IsoDate) => string
+  /** "Monday, 9 November 2026" / "Montag, 9. November 2026" */
+  dateLong: (date: IsoDate) => string
+  /** "9 Nov" / "9. Nov" */
+  dayAndMonth: (date: IsoDate) => string
+  /** "Mon 9" / "Mo 9." */
+  weekdayDay: (date: IsoDate) => string
+  /** "Tuesday 10 November" / "Dienstag, 10. November" */
+  dayName: (date: IsoDate) => string
+  /** "9 - 13 Nov" / "9. - 13. Nov" */
+  dateRange: (from: IsoDate, to: IsoDate) => string
+  /** "October" / "Oktober", "January" / "Jänner" */
+  monthName: (month: number) => string
+  /** "Oct" / "Okt" */
+  monthShort: (month: number) => string
+  /** "October 2026" / "Oktober 2026" */
+  monthYear: (year: number, month: number) => string
+  /** "Mon" / "Mo" for a WeekdayIndex */
+  weekdayShort: (weekday: number) => string
+  /** "Monday" / "Montag" */
+  weekdayLong: (weekday: number) => string
+  /** "Week 46" / "KW 46" */
+  weekLabel: (week: number) => string
+}
+
+/** "13 min", "1 h", "1 h 15 min" (the same in both languages). */
+function minutesText(min: Minutes): string {
+  if (min < 60) return `${min} min`
+  const h = Math.floor(min / 60)
+  const rest = min % 60
+  return rest === 0 ? `${h} h` : `${h} h ${rest} min`
+}
+
+function makeFormat(language: Language): Format {
+  const separator = decimalSeparator(language)
+  const hours = (hc: Hc, opts: HoursFormatOptions = {}): string => {
+    const text = formatHc(hc, { ...opts, separator })
+    return opts.unit ? `${text} h` : text
+  }
+  return {
+    language,
+    decimalSeparator: separator,
+    hours,
+    signedHours: (hc, opts) => hours(hc, { ...opts, showPlus: true }),
+    percent: (pct) => formatPercent(pct, language),
+    clock: formatClock,
+    duration: formatDuration,
+    minutes: minutesText,
+    dateShort: (d) => formatDateShort(d, language),
+    dateLong: (d) => formatDateLong(d, language),
+    dayAndMonth: (d) => formatDayMonthShort(d, language),
+    weekdayDay: (d) => formatWeekdayDay(d, language),
+    dayName: (d) => formatDayName(d, language),
+    dateRange: (from, to) => formatDateRange(from, to, language),
+    monthName: (m) => uiMonthName(m, language),
+    monthShort: (m) => monthShort(m, language),
+    monthYear: (y, m) => formatMonthYear(y, m, language),
+    weekdayShort: (i) => weekdayShort(i, language),
+    weekdayLong: (i) => weekdayLong(i, language),
+    weekLabel: (w) => formatWeekLabel(w, language)
+  }
+}
+
+const formats = new Map<Language, Format>()
+
+/** The formatter of a language (the same object each time). */
+export function formatFor(language: Language): Format {
+  let f = formats.get(language)
+  if (!f) {
+    f = makeFormat(language)
+    formats.set(language, f)
+  }
+  return f
+}

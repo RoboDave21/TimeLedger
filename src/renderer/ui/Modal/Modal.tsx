@@ -5,6 +5,7 @@ import { Portal } from '../internal/Portal'
 import { useFocusTrap } from '../internal/useFocusTrap'
 import { useLayer } from '../internal/useLayer'
 import styles from './Modal.module.css'
+import { useT } from '@renderer/i18n'
 
 export interface ModalProps {
   open: boolean
@@ -40,6 +41,7 @@ export function Modal({
   className,
   children
 }: ModalProps) {
+  const t = useT()
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const descId = useId()
@@ -70,7 +72,12 @@ export function Modal({
               )}
             </div>
             {!hideClose && (
-              <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+              <button
+                type="button"
+                className={styles.close}
+                onClick={onClose}
+                aria-label={t('common.close')}
+              >
                 <X size={16} aria-hidden />
               </button>
             )}

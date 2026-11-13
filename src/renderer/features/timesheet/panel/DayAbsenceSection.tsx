@@ -4,22 +4,26 @@
  * "Other absence" (it can be cleared, but not newly chosen).
  */
 import type { DayComputed } from '@shared/rules'
-import type { AbsenceType, DayEntry, IsoDate } from '@shared/types'
+import type { AbsenceType, DayEntry, IsoDate, Language } from '@shared/types'
 import { setAbsence } from '@renderer/data'
+import { translate, useLanguage, useT } from '@renderer/i18n'
 import { Field, HoursInput, SegmentedControl } from '@renderer/ui'
-import { ABSENCE_LABELS, CHOOSABLE_ABSENCES } from '../logic/dayKinds'
+import { absenceLabel, CHOOSABLE_ABSENCES } from '../logic/dayKinds'
 import styles from './DayPanel.module.css'
 
 type Choice = AbsenceType | 'none'
 
-function options(current: AbsenceType | undefined): { value: Choice; label: string }[] {
+function options(
+  lang: Language,
+  current: AbsenceType | undefined
+): { value: Choice; label: string }[] {
   const types =
     current && !CHOOSABLE_ABSENCES.includes(current)
       ? [...CHOOSABLE_ABSENCES, current]
       : CHOOSABLE_ABSENCES
   return [
-    { value: 'none', label: 'None' },
-    ...types.map((type) => ({ value: type, label: ABSENCE_LABELS[type] }))
+    { value: 'none', label: translate(lang, 'common.none') },
+    ...types.map((type) => ({ value: type, label: absenceLabel(lang, type) }))
   ]
 }
 
@@ -31,30 +35,30 @@ export interface DayAbsenceSectionProps {
 
 export function DayAbsenceSection({ date, entry, day }: DayAbsenceSectionProps) {
   const absence = entry?.absence
+  const lang = useLanguage()
+  const t = useT()
   return (
     <section className={styles.section}>
-      <h4 className={styles.sectionTitle}>Absence</h4>
+      <h4 className={styles.sectionTitle}>{t('day.absence.title')}</h4>
       <SegmentedControl<Choice>
         size="sm"
-        aria-label="Absence"
+        aria-label={t('day.absence.title')}
         value={absence?.type ?? 'none'}
         onChange={(v) => setAbsence(date, v === 'none' ? undefined : { type: v, hc: absence?.hc })}
-        options={options(absence?.type)}
+        options={options(lang, absence?.type)}
       />
       {absence && (
         <Field
-          label="Only part of the day"
+          label={t('day.absence.partOfDay')}
           optional
           hint={
-            absence.hc === undefined
-              ? 'Empty = the whole day (the day’s target hours).'
-              : 'Hours covered by the absence; the rest comes from your times.'
+            absence.hc === undefined ? t('day.absence.wholeDayHint') : t('day.absence.hoursHint')
           }
         >
           <HoursInput
             size="sm"
             value={absence.hc ?? null}
-            placeholder={day.targetHc > 0 ? `whole day` : undefined}
+            placeholder={day.targetHc > 0 ? t('day.absence.wholeDay') : undefined}
             onCommit={(hc) => setAbsence(date, { type: absence.type, hc: hc ?? undefined })}
             className={styles.partial}
           />

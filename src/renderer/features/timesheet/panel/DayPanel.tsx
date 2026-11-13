@@ -4,10 +4,10 @@
  * the user clicks other days; previous / next buttons step through the days.
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { addDays, formatDateLong, isoWeekOf, isWeekend } from '@shared/calendar'
+import { addDays, isoWeekOf, isWeekend } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
-import { formatHc } from '@shared/util'
 import { updateDay, useDayComputed, useDayEntry, useSettings } from '@renderer/data'
+import { holidayDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Button, confirm, Drawer, IconButton } from '@renderer/ui'
 import { dayBadges } from '../logic/dayKinds'
 import { closeDayPanel, openDayPanel, useTimesheetUi } from '../state/timesheetUi'
@@ -32,6 +32,9 @@ function DayPanelContent({ date }: { date: IsoDate }) {
   const entry = useDayEntry(date)
   const showWeekends = useSettings().ui.showWeekends
   const focusTimes = useTimesheetUi((s) => s.panelFocus === 'times')
+  const t = useT()
+  const fmt = useFormat()
+  const lang = useLanguage()
 
   const step = (dir: 1 | -1): void => {
     let next = addDays(date, dir)
@@ -42,13 +45,14 @@ function DayPanelContent({ date }: { date: IsoDate }) {
   const clearDay = async (): Promise<void> => {
     const allocated = day.allocatedHc
     const ok = await confirm({
-      title: `Clear ${formatDateLong(date)}?`,
+      title: t('day.panel.clearTitle', { date: fmt.dateLong(date) }),
       message:
-        'Removes the clock times, the absence, manually entered worked hours and the note of this day. ' +
+        t('day.panel.clearMessage') +
+        ' ' +
         (allocated > 0
-          ? `The project hours (${formatHc(allocated)} h) are kept.`
-          : 'There are no project hours on this day.'),
-      confirmLabel: 'Clear day',
+          ? t('day.panel.keepsProjectHours', { hours: fmt.hours(allocated) })
+          : t('day.panel.noProjectHours')),
+      confirmLabel: t('day.panel.clearDay'),
       tone: 'danger'
     })
     if (!ok) return
@@ -61,20 +65,30 @@ function DayPanelContent({ date }: { date: IsoDate }) {
         workedOverrideHc: undefined,
         note: undefined
       }),
-      'Clear day'
+      'clearDay'
     )
   }
 
   const subtitle = (
     <span className={styles.subtitle}>
       <span className={styles.subtitleText}>
-        Week {isoWeekOf(date).week}
-        {day.holiday && ` · ${day.holiday.name}`}
+        {fmt.weekLabel(isoWeekOf(date).week)}
+        {day.holiday && ` · ${holidayDisplayName(day.holiday, lang)}`}
         <DayKindBadges kinds={dayBadges(entry)} className={styles.badges} />
       </span>
       <span className={styles.stepper}>
-        <IconButton icon={ChevronLeft} size="sm" label="Previous day" onClick={() => step(-1)} />
-        <IconButton icon={ChevronRight} size="sm" label="Next day" onClick={() => step(1)} />
+        <IconButton
+          icon={ChevronLeft}
+          size="sm"
+          label={t('day.panel.previous')}
+          onClick={() => step(-1)}
+        />
+        <IconButton
+          icon={ChevronRight}
+          size="sm"
+          label={t('day.panel.next')}
+          onClick={() => step(1)}
+        />
       </span>
     </span>
   )
@@ -83,7 +97,7 @@ function DayPanelContent({ date }: { date: IsoDate }) {
     <Drawer
       open
       onClose={closeDayPanel}
-      title={formatDateLong(date)}
+      title={fmt.dateLong(date)}
       subtitle={subtitle}
       width={PANEL_WIDTH}
       footer={
@@ -99,7 +113,7 @@ function DayPanelContent({ date }: { date: IsoDate }) {
               entry.workedOverrideHc === undefined)
           }
         >
-          Clear day
+          {t('day.panel.clearDay')}
         </Button>
       }
     >

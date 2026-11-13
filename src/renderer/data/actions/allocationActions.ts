@@ -34,7 +34,7 @@ export function setAllocation(date: IsoDate, projectId: string, hc: Hc): boolean
       allocations.splice(index < 0 ? others.length : index, 0, row)
       return { ...e, allocations }
     },
-    'Edit project hours'
+    'editProjectHours'
   )
 }
 
@@ -53,7 +53,7 @@ export function setAllocationNote(date: IsoDate, projectId: string, note: string
       })
       return { ...e, allocations }
     },
-    'Edit project note'
+    'editProjectNote'
   )
 }
 
@@ -78,6 +78,6 @@ export function clearAllocations(date: IsoDate): boolean {
   return updateDay(
     date,
     (e) => (e.allocations.length === 0 ? e : { ...e, allocations: [] }),
-    'Clear project hours'
+    'clearProjectHours'
   )
 }

@@ -6,6 +6,7 @@
  */
 import type { Hc } from '@shared/types'
 import { HoursValue } from '@renderer/common'
+import { useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import styles from './OvertimeValue.module.css'
 
@@ -17,11 +18,16 @@ export interface OvertimeValueProps {
 }
 
 export function OvertimeValue({ hc, unit, className }: OvertimeValueProps) {
+  const t = useT()
   const sign = hc > 0 ? '+' : hc < 0 ? '−' : ''
   return (
     <span className={cx(styles.value, hc > 0 && styles.plus, hc < 0 && styles.minus, className)}>
       {sign && <span aria-hidden>{sign}</span>}
-      {sign && <span className="sr-only">{hc > 0 ? 'plus ' : 'minus '}</span>}
+      {sign && (
+        <span className="sr-only">
+          {hc > 0 ? t('timesheet.figures.plus') : t('timesheet.figures.minus')}{' '}
+        </span>
+      )}
       <HoursValue
         hc={Math.abs(hc)}
         trimZeros

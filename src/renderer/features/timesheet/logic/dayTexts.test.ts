@@ -17,14 +17,14 @@ const day = (date: string, entry?: DayEntry) => computeDay(date, entry, ctx)
 describe('workedExplanation', () => {
   it('is null when the rules did not change anything', () => {
     expect(
-      workedExplanation(day('2026-11-10', dayEntry('2026-11-10', [iv('08:00', '12:00')])))
+      workedExplanation('en', day('2026-11-10', dayEntry('2026-11-10', [iv('08:00', '12:00')])))
     ).toBeNull()
   })
 
   it('explains a deducted break', () => {
     // Tuesday 07:00-16:18 without a break: 9:18 clocked, 0:30 deducted -> 8:48 = 8.80 h
     const d = day('2026-11-10', dayEntry('2026-11-10', [iv('07:00', '16:18')]))
-    expect(workedExplanation(d)).toBe('Clocked 9:18, break deducted 0:30, credited 8.80 h')
+    expect(workedExplanation('en', d)).toBe('Clocked 9:18, break deducted 0:30, credited 8.80 h')
   })
 
   it('mentions frame time and manual overrides', () => {
@@ -32,7 +32,7 @@ describe('workedExplanation', () => {
       '2026-11-13',
       dayEntry('2026-11-13', [iv('06:00', '10:00')], { workedOverrideHc: 400 })
     )
-    expect(workedExplanation(d)).toBe(
+    expect(workedExplanation('en', d)).toBe(
       'Clocked 4:00, outside frame time 0:45, credited 3.25 h, entered manually 4.00 h (rules: 3.25 h)'
     )
   })
@@ -40,13 +40,13 @@ describe('workedExplanation', () => {
 
 describe('dayProblems', () => {
   it('lists only interval problems, not missing data or the allocation state', () => {
-    expect(dayProblems(day('2026-11-10', dayEntry('2026-11-10', [iv('08:00', null)])))).toEqual([
-      'A time interval has no end time'
-    ])
-    expect(dayProblems(day('2026-11-11'))).toEqual([])
-    expect(dayProblems(day('2026-11-12', dayEntry('2026-11-12', [iv('08:00', '12:00')])))).toEqual(
-      []
-    )
+    expect(
+      dayProblems('en', day('2026-11-10', dayEntry('2026-11-10', [iv('08:00', null)])))
+    ).toEqual(['A time interval has no end time'])
+    expect(dayProblems('en', day('2026-11-11'))).toEqual([])
+    expect(
+      dayProblems('en', day('2026-11-12', dayEntry('2026-11-12', [iv('08:00', '12:00')])))
+    ).toEqual([])
   })
 })
 
@@ -54,7 +54,7 @@ describe('dayDetailLines', () => {
   it('lists times, rule effects, target and overtime', () => {
     const date = '2026-11-10'
     const entry = dayEntry(date, [iv('07:00', '16:18')])
-    expect(dayDetailLines(day(date, entry), entry, data.settings.timeRules)).toEqual([
+    expect(dayDetailLines('en', day(date, entry), entry, data.settings.timeRules)).toEqual([
       '07:00-16:18',
       'No break clocked - 30 min deducted automatically',
       'Clocked 9:18, break deducted 0:30, credited 8.80 h',
@@ -86,7 +86,33 @@ describe('dayOvertimeHc', () => {
 
 describe('overtimeTip', () => {
   it('names worked, target and the deducted absences (only when there are any)', () => {
-    expect(overtimeTip(3920, 0, 4000)).toBe('Worked 39.2 h, target 40 h')
-    expect(overtimeTip(3120, 800, 3200)).toBe('Worked 31.2 h, target 32 h (absences 8 h deducted)')
+    expect(overtimeTip('en', 3920, 0, 4000)).toBe('Worked 39.2 h, target 40 h')
+    expect(overtimeTip('en', 3120, 800, 3200)).toBe(
+      'Worked 31.2 h, target 32 h (absences 8 h deducted)'
+    )
+  })
+
+  it('uses German words and the decimal comma', () => {
+    expect(overtimeTip('de', 3120, 800, 3200)).toBe(
+      'Gearbeitet 31,2 h, Soll 32 h (Abwesenheiten 8 h abgezogen)'
+    )
+  })
+})
+
+describe('dayDetailLines in German', () => {
+  it('translates every line and the holiday name', () => {
+    const date = '2026-11-10'
+    const entry = dayEntry(date, [iv('07:00', '16:18', 'homeoffice')])
+    expect(dayDetailLines('de', day(date, entry), entry, data.settings.timeRules)).toEqual([
+      '07:00-16:18 (Homeoffice)',
+      'Keine Pause gestempelt - 30 min automatisch abgezogen',
+      'Gestempelt 9:18, Pause abgezogen 0:30, angerechnet 8,80 h',
+      'Gearbeitet 8,8 h, Soll 8,5 h',
+      'Überstunden +0,3 h'
+    ])
+    const christmas = '2026-12-25'
+    expect(dayDetailLines('de', day(christmas), undefined, data.settings.timeRules)).toContain(
+      'Christtag'
+    )
   })
 })

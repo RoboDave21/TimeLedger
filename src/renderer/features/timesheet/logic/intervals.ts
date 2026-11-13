@@ -1,11 +1,19 @@
 /**
  * Helpers for editing the clock intervals of a day in the day panel: defaults
- * for a new line, per-line validation messages, and finding the day to copy
- * times from.
+ * for a new line, per-line validation messages (language first), and finding
+ * the day to copy times from.
  */
 import { addDays } from '@shared/calendar'
-import type { ClockMinutes, DayEntry, IntervalKind, IsoDate, TimeInterval } from '@shared/types'
+import type {
+  ClockMinutes,
+  DayEntry,
+  IntervalKind,
+  IsoDate,
+  Language,
+  TimeInterval
+} from '@shared/types'
 import { formatClock } from '@shared/util'
+import { translate } from '@renderer/i18n'
 
 /** Start of the first interval of an empty day. */
 export const DEFAULT_START: ClockMinutes = 7 * 60 + 30
@@ -23,17 +31,18 @@ export function newInterval(existing: readonly TimeInterval[]): TimeInterval {
 }
 
 /** Messages per interval (same order as the input); empty array = fine. */
-export function intervalProblems(intervals: readonly TimeInterval[]): string[][] {
+export function intervalProblems(lang: Language, intervals: readonly TimeInterval[]): string[][] {
   return intervals.map((iv, i) => {
     const out: string[] = []
-    if (iv.end === null) out.push('No end time yet')
-    else if (iv.end <= iv.start) out.push('Ends before it starts')
+    if (iv.end === null) out.push(translate(lang, 'day.problems.noEnd'))
+    else if (iv.end <= iv.start) out.push(translate(lang, 'day.problems.endsBefore'))
     else {
       for (let j = 0; j < intervals.length; j++) {
         const other = intervals[j]
         if (j === i || other.end === null || other.end <= other.start) continue
         if (iv.start < other.end && other.start < iv.end) {
-          out.push(`Overlaps ${formatClock(other.start)}-${formatClock(other.end)}`)
+          const params = { from: formatClock(other.start), to: formatClock(other.end) }
+          out.push(translate(lang, 'day.problems.overlaps', params))
         }
       }
     }

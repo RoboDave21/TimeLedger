@@ -10,6 +10,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import { isBrowserPreview } from '@renderer/data'
+import type { MessageKey } from '@renderer/i18n'
 import { BookingView } from '@renderer/features/booking/BookingView'
 import { GalleryView } from '@renderer/features/gallery/GalleryView'
 import { ImportView } from '@renderer/features/importer/ImportView'
@@ -28,7 +29,8 @@ import type { ViewId } from './navStore'
 
 export interface ViewDef {
   id: ViewId
-  label: string
+  /** Dictionary key of the view's name (sidebar, title, tooltips). */
+  labelKey: MessageKey
   icon: LucideIcon
   component: ComponentType
   /** Keyboard shortcut, e.g. "Ctrl+1" (handled in shortcuts.ts, shown in tooltips). */
@@ -42,35 +44,53 @@ export interface ViewDef {
 export const VIEWS: ViewDef[] = [
   {
     id: 'timesheet',
-    label: 'Timesheet',
+    labelKey: 'shell.views.timesheet',
     icon: CalendarDays,
     component: TimesheetView,
     shortcut: 'Ctrl+1'
   },
-  { id: 'booking', label: 'Booking', icon: Receipt, component: BookingView, shortcut: 'Ctrl+2' },
+  {
+    id: 'booking',
+    labelKey: 'shell.views.booking',
+    icon: Receipt,
+    component: BookingView,
+    shortcut: 'Ctrl+2'
+  },
   {
     id: 'insights',
-    label: 'Insights',
+    labelKey: 'shell.views.insights',
     icon: ChartColumn,
     component: InsightsView,
     shortcut: 'Ctrl+3'
   },
   {
     id: 'projects',
-    label: 'Projects',
+    labelKey: 'shell.views.projects',
     icon: FolderKanban,
     component: ProjectsView,
     shortcut: 'Ctrl+4'
   },
-  { id: 'import', label: 'Import', icon: Import, component: ImportView, shortcut: 'Ctrl+5' },
+  {
+    id: 'import',
+    labelKey: 'shell.views.import',
+    icon: Import,
+    component: ImportView,
+    shortcut: 'Ctrl+5'
+  },
   {
     id: 'settings',
-    label: 'Settings',
+    labelKey: 'shell.views.settings',
     icon: Settings,
     component: SettingsView,
     shortcut: 'Ctrl+6'
   },
-  { id: 'gallery', label: 'UI gallery', icon: Component, component: GalleryView, devOnly: true }
+  {
+    id: 'gallery',
+    labelKey: 'shell.views.gallery',
+    icon: Component,
+    component: GalleryView,
+    devOnly: true
+  }
 ]
 
 /** Dev-only views are visible in `npm run dev` and the browser preview. */

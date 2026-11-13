@@ -4,6 +4,7 @@ import type { ClockMinutes } from '@shared/types'
 import { cx } from '../internal/cx'
 import styles from './Input.module.css'
 import { useCommitInput } from './useCommitInput'
+import { useT } from '@renderer/i18n'
 
 export interface ClockInputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -35,6 +36,7 @@ export function ClockInput({
   ref,
   ...rest
 }: ClockInputProps) {
+  const t = useT()
   const { invalid, inputProps } = useCommitInput<ClockMinutes>({
     value,
     format: formatClock,
@@ -56,7 +58,7 @@ export function ClockInput({
       aria-invalid={invalid || invalidProp || undefined}
       className={cx(styles.control, styles.numeric, styles[size], className)}
       {...rest}
-      title={invalid ? 'Enter a time like 7:30, 0730 or 7' : rest.title}
+      title={invalid ? t('ui.clockHint') : rest.title}
       {...inputProps}
     />
   )

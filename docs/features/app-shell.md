@@ -8,7 +8,8 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
 - At startup the app loads all data (`initStore()`), shows a short loading state,
   or a full-page error with "Try again" if loading fails.
 - On the left is the **sidebar** with the six screens, undo/redo, the save status,
-  the theme switch and a button to collapse it to icons (remembered).
+  the theme switch, the language menu (System / English / Deutsch) and a button to
+  collapse it to icons (remembered).
 - At the top is the **top bar**: the screen title, room for the screen's own
   controls, and two always-visible figures: **Flextime** balance today and
   **Vacation** left this year. (There is no "To assign" figure: hours not on a
@@ -20,10 +21,11 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
 ## Structure
 
 ```
-App.tsx              initStore once, theme, loading/error/shell
+App.tsx              initStore once, theme, language, loading/error/shell
 └ AppShell.tsx       layout; mounts ToastViewport + ConfirmHost; global shortcuts
   ├ Sidebar/         Sidebar.tsx (nav from the registry), SidebarFooter.tsx
-  │                  (SaveIndicator, undo/redo, theme, collapse), useSidebarCollapsed.ts
+  │                  (SaveIndicator, undo/redo, theme, collapse), LanguageMenu.tsx,
+  │                  useSidebarCollapsed.ts
   ├ TopBar/          TopBar.tsx (title, view slot, chips), StatusChips.tsx,
   │                  StatusChip.tsx, useStatusFigures.ts (the two numbers)
   ├ Banner           when systemInfo.corruptFiles is non-empty
@@ -49,8 +51,10 @@ they may import (everything else there imports the features).
 
 1. Create `src/renderer/features/<name>/<Name>View.tsx` exporting `<Name>View`.
 2. Add its id to `ViewId` in `navStore.ts`.
-3. Add one line to `VIEWS` in `views.ts`: `{ id, label, icon, component, shortcut?,
-   devOnly?, fullBleed? }`. The sidebar, the title and the shortcut follow from it.
+3. Add one line to `VIEWS` in `views.ts`: `{ id, labelKey, icon, component, shortcut?,
+   devOnly?, fullBleed? }` - `labelKey` is a dictionary key (`shell.views.<id>`, in
+   `i18n/en/shell.ts` and `i18n/de/shell.ts`). The sidebar, the title and the
+   shortcut follow from it.
 4. Update `docs/CODEMAP.md`.
 
 The content area is a scroll container with page padding (`--space-5` top,
@@ -88,6 +92,18 @@ into the top bar via a portal and disappear with the view. Keep them compact
   The settings value takes over once the data has loaded.
 - The sidebar button cycles System -> Light -> Dark (`updateUi`). Like every
   settings change this is one undo step.
+
+## Language
+
+- `settings.ui.language` is `'system' | 'en' | 'de'`; `system` means German when the
+  Windows / browser language starts with "de", otherwise English. Like the theme, the
+  last preference is cached in localStorage and applied in `main.tsx` before React
+  renders (`<html lang>` is set too); the settings value takes over once data loaded.
+- The language button in the sidebar footer opens a menu System / English / Deutsch
+  (`LanguageMenu.tsx`, `updateUi`, one undo step). Every text of the shell comes
+  from the dictionaries, see `docs/features/languages.md`.
+- Undo/redo tooltips show the step's name in the current language ("Rückgängig:
+  Zeiten bearbeiten"); shortcut key caps read "Strg" in German.
 
 ## Dev-only
 

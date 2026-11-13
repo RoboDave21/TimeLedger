@@ -5,18 +5,20 @@
  * cannot do anything.
  */
 import { Copy } from 'lucide-react'
+import { useT } from '@renderer/i18n'
 import { Button, Tooltip } from '@renderer/ui'
 import { runLikeLastWeek } from '../state/weekEdits'
 import type { WeekModel } from './useWeekModel'
 import styles from './WeekGrid.module.css'
 
 export function LikeLastWeekButton({ model }: { model: WeekModel }) {
+  const t = useT()
   const reason = !model.previousHasHours
-    ? 'Last week has no hours on active projects'
+    ? t('timesheet.week.noLastWeekHours')
     : model.summary.workedHc === 0
-      ? 'This week has no worked hours yet'
+      ? t('timesheet.week.noWorkedHours')
       : null
-  const tip = reason ?? "Assigns last week's project shares to this week as whole-week hours"
+  const tip = reason ?? t('timesheet.week.likeLastWeekTip')
   const run = (): void => void runLikeLastWeek(model.segment, model.summary.weekAssignedHc)
   return (
     <Tooltip content={tip} describe={false}>
@@ -28,9 +30,13 @@ export function LikeLastWeekButton({ model }: { model: WeekModel }) {
           icon={Copy}
           disabled={reason !== null}
           onClick={run}
-          aria-label={reason ? `Like last week (${reason})` : 'Like last week'}
+          aria-label={
+            reason
+              ? t('timesheet.week.likeLastWeekReason', { reason })
+              : t('timesheet.week.likeLastWeek')
+          }
         >
-          Like last week
+          {t('timesheet.week.likeLastWeek')}
         </Button>
       </span>
     </Tooltip>

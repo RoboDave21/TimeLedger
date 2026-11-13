@@ -9,7 +9,7 @@ import type {
   UiSettings,
   VacationSettings
 } from '@shared/types'
-import { commit } from '../history'
+import { commit, type UndoLabel } from '../history'
 import { assertHc, sameJson } from './validate'
 
 /**
@@ -19,7 +19,7 @@ import { assertHc, sameJson } from './validate'
 
 export function updateSettings(
   updater: (s: Settings) => Settings,
-  label = 'Change settings'
+  label: UndoLabel = 'changeSettings'
 ): boolean {
   return commit(label, (data) => {
     const next = updater(data.settings)
@@ -29,42 +29,33 @@ export function updateSettings(
 }
 
 export function updateProfile(patch: Partial<Profile>): boolean {
-  return updateSettings((s) => ({ ...s, profile: { ...s.profile, ...patch } }), 'Edit profile')
+  return updateSettings((s) => ({ ...s, profile: { ...s.profile, ...patch } }), 'editProfile')
 }
 
 export function updateUi(patch: Partial<UiSettings>): boolean {
-  return updateSettings((s) => ({ ...s, ui: { ...s.ui, ...patch } }), 'Change display settings')
+  return updateSettings((s) => ({ ...s, ui: { ...s.ui, ...patch } }), 'changeDisplay')
 }
 
 export function updateBookingSettings(patch: Partial<BookingSettings>): boolean {
-  return updateSettings(
-    (s) => ({ ...s, booking: { ...s.booking, ...patch } }),
-    'Change booking settings'
-  )
+  return updateSettings((s) => ({ ...s, booking: { ...s.booking, ...patch } }), 'changeBooking')
 }
 
 export function updateTimeRules(patch: Partial<TimeRules>): boolean {
   return updateSettings(
     (s) => ({ ...s, timeRules: { ...s.timeRules, ...patch } }),
-    'Change time rules'
+    'changeTimeRules'
   )
 }
 
 export function updateFlextimeSettings(patch: Partial<FlextimeSettings>): boolean {
   if (patch.startBalanceHc !== undefined) assertHc(patch.startBalanceHc, 'Start balance', true)
-  return updateSettings(
-    (s) => ({ ...s, flextime: { ...s.flextime, ...patch } }),
-    'Change flextime settings'
-  )
+  return updateSettings((s) => ({ ...s, flextime: { ...s.flextime, ...patch } }), 'changeFlextime')
 }
 
 export function updateVacationSettings(patch: Partial<VacationSettings>): boolean {
   if (patch.entitlementHcPerYear !== undefined)
     assertHc(patch.entitlementHcPerYear, 'Vacation entitlement')
-  return updateSettings(
-    (s) => ({ ...s, vacation: { ...s.vacation, ...patch } }),
-    'Change vacation settings'
-  )
+  return updateSettings((s) => ({ ...s, vacation: { ...s.vacation, ...patch } }), 'changeVacation')
 }
 
 /** Target hours per weekday, Monday first. */
@@ -73,6 +64,6 @@ export function setTargetHcByWeekday(targets: PerWeekday<Hc>): boolean {
   targets.forEach((hc) => assertHc(hc, 'Target hours'))
   return updateSettings(
     (s) => ({ ...s, targetHcByWeekday: [...targets] as PerWeekday<Hc> }),
-    'Change target hours'
+    'changeTargets'
   )
 }

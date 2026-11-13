@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { IsoDate } from '@shared/types'
 import { setDayNote } from '@renderer/data'
+import { useT } from '@renderer/i18n'
 import { TextArea } from '@renderer/ui'
 import styles from './DayPanel.module.css'
 
@@ -12,6 +13,7 @@ export interface DayNoteSectionProps {
 
 export function DayNoteSection({ date, note }: DayNoteSectionProps) {
   const [text, setText] = useState(note)
+  const t = useT()
   // Follow outside changes (undo, Clear day) while the user is not typing.
   const [shown, setShown] = useState(note)
   if (note !== shown) {
@@ -20,12 +22,12 @@ export function DayNoteSection({ date, note }: DayNoteSectionProps) {
   }
   return (
     <section className={styles.section}>
-      <h4 className={styles.sectionTitle}>Note</h4>
+      <h4 className={styles.sectionTitle}>{t('day.note.title')}</h4>
       <TextArea
         rows={3}
         value={text}
-        placeholder="Comment for this day"
-        aria-label="Note for this day"
+        placeholder={t('day.note.placeholder')}
+        aria-label={t('day.note.label')}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => {
           if (text.trim() !== note) setDayNote(date, text)

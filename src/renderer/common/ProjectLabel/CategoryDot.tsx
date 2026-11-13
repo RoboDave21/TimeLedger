@@ -1,4 +1,5 @@
 import type { Category } from '@shared/types'
+import { categoryDisplayName, useLanguage } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import styles from './ProjectLabel.module.css'
 
@@ -18,11 +19,12 @@ export interface CategoryDotProps {
  */
 export function CategoryDot({ category, color, size = 'sm', className }: CategoryDotProps) {
   const fill = color ?? category?.color
+  const language = useLanguage()
   return (
     <span
       className={cx(styles.dot, styles[`dot-${size}`], !fill && styles.dotEmpty, className)}
       style={fill ? { background: fill } : undefined}
-      title={category?.name}
+      title={category ? categoryDisplayName(category, language) : undefined}
       aria-hidden
     />
   )

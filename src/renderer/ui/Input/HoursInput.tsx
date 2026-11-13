@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, Ref } from 'react'
 import { formatHc, parseHoursInput } from '@shared/util'
+import { useFormat, useT } from '@renderer/i18n'
 import type { Hc } from '@shared/types'
 import { cx } from '../internal/cx'
 import styles from './Input.module.css'
@@ -27,7 +28,8 @@ export interface HoursInputProps extends Omit<
 }
 
 /**
- * Hours field. Accepts "8", "8,5", "8.5", ".5" and "8:30"; shows "8.50".
+ * Hours field. Accepts "8", "8,5", "8.5", ".5" and "8:30" in both languages;
+ * shows "8.50" (English) or "8,50" (German).
  * Commits on Enter / Tab / blur, Escape reverts, all text is selected on focus.
  * Forwards `onKeyDown` (called after Enter has committed) and `ref`, so a grid
  * can move the focus with arrow keys or Enter.
@@ -48,9 +50,11 @@ export function HoursInput({
   ref,
   ...rest
 }: HoursInputProps) {
+  const t = useT()
+  const fmt = useFormat()
   const { invalid, inputProps } = useCommitInput<Hc>({
     value,
-    format: (hc) => formatHc(hc, { decimals, trimZeros }),
+    format: (hc) => formatHc(hc, { decimals, trimZeros, separator: fmt.decimalSeparator }),
     parse: (text) => parseHoursInput(text, maxHc),
     onCommit,
     allowEmpty,
@@ -68,7 +72,7 @@ export function HoursInput({
       aria-invalid={invalid || invalidProp || undefined}
       className={cx(styles.control, styles.numeric, styles[size], className)}
       {...rest}
-      title={invalid ? 'Enter hours like 8, 8.5, 8,5 or 8:30' : rest.title}
+      title={invalid ? t('ui.hoursHint') : rest.title}
       {...inputProps}
     />
   )

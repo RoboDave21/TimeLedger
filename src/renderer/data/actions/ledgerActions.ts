@@ -32,7 +32,7 @@ export function addHoliday(holiday: Holiday): boolean {
   assertDate(holiday.date)
   const name = assertNonEmpty(holiday.name, 'Holiday name')
   const year = holiday.date.slice(0, 4)
-  return commit('Add holiday', (data) => {
+  return commit('addHoliday', (data) => {
     const base = ensureHolidayYear(data.holidays, Number(year))[year]
     const existing = base.find((h) => h.date === holiday.date)
     if (existing?.name === name && data.holidays[year]) return data
@@ -48,7 +48,7 @@ export function addHoliday(holiday: Holiday): boolean {
 export function removeHoliday(date: IsoDate): boolean {
   assertDate(date)
   const year = date.slice(0, 4)
-  return commit('Remove holiday', (data) => {
+  return commit('removeHoliday', (data) => {
     const list = data.holidays[year]
     if (!list?.some((h) => h.date === date)) return data
     return withHolidayList(
@@ -63,7 +63,7 @@ export function removeHoliday(date: IsoDate): boolean {
 export function regenerateHolidayYear(year: number): boolean {
   if (!Number.isInteger(year) || year < 1900 || year > 9999)
     throw new Error(`Invalid year: ${year}`)
-  return commit('Reset holidays', (data) => {
+  return commit('resetHolidays', (data) => {
     const generated = austrianHolidays(year)
     if (sameJson(generated, data.holidays[String(year)])) return data
     return withHolidayList(data, String(year), generated)
@@ -99,7 +99,7 @@ export function addAdjustment(kind: AdjustmentKind, input: AdjustmentInput): str
     hc: input.hc,
     note: input.note.trim()
   }
-  commit('Add correction', (data) =>
+  commit('addCorrection', (data) =>
     withAdjustments(data, kind, [...data.adjustments[kind], adjustment])
   )
   return adjustment.id
@@ -111,7 +111,7 @@ export function updateAdjustment(
   patch: Partial<AdjustmentInput>
 ): boolean {
   checkAdjustment(patch)
-  return commit('Edit correction', (data) => {
+  return commit('editCorrection', (data) => {
     const list = data.adjustments[kind]
     const index = list.findIndex((a) => a.id === id)
     if (index < 0) return data
@@ -126,7 +126,7 @@ export function updateAdjustment(
 }
 
 export function removeAdjustment(kind: AdjustmentKind, id: string): boolean {
-  return commit('Remove correction', (data) => {
+  return commit('removeCorrection', (data) => {
     const list = data.adjustments[kind]
     if (!list.some((a) => a.id === id)) return data
     return withAdjustments(
@@ -143,14 +143,14 @@ export function removeAdjustment(kind: AdjustmentKind, id: string): boolean {
 export function addBookingRecord(record: BookingRecord): boolean {
   assertDate(record.from)
   assertDate(record.to)
-  return commit('Mark as booked', (data) => {
+  return commit('markBooked', (data) => {
     if (data.bookings.records.some((r) => r.id === record.id)) return data
     return { ...data, bookings: { ...data.bookings, records: [...data.bookings.records, record] } }
   })
 }
 
 export function removeBookingRecord(id: string): boolean {
-  return commit('Remove booking', (data) => {
+  return commit('removeBooking', (data) => {
     const records = data.bookings.records
     if (!records.some((r) => r.id === id)) return data
     return { ...data, bookings: { ...data.bookings, records: records.filter((r) => r.id !== id) } }

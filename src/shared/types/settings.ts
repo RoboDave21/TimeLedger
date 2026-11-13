@@ -69,8 +69,16 @@ export interface BookingSettings {
   includeHeaderRow: boolean
 }
 
+/** A language the user interface is available in. */
+export type Language = 'en' | 'de'
+
+/** Language preference: 'system' follows the operating system (German if it is German). */
+export type LanguageSetting = 'system' | Language
+
 export interface UiSettings {
   theme: 'system' | 'light' | 'dark'
+  /** Language of the user interface (not of the SAP booking text, see BookingSettings). */
+  language: LanguageSetting
   /** Show Saturday/Sunday columns even when they hold no data. */
   showWeekends: boolean
 }

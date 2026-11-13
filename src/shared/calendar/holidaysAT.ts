@@ -1,4 +1,4 @@
-import type { Holiday, IsoDate } from '../types'
+import type { Holiday, HolidayKey, IsoDate } from '../types'
 import { addDays, toIsoDate } from './dates'
 
 /**
@@ -35,22 +35,39 @@ export function austrianHolidays(year: number, opts: AustrianHolidayOptions = {}
   const easter = easterSunday(year)
   const d = (month: number, day: number): IsoDate => toIsoDate(year, month, day)
   const list: Holiday[] = [
-    { date: d(1, 1), name: "New Year's Day" },
-    { date: d(1, 6), name: 'Epiphany' },
-    { date: addDays(easter, 1), name: 'Easter Monday' },
-    { date: d(5, 1), name: 'Labour Day' },
-    { date: addDays(easter, 39), name: 'Ascension Day' },
-    { date: addDays(easter, 50), name: 'Whit Monday' },
-    { date: addDays(easter, 60), name: 'Corpus Christi' },
-    { date: d(8, 15), name: 'Assumption Day' },
-    { date: d(10, 26), name: 'National Day' },
-    { date: d(11, 1), name: "All Saints' Day" },
-    { date: d(12, 8), name: 'Immaculate Conception' },
-    { date: d(12, 25), name: 'Christmas Day' },
-    { date: d(12, 26), name: "St. Stephen's Day" }
+    { date: d(1, 1), name: "New Year's Day", key: 'newYear' },
+    { date: d(1, 6), name: 'Epiphany', key: 'epiphany' },
+    { date: addDays(easter, 1), name: 'Easter Monday', key: 'easterMonday' },
+    { date: d(5, 1), name: 'Labour Day', key: 'labourDay' },
+    { date: addDays(easter, 39), name: 'Ascension Day', key: 'ascension' },
+    { date: addDays(easter, 50), name: 'Whit Monday', key: 'whitMonday' },
+    { date: addDays(easter, 60), name: 'Corpus Christi', key: 'corpusChristi' },
+    { date: d(8, 15), name: 'Assumption Day', key: 'assumption' },
+    { date: d(10, 26), name: 'National Day', key: 'nationalDay' },
+    { date: d(11, 1), name: "All Saints' Day", key: 'allSaints' },
+    { date: d(12, 8), name: 'Immaculate Conception', key: 'immaculateConception' },
+    { date: d(12, 25), name: 'Christmas Day', key: 'christmas' },
+    { date: d(12, 26), name: "St. Stephen's Day", key: 'stStephen' }
   ]
   if (opts.includeCompanyDays ?? true) {
-    list.push({ date: d(12, 24), name: 'Christmas Eve' }, { date: d(12, 31), name: "New Year's Eve" })
+    list.push(
+      { date: d(12, 24), name: 'Christmas Eve', key: 'christmasEve' },
+      { date: d(12, 31), name: "New Year's Eve", key: 'newYearsEve' }
+    )
   }
   return list.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+}
+
+/**
+ * The built-in key of a stored holiday when it is still exactly the generated
+ * one: same date and the unchanged English default name (older data without a
+ * `key` is recognised the same way). Returns null for holidays the user added
+ * or renamed - those keep their stored name everywhere.
+ */
+export function builtInHolidayKey(holiday: Holiday): HolidayKey | null {
+  const year = Number(holiday.date.slice(0, 4))
+  const generated = austrianHolidays(year).find((h) => h.date === holiday.date)
+  if (!generated?.key || generated.name !== holiday.name) return null
+  if (holiday.key !== undefined && holiday.key !== generated.key) return null
+  return generated.key
 }

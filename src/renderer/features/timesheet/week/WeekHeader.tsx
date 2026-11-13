@@ -8,6 +8,7 @@
  */
 import { ChevronRight } from 'lucide-react'
 import { goTo } from '@renderer/app/navStore'
+import { useLanguage, useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import { otherHalf, segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { BookingMark } from './BookingMark'
@@ -24,21 +25,23 @@ export interface WeekHeaderProps {
 
 export function WeekHeader({ model, onToggle }: WeekHeaderProps) {
   const { monday, summary } = model
-  const title = weekTitle(monday)
-  const half = otherHalf(model.segment)
+  const lang = useLanguage()
+  const t = useT()
+  const title = weekTitle(lang, monday)
+  const half = otherHalf(lang, model.segment)
   return (
     <div className={cx(styles.line, styles.open)}>
       <button
         type="button"
         className={cx(styles.cells, styles.cellsTitle)}
         aria-expanded
-        aria-label={`${title}, collapse`}
+        aria-label={t('timesheet.week.collapse', { week: title })}
         onClick={onToggle}
       >
         <ChevronRight size={16} className={styles.chevron} aria-hidden />
         <span className={styles.title}>{title}</span>
         <span className={styles.range}>
-          {segmentRangeLabel(model.segment, model.saturdayHasData, model.sundayHasData)}
+          {segmentRangeLabel(lang, model.segment, model.saturdayHasData, model.sundayHasData)}
         </span>
       </button>
       <span className={styles.headerMain}>

@@ -1,5 +1,6 @@
 import { Check, CloudAlert, RotateCw } from 'lucide-react'
 import { flushNow, useSaveState } from '@renderer/data'
+import { useT } from '@renderer/i18n'
 import { Button, Spinner, Tooltip, cx } from '@renderer/ui'
 import styles from './SaveIndicator.module.css'
 
@@ -9,18 +10,13 @@ export interface SaveIndicatorProps {
   className?: string
 }
 
-const TEXT = {
-  saved: 'All changes saved',
-  busy: 'Saving...',
-  error: 'Not saved - the last save failed'
-}
-
 /**
  * Quiet save status: "Saved" (normal), "Saving..." (briefly after each edit),
  * or a red "Not saved" with Retry when writing the files failed.
  */
 export function SaveIndicator({ compact, className }: SaveIndicatorProps) {
   const state = useSaveState()
+  const t = useT()
   const kind = state === 'error' ? 'error' : state === 'saved' ? 'saved' : 'busy'
   const icon =
     kind === 'saved' ? (
@@ -30,20 +26,31 @@ export function SaveIndicator({ compact, className }: SaveIndicatorProps) {
     ) : (
       <CloudAlert size={14} aria-hidden />
     )
-  const label = kind === 'saved' ? 'Saved' : kind === 'busy' ? 'Saving...' : 'Not saved'
+  const label =
+    kind === 'saved'
+      ? t('ui.save.saved')
+      : kind === 'busy'
+        ? t('ui.save.saving')
+        : t('ui.save.notSaved')
+  const tip =
+    kind === 'saved'
+      ? t('ui.save.savedTip')
+      : kind === 'busy'
+        ? t('ui.save.saving')
+        : t('ui.save.errorTip')
 
   return (
     <div className={cx(styles.root, styles[kind], className)} role="status" aria-live="polite">
       {compact ? (
-        <Tooltip content={TEXT[kind]} placement="right">
-          <span className={styles.icon} tabIndex={0} aria-label={TEXT[kind]}>
+        <Tooltip content={tip} placement="right">
+          <span className={styles.icon} tabIndex={0} aria-label={tip}>
             {icon}
           </span>
         </Tooltip>
       ) : (
         <>
           <span className={styles.icon}>{icon}</span>
-          <span className={styles.label} title={TEXT[kind]}>
+          <span className={styles.label} title={tip}>
             {label}
           </span>
         </>
@@ -54,10 +61,10 @@ export function SaveIndicator({ compact, className }: SaveIndicatorProps) {
           variant="ghost"
           icon={RotateCw}
           onClick={() => void flushNow()}
-          aria-label="Retry saving"
+          aria-label={t('ui.save.retryLabel')}
           className={styles.retry}
         >
-          {compact ? undefined : 'Retry'}
+          {compact ? undefined : t('common.retry')}
         </Button>
       )}
     </div>

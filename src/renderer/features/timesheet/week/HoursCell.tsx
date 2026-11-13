@@ -10,8 +10,8 @@
  */
 import { memo, useRef, useState, type KeyboardEvent } from 'react'
 import type { Hc, IsoDate } from '@shared/types'
-import { formatHc } from '@shared/util'
 import { fillRemaining, fillWeekRemaining, setAllocation } from '@renderer/data'
+import { useFormat, useT, type Format, type Translate } from '@renderer/i18n'
 import { HoursInput, toast, Tooltip, cx } from '@renderer/ui'
 import { cellKey, weekColumnKey, type GridMove } from '../logic/gridNav'
 import { moveFocus } from '../state/gridFocus'
@@ -44,17 +44,18 @@ const NAV_KEYS: Record<string, GridMove> = { ArrowUp: 'up', ArrowDown: 'down' }
 /** Week-level hours may be larger than a day (7 x 24 h). */
 const MAX_WEEK_HC: Hc = 7 * 2400
 
-const hours = (hc: Hc) => formatHc(hc, { trimZeros: true })
-
-function bookedText(bookedHc: Hc, hc: Hc): string | null {
+function bookedText(t: Translate, fmt: Format, bookedHc: Hc, hc: Hc): string | null {
   if (bookedHc === 0) return null
-  if (bookedHc === hc) return `Booked ${hours(bookedHc)} h`
-  return `Booked ${hours(bookedHc)} h, now ${hours(hc)} h`
+  const hours = (v: Hc) => fmt.hours(v, { trimZeros: true })
+  if (bookedHc === hc) return t('timesheet.cell.booked', { hours: hours(bookedHc) })
+  return t('timesheet.cell.bookedChanged', { booked: hours(bookedHc), now: hours(hc) })
 }
 
 function HoursCellImpl(p: HoursCellProps) {
   const { date, weekStart, projectId, hc } = p
   const openMenu = useTimesheetMenu()
+  const t = useT()
+  const fmt = useFormat()
   const wrapRef = useRef<HTMLDivElement>(null)
   const [noteOpen, setNoteOpen] = useState(false)
   const pos = { date: weekStart ? weekColumnKey(weekStart) : date, projectId }
@@ -66,9 +67,8 @@ function HoursCellImpl(p: HoursCellProps) {
   const fill = (): void => {
     if (weekStart) {
       if (fillWeekRemaining(weekStart, projectId) === 0)
-        toast.info('Nothing left to assign in this week')
-    } else if (fillRemaining(date, projectId) === 0)
-      toast.info('Nothing left to assign on this day')
+        toast.info(t('timesheet.cell.nothingLeftWeek'))
+    } else if (fillRemaining(date, projectId) === 0) toast.info(t('timesheet.cell.nothingLeftDay'))
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
@@ -104,7 +104,7 @@ function HoursCellImpl(p: HoursCellProps) {
     }
   }
 
-  const tooltip = [p.note, bookedText(p.bookedHc, hc)].filter(Boolean).join(' · ')
+  const tooltip = [p.note, bookedText(t, fmt, p.bookedHc, hc)].filter(Boolean).join(' · ')
   const bookedChanged = p.bookedHc > 0 && p.bookedHc !== hc
 
   return (
@@ -121,21 +121,29 @@ function HoursCellImpl(p: HoursCellProps) {
             onDoubleClick={fill}
             onContextMenu={(e) =>
               openMenu(e, [
-                { label: 'Fill the rest', shortcut: 'R', onSelect: fill },
-                { label: 'Clear', disabled: hc === 0, onSelect: () => set(0) },
+                { label: t('timesheet.cell.fillRest'), shortcut: 'R', onSelect: fill },
+                { label: t('common.clear'), disabled: hc === 0, onSelect: () => set(0) },
                 ...(weekStart
                   ? []
                   : [
                       {
-                        label: p.note ? 'Edit note...' : 'Note...',
+                        label: p.note ? t('timesheet.cell.editNote') : t('timesheet.cell.note'),
                         disabled: hc === 0,
                         onSelect: () => setNoteOpen(true)
                       }
                     ])
               ])
             }
-            placeholder={p.remainingHc > 0 ? `Rest ${hours(p.remainingHc)}` : undefined}
-            aria-label={p.note ? `${p.ariaLabel}, note: ${p.note}` : p.ariaLabel}
+            placeholder={
+              p.remainingHc > 0
+                ? t('timesheet.cell.rest', { hours: fmt.hours(p.remainingHc, { trimZeros: true }) })
+                : undefined
+            }
+            aria-label={
+              p.note
+                ? t('timesheet.cell.withNote', { label: p.ariaLabel, note: p.note })
+                : p.ariaLabel
+            }
             data-cell={cellKey(pos)}
             className={styles.input}
           />

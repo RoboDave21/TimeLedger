@@ -1,9 +1,32 @@
 import type { Hc, IsoDate } from './units'
 
 /** A public or company holiday. Target hours are 0 on these days. */
+/** Stable ids of the built-in Austrian holidays (the UI translates them). */
+export type HolidayKey =
+  | 'newYear'
+  | 'epiphany'
+  | 'easterMonday'
+  | 'labourDay'
+  | 'ascension'
+  | 'whitMonday'
+  | 'corpusChristi'
+  | 'assumption'
+  | 'nationalDay'
+  | 'allSaints'
+  | 'immaculateConception'
+  | 'christmasEve'
+  | 'christmas'
+  | 'stStephen'
+  | 'newYearsEve'
+
 export interface Holiday {
   date: IsoDate
   name: string
+  /**
+   * Set on holidays generated from the built-in calendar (optional, older data
+   * has none). The UI shows the translated name while `name` is unchanged.
+   */
+  key?: HolidayKey
 }
 
 /**

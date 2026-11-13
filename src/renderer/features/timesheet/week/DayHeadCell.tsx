@@ -12,11 +12,12 @@
  */
 import { useState } from 'react'
 import { StickyNote, Coffee, TriangleAlert } from 'lucide-react'
-import { parseIsoDate, WEEKDAY_SHORT } from '@shared/calendar'
+import { parseIsoDate } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate, TimeRules } from '@shared/types'
 import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { setIntervals } from '@renderer/data'
+import { holidayDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, SplitBar, Tooltip } from '@renderer/ui'
 import { dayBadges } from '../logic/dayKinds'
 import { dayDetailLines, dayOvertimeHc, dayProblems } from '../logic/dayTexts'
@@ -53,13 +54,16 @@ function needsTimes(d: DayComputed, entry: DayEntry | undefined, today: IsoDate)
 
 export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: DayHeadCellProps) {
   const openMenu = useTimesheetMenu()
+  const lang = useLanguage()
+  const t = useT()
+  const fmt = useFormat()
   // While the break icon is hovered, its own tooltip replaces the day tooltip.
   const [onIcon, setOnIcon] = useState(false)
   const { day } = parseIsoDate(d.date)
-  const problems = dayProblems(d)
+  const problems = dayProblems(lang, d)
   const empty = needsTimes(d, entry, today)
-  const lines = dayDetailLines(d, entry, rules)
-  const brk = breakNote(d, rules, entry?.intervals ?? [])
+  const lines = dayDetailLines(lang, d, entry, rules)
+  const brk = breakNote(lang, d, rules, entry?.intervals ?? [])
   const breakDeducted = d.breakDeductMin > 0 && brk !== null
   const overtime = dayOvertimeHc(d)
   const open = (): void => {
@@ -68,7 +72,7 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
       openDayPanel(d.date, 'times')
     } else openDayPanel(d.date)
   }
-  const name = d.holiday?.name ?? null
+  const name = d.holiday ? holidayDisplayName(d.holiday, lang) : null
   const segments = (entry?.allocations ?? []).map((a) => ({
     key: a.projectId,
     value: a.hc,
@@ -92,8 +96,11 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
           type="button"
           className={cx(grid.cellButton, styles.head)}
           onClick={open}
-          onContextMenu={(e) => openMenu(e, dayMenu(d.date, entry))}
-          aria-label={`${dayName(d.date)}. ${lines.join('. ')}. Open day details`}
+          onContextMenu={(e) => openMenu(e, dayMenu(lang, d.date, entry))}
+          aria-label={t('timesheet.dayHead.label', {
+            day: dayName(lang, d.date),
+            details: lines.join('. ')
+          })}
         >
           <span className={cx(styles.lineTitle, styles.titleLine)}>
             {problems.length > 0 && <TriangleAlert size={13} className={styles.warn} aria-hidden />}
@@ -109,8 +116,8 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
               </Tooltip>
             )}
             {entry?.note && <StickyNote size={12} className={styles.noteIcon} aria-hidden />}
-            <span className={styles.weekday}>{WEEKDAY_SHORT[d.weekday]}</span>
-            <span className={styles.dayNum}>{day}</span>
+            <span className={styles.weekday}>{fmt.weekdayShort(d.weekday)}</span>
+            <span className={styles.dayNum}>{lang === 'de' ? `${day}.` : day}</span>
           </span>
           <span className={cx(styles.lineValue, styles.value)}>
             {d.workOnlyHc > 0 ? (

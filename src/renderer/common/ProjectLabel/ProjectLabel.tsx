@@ -1,6 +1,7 @@
 import { Archive } from 'lucide-react'
 import type { Category, Project } from '@shared/types'
 import { useCategoriesById } from '@renderer/data'
+import { useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import { CategoryDot } from './CategoryDot'
 import styles from './ProjectLabel.module.css'
@@ -29,9 +30,11 @@ export function ProjectLabel({
   className
 }: ProjectLabelProps) {
   const categories = useCategoriesById()
+  const t = useT()
   const cat = category ?? categories.get(project.categoryId)
   const archived = project.status === 'archived'
-  const full = `${project.name}${project.code ? ` (${project.code})` : ''}${archived ? ' - archived' : ''}`
+  const named = `${project.name}${project.code ? ` (${project.code})` : ''}`
+  const full = archived ? t('ui.projects.archivedSuffix', { label: named }) : named
   return (
     <span className={cx(styles.label, archived && styles.archived, className)} title={full}>
       {!hideDot && <CategoryDot category={cat} />}
@@ -40,7 +43,7 @@ export function ProjectLabel({
       {archived && (
         <>
           <Archive size={12} className={styles.archiveIcon} aria-hidden />
-          <span className="sr-only">(archived)</span>
+          <span className="sr-only">({t('ui.projects.archived')})</span>
         </>
       )}
     </span>

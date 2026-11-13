@@ -1,41 +1,37 @@
-/** Titles of weeks and months on the timesheet and accessible names of its cells. */
+/**
+ * Titles of weeks and months on the timesheet and accessible names of its
+ * cells. The language is the first parameter ("Week 46" / "KW 46").
+ */
 import {
   addDays,
   isoWeekOf,
   minDate,
-  monthName,
-  monthShort,
   parseIsoDate,
-  WEEKDAY_LONG,
-  weekdayIndex,
   weekSegmentsOfMonth,
   type WeekSegment
 } from '@shared/calendar'
-import type { IsoDate } from '@shared/types'
+import type { IsoDate, Language } from '@shared/types'
+import { formatFor, translate } from '@renderer/i18n'
 
-/** "Week 46" */
-export function weekTitle(monday: IsoDate): string {
-  return `Week ${isoWeekOf(monday).week}`
+/** "Week 46" / "KW 46" */
+export function weekTitle(lang: Language, monday: IsoDate): string {
+  return formatFor(lang).weekLabel(isoWeekOf(monday).week)
 }
 
 /** "5 - 9 Oct", "28 Sep - 2 Oct", "1 Nov" (no year; the month header says it). */
-export function rangeLabel(from: IsoDate, to: IsoDate): string {
-  const a = parseIsoDate(from)
-  const b = parseIsoDate(to)
-  if (from === to) return `${a.day} ${monthShort(a.month)}`
-  if (a.month !== b.month)
-    return `${a.day} ${monthShort(a.month)} - ${b.day} ${monthShort(b.month)}`
-  return `${a.day} - ${b.day} ${monthShort(b.month)}`
+export function rangeLabel(lang: Language, from: IsoDate, to: IsoDate): string {
+  return formatFor(lang).dateRange(from, to)
 }
 
 /** Working-day range of a week: Monday to Friday, through Sunday / Saturday when the weekend has data. */
 export function weekRangeLabel(
+  lang: Language,
   monday: IsoDate,
   saturdayHasData = false,
   sundayHasData = false
 ): string {
   const lastOffset = sundayHasData ? 6 : saturdayHasData ? 5 : 4
-  return rangeLabel(monday, addDays(monday, lastOffset))
+  return rangeLabel(lang, monday, addDays(monday, lastOffset))
 }
 
 /**
@@ -43,6 +39,7 @@ export function weekRangeLabel(
  * the weekend only when it has data), never past the month's end.
  */
 export function segmentRangeLabel(
+  lang: Language,
   segment: WeekSegment,
   saturdayHasData = false,
   sundayHasData = false
@@ -50,27 +47,26 @@ export function segmentRangeLabel(
   const lastOffset = sundayHasData ? 6 : saturdayHasData ? 5 : 4
   const end = minDate(segment.range.to, addDays(segment.monday, lastOffset))
   return end < segment.range.from
-    ? rangeLabel(segment.range.from, segment.range.to)
-    : rangeLabel(segment.range.from, end)
+    ? rangeLabel(lang, segment.range.from, segment.range.to)
+    : rangeLabel(lang, segment.range.from, end)
 }
 
-/** "October 2026" */
-export function monthTitle(year: number, month: number): string {
-  return `${monthName(month, 'en')} ${year}`
+/** "October 2026" / "Oktober 2026" */
+export function monthTitle(lang: Language, year: number, month: number): string {
+  return formatFor(lang).monthYear(year, month)
 }
 
-/** "Weeks 40 - 44" */
-export function monthWeeksLabel(year: number, month: number): string {
+/** "Weeks 40 - 44" / "KW 40 - 44" */
+export function monthWeeksLabel(lang: Language, year: number, month: number): string {
   const segments = weekSegmentsOfMonth(year, month)
   const first = segments[0].isoWeek
   const last = segments[segments.length - 1].isoWeek
-  return `Weeks ${first} - ${last}`
+  return translate(lang, 'timesheet.month.weeks', { first, last })
 }
 
-/** "Tuesday 10 November" (for accessible names of cells). */
-export function dayName(date: IsoDate): string {
-  const { month, day } = parseIsoDate(date)
-  return `${WEEKDAY_LONG[weekdayIndex(date)]} ${day} ${monthName(month, 'en')}`
+/** "Tuesday 10 November" / "Dienstag, 10. November" (for accessible names of cells). */
+export function dayName(lang: Language, date: IsoDate): string {
+  return formatFor(lang).dayName(date)
 }
 
 /** The part of a split week that lies in the neighbouring month. */
@@ -86,7 +82,7 @@ export interface OtherHalf {
  * (working days only), or null when the week is whole or the other part is
  * only a weekend.
  */
-export function otherHalf(segment: WeekSegment): OtherHalf | null {
+export function otherHalf(lang: Language, segment: WeekSegment): OtherHalf | null {
   const { monday } = segment
   const sunday = addDays(monday, 6)
   const [from, to] =
@@ -98,8 +94,7 @@ export function otherHalf(segment: WeekSegment): OtherHalf | null {
   if (!from || !to) return null
   const lastWorkday = minDate(to, addDays(monday, 4))
   if (lastWorkday < from) return null
-  return {
-    from,
-    label: `${rangeLabel(from, lastWorkday)} in ${monthName(parseIsoDate(from).month, 'en')}`
-  }
+  const range = rangeLabel(lang, from, lastWorkday)
+  const month = formatFor(lang).monthName(parseIsoDate(from).month)
+  return { from, label: translate(lang, 'timesheet.week.otherHalf', { range, month }) }
 }

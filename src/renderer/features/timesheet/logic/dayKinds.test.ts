@@ -2,37 +2,47 @@ import { describe, expect, it } from 'vitest'
 import { dayEntry, iv } from '@shared/demo'
 import { NO_ABSENCE } from '@shared/rules'
 import {
-  ABSENCE_LABELS,
+  absenceLabel,
   absenceLines,
   dayBadges,
-  DAY_KIND_LABELS,
+  dayKindLabel,
   DAY_KIND_TONES,
-  INTERVAL_KIND_OPTIONS,
-  workKindOf
+  intervalKindOptions,
+  workKindOf,
+  type DayKind
 } from './dayKinds'
 
 const D = '2026-11-10'
 
 describe('day kind labels', () => {
   it('uses the six names of the owner', () => {
-    expect(INTERVAL_KIND_OPTIONS.map((o) => o.label)).toEqual([
+    expect(intervalKindOptions('en').map((o) => o.label)).toEqual([
       'Office',
       'Home office',
       "Doctor's visit",
       'Flextime off'
     ])
-    expect(ABSENCE_LABELS).toEqual({
-      vacation: 'Vacation',
-      sick: 'Sick',
-      flextime: 'Flextime off',
-      otherPaid: 'Other absence'
-    })
+    expect(absenceLabel('en', 'vacation')).toBe('Vacation')
+    expect(absenceLabel('en', 'otherPaid')).toBe('Other absence')
+  })
+
+  it('has the German names of the glossary', () => {
+    expect(intervalKindOptions('de').map((o) => o.label)).toEqual([
+      'Büro',
+      'Homeoffice',
+      'Arztbesuch',
+      'Zeitausgleich'
+    ])
+    expect(absenceLabel('de', 'sick')).toBe('Krank')
+    expect(dayKindLabel('de', 'other')).toBe('Sonstige Abwesenheit')
   })
 
   it('gives every kind one fixed tone', () => {
     expect(DAY_KIND_TONES.vacation).toBe('info')
     expect(DAY_KIND_TONES.flextime).toBe('flextime')
-    expect(Object.keys(DAY_KIND_TONES).sort()).toEqual(Object.keys(DAY_KIND_LABELS).sort())
+    const kinds = Object.keys(DAY_KIND_TONES) as DayKind[]
+    expect(kinds).toHaveLength(7)
+    for (const k of kinds) expect(dayKindLabel('en', k)).not.toBe(`days.${k}`)
   })
 })
 
@@ -63,14 +73,16 @@ describe('dayBadges', () => {
 
 describe('absenceLines', () => {
   it('lists the four kinds and Other only when present', () => {
-    const lines = absenceLines({ ...NO_ABSENCE, vacation: 800, doctor: 150 })
+    const lines = absenceLines('en', { ...NO_ABSENCE, vacation: 800, doctor: 150 })
     expect(lines.map((l) => [l.label, l.hc])).toEqual([
       ['Vacation', 800],
       ["Doctor's visit", 150],
       ['Flextime off', 0],
       ['Sick', 0]
     ])
-    expect(absenceLines({ ...NO_ABSENCE, other: 100 }).at(-1)).toMatchObject({ label: 'Other' })
+    expect(absenceLines('en', { ...NO_ABSENCE, other: 100 }).at(-1)).toMatchObject({
+      label: 'Other'
+    })
   })
 })
 

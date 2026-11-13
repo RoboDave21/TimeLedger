@@ -8,6 +8,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { monthKey, monthOf, segmentStartOf, shiftMonth, type YearMonth } from '@shared/calendar'
 import { goTo, useNav } from '@renderer/app/navStore'
 import { ensureHolidayYears, useProjects, useSettings, useToday } from '@renderer/data'
+import { useT } from '@renderer/i18n'
 import { Banner, Button, cx } from '@renderer/ui'
 import { defaultExpandedWeeks } from './logic/expandedWeeks'
 import { MonthHeader } from './month/MonthHeader'
@@ -45,6 +46,7 @@ export function TimesheetView() {
   const showWeekends = useSettings().ui.showWeekends
   const hasProjects = useProjects().length > 0
   const panelOpen = useTimesheetUi((s) => s.panelDate !== null)
+  const t = useT()
 
   useMonthKeys((dir) => setYm((m) => shiftMonth(m, dir)))
 
@@ -103,20 +105,19 @@ export function TimesheetView() {
           <Banner
             className={styles.banner}
             tone="info"
-            title="Add projects to assign your hours"
+            title={t('timesheet.noProjectsTitle')}
             action={
               <span className={styles.bannerActions}>
                 <Button size="sm" onClick={() => goTo('projects')}>
-                  Projects
+                  {t('shell.views.projects')}
                 </Button>
                 <Button size="sm" onClick={() => goTo('import')}>
-                  Import
+                  {t('shell.views.import')}
                 </Button>
               </span>
             }
           >
-            The timesheet shows your times already. To assign the hours, create projects or import
-            them from your old workbook.
+            {t('timesheet.noProjectsText')}
           </Banner>
         )}
         <div className={cx(styles.body, panelOpen && styles.withPanel)}>

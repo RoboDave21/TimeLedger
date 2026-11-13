@@ -33,9 +33,11 @@
   - `data/` API bridge, the app store, derived-data hooks.
   - `app/` shell (sidebar, top bar, navigation, view registry, shortcuts).
   - `features/<name>/` one folder per screen/feature. A feature may import from
-    `ui/`, `common/`, `data/`, `@shared/*`, `app/navStore.ts` (navigation only) and
-    its own folder - **never from another feature** and nothing else from `app/`.
+    `ui/`, `common/`, `data/`, `i18n/`, `@shared/*`, `app/navStore.ts` (navigation
+    only) and its own folder - **never from another feature** and nothing else from `app/`.
     Shared needs move to `ui/`, `common/`, `data/` or `@shared`.
+  - `i18n/` dictionaries, `useT()`, `useFormat()`, language store. Everything in
+    `src/renderer/` may import it; it imports nothing from the other renderer folders.
 - Import aliases: `@shared/...` and `@renderer/...`.
 
 ## Style
@@ -52,6 +54,19 @@
 - State changes go through store actions (`src/renderer/data/`); components never
   call `window.timeledger` directly.
 - Formatting: Prettier (`npm run format`), no semicolons, single quotes.
+
+## Texts and languages
+
+Details and the German glossary: `docs/features/languages.md`.
+
+- No user-visible text in components: add it to `src/renderer/i18n/en/<area>.ts` and
+  the same key to `i18n/de/<area>.ts`, then `t('area.key', { param })`. Keys are
+  English camelCase paths grouped by area.
+- Numbers and dates only through `useFormat()` (or `HoursValue` / `HoursInput`), never
+  `formatHc` / `toFixed` / hand-written month names in a component.
+- Pure logic that produces text takes the language as its **first parameter**
+  (`fn(lang, ...)`) and uses `translate(lang, key)` / `formatFor(lang)`.
+- Undo steps are keys of the `undo` area (`commit('editTimes', ...)`).
 
 ## Data safety
 

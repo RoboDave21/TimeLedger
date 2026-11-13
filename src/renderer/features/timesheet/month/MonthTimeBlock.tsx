@@ -8,14 +8,12 @@
 import type { ReactElement } from 'react'
 import type { TimeFigures } from '@shared/stats'
 import { HoursValue } from '@renderer/common'
+import { useLanguage, useT } from '@renderer/i18n'
 import { cx, Tooltip } from '@renderer/ui'
 import { absenceLines, DAY_KIND_TONES } from '../logic/dayKinds'
 import { overtimeTip } from '../logic/dayTexts'
 import { OvertimeValue } from '../week/OvertimeValue'
 import styles from './MonthPanel.module.css'
-
-export const TARGET_TIP =
-  'Scheduled hours. Vacation, flextime off, sick leave, doctor’s visits and public holidays are already deducted.'
 
 /** A figure label with a tooltip, reachable by keyboard. */
 function TipLabel({ tip, label }: { tip: ReactElement | string; label: string }) {
@@ -29,9 +27,10 @@ function TipLabel({ tip, label }: { tip: ReactElement | string; label: string })
 }
 
 function AbsenceTip({ time }: { time: TimeFigures }) {
+  const lang = useLanguage()
   return (
     <span className={styles.breakdown}>
-      {absenceLines(time.absenceByKind).map((l) => (
+      {absenceLines(lang, time.absenceByKind).map((l) => (
         <span key={l.kind} className={styles.breakdownLine}>
           <span className={cx(styles.kindDot, styles[`kind-${DAY_KIND_TONES[l.kind]}`])} />
           <span>{l.label}</span>
@@ -43,36 +42,38 @@ function AbsenceTip({ time }: { time: TimeFigures }) {
 }
 
 export function MonthTimeBlock({ time }: { time: TimeFigures }) {
+  const t = useT()
+  const lang = useLanguage()
   if (time.countedDays === 0) return null
   return (
     <dl className={styles.time}>
       <div className={styles.line}>
         <dt>
-          <TipLabel label="Target" tip={TARGET_TIP} />
+          <TipLabel label={t('timesheet.figures.target')} tip={t('timesheet.month.targetTip')} />
         </dt>
         <dd>
           <HoursValue hc={time.targetHc} trimZeros unit dimZero={false} />
         </dd>
       </div>
       <div className={styles.line}>
-        <dt>Worked</dt>
+        <dt>{t('timesheet.figures.worked')}</dt>
         <dd>
           <HoursValue hc={time.workedHc} trimZeros unit dimZero={false} />
         </dd>
       </div>
       <div className={styles.line}>
         <dt>
-          <TipLabel label="Absence" tip={<AbsenceTip time={time} />} />
+          <TipLabel label={t('timesheet.figures.absence')} tip={<AbsenceTip time={time} />} />
         </dt>
         <dd>
           <HoursValue hc={time.absenceHc} trimZeros unit dimZero={false} />
         </dd>
       </div>
       <div className={styles.line}>
-        <dt>Overtime</dt>
+        <dt>{t('timesheet.figures.overtime')}</dt>
         <dd>
           <Tooltip
-            content={overtimeTip(time.workedHc, time.absenceHc, time.targetHc)}
+            content={overtimeTip(lang, time.workedHc, time.absenceHc, time.targetHc)}
             describe={false}
           >
             <span>

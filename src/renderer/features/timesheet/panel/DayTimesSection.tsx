@@ -5,9 +5,9 @@
  */
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Copy, Plus } from 'lucide-react'
-import { formatDateShort } from '@shared/calendar'
 import type { DayEntry, IsoDate, TimeInterval } from '@shared/types'
 import { entryOf, errorMessage, getData, setIntervals } from '@renderer/data'
+import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Button, toast } from '@renderer/ui'
 import { intervalProblems, newInterval, previousDayWithTimes } from '../logic/intervals'
 import { IntervalLine } from './IntervalLine'
@@ -22,7 +22,10 @@ export interface DayTimesSectionProps {
 
 export function DayTimesSection({ date, entry, autoFocus }: DayTimesSectionProps) {
   const intervals = entry?.intervals ?? []
-  const problems = intervalProblems(intervals)
+  const lang = useLanguage()
+  const t = useT()
+  const fmt = useFormat()
+  const problems = intervalProblems(lang, intervals)
   const [error, setError] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const focusLine = useRef<number | null>(autoFocus ? 0 : null)
@@ -63,15 +66,16 @@ export function DayTimesSection({ date, entry, autoFocus }: DayTimesSectionProps
   const copyPrevious = (): void => {
     const prev = previousDayWithTimes(date, (d) => entryOf(getData().days, d))
     if (!prev) {
-      toast.info('No earlier day with times in the last month')
+      toast.info(t('day.times.noEarlierDay'))
       return
     }
-    if (save(prev.intervals)) toast.success(`Copied the times of ${formatDateShort(prev.date)}`)
+    if (save(prev.intervals))
+      toast.success(t('day.times.copied', { date: fmt.dateShort(prev.date) }))
   }
 
   return (
     <section className={styles.section}>
-      <h4 className={styles.sectionTitle}>Times</h4>
+      <h4 className={styles.sectionTitle}>{t('day.times.title')}</h4>
       <div ref={listRef} className={styles.section}>
         {intervals.map((iv, i) => (
           <IntervalLine
@@ -85,7 +89,7 @@ export function DayTimesSection({ date, entry, autoFocus }: DayTimesSectionProps
             autoFocus={autoFocus && i === 0}
           />
         ))}
-        {intervals.length === 0 && <p className={styles.hint}>No times recorded.</p>}
+        {intervals.length === 0 && <p className={styles.hint}>{t('day.times.none')}</p>}
       </div>
       {error && <p className={styles.error}>{error}</p>}
       <div className={styles.sectionActions}>
@@ -96,10 +100,10 @@ export function DayTimesSection({ date, entry, autoFocus }: DayTimesSectionProps
           onClick={add}
           data-autofocus={autoFocus && intervals.length === 0 ? '' : undefined}
         >
-          Add interval
+          {t('day.times.add')}
         </Button>
         <Button size="sm" variant="ghost" icon={Copy} onClick={copyPrevious}>
-          Copy times from previous working day
+          {t('day.times.copyPrevious')}
         </Button>
       </div>
     </section>

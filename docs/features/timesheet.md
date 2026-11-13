@@ -50,7 +50,9 @@ this filled style.
 
 ### The six labels of a day
 
-The owner works with exactly these kinds (names and tones in `logic/dayKinds.ts`):
+The owner works with exactly these kinds (tones in `logic/dayKinds.ts`, names in the
+dictionaries `days.<kind>`, German: Büro, Homeoffice, Urlaub, Zeitausgleich,
+Arztbesuch, Krank, Sonstige Abwesenheit):
 **Office**, **Home office**, **Vacation**, **Flextime off** (his "Zeitausgleich"),
 **Doctor's visit**, **Sick**. Data with the old `otherPaid` absence shows "Other
 absence".
@@ -296,7 +298,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 └ logic/                     pure functions with tests
    ├ expandedWeeks.ts        which weeks start expanded
    ├ weekRows.ts             row ids, stable order, "Recent" ids of the Add project picker
-   ├ weekSummary.ts          segment summary + "Vacation" label, project hours of a day / week-level row
+   ├ weekSummary.ts          segment summary + kinds of an off week ("Vacation, Holiday"), project hours of a day / week-level row
    ├ ruleNotes.ts            break and frame-time sentences ("No break clocked - ...")
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
@@ -350,7 +352,11 @@ room for two narrow weekend columns is reserved (`--ts-reserve`).
   `@renderer/data` (`weekAllocationActions.ts`) and `state/weekEdits.ts` (confirm).
 - **Change the "Recent" group of Add project:** `logic/weekRows.ts` (`MAX_RECENT`) and
   `RECENT_LOOKBACK_DAYS` in `week/AddProjectButton.tsx`.
-- **Change the break / frame-time sentences:** `logic/ruleNotes.ts` (+ test).
+- **Change the break / frame-time sentences:** the texts are in `i18n/en/day.ts` and
+  `i18n/de/day.ts` (`day.rules`); the logic in `logic/ruleNotes.ts` (+ test).
+- **Texts and languages:** every text of this screen is in the dictionaries
+  (`i18n/*/timesheet.ts`, `i18n/*/day.ts`); the pure helpers in `logic/` take the
+  language as their first parameter. See `docs/features/languages.md`.
 - **Change what "Overtime" shows:** the day rule in `@shared/rules/dayComputation.ts`,
   sums in `@shared/stats/timeFigures.ts`; display helpers `logic/dayTexts.ts`
   (`dayOvertimeHc`), `logic/weekSummary.ts` (`weekOvertimeHc`); the look is

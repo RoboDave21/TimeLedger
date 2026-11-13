@@ -15,7 +15,7 @@ describe('history', () => {
     setDayNote('2026-11-10', 'hello')
     const after = getData()
     expect(after).not.toBe(before)
-    expect(selectUndoLabel(useHistoryStore.getState())).toBe('Edit note')
+    expect(selectUndoLabel(useHistoryStore.getState())).toBe('editNote')
 
     expect(undo()).toBe(true)
     expect(getData()).toBe(before)
@@ -25,7 +25,7 @@ describe('history', () => {
   })
 
   it('records nothing for a no-op', () => {
-    expect(commit('noop', (d) => d)).toBe(false)
+    expect(commit('editDay', (d) => d)).toBe(false)
     expect(useHistoryStore.getState().past).toHaveLength(0)
   })
 
@@ -38,13 +38,13 @@ describe('history', () => {
 
   it('batch makes one step out of many actions', () => {
     const before = getData()
-    batch('Several notes', () => {
+    batch('clearWeek', () => {
       setDayNote('2026-11-10', 'a')
       setDayNote('2026-11-11', 'b')
-      batch('inner', () => setDayNote('2026-11-12', 'c'))
+      batch('editNote', () => setDayNote('2026-11-12', 'c'))
     })
     expect(useHistoryStore.getState().past).toHaveLength(1)
-    expect(selectUndoLabel(useHistoryStore.getState())).toBe('Several notes')
+    expect(selectUndoLabel(useHistoryStore.getState())).toBe('clearWeek')
     undo()
     expect(getData()).toBe(before)
   })

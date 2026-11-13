@@ -1,18 +1,18 @@
 /**
- * Plain-language texts about a day for badges and tooltips: absence names,
- * what is wrong with a day, how the worked hours came about, and the lines of
- * the day tooltip in the week grid.
+ * Plain-language texts about a day for badges and tooltips: what is wrong
+ * with a day, how the worked hours came about, and the lines of the day
+ * tooltip in the week grid. The language is the first parameter.
  */
 import type { DayComputed, DayIssue } from '@shared/rules'
-import type { DayEntry, Hc, TimeRules } from '@shared/types'
-import { formatClock, formatDuration, formatHc } from '@shared/util'
-import { ABSENCE_LABELS } from './dayKinds'
+import type { DayEntry, Hc, Language, TimeRules } from '@shared/types'
+import { formatFor, holidayDisplayName, translate, type MessageKey } from '@renderer/i18n'
+import { absenceLabel } from './dayKinds'
 import { dayRuleNotes } from './ruleNotes'
 
-const PROBLEM_TEXTS: Partial<Record<DayIssue, string>> = {
-  openInterval: 'A time interval has no end time',
-  invalidInterval: 'A time interval ends before it starts',
-  overlap: 'Time intervals overlap'
+const PROBLEM_KEYS: Partial<Record<DayIssue, MessageKey>> = {
+  openInterval: 'day.problems.openInterval',
+  invalidInterval: 'day.problems.invalidInterval',
+  overlap: 'day.problems.overlap'
 }
 
 /**
@@ -20,14 +20,12 @@ const PROBLEM_TEXTS: Partial<Record<DayIssue, string>> = {
  * day without data is not a problem (it shows a quiet dash), and hours not on
  * a project are a normal remainder.
  */
-export function dayProblems(day: DayComputed): string[] {
+export function dayProblems(lang: Language, day: DayComputed): string[] {
   return day.issues.flatMap((issue) => {
-    const text = PROBLEM_TEXTS[issue]
-    return text ? [text] : []
+    const key = PROBLEM_KEYS[issue]
+    return key ? [translate(lang, key)] : []
   })
 }
-
-const hours = (hc: number) => formatHc(hc, { trimZeros: true })
 
 /**
  * The day's overtime (Worked - Target, see DayComputed.overtimeHc), or null
@@ -44,30 +42,40 @@ export function dayOvertimeHc(day: DayComputed): Hc | null {
  * (frame time, break), absence, target and the overtime of the day.
  */
 export function dayDetailLines(
+  lang: Language,
   day: DayComputed,
   entry: DayEntry | undefined,
   rules: TimeRules
 ): string[] {
+  const f = formatFor(lang)
+  const t = (key: MessageKey, params?: Record<string, string | number>) =>
+    translate(lang, key, params)
+  const hours = (hc: Hc) => f.hours(hc, { trimZeros: true })
   const lines: string[] = []
   const intervals = entry?.intervals ?? []
   if (intervals.length > 0) {
-    const times = intervals.map(
-      (iv) => `${formatClock(iv.start)}-${iv.end === null ? '...' : formatClock(iv.end)}`
-    )
-    lines.push(times.join(', ') + (day.homeOffice ? ' (home office)' : ''))
+    const times = intervals
+      .map((iv) => `${f.clock(iv.start)}-${iv.end === null ? '...' : f.clock(iv.end)}`)
+      .join(', ')
+    lines.push(day.homeOffice ? t('day.texts.homeOffice', { times }) : times)
   }
-  for (const note of dayRuleNotes(day, rules, intervals)) lines.push(note.text)
-  const explained = workedExplanation(day)
+  for (const note of dayRuleNotes(lang, day, rules, intervals)) lines.push(note.text)
+  const explained = workedExplanation(lang, day)
   if (explained) lines.push(explained)
-  if (day.holiday) lines.push(day.holiday.name)
-  if (day.absenceType) lines.push(ABSENCE_LABELS[day.absenceType])
-  if (day.doctorHc > 0) lines.push(`Doctor's visit ${hours(day.doctorHc)} h`)
-  lines.push(`Worked ${hours(day.workOnlyHc)} h, target ${hours(day.effectiveTargetHc)} h`)
+  if (day.holiday) lines.push(holidayDisplayName(day.holiday, lang))
+  if (day.absenceType) lines.push(absenceLabel(lang, day.absenceType))
+  if (day.doctorHc > 0) lines.push(t('day.texts.doctor', { hours: hours(day.doctorHc) }))
+  lines.push(
+    t('day.texts.workedTarget', {
+      worked: hours(day.workOnlyHc),
+      target: hours(day.effectiveTargetHc)
+    })
+  )
   const overtime = dayOvertimeHc(day)
   if (overtime !== null) {
-    lines.push(`Overtime ${formatHc(overtime, { trimZeros: true, showPlus: true })} h`)
+    lines.push(t('day.texts.overtime', { hours: f.signedHours(overtime, { trimZeros: true }) }))
   }
-  for (const p of dayProblems(day)) lines.push(p)
+  for (const p of dayProblems(lang, day)) lines.push(p)
   return lines
 }
 
@@ -76,27 +84,35 @@ export function dayDetailLines(
  * "Worked 39.2 h, target 40 h" or, with absences (already deducted from the
  * target), "Worked 31.2 h, target 32 h (absences 8 h deducted)".
  */
-export function overtimeTip(workedHc: Hc, absenceHc: Hc, targetHc: Hc): string {
-  const absences = absenceHc > 0 ? ` (absences ${hours(absenceHc)} h deducted)` : ''
-  return `Worked ${hours(workedHc)} h, target ${hours(targetHc)} h${absences}`
+export function overtimeTip(lang: Language, workedHc: Hc, absenceHc: Hc, targetHc: Hc): string {
+  const f = formatFor(lang)
+  const hours = (hc: Hc) => f.hours(hc, { trimZeros: true })
+  const params = { worked: hours(workedHc), target: hours(targetHc), absences: hours(absenceHc) }
+  return absenceHc > 0
+    ? translate(lang, 'timesheet.figures.overtimeTipAbsences', params)
+    : translate(lang, 'timesheet.figures.overtimeTip', params)
 }
 
 /**
  * Why the worked hours differ from the plain clocked time, or null when they
  * do not: "Clocked 9:18, break deducted 0:30, credited 8.80 h".
  */
-export function workedExplanation(day: DayComputed): string | null {
+export function workedExplanation(lang: Language, day: DayComputed): string | null {
+  const f = formatFor(lang)
+  const t = (key: MessageKey, params: Record<string, string>) => translate(lang, key, params)
   const parts: string[] = []
   const changedByRules = day.frameCutMin > 0 || day.breakDeductMin > 0
   if (changedByRules) {
-    parts.push(`Clocked ${formatDuration(day.grossMin + day.frameCutMin)}`)
-    if (day.frameCutMin > 0) parts.push(`outside frame time ${formatDuration(day.frameCutMin)}`)
-    if (day.breakDeductMin > 0) parts.push(`break deducted ${formatDuration(day.breakDeductMin)}`)
-    parts.push(`credited ${formatHc(day.ruleWorkedHc)} h`)
+    parts.push(t('day.texts.clocked', { duration: f.duration(day.grossMin + day.frameCutMin) }))
+    if (day.frameCutMin > 0)
+      parts.push(t('day.texts.outsideFrame', { duration: f.duration(day.frameCutMin) }))
+    if (day.breakDeductMin > 0)
+      parts.push(t('day.texts.breakDeducted', { duration: f.duration(day.breakDeductMin) }))
+    parts.push(t('day.texts.credited', { hours: f.hours(day.ruleWorkedHc) }))
   }
   if (day.isOverridden) {
     parts.push(
-      `entered manually ${formatHc(day.workedHc)} h (rules: ${formatHc(day.ruleWorkedHc)} h)`
+      t('day.texts.manual', { hours: f.hours(day.workedHc), rules: f.hours(day.ruleWorkedHc) })
     )
   }
   if (parts.length === 0) return null

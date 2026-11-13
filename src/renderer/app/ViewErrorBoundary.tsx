@@ -1,5 +1,6 @@
 import { Component, Fragment, type ErrorInfo, type ReactNode } from 'react'
 import { TriangleExclamationPoint } from 'lucide-react'
+import { currentT } from '@renderer/i18n'
 import { Button, EmptyState } from '@renderer/ui'
 
 interface Props {
@@ -32,22 +33,19 @@ export class ViewErrorBoundary extends Component<Props, State> {
   render(): ReactNode {
     const { error, attempt } = this.state
     if (!error) return <Fragment key={attempt}>{this.props.children}</Fragment>
+    // A class component cannot use hooks; the shell re-renders it on a language change.
+    const t = currentT()
     return (
       <EmptyState
         icon={TriangleExclamationPoint}
-        title={`${this.props.viewLabel} ran into a problem`}
-        text={
-          <>
-            Your data is safe - this only affects this screen. Message:{' '}
-            {error.message || String(error)}
-          </>
-        }
+        title={t('shell.viewErrorTitle', { view: this.props.viewLabel })}
+        text={t('shell.viewErrorText', { message: error.message || String(error) })}
         action={
           <Button
             variant="primary"
             onClick={() => this.setState({ error: null, attempt: attempt + 1 })}
           >
-            Reload view
+            {t('shell.reloadView')}
           </Button>
         }
       />

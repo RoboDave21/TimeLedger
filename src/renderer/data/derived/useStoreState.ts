@@ -7,7 +7,8 @@ import {
   selectRedoLabel,
   selectUndoLabel,
   undo,
-  useHistoryStore
+  useHistoryStore,
+  type UndoLabel
 } from '../history'
 import { useAppStore, type LoadStatus, type SaveState } from '../store'
 
@@ -44,8 +45,8 @@ export interface UndoRedo {
   canUndo: boolean
   canRedo: boolean
   /** Label of the step undo would revert, e.g. "Edit times". */
-  undoLabel?: string
-  redoLabel?: string
+  undoLabel?: UndoLabel
+  redoLabel?: UndoLabel
   undo: () => boolean
   redo: () => boolean
 }

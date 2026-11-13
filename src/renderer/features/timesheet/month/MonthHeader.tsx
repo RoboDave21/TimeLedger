@@ -3,6 +3,7 @@
  * toggle: "Expand all" while at least one week is collapsed, else "Collapse all".
  */
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { useLanguage, useT } from '@renderer/i18n'
 import { Button } from '@renderer/ui'
 import { monthTitle, monthWeeksLabel } from '../logic/weekLabel'
 import styles from './MonthHeader.module.css'
@@ -17,18 +18,20 @@ export interface MonthHeaderProps {
 }
 
 export function MonthHeader(p: MonthHeaderProps) {
+  const lang = useLanguage()
+  const t = useT()
   return (
     <header className={styles.header}>
-      <h2 className={styles.title}>{monthTitle(p.year, p.month)}</h2>
-      <span className={styles.weeks}>{monthWeeksLabel(p.year, p.month)}</span>
+      <h2 className={styles.title}>{monthTitle(lang, p.year, p.month)}</h2>
+      <span className={styles.weeks}>{monthWeeksLabel(lang, p.year, p.month)}</span>
       <span className={styles.actions}>
         {p.anyCollapsed ? (
           <Button size="sm" variant="ghost" icon={ChevronsUpDown} onClick={p.onExpandAll}>
-            Expand all
+            {t('timesheet.month.expandAll')}
           </Button>
         ) : (
           <Button size="sm" variant="ghost" icon={ChevronsDownUp} onClick={p.onCollapseAll}>
-            Collapse all
+            {t('timesheet.month.collapseAll')}
           </Button>
         )}
       </span>

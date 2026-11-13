@@ -11,9 +11,9 @@ import type { ReactNode } from 'react'
 import { Info, RotateCcw } from 'lucide-react'
 import type { DayComputed } from '@shared/rules'
 import type { IsoDate, TimeInterval } from '@shared/types'
-import { formatDuration } from '@shared/util'
 import { setWorkedOverride, useSettings } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
+import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, HoursInput, IconButton } from '@renderer/ui'
 import { dayRuleNotes } from '../logic/ruleNotes'
 import { OverBadge } from '../week/OverBadge'
@@ -54,23 +54,26 @@ function Line({
 
 export function DayResultSection({ date, day, intervals }: DayResultSectionProps) {
   const rules = useSettings().timeRules
+  const t = useT()
+  const lang = useLanguage()
+  const fmt = useFormat()
   const minBreak = rules.minBreakByWeekday[day.weekday] ?? 0
-  const notes = dayRuleNotes(day, rules, intervals)
+  const notes = dayRuleNotes(lang, day, rules, intervals)
   const clocked = day.grossMin + day.frameCutMin
   return (
     <section className={panel.section}>
-      <h4 className={panel.sectionTitle}>Result</h4>
+      <h4 className={panel.sectionTitle}>{t('day.result.title')}</h4>
       <div className={styles.table}>
-        <Line label="Clocked time">{formatDuration(clocked)}</Line>
+        <Line label={t('day.result.clocked')}>{fmt.duration(clocked)}</Line>
         {day.frameCutMin > 0 && (
-          <Line label="Outside frame time">-{formatDuration(day.frameCutMin)}</Line>
+          <Line label={t('day.result.outsideFrame')}>-{fmt.duration(day.frameCutMin)}</Line>
         )}
         {minBreak > 0 && (
-          <Line label="Break deducted">
-            {day.breakDeductMin > 0 ? `-${formatDuration(day.breakDeductMin)}` : '0:00'}
+          <Line label={t('day.result.breakDeducted')}>
+            {day.breakDeductMin > 0 ? `-${fmt.duration(day.breakDeductMin)}` : fmt.duration(0)}
           </Line>
         )}
-        <Line label="Credited by the rules" strong>
+        <Line label={t('day.result.credited')} strong>
           <HoursValue hc={day.ruleWorkedHc} unit dimZero={false} />
         </Line>
       </div>
@@ -87,7 +90,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
 
       <div className={styles.override}>
         <label className={styles.overrideLabel} htmlFor={`override-${date}`}>
-          The time system credited something else? Enter it here
+          {t('day.result.overrideLabel')}
         </label>
         <div className={styles.overrideField}>
           <HoursInput
@@ -102,7 +105,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
             <IconButton
               icon={RotateCcw}
               size="sm"
-              label="Back to the rule result"
+              label={t('day.result.backToRules')}
               onClick={() => setWorkedOverride(date, undefined)}
             />
           )}
@@ -111,38 +114,41 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
 
       <div className={styles.table}>
         {day.doctorHc > 0 && (
-          <Line label="Doctor's visit (not worked time)">
+          <Line label={t('day.result.doctor')}>
             -<HoursValue hc={day.doctorHc} />
           </Line>
         )}
-        <Line label="Worked" strong>
+        <Line label={t('timesheet.figures.worked')} strong>
           <HoursValue hc={day.workOnlyHc} unit dimZero={false} />
         </Line>
         {day.absenceHc > 0 && (
-          <Line label="Absence">
+          <Line label={t('timesheet.figures.absence')}>
             <HoursValue hc={day.absenceHc} />
           </Line>
         )}
-        <Line label="Target" sub={day.absenceHc > 0 ? ' (after absences)' : undefined}>
+        <Line
+          label={t('timesheet.figures.target')}
+          sub={day.absenceHc > 0 ? t('day.result.afterAbsences') : undefined}
+        >
           <HoursValue hc={day.effectiveTargetHc} dimZero={false} />
         </Line>
-        <Line label="Overtime">
+        <Line label={t('timesheet.figures.overtime')}>
           <OvertimeValue hc={day.overtimeHc} />
         </Line>
         {day.flexDeltaHc !== day.overtimeHc && (
-          <Line label="Flextime balance change">
+          <Line label={t('day.result.flextimeChange')}>
             <HoursValue hc={day.flexDeltaHc} showPlus />
           </Line>
         )}
-        <Line label="Assigned to projects">
+        <Line label={t('day.result.assigned')}>
           <HoursValue hc={day.allocatedHc} />
         </Line>
         {day.overAllocatedHc > 0 ? (
-          <Line label="Rest, stays on cost center">
+          <Line label={t('timesheet.figures.restStays')}>
             <OverBadge hc={day.overAllocatedHc} />
           </Line>
         ) : (
-          <Line label="Rest, stays on cost center">
+          <Line label={t('timesheet.figures.restStays')}>
             <HoursValue hc={day.unassignedHc} />
           </Line>
         )}

@@ -2,7 +2,7 @@
  * Figures of one week segment (the days of a week inside the shown month):
  * the shared segment summary (@shared/stats summarizeSegment: Worked, Target,
  * Absence, Overtime, day + week-level hours on projects, rest, share, SAP
- * booking state) plus a label for weeks that are entirely vacation / holiday,
+ * booking state) plus what covers weeks that are entirely vacation / holiday,
  * and small helpers for project hours of a day.
  */
 import type { BookedIndex } from '@shared/booking'
@@ -10,11 +10,14 @@ import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import { summarizeSegmentDays, type SegmentSummary } from '@shared/stats'
 import type { Allocation, DayEntry, Hc } from '@shared/types'
-import { ABSENCE_LABELS } from './dayKinds'
+import { ABSENCE_KIND, type DayKind } from './dayKinds'
+
+/** What covers a day off: an absence kind or a public holiday (dictionary key `days.<kind>`). */
+export type OffKind = DayKind | 'holiday'
 
 export interface WeekSummary extends SegmentSummary {
-  /** "Vacation", "Holiday", "Vacation, Holiday" when the week has no worked hours because of them. */
-  offLabel: string | null
+  /** ['vacation'], ['holiday'], ['vacation', 'holiday'] when the week has no worked hours because of them. */
+  offKinds: OffKind[] | null
 }
 
 /** `days` and `entries`: the segment's days (parallel), `weekAllocations`: its week-level hours. */
@@ -26,7 +29,7 @@ export function summarizeWeek(
   booked: BookedIndex
 ): WeekSummary {
   const base = summarizeSegmentDays({ segment, days, entries, weekAllocations, booked })
-  return { ...base, offLabel: base.workedHc === 0 ? offLabel(days) : null }
+  return { ...base, offKinds: base.workedHc === 0 ? offKinds(days) : null }
 }
 
 /** Overtime shown for a week, or null for a week without worked hours and without effect. */
@@ -36,18 +39,18 @@ export function weekOvertimeHc(s: SegmentSummary): Hc | null {
 
 /**
  * When every working day of the week is covered by a holiday or a whole-day
- * absence, the names of those ("Vacation", "Holiday"); otherwise null.
+ * absence, the kinds of those (shown as "Vacation, Holiday"); otherwise null.
  */
-export function offLabel(days: readonly DayComputed[]): string | null {
+export function offKinds(days: readonly DayComputed[]): OffKind[] | null {
   const working = days.filter((d) => d.scheduleHc > 0)
   if (working.length === 0) return null
-  const labels: string[] = []
+  const kinds: OffKind[] = []
   for (const d of working) {
-    const label = d.absenceType ? ABSENCE_LABELS[d.absenceType] : d.holiday ? 'Holiday' : null
-    if (!label) return null
-    if (!labels.includes(label)) labels.push(label)
+    const kind = d.absenceType ? ABSENCE_KIND[d.absenceType] : d.holiday ? 'holiday' : null
+    if (!kind) return null
+    if (!kinds.includes(kind)) kinds.push(kind)
   }
-  return labels.join(', ')
+  return kinds
 }
 
 /** Hours of one project in a list of allocations (duplicate rows summed). */

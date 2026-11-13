@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import type { Project } from '@shared/types'
 import { useCategories, useCategoriesById, useProjects } from '@renderer/data'
+import { useLanguage, useT } from '@renderer/i18n'
 import type { ComboboxFooterAction, ComboboxGroup } from '@renderer/ui'
 import { CategoryDot } from '../ProjectLabel/CategoryDot'
 import { buildProjectGroups } from './projectGroups'
@@ -27,6 +28,8 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
   const categories = useCategories()
   const categoriesById = useCategoriesById()
   const { onCreate } = opts
+  const language = useLanguage()
+  const t = useT()
 
   const getGroups = (query: string): ComboboxGroup<Project>[] =>
     buildProjectGroups({
@@ -36,14 +39,17 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
       recentIds: opts.recentIds,
       excludeIds: opts.excludeIds,
       includeArchived: opts.includeArchived,
-      hidePinned: opts.hidePinned
+      hidePinned: opts.hidePinned,
+      language
     })
 
   const renderItem = (p: Project) => (
     <span className={styles.row}>
       <CategoryDot category={categoriesById.get(p.categoryId)} />
       <span className={p.status === 'archived' ? styles.nameArchived : styles.name}>{p.name}</span>
-      {p.status === 'archived' && <span className={styles.archived}>archived</span>}
+      {p.status === 'archived' && (
+        <span className={styles.archived}>{t('ui.projects.archived')}</span>
+      )}
       <span className={styles.code}>{p.code}</span>
     </span>
   )
@@ -52,7 +58,11 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
     ? (query: string, count: number): ComboboxFooterAction | null => {
         const name = query.trim()
         if (!name || count > 0) return null
-        return { label: `Create project "${name}"`, icon: Plus, onSelect: () => onCreate(name) }
+        return {
+          label: t('ui.projects.create', { name }),
+          icon: Plus,
+          onSelect: () => onCreate(name)
+        }
       }
     : undefined
 
@@ -62,8 +72,8 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
     renderItem,
     onSelect: (p: Project) => opts.onSelect(p.id),
     footerAction,
-    placeholder: opts.placeholder ?? 'Search name or code...',
-    emptyText: 'No matching project',
-    'aria-label': 'Projects'
+    placeholder: opts.placeholder ?? t('ui.projects.search'),
+    emptyText: t('ui.projects.noMatch'),
+    'aria-label': t('ui.projects.listLabel')
   }
 }

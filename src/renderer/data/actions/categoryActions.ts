@@ -32,7 +32,7 @@ export function addCategory(input: NewCategoryInput): string {
     appendProjectNameToText: input.appendProjectNameToText ?? false,
     sortIndex: getData().projects.categories.reduce((max, c) => Math.max(max, c.sortIndex + 1), 0)
   }
-  commit('Add category', (data) => withCategories(data, [...data.projects.categories, category]))
+  commit('addCategory', (data) => withCategories(data, [...data.projects.categories, category]))
   return category.id
 }
 
@@ -41,7 +41,7 @@ export function updateCategory(id: string, patch: CategoryPatch): boolean {
     patch = { ...patch, name: assertNonEmpty(patch.name, 'Category name') }
   if (patch.color !== undefined)
     patch = { ...patch, color: assertNonEmpty(patch.color, 'Category color') }
-  return commit('Edit category', (data) => {
+  return commit('editCategory', (data) => {
     const list = data.projects.categories
     const index = list.findIndex((c) => c.id === id)
     if (index < 0) return data
@@ -59,7 +59,7 @@ export function deleteCategory(id: string): boolean {
   const data = getData()
   if (!data.projects.categories.some((c) => c.id === id)) return false
   if (data.projects.projects.some((p) => p.categoryId === id)) return false
-  return commit('Delete category', (d) =>
+  return commit('deleteCategory', (d) =>
     withCategories(
       d,
       d.projects.categories.filter((c) => c.id !== id)
@@ -69,7 +69,7 @@ export function deleteCategory(id: string): boolean {
 
 /** Moves a category one place up or down; sortIndex is renumbered 0..n-1. */
 export function moveCategory(id: string, direction: 'up' | 'down'): boolean {
-  return commit('Reorder categories', (data) => {
+  return commit('reorderCategories', (data) => {
     const list = sorted(data.projects.categories)
     const index = list.findIndex((c) => c.id === id)
     const target = direction === 'up' ? index - 1 : index + 1

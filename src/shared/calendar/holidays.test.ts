@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { austrianHolidays, easterSunday } from './holidaysAT'
+import { austrianHolidays, builtInHolidayKey, easterSunday } from './holidaysAT'
 import { ensureHolidayYear, holidayMap } from './holidayLookup'
 
 describe('easterSunday', () => {
@@ -48,5 +48,21 @@ describe('holiday lookup', () => {
     expect(map.get('2026-12-25')?.name).toBe('Christmas Day')
     expect(map.get('2027-01-06')?.name).toBe('Epiphany')
     expect(map.has('2026-11-13')).toBe(false)
+  })
+})
+
+describe('builtInHolidayKey', () => {
+  it('gives generated holidays a stable key', () => {
+    const easterMonday = austrianHolidays(2026).find((h) => h.date === '2026-04-06')
+    expect(easterMonday?.key).toBe('easterMonday')
+    expect(builtInHolidayKey(easterMonday!)).toBe('easterMonday')
+  })
+  it('recognises older stored holidays without a key by date and English name', () => {
+    expect(builtInHolidayKey({ date: '2026-12-25', name: 'Christmas Day' })).toBe('christmas')
+  })
+  it('returns null for renamed or added holidays', () => {
+    expect(builtInHolidayKey({ date: '2026-12-25', name: 'Xmas', key: 'christmas' })).toBeNull()
+    expect(builtInHolidayKey({ date: '2026-03-03', name: 'Company outing' })).toBeNull()
+    expect(builtInHolidayKey({ date: '2026-12-26', name: 'Christmas Day' })).toBeNull()
   })
 })

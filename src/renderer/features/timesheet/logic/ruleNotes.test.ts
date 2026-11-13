@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { dayEntry, iv, testData } from '@shared/demo'
 import { computeDay, makeDayContext } from '@shared/rules'
 import type { TimeInterval } from '@shared/types'
-import { breakNote, dayRuleNotes, frameCutNotes, minutesText } from './ruleNotes'
+import { breakNote, dayRuleNotes, frameCutNotes } from './ruleNotes'
 
 const data = testData('2026-11-13')
 const ctx = makeDayContext(data, '2026-11-13')
@@ -12,14 +12,19 @@ const FRI = '2026-11-13'
 
 function note(date: string, intervals: TimeInterval[]) {
   const day = computeDay(date, dayEntry(date, intervals), ctx)
-  return breakNote(day, rules, intervals)
+  return breakNote('en', day, rules, intervals)
 }
 
-describe('minutesText', () => {
-  it('writes minutes, whole hours and both', () => {
-    expect(minutesText(13)).toBe('13 min')
-    expect(minutesText(360)).toBe('6 h')
-    expect(minutesText(75)).toBe('1 h 15 min')
+describe('breakNote in German', () => {
+  it('uses the German sentences and weekday names', () => {
+    const intervals = [iv('07:00', '16:00')]
+    const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)
+    expect(breakNote('de', day, rules, intervals)?.text).toBe(
+      'Keine Pause gestempelt - 30 min automatisch abgezogen'
+    )
+    const fri = [iv('07:00', '15:00')]
+    const friday = computeDay(FRI, dayEntry(FRI, fri), ctx)
+    expect(breakNote('de', friday, rules, fri)?.text).toBe('Keine Pausenregel am Freitag')
   })
 })
 
@@ -77,7 +82,7 @@ describe('frameCutNotes', () => {
   it('splits the cut time into before the frame start and after the frame end', () => {
     const intervals = [iv('06:30', '11:30'), iv('12:00', '19:13')]
     const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)
-    expect(frameCutNotes(day, rules, intervals)).toEqual([
+    expect(frameCutNotes('en', day, rules, intervals)).toEqual([
       { text: '15 min before 06:45 not credited', tone: 'info' },
       { text: '13 min after 19:00 not credited', tone: 'info' }
     ])
@@ -86,8 +91,8 @@ describe('frameCutNotes', () => {
   it('is empty when nothing was cut, and dayRuleNotes adds the break', () => {
     const intervals = [iv('07:00', '11:30'), iv('12:05', '16:00')]
     const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)
-    expect(frameCutNotes(day, rules, intervals)).toEqual([])
-    expect(dayRuleNotes(day, rules, intervals).map((n) => n.text)).toEqual([
+    expect(frameCutNotes('en', day, rules, intervals)).toEqual([])
+    expect(dayRuleNotes('en', day, rules, intervals).map((n) => n.text)).toEqual([
       'Break of 35 min - nothing deducted'
     ])
   })

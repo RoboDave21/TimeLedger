@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { CircleCheck, Info, OctagonX, TriangleExclamationPoint, X } from 'lucide-react'
 import { cx } from '../internal/cx'
 import styles from './Banner.module.css'
+import { useT } from '@renderer/i18n'
 
 export type BannerTone = 'info' | 'warning' | 'danger' | 'success'
 
@@ -35,6 +36,7 @@ export function Banner({
   onDismiss,
   className
 }: BannerProps) {
+  const t = useT()
   const Icon = ICONS[tone]
   return (
     <div
@@ -48,7 +50,12 @@ export function Banner({
       </div>
       {action != null && <div className={styles.action}>{action}</div>}
       {onDismiss && (
-        <button type="button" className={styles.close} onClick={onDismiss} aria-label="Dismiss">
+        <button
+          type="button"
+          className={styles.close}
+          onClick={onDismiss}
+          aria-label={t('ui.dismiss')}
+        >
           <X size={14} aria-hidden />
         </button>
       )}

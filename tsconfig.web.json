@@ -10,5 +10,6 @@
       "@renderer/*": ["./src/renderer/*"]
     }
   },
-  "include": ["src/renderer/**/*", "src/shared/**/*", "src/preload/api.d.ts"]
+  "include": ["src/renderer/**/*", "src/shared/**/*", "src/preload/api.d.ts"],
+  "exclude": ["src/renderer/i18n/hardcodedText.test.ts"]
 }

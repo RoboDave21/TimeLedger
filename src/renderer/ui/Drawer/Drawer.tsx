@@ -6,6 +6,7 @@ import { Portal } from '../internal/Portal'
 import { useFocusTrap } from '../internal/useFocusTrap'
 import { useLayer } from '../internal/useLayer'
 import styles from './Drawer.module.css'
+import { useT } from '@renderer/i18n'
 
 export interface DrawerProps {
   open: boolean
@@ -40,6 +41,7 @@ export function Drawer({
   className,
   children
 }: DrawerProps) {
+  const t = useT()
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   useLayer(open && modal, { modal: true, ref, onEscape: onClose })
@@ -77,7 +79,12 @@ export function Drawer({
           </h2>
           {subtitle != null && <div className={styles.subtitle}>{subtitle}</div>}
         </div>
-        <button type="button" className={styles.close} onClick={onClose} aria-label="Close panel">
+        <button
+          type="button"
+          className={styles.close}
+          onClick={onClose}
+          aria-label={t('ui.closePanel')}
+        >
           <X size={16} aria-hidden />
         </button>
       </header>

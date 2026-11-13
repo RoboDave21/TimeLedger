@@ -6,17 +6,18 @@
  */
 import { CircleAlert } from 'lucide-react'
 import type { Hc } from '@shared/types'
-import { formatHc } from '@shared/util'
+import { useFormat, useT } from '@renderer/i18n'
 import { Badge, cx, Tooltip } from '@renderer/ui'
 import styles from './OverBadge.module.css'
 
-export const OVER_TIP = 'More hours assigned than worked'
-
 export function OverBadge({ hc, className }: { hc: Hc; className?: string }) {
-  const text = `${formatHc(hc, { trimZeros: true })} over`
+  const t = useT()
+  const fmt = useFormat()
+  const text = t('timesheet.over.badge', { hours: fmt.hours(hc, { trimZeros: true }) })
+  const tip = t('timesheet.over.tip')
   return (
-    <Tooltip content={OVER_TIP} describe={false}>
-      <span className={cx(styles.wrap, className)} role="img" aria-label={`${text}: ${OVER_TIP}`}>
+    <Tooltip content={tip} describe={false}>
+      <span className={cx(styles.wrap, className)} role="img" aria-label={`${text}: ${tip}`}>
         <Badge tone="danger" solid icon={CircleAlert} className={styles.badge}>
           {text}
         </Badge>

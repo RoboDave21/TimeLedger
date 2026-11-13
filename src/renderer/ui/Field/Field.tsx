@@ -1,6 +1,7 @@
 import { cloneElement, useId, type ReactElement, type ReactNode } from 'react'
 import { cx } from '../internal/cx'
 import styles from './Field.module.css'
+import { useT } from '@renderer/i18n'
 
 interface ControlProps {
   id?: string
@@ -26,6 +27,7 @@ export interface FieldProps {
 
 /** Label + control + hint/error, with the accessibility wiring done for you. */
 export function Field({ label, hint, error, optional, inline, className, children }: FieldProps) {
+  const t = useT()
   const autoId = useId()
   const id = children.props.id ?? autoId
   const msgId = `${id}-msg`
@@ -39,7 +41,7 @@ export function Field({ label, hint, error, optional, inline, className, childre
     <div className={cx(styles.field, inline && styles.inline, className)}>
       <label htmlFor={id} className={styles.label}>
         {label}
-        {optional && <span className={styles.optional}>optional</span>}
+        {optional && <span className={styles.optional}>{t('common.optional')}</span>}
       </label>
       <div className={styles.control}>
         {control}

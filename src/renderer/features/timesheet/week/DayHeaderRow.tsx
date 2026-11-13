@@ -13,6 +13,7 @@
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate } from '@shared/types'
 import { useSettings } from '@renderer/data'
+import { useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import type { WeekSummary } from '../logic/weekSummary'
 import { DayHeadCell } from './DayHeadCell'
@@ -34,18 +35,19 @@ export interface DayHeaderRowProps {
 
 export function DayHeaderRow(p: DayHeaderRowProps) {
   const rules = useSettings().timeRules
+  const t = useT()
   return (
     <div role="row" className={cx(grid.row, styles.headRow)}>
       <div role="rowheader" className={styles.captions}>
         <span className={styles.lineTitle} />
         <span className={styles.lineValue}>
-          <span className={styles.caption}>Worked</span>
+          <span className={styles.caption}>{t('timesheet.figures.worked')}</span>
         </span>
         <span className={styles.lineOvertime}>
-          <span className={styles.caption}>Overtime</span>
+          <span className={styles.caption}>{t('timesheet.figures.overtime')}</span>
         </span>
         <span className={styles.lineBar}>
-          <span className={styles.caption}>On projects</span>
+          <span className={styles.caption}>{t('timesheet.figures.onProjects')}</span>
         </span>
       </div>
       {p.visible.map((d, i) =>

@@ -6,6 +6,7 @@ import { MoreHorizontal } from 'lucide-react'
 import type { WeekSegment } from '@shared/calendar'
 import { goTo } from '@renderer/app/navStore'
 import { batch, clearAllocations, clearWeekAllocations } from '@renderer/data'
+import { useLanguage, useT } from '@renderer/i18n'
 import { confirm, DropdownMenu, IconButton } from '@renderer/ui'
 import { weekTitle } from '../logic/weekLabel'
 
@@ -15,16 +16,17 @@ export interface WeekMenuProps {
 
 export function WeekMenu({ segment }: WeekMenuProps) {
   const { monday } = segment
+  const t = useT()
+  const week = weekTitle(useLanguage(), monday)
   const clearWeek = async (): Promise<void> => {
     const ok = await confirm({
-      title: `Clear all project hours of ${weekTitle(monday)}?`,
-      message:
-        'The hours assigned to projects in this week - on single days and for the week as a whole - are removed. Clock times and absences stay. You can undo this with Ctrl+Z.',
-      confirmLabel: 'Clear allocations',
+      title: t('timesheet.week.clearTitle', { week }),
+      message: t('timesheet.week.clearMessage'),
+      confirmLabel: t('timesheet.week.clearConfirm'),
       tone: 'danger'
     })
     if (!ok) return
-    batch('Clear week', () => {
+    batch('clearWeek', () => {
       segment.dates.forEach((d) => clearAllocations(d))
       clearWeekAllocations(segment.range.from)
     })
@@ -32,13 +34,23 @@ export function WeekMenu({ segment }: WeekMenuProps) {
 
   return (
     <DropdownMenu
-      aria-label={`${weekTitle(monday)} actions`}
+      aria-label={t('timesheet.week.actionsLabel', { week })}
       items={[
-        { label: 'Clear all allocations of this week', tone: 'danger', onSelect: clearWeek },
+        { label: t('timesheet.week.clearAll'), tone: 'danger', onSelect: clearWeek },
         { type: 'separator' },
-        { label: 'Book this week', onSelect: () => goTo('booking', { date: segment.range.from }) }
+        {
+          label: t('timesheet.week.book'),
+          onSelect: () => goTo('booking', { date: segment.range.from })
+        }
       ]}
-      trigger={(t) => <IconButton {...t} icon={MoreHorizontal} size="sm" label="Week actions" />}
+      trigger={(props) => (
+        <IconButton
+          {...props}
+          icon={MoreHorizontal}
+          size="sm"
+          label={t('timesheet.week.actions')}
+        />
+      )}
     />
   )
 }

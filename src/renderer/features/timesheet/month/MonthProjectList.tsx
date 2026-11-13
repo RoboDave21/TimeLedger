@@ -5,6 +5,7 @@
 import type { PeriodSummary } from '@shared/stats'
 import type { Project } from '@shared/types'
 import { CategoryDot, HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
+import { useT } from '@renderer/i18n'
 import { SplitBar } from '@renderer/ui'
 import styles from './MonthPanel.module.css'
 
@@ -16,8 +17,9 @@ export interface MonthProjectListProps {
 
 export function MonthProjectList({ summary, colors, projectsById }: MonthProjectListProps) {
   const { byProject } = summary
+  const t = useT()
   if (byProject.length === 0) {
-    return <p className={styles.empty}>No hours on projects in this month yet.</p>
+    return <p className={styles.empty}>{t('timesheet.month.noProjectHours')}</p>
   }
   const max = byProject[0].totalHc
   return (
@@ -29,7 +31,7 @@ export function MonthProjectList({ summary, colors, projectsById }: MonthProject
           <li key={projectId} className={styles.project}>
             <span className={styles.projectName} title={p ? `${p.name} ${p.code}` : undefined}>
               <CategoryDot color={color} />
-              <span className={styles.ellipsis}>{p?.name ?? 'Unknown project'}</span>
+              <span className={styles.ellipsis}>{p?.name ?? t('common.unknownProject')}</span>
             </span>
             <HoursValue hc={hc} trimZeros className={styles.projectHours} />
             <SplitBar

@@ -1,0 +1,93 @@
+/**
+ * English names of built-in things: the kinds of a day, the Austrian public
+ * holidays (shown while the stored name is unchanged), the built-in
+ * categories, the undo steps, and error messages the user can run into.
+ */
+export const days = {
+  office: 'Office',
+  homeoffice: 'Home office',
+  vacation: 'Vacation',
+  flextime: 'Flextime off',
+  doctor: "Doctor's visit",
+  sick: 'Sick',
+  other: 'Other absence',
+  otherShort: 'Other',
+  holiday: 'Holiday'
+}
+
+export const holidays = {
+  newYear: "New Year's Day",
+  epiphany: 'Epiphany',
+  easterMonday: 'Easter Monday',
+  labourDay: 'Labour Day',
+  ascension: 'Ascension Day',
+  whitMonday: 'Whit Monday',
+  corpusChristi: 'Corpus Christi',
+  assumption: 'Assumption Day',
+  nationalDay: 'National Day',
+  allSaints: "All Saints' Day",
+  immaculateConception: 'Immaculate Conception',
+  christmasEve: 'Christmas Eve',
+  christmas: 'Christmas Day',
+  stStephen: "St. Stephen's Day",
+  newYearsEve: "New Year's Eve"
+}
+
+export const categories = {
+  costCenter: 'Cost center',
+  development: 'Development',
+  execution: 'Execution',
+  offer: 'Offers',
+  other: 'Other'
+}
+
+/** Names of undo steps ("Undo: Edit times"). The keys are what the data actions record. */
+export const undo = {
+  editDay: 'Edit day',
+  editTimes: 'Edit times',
+  setAbsence: 'Set absence',
+  clearAbsence: 'Clear absence',
+  setWorkedHours: 'Set worked hours',
+  clearOverride: 'Clear override',
+  editNote: 'Edit note',
+  clearDay: 'Clear day',
+  importDays: 'Import days',
+  editProjectHours: 'Edit project hours',
+  editProjectNote: 'Edit project note',
+  clearProjectHours: 'Clear project hours',
+  editWeekHours: 'Edit week hours',
+  editWeekNote: 'Edit week note',
+  clearWeekHours: 'Clear week hours',
+  likeLastWeek: 'Like last week',
+  clearRow: 'Clear row',
+  fillWeekRest: 'Fill the rest of the week',
+  clearWeek: 'Clear week',
+  addProject: 'Add project',
+  editProject: 'Edit project',
+  deleteProject: 'Delete project',
+  addCategory: 'Add category',
+  editCategory: 'Edit category',
+  deleteCategory: 'Delete category',
+  reorderCategories: 'Reorder categories',
+  addHoliday: 'Add holiday',
+  removeHoliday: 'Remove holiday',
+  resetHolidays: 'Reset holidays',
+  addCorrection: 'Add correction',
+  editCorrection: 'Edit correction',
+  removeCorrection: 'Remove correction',
+  markBooked: 'Mark as booked',
+  removeBooking: 'Remove booking',
+  changeSettings: 'Change settings',
+  editProfile: 'Edit profile',
+  changeDisplay: 'Change display settings',
+  changeBooking: 'Change booking settings',
+  changeTimeRules: 'Change time rules',
+  changeFlextime: 'Change flextime settings',
+  changeVacation: 'Change vacation settings',
+  changeTargets: 'Change target hours'
+}
+
+/** Messages of input errors the user can cause (programming errors stay English). */
+export const errors = {
+  intervalEndBeforeStart: 'An interval must not end before it starts.'
+}

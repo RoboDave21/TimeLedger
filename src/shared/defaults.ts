@@ -86,7 +86,7 @@ export function defaultSettings(today: string): Settings {
       ],
       includeHeaderRow: false
     },
-    ui: { theme: 'system', showWeekends: false }
+    ui: { theme: 'system', language: 'system', showWeekends: false }
   }
 }
 

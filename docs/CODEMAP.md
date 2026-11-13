@@ -10,7 +10,7 @@ Keep this file up to date whenever files are added, moved or removed.
 | Data model (types)        | `src/shared/types/*.ts` (start at `index.ts`)                 | `docs/ARCHITECTURE.md`  |
 | Factory defaults          | `src/shared/defaults.ts`                                      | -                       |
 | Main <-> UI API contract  | `src/shared/ipc.ts`, `src/preload/index.ts`, `src/preload/api.d.ts` | `docs/ARCHITECTURE.md` |
-| UI entry                  | `src/renderer/index.html`, `src/renderer/main.tsx` (styles, early theme), `src/renderer/app/App.tsx` | `docs/features/app-shell.md` |
+| UI entry                  | `src/renderer/index.html`, `src/renderer/main.tsx` (styles, early theme and language), `src/renderer/app/App.tsx` | `docs/features/app-shell.md` |
 | Demo data                 | `src/shared/demo/` (see below)                                | -                       |
 | Build / tooling config    | `electron.vite.config.ts`, `vite.web.config.ts`, `vitest.config.ts`, `tsconfig*.json`, `electron-builder.yml` | `README.md` |
 
@@ -21,9 +21,10 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | Area | Files | Doc | History |
 | ---- | ----- | --- | ------- |
 | Units: hours, clock times, ids | `util/hc.ts`, `util/clock.ts`, `util/id.ts` | `docs/CONVENTIONS.md` | - |
-| Dates, ISO weeks, formatting | `calendar/dates.ts`, `calendar/dateFormat.ts`, `calendar/isoWeek.ts` | `docs/CONVENTIONS.md` | - |
+| Dates, ISO weeks, formatting (with a language parameter) | `calendar/dates.ts`, `calendar/dateFormat.ts` (+ test), `calendar/names.ts` (weekday / month names en + de), `calendar/isoWeek.ts` | `docs/CONVENTIONS.md` | - |
+| Language setting, decimal separator, percent | `util/language.ts` (+ test) | `docs/features/languages.md` | `docs/history/languages.md` |
 | Week segments of a calendar month (`weekSegmentsOfMonth`, `weekSegmentOf`, segment start) | `calendar/monthSegments.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
-| Holidays (Austria) | `calendar/holidaysAT.ts`, `calendar/holidayLookup.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
+| Holidays (Austria; stable `key`, `builtInHolidayKey`) | `calendar/holidaysAT.ts`, `calendar/holidayLookup.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Day rules (credited hours; Worked / Target / Absence / Overtime) | `rules/context.ts`, `rules/intervals.ts`, `rules/dayComputation.ts`, `rules/absenceFigures.ts`, `rules/range.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Flextime / vacation balances | `rules/flextime.ts`, `rules/vacation.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Booking periods and labels | `booking/period.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
@@ -65,7 +66,7 @@ Everything screens need is exported from `src/renderer/data/index.ts`. Doc:
 | ---- | ----- |
 | API access, browser-preview fallback | `api.ts`, `browserApi.ts`, `browserFiles.ts` |
 | Store state | `store.ts` |
-| Undo/redo, `commit`, `batch` | `history.ts` |
+| Undo/redo, `commit`, `batch` (labels are `undo.*` keys) | `history.ts` |
 | Automatic saving | `persistence.ts` |
 | Day actions (times, absence, note, import) | `actions/dayActions.ts`, `actions/dayData.ts` |
 | Project hours of a day | `actions/allocationActions.ts` |
@@ -78,8 +79,23 @@ Everything screens need is exported from `src/renderer/data/index.ts`. Doc:
 | Input checks | `actions/validate.ts` |
 | Hooks for screens | `derived/useStoreState.ts`, `derived/useDayHooks.ts`, `derived/useLedgerHooks.ts`, `derived/useProjectHooks.ts` |
 | Pure versions of the hooks | `derived/selectors.ts` |
-| Error text cleanup | `errors.ts` |
+| Error text cleanup, `UserError` (translated input errors) | `errors.ts` |
 | Test helper | `testSetup.ts` |
+
+## Languages (src/renderer/i18n)
+
+Doc: `docs/features/languages.md` (how to add a text, glossary), history:
+`docs/history/languages.md`. Everything is exported from `i18n/index.ts`.
+
+| Area | Files |
+| ---- | ----- |
+| Dictionaries (English = source of truth, German typed against it) | `en/*.ts`, `de/*.ts` (areas: common, shell, ui, domain (days, holidays, categories, undo, errors), timesheet, day) |
+| Key types, `translate`, `currentT` | `types.ts`, `translate.ts` |
+| Current language, `<html lang>`, cached preference | `languageStore.ts` |
+| Hooks for components | `useT.ts`, `useFormat.ts` |
+| Number and date formatting by language | `format.ts` |
+| Names of built-in holidays and categories | `displayNames.ts` |
+| Tests: same keys, formatters, display names, no hard-coded text | `dictionaries.test.ts`, `format.test.ts`, `displayNames.test.ts`, `hardcodedText.test.ts` |
 
 ## UI components (src/renderer/ui)
 
@@ -126,7 +142,7 @@ Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
 | Root: load data, theme, loading/error screens | `App.tsx`, `StartupScreens.tsx`, `theme.ts` |
 | Layout, banners, toast/confirm hosts | `AppShell.tsx`, `AppShell.module.css` |
 | View registry, navigation state | `views.ts`, `navStore.ts` (features may import this one) |
-| Sidebar | `Sidebar/Sidebar.tsx`, `Sidebar/SidebarFooter.tsx`, `Sidebar/useSidebarCollapsed.ts` |
+| Sidebar | `Sidebar/Sidebar.tsx`, `Sidebar/SidebarFooter.tsx`, `Sidebar/LanguageMenu.tsx`, `Sidebar/useSidebarCollapsed.ts` |
 | Top bar and status chips | `TopBar/TopBar.tsx`, `TopBar/StatusChips.tsx`, `TopBar/StatusChip.tsx`, `TopBar/useStatusFigures.ts` |
 | Global keyboard shortcuts | `shortcuts.ts` |
 | Crash isolation per view | `ViewErrorBoundary.tsx` |

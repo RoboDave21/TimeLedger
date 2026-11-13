@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { AppData } from '@shared/types'
+import type { Messages } from '@renderer/i18n'
 import { getData, setData } from './store'
 
 /**
@@ -10,10 +11,13 @@ import { getData, setData } from './store'
  * only swap the data reference, so they are saved like any other change.
  */
 
+/** Key of an undo step's name in the dictionaries (`undo.editTimes` = "Edit times"). */
+export type UndoLabel = keyof Messages['undo']
+
 export interface HistoryStep {
   data: AppData
-  /** What the change did, e.g. "Edit times"; shown as "Undo Edit times". */
-  label: string
+  /** What the change did, e.g. 'editTimes'; the shell shows it as "Undo: Edit times". */
+  label: UndoLabel
 }
 
 interface HistoryState {
@@ -37,7 +41,7 @@ function pushPast(step: HistoryStep): void {
  * when nothing changes, otherwise a new object (never mutate). Records one undo
  * step unless called inside `batch`. Returns true when the data changed.
  */
-export function commit(label: string, recipe: (data: AppData) => AppData): boolean {
+export function commit(label: UndoLabel, recipe: (data: AppData) => AppData): boolean {
   const before = getData()
   const after = recipe(before)
   if (after === before) return false
@@ -63,7 +67,7 @@ export function commitSilently(recipe: (data: AppData) => AppData): boolean {
 }
 
 /** Runs `fn` (which may call several actions) as one undo step. Nested batches join the outer one. */
-export function batch<T>(label: string, fn: () => T): T {
+export function batch<T>(label: UndoLabel, fn: () => T): T {
   const before = getData()
   batchDepth++
   try {
@@ -106,7 +110,7 @@ export function clearHistory(): void {
 /** Selectors for the history store. */
 export const selectCanUndo = (s: HistoryState): boolean => s.past.length > 0
 export const selectCanRedo = (s: HistoryState): boolean => s.future.length > 0
-export const selectUndoLabel = (s: HistoryState): string | undefined =>
+export const selectUndoLabel = (s: HistoryState): UndoLabel | undefined =>
   s.past[s.past.length - 1]?.label
-export const selectRedoLabel = (s: HistoryState): string | undefined =>
+export const selectRedoLabel = (s: HistoryState): UndoLabel | undefined =>
   s.future[s.future.length - 1]?.label

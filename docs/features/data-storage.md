@@ -22,7 +22,7 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
 <dataDir>/
   settings.json      Settings          (deep-merged over the defaults on load)
   projects.json      { categories, projects }
-  holidays.json      { "2026": [ { date, name } ], ... }
+  holidays.json      { "2026": [ { date, name, key? } ], ... }   key: built-in holiday id (optional)
   adjustments.json   { flextime: [...], vacation: [...] }
   bookings.json      { records: [...] }
   weekAllocations.json { "2026-11-09": [ { projectId, hc, note? } ], ... }

@@ -10,6 +10,7 @@ import type { DayComputed } from '@shared/rules'
 import type { SegmentSummary } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
 import { HoursValue } from '@renderer/common'
+import { useT } from '@renderer/i18n'
 import { GridRow } from './GridRow'
 import { OtherMonthCell } from './OtherMonthCell'
 import { OverBadge } from './OverBadge'
@@ -26,9 +27,10 @@ export interface RestRowProps {
 }
 
 export function RestRow({ visible, inSegment, summary, colClasses, today }: RestRowProps) {
+  const t = useT()
   return (
     <GridRow
-      label={<span className={styles.label}>Rest, stays on cost center</span>}
+      label={<span className={styles.label}>{t('timesheet.figures.restStays')}</span>}
       className={styles.row}
       total={
         summary.overAssignedHc > 0 ? (
@@ -39,7 +41,7 @@ export function RestRow({ visible, inSegment, summary, colClasses, today }: Rest
           )
         )
       }
-      totalLabel="Rest of the week"
+      totalLabel={t('timesheet.week.restOfWeek')}
     >
       {visible.map((d, i) =>
         inSegment[i] ? (

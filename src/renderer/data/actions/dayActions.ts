@@ -9,7 +9,8 @@ import type {
   IsoDate,
   TimeInterval
 } from '@shared/types'
-import { commit } from '../history'
+import { UserError } from '../errors'
+import { commit, type UndoLabel } from '../history'
 import { useAppStore } from '../store'
 import { applyDayUpdate, cleanDay, sortIntervals, withDayEntry } from './dayData'
 import {
@@ -35,7 +36,7 @@ import {
 export function updateDay(
   date: IsoDate,
   updater: (entry: DayEntry) => DayEntry,
-  label = 'Edit day'
+  label: UndoLabel = 'editDay'
 ): boolean {
   assertDate(date)
   return commit(label, (data) => applyDayUpdate(data, date, updater))
@@ -45,7 +46,7 @@ function checkInterval(iv: TimeInterval): TimeInterval {
   assertClock(iv.start, 'Start')
   if (iv.end !== null) {
     assertClock(iv.end, 'End')
-    if (iv.end < iv.start) throw new Error('An interval must not end before it starts.')
+    if (iv.end < iv.start) throw new UserError('errors.intervalEndBeforeStart')
   }
   if (!INTERVAL_KINDS.includes(iv.kind)) throw new Error(`Unknown interval kind: ${iv.kind}`)
   const note = optionalText(iv.note)
@@ -57,7 +58,7 @@ function checkInterval(iv: TimeInterval): TimeInterval {
 /** Replaces the clock intervals of a day (stored sorted by start time). */
 export function setIntervals(date: IsoDate, intervals: TimeInterval[]): boolean {
   const checked = sortIntervals(intervals.map(checkInterval))
-  return updateDay(date, (e) => ({ ...e, intervals: checked }), 'Edit times')
+  return updateDay(date, (e) => ({ ...e, intervals: checked }), 'editTimes')
 }
 
 const ABSENCE_TYPES: readonly AbsenceType[] = ['vacation', 'sick', 'flextime', 'otherPaid']
@@ -77,7 +78,7 @@ export function setAbsence(date: IsoDate, absence: Absence | undefined): boolean
   return updateDay(
     date,
     (e) => ({ ...e, absence: checked }),
-    absence ? 'Set absence' : 'Clear absence'
+    absence ? 'setAbsence' : 'clearAbsence'
   )
 }
 
@@ -89,7 +90,7 @@ export function setAbsenceRange(range: DateRange, absence: Absence | undefined):
   assertRange(range)
   const checked = checkAbsence(absence)
   const today = useAppStore.getState().today
-  return commit(absence ? 'Set absence' : 'Clear absence', (data) => {
+  return commit(absence ? 'setAbsence' : 'clearAbsence', (data) => {
     const ctx = makeDayContext(data, today)
     let next = data
     for (const date of eachDay(range)) {
@@ -107,21 +108,21 @@ export function setWorkedOverride(date: IsoDate, hc: Hc | undefined): boolean {
   return updateDay(
     date,
     (e) => ({ ...e, workedOverrideHc: hc }),
-    hc === undefined ? 'Clear override' : 'Set worked hours'
+    hc === undefined ? 'clearOverride' : 'setWorkedHours'
   )
 }
 
 /** Free comment of the day; empty text removes it. */
 export function setDayNote(date: IsoDate, note: string): boolean {
   const text = optionalText(note)
-  return updateDay(date, (e) => ({ ...e, note: text }), 'Edit note')
+  return updateDay(date, (e) => ({ ...e, note: text }), 'editNote')
 }
 
 /**
  * Bulk replace for imports: every given entry replaces the stored one of its
  * date (an empty entry removes it). One undo step, may span several years.
  */
-export function applyDayEntries(entries: DayEntry[], label: string): boolean {
+export function applyDayEntries(entries: DayEntry[], label: UndoLabel = 'importDays'): boolean {
   for (const e of entries) assertDate(e.date)
   const checked = entries.map((e) =>
     cleanDay({ ...e, intervals: sortIntervals(e.intervals.map(checkInterval)) })

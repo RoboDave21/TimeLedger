@@ -1,0 +1,92 @@
+/**
+ * German names of built-in things: kinds of a day, Austrian public holidays
+ * (Austrian usage), built-in categories, undo steps, user-facing errors.
+ */
+import type { Messages } from '../types'
+
+export const days: Messages['days'] = {
+  office: 'Büro',
+  homeoffice: 'Homeoffice',
+  vacation: 'Urlaub',
+  flextime: 'Zeitausgleich',
+  doctor: 'Arztbesuch',
+  sick: 'Krank',
+  other: 'Sonstige Abwesenheit',
+  otherShort: 'Sonstige',
+  holiday: 'Feiertag'
+}
+
+export const holidays: Messages['holidays'] = {
+  newYear: 'Neujahr',
+  epiphany: 'Heilige Drei Könige',
+  easterMonday: 'Ostermontag',
+  labourDay: 'Staatsfeiertag',
+  ascension: 'Christi Himmelfahrt',
+  whitMonday: 'Pfingstmontag',
+  corpusChristi: 'Fronleichnam',
+  assumption: 'Mariä Himmelfahrt',
+  nationalDay: 'Nationalfeiertag',
+  allSaints: 'Allerheiligen',
+  immaculateConception: 'Mariä Empfängnis',
+  christmasEve: 'Heiliger Abend',
+  christmas: 'Christtag',
+  stStephen: 'Stefanitag',
+  newYearsEve: 'Silvester'
+}
+
+export const categories: Messages['categories'] = {
+  costCenter: 'Kostenstelle',
+  development: 'Entwicklung',
+  execution: 'Ausführung',
+  offer: 'Angebote',
+  other: 'Sonstiges'
+}
+
+export const undo: Messages['undo'] = {
+  editDay: 'Tag bearbeiten',
+  editTimes: 'Zeiten bearbeiten',
+  setAbsence: 'Abwesenheit setzen',
+  clearAbsence: 'Abwesenheit entfernen',
+  setWorkedHours: 'Gearbeitete Stunden eintragen',
+  clearOverride: 'Manuelle Stunden entfernen',
+  editNote: 'Notiz bearbeiten',
+  clearDay: 'Tag leeren',
+  importDays: 'Tage importieren',
+  editProjectHours: 'Projektstunden bearbeiten',
+  editProjectNote: 'Projektnotiz bearbeiten',
+  clearProjectHours: 'Projektstunden entfernen',
+  editWeekHours: 'Wochenstunden bearbeiten',
+  editWeekNote: 'Wochennotiz bearbeiten',
+  clearWeekHours: 'Wochenstunden entfernen',
+  likeLastWeek: 'Wie letzte Woche',
+  clearRow: 'Zeile leeren',
+  fillWeekRest: 'Rest der Woche auffüllen',
+  clearWeek: 'Woche leeren',
+  addProject: 'Projekt hinzufügen',
+  editProject: 'Projekt bearbeiten',
+  deleteProject: 'Projekt löschen',
+  addCategory: 'Kategorie hinzufügen',
+  editCategory: 'Kategorie bearbeiten',
+  deleteCategory: 'Kategorie löschen',
+  reorderCategories: 'Kategorien umsortieren',
+  addHoliday: 'Feiertag hinzufügen',
+  removeHoliday: 'Feiertag entfernen',
+  resetHolidays: 'Feiertage zurücksetzen',
+  addCorrection: 'Korrektur hinzufügen',
+  editCorrection: 'Korrektur bearbeiten',
+  removeCorrection: 'Korrektur entfernen',
+  markBooked: 'Als gebucht markieren',
+  removeBooking: 'Buchung entfernen',
+  changeSettings: 'Einstellungen ändern',
+  editProfile: 'Profil bearbeiten',
+  changeDisplay: 'Anzeige ändern',
+  changeBooking: 'Buchungseinstellungen ändern',
+  changeTimeRules: 'Zeitregeln ändern',
+  changeFlextime: 'Gleitzeiteinstellungen ändern',
+  changeVacation: 'Urlaubseinstellungen ändern',
+  changeTargets: 'Sollstunden ändern'
+}
+
+export const errors: Messages['errors'] = {
+  intervalEndBeforeStart: 'Ein Zeitraum darf nicht enden, bevor er beginnt.'
+}

@@ -118,7 +118,7 @@ describe('day actions', () => {
         { date: '2025-12-30', intervals: [iv('09:00', '10:00')], allocations: [] },
         { date: '2026-01-05', intervals: [], allocations: [] }
       ],
-      'Import'
+      'importDays'
     )
     expect(Object.keys(getData().days)).toEqual(['2025'])
     expect(useHistoryStore.getState().past).toHaveLength(2)

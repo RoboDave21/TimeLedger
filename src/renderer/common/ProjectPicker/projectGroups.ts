@@ -1,4 +1,5 @@
-import type { Category, Project } from '@shared/types'
+import type { Category, Language, Project } from '@shared/types'
+import { categoryDisplayName, translate } from '@renderer/i18n'
 import type { ComboboxGroup } from '@renderer/ui/Combobox/ComboboxPanel'
 import { matchesAllWords, queryWords } from '@renderer/ui/Combobox/matchWords'
 
@@ -19,6 +20,8 @@ export interface ProjectGroupsInput {
   includeArchived?: boolean
   /** Leave out the "Pinned" group (pinned projects then appear in their category). */
   hidePinned?: boolean
+  /** Language of the group names (default English). */
+  language?: Language
 }
 
 const byName = (a: Project, b: Project): number =>
@@ -26,6 +29,7 @@ const byName = (a: Project, b: Project): number =>
 
 export function buildProjectGroups(input: ProjectGroupsInput): ComboboxGroup<Project>[] {
   const words = queryWords(input.query)
+  const lang = input.language ?? 'en'
   const excluded = new Set(input.excludeIds ?? [])
   const candidates = input.projects.filter(
     (p) =>
@@ -45,18 +49,22 @@ export function buildProjectGroups(input: ProjectGroupsInput): ComboboxGroup<Pro
   if (!input.hidePinned) {
     groups.push({
       key: 'pinned',
-      label: 'Pinned',
+      label: translate(lang, 'ui.projects.pinned'),
       items: take(candidates.filter((p) => p.pinned).sort(byName))
     })
   }
   const recent = (input.recentIds ?? []).map((id) => byId.get(id)).filter((p): p is Project => !!p)
-  groups.push({ key: 'recent', label: 'Recent', items: take(recent) })
+  groups.push({ key: 'recent', label: translate(lang, 'ui.projects.recent'), items: take(recent) })
 
   const categories = [...input.categories].sort((a, b) => a.sortIndex - b.sortIndex)
   for (const c of categories) {
     const items = candidates.filter((p) => p.categoryId === c.id).sort(byName)
-    groups.push({ key: `cat-${c.id}`, label: c.name, items: take(items) })
+    groups.push({ key: `cat-${c.id}`, label: categoryDisplayName(c, lang), items: take(items) })
   }
-  groups.push({ key: 'other', label: 'Other', items: take([...candidates].sort(byName)) })
+  groups.push({
+    key: 'other',
+    label: translate(lang, 'ui.projects.noCategory'),
+    items: take([...candidates].sort(byName))
+  })
   return groups.filter((g) => g.items.length > 0)
 }

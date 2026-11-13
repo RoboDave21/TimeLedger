@@ -5,6 +5,7 @@
  */
 import { memo } from 'react'
 import type { WeekSegment } from '@shared/calendar'
+import { useLanguage } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import { weekTitle } from '../logic/weekLabel'
 import { toggleWeek } from '../state/timesheetUi'
@@ -25,6 +26,7 @@ export interface WeekSectionProps {
 
 function WeekSectionImpl({ segment, expanded, monthKey, colors }: WeekSectionProps) {
   const model = useWeekModel(segment)
+  const lang = useLanguage()
   const { start } = model
   const toggle = (): void => toggleWeek(monthKey, start)
   const isCurrent = model.today >= start && model.today <= segment.range.to
@@ -32,7 +34,7 @@ function WeekSectionImpl({ segment, expanded, monthKey, colors }: WeekSectionPro
     <section
       className={cx(styles.week, expanded && styles.expanded, isCurrent && styles.current)}
       data-week={start}
-      aria-label={weekTitle(segment.monday)}
+      aria-label={weekTitle(lang, segment.monday)}
     >
       {expanded ? (
         <>

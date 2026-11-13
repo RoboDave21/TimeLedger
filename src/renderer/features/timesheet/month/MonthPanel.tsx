@@ -8,12 +8,12 @@
  */
 import { useState } from 'react'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
-import { monthName, parseIsoDate } from '@shared/calendar'
+import { parseIsoDate } from '@shared/calendar'
 import { goTo } from '@renderer/app/navStore'
 import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
+import { useFormat, useT } from '@renderer/i18n'
 import { Button, IconButton, SplitBar } from '@renderer/ui'
-import { rangeLabel } from '../logic/weekLabel'
 import { OverBadge } from '../week/OverBadge'
 import type { MonthModel } from './useMonthModel'
 import { MonthProjectList } from './MonthProjectList'
@@ -38,7 +38,10 @@ export function MonthPanel({ model }: MonthPanelProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const projectsById = useProjectsById()
   const { summary, from, to } = model
-  const monthLabel = monthName(parseIsoDate(from).month, 'en')
+  const t = useT()
+  const fmt = useFormat()
+  const monthLabel = fmt.monthName(parseIsoDate(from).month)
+  const byProject = t('timesheet.month.byProject', { month: monthLabel })
 
   const toggle = (): void => {
     setCollapsed(!collapsed)
@@ -51,16 +54,16 @@ export function MonthPanel({ model }: MonthPanelProps) {
 
   if (collapsed) {
     return (
-      <aside className={styles.collapsed} aria-label={`${monthLabel} by project`}>
+      <aside className={styles.collapsed} aria-label={byProject}>
         <IconButton
           icon={PanelRightOpen}
           size="sm"
-          label={`Show ${monthLabel} by project`}
+          label={t('timesheet.month.showPanel', { month: monthLabel })}
           onClick={toggle}
         />
         {summary.sharePct !== null && (
-          <span className={styles.collapsedShare} title="Share on projects">
-            {summary.sharePct}%
+          <span className={styles.collapsedShare} title={t('timesheet.figures.shareOnProjects')}>
+            {fmt.percent(summary.sharePct)}
           </span>
         )}
       </aside>
@@ -69,13 +72,20 @@ export function MonthPanel({ model }: MonthPanelProps) {
 
   const share = summary.sharePct
   return (
-    <aside className={styles.panel} aria-label={`${monthLabel} by project`}>
+    <aside className={styles.panel} aria-label={byProject}>
       <header className={styles.header}>
         <div>
-          <h3 className={styles.title}>{monthLabel} by project</h3>
-          <p className={styles.subtitle}>{rangeLabel(from, to)}, as booked in SAP</p>
+          <h3 className={styles.title}>{byProject}</h3>
+          <p className={styles.subtitle}>
+            {t('timesheet.month.subtitle', { range: fmt.dateRange(from, to) })}
+          </p>
         </div>
-        <IconButton icon={PanelRightClose} size="sm" label="Hide this panel" onClick={toggle} />
+        <IconButton
+          icon={PanelRightClose}
+          size="sm"
+          label={t('timesheet.month.hidePanel')}
+          onClick={toggle}
+        />
       </header>
 
       <MonthTimeBlock time={summary} />
@@ -84,44 +94,46 @@ export function MonthPanel({ model }: MonthPanelProps) {
 
       <dl className={styles.totals}>
         <div className={styles.line}>
-          <dt>On projects</dt>
+          <dt>{t('timesheet.figures.onProjects')}</dt>
           <dd>
             <HoursValue hc={summary.assignedHc} trimZeros unit dimZero={false} />
           </dd>
         </div>
         <div className={styles.line}>
-          <dt>Rest, cost center</dt>
+          <dt>{t('timesheet.figures.restCostCenter')}</dt>
           <dd>
             <HoursValue hc={summary.restHc} trimZeros unit dimZero={false} />
           </dd>
         </div>
         {summary.overAssignedHc > 0 && (
           <div className={styles.line}>
-            <dt>Assigned too much</dt>
+            <dt>{t('timesheet.month.assignedTooMuch')}</dt>
             <dd>
               <OverBadge hc={summary.overAssignedHc} />
             </dd>
           </div>
         )}
         <div className={styles.line}>
-          <dt>Share on projects</dt>
-          <dd className={styles.share}>{share === null ? '–' : `${share}%`}</dd>
+          <dt>{t('timesheet.figures.shareOnProjects')}</dt>
+          <dd className={styles.share}>{share === null ? '–' : fmt.percent(share)}</dd>
         </div>
       </dl>
       <SplitBar
         size="md"
         total={100}
         segments={[{ key: 'share', value: share ?? 0, color: PROJECT_OTHER_COLOR }]}
-        label={`Share on projects ${share ?? 0}%`}
+        label={t('timesheet.month.shareLabel', { share: fmt.percent(share ?? 0) })}
       />
 
       <div className={styles.booking}>
-        <span>
-          <HoursValue hc={summary.bookedHc} trimZeros dimZero={false} /> h of{' '}
-          <HoursValue hc={summary.assignedHc} trimZeros dimZero={false} /> h booked
+        <span className="num">
+          {t('timesheet.month.bookedOf', {
+            booked: fmt.hours(summary.bookedHc, { trimZeros: true }),
+            assigned: fmt.hours(summary.assignedHc, { trimZeros: true })
+          })}
         </span>
         <Button size="sm" onClick={() => goTo('booking', { date: from })}>
-          Book {monthLabel}
+          {t('timesheet.month.bookMonth', { month: monthLabel })}
         </Button>
       </div>
     </aside>

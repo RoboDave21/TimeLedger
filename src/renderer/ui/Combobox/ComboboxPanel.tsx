@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useT } from '@renderer/i18n'
 import { Search, type LucideIcon } from 'lucide-react'
 import { cx } from '../internal/cx'
 import styles from './Combobox.module.css'
@@ -40,6 +41,7 @@ export interface ComboboxPanelProps<T> {
  * Enter picks, typing filters.
  */
 export function ComboboxPanel<T>(props: ComboboxPanelProps<T>) {
+  const t = useT()
   const { getGroups, getKey, renderItem, onSelect, isDisabled, footerAction } = props
   const [query, setQuery] = useState('')
   const [activeState, setActive] = useState(0)
@@ -106,7 +108,7 @@ export function ComboboxPanel<T>(props: ComboboxPanelProps<T>) {
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? optionId(active) : undefined}
           aria-label={props['aria-label']}
-          placeholder={props.placeholder ?? 'Search...'}
+          placeholder={props.placeholder ?? t('ui.search')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
@@ -126,7 +128,7 @@ export function ComboboxPanel<T>(props: ComboboxPanelProps<T>) {
         onMouseDown={(e) => e.preventDefault()}
       >
         {groups.length === 0 && (
-          <div className={styles.empty}>{props.emptyText ?? 'No results'}</div>
+          <div className={styles.empty}>{props.emptyText ?? t('ui.noResults')}</div>
         )}
         {groups.map((g) => (
           <div key={g.key} role="group" aria-label={g.label}>

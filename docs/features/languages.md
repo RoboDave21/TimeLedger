@@ -1,0 +1,147 @@
+# Languages (English / German)
+
+TimeLedger's user interface is available in English and German. Code, comments,
+docs and translation keys stay English; every text a user reads or hears comes from
+the dictionaries. Code: `src/renderer/i18n/`. Decisions: `docs/history/languages.md`.
+
+## In plain language
+
+- The language follows the Windows language (German if it is German, otherwise
+  English) unless it is chosen explicitly: the **language button** in the sidebar
+  footer (next to the theme button) offers System / English / Deutsch. The Settings
+  screen will offer the same choice. Changing it switches every text, number and
+  date at once and is one undo step.
+- Numbers and dates follow the language: German "8,5", "42 %", "KW 46", "Mo 9.",
+  "9. - 13. Nov", "Jänner"; English "8.5", "42%", "Week 46", "Mon 9", "9 - 13 Nov".
+  Clock times are "07:30" in both. Typing hours accepts "8,5" and "8.5" in both.
+- **Not affected:** the SAP booking text and period labels have their own language
+  setting (`settings.booking.periodLanguage`); the SAP column labels; user data
+  (project names, notes) is never translated.
+- Built-in **public holidays** and **categories** are shown translated while their
+  stored name is still the built-in English default. Once the user renames one (or
+  for anything the user added) the stored name is shown as it is.
+
+## How it works
+
+- **Dictionaries** are plain TypeScript objects, one file per area, in `i18n/en/`
+  (the source of truth) and `i18n/de/`. Each German file is typed against the English
+  one (`Messages['timesheet']`), so a missing or extra key is a compile error. Values
+  are plain strings with `{name}` placeholders.
+- **Keys** are dotted paths (`timesheet.week.wholeWeek`); `MessageKey` is the union of
+  all of them, so a typo in a key does not compile.
+- **Components:** `const t = useT()` then `t('timesheet.week.book')` or
+  `t('day.times.copied', { date })`. `useFormat()` gives the formatters (`hours`,
+  `signedHours`, `percent`, `clock`, `duration`, `minutes`, `dateShort`, `dateLong`,
+  `dayAndMonth`, `weekdayDay`, `dayName`, `dateRange`, `monthName`, `monthShort`,
+  `monthYear`, `weekdayShort`, `weekdayLong`, `weekLabel`). Both re-render the
+  component when the language changes. `HoursValue` and `HoursInput` already use them.
+- **Pure logic** gets the language as its **first parameter** (`dayDetailLines(lang,
+  day, entry, rules)`) and uses `translate(lang, key, params)` and `formatFor(lang)`.
+  Components get the language with `useLanguage()`.
+- **Other non-React code** that runs in the app (event handlers in `.ts` files,
+  class components) uses `currentT()` / `getLanguage()`.
+- **Undo steps** are recorded as keys of the `undo` area (`commit('editTimes', ...)`);
+  the sidebar shows them translated. Input errors the user can cause are thrown as
+  `UserError(key)` (`@renderer/data`), which `errorMessage()` shows in the UI language.
+- **Display names:** `holidayDisplayName(holiday, lang)` and
+  `categoryDisplayName(category, lang)` in `i18n/displayNames.ts`. Generated holidays
+  carry a stable `key` (`easterMonday`); older stored holidays are recognised by date
+  and English default name (`builtInHolidayKey` in `@shared/calendar`).
+- **Language setting:** `settings.ui.language` (`'system' | 'en' | 'de'`);
+  `resolveLanguage(setting, navigator.language)` (`@shared/util`) picks the language.
+  `i18n/languageStore.ts` keeps the current language, sets `<html lang>` and caches
+  the preference in localStorage, applied in `main.tsx` before the first paint.
+
+## How to add a text
+
+1. Add the key to the right area file in `i18n/en/` (e.g. `en/timesheet.ts`).
+2. Add the same key to the matching file in `i18n/de/` - the compiler reports it
+   until you do. Use the glossary below.
+3. Use it: `t('timesheet.month.bookMonth', { month })`.
+4. `npm test` checks that both languages have the same keys, no empty texts and the
+   same placeholders, and scans `src/renderer/` for hard-coded text
+   (`i18n/hardcodedText.test.ts`: JSX text, `aria-label`/`title`/`placeholder`/`label`
+   and similar props, menu items and confirm options, `toast.*`). A genuine exception
+   (a symbol, a product name) goes into its commented `ALLOWED` list.
+
+A new area: create `en/<area>.ts`, add it to `en/index.ts`, then `de/<area>.ts` typed
+`Messages['<area>']` and add it to `de/index.ts`.
+
+## How to add a language
+
+1. Add the code to `Language` in `src/shared/types/settings.ts`.
+2. Add a folder `i18n/<code>/` with the same files as `de/`, and add it to
+   `DICTIONARIES` in `i18n/translate.ts`.
+3. Add weekday and month names in `src/shared/calendar/names.ts`, the number rules in
+   `src/shared/util/language.ts` and the date patterns in `dateFormat.ts`.
+4. Teach `resolveLanguage` the system language prefix, add the option to
+   `app/Sidebar/LanguageMenu.tsx` and `common.languageNames`.
+
+## German wording - glossary
+
+Neutral and short, no formal address ("Sie"); where an address cannot be avoided use
+"du". Keep "SAP", "PSP" and project codes as they are.
+
+| English | German |
+| ------- | ------ |
+| Timesheet | Stundenerfassung |
+| Booking | SAP-Buchung |
+| Insights | Auswertung |
+| Projects | Projekte |
+| Import | Import |
+| Settings | Einstellungen |
+| Today | Heute |
+| Week 46 | KW 46 |
+| Worked | Gearbeitet |
+| Target | Soll (long form: Sollarbeitszeit) |
+| Absence | Abwesenheit |
+| Overtime | Überstunden |
+| Flextime (balance chip) | Gleitzeit |
+| Vacation | Urlaub |
+| Flextime off | Zeitausgleich |
+| Doctor's visit | Arztbesuch |
+| Sick | Krank |
+| Office | Büro |
+| Home office | Homeoffice |
+| Other absence | Sonstige Abwesenheit |
+| Public holiday | Feiertag |
+| Break | Pause |
+| Frame time | Rahmenzeit |
+| Interval (clock times) | Zeitraum |
+| On projects | Auf Projekten |
+| Share on projects | Anteil auf Projekten |
+| Rest, stays on cost center | Rest, bleibt auf Kostenstelle |
+| Rest, cost center | Rest, Kostenstelle |
+| Whole week | Ganze Woche |
+| Total | Summe |
+| 0.5 over | 0,5 zu viel |
+| More hours assigned than worked | Mehr Stunden zugewiesen als gearbeitet |
+| Like last week | Wie letzte Woche |
+| Add project | Projekt hinzufügen |
+| Recent | Zuletzt verwendet |
+| booked / not booked | gebucht / nicht gebucht |
+| Book October | Oktober buchen |
+| Expand all / Collapse all | Alle aufklappen / Alle zuklappen |
+| Weekends | Wochenende |
+| Note | Notiz |
+| Times | Zeiten |
+| Add interval | Zeitraum hinzufügen |
+| Saved / Saving... | Gespeichert / Speichert... |
+| Undo / Redo | Rückgängig / Wiederholen |
+| Cancel / Delete / Close | Abbrechen / Löschen / Schließen |
+| Clear (a cell, a day) | Leeren |
+| Ctrl (key cap) | Strg |
+| Categories: Cost center, Development, Execution, Offers, Other | Kostenstelle, Entwicklung, Ausführung, Angebote, Sonstiges |
+| Months | Jänner, Februar, März, ... (short: Jän, Feb, Mär, Apr, Mai, Jun, Jul, Aug, Sep, Okt, Nov, Dez) |
+
+Holidays (Austrian usage): Neujahr, Heilige Drei Könige, Ostermontag, Staatsfeiertag,
+Christi Himmelfahrt, Pfingstmontag, Fronleichnam, Mariä Himmelfahrt, Nationalfeiertag,
+Allerheiligen, Mariä Empfängnis, Heiliger Abend, Christtag, Stefanitag, Silvester.
+
+## Known gaps
+
+- Error messages of programming errors in the data layer (`assertHc`, unknown ids) and
+  messages from the main process (file and backup errors) are English only. The
+  error the user can cause from the UI today (an interval ending before it starts)
+  is translated.
+- The UI gallery (developer view) stays English.

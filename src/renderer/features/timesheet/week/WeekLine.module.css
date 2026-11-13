@@ -9,7 +9,7 @@
   display: grid;
   grid-template-columns:
     16px 4.8em 8.6em minmax(48px, 1fr)
-    5.4em 4.6em 5.4em 5.2em;
+    5.4em 5em 5.4em 6.3em;
   column-gap: var(--space-3);
   align-items: center;
   min-height: 38px;
@@ -167,19 +167,23 @@ button.cells:focus-visible {
   font-size: var(--text-sm);
 }
 
-/* Column header above the week list: quiet captions, aligned with the figures. */
+/*
+ * Column header above the week list: quiet captions, aligned with the figures.
+ * The small font is set on the captions, not on the line: the columns are in
+ * `em`, so the line keeps the week lines' font size to get the same widths.
+ */
 .columnHead {
   align-items: baseline;
   min-height: 26px;
   color: var(--color-text-subtle);
-  font-size: var(--text-xs);
 }
 
+.columnHead > span,
 .columnHead .hours,
 .columnHead .overtime,
 .columnHead .share {
   color: inherit;
-  font-size: inherit;
+  font-size: var(--text-xs);
 }
 
 .notBooked {

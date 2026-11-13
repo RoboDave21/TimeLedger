@@ -3,7 +3,8 @@ import type { KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
 import type { ClockMinutes, TimeInterval } from '@shared/types'
 import { ClockInput, IconButton, Select, TextInput } from '@renderer/ui'
-import { INTERVAL_KIND_OPTIONS } from '../logic/dayKinds'
+import { useLanguage, useT } from '@renderer/i18n'
+import { intervalKindOptions } from '../logic/dayKinds'
 import styles from './IntervalLine.module.css'
 
 export interface IntervalLineProps {
@@ -28,6 +29,8 @@ export function IntervalLine({
   autoFocus
 }: IntervalLineProps) {
   const n = index + 1
+  const lang = useLanguage()
+  const t = useT()
   const commitStart = (v: ClockMinutes | null): void => {
     if (v !== null) onChange({ start: v })
   }
@@ -45,7 +48,7 @@ export function IntervalLine({
           value={interval.start}
           allowEmpty={false}
           onCommit={commitStart}
-          aria-label={`Interval ${n} start`}
+          aria-label={t('day.times.start', { n })}
           data-iv-start={index}
           data-autofocus={autoFocus ? '' : undefined}
           className={styles.clock}
@@ -56,8 +59,8 @@ export function IntervalLine({
           value={interval.end}
           onCommit={(v) => onChange({ end: v })}
           onKeyDown={onEndKey}
-          placeholder="open"
-          aria-label={`Interval ${n} end`}
+          placeholder={t('day.times.openEnd')}
+          aria-label={t('day.times.end', { n })}
           invalid={problems.length > 0 && interval.end !== null}
           className={styles.clock}
         />
@@ -65,16 +68,16 @@ export function IntervalLine({
           size="sm"
           value={interval.kind}
           onChange={(kind) => onChange({ kind })}
-          options={INTERVAL_KIND_OPTIONS}
-          aria-label={`Interval ${n} kind`}
+          options={intervalKindOptions(lang)}
+          aria-label={t('day.times.kind', { n })}
           className={styles.kind}
         />
         <TextInput
           size="sm"
           key={interval.note ?? ''}
           defaultValue={interval.note ?? ''}
-          placeholder="Note"
-          aria-label={`Interval ${n} note`}
+          placeholder={t('day.times.notePlaceholder')}
+          aria-label={t('day.times.note', { n })}
           onBlur={(e) => {
             if (e.target.value.trim() !== (interval.note ?? '')) onChange({ note: e.target.value })
           }}
@@ -83,7 +86,7 @@ export function IntervalLine({
           }}
           className={styles.note}
         />
-        <IconButton icon={X} size="sm" label={`Remove interval ${n}`} onClick={onRemove} />
+        <IconButton icon={X} size="sm" label={t('day.times.remove', { n })} onClick={onRemove} />
       </div>
       {problems.length > 0 && <p className={styles.problem}>{problems.join(' · ')}</p>}
     </div>

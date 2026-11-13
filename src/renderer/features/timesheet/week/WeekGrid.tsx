@@ -11,6 +11,7 @@ import { addDays } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useBookedIndex, useProjectsById } from '@renderer/data'
+import { useLanguage, useT } from '@renderer/i18n'
 import { weekColumnKey, type GridWeek } from '../logic/gridNav'
 import { weekTitle } from '../logic/weekLabel'
 import { stableOrder } from '../logic/weekRows'
@@ -32,6 +33,8 @@ export interface WeekGridProps {
 export function WeekGrid({ model, colors }: WeekGridProps) {
   const { segment, start, visible, visibleInSegment } = model
   const booked = useBookedIndex()
+  const t = useT()
+  const lang = useLanguage()
   const projectsById = useProjectsById()
   const inWeek = (d: IsoDate | null | undefined): IsoDate | null =>
     d && d >= segment.range.from && d <= segment.range.to ? d : null
@@ -76,7 +79,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
   return (
     <div
       role="grid"
-      aria-label={`${weekTitle(segment.monday)} hours`}
+      aria-label={t('timesheet.week.gridLabel', { week: weekTitle(lang, segment.monday) })}
       className={grid.grid}
       style={{ '--ts-cols': template } as CSSProperties}
     >

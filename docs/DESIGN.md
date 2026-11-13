@@ -12,8 +12,11 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
 - **Dense desktop feel.** Base text 13 px, controls 26/30 px high, 4 px grid, small
   radii (4-8 px). Design for 1440 x 900; 1100 x 700 must still work (min 1024 x 640).
 - **Numbers:** always tabular digits, right-aligned in tables, shown via `HoursValue`
-  (never format `Hc` by hand in a component). Values must not shift layout when they
-  change.
+  (never format `Hc` by hand in a component; other numbers and dates via
+  `useFormat()`). Values must not shift layout when they change.
+- **Two languages.** Every text comes from the dictionaries (`useT()`, see
+  `docs/features/languages.md`); German words are often longer - give labels room or
+  let them wrap, and check German at 1100 x 700.
 - **One accent** (deep teal "ledger ink") only for the primary action, selection and
   focus. One `primary` button per area.
 - **Colour has fixed meaning** (table below). Never use a semantic colour just for
@@ -85,19 +88,19 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 | `holiday` (quiet neutral) | holidays and weekends | calendar cells (backgrounds via `--color-holiday-bg`) |
 | `neutral` | no special meaning | counts, archived, everything else |
 
-**Kinds of a day** (timesheet; names and tones in
-`features/timesheet/logic/dayKinds.ts`, the same everywhere: day badges, day panel,
+**Kinds of a day** (timesheet; tones in `features/timesheet/logic/dayKinds.ts`,
+names in the dictionaries `days.<kind>` - German in brackets; the same everywhere: day badges, day panel,
 the dots of the month panel's Absence breakdown). A plain office day has no badge.
 
 | Kind | Label | Tone |
 | ---- | ----- | ---- |
-| `office` interval | Office | (no badge) |
-| `homeoffice` interval | Home office | `neutral` |
-| `vacation` absence | Vacation | `info` |
-| `flextime` absence or interval | Flextime off | `flextime` |
-| `paidAbsence` interval | Doctor's visit | `neutral` |
-| `sick` absence | Sick | `neutral` |
-| `otherPaid` absence (old data only) | Other absence | `neutral` |
+| `office` interval | Office (Büro) | (no badge) |
+| `homeoffice` interval | Home office (Homeoffice) | `neutral` |
+| `vacation` absence | Vacation (Urlaub) | `info` |
+| `flextime` absence or interval | Flextime off (Zeitausgleich) | `flextime` |
+| `paidAbsence` interval | Doctor's visit (Arztbesuch) | `neutral` |
+| `sick` absence | Sick (Krank) | `neutral` |
+| `otherPaid` absence (old data only) | Other absence (Sonstige Abwesenheit) | `neutral` |
 
 Category colours come from the user's data (`Category.color`): only as small dots
 or thin bars (`CategoryDot`), never as backgrounds or text colour.
@@ -171,8 +174,12 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 
 1. Layout with plain CSS Modules using tokens; the content area already has page
    padding (see `docs/features/app-shell.md`).
-2. Hours: `HoursInput` to edit, `HoursValue` to show. Clock times: `ClockInput`.
-3. Projects: `ProjectLabel` to show, `ProjectPicker` to choose.
-4. Destructive action: `confirm({ tone: 'danger' })`, or do it and offer Undo in a toast.
-5. Empty and loading states: `EmptyState`, `Spinner`.
-6. Check the screen in light and dark, at 1440 x 900 and 1100 x 700, keyboard only.
+2. Texts: `useT()` with keys in `i18n/en` and `i18n/de`; numbers and dates:
+   `useFormat()`. No hard-coded text (the tests check it).
+3. Hours: `HoursInput` to edit, `HoursValue` to show. Clock times: `ClockInput`.
+4. Projects: `ProjectLabel` to show, `ProjectPicker` to choose; category names via
+   `categoryDisplayName`, holiday names via `holidayDisplayName`.
+5. Destructive action: `confirm({ tone: 'danger' })`, or do it and offer Undo in a toast.
+6. Empty and loading states: `EmptyState`, `Spinner`.
+7. Check the screen in light and dark, in English and German, at 1440 x 900 and
+   1100 x 700, keyboard only.

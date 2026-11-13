@@ -8,6 +8,7 @@ import {
   type Placement,
   type PopupTriggerProps
 } from '@renderer/ui'
+import { useT } from '@renderer/i18n'
 import { useProjectPickerModel, type ProjectPickerOptions } from './useProjectPickerModel'
 
 export interface ProjectPickerProps extends ProjectPickerOptions {
@@ -30,6 +31,7 @@ export function ProjectPicker({
   ...opts
 }: ProjectPickerProps) {
   const model = useProjectPickerModel(opts)
+  const t = useT()
   return (
     <Combobox<Project>
       {...model}
@@ -40,7 +42,7 @@ export function ProjectPicker({
         trigger ??
         ((p) => (
           <Button {...p} variant="ghost" size="sm" icon={Plus}>
-            Add project
+            {t('ui.projects.addProject')}
           </Button>
         ))
       }

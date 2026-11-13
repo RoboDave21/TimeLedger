@@ -7,6 +7,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Project } from '@shared/types'
 import { addProject, errorMessage, updateProject, useCategories } from '@renderer/data'
+import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
 import { Button, Checkbox, Field, Modal, Select, TextInput } from '@renderer/ui'
 import styles from './ProjectFormDialog.module.css'
 
@@ -30,6 +31,8 @@ export function ProjectFormDialog({
   onSaved
 }: ProjectFormDialogProps) {
   const categories = useCategories()
+  const t = useT()
+  const language = useLanguage()
   const [name, setName] = useState(project?.name ?? initialName)
   const [code, setCode] = useState(project?.code ?? '')
   const [categoryId, setCategoryId] = useState(
@@ -43,7 +46,7 @@ export function ProjectFormDialog({
   const submit = (e: FormEvent): void => {
     e.preventDefault()
     if (!name.trim()) {
-      setNameError('Enter a name')
+      setNameError(t('ui.projects.nameMissing'))
       return
     }
     try {
@@ -66,18 +69,18 @@ export function ProjectFormDialog({
       open
       onClose={onClose}
       size="sm"
-      title={project ? 'Edit project' : 'New project'}
+      title={project ? t('ui.projects.editTitle') : t('ui.projects.newTitle')}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{t('common.cancel')}</Button>
           <Button type="submit" form={formId} variant="primary">
-            {project ? 'Save' : 'Create project'}
+            {project ? t('common.save') : t('ui.projects.createButton')}
           </Button>
         </>
       }
     >
       <form id={formId} className={styles.form} onSubmit={submit} noValidate>
-        <Field label="Name" error={nameError}>
+        <Field label={t('ui.projects.name')} error={nameError}>
           <TextInput
             value={name}
             onChange={(e) => {
@@ -87,17 +90,20 @@ export function ProjectFormDialog({
             data-autofocus=""
           />
         </Field>
-        <Field label="SAP code" optional hint="PSP element or cost center; can be added later.">
+        <Field label={t('ui.projects.code')} optional hint={t('ui.projects.codeHint')}>
           <TextInput value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
-        <Field label="Category">
+        <Field label={t('ui.projects.category')}>
           <Select
             value={categoryId}
             onChange={setCategoryId}
-            options={categories.map((c) => ({ value: c.id, label: c.name }))}
+            options={categories.map((c) => ({
+              value: c.id,
+              label: categoryDisplayName(c, language)
+            }))}
           />
         </Field>
-        <Checkbox checked={pinned} onChange={setPinned} label="Pinned (always offered first)" />
+        <Checkbox checked={pinned} onChange={setPinned} label={t('ui.projects.pinnedOption')} />
         {error && <p className={styles.error}>{error}</p>}
       </form>
     </Modal>

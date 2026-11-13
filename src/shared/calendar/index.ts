@@ -26,11 +26,21 @@ export {
   WEEKDAY_SHORT,
   WEEKDAY_LONG,
   monthName,
+  uiMonthName,
   monthShort,
+  weekdayShort,
+  weekdayLong,
+  formatDayMonthShort,
+  formatWeekdayDay,
   formatDateShort,
   formatDateLong,
+  formatDayName,
+  formatDateRange,
+  formatMonthYear,
+  formatWeekLabel,
   formatDateDe
 } from './dateFormat'
+export { WEEKDAY_SHORT_BY_LANG, WEEKDAY_LONG_BY_LANG, UI_MONTHS, UI_MONTHS_SHORT } from './names'
 export {
   weekSegmentsOfMonth,
   weekSegmentOf,
@@ -42,6 +52,6 @@ export {
 } from './monthSegments'
 export type { YearMonth, WeekSegment } from './monthSegments'
 export { isoWeekOf, mondayOfIsoWeek, mondayOf, weeksInIsoYear, weekRange } from './isoWeek'
-export { easterSunday, austrianHolidays } from './holidaysAT'
+export { easterSunday, austrianHolidays, builtInHolidayKey } from './holidaysAT'
 export type { AustrianHolidayOptions } from './holidaysAT'
 export { ensureHolidayYear, holidayMap } from './holidayLookup'

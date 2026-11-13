@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { IsoDate } from '@shared/types'
 import { setAllocationNote } from '@renderer/data'
+import { useT } from '@renderer/i18n'
 import { Button, Popover, TextArea } from '@renderer/ui'
 import styles from './CellNotePopover.module.css'
 
@@ -15,12 +16,19 @@ export interface CellNotePopoverProps {
 
 export function CellNotePopover({ anchor, date, projectId, note, onClose }: CellNotePopoverProps) {
   const [text, setText] = useState(note)
+  const t = useT()
   const save = (value: string): void => {
     setAllocationNote(date, projectId, value)
     onClose()
   }
   return (
-    <Popover open anchor={anchor} onClose={onClose} placement="bottom-end" aria-label="Note">
+    <Popover
+      open
+      anchor={anchor}
+      onClose={onClose}
+      placement="bottom-end"
+      aria-label={t('day.note.title')}
+    >
       <div className={styles.body}>
         <TextArea
           rows={3}
@@ -32,18 +40,18 @@ export function CellNotePopover({ anchor, date, projectId, note, onClose }: Cell
               save(text)
             }
           }}
-          placeholder="Note for these hours"
-          aria-label="Note for these hours"
+          placeholder={t('timesheet.cell.notePlaceholder')}
+          aria-label={t('timesheet.cell.notePlaceholder')}
           data-autofocus
         />
         <div className={styles.actions}>
           {note && (
             <Button size="sm" variant="ghost" onClick={() => save('')}>
-              Remove
+              {t('common.remove')}
             </Button>
           )}
           <Button size="sm" variant="primary" onClick={() => save(text)}>
-            Save
+            {t('common.save')}
           </Button>
         </div>
       </div>

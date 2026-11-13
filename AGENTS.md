@@ -17,8 +17,13 @@ kinds of logic. **Do not read `docs/history/` by default** - it is a decision lo
 
 ## Hard rules
 
-- **Language:** all UI text, code, comments and docs are in English. (The owner chats
-  in German; answer in the language you are addressed in.)
+- **Languages:** the app is bilingual (English and German). Code, comments, docs and
+  translation keys are English. Every user-visible text goes through the dictionaries
+  (`src/renderer/i18n/en/` and `de/`, `useT()`), always in both languages; numbers and
+  dates go through the formatters (`useFormat()`, `HoursValue`). User data is never
+  translated. German wording follows the glossary in `docs/features/languages.md`.
+  `npm test` fails on hard-coded UI text. (The owner chats in German; answer in the
+  language you are addressed in.)
 - **No company data in the repo.** Project names, PSP elements, personnel numbers,
   real clock times: these live only in the user's data folder. `private/` is
   git-ignored reference material; never copy its contents into tracked files. Use
