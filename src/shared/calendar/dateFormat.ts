@@ -68,6 +68,11 @@ export function formatDayMonthShort(date: IsoDate, lang: Language = 'en'): strin
   return `${dayNum(day, lang)} ${monthShort(month, lang)}`
 }
 
+/** "9 Nov 2026" / "9. Nov 2026" (a date in lists where the year matters) */
+export function formatDayMonthYear(date: IsoDate, lang: Language = 'en'): string {
+  return `${formatDayMonthShort(date, lang)} ${parseIsoDate(date).year}`
+}
+
 /** "Mon 9" / "Mo 9." */
 export function formatWeekdayDay(date: IsoDate, lang: Language = 'en'): string {
   const { day } = parseIsoDate(date)

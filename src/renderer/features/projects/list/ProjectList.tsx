@@ -1,0 +1,132 @@
+/**
+ * The project table: sortable column headings, one collapsible group per
+ * category, the rows. Keyboard: Up/Down/Home/End move between rows, Enter
+ * opens the project, Delete deletes (or explains why not), Shift+F10 or the
+ * context-menu key opens the row menu. Left/Right on a group heading collapses
+ * or expands it.
+ */
+import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
+import type { Project } from '@shared/types'
+import { useT } from '@renderer/i18n'
+import { useContextMenu, type MenuEntry } from '@renderer/ui'
+import type { DuplicateHint } from '../logic/duplicateHints'
+import { visibleRowIds, type ProjectGroup } from '../logic/projectList'
+import { toggleGroup, useProjectsUi } from '../state/projectsUi'
+import type { ProjectCommands } from '../useProjectCommands'
+import { GroupHeader } from './GroupHeader'
+import { ListHeader } from './ListHeader'
+import { ProjectRow } from './ProjectRow'
+import styles from './ProjectList.module.css'
+
+export interface ProjectListProps {
+  groups: ProjectGroup[]
+  hints: Map<string, DuplicateHint>
+  commands: ProjectCommands
+  onOpen: (project: Project) => void
+}
+
+export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProps) {
+  const t = useT()
+  const collapsed = useProjectsUi((s) => s.collapsed)
+  const ctx = useContextMenu()
+  const ids = useMemo(() => visibleRowIds(groups, collapsed), [groups, collapsed])
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const tabbableId = focusId && ids.includes(focusId) ? focusId : ids[0]
+  const byId = useMemo(
+    () => new Map(groups.flatMap((g) => g.rows.map((r) => [r.project.id, r.project]))),
+    [groups]
+  )
+
+  const toggleArchive = (p: Project): void =>
+    p.status === 'archived' ? commands.restore(p) : commands.archive(p)
+
+  const menuItems = (p: Project): MenuEntry[] => [
+    { label: t('projects.actions.edit'), icon: Pencil, onSelect: () => onOpen(p) },
+    p.status === 'archived'
+      ? {
+          label: t('projects.actions.restore'),
+          icon: ArchiveRestore,
+          onSelect: () => commands.restore(p)
+        }
+      : {
+          label: t('projects.actions.archive'),
+          icon: Archive,
+          onSelect: () => commands.archive(p)
+        },
+    { type: 'separator' },
+    {
+      label: t('projects.actions.delete'),
+      icon: Trash2,
+      tone: 'danger',
+      onSelect: () => void commands.remove(p)
+    }
+  ]
+
+  const focusRow = (id: string | undefined): void => {
+    if (!id) return
+    setFocusId(id)
+    document.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(id)}"]`)?.focus()
+  }
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTableElement>): void => {
+    const rowEl = e.target as HTMLElement
+    const id = rowEl.dataset.rowId
+    if (!id) return
+    const project = byId.get(id)
+    const index = ids.indexOf(id)
+    if (!project) return
+    let handled = true
+    if (e.key === 'ArrowDown') focusRow(ids[index + 1])
+    else if (e.key === 'ArrowUp') focusRow(ids[index - 1])
+    else if (e.key === 'Home') focusRow(ids[0])
+    else if (e.key === 'End') focusRow(ids[ids.length - 1])
+    else if (e.key === 'Enter') onOpen(project)
+    else if (e.key === 'Delete') void commands.remove(project)
+    else if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+      const r = rowEl.getBoundingClientRect()
+      const at = { clientX: r.left + 24, clientY: r.bottom, preventDefault: () => undefined }
+      ctx.open(at as unknown as MouseEvent, menuItems(project))
+    } else handled = false
+    if (handled) e.preventDefault()
+  }
+
+  return (
+    <>
+      <table className={styles.table} aria-label={t('projects.listLabel')} onKeyDown={onKeyDown}>
+        <colgroup>
+          <col />
+          <col className={styles.colCode} />
+          <col className={styles.colHours} />
+          <col className={styles.colDate} />
+          <col className={styles.colActions} />
+        </colgroup>
+        <ListHeader />
+        {groups.map((g) => {
+          const key = g.categoryId ?? ''
+          const open = !collapsed.has(key)
+          return (
+            <tbody key={key}>
+              <GroupHeader group={g} open={open} onToggle={() => toggleGroup(key)} />
+              {open &&
+                g.rows.map((row) => (
+                  <ProjectRow
+                    key={row.project.id}
+                    row={row}
+                    hint={hints.get(row.project.id)}
+                    tabbable={row.project.id === tabbableId}
+                    onFocus={() => setFocusId(row.project.id)}
+                    onOpen={() => onOpen(row.project)}
+                    onToggleArchive={() => toggleArchive(row.project)}
+                    onDelete={() => void commands.remove(row.project)}
+                    onContextMenu={(e) => ctx.open(e, menuItems(row.project))}
+                  />
+                ))}
+            </tbody>
+          )
+        })}
+      </table>
+      {ctx.menu}
+    </>
+  )
+}

@@ -39,6 +39,8 @@ describe('date formatting by language', () => {
     expect(en.dateRange('2026-11-09', '2026-11-13')).toBe('9 - 13 Nov')
     expect(de.dateRange('2026-11-09', '2026-11-13')).toBe('9. - 13. Nov')
     expect(de.dayAndMonth('2026-01-06')).toBe('6. Jän')
+    expect(de.dayMonthYear('2026-01-06')).toBe('6. Jän 2026')
+    expect(en.dayMonthYear('2026-11-09')).toBe('9 Nov 2026')
   })
 
   it('uses Austrian month names in German', () => {

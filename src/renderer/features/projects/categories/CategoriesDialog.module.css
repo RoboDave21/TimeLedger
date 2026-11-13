@@ -1,0 +1,129 @@
+/* Categories dialog: one block per category, the colour palette popover. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hairline);
+}
+
+.item:first-child {
+  padding-top: 0;
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.itemLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nameInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  flex: 0 0 auto;
+  min-width: 6rem;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.itemActions {
+  display: inline-flex;
+  gap: var(--space-0-5);
+}
+
+.appendLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding-left: calc(var(--control-h-sm) + var(--space-2));
+  font-size: var(--text-sm);
+}
+
+.example {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+}
+
+.addButton {
+  margin-right: auto;
+}
+
+/* ---- Colour ---- */
+
+.colourButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  flex: 0 0 auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.colourButton:hover {
+  background: var(--color-hover);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--color-dot-ring);
+}
+
+.swatchCheck {
+  color: var(--color-accent-contrast);
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(6, var(--control-h-sm));
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.paletteItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.paletteItem:hover {
+  background: var(--color-hover);
+}
+
+.paletteSelected {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-bg);
+}

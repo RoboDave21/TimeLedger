@@ -24,13 +24,15 @@ export interface CommitInputOptions<T> {
   onCommit: (value: T | null) => void
   /** Whether an empty field commits `null` (default) or reverts. */
   allowEmpty?: boolean
+  /** Select the whole text on focus, Enter and Escape (default true; free text sets false). */
+  selectOnFocus?: boolean
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void
   onFocus?: (e: FocusEvent<HTMLInputElement>) => void
   onBlur?: (e: FocusEvent<HTMLInputElement>) => void
 }
 
 export function useCommitInput<T>(opts: CommitInputOptions<T>) {
-  const { value, format, parse, onCommit, allowEmpty = true } = opts
+  const { value, format, parse, onCommit, allowEmpty = true, selectOnFocus = true } = opts
   const formatted = value === null ? '' : format(value)
   const [draft, setDraft] = useState<string | null>(null)
   // Value sent by the last commit, until the new `value` prop arrives (avoids double commits).
@@ -61,7 +63,7 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
     if (previous === formatted || draft === null || draft !== previous) return
     setDraft(formatted)
     // Keep the "typing replaces the value" behaviour.
-    selectAfterRender.current = focusedEl.current
+    if (selectOnFocus) selectAfterRender.current = focusedEl.current
   }, [formatted])
 
   const parseDraft = (text: string): { ok: boolean; v: T | null } => {
@@ -97,8 +99,10 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
       onFocus: (e: FocusEvent<HTMLInputElement>) => {
         focusedEl.current = e.currentTarget
         setDraft(formatted)
-        e.currentTarget.select()
-        skipMouseUp.current = true
+        if (selectOnFocus) {
+          e.currentTarget.select()
+          skipMouseUp.current = true
+        }
         opts.onFocus?.(e)
       },
       // Keep the select-all from focus when the focus came from a mouse click.
@@ -115,15 +119,19 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
       onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
           setDraft(commit())
-          e.currentTarget.select()
-          selectAfterRender.current = e.currentTarget
+          if (selectOnFocus) {
+            e.currentTarget.select()
+            selectAfterRender.current = e.currentTarget
+          }
         } else if (e.key === 'Escape' && dirty) {
           // Revert only; stop here so an open dialog does not close as well.
           e.preventDefault()
           e.stopPropagation()
           setDraft(formatted)
-          e.currentTarget.select()
-          selectAfterRender.current = e.currentTarget
+          if (selectOnFocus) {
+            e.currentTarget.select()
+            selectAfterRender.current = e.currentTarget
+          }
           return
         }
         opts.onKeyDown?.(e)

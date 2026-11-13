@@ -41,8 +41,8 @@ export function useActiveProjects(): Project[] {
 /** Total hours, first/last use and day count per project id. */
 export function useProjectUsage(): Map<string, ProjectUsage> {
   const data = useAppStore((s) => s.data)
-  const days = data.days
-  return useMemo(() => projectUsage(data), [days])
+  const { days, weekAllocations } = data
+  return useMemo(() => projectUsage(data), [days, weekAllocations])
 }
 
 /** Active projects used in the `lookbackDays` before `before`, most recent first. */

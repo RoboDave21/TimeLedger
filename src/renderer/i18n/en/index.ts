@@ -4,9 +4,24 @@
  */
 import { common } from './common'
 import { day } from './day'
+import { projects } from './projects'
+import { settings } from './settings'
 import { categories, days, errors, holidays, undo } from './domain'
 import { shell } from './shell'
 import { timesheet } from './timesheet'
 import { ui } from './ui'
 
-export const en = { common, shell, ui, days, holidays, categories, undo, errors, timesheet, day }
+export const en = {
+  common,
+  shell,
+  ui,
+  days,
+  holidays,
+  categories,
+  undo,
+  errors,
+  timesheet,
+  day,
+  projects,
+  settings
+}

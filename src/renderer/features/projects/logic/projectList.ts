@@ -1,0 +1,116 @@
+/**
+ * The project list of the Projects screen as pure functions: filter by status
+ * and search text, sort (name, hours or last used) and group by category in
+ * category order. Components only render the result.
+ */
+import type { ProjectUsage } from '@shared/stats'
+import type { Category, Hc, IsoDate, Project } from '@shared/types'
+
+export type StatusFilter = 'active' | 'archived' | 'all'
+export type SortKey = 'name' | 'hours' | 'lastUsed'
+export type SortDir = 'asc' | 'desc'
+
+export interface SortState {
+  key: SortKey
+  dir: SortDir
+}
+
+export const DEFAULT_SORT: SortState = { key: 'name', dir: 'asc' }
+
+export interface ProjectRow {
+  project: Project
+  totalHc: Hc
+  /** Last date with hours on the project, null when never used. */
+  lastUsed: IsoDate | null
+}
+
+export interface ProjectGroup {
+  /** Category id; `null` for projects whose category no longer exists. */
+  categoryId: string | null
+  category?: Category
+  rows: ProjectRow[]
+}
+
+/** Search rule of all pickers: every typed word appears in name or code (any order, any case). */
+export function matchesSearch(project: Project, query: string): boolean {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const haystack = `${project.name} ${project.code}`.toLowerCase()
+  return words.every((w) => haystack.includes(w))
+}
+
+export function matchesStatus(project: Project, filter: StatusFilter): boolean {
+  return filter === 'all' || project.status === filter
+}
+
+/**
+ * Next sort after a click on a column heading: a new column starts with its
+ * natural direction (name A-Z, most hours / most recent first), the active
+ * column flips.
+ */
+export function nextSort(current: SortState, key: SortKey): SortState {
+  if (current.key === key) return { key, dir: current.dir === 'asc' ? 'desc' : 'asc' }
+  return { key, dir: key === 'name' ? 'asc' : 'desc' }
+}
+
+const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
+
+function compareRows(a: ProjectRow, b: ProjectRow, sort: SortState): number {
+  const byName = collator.compare(a.project.name, b.project.name)
+  let primary: number
+  if (sort.key === 'hours') primary = a.totalHc - b.totalHc
+  else if (sort.key === 'lastUsed') {
+    // Never used sorts as the oldest.
+    const la = a.lastUsed ?? ''
+    const lb = b.lastUsed ?? ''
+    primary = la === lb ? 0 : la < lb ? -1 : 1
+  } else primary = byName
+  if (sort.dir === 'desc') primary = -primary
+  return primary || byName || a.project.id.localeCompare(b.project.id)
+}
+
+export interface ProjectListInput {
+  projects: Project[]
+  /** Categories in display order. */
+  categories: Category[]
+  usage: Map<string, ProjectUsage>
+  status: StatusFilter
+  query: string
+  sort: SortState
+}
+
+/** Filtered, sorted projects grouped by category (empty groups left out). */
+export function buildProjectGroups(input: ProjectListInput): ProjectGroup[] {
+  const known = new Set(input.categories.map((c) => c.id))
+  const byCategory = new Map<string | null, ProjectRow[]>()
+  for (const project of input.projects) {
+    if (!matchesStatus(project, input.status) || !matchesSearch(project, input.query)) continue
+    const u = input.usage.get(project.id)
+    const row: ProjectRow = { project, totalHc: u?.totalHc ?? 0, lastUsed: u?.lastDate ?? null }
+    const key = known.has(project.categoryId) ? project.categoryId : null
+    const list = byCategory.get(key) ?? []
+    list.push(row)
+    byCategory.set(key, list)
+  }
+  const groups: ProjectGroup[] = []
+  for (const category of input.categories) {
+    const rows = byCategory.get(category.id)
+    if (rows) groups.push({ categoryId: category.id, category, rows })
+  }
+  const orphans = byCategory.get(null)
+  if (orphans) groups.push({ categoryId: null, rows: orphans })
+  for (const g of groups) g.rows.sort((a, b) => compareRows(a, b, input.sort))
+  return groups
+}
+
+/** Number of projects per status, for the filter labels. */
+export function countByStatus(projects: Project[]): Record<StatusFilter, number> {
+  const archived = projects.filter((p) => p.status === 'archived').length
+  return { active: projects.length - archived, archived, all: projects.length }
+}
+
+/** Ids of the rows that are visible (groups not collapsed), in screen order: for arrow keys. */
+export function visibleRowIds(groups: ProjectGroup[], collapsed: ReadonlySet<string>): string[] {
+  return groups.flatMap((g) =>
+    collapsed.has(g.categoryId ?? '') ? [] : g.rows.map((r) => r.project.id)
+  )
+}

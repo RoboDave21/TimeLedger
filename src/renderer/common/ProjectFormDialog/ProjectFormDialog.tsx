@@ -1,5 +1,6 @@
 /**
- * Dialog to create a project or edit one (name, SAP code, category, pinned).
+ * Dialog to create a project or edit one (name, SAP code, category). The
+ * stored `pinned` flag is left as it is (the owner asked for fewer concepts).
  * Used by the timesheet ("Create project" in the picker) and the Projects screen.
  * Mount it only while open (`{open && <ProjectFormDialog ... />}`) so the
  * fields start fresh each time.
@@ -8,7 +9,7 @@ import { useState, type FormEvent } from 'react'
 import type { Project } from '@shared/types'
 import { addProject, errorMessage, updateProject, useCategories } from '@renderer/data'
 import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
-import { Button, Checkbox, Field, Modal, Select, TextInput } from '@renderer/ui'
+import { Button, Field, Modal, Select, TextInput } from '@renderer/ui'
 import styles from './ProjectFormDialog.module.css'
 
 export interface ProjectFormDialogProps {
@@ -38,7 +39,6 @@ export function ProjectFormDialog({
   const [categoryId, setCategoryId] = useState(
     project?.categoryId ?? initialCategoryId ?? categories[0]?.id ?? ''
   )
-  const [pinned, setPinned] = useState(project?.pinned ?? false)
   const [nameError, setNameError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const formId = project ? `project-form-${project.id}` : 'project-form-new'
@@ -52,10 +52,10 @@ export function ProjectFormDialog({
     try {
       let id: string
       if (project) {
-        updateProject(project.id, { name, code, categoryId, pinned })
+        updateProject(project.id, { name, code, categoryId })
         id = project.id
       } else {
-        id = addProject({ name, code, categoryId, pinned })
+        id = addProject({ name, code, categoryId })
       }
       onClose()
       onSaved?.(id)
@@ -103,7 +103,6 @@ export function ProjectFormDialog({
             }))}
           />
         </Field>
-        <Checkbox checked={pinned} onChange={setPinned} label={t('ui.projects.pinnedOption')} />
         {error && <p className={styles.error}>{error}</p>}
       </form>
     </Modal>

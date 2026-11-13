@@ -94,7 +94,7 @@ step), `flushNow()`.
 | `useProjects()`, `useProjectsById()` | all projects / by id |
 | `useCategories()`, `useCategoriesById()` | categories in display order / by id |
 | `useActiveProjects()` | active projects by category order, then name |
-| `useProjectUsage()` | total hours, first/last date, day count per project |
+| `useProjectUsage()` | total hours, first/last date, day count per project (day and week-level hours) |
 | `useRecentProjectIds(before, lookbackDays)` | recently used active project ids |
 
 Pure versions for tests and non-React code: `entryOf`, `dayContextOf`,

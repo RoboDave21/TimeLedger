@@ -1,0 +1,167 @@
+/**
+ * Settings > Data: where the data is stored (open, move), backups (create
+ * now, export to a file, import from a file), the app version, and in
+ * development / the browser preview "Load demo data". Folder actions are
+ * disabled in the browser preview (there is no folder).
+ */
+import { useState } from 'react'
+import {
+  DatabaseZap,
+  Download,
+  FolderInput,
+  FolderOpen,
+  HardDriveDownload,
+  Upload
+} from 'lucide-react'
+import type { AppData } from '@shared/types'
+import { createDemoData } from '@shared/demo'
+import {
+  createBackupNow,
+  errorMessage,
+  exportBackupFile,
+  importBackupFile,
+  isBrowserPreview,
+  moveDataFolder,
+  openDataFolder,
+  replaceAllData,
+  useAppStore,
+  useSystemInfo,
+  useToday
+} from '@renderer/data'
+import { useT } from '@renderer/i18n'
+import { Button, confirm, toast } from '@renderer/ui'
+import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
+import { BackupImportDialog } from './data/BackupImportDialog'
+import blocks from '../parts/blocks.module.css'
+import styles from '../parts/settings.module.css'
+
+export function DataSection() {
+  const t = useT()
+  const info = useSystemInfo()
+  const today = useToday()
+  const preview = isBrowserPreview()
+  const [pending, setPending] = useState<AppData | null>(null)
+
+  /** Runs an OS action; errors become a toast. */
+  const run = async (action: () => Promise<void>): Promise<void> => {
+    try {
+      await action()
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
+
+  const move = () =>
+    run(async () => {
+      const ok = await confirm({
+        title: t('settings.data.moveConfirmTitle'),
+        message: t('settings.data.moveConfirmMessage'),
+        confirmLabel: t('settings.data.moveConfirm')
+      })
+      if (ok && (await moveDataFolder()))
+        toast.success(
+          t('settings.data.moved', { path: useAppStore.getState().systemInfo?.dataDir ?? '' })
+        )
+    })
+
+  const loadDemo = () =>
+    run(async () => {
+      const ok = await confirm({
+        title: t('settings.data.demoTitle'),
+        message: t('settings.data.demoMessage'),
+        confirmLabel: t('settings.data.demoConfirm'),
+        tone: 'danger'
+      })
+      if (!ok) return
+      replaceAllData(createDemoData(today))
+      toast.success(t('settings.data.demoLoaded'))
+    })
+
+  return (
+    <SettingsSection title={t('settings.sections.data')}>
+      <SettingsGroup title={t('settings.data.location')} hint={t('settings.data.locationHint')}>
+        <code className={blocks.path}>{info?.dataDir}</code>
+        <div className={styles.actions}>
+          <Button
+            size="sm"
+            icon={FolderOpen}
+            disabled={preview}
+            onClick={() => void run(openDataFolder)}
+          >
+            {t('settings.data.openFolder')}
+          </Button>
+          <Button size="sm" icon={FolderInput} disabled={preview} onClick={() => void move()}>
+            {t('settings.data.moveFolder')}
+          </Button>
+        </div>
+        <p className={styles.muted}>
+          {preview ? t('settings.data.previewOnly') : t('settings.data.moveHint')}
+        </p>
+      </SettingsGroup>
+      <SettingsGroup title={t('settings.data.backups')} hint={t('settings.data.backupsHint')}>
+        <div className={styles.actions}>
+          <Button
+            size="sm"
+            icon={HardDriveDownload}
+            disabled={preview}
+            onClick={() =>
+              void run(async () => {
+                const path = await createBackupNow()
+                toast.success(t('settings.data.backupDone', { path }))
+              })
+            }
+          >
+            {t('settings.data.backupNow')}
+          </Button>
+          <Button
+            size="sm"
+            icon={Download}
+            onClick={() =>
+              void run(async () => {
+                const path = await exportBackupFile()
+                if (path) toast.success(t('settings.data.exported', { path }))
+              })
+            }
+          >
+            {t('settings.data.exportFile')}
+          </Button>
+          <Button
+            size="sm"
+            icon={Upload}
+            onClick={() =>
+              void run(async () => {
+                const data = await importBackupFile()
+                if (data) setPending(data)
+              })
+            }
+          >
+            {t('settings.data.importFile')}
+          </Button>
+        </div>
+      </SettingsGroup>
+      <SettingsGroup title={t('settings.data.version')}>
+        <span className={styles.mono}>{info?.appVersion}</span>
+      </SettingsGroup>
+      {(preview || info?.isDev) && (
+        <SettingsGroup title={t('settings.data.demo')} hint={t('settings.data.demoHint')}>
+          <div>
+            <Button size="sm" variant="danger" icon={DatabaseZap} onClick={() => void loadDemo()}>
+              {t('settings.data.demoLoad')}
+            </Button>
+          </div>
+        </SettingsGroup>
+      )}
+      {pending && (
+        <BackupImportDialog
+          data={pending}
+          onClose={() => setPending(null)}
+          onConfirm={() => {
+            replaceAllData(pending)
+            setPending(null)
+            toast.success(t('settings.data.imported'))
+          }}
+        />
+      )}
+    </SettingsSection>
+  )
+}

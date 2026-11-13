@@ -54,11 +54,27 @@ const MAX_HOURS_HC = 2400
 /**
  * Parses hours typed by the user into Hc.
  * Accepts "8", "8,5", "8.5", ".5", "8:30" (h:mm). Returns null for empty,
- * invalid, negative or more than `maxHc` (default 24 hours; a week total
- * passes a higher limit). More than 2 decimals are rounded half up.
+ * invalid or more than `maxHc` (default 24 hours; a week total passes a higher
+ * limit). More than 2 decimals are rounded half up.
+ * Negative values ("-2,5", also with the typographic minus) are accepted only
+ * with `allowNegative` (balances, corrections); `maxHc` then limits the
+ * absolute value. A leading "+" is always accepted.
  */
-export function parseHoursInput(text: string, maxHc: Hc = MAX_HOURS_HC): Hc | null {
-  const t = text.trim()
+export function parseHoursInput(
+  text: string,
+  maxHc: Hc = MAX_HOURS_HC,
+  allowNegative = false
+): Hc | null {
+  let t = text.trim()
+  if (t === '') return null
+  const sign = /^[-−]/.test(t) ? -1 : 1
+  if (sign < 0 && !allowNegative) return null
+  if (/^[-+−]/.test(t)) t = t.slice(1).trim()
+  const hc = parseUnsignedHours(t, maxHc)
+  return hc === null ? null : hc === 0 ? 0 : sign * hc
+}
+
+function parseUnsignedHours(t: string, maxHc: Hc): Hc | null {
   if (t === '') return null
 
   const hm = /^(\d{1,3}):(\d{2})$/.exec(t)

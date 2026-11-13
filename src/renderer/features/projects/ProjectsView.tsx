@@ -1,15 +1,109 @@
-import { FolderKanban } from 'lucide-react'
+/**
+ * The Projects screen: keeps the list of things hours are booked to tidy.
+ * A list grouped by category (search, Active/Archived/All, sortable), the
+ * project dialog for creating and editing, and the categories dialog.
+ * Docs: docs/features/projects.md.
+ */
+import { useMemo, useState } from 'react'
+import { FolderKanban, Import, Plus, SearchX } from 'lucide-react'
+import type { Project } from '@shared/types'
+import { goTo } from '@renderer/app/navStore'
+import { ProjectFormDialog } from '@renderer/common'
+import { useCategories, useProjectUsage, useProjects, useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
-import { EmptyState } from '@renderer/ui'
+import { Button, EmptyState } from '@renderer/ui'
+import { CategoriesDialog } from './categories/CategoriesDialog'
+import { ProjectList } from './list/ProjectList'
+import { duplicateHints } from './logic/duplicateHints'
+import { buildProjectGroups } from './logic/projectList'
+import { ProjectsTopBar } from './ProjectsTopBar'
+import { setQuery, setStatus, useProjectsUi } from './state/projectsUi'
+import { useProjectCommands } from './useProjectCommands'
+import styles from './ProjectsView.module.css'
 
-/** Placeholder until work package 5 builds the Projects screen. Replace this file. */
+/** Which project dialog is open: none, a new project, or editing one. */
+type FormState = null | { mode: 'new' } | { mode: 'edit'; project: Project }
+
 export function ProjectsView() {
   const t = useT()
+  const projects = useProjects()
+  const categories = useCategories()
+  const usage = useProjectUsage()
+  const costCenter = useSettings().profile.costCenter
+  const query = useProjectsUi((s) => s.query)
+  const status = useProjectsUi((s) => s.status)
+  const sort = useProjectsUi((s) => s.sort)
+  const commands = useProjectCommands()
+  const [form, setForm] = useState<FormState>(null)
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
+
+  const groups = useMemo(
+    () => buildProjectGroups({ projects, categories, usage, status, query, sort }),
+    [projects, categories, usage, status, query, sort]
+  )
+  const hints = useMemo(() => duplicateHints(projects, costCenter), [projects, costCenter])
+
+  const newProject = (): void => setForm({ mode: 'new' })
+
+  let content
+  if (projects.length === 0) {
+    content = (
+      <EmptyState
+        icon={FolderKanban}
+        title={t('projects.emptyTitle')}
+        text={t('projects.emptyText')}
+        action={
+          <div className={styles.emptyActions}>
+            <Button variant="primary" icon={Plus} onClick={newProject}>
+              {t('projects.newProject')}
+            </Button>
+            <Button icon={Import} onClick={() => goTo('import')}>
+              {t('projects.toImport')}
+            </Button>
+          </div>
+        }
+      />
+    )
+  } else if (groups.length === 0) {
+    content = (
+      <EmptyState
+        icon={SearchX}
+        title={t('projects.noMatchTitle')}
+        text={t('projects.noMatchText')}
+        action={
+          <Button
+            onClick={() => {
+              setQuery('')
+              setStatus('all')
+            }}
+          >
+            {t('projects.showAll')}
+          </Button>
+        }
+      />
+    )
+  } else {
+    content = (
+      <ProjectList
+        groups={groups}
+        hints={hints}
+        commands={commands}
+        onOpen={(project) => setForm({ mode: 'edit', project })}
+      />
+    )
+  }
+
   return (
-    <EmptyState
-      icon={FolderKanban}
-      title={t('shell.views.projects')}
-      text={t('shell.placeholders.projects')}
-    />
+    <div className={styles.view}>
+      <ProjectsTopBar onNewProject={newProject} onCategories={() => setCategoriesOpen(true)} />
+      {content}
+      {form && (
+        <ProjectFormDialog
+          project={form.mode === 'edit' ? form.project : undefined}
+          onClose={() => setForm(null)}
+        />
+      )}
+      {categoriesOpen && <CategoriesDialog onClose={() => setCategoriesOpen(false)} />}
+    </div>
   )
 }

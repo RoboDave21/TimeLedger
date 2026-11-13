@@ -1,0 +1,71 @@
+/* Small editable lists of the settings (corrections, holidays). */
+
+/* Small editable lists (corrections, holidays). */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.listHead,
+.listRow {
+  display: grid;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1-5) var(--space-2);
+}
+
+.listHead {
+  border-bottom: var(--border-hairline);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.listRow + .listRow {
+  border-top: var(--border-hairline);
+}
+
+.listEmpty {
+  padding: var(--space-3);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.adjustmentGrid {
+  grid-template-columns: 9.5rem 6.5rem minmax(0, 1fr) var(--control-h-sm);
+}
+
+.holidayGrid {
+  grid-template-columns: 9rem minmax(0, 1fr) var(--control-h-sm);
+}
+
+.numHead {
+  text-align: right;
+}
+
+.formGrid {
+  display: grid;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.yearTitle {
+  min-width: 3rem;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dateText {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

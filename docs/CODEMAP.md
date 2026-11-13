@@ -21,14 +21,14 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | Area | Files | Doc | History |
 | ---- | ----- | --- | ------- |
 | Units: hours, clock times, ids | `util/hc.ts`, `util/clock.ts`, `util/id.ts` | `docs/CONVENTIONS.md` | - |
-| Dates, ISO weeks, formatting (with a language parameter) | `calendar/dates.ts`, `calendar/dateFormat.ts` (+ test), `calendar/names.ts` (weekday / month names en + de), `calendar/isoWeek.ts` | `docs/CONVENTIONS.md` | - |
+| Dates, ISO weeks, formatting (with a language parameter) | `calendar/dates.ts`, `calendar/dateFormat.ts` (+ test; incl. `formatDayMonthYear`), `calendar/names.ts` (weekday / month names en + de), `calendar/isoWeek.ts` | `docs/CONVENTIONS.md` | - |
 | Language setting, decimal separator, percent | `util/language.ts` (+ test) | `docs/features/languages.md` | `docs/history/languages.md` |
 | Week segments of a calendar month (`weekSegmentsOfMonth`, `weekSegmentOf`, segment start) | `calendar/monthSegments.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Holidays (Austria; stable `key`, `builtInHolidayKey`) | `calendar/holidaysAT.ts`, `calendar/holidayLookup.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Day rules (credited hours; Worked / Target / Absence / Overtime) | `rules/context.ts`, `rules/intervals.ts`, `rules/dayComputation.ts`, `rules/absenceFigures.ts`, `rules/range.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Flextime / vacation balances | `rules/flextime.ts`, `rules/vacation.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Booking periods and labels | `booking/period.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
-| Booking table, booked state (day and week-level scope) | `booking/aggregate.ts`, `booking/items.ts`, `booking/periodTotals.ts`, `booking/booked.ts`, `booking/segmentStatus.ts`, `booking/text.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
+| Booking table, booked state (day and week-level scope) | `booking/aggregate.ts`, `booking/items.ts`, `booking/periodTotals.ts`, `booking/booked.ts`, `booking/segmentStatus.ts`, `booking/text.ts`, `booking/textExample.ts` (+ test; booking text examples for explanations) | `docs/features/booking-logic.md` | `docs/history/booking.md` |
 | Copy for SAP (TSV) | `booking/clipboard.ts` | `docs/features/booking-logic.md` | - |
 | Statistics | `stats/totals.ts`, `stats/series.ts`, `stats/projectUsage.ts`, `stats/allocationTotals.ts`, `stats/timeFigures.ts` | `docs/features/statistics-logic.md` | `docs/history/time-rules.md` |
 | Week segment / month summary (day + week-level hours, rest, share, booked) | `stats/segmentSummary.ts`, `stats/allocationSummary.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
@@ -89,7 +89,7 @@ Doc: `docs/features/languages.md` (how to add a text, glossary), history:
 
 | Area | Files |
 | ---- | ----- |
-| Dictionaries (English = source of truth, German typed against it) | `en/*.ts`, `de/*.ts` (areas: common, shell, ui, domain (days, holidays, categories, undo, errors), timesheet, day) |
+| Dictionaries (English = source of truth, German typed against it) | `en/*.ts`, `de/*.ts` (areas: common, shell, ui, domain (days, holidays, categories, undo, errors), timesheet, day, projects, settings) |
 | Key types, `translate`, `currentT` | `types.ts`, `translate.ts` |
 | Current language, `<html lang>`, cached preference | `languageStore.ts` |
 | Hooks for components | `useT.ts`, `useFormat.ts` |
@@ -107,8 +107,8 @@ Each component is a folder with `<Name>.tsx` + `<Name>.module.css`.
 | ---- | ----- |
 | Design tokens, global base styles | `styles/tokens.css`, `styles/base.css` |
 | Buttons | `Button/`, `IconButton/` |
-| Text-like inputs (shared look `Input/Input.module.css`) | `Input/TextInput.tsx`, `Input/TextArea.tsx`, `Input/Select.tsx`, `Input/DateInput.tsx` |
-| Hours / clock inputs (commit on Enter/blur, Escape reverts) | `Input/HoursInput.tsx`, `Input/ClockInput.tsx`, `Input/useCommitInput.ts` |
+| Text-like inputs (shared look `Input/Input.module.css`) | `Input/TextInput.tsx`, `Input/TextArea.tsx`, `Input/Select.tsx`, `Input/DateInput.tsx`, `Input/CommitTextInput.tsx` (saves on Enter / leaving) |
+| Hours / clock / whole-number inputs (commit on Enter/blur, Escape reverts) | `Input/HoursInput.tsx` (`allowNegative`), `Input/ClockInput.tsx`, `Input/NumberInput.tsx`, `Input/useCommitInput.ts` |
 | Choice controls | `Checkbox/`, `Switch/`, `SegmentedControl/`, `Tabs/` |
 | Form field wrapper | `Field/` |
 | Searchable picker | `Combobox/Combobox.tsx`, `Combobox/ComboboxPanel.tsx`, `Combobox/matchWords.ts` (+ test) |
@@ -156,7 +156,7 @@ Paths relative to `src/renderer/`. Work packages 4-7 replace the placeholder vie
 | Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (column header, week line, header, header rows and week figures, grid, rows, hour cells incl. Whole week, other-month placeholder, overtime value, over badge, day badges, day menu, Add project), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests; day labels and tones: `logic/dayKinds.ts`) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Booking (placeholder) | `features/booking/BookingView.tsx` | - | - | - |
 | Insights (placeholder) | `features/insights/InsightsView.tsx` | - | - | - |
-| Projects (placeholder) | `features/projects/ProjectsView.tsx` | - | - | - |
+| Projects | `features/projects/ProjectsView.tsx`, `ProjectsTopBar.tsx`, `useProjectCommands.ts`, `list/*` (table, headings, rows, marks), `categories/*` (categories dialog, colour picker), `state/projectsUi.ts` | `features/projects/logic/*.ts` (+ tests: list filter / sort / group, duplicate hints, category palette) | `docs/features/projects.md` | `docs/history/projects.md` |
 | Import (placeholder) | `features/importer/ImportView.tsx` | - | - | - |
-| Settings (placeholder) | `features/settings/SettingsView.tsx` | - | - | - |
+| Settings | `features/settings/SettingsView.tsx`, `SettingsNav.tsx`, `state/settingsUi.ts`, `parts/*` (section frame, shared CSS, corrections list), `sections/*Section.tsx` (one per section) with `sections/timeRules/*`, `sections/holidays/*`, `sections/booking/*`, `sections/data/*` | `features/settings/logic/*.ts` (+ tests: time-rule checks, worked example, vacation years, backup summary, SAP preview) | `docs/features/settings.md` | `docs/history/settings.md` |
 | UI gallery (dev only) | `features/gallery/GalleryView.tsx`, `GallerySection.tsx`, `sections/*Section.tsx` | - | `docs/DESIGN.md` | `docs/history/design.md` |

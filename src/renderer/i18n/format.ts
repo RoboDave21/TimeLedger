@@ -10,6 +10,7 @@ import {
   formatDateRange,
   formatDateShort,
   formatDayMonthShort,
+  formatDayMonthYear,
   formatDayName,
   formatMonthYear,
   formatWeekdayDay,
@@ -60,6 +61,8 @@ export interface Format {
   dateLong: (date: IsoDate) => string
   /** "9 Nov" / "9. Nov" */
   dayAndMonth: (date: IsoDate) => string
+  /** "9 Nov 2026" / "9. Nov 2026" */
+  dayMonthYear: (date: IsoDate) => string
   /** "Mon 9" / "Mo 9." */
   weekdayDay: (date: IsoDate) => string
   /** "Tuesday 10 November" / "Dienstag, 10. November" */
@@ -106,6 +109,7 @@ function makeFormat(language: Language): Format {
     dateShort: (d) => formatDateShort(d, language),
     dateLong: (d) => formatDateLong(d, language),
     dayAndMonth: (d) => formatDayMonthShort(d, language),
+    dayMonthYear: (d) => formatDayMonthYear(d, language),
     weekdayDay: (d) => formatWeekdayDay(d, language),
     dayName: (d) => formatDayName(d, language),
     dateRange: (from, to) => formatDateRange(from, to, language),

@@ -1,0 +1,220 @@
+/** English texts of the Settings screen, one block per section. */
+export const settings = {
+  sectionsLabel: 'Settings sections',
+  sections: {
+    profile: 'Profile',
+    workingTime: 'Working time',
+    timeRules: 'Time rules',
+    flextime: 'Flextime',
+    vacation: 'Vacation',
+    holidays: 'Public holidays',
+    booking: 'SAP booking format',
+    appearance: 'Appearance',
+    data: 'Data'
+  },
+  profile: {
+    intro: 'Who is booking. These values appear in every line of the SAP booking table.',
+    firstName: 'First name',
+    lastName: 'Last name',
+    namesHint: 'Used in the SAP booking text (see SAP booking format).',
+    personnelNo: 'Personnel number',
+    personnelNoHint: 'Your SAP personnel number.',
+    costCenter: 'Cost center',
+    costCenterHint:
+      'Your own cost center - the "sending cost center" in SAP. Hours not on a project stay here.',
+    activityType: 'Activity type',
+    activityTypeHint: 'Usually the same as the cost center.'
+  },
+  workingTime: {
+    intro:
+      'Your scheduled hours per weekday. Each day’s target, the overtime and the flextime balance are computed from them.',
+    perWeek: 'Per week',
+    targetOf: 'Target hours on {day}'
+  },
+  timeRules: {
+    intro1: 'These rules copy how the company time system credits your clock times.',
+    intro2:
+      'Only time inside the frame time counts. On days with a minimum break, a break you did not clock inside the break window is deducted - but only from the time worked beyond the threshold.',
+    intro3: 'Change them only when the time system’s statements show different numbers.',
+    frame: 'Frame time',
+    frameStart: 'Counts from',
+    frameStartHint: 'Work before this time is not credited.',
+    frameEnd: 'Counts until',
+    frameEndHint: 'Work after this time is not credited.',
+    limitOn: 'Limit',
+    noLimit: 'No limit',
+    breaks: 'Breaks',
+    minBreak: 'Minimum break per weekday',
+    minBreakHint: 'In minutes. 0 means no break is required on that day.',
+    minBreakOf: 'Minimum break on {day} in minutes',
+    breakAfter: 'Break applies after',
+    breakAfterHint:
+      'Hours of work. A missing break is only deducted from the time worked beyond this.',
+    window: 'Break window',
+    windowFrom: 'Break window from',
+    windowTo: 'Break window until',
+    windowHint: 'Only gaps between clock intervals inside this window count as a break taken.',
+    problems: {
+      frameOrder: 'The frame time must end after it starts - not saved.',
+      windowOrder: 'The break window must end after it starts - not saved.',
+      breakRange: 'Enter 0 to 240 minutes - not saved.',
+      breakAfterRange: 'Enter 0 to 16 hours - not saved.'
+    },
+    example: 'Example with these rules',
+    exampleLine: '{day} {start} - {end} without a break → {hours} h credited',
+    exampleClocked: '{duration} clocked',
+    exampleFrameCut: '{minutes} outside the frame time',
+    exampleBreak: '{minutes} missing break deducted',
+    exampleNothing: 'nothing deducted',
+    reset: 'Reset to defaults',
+    resetTitle: 'Reset the time rules?',
+    resetMessage:
+      'Frame time 06:45 - 19:00, 30 minutes break Monday to Thursday after 6 hours of work, break window 11:00 - 14:00. You can undo this.',
+    resetConfirm: 'Reset'
+  },
+  flextime: {
+    intro:
+      'Your flextime balance: the start balance plus every day’s overtime from the start date, plus corrections.',
+    startBalance: 'Start balance',
+    startBalanceHint:
+      'Balance at the beginning of the start date, as on the time system’s statement. May be negative.',
+    startDate: 'Start date',
+    startDateHint: 'Days before this date are ignored for the balance.',
+    current: 'Balance today',
+    corrections: 'Corrections',
+    correctionsHint:
+      'Payouts or corrections made by HR. Positive hours add to the balance, negative ones subtract.'
+  },
+  vacation: {
+    intro:
+      'Your vacation account per calendar year: entitlement plus carry-over and corrections, minus the vacation days you took or planned.',
+    entitlement: 'Entitlement per year',
+    entitlementHint: 'In hours, as on your statement.',
+    inDays: '= {days} days of {dayHours} h (Monday)',
+    carryOver: 'Carry-over',
+    carryOverHint: 'Hours carried over into a year from the year before. May be negative.',
+    carryOverOf: 'Carry-over into {year}',
+    corrections: 'Corrections',
+    correctionsHint:
+      'Extra days granted or corrections made by HR. Positive hours add to the year of their date, negative ones subtract.',
+    summary: 'This year ({year})',
+    figures: {
+      entitlement: 'Entitlement',
+      carryOver: 'Carry-over',
+      corrections: 'Corrections',
+      taken: 'Taken',
+      planned: 'Planned',
+      remaining: 'Remaining'
+    },
+    takenTip: 'Vacation days up to today',
+    plannedTip: 'Vacation days after today'
+  },
+  adjustments: {
+    date: 'Date',
+    hours: 'Hours',
+    note: 'Note',
+    notePlaceholder: 'e.g. payout',
+    add: 'Add correction',
+    remove: 'Remove correction',
+    empty: 'No corrections yet.',
+    dateOf: 'Date of the correction',
+    hoursOf: 'Hours of the correction (minus subtracts)',
+    noteOf: 'Note of the correction'
+  },
+  holidays: {
+    intro:
+      'Public holidays have a target of 0 hours. New years start with the Austrian calendar; add company holidays or remove days that do not apply to you.',
+    year: 'Year',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    date: 'Date',
+    name: 'Name',
+    nameOf: 'Name of the holiday on {date}',
+    remove: 'Remove holiday',
+    newDate: 'Date of the new holiday',
+    newName: 'Name of the new holiday',
+    newNamePlaceholder: 'e.g. Company day',
+    add: 'Add holiday',
+    nameMissing: 'Enter a name',
+    dateOutside: 'Pick a date in {year}',
+    empty: 'No public holidays in {year}.',
+    reset: 'Reset {year} to the Austrian calendar',
+    resetTitle: 'Reset the holidays of {year}?',
+    resetMessage:
+      'Your changes to {year} are replaced by the Austrian public holidays. You can undo this.',
+    resetConfirm: 'Reset'
+  },
+  booking: {
+    intro: 'How the SAP booking table looks and what "Copy for SAP" puts on the clipboard.',
+    template: 'Booking text',
+    templateHint:
+      'Placeholders: {lastName} last name, {firstName} first name, {period} the booked period (e.g. "Oktober 2026").',
+    templateMissing: 'The booking text must not be empty.',
+    preview: 'Looks like: {text}',
+    appendNote:
+      'Categories with "Add the project name" append " - project name" (set in Projects > Categories).',
+    periodLanguage: 'Language of the period',
+    periodLanguageHint: 'Month names in the booking text; independent of the app language.',
+    decimal: 'Decimal separator',
+    decimalHint: 'For the hours in the copied table.',
+    comma: 'Comma (8,5)',
+    point: 'Point (8.5)',
+    columns: 'Columns of "Copy for SAP"',
+    columnsHint: 'In SAP order. At least one column stays selected.',
+    headerRow: 'Include a header row',
+    copyPreview: 'One copied line',
+    sampleProject: 'Plant Alpha'
+  },
+  appearance: {
+    theme: 'Theme',
+    language: 'Language',
+    languageHint: 'Of the app. The SAP booking text has its own setting.',
+    weekends: 'Show weekends',
+    weekendsHint: 'Saturday and Sunday in the timesheet even when they hold no data.'
+  },
+  data: {
+    location: 'Where your data is stored',
+    locationHint:
+      'All data is in this folder as JSON files. Every change is saved automatically within a second.',
+    openFolder: 'Open folder',
+    moveFolder: 'Move data folder...',
+    moveHint:
+      'Pick a new folder. If it already contains TimeLedger data, that data is used from then on; otherwise your files are copied there. The old folder is never deleted.',
+    moveConfirmTitle: 'Move the data folder?',
+    moveConfirmMessage:
+      'Next you pick the new folder. If it already contains TimeLedger data, that data is used instead of the current data; otherwise your files are copied there. The old folder stays as it is.',
+    moveConfirm: 'Pick folder',
+    moved: 'Data folder changed to {path}.',
+    previewOnly:
+      'Not available in the browser preview - the desktop app keeps your data in a folder.',
+    backups: 'Backups',
+    backupsHint:
+      'The app makes a backup on every start. A backup file holds everything and can be imported on another computer.',
+    backupNow: 'Create backup now',
+    backupDone: 'Backup created: {path}',
+    exportFile: 'Export everything to a file...',
+    exported: 'Exported to {path}',
+    importFile: 'Import from a backup file...',
+    importTitle: 'Replace all data with this backup?',
+    importIntro:
+      'All your current data is replaced by the content of the file. Make a backup first if you are unsure. This cannot be undone in the app.',
+    importName: 'Person',
+    importProjects: 'Projects',
+    importProjectsValue: '{count} ({archived} archived)',
+    importDays: 'Days with data',
+    importPeriod: 'Period',
+    importBookings: 'SAP bookings',
+    importConfirm: 'Replace all data',
+    imported: 'Backup imported.',
+    nothing: '-',
+    version: 'App version',
+    demo: 'Demo data',
+    demoHint: 'Development only: replaces all data with fictitious demo data.',
+    demoLoad: 'Load demo data',
+    demoTitle: 'Replace all data with demo data?',
+    demoMessage:
+      'Everything is replaced by fictitious demo data. This cannot be undone in the app.',
+    demoConfirm: 'Load demo data',
+    demoLoaded: 'Demo data loaded.'
+  }
+}

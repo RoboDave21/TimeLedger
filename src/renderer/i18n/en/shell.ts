@@ -42,10 +42,6 @@ export const shell = {
   placeholders: {
     booking: 'Prepare the SAP booking for a period, copy it in SAP format and mark it as entered.',
     insights: 'Totals, trends, flextime and vacation over time, and where your hours went.',
-    projects:
-      'Manage projects and categories: SAP codes, pinned projects, archive what is finished.',
-    import: 'Bring in clock times from the time system (paste) and your old Excel workbook.',
-    settings:
-      'Your profile, weekly hours, time rules, balances, booking format, display and data folder.'
+    import: 'Bring in clock times from the time system (paste) and your old Excel workbook.'
   }
 }

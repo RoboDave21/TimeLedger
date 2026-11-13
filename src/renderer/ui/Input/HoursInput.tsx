@@ -19,6 +19,8 @@ export interface HoursInputProps extends Omit<
   trimZeros?: boolean
   /** Largest accepted value (default 24 h); e.g. a week total allows more. */
   maxHc?: Hc
+  /** Accept a minus sign (balances, corrections); `maxHc` then limits the absolute value. */
+  allowNegative?: boolean
   /** Clearing the field commits null (default) - set false to revert instead. */
   allowEmpty?: boolean
   size?: 'sm' | 'md'
@@ -28,7 +30,8 @@ export interface HoursInputProps extends Omit<
 }
 
 /**
- * Hours field. Accepts "8", "8,5", "8.5", ".5" and "8:30" in both languages;
+ * Hours field. Accepts "8", "8,5", "8.5", ".5" and "8:30" in both languages
+ * (with `allowNegative` also "-2,5");
  * shows "8.50" (English) or "8,50" (German).
  * Commits on Enter / Tab / blur, Escape reverts, all text is selected on focus.
  * Forwards `onKeyDown` (called after Enter has committed) and `ref`, so a grid
@@ -40,6 +43,7 @@ export function HoursInput({
   decimals = 2,
   trimZeros,
   maxHc,
+  allowNegative,
   allowEmpty,
   size = 'md',
   invalid: invalidProp,
@@ -55,7 +59,7 @@ export function HoursInput({
   const { invalid, inputProps } = useCommitInput<Hc>({
     value,
     format: (hc) => formatHc(hc, { decimals, trimZeros, separator: fmt.decimalSeparator }),
-    parse: (text) => parseHoursInput(text, maxHc),
+    parse: (text) => parseHoursInput(text, maxHc, allowNegative),
     onCommit,
     allowEmpty,
     onKeyDown,
@@ -72,7 +76,7 @@ export function HoursInput({
       aria-invalid={invalid || invalidProp || undefined}
       className={cx(styles.control, styles.numeric, styles[size], className)}
       {...rest}
-      title={invalid ? t('ui.hoursHint') : rest.title}
+      title={invalid ? t(allowNegative ? 'ui.signedHoursHint' : 'ui.hoursHint') : rest.title}
       {...inputProps}
     />
   )

@@ -1,0 +1,92 @@
+/** German texts of the Projects screen and its categories dialog. */
+import type { Messages } from '../types'
+
+export const projects: Messages['projects'] = {
+  search: 'Name, Empfänger',
+  searchLabel: 'Projekte suchen',
+  filterLabel: 'Welche Projekte',
+  filter: { active: 'Aktiv', archived: 'Archiviert', all: 'Alle' },
+  newProject: 'Neues Projekt',
+  categoriesButton: 'Kategorien',
+  listLabel: 'Projekte',
+  columns: {
+    name: 'Name',
+    code: 'Empfänger',
+    codeTip: 'SAP-Empfänger: PSP-Element oder Kostenstelle',
+    hours: 'Stunden',
+    hoursTip: 'Alle Stunden, die dem Projekt je zugewiesen wurden (einzelne Tage und ganze Wochen)',
+    lastUsed: 'Zuletzt',
+    lastUsedTip: 'Letzter Tag mit Stunden auf dem Projekt',
+    actions: 'Aktionen'
+  },
+  sortedAsc: 'aufsteigend sortiert',
+  sortedDesc: 'absteigend sortiert',
+  countOne: '1 Projekt',
+  countMany: '{count} Projekte',
+  noCategory: 'Ohne Kategorie',
+  collapseGroup: '{category} zuklappen',
+  expandGroup: '{category} aufklappen',
+  neverUsed: 'nie',
+  neverUsedTip: 'Noch keine Stunden zugewiesen',
+  archivedBadge: 'Archiviert',
+  missingCode:
+    'Noch kein Empfänger - dieses Projekt kann erst in SAP gebucht werden, wenn es einen hat.',
+  sameCode: 'Gleicher Empfänger wie: {names}',
+  sameName: 'Ein anderes Projekt dieser Kategorie hat denselben Namen.',
+  actions: {
+    edit: 'Bearbeiten',
+    archive: 'Archivieren',
+    restore: 'Wiederherstellen',
+    delete: 'Löschen',
+    menu: 'Aktionen für {name}'
+  },
+  archived: '„{name}“ archiviert - wird beim Zuweisen von Stunden nicht mehr angeboten.',
+  restored: '„{name}“ wiederhergestellt.',
+  deleted: '„{name}“ gelöscht.',
+  undo: 'Rückgängig',
+  cannotDeleteTitle: '„{name}“ kann nicht gelöscht werden',
+  cannotDeleteText:
+    'Auf dieses Projekt sind Stunden oder SAP-Buchungen erfasst; Löschen würde vergangene Zahlen ändern. Archiviere es stattdessen: Es wird beim Zuweisen von Stunden nicht mehr angeboten, seine Stunden bleiben erhalten.',
+  cannotDeleteArchived:
+    'Auf dieses Projekt sind Stunden oder SAP-Buchungen erfasst, daher bleibt es bestehen. Es ist bereits archiviert und wird beim Zuweisen von Stunden nicht mehr angeboten.',
+  archiveInstead: 'Stattdessen archivieren',
+  emptyTitle: 'Noch keine Projekte',
+  emptyText:
+    'Projekten weist du deine Stunden zu: Lege das erste an oder übernimm sie aus deiner alten Excel-Arbeitsmappe.',
+  toImport: 'Zum Import',
+  noMatchTitle: 'Keine passenden Projekte',
+  noMatchText: 'Versuche eine andere Suche oder zeige alle Projekte, auch archivierte.',
+  showAll: 'Alle Projekte zeigen',
+  categories: {
+    title: 'Kategorien',
+    description:
+      'Kategorien gruppieren deine Projekte. Ihre Reihenfolge hier gilt überall in der App.',
+    name: 'Name der Kategorie',
+    colour: 'Farbe von {name}',
+    colourList: 'Farben',
+    colours: {
+      slate: 'Schiefergrau',
+      violet: 'Violett',
+      cyan: 'Cyan',
+      amber: 'Bernstein',
+      pink: 'Pink',
+      blue: 'Blau',
+      teal: 'Petrol',
+      olive: 'Oliv',
+      rose: 'Rosé',
+      brown: 'Braun',
+      custom: 'Aktuelle Farbe'
+    },
+    moveUp: 'Nach oben',
+    moveDown: 'Nach unten',
+    delete: 'Kategorie löschen',
+    appendName: 'Projektnamen an den SAP-Buchungstext anhängen',
+    appendExample: 'Beispiel: {text}',
+    add: 'Kategorie hinzufügen',
+    newName: 'Neue Kategorie',
+    notEmpty:
+      '„{name}“ enthält noch Projekte ({count}). Verschiebe sie zuerst in eine andere Kategorie und lösche sie dann.',
+    deleted: 'Kategorie „{name}“ gelöscht.',
+    done: 'Fertig'
+  }
+}

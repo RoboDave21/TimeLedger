@@ -2,7 +2,17 @@ import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { formatClock, formatHc } from '@shared/util'
 import type { ClockMinutes, Hc, IsoDate } from '@shared/types'
-import { ClockInput, DateInput, Field, HoursInput, Select, TextArea, TextInput } from '@renderer/ui'
+import {
+  ClockInput,
+  CommitTextInput,
+  DateInput,
+  Field,
+  HoursInput,
+  NumberInput,
+  Select,
+  TextArea,
+  TextInput
+} from '@renderer/ui'
 import { GallerySection } from '../GallerySection'
 import styles from '../Gallery.module.css'
 
@@ -13,6 +23,9 @@ export function InputsSection() {
   const [date, setDate] = useState<IsoDate | null>('2026-11-13')
   const [hours, setHours] = useState<Hc | null>(850)
   const [clock, setClock] = useState<ClockMinutes | null>(450)
+  const [balance, setBalance] = useState<Hc | null>(-250)
+  const [minutes, setMinutes] = useState<number | null>(30)
+  const [saved, setSaved] = useState('Doe')
   return (
     <GallerySection
       id="inputs"
@@ -57,6 +70,29 @@ export function InputsSection() {
           hint={`Committed: ${clock === null ? 'empty' : formatClock(clock)} - try 730`}
         >
           <ClockInput value={clock} onCommit={setClock} className={styles.narrow} />
+        </Field>
+        <Field
+          label="Hours with sign (allowNegative)"
+          hint={`Committed: ${balance === null ? 'empty' : formatHc(balance)} - try -2,5`}
+        >
+          <HoursInput
+            value={balance}
+            onCommit={setBalance}
+            allowNegative
+            className={styles.narrow}
+          />
+        </Field>
+        <Field label="Whole number (NumberInput)" hint={`Committed: ${minutes} - 0 to 240`}>
+          <NumberInput
+            value={minutes}
+            onCommit={setMinutes}
+            min={0}
+            max={240}
+            className={styles.narrow}
+          />
+        </Field>
+        <Field label="Saved text (CommitTextInput)" hint={`Committed: ${saved} - Enter or leave`}>
+          <CommitTextInput value={saved} onCommit={setSaved} />
         </Field>
         <Field label="Small sizes">
           <div className={styles.rowItems}>

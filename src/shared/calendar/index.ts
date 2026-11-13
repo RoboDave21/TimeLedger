@@ -31,6 +31,7 @@ export {
   weekdayShort,
   weekdayLong,
   formatDayMonthShort,
+  formatDayMonthYear,
   formatWeekdayDay,
   formatDateShort,
   formatDateLong,

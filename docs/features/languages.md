@@ -8,8 +8,8 @@ the dictionaries. Code: `src/renderer/i18n/`. Decisions: `docs/history/languages
 
 - The language follows the Windows language (German if it is German, otherwise
   English) unless it is chosen explicitly: the **language button** in the sidebar
-  footer (next to the theme button) offers System / English / Deutsch. The Settings
-  screen will offer the same choice. Changing it switches every text, number and
+  footer (next to the theme button) offers System / English / Deutsch, and so does
+  Settings > Appearance. Changing it switches every text, number and
   date at once and is one undo step.
 - Numbers and dates follow the language: German "8,5", "42 %", "KW 46", "Mo 9.",
   "9. - 13. Nov", "Jänner"; English "8.5", "42%", "Week 46", "Mon 9", "9 - 13 Nov".
@@ -131,6 +131,30 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Cancel / Delete / Close | Abbrechen / Löschen / Schließen |
 | Clear (a cell, a day) | Leeren |
 | Ctrl (key cap) | Strg |
+| Profile | Profil |
+| Personnel number | Personalnummer |
+| Cost center (own; "sending cost center" in SAP) | Kostenstelle (in SAP: Sendende Kostenstelle) |
+| Activity type | Leistungsart |
+| Working time | Arbeitszeit |
+| Time rules | Zeitregeln |
+| Public holidays | Feiertage |
+| SAP booking format | SAP-Buchungsformat |
+| Copy for SAP | Für SAP kopieren |
+| Appearance | Darstellung |
+| Theme | Farbschema |
+| Language | Sprache |
+| Data | Daten |
+| Backup | Sicherung |
+| Archive / Restore | Archivieren / Wiederherstellen |
+| Archived | Archiviert |
+| Category | Kategorie |
+| New project | Neues Projekt |
+| Code (of a project: the SAP receiver) | Empfänger (hint: PSP-Element oder Kostenstelle) |
+| Adjustment / correction | Korrektur |
+| Entitlement | Anspruch |
+| Carry-over | Übertrag |
+| Taken / Planned / Remaining | Verbraucht / Geplant / Rest |
+| Start balance | Startsaldo |
 | Categories: Cost center, Development, Execution, Offers, Other | Kostenstelle, Entwicklung, Ausführung, Angebote, Sonstiges |
 | Months | Jänner, Februar, März, ... (short: Jän, Feb, Mär, Apr, Mai, Jun, Jul, Aug, Sep, Okt, Nov, Dez) |
 

@@ -6,6 +6,8 @@
 import type { Messages } from '../types'
 import { common } from './common'
 import { day } from './day'
+import { projects } from './projects'
+import { settings } from './settings'
 import { categories, days, errors, holidays, undo } from './domain'
 import { shell } from './shell'
 import { timesheet } from './timesheet'
@@ -21,5 +23,7 @@ export const de: Messages = {
   undo,
   errors,
   timesheet,
-  day
+  day,
+  projects,
+  settings
 }

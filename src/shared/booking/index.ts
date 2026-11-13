@@ -11,6 +11,8 @@ export {
 } from './period'
 export type { PeriodKind, BookingPeriod } from './period'
 export { bookingText } from './text'
+export { exampleBookingText } from './textExample'
+export type { BookingTextExample } from './textExample'
 export {
   bookedKey,
   bookedIndex,

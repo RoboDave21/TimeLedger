@@ -1,0 +1,194 @@
+/* Shared layout of the settings sections: heading, groups, field grids, small tables. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  line-height: var(--leading-normal);
+}
+
+.intro p {
+  margin: 0;
+}
+
+.headerActions {
+  flex: 0 0 auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: var(--border-hairline);
+}
+
+.groupHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.groupHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Two fields side by side (first + last name). */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* A row of controls with their own small labels. */
+.inlineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.subtle {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-danger-fg);
+  font-size: var(--text-sm);
+}
+
+/* Seven weekday columns (targets, breaks). */
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(3.5rem, 5rem)) auto;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.weekTotal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+  min-height: var(--control-h-md);
+  justify-content: flex-end;
+}
+
+.weekTotalValue {
+  height: var(--control-h-md);
+  display: flex;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+}
+
+.example {
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.exampleTitle {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.exampleLine {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.exampleDetail {
+  margin: var(--space-0-5) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.clock {
+  width: 5.5rem;
+}
+
+/* A label, a control and a hint stacked (fields with more than one control). */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hoursField {
+  width: 7rem;
+}
+
+.dateField {
+  width: 10rem;
+}
+
+.bigNumber {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}

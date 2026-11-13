@@ -1,0 +1,219 @@
+/* The project table: sticky column headings, group heading rows, quiet row actions. */
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+
+.colCode {
+  width: 11rem;
+}
+
+.colHours {
+  width: 7rem;
+}
+
+.colDate {
+  width: 8.5rem;
+}
+
+.colActions {
+  width: 7.5rem;
+}
+
+/* ---- Column headings ---- */
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: var(--control-h-md);
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-hairline);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.thNumeric {
+  text-align: right;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-1);
+  margin: 0 calc(-1 * var(--space-1));
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.sortActive {
+  color: var(--color-text);
+}
+
+.plainHeading {
+  cursor: default;
+}
+
+/* ---- Group headings ---- */
+
+.groupCell {
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  border-bottom: var(--border-hairline);
+  text-align: left;
+}
+
+.groupButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1-5);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.groupButton:hover {
+  background: var(--color-hover);
+}
+
+.chevron {
+  color: var(--color-text-subtle);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.groupName {
+  font-weight: var(--weight-semibold);
+}
+
+.groupCount {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+/* ---- Project rows ---- */
+
+.row {
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.row:hover {
+  background: var(--color-hover);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.row > td {
+  height: var(--control-h-md);
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-hairline);
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameCell .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameCell,
+.codeCell {
+  /* name / code, then marks and the badge on one line */
+  max-width: 0;
+}
+
+.nameCell > *,
+.codeCell > * {
+  vertical-align: middle;
+}
+
+.badge {
+  margin-left: var(--space-2);
+}
+
+.code {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.numCell {
+  text-align: right;
+}
+
+.dateCell {
+  color: var(--color-text-muted);
+}
+
+.never {
+  color: var(--color-text-subtle);
+}
+
+.archived .name,
+.archived .code,
+.archived .numCell,
+.archived .dateCell {
+  color: var(--color-text-subtle);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--space-1-5);
+  color: var(--color-text-subtle);
+}
+
+.markWarning {
+  margin-left: 0;
+  color: var(--color-warning-fg);
+}
+
+.row > .actionsCell {
+  padding-right: var(--space-1-5);
+  overflow: visible;
+  text-overflow: clip;
+  text-align: right;
+}
+
+.actions {
+  display: inline-flex;
+  gap: var(--space-0-5);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.row:hover .actions,
+.row:focus-within .actions {
+  opacity: 1;
+}

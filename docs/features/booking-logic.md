@@ -36,6 +36,9 @@ A custom range that equals exactly one day, week or month gets that label.
 filled in (default `"{lastName}: {period}"` -> `Doe: Oktober 2026`). For categories
 with `appendProjectNameToText` (cost-center items such as Meetings) ` - <project
 name>` is appended. Line breaks in names become single spaces.
+`exampleBookingText` (`textExample.ts`) builds an example with the real template for
+explanations in the UI (Settings, categories dialog), with sample names while the
+profile is empty.
 
 ## Already booked (`booked.ts`, `segmentStatus.ts`)
 

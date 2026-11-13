@@ -1,0 +1,27 @@
+/* Layout of the Projects screen and its top-bar controls. */
+
+.view {
+  max-width: 1100px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search {
+  width: clamp(7rem, 11vw, 14rem);
+}
+
+@media (max-width: 1280px) {
+  .categoriesLabel {
+    display: none;
+  }
+}
+
+.emptyActions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+}

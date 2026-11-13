@@ -1,0 +1,109 @@
+/**
+ * One project in the list: name (archived = muted + badge), code, total hours,
+ * last used, and quiet row actions (Edit, Archive/Restore, Delete) that show on
+ * hover and focus. The row is one keyboard stop (arrow keys move between rows,
+ * see ProjectList); the action buttons are reached with the mouse or through
+ * the row's context menu (right click, Shift+F10).
+ */
+import type { MouseEvent } from 'react'
+import { ArchiveRestore, Archive, Pencil, Trash2 } from 'lucide-react'
+import { HoursValue } from '@renderer/common'
+import { useFormat, useT } from '@renderer/i18n'
+import { Badge, IconButton, Tooltip, cx } from '@renderer/ui'
+import type { DuplicateHint } from '../logic/duplicateHints'
+import type { ProjectRow as Row } from '../logic/projectList'
+import { MissingCodeMark, SameCodeMark, SameNameMark } from './ProjectMarks'
+import styles from './ProjectList.module.css'
+
+export interface ProjectRowProps {
+  row: Row
+  hint?: DuplicateHint
+  /** The row that takes Tab focus (roving focus). */
+  tabbable: boolean
+  onOpen: () => void
+  onToggleArchive: () => void
+  onDelete: () => void
+  onContextMenu: (e: MouseEvent) => void
+  onFocus: () => void
+}
+
+export function ProjectRow({
+  row,
+  hint,
+  tabbable,
+  onOpen,
+  onToggleArchive,
+  onDelete,
+  onContextMenu,
+  onFocus
+}: ProjectRowProps) {
+  const t = useT()
+  const fmt = useFormat()
+  const { project, totalHc, lastUsed } = row
+  const archived = project.status === 'archived'
+  const stop = (fn: () => void) => (e: MouseEvent) => {
+    e.stopPropagation()
+    fn()
+  }
+  return (
+    <tr
+      data-row-id={project.id}
+      tabIndex={tabbable ? 0 : -1}
+      className={cx(styles.row, archived && styles.archived)}
+      onClick={onOpen}
+      onContextMenu={onContextMenu}
+      onFocus={onFocus}
+    >
+      <td className={styles.nameCell}>
+        <span className={styles.name}>{project.name}</span>
+        {archived && (
+          <Badge tone="neutral" icon={Archive} className={styles.badge}>
+            {t('projects.archivedBadge')}
+          </Badge>
+        )}
+        {hint && <SameNameMark hint={hint} />}
+      </td>
+      <td className={styles.codeCell}>
+        {project.code ? <span className={styles.code}>{project.code}</span> : <MissingCodeMark />}
+        {hint && <SameCodeMark hint={hint} />}
+      </td>
+      <td className={styles.numCell}>
+        <HoursValue hc={totalHc} zeroText="–" />
+      </td>
+      <td className={styles.dateCell}>
+        {lastUsed ? (
+          fmt.dayMonthYear(lastUsed)
+        ) : (
+          <Tooltip content={t('projects.neverUsedTip')}>
+            <span className={styles.never}>{t('projects.neverUsed')}</span>
+          </Tooltip>
+        )}
+      </td>
+      <td className={styles.actionsCell}>
+        <span className={styles.actions}>
+          <IconButton
+            size="sm"
+            icon={Pencil}
+            label={t('projects.actions.edit')}
+            tabIndex={-1}
+            onClick={stop(onOpen)}
+          />
+          <IconButton
+            size="sm"
+            icon={archived ? ArchiveRestore : Archive}
+            label={archived ? t('projects.actions.restore') : t('projects.actions.archive')}
+            tabIndex={-1}
+            onClick={stop(onToggleArchive)}
+          />
+          <IconButton
+            size="sm"
+            icon={Trash2}
+            label={t('projects.actions.delete')}
+            tabIndex={-1}
+            onClick={stop(onDelete)}
+          />
+        </span>
+      </td>
+    </tr>
+  )
+}

@@ -47,10 +47,7 @@ export const shell: Messages['shell'] = {
       'SAP-Buchung für einen Zeitraum vorbereiten, im SAP-Format kopieren und als erfasst markieren.',
     insights:
       'Summen, Verläufe, Gleitzeit und Urlaub über die Zeit, und wohin deine Stunden gehen.',
-    projects:
-      'Projekte und Kategorien verwalten: SAP-Codes, angeheftete Projekte, Abgeschlossenes archivieren.',
     import:
-      'Zeiten aus dem Zeiterfassungssystem (Einfügen) und aus der alten Excel-Arbeitsmappe übernehmen.',
-    settings: 'Profil, Wochenstunden, Zeitregeln, Salden, Buchungsformat, Anzeige und Datenordner.'
+      'Zeiten aus dem Zeiterfassungssystem (Einfügen) und aus der alten Excel-Arbeitsmappe übernehmen.'
   }
 }

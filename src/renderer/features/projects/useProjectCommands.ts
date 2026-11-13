@@ -1,0 +1,56 @@
+/**
+ * Archive / restore / delete a project, with the feedback the Projects screen
+ * gives: a toast with Undo after each change, and for a project that hours or
+ * bookings refer to an explanation why it cannot be deleted (offering Archive).
+ */
+import type { Project } from '@shared/types'
+import { deleteProject, getData, isProjectReferenced, setProjectStatus, undo } from '@renderer/data'
+import { useT } from '@renderer/i18n'
+import { confirm, toast } from '@renderer/ui'
+
+export interface ProjectCommands {
+  archive: (project: Project) => void
+  restore: (project: Project) => void
+  remove: (project: Project) => Promise<void>
+}
+
+export function useProjectCommands(): ProjectCommands {
+  const t = useT()
+  const undoAction = { label: t('projects.undo'), onClick: () => void undo() }
+
+  const archive = (project: Project): void => {
+    if (setProjectStatus(project.id, 'archived'))
+      toast.info(t('projects.archived', { name: project.name }), { action: undoAction })
+  }
+
+  const restore = (project: Project): void => {
+    if (setProjectStatus(project.id, 'active'))
+      toast.info(t('projects.restored', { name: project.name }), { action: undoAction })
+  }
+
+  const remove = async (project: Project): Promise<void> => {
+    if (!isProjectReferenced(getData(), project.id)) {
+      if (deleteProject(project.id))
+        toast.info(t('projects.deleted', { name: project.name }), { action: undoAction })
+      return
+    }
+    const title = t('projects.cannotDeleteTitle', { name: project.name })
+    if (project.status === 'archived') {
+      await confirm({
+        title,
+        message: t('projects.cannotDeleteArchived'),
+        confirmLabel: t('common.ok')
+      })
+      return
+    }
+    const ok = await confirm({
+      title,
+      message: t('projects.cannotDeleteText'),
+      confirmLabel: t('projects.archiveInstead'),
+      cancelLabel: t('common.cancel')
+    })
+    if (ok) archive(project)
+  }
+
+  return { archive, restore, remove }
+}
