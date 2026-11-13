@@ -1,40 +1,64 @@
 /**
- * Figures of one week card: worked vs target, flextime change, hours still to
- * assign or over-allocated, the hours per project row and the SAP booking state.
+ * Figures of one week: how its worked hours split between projects (the
+ * collapsed line and the header show them), worked vs target and the
+ * flextime change (header tooltip), the SAP booking state, and a label for
+ * weeks that are entirely vacation / holiday.
  */
 import { dayBookingStatus, type BookedIndex, type DayBookingStatus } from '@shared/booking'
 import type { DayComputed } from '@shared/rules'
+import { summarizeAllocations, type AllocationSummary } from '@shared/stats'
 import type { DayEntry, Hc, IsoDate } from '@shared/types'
+import { ABSENCE_LABELS } from './dayTexts'
 
-export interface WeekSummary {
-  workedHc: Hc
+export interface WeekSummary extends AllocationSummary {
   targetHc: Hc
   /** Sum of the days' flextime deltas. */
   flexDeltaHc: Hc
-  allocatedHc: Hc
-  /** Sum over the days (a day over-allocated does not cancel another day's open hours). */
-  unassignedHc: Hc
-  overAllocatedHc: Hc
+  booking: DayBookingStatus
+  /** "Vacation", "Holiday", "Vacation, Holiday" when the week has no worked hours because of them. */
+  offLabel: string | null
 }
 
-export function summarizeWeek(days: readonly DayComputed[]): WeekSummary {
-  const s: WeekSummary = {
-    workedHc: 0,
-    targetHc: 0,
-    flexDeltaHc: 0,
-    allocatedHc: 0,
-    unassignedHc: 0,
-    overAllocatedHc: 0
-  }
+/** `days` and `entries`: the 7 days of the week, Monday first. */
+export function summarizeWeek(
+  days: readonly DayComputed[],
+  entries: readonly (DayEntry | undefined)[],
+  booked: BookedIndex
+): WeekSummary {
+  let targetHc = 0
+  let flexDeltaHc = 0
   for (const d of days) {
-    s.workedHc += d.workedHc
-    s.targetHc += d.targetHc
-    s.flexDeltaHc += d.flexDeltaHc
-    s.allocatedHc += d.allocatedHc
-    s.unassignedHc += d.unassignedHc
-    s.overAllocatedHc += d.overAllocatedHc
+    targetHc += d.targetHc
+    flexDeltaHc += d.flexDeltaHc
   }
-  return s
+  const base = summarizeAllocations(days, entries, booked)
+  return {
+    ...base,
+    targetHc,
+    flexDeltaHc,
+    booking: weekBookingStatus(
+      days.map((d) => d.date),
+      entries,
+      booked
+    ),
+    offLabel: base.workedHc === 0 ? offLabel(days) : null
+  }
+}
+
+/**
+ * When every working day of the week is covered by a holiday or a whole-day
+ * absence, the names of those ("Vacation", "Holiday"); otherwise null.
+ */
+export function offLabel(days: readonly DayComputed[]): string | null {
+  const working = days.filter((d) => d.scheduleHc > 0)
+  if (working.length === 0) return null
+  const labels: string[] = []
+  for (const d of working) {
+    const label = d.absenceType ? ABSENCE_LABELS[d.absenceType] : d.holiday ? 'Holiday' : null
+    if (!label) return null
+    if (!labels.includes(label)) labels.push(label)
+  }
+  return labels.join(', ')
 }
 
 /** Hours of one project on one day (duplicate rows summed). */
@@ -83,14 +107,4 @@ export function weekBookingStatus(
   if (changed) return 'changed'
   if (relevant > 0 && booked === relevant) return 'booked'
   return touched > 0 ? 'partial' : 'none'
-}
-
-/** Balance at the end of each week (Sunday), from a daily flextime series. Keyed by Monday. */
-export function weekEndBalances(
-  series: readonly { date: IsoDate; balanceHc: Hc }[]
-): Map<IsoDate, Hc> {
-  const out = new Map<IsoDate, Hc>()
-  // Every 7th entry, counted from the series' first day (a Monday), is a Sunday.
-  for (let i = 6; i < series.length; i += 7) out.set(series[i - 6].date, series[i].balanceHc)
-  return out
 }

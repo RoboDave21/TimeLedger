@@ -66,3 +66,57 @@ state per week, like rows added with "Add project"; neither is stored.
 
 "Clear row" adds the project to the week's added rows before clearing, so the empty
 row stays and can be filled again; "Remove row" removes an empty added row.
+
+## 2026-11-13 - First draft replaced by a month view ("sketch B")
+
+The owner tested the first draft (endless list of week cards) with real data. Feedback:
+1. Too many numbers with equal weight (flextime three times, the target next to every
+   day, clock times in the most prominent row) - it was not obvious which number means
+   what.
+2. No endless scrolling: pick a month and a year; even a whole year must not mean a lot
+   of scrolling.
+3. Hours not on a project are **not** a problem to drive to zero: only about 90 % of the
+   time is booked to projects, the rest stays on the own cost center. "To assign" in
+   amber was wrong; the interesting figure is the share on projects.
+4. Many weeks at a glance; finished weeks take one line.
+5. The best shortcuts must be visible, not hidden.
+
+The approved sketch: a year strip with twelve months, the month's weeks collapsed to
+one line (split bar, worked hours, share, booking mark) or expanded to the grid, and a
+month panel "October by project". Removed: the Time row, the per-day target, the To
+assign row and top-bar chip, the per-week flextime figures, suggested empty rows, the
+week window / infinite loading and the date jump field.
+
+Non-obvious decisions:
+- **Weeks belong to the month of their Thursday** (ISO rule, as in booking labels), so
+  every week appears exactly once. The month panel nevertheless covers the *calendar*
+  month, because that is what is booked in SAP; the subtitle says so.
+- **The selected month starts at the month of today's week** (not the calendar month
+  of today), so today's week is always visible when the screen opens; the "current"
+  mark in the year strip uses the same rule.
+- **The selected month is local state** of the view (the brief: opening the screen
+  selects the current month); expanded weeks per month are session state in the UI
+  store, created the first time a month is shown.
+- **Row order is frozen while a week is open** (`stableOrder`): rows are sorted by hours
+  when the week opens, new rows are appended. Re-sorting on every edit would move the
+  row away from under the cursor while typing.
+- **Week total distribution** uses quarter-hour steps with largest remainders; a total
+  that is not a multiple of 0.25 h leaves one odd piece on one day so the sum is exact.
+  The project's own old hours do not count as taken (they are replaced).
+- **The week total field is re-created after each commit.** The resulting total can
+  differ from what was typed (not enough free hours); the shared input would otherwise
+  keep the typed text as an unsaved draft, which re-applied it on leaving the field and
+  sent Ctrl+Z to the text field instead of the app.
+- **"Like last week" uses last week's worked hours as the base** (falls back to the sum
+  on projects when last week has none), replaces this week's allocations (notes of
+  those rows go too) and places the biggest project first.
+- **Project colours by rank of hours in the selected calendar month**, 8 distinct plus
+  "other". Consequence: colours can change when the ranking changes after an edit; a
+  stable per-project colour would need a stored colour per project (not done).
+- **Clicking an empty past working day adds the first interval right away** (07:30,
+  open end) and focuses its start, instead of the two clicks of the first draft. The
+  open interval shows the warning marker until the end is typed.
+- **Warnings only for real problems:** "no times on a past working day" is no longer a
+  problem marker (it is a quiet dash); hours not on a project are never amber.
+- **With the day panel open on a wide window, the month panel moves below the weeks**,
+  otherwise the week grid would be squeezed below its minimum width.

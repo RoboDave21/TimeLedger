@@ -112,8 +112,8 @@ export function DayResultSection({ date, day }: DayResultSectionProps) {
             <HoursValue hc={day.overAllocatedHc} tone="danger" />
           </Line>
         ) : (
-          <Line label="Still to assign">
-            <HoursValue hc={day.unassignedHc} tone={day.unassignedHc > 0 ? 'warning' : undefined} />
+          <Line label="Rest, stays on cost center">
+            <HoursValue hc={day.unassignedHc} />
           </Line>
         )}
       </div>

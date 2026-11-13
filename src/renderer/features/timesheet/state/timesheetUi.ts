@@ -1,8 +1,9 @@
 /**
- * UI state of the timesheet that is not data: rows added or suggestions hidden
- * per week (kept for the session only), the day open in the day panel and the
- * day briefly highlighted after a jump. Cards subscribe to their own slice so
- * a change in one week does not re-render the others.
+ * UI state of the timesheet that is not data, kept for the session only:
+ * which weeks are expanded per month, project rows added to a week (until
+ * they get hours), the day open in the day panel and the day briefly
+ * highlighted after a jump. Components subscribe to their own slice so a
+ * change in one week does not re-render the others.
  */
 import { create } from 'zustand'
 import type { IsoDate } from '@shared/types'
@@ -11,10 +12,10 @@ import type { IsoDate } from '@shared/types'
 export type PanelFocus = 'times' | 'none'
 
 interface TimesheetUiState {
-  /** Monday -> project ids added with "Add project" (until they have hours). */
+  /** Month key "2026-10" -> expanded Mondays (absent = month not opened yet). */
+  expanded: Record<string, IsoDate[]>
+  /** Monday -> project ids added from a chip or the picker (until they have hours). */
   added: Record<IsoDate, string[]>
-  /** Monday -> suggested project ids the user dismissed. */
-  dismissed: Record<IsoDate, string[]>
   /** Day shown in the day panel (null = closed). */
   panelDate: IsoDate | null
   panelFocus: PanelFocus
@@ -23,8 +24,8 @@ interface TimesheetUiState {
 }
 
 export const useTimesheetUi = create<TimesheetUiState>()(() => ({
+  expanded: {},
   added: {},
-  dismissed: {},
   panelDate: null,
   panelFocus: 'none',
   flash: null
@@ -33,26 +34,34 @@ export const useTimesheetUi = create<TimesheetUiState>()(() => ({
 /** Shared empty list so selectors return a stable value. */
 export const NO_IDS: string[] = []
 
-function addTo(map: Record<IsoDate, string[]>, monday: IsoDate, ids: string[]) {
-  const current = map[monday] ?? NO_IDS
-  const next = [...current, ...ids.filter((id) => !current.includes(id))]
-  return next.length === current.length ? map : { ...map, [monday]: next }
+export function setExpandedWeeks(monthKey: string, mondays: IsoDate[]): void {
+  useTimesheetUi.setState((s) => ({ expanded: { ...s.expanded, [monthKey]: mondays } }))
 }
 
-export function addRows(monday: IsoDate, projectIds: string[]): void {
-  useTimesheetUi.setState((s) => ({ added: addTo(s.added, monday, projectIds) }))
-}
-
-export function removeAddedRow(monday: IsoDate, projectId: string): void {
+export function toggleWeek(monthKey: string, monday: IsoDate): void {
   useTimesheetUi.setState((s) => {
-    const current = s.added[monday]
-    if (!current?.includes(projectId)) return s
-    return { added: { ...s.added, [monday]: current.filter((id) => id !== projectId) } }
+    const current = s.expanded[monthKey] ?? NO_IDS
+    const next = current.includes(monday)
+      ? current.filter((d) => d !== monday)
+      : [...current, monday]
+    return { expanded: { ...s.expanded, [monthKey]: next } }
   })
 }
 
-export function dismissSuggestion(monday: IsoDate, projectId: string): void {
-  useTimesheetUi.setState((s) => ({ dismissed: addTo(s.dismissed, monday, [projectId]) }))
+export function expandWeek(monthKey: string, monday: IsoDate): void {
+  useTimesheetUi.setState((s) => {
+    const current = s.expanded[monthKey] ?? NO_IDS
+    if (current.includes(monday)) return s
+    return { expanded: { ...s.expanded, [monthKey]: [...current, monday] } }
+  })
+}
+
+export function addRows(monday: IsoDate, projectIds: string[]): void {
+  useTimesheetUi.setState((s) => {
+    const current = s.added[monday] ?? NO_IDS
+    const next = [...current, ...projectIds.filter((id) => !current.includes(id))]
+    return next.length === current.length ? s : { added: { ...s.added, [monday]: next } }
+  })
 }
 
 export function openDayPanel(date: IsoDate, focus: PanelFocus = 'none'): void {

@@ -1,8 +1,10 @@
 /**
  * One editable hour cell (project x day). Keyboard: Enter/arrows/Tab move
- * (also into the neighbouring week), R / Space / double-click fill the rest of
+ * (also into the next expanded week), R / Space / double-click fill the rest of
  * the day, Delete on the selected value clears it, Escape reverts. Right-click
- * offers Fill the rest, Clear and Note. See docs/features/timesheet.md.
+ * offers Fill the rest, Clear and Note. A focused empty cell shows "Rest 0.8"
+ * and a small R key hint, so the shortcut can be discovered.
+ * See docs/features/timesheet.md.
  */
 import { memo, useRef, useState, type KeyboardEvent } from 'react'
 import type { Hc, IsoDate } from '@shared/types'
@@ -23,7 +25,7 @@ export interface HoursCellProps {
   note?: string
   /** Hours booked in SAP for this cell (0 = not booked). */
   bookedHc: Hc
-  /** Unassigned hours of the day (shown as placeholder when the cell is empty). */
+  /** Unassigned hours of the day ("Rest 0.8" placeholder when the cell is empty). */
   remainingHc: Hc
   /** "Plant Alpha, Tuesday 10 November, hours" */
   ariaLabel: string
@@ -33,10 +35,12 @@ export interface HoursCellProps {
 
 const NAV_KEYS: Record<string, GridMove> = { ArrowUp: 'up', ArrowDown: 'down' }
 
+const hours = (hc: Hc) => formatHc(hc, { trimZeros: true })
+
 function bookedText(bookedHc: Hc, hc: Hc): string | null {
   if (bookedHc === 0) return null
-  if (bookedHc === hc) return `Booked ${formatHc(bookedHc)} h`
-  return `Booked ${formatHc(bookedHc)} h, now ${formatHc(hc)} h`
+  if (bookedHc === hc) return `Booked ${hours(bookedHc)} h`
+  return `Booked ${hours(bookedHc)} h, now ${hours(hc)} h`
 }
 
 function HoursCellImpl(p: HoursCellProps) {
@@ -92,6 +96,7 @@ function HoursCellImpl(p: HoursCellProps) {
         <div ref={wrapRef} className={styles.wrap}>
           <HoursInput
             size="sm"
+            trimZeros
             value={hc > 0 ? hc : null}
             onCommit={(v) => setAllocation(date, projectId, v ?? 0)}
             onKeyDown={onKeyDown}
@@ -111,11 +116,16 @@ function HoursCellImpl(p: HoursCellProps) {
                 }
               ])
             }
-            placeholder={p.remainingHc > 0 ? formatHc(p.remainingHc) : undefined}
+            placeholder={p.remainingHc > 0 ? `Rest ${hours(p.remainingHc)}` : undefined}
             aria-label={p.note ? `${p.ariaLabel}, note: ${p.note}` : p.ariaLabel}
             data-cell={cellKey(pos)}
             className={styles.input}
           />
+          {p.remainingHc > 0 && hc === 0 && (
+            <kbd className={styles.keyHint} aria-hidden>
+              R
+            </kbd>
+          )}
           {p.note && <span className={styles.noteMark} aria-hidden />}
           {p.bookedHc > 0 && (
             <span

@@ -1,0 +1,43 @@
+/** The project list of the month panel: colour dot, name, hours and a proportional bar. */
+import type { AllocationSummary } from '@shared/stats'
+import type { Project } from '@shared/types'
+import { CategoryDot, HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
+import { SplitBar } from '@renderer/ui'
+import styles from './MonthPanel.module.css'
+
+export interface MonthProjectListProps {
+  summary: AllocationSummary
+  colors: ReadonlyMap<string, string>
+  projectsById: ReadonlyMap<string, Project>
+}
+
+export function MonthProjectList({ summary, colors, projectsById }: MonthProjectListProps) {
+  const { byProject } = summary
+  if (byProject.length === 0) {
+    return <p className={styles.empty}>No hours on projects in this month yet.</p>
+  }
+  const max = byProject[0].hc
+  return (
+    <ul className={styles.projects}>
+      {byProject.map(({ projectId, hc }) => {
+        const p = projectsById.get(projectId)
+        const color = colors.get(projectId) ?? PROJECT_OTHER_COLOR
+        return (
+          <li key={projectId} className={styles.project}>
+            <span className={styles.projectName} title={p ? `${p.name} ${p.code}` : undefined}>
+              <CategoryDot color={color} />
+              <span className={styles.ellipsis}>{p?.name ?? 'Unknown project'}</span>
+            </span>
+            <HoursValue hc={hc} trimZeros className={styles.projectHours} />
+            <SplitBar
+              size="xs"
+              total={max}
+              segments={[{ key: projectId, value: hc, color }]}
+              className={styles.projectBar}
+            />
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

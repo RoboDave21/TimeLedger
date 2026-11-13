@@ -22,6 +22,7 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | ---- | ----- | --- | ------- |
 | Units: hours, clock times, ids | `util/hc.ts`, `util/clock.ts`, `util/id.ts` | `docs/CONVENTIONS.md` | - |
 | Dates, ISO weeks, formatting | `calendar/dates.ts`, `calendar/dateFormat.ts`, `calendar/isoWeek.ts` | `docs/CONVENTIONS.md` | - |
+| Weeks of a month (Thursday rule) | `calendar/monthWeeks.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Holidays (Austria) | `calendar/holidaysAT.ts`, `calendar/holidayLookup.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Day rules (credited hours) | `rules/context.ts`, `rules/intervals.ts`, `rules/dayComputation.ts`, `rules/range.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Flextime / vacation balances | `rules/flextime.ts`, `rules/vacation.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
@@ -29,6 +30,9 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | Booking table, booked state | `booking/aggregate.ts`, `booking/booked.ts`, `booking/text.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
 | Copy for SAP (TSV) | `booking/clipboard.ts` | `docs/features/booking-logic.md` | - |
 | Statistics | `stats/totals.ts`, `stats/series.ts`, `stats/projectUsage.ts`, `stats/allocationTotals.ts` | `docs/features/statistics-logic.md` | `docs/history/time-rules.md` |
+| Hours on projects vs rest, share, booked (week / month) | `stats/allocationSummary.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Spreading a total over days, "Like last week" | `stats/distribute.ts`, `stats/likeLastWeek.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Project colour slots | `stats/projectColors.ts` | `docs/DESIGN.md` | `docs/history/timesheet.md` |
 | GFOS paste import | `importers/gfosPaste.ts`, `importers/gfosDiff.ts` | `docs/features/gfos-import.md` | - |
 | Demo data | `demo/demoData.ts`, `demo/demoDays.ts`, `demo/demoAllocations.ts`, `demo/demoProjects.ts`, `demo/rng.ts` | - | - |
 | Test builders | `demo/fixtures.ts` | - | - |
@@ -91,7 +95,7 @@ Each component is a folder with `<Name>.tsx` + `<Name>.module.css`.
 | Choice controls | `Checkbox/`, `Switch/`, `SegmentedControl/`, `Tabs/` |
 | Form field wrapper | `Field/` |
 | Searchable picker | `Combobox/Combobox.tsx`, `Combobox/ComboboxPanel.tsx`, `Combobox/matchWords.ts` (+ test) |
-| Display | `Badge/`, `Card/`, `Divider/`, `EmptyState/`, `Spinner/`, `Kbd/`, `Table/`, `Banner/`, `StatTile/` |
+| Display | `Badge/`, `Card/`, `Divider/`, `EmptyState/`, `Spinner/`, `Kbd/`, `Table/`, `Banner/`, `StatTile/`, `SplitBar/` |
 | Floating layers | `Tooltip/`, `Popover/`, `Menu/Menu.tsx`, `Menu/DropdownMenu.tsx`, `Menu/useContextMenu.tsx`, `Modal/`, `Drawer/` |
 | Confirm dialog (promise API) | `ConfirmDialog/confirm.ts`, `ConfirmDialog/ConfirmHost.tsx` |
 | Toasts | `Toast/toast.ts`, `Toast/ToastViewport.tsx` |
@@ -106,6 +110,7 @@ Components that know hours and projects; exported from `common/index.ts`. Doc:
 | ---- | ----- |
 | Hours display | `HoursValue/` |
 | Project display | `ProjectLabel/ProjectLabel.tsx`, `ProjectLabel/CategoryDot.tsx` |
+| Project colours (slot -> token) | `ProjectColor/projectColor.ts` |
 | Project picker (groups: Pinned, Recent, categories) | `ProjectPicker/ProjectPicker.tsx`, `ProjectPicker/useProjectPickerModel.tsx`, `ProjectPicker/projectGroups.ts` (+ test) |
 | Create / edit project dialog | `ProjectFormDialog/ProjectFormDialog.tsx` |
 | Save status | `SaveIndicator/` |
@@ -131,7 +136,7 @@ Paths relative to `src/renderer/`. Work packages 4-7 replace the placeholder vie
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
-| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `week/*` (cards, rows, cells), `panel/*` (day panel), `state/*` (scrolling, UI store, focus, menu) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (week line, header, grid, rows, cells, chips), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Booking (placeholder) | `features/booking/BookingView.tsx` | - | - | - |
 | Insights (placeholder) | `features/insights/InsightsView.tsx` | - | - | - |
 | Projects (placeholder) | `features/projects/ProjectsView.tsx` | - | - | - |

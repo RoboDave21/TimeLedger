@@ -23,6 +23,18 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
 - **Motion** 120-180 ms, only for feedback (fades, slide-ins). Respects
   `prefers-reduced-motion` (durations become 0).
 - **Light and dark are equal.** Check every change in both (gallery has a switch).
+- **One prominent number per unit.** A day, a week, a month each has one number that
+  stands out (a day: its worked hours). Everything else (targets, flextime effects,
+  clock times) goes into tooltips or secondary text.
+- **A remainder is not a warning.** Hours not on a project stay on the own cost
+  center; show them in muted neutral styling. Only real errors (over-allocated,
+  broken clock times, changed after booking) get a semantic tone.
+- **Trim needless zeros** where values are read, not compared in long columns:
+  "6", "5.2", "8.37", "39.2 h" (`HoursValue trimZeros`, `HoursInput trimZeros`).
+  Percentages are whole numbers.
+- **Make the best shortcut visible.** Show the key where the action happens (the
+  `R` hint next to "Rest 0.8" in an empty hour cell) or put the action on a
+  visible button ("Like last week") instead of hiding it in a menu.
 
 ## Tokens (`ui/styles/tokens.css`)
 
@@ -51,7 +63,7 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 | Tone | Means | Typical use |
 | ---- | ----- | ----------- |
 | `accent` | selected, primary | active nav item, selected row, primary button |
-| `warning` (amber) | hours still to assign, needs attention | "To assign" chip, unassigned day |
+| `warning` (amber) | needs attention | changed after booking in SAP, broken clock times (never for hours not on a project) |
 | `danger` (red) | over-allocated, invalid, destructive | over-allocated day, input error, Delete |
 | `success` (green) | complete, booked, positive balance | all assigned, booked in SAP, +flextime |
 | `info` (blue) | vacation | vacation days and balance |
@@ -61,6 +73,17 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 
 Category colours come from the user's data (`Category.color`): only as small dots
 or thin bars (`CategoryDot`), never as backgrounds or text colour.
+
+**Project colours** (`--color-project-1` ... `--color-project-8`,
+`--color-project-other`, `--color-project-track` for the unassigned rest): a
+categorical palette for split bars, row dots and charts, defined for both themes.
+Categories are too coarse for this (many projects share one). Slots are given by
+rank of hours (`assignProjectColors` in `@shared/stats`; the timesheet ranks by the
+selected calendar month): the top 8 projects get distinct colours, all further ones
+share "other". Map a slot to its token with `projectColorVar(slot)` or build a
+whole map with `projectColorMap(hours)` (`@renderer/common`). Use them like category
+colours: dots and bars only, never text or backgrounds. Colour carries no meaning
+beyond "same project" - always show the name and hours as text too.
 
 ## Components - `@renderer/ui`
 
@@ -72,7 +95,7 @@ or thin bars (`CategoryDot`), never as backgrounds or text colour.
 | `TextArea` | notes | `rows`, `invalid` | |
 | `Select` | short fixed lists (<15) | `value`, `onChange(value)`, `options` | projects (ProjectPicker), 2-4 visible options (SegmentedControl) |
 | `DateInput` | one date as `IsoDate` | `value`, `onChange(iso or null)`, `min`, `max` | |
-| `HoursInput` | entering `Hc` | `value`, `onCommit(hc or null)`, `decimals`, `allowEmpty`, `size`, `invalid`; forwards `ref`, `onKeyDown`; while focused and untouched it follows outside value changes (undo) | display only (HoursValue) |
+| `HoursInput` | entering `Hc` | `value`, `onCommit(hc or null)`, `decimals`, `trimZeros`, `maxHc` (default 24 h), `allowEmpty`, `size`, `invalid`; forwards `ref`, `onKeyDown`; while focused and untouched it follows outside value changes (undo) | display only (HoursValue) |
 | `ClockInput` | entering a clock time (`ClockMinutes`) | same as HoursInput | durations |
 | `Checkbox` | on/off inside forms and lists | `checked`, `onChange(bool)`, `label`, `indeterminate` | settings that apply at once (Switch) |
 | `Switch` | settings that apply immediately | `checked`, `onChange`, `label` | choices confirmed by a Save button |
@@ -89,6 +112,7 @@ or thin bars (`CategoryDot`), never as backgrounds or text colour.
 | `Kbd` | shortcut hint | `keys` "Ctrl+Z" | |
 | `Table`, `Th`, `Td`, `Tr` | data tables | Table `maxHeight` (sticky header), `density`; Th/Td `numeric`; Td `muted`; Tr `selected`, `total`, `onClick` | layout grids |
 | `Banner` | persistent inline message | `tone` info/warning/danger/success, `title`, `action`, `onDismiss` | feedback after an action (toast) |
+| `SplitBar` | how a total divides into parts (hours by project, a share with a goal) | `segments` (`key`, `value`, `color`), `total` (rest shows the track), `size` xs/sm/md, `marker` (0..1, e.g. a goal), `label` (else decorative) | the only place a number is shown - give it as text too |
 | `StatTile` | KPI in a summary row | `label`, `value` (use HoursValue), `sub`, `tone`, `icon` | long lists of figures (Table) |
 | `Tooltip` | short hint on hover/focus | `content`, `shortcut`, `placement`, `describe` | essential info (not seen on touch/SR) |
 | `Popover` | small anchored panel | `open`, `onClose`, `anchor` (element or point), `placement`, `initialFocus` | forms with many fields (Modal/Drawer) |
@@ -107,6 +131,7 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | Component | For | Key props |
 | --------- | --- | --------- |
 | `HoursValue` | every displayed `Hc` | `hc`, `decimals`, `trimZeros`, `showPlus`, `unit`, `toneBySign`, `tone`, `dimZero`, `zeroText` |
+| `projectColorVar`, `projectColorMap` | project colours (see "Project colours") | slot -> token; hours map -> projectId -> colour |
 | `CategoryDot` | category marker | `category` or `color`, `size` |
 | `ProjectLabel` | a project anywhere in the UI | `project`, `category?`, `showCode`, `hideDot` (archived = muted + icon) |
 | `ProjectPicker` / `ProjectPickerPanel` | choosing a project | `onSelect(id)`, `recentIds`, `excludeIds`, `includeArchived`, `onCreate(query)`, `trigger` |

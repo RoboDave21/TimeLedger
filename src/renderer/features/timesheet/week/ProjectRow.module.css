@@ -4,7 +4,7 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
   min-width: 0;
   overflow: hidden;
   color: var(--color-text);
@@ -12,26 +12,32 @@
   white-space: nowrap;
 }
 
+.projectName {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.archived {
+  color: var(--color-text-muted);
+}
+
 /* The SAP code yields before the name does. */
 .code {
   flex: 0 100 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
-@container (max-width: 200px) {
+@container (max-width: 180px) {
   .code {
     display: none;
   }
-}
-
-/* Suggested rows: same row, quieter label. */
-.suggested {
-  opacity: 0.62;
 }
 
 /* Row actions appear on hover / keyboard focus to keep the grid calm. */

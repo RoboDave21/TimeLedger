@@ -1,4 +1,4 @@
-/** Titles of a week card and accessible names of its cells. */
+/** Titles of weeks and months on the timesheet and accessible names of its cells. */
 import {
   addDays,
   isoWeekOf,
@@ -6,7 +6,8 @@ import {
   monthShort,
   parseIsoDate,
   WEEKDAY_LONG,
-  weekdayIndex
+  weekdayIndex,
+  weeksOfMonth
 } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
 
@@ -15,17 +16,36 @@ export function weekTitle(monday: IsoDate): string {
   return `Week ${isoWeekOf(monday).week}`
 }
 
-/** "9 - 15 Nov 2026", "30 Nov - 6 Dec 2026", "28 Dec 2026 - 3 Jan 2027". */
-export function weekRangeLabel(monday: IsoDate): string {
-  const a = parseIsoDate(monday)
-  const b = parseIsoDate(addDays(monday, 6))
-  if (a.year !== b.year) {
-    return `${a.day} ${monthShort(a.month)} ${a.year} - ${b.day} ${monthShort(b.month)} ${b.year}`
-  }
-  if (a.month !== b.month) {
-    return `${a.day} ${monthShort(a.month)} - ${b.day} ${monthShort(b.month)} ${b.year}`
-  }
-  return `${a.day} - ${b.day} ${monthShort(b.month)} ${b.year}`
+/** "5 - 9 Oct", "28 Sep - 2 Oct" (no year; the month header says it). */
+export function rangeLabel(from: IsoDate, to: IsoDate): string {
+  const a = parseIsoDate(from)
+  const b = parseIsoDate(to)
+  if (a.month !== b.month)
+    return `${a.day} ${monthShort(a.month)} - ${b.day} ${monthShort(b.month)}`
+  return `${a.day} - ${b.day} ${monthShort(b.month)}`
+}
+
+/** Working-day range of a week: Monday to Friday, through Sunday / Saturday when the weekend has data. */
+export function weekRangeLabel(
+  monday: IsoDate,
+  saturdayHasData = false,
+  sundayHasData = false
+): string {
+  const lastOffset = sundayHasData ? 6 : saturdayHasData ? 5 : 4
+  return rangeLabel(monday, addDays(monday, lastOffset))
+}
+
+/** "October 2026" */
+export function monthTitle(year: number, month: number): string {
+  return `${monthName(month, 'en')} ${year}`
+}
+
+/** "Weeks 40 - 44" */
+export function monthWeeksLabel(year: number, month: number): string {
+  const mondays = weeksOfMonth(year, month)
+  const first = isoWeekOf(mondays[0]).week
+  const last = isoWeekOf(mondays[mondays.length - 1]).week
+  return `Weeks ${first} - ${last}`
 }
 
 /** "Tuesday 10 November" (for accessible names of cells). */

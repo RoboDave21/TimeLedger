@@ -1,8 +1,8 @@
 /*
- * The grid inside a week card. Every row is its own CSS grid with the same
- * template (--ts-cols, set per card): label | one column per visible day | total.
- * Day columns have a width computed from the list width (--ts-day-w, see
- * TimesheetView.module.css), so the days line up from card to card.
+ * The grid inside an expanded week. Every row is its own CSS grid with the
+ * same template (--ts-cols, set per week): label | one column per visible day |
+ * week total. Day columns have a width computed from the list width
+ * (--ts-day-w, see TimesheetView.module.css), so the days line up between weeks.
  */
 
 .grid {
@@ -85,7 +85,7 @@
 @keyframes flash {
   0%,
   40% {
-    background: var(--color-warning-bg);
+    background: var(--color-accent-bg);
   }
 }
 
@@ -143,4 +143,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Read-only text in a day cell (rest row). */
+.cellText {
+  padding: 0 var(--space-1-5);
+  font-size: var(--text-sm);
+}
+
+/* Lets a tooltip show on a disabled button (the wrapper gets the hover). */
+.tipWrap {
+  display: inline-flex;
+}
+
+.tipWrap button:disabled {
+  pointer-events: none;
 }

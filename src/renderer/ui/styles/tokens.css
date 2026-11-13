@@ -71,6 +71,22 @@
   /* Ring around data colours (category dots) so dark colours stay visible on dark themes */
   --color-dot-ring: rgba(0, 0, 0, 0.12);
 
+  /*
+   * Project palette: categorical colours for split bars, row dots and charts.
+   * Slots are given by rank of hours (src/shared/stats/projectColors.ts); no
+   * meaning beyond "same project, same colour". Projects beyond 8 share "other".
+   */
+  --color-project-1: #3b6fb6; /* blue */
+  --color-project-2: #e08a2c; /* orange */
+  --color-project-3: #2f9a88; /* teal green */
+  --color-project-4: #8a5cc2; /* purple */
+  --color-project-5: #cc5a82; /* rose */
+  --color-project-6: #6e9b36; /* olive */
+  --color-project-7: #49a5cc; /* sky */
+  --color-project-8: #9b6c4e; /* brown */
+  --color-project-other: #a4adb7; /* everything else */
+  --color-project-track: var(--color-surface-sunken); /* the unassigned remainder */
+
   /* --- Typography --- */
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
@@ -192,6 +208,17 @@
   --color-holiday-border: #333c45;
 
   --color-dot-ring: rgba(255, 255, 255, 0.22);
+
+  --color-project-1: #6b9de3;
+  --color-project-2: #eda355;
+  --color-project-3: #4fc0ab;
+  --color-project-4: #a987e2;
+  --color-project-5: #e07d9f;
+  --color-project-6: #93c25e;
+  --color-project-7: #6cc5ea;
+  --color-project-8: #c29878;
+  --color-project-other: #66717c;
+  --color-project-track: #262d34;
 
   --shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-modal: 0 18px 56px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);

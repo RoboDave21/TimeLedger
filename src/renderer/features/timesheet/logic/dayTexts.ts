@@ -1,10 +1,11 @@
 /**
  * Plain-language texts about a day for badges and tooltips: absence names,
- * what is wrong with a day, and how the worked hours came about.
+ * what is wrong with a day, how the worked hours came about, and the lines of
+ * the day tooltip in the week grid.
  */
 import type { DayComputed, DayIssue } from '@shared/rules'
-import type { AbsenceType } from '@shared/types'
-import { formatDuration, formatHc } from '@shared/util'
+import type { AbsenceType, DayEntry } from '@shared/types'
+import { formatClock, formatDuration, formatHc } from '@shared/util'
 
 export const ABSENCE_LABELS: Record<AbsenceType, string> = {
   vacation: 'Vacation',
@@ -24,19 +25,46 @@ export const ABSENCE_TONES: Record<AbsenceType, 'info' | 'flextime' | 'neutral'>
 const PROBLEM_TEXTS: Partial<Record<DayIssue, string>> = {
   openInterval: 'A time interval has no end time',
   invalidInterval: 'A time interval ends before it starts',
-  overlap: 'Time intervals overlap',
-  noData: 'No times recorded for this working day'
+  overlap: 'Time intervals overlap'
 }
 
-/** Problems the day header warns about (not the allocation state, that has its own row). */
+/**
+ * Real problems the day header warns about: broken clock intervals only. A
+ * day without data is not a problem (it shows a quiet dash), and hours not on
+ * a project are a normal remainder.
+ */
 export function dayProblems(day: DayComputed): string[] {
-  // An open or broken interval also leaves the day without valid times; say it once.
-  const hasIntervalProblem = day.issues.some((i) => i === 'openInterval' || i === 'invalidInterval')
   return day.issues.flatMap((issue) => {
-    if (issue === 'noData' && hasIntervalProblem) return []
     const text = PROBLEM_TEXTS[issue]
     return text ? [text] : []
   })
+}
+
+const hours = (hc: number) => formatHc(hc, { trimZeros: true })
+
+/**
+ * Lines of the tooltip on a day header: clock times, rule effects, absence,
+ * target and the effect on flextime.
+ */
+export function dayDetailLines(day: DayComputed, entry: DayEntry | undefined): string[] {
+  const lines: string[] = []
+  const intervals = entry?.intervals ?? []
+  if (intervals.length > 0) {
+    const times = intervals.map(
+      (iv) => `${formatClock(iv.start)}-${iv.end === null ? '...' : formatClock(iv.end)}`
+    )
+    lines.push(times.join(', ') + (day.homeOffice ? ' (home office)' : ''))
+  }
+  const explained = workedExplanation(day)
+  if (explained) lines.push(explained)
+  if (day.holiday) lines.push(day.holiday.name)
+  if (day.absenceType) lines.push(ABSENCE_LABELS[day.absenceType])
+  lines.push(`Worked ${hours(day.workedHc)} h, target ${hours(day.targetHc)} h`)
+  if (day.flexDeltaHc !== 0) {
+    lines.push(`Flextime ${formatHc(day.flexDeltaHc, { trimZeros: true, showPlus: true })} h`)
+  }
+  for (const p of dayProblems(day)) lines.push(p)
+  return lines
 }
 
 /**

@@ -71,4 +71,9 @@ describe('parseHoursInput', () => {
     expect(parseHoursInput('8:60')).toBeNull()
     expect(parseHoursInput('8,5,5')).toBeNull()
   })
+  it('accepts a higher limit when given (week totals)', () => {
+    expect(parseHoursInput('39.5', 16800)).toBe(3950)
+    expect(parseHoursInput('40:30', 16800)).toBe(4050)
+    expect(parseHoursInput('169', 16800)).toBeNull()
+  })
 })

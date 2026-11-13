@@ -10,9 +10,10 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
 - On the left is the **sidebar** with the six screens, undo/redo, the save status,
   the theme switch and a button to collapse it to icons (remembered).
 - At the top is the **top bar**: the screen title, room for the screen's own
-  controls, and three always-visible figures: **Flextime** balance today,
-  **Vacation** left this year, and **To assign** (hours of the last 60 days not
-  yet given to a project; click it to jump to the oldest such day).
+  controls, and two always-visible figures: **Flextime** balance today and
+  **Vacation** left this year. (There is no "To assign" figure: hours not on a
+  project are a normal remainder that stays on the own cost center, see
+  `docs/features/timesheet.md`.)
 - Below is the current screen. If a screen crashes, only that screen shows an
   error with "Reload view"; everything else keeps working.
 
@@ -24,7 +25,7 @@ App.tsx              initStore once, theme, loading/error/shell
   ├ Sidebar/         Sidebar.tsx (nav from the registry), SidebarFooter.tsx
   │                  (SaveIndicator, undo/redo, theme, collapse), useSidebarCollapsed.ts
   ├ TopBar/          TopBar.tsx (title, view slot, chips), StatusChips.tsx,
-  │                  StatusChip.tsx, useStatusFigures.ts (the three numbers)
+  │                  StatusChip.tsx, useStatusFigures.ts (the two numbers)
   ├ Banner           when systemInfo.corruptFiles is non-empty
   └ <main>           ViewErrorBoundary key={viewId} > the view component
 views.ts             the view registry (single place where screens are listed)
@@ -39,7 +40,7 @@ ViewErrorBoundary.tsx
 
 `useNav((s) => s.view)` / `goTo(view, params?)` from `src/renderer/app/navStore.ts`.
 `ViewId` = `timesheet | booking | insights | projects | import | settings | gallery`.
-`params.date` asks a view to show a day (the "To assign" chip uses it). `params` is a
+`params.date` asks a view to show a day (the timesheet selects that day's month and opens its week). `params` is a
 new object on every `goTo`, so use it as an effect dependency to react even to the
 same date twice. Features may import `navStore.ts` - it is the only file in `app/`
 they may import (everything else there imports the features).

@@ -61,6 +61,8 @@ export type { TableProps, ThProps, TdProps, TrProps } from './Table/Table'
 export { Banner } from './Banner/Banner'
 export type { BannerProps, BannerTone } from './Banner/Banner'
 export { StatTile } from './StatTile/StatTile'
+export { SplitBar } from './SplitBar/SplitBar'
+export type { SplitBarProps, SplitBarSegment } from './SplitBar/SplitBar'
 export type { StatTileProps } from './StatTile/StatTile'
 
 // Floating layers and feedback

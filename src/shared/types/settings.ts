@@ -85,4 +85,9 @@ export interface Settings {
   vacation: VacationSettings
   booking: BookingSettings
   ui: UiSettings
+  /**
+   * Share of the worked hours that should go to projects, in percent (0-100).
+   * The rest stays on the own cost center. Shown as the goal on the timesheet.
+   */
+  projectShareGoalPct: number
 }

@@ -1,0 +1,25 @@
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.weeks {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Quiet: pushed to the right, ghost buttons. */
+.actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+  align-self: center;
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { dayEntry, iv, testData } from '@shared/demo'
 import { computeDay, makeDayContext } from '@shared/rules'
 import type { DayEntry } from '@shared/types'
-import { dayProblems, workedExplanation } from './dayTexts'
+import { dayDetailLines, dayProblems, workedExplanation } from './dayTexts'
 
 const data = testData('2026-11-13')
 const ctx = makeDayContext(data, '2026-11-13')
@@ -33,13 +33,26 @@ describe('workedExplanation', () => {
 })
 
 describe('dayProblems', () => {
-  it('lists interval problems and missing data, not the allocation state', () => {
+  it('lists only interval problems, not missing data or the allocation state', () => {
     expect(dayProblems(day('2026-11-10', dayEntry('2026-11-10', [iv('08:00', null)])))).toEqual([
       'A time interval has no end time'
     ])
-    expect(dayProblems(day('2026-11-11'))).toEqual(['No times recorded for this working day'])
+    expect(dayProblems(day('2026-11-11'))).toEqual([])
     expect(dayProblems(day('2026-11-12', dayEntry('2026-11-12', [iv('08:00', '12:00')])))).toEqual(
       []
     )
+  })
+})
+
+describe('dayDetailLines', () => {
+  it('lists times, rule effects, target and flextime', () => {
+    const date = '2026-11-10'
+    const entry = dayEntry(date, [iv('07:00', '16:18')])
+    expect(dayDetailLines(day(date, entry), entry)).toEqual([
+      '07:00-16:18',
+      'Clocked 9:18, break deducted 0:30, credited 8.80 h',
+      'Worked 8.8 h, target 8.5 h',
+      'Flextime +0.3 h'
+    ])
   })
 })

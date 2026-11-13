@@ -14,6 +14,10 @@ export interface HoursInputProps extends Omit<
   onCommit: (hc: Hc | null) => void
   /** Decimals shown when not editing (default 2: "8.50"). */
   decimals?: 1 | 2
+  /** Drop trailing zeros when not editing ("8.5", "6"). */
+  trimZeros?: boolean
+  /** Largest accepted value (default 24 h); e.g. a week total allows more. */
+  maxHc?: Hc
   /** Clearing the field commits null (default) - set false to revert instead. */
   allowEmpty?: boolean
   size?: 'sm' | 'md'
@@ -32,6 +36,8 @@ export function HoursInput({
   value,
   onCommit,
   decimals = 2,
+  trimZeros,
+  maxHc,
   allowEmpty,
   size = 'md',
   invalid: invalidProp,
@@ -44,8 +50,8 @@ export function HoursInput({
 }: HoursInputProps) {
   const { invalid, inputProps } = useCommitInput<Hc>({
     value,
-    format: (hc) => formatHc(hc, { decimals }),
-    parse: parseHoursInput,
+    format: (hc) => formatHc(hc, { decimals, trimZeros }),
+    parse: (text) => parseHoursInput(text, maxHc),
     onCommit,
     allowEmpty,
     onKeyDown,

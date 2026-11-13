@@ -54,18 +54,19 @@ const MAX_HOURS_HC = 2400
 /**
  * Parses hours typed by the user into Hc.
  * Accepts "8", "8,5", "8.5", ".5", "8:30" (h:mm). Returns null for empty,
- * invalid, negative or more than 24 hours. More than 2 decimals are rounded half up.
+ * invalid, negative or more than `maxHc` (default 24 hours; a week total
+ * passes a higher limit). More than 2 decimals are rounded half up.
  */
-export function parseHoursInput(text: string): Hc | null {
+export function parseHoursInput(text: string, maxHc: Hc = MAX_HOURS_HC): Hc | null {
   const t = text.trim()
   if (t === '') return null
 
-  const hm = /^(\d{1,2}):(\d{2})$/.exec(t)
+  const hm = /^(\d{1,3}):(\d{2})$/.exec(t)
   if (hm) {
     const minutes = Number(hm[2])
     if (minutes > 59) return null
     const hc = minutesToHc(Number(hm[1]) * 60 + minutes)
-    return hc <= MAX_HOURS_HC ? hc : null
+    return hc <= maxHc ? hc : null
   }
 
   const dec = /^(\d*)(?:[.,](\d*))?$/.exec(t)
@@ -76,5 +77,5 @@ export function parseHoursInput(text: string): Hc | null {
   const padded = (fracPart + '000').slice(0, 3)
   let hc = Number(intPart || '0') * 100 + Number(padded.slice(0, 2))
   if (Number(padded[2]) >= 5) hc += 1
-  return hc <= MAX_HOURS_HC ? hc : null
+  return hc <= maxHc ? hc : null
 }

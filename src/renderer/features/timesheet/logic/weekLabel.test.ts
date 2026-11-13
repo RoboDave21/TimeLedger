@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { dayName, weekRangeLabel, weekTitle } from './weekLabel'
+import { dayName, monthTitle, monthWeeksLabel, weekRangeLabel, weekTitle } from './weekLabel'
 
-describe('weekLabel', () => {
-  it('names the ISO week', () => {
+describe('week labels', () => {
+  it('names the week and its working days', () => {
     expect(weekTitle('2026-11-09')).toBe('Week 46')
-    expect(weekTitle('2026-12-28')).toBe('Week 53')
+    expect(weekRangeLabel('2026-10-05')).toBe('5 - 9 Oct')
+    expect(weekRangeLabel('2026-09-28')).toBe('28 Sep - 2 Oct')
+    expect(weekRangeLabel('2026-10-26', false, true)).toBe('26 Oct - 1 Nov')
+    expect(weekRangeLabel('2026-10-05', true)).toBe('5 - 10 Oct')
   })
-
-  it('formats the date range compactly', () => {
-    expect(weekRangeLabel('2026-11-09')).toBe('9 - 15 Nov 2026')
-    expect(weekRangeLabel('2026-11-30')).toBe('30 Nov - 6 Dec 2026')
-    expect(weekRangeLabel('2026-12-28')).toBe('28 Dec 2026 - 3 Jan 2027')
+  it('names the month and its weeks', () => {
+    expect(monthTitle(2026, 10)).toBe('October 2026')
+    expect(monthWeeksLabel(2026, 10)).toBe('Weeks 40 - 44')
+    expect(monthWeeksLabel(2027, 1)).toBe('Weeks 1 - 4')
   })
-
-  it('names a day for screen readers', () => {
+  it('gives days an accessible name', () => {
     expect(dayName('2026-11-10')).toBe('Tuesday 10 November')
   })
 })

@@ -1,94 +1,60 @@
 /**
- * Header of a week card: "Week 46", the date range, "This week", and the
- * week's figures (worked / target, flextime change and balance, assignment
- * status, SAP booking state) plus the week menu.
+ * Header line of an expanded week: chevron, "Week 43", date range, the share
+ * on projects, the booking state, "Like last week" and the week menu. Worked
+ * vs target and the flextime change of the week are in the tooltip only.
  */
-import type { DayBookingStatus } from '@shared/booking'
-import type { Hc, IsoDate } from '@shared/types'
-import { HoursValue } from '@renderer/common'
-import { Badge, Tooltip } from '@renderer/ui'
+import { ChevronRight } from 'lucide-react'
+import { formatHc } from '@shared/util'
+import { cx, Tooltip } from '@renderer/ui'
 import { weekRangeLabel, weekTitle } from '../logic/weekLabel'
-import type { WeekSummary } from '../logic/weekSummary'
+import { BookingMark } from './BookingMark'
+import { LikeLastWeekButton } from './LikeLastWeekButton'
+import type { WeekModel } from './useWeekModel'
 import { WeekMenu } from './WeekMenu'
-import styles from './WeekHeader.module.css'
+import styles from './WeekLine.module.css'
 
 export interface WeekHeaderProps {
-  monday: IsoDate
-  summary: WeekSummary
-  isCurrent: boolean
-  /** Flextime balance at the end of the week (undefined while not known). */
-  flexEndHc?: Hc
-  booking: DayBookingStatus
-  /** Project ids of last week (for "Add last week's projects"). */
-  lastWeekIds: string[]
-  /** Dates of the week (Monday..Sunday) for "Clear all allocations". */
-  dates: IsoDate[]
+  model: WeekModel
+  onToggle: () => void
 }
 
-const BOOKING_BADGES: Record<
-  Exclude<DayBookingStatus, 'none'>,
-  [string, 'success' | 'neutral' | 'warning']
-> = {
-  booked: ['Booked', 'success'],
-  partial: ['Partly booked', 'neutral'],
-  changed: ['Changed after booking', 'warning']
+function headerTip(m: WeekModel): string {
+  const h = (hc: number, plus = false) => formatHc(hc, { trimZeros: true, showPlus: plus })
+  const { workedHc, targetHc, flexDeltaHc } = m.summary
+  return `Worked ${h(workedHc)} h of ${h(targetHc)} h target · flextime ${h(flexDeltaHc, true)} h this week`
 }
 
-function Status({ summary }: { summary: WeekSummary }) {
-  if (summary.unassignedHc > 0) {
-    return (
-      <Badge tone="warning">
-        <HoursValue hc={summary.unassignedHc} tone="warning" /> h to assign
-      </Badge>
-    )
-  }
-  if (summary.overAllocatedHc > 0) {
-    return (
-      <Badge tone="danger">
-        <HoursValue hc={summary.overAllocatedHc} tone="danger" /> h over
-      </Badge>
-    )
-  }
-  if (summary.workedHc > 0) return <Badge tone="success">All assigned</Badge>
-  return null
-}
-
-export function WeekHeader(p: WeekHeaderProps) {
-  const { summary } = p
-  const booking = p.booking === 'none' ? null : BOOKING_BADGES[p.booking]
+export function WeekHeader({ model, onToggle }: WeekHeaderProps) {
+  const { monday, summary } = model
+  const title = weekTitle(monday)
   return (
-    <header className={styles.header}>
-      <div className={styles.titles}>
-        <h3 className={styles.title}>{weekTitle(p.monday)}</h3>
-        <span className={styles.range}>{weekRangeLabel(p.monday)}</span>
-        {p.isCurrent && <Badge tone="accent">This week</Badge>}
-      </div>
-      <div className={styles.figures}>
-        <Tooltip content="Worked / target hours of the week">
-          <span className={styles.figure}>
-            <HoursValue hc={summary.workedHc} dimZero={false} />
-            <span className={styles.sep}>/</span>
-            <HoursValue hc={summary.targetHc} dimZero={false} unit />
+    <div className={cx(styles.line, styles.open)}>
+      <Tooltip content={headerTip(model)} describe={false} placement="bottom-start">
+        <button
+          type="button"
+          className={cx(styles.toggle, styles.headerToggle)}
+          aria-expanded
+          aria-label={`${title}, collapse`}
+          onClick={onToggle}
+        >
+          <ChevronRight size={16} className={styles.chevron} aria-hidden />
+          <span className={styles.title}>{title}</span>
+          <span className={styles.range}>
+            {weekRangeLabel(monday, model.saturdayHasData, model.sundayHasData)}
           </span>
-        </Tooltip>
-        <Tooltip content="Flextime change of the week">
-          <span className={styles.figure}>
-            <span className={styles.caption}>Flextime</span>
-            <HoursValue hc={summary.flexDeltaHc} showPlus toneBySign />
+          <span />
+          <span className={styles.share}>
+            {summary.sharePct === null ? '' : `${summary.sharePct}% on projects`}
           </span>
-        </Tooltip>
-        {p.flexEndHc !== undefined && (
-          <Tooltip content="Flextime balance at the end of the week">
-            <span className={styles.figure}>
-              <span className={styles.caption}>Balance</span>
-              <HoursValue hc={p.flexEndHc} showPlus dimZero={false} />
-            </span>
-          </Tooltip>
-        )}
-        <Status summary={summary} />
-        {booking && <Badge tone={booking[1]}>{booking[0]}</Badge>}
-        <WeekMenu monday={p.monday} dates={p.dates} lastWeekIds={p.lastWeekIds} />
-      </div>
-    </header>
+        </button>
+      </Tooltip>
+      <span className={styles.figures}>
+        <BookingMark status={summary.booking} showNone={summary.assignedHc > 0} />
+      </span>
+      <span className={styles.actions}>
+        <LikeLastWeekButton model={model} />
+        <WeekMenu monday={monday} dates={model.days.map((d) => d.date)} />
+      </span>
+    </div>
   )
 }

@@ -7,9 +7,9 @@ import {
   projectHcOn,
   projectNoteOn,
   projectWeekHc,
+  offLabel,
   summarizeWeek,
-  weekBookingStatus,
-  weekEndBalances
+  weekBookingStatus
 } from './weekSummary'
 
 const MON = '2026-11-09'
@@ -30,11 +30,16 @@ describe('summarizeWeek', () => {
       entry('2026-11-10', [['a', 500]]) // 4 h worked, 1 h over
     ])
     const days = computeRange(data, { from: MON, to: '2026-11-15' }, '2026-11-13')
-    const s = summarizeWeek(days)
+    const entries = days.map((d) => data.days['2026']?.[d.date])
+    const s = summarizeWeek(days, entries, bookedIndex({ records: [] }))
     expect(s.workedHc).toBe(800)
-    expect(s.allocatedHc).toBe(600)
-    expect(s.unassignedHc).toBe(300)
-    expect(s.overAllocatedHc).toBe(100)
+    expect(s.assignedHc).toBe(600)
+    expect(s.restHc).toBe(200)
+    expect(s.overHc).toBe(100)
+    expect(s.sharePct).toBe(75)
+    expect(s.byProject).toEqual([{ projectId: 'a', hc: 600 }])
+    expect(s.booking).toBe('none')
+    expect(s.offLabel).toBeNull()
     expect(s.targetHc).toBe(days.reduce((t, d) => t + d.targetHc, 0))
     expect(s.flexDeltaHc).toBe(days.reduce((t, d) => t + d.flexDeltaHc, 0))
   })
@@ -91,15 +96,20 @@ describe('weekBookingStatus', () => {
   })
 })
 
-describe('weekEndBalances', () => {
-  it('takes every Sunday balance, keyed by Monday', () => {
-    const series = Array.from({ length: 14 }, (_, i) => ({
-      date: `2026-11-${String(9 + i).padStart(2, '0')}`,
-      balanceHc: i * 10
-    }))
-    expect([...weekEndBalances(series)]).toEqual([
-      ['2026-11-09', 60],
-      ['2026-11-16', 130]
+describe('offLabel', () => {
+  it('names a week that is entirely vacation and holidays', () => {
+    const data = withDays(testData('2026-11-13'), [
+      ...['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'].map((d) =>
+        dayEntry(d, [], { absence: { type: 'vacation' } })
+      )
     ])
+    // 25 Dec 2026 is a holiday (Friday).
+    const days = computeRange(data, { from: '2026-12-21', to: '2026-12-27' }, '2026-11-13')
+    expect(offLabel(days)).toBe('Vacation, Holiday')
+  })
+  it('is null when a working day is neither', () => {
+    const data = testData('2026-11-13')
+    const days = computeRange(data, { from: MON, to: '2026-11-15' }, '2026-11-13')
+    expect(offLabel(days)).toBeNull()
   })
 })

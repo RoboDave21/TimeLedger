@@ -1,0 +1,21 @@
+/* Weeks sit in one card, separated by hairlines; an expanded week gets air around it. */
+.week {
+  border-top: var(--border-hairline);
+}
+
+.week:first-child {
+  border-top: 0;
+}
+
+.expanded {
+  padding-bottom: 0;
+}
+
+.expanded + .week {
+  border-top: 1px solid var(--color-border-strong);
+}
+
+/* The current week: an accent line on the left. */
+.current {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}

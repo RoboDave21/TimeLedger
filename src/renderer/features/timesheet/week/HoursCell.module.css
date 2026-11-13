@@ -30,6 +30,34 @@
 
 .wrap .input:focus::placeholder {
   color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+/* Key hint next to the "Rest" placeholder: R fills the rest of the day. */
+.keyHint {
+  position: absolute;
+  top: 50%;
+  left: var(--space-1);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 var(--space-0-5);
+  border: var(--border-hairline);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.wrap:has(.input:focus:placeholder-shown) .keyHint {
+  display: inline-flex;
 }
 
 /* Small corner markers: note (top right), booked in SAP (bottom left). */
@@ -60,4 +88,15 @@
 .bookedChanged {
   background: var(--color-warning-solid);
   opacity: 1;
+}
+
+/* The week total is drawn as an input (it can be typed into), unlike the day cells. */
+.totalWrap {
+  width: 100%;
+}
+
+.totalWrap .totalInput {
+  background: var(--color-surface);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
 }
