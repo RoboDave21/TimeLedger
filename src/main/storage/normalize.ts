@@ -52,6 +52,10 @@ export function normalizeAppData(raw: RawAppData, today: IsoDate): AppData {
       : defaults.holidays,
     adjustments: shallowFill(defaults.adjustments, raw.adjustments),
     bookings: shallowFill(defaults.bookings, raw.bookings),
+    // Added after format version 1 shipped; older folders simply have no file (= {}).
+    weekAllocations: isPlainObject(raw.weekAllocations)
+      ? (raw.weekAllocations as AppData['weekAllocations'])
+      : defaults.weekAllocations,
     days
   }
 }

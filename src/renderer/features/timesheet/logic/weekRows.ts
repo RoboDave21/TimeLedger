@@ -1,20 +1,25 @@
 /**
  * Which project rows an expanded week shows and which projects the "Add
  * project" picker offers as "Recent":
- *  - rows: every project with hours this week (most hours first), then
+ *  - rows: every project with hours this week - day or week-level - (most
+ *    hours first), then
  *    projects added from the picker that have no hours yet;
  *  - the order is kept stable while the week stays open (stableOrder), so a
  *    row does not jump away while the user types in it;
  *  - recent: the five projects used most recently up to the week that are
  *    not rows yet (pickerRecentIds).
  */
-import type { DayEntry, Project } from '@shared/types'
+import type { Allocation, DayEntry, Project } from '@shared/types'
 
-/** Hours per project over the entries (duplicate rows summed, zeros dropped). */
-export function hoursByProject(entries: readonly (DayEntry | undefined)[]): Map<string, number> {
+/** Hours per project over the entries and week-level rows (duplicates summed, zeros dropped). */
+export function hoursByProject(
+  entries: readonly (DayEntry | undefined)[],
+  weekAllocations: readonly Allocation[] = []
+): Map<string, number> {
   const out = new Map<string, number>()
-  for (const e of entries) {
-    for (const a of e?.allocations ?? []) {
+  const lists = [...entries.map((e) => e?.allocations ?? []), weekAllocations]
+  for (const list of lists) {
+    for (const a of list) {
       if (a.hc > 0) out.set(a.projectId, (out.get(a.projectId) ?? 0) + a.hc)
     }
   }
@@ -25,9 +30,10 @@ export function hoursByProject(entries: readonly (DayEntry | undefined)[]): Map<
 export function weekRowIds(
   entries: readonly (DayEntry | undefined)[],
   addedIds: readonly string[],
-  projectsById: ReadonlyMap<string, Project>
+  projectsById: ReadonlyMap<string, Project>,
+  weekAllocations: readonly Allocation[] = []
 ): string[] {
-  const hours = hoursByProject(entries)
+  const hours = hoursByProject(entries, weekAllocations)
   const name = (id: string) => projectsById.get(id)?.name ?? '￿'
   const allocated = [...hours.keys()].sort(
     (a, b) =>

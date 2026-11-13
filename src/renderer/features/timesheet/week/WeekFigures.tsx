@@ -23,7 +23,7 @@ export function WeekFigures({ summary }: { summary: WeekSummary }) {
       <span className={styles.overtime}>
         {overtime !== null && (
           <Tooltip
-            content={overtimeTip(summary.workedHc, summary.absenceCreditHc, summary.targetHc)}
+            content={overtimeTip(summary.workedHc, summary.absenceHc, summary.targetHc)}
             describe={false}
           >
             <span>

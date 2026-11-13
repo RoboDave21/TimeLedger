@@ -1,9 +1,12 @@
-import type { AppData, DayEntry, Hc } from '../types'
+import type { Allocation, AppData, Hc } from '../types'
 
-/** Helpers that sum allocations per project and per category. */
+/** Helpers that sum allocations (day or week-level) per project and per category. */
 
-export function addAllocations(target: Map<string, Hc>, entry: DayEntry | undefined): void {
-  for (const a of entry?.allocations ?? []) {
+export function addAllocationList(
+  target: Map<string, Hc>,
+  allocations: readonly Allocation[] | undefined
+): void {
+  for (const a of allocations ?? []) {
     if (a.hc === 0) continue
     target.set(a.projectId, (target.get(a.projectId) ?? 0) + a.hc)
   }
@@ -23,7 +26,9 @@ export function byCategoryTotals(data: AppData, perProject: Map<string, Hc>): Ma
 
 /** Category ids in display order (sortIndex), followed by unknown ids found in `totals`. */
 export function orderedCategoryIds(data: AppData, totals: Map<string, Hc>): string[] {
-  const known = [...data.projects.categories].sort((a, b) => a.sortIndex - b.sortIndex).map((c) => c.id)
+  const known = [...data.projects.categories]
+    .sort((a, b) => a.sortIndex - b.sortIndex)
+    .map((c) => c.id)
   const extra = [...totals.keys()].filter((id) => !known.includes(id)).sort()
   return [...known, ...extra]
 }

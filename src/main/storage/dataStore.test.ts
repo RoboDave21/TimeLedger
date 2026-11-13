@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { defaultAppData } from '@shared/defaults'
@@ -18,6 +18,7 @@ async function saveEverything(dir: string, data = createDemoData(TODAY)): Promis
   await saveDoc(dir, 'holidays', data.holidays)
   await saveDoc(dir, 'adjustments', data.adjustments)
   await saveDoc(dir, 'bookings', data.bookings)
+  await saveDoc(dir, 'weekAllocations', data.weekAllocations)
   for (const [year, days] of Object.entries(data.days)) await saveDays(dir, year, days)
 }
 
@@ -40,6 +41,16 @@ describe('dataStore', () => {
     expect(JSON.parse(await readFile(join(dir, 'meta.json'), 'utf8'))).toEqual({
       formatVersion: DATA_FORMAT_VERSION
     })
+  })
+
+  it('loads a folder written before week-level hours existed (no weekAllocations.json)', async () => {
+    const dir = await tempDir()
+    const data = createDemoData(TODAY)
+    await saveEverything(dir, data)
+    await rm(join(dir, 'weekAllocations.json'))
+    const loaded = await loadAll(dir, TODAY)
+    expect(loaded.weekAllocations).toEqual({})
+    expect(loaded.days).toEqual(data.days)
   })
 
   it('removes the year file when a year becomes empty', async () => {

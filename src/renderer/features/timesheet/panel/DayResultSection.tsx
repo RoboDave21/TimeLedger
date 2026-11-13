@@ -2,8 +2,10 @@
  * "Result" in the day panel: a small breakdown that makes the time rules
  * transparent (clocked, frame time, break, credited) with plain sentences
  * about what the rules did ("No break clocked - 30 min deducted
- * automatically"), the manual override, and what the day means for the
- * overtime and for the project hours.
+ * automatically"), the manual override, and the owner's figures of the day:
+ * Worked (without doctor's visits), Absences, Target (schedule minus
+ * absences), Overtime (Worked - Target), plus the flextime balance change
+ * where it differs, and the project hours.
  */
 import type { ReactNode } from 'react'
 import { Info, RotateCcw } from 'lucide-react'
@@ -106,20 +108,30 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
       </div>
 
       <div className={styles.table}>
-        <Line label="Worked" strong>
-          <HoursValue hc={day.workedHc} unit dimZero={false} />
-        </Line>
-        {day.absenceCreditHc > 0 && (
-          <Line label="Covered by absence">
-            +<HoursValue hc={day.absenceCreditHc} />
+        {day.doctorHc > 0 && (
+          <Line label="Doctor's visit (not worked time)">
+            -<HoursValue hc={day.doctorHc} />
           </Line>
         )}
-        <Line label="Target">
-          <HoursValue hc={day.targetHc} dimZero={false} />
+        <Line label="Worked" strong>
+          <HoursValue hc={day.workOnlyHc} unit dimZero={false} />
+        </Line>
+        {day.absenceHc > 0 && (
+          <Line label="Absences">
+            <HoursValue hc={day.absenceHc} />
+          </Line>
+        )}
+        <Line label="Target" sub={day.absenceHc > 0 ? ' (after absences)' : undefined}>
+          <HoursValue hc={day.effectiveTargetHc} dimZero={false} />
         </Line>
         <Line label="Overtime">
-          <HoursValue hc={day.flexDeltaHc} showPlus toneBySign />
+          <HoursValue hc={day.overtimeHc} showPlus toneBySign />
         </Line>
+        {day.flexDeltaHc !== day.overtimeHc && (
+          <Line label="Flextime balance change">
+            <HoursValue hc={day.flexDeltaHc} showPlus />
+          </Line>
+        )}
         <Line label="Assigned to projects">
           <HoursValue hc={day.allocatedHc} />
         </Line>

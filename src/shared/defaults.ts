@@ -110,6 +110,7 @@ export function defaultAppData(today: string): AppData {
     holidays: {},
     adjustments: defaultAdjustments(),
     bookings: defaultBookings(),
+    weekAllocations: {},
     days: {}
   }
 }

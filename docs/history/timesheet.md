@@ -156,3 +156,16 @@ After testing with his real data the owner asked for six changes:
    is computed only while the picker is open, so the week's store subscription shrank
    from 21 to 7 days before the week.
 6. Docs updated (feature doc, DESIGN, CODEMAP).
+
+## 2026-11-13 - Calendar-month weeks, week-level hours, no distributing week total
+
+Owner decisions of change round 2 (logic part; the UI is redesigned next): the month
+view is strictly the calendar month - a week spanning two months appears in both,
+each time with only that month's days (`weekSegmentsOfMonth`), replacing the Thursday
+rule. Hours can be assigned to a project for a whole week segment without a day
+(`weekAllocations`); they are never spread over the days, so the editable week total
+that distributed (`distributeTotal`, `planWeekTotal`) was removed. The week column
+now edits the week-level hours; "Like last week" writes week-level hours (shares of
+the previous ISO week as a whole) and keeps day hours. "Fill the rest" of a day adds
+min(day rest, segment rest), so it never pushes a segment over its worked hours.
+Interim UI: days of the neighbouring month are empty placeholder cells.

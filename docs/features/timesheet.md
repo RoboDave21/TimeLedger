@@ -3,6 +3,13 @@
 The main screen: distribute each day's worked hours onto projects, one month at a
 time. Code: `src/renderer/features/timesheet/`. Decisions: `docs/history/timesheet.md`.
 
+> **Change round 2 (logic done, UI redesign pending).** The logic below this note was
+> updated: calendar-month week segments, week-level hours, the owner's four figures.
+> The UI only got the minimal adaptation needed to keep working (placeholders for
+> days of the neighbouring month, the week column edits week-level hours). Parts of
+> the "What the user sees" description refer to the earlier layout and will be
+> rewritten with the redesign.
+
 ## What the user sees
 
 The screen always shows **exactly one month** - nothing scrolls endlessly.
@@ -19,10 +26,13 @@ The screen always shows **exactly one month** - nothing scrolls endlessly.
 - **Top bar:** the **Weekends** switch (`settings.ui.showWeekends`).
 - **No projects yet:** a banner links to the Projects and Import screens.
 
-### "Overtime" on this screen
+### "Worked", "Target", "Absences", "Overtime" on this screen
 
-**Overtime** = credited hours + absence credit - target, i.e. the day's flextime delta
-(`flexDeltaHc`, see `docs/features/time-rules.md`). It is shown at every level - day,
+The owner's figures (`docs/features/time-rules.md`): **Worked** = time actually worked
+(doctor's visits excluded), **Absences** = vacation + sick + time off in lieu +
+doctor's visits, **Target** = schedule minus absences, **Overtime** = Worked - Target
+(`overtimeHc`; a flextime day off shows 0 here while the flextime balance drops). The
+day panel adds a "Flextime balance change" line when it differs. Overtime is shown at every level - day,
 week and month - signed and without needless zeros ("-0.13", "+1.95"), in a quiet
 secondary style: muted digits, only the sign carries a subtle tone (green plus, red
 minus). It is never a warning. Days without time data (future days, today before
@@ -33,11 +43,14 @@ everywhere; the top-bar chip keeps showing the flextime *balance*.
 
 ### Which weeks belong to a month
 
-A week belongs to the month that contains its **Thursday** (the ISO rule, also used for
-booking labels). So every week appears in exactly one month, and a month has 4 or 5
-weeks. Example: 1 Oct 2026 is a Thursday, so October 2026 = weeks 40 to 44 (28 Sep to
-1 Nov). Days of such a week in a neighbouring month are fully editable; their header
-is muted and shows the month ("30 Sep"), the tooltip says "Counts toward September".
+The month view is strictly the **calendar month**. A week that spans two months
+appears in both, each time with only that month's days - a **week segment**
+(`weekSegmentsOfMonth` in `@shared/calendar`). Example: 1 Oct 2026 is a Thursday, so
+October starts with week 40 = 1 - 4 Oct, and September ends with week 40 = 28 - 30 Sep.
+A segment is identified by its first date (the **segment start**), which is also the
+key of its week-level hours, its expanded state and its added rows. The weekdays of
+the neighbouring month are empty placeholder cells (`week/OtherMonthCell.tsx`) so the
+columns stay aligned.
 
 ### Month header and weeks
 
@@ -81,11 +94,18 @@ headers use the same fixed-width columns, so the figures line up from week to we
     stays put while the week is open, so rows do not jump while typing), then projects
     added with **Add project**. Label: colour dot, name, SAP code (muted, cut off when narrow;
     full text in the tooltip); row menu: *Fill the rest of every day*, *Clear row*.
-  - **Week total** (last column, drawn as an input): type a total to spread it over the
-    days (rules below); clear it to clear the row.
-  - **Rest row** "Rest, stays on cost center": hours of each day not on a project, in
-    muted neutral text - this is normal (about 10 % stays on the own cost center). Only
-    more on projects than worked is an error: "0.5 over" in red.
+  - **Week column** (last column, drawn as an input): the project's **week-level
+    hours** - hours for the week segment as a whole, not tied to a day and never spread
+    over the days (`setWeekAllocation`). Row menu: *Fill the rest of every day*, *Fill
+    the rest as week hours* (`fillWeekRemaining`), *Clear row* (days and week-level).
+  - **Rest row** "Rest, stays on cost center": each day's own rest (worked minus the
+    day's project hours) in muted neutral text, and in the week column the rest of the
+    whole segment (week-level hours included). A rest is normal (about 10 % stays on
+    the own cost center). Only more on projects than worked is an error: "0.5 over" in
+    red.
+  - **Fill the rest** of a day cell (R / Space / double-click) adds min(the day's rest,
+    the segment's rest), so it never pushes the week over its worked hours; the empty
+    cell's "Rest" hint shows the same amount.
   - **Add project** below the rows: one quiet button that opens the project search.
     The list starts with **Recent** - the five projects used most recently up to the
     end of this week (most recent first, active only, not rows of the week yet) - then
@@ -95,9 +115,10 @@ headers use the same fixed-width columns, so the figures line up from week to we
 
 ### Month panel "October by project" (right; below the weeks in narrow windows)
 
-What the **calendar month** adds up to ("1 - 31 Oct, as booked in SAP"), independent of
-which weeks are shown. On top a small block **Worked**, **Absences** (only when there
-are any), **Target** and **Overtime** - days with time data only, see "Overtime" above.
+What the **calendar month** adds up to ("1 - 31 Oct, as booked in SAP") - the sum of
+its week segments, week-level hours included (`combineSegments`). On top a small block
+**Worked**, **Absences** (only when there are any), **Target** and **Overtime** - days
+with time data only, see the four figures above.
 Then what will be booked in SAP: projects by hours with a bar, **On projects**, **Rest,
 cost center**, **Share on projects** with a plain neutral bar (no goal - the owner reads
 the share himself), "121 h of 162.7 h booked" and **Book October** (opens Booking with
@@ -124,31 +145,26 @@ share a neutral "other" colour. See `docs/DESIGN.md` ("Project colours").
 | Delete / Backspace | clear the cell when the value is fully selected |
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... |
-| week total: Enter / Arrow Up / Down | commit and move to the next / previous total |
-| Ctrl+Z / Ctrl+Y | undo / redo (every change, also a whole week total or "Like last week", is one step) |
+| week column: Enter / Arrow Up / Down | commit and move to the next / previous week cell |
+| Ctrl+Z / Ctrl+Y | undo / redo (every change, also "Like last week" or clearing a row, is one step) |
 
 - Values are free decimals ("8", "8,5", "8.25", "7:30"); 0 or empty removes the allocation.
 - Hours are shown without needless zeros ("6", "5.2", "8.37"); percentages are whole.
 - Cells with a note have a small corner mark (tooltip shows the note). Cells booked in
   SAP have a small green dot ("Booked 4 h"); amber when the value changed since.
 
-### Distribution rules (week total and "Like last week")
+### Week-level hours and "Like last week"
 
-**Week total** typed for a project:
-1. Only days with worked hours take part.
-2. Each day can take at most its **free hours** = worked minus what the other projects
-   have on that day (the project's own old hours are replaced).
-3. The total is spread **proportionally to the free hours**, in steps of **0.25 h**. The
-   leftover steps go to the days with the largest remainders, so the days add up
-   exactly to the total (a last odd piece like 0.1 h goes to one day).
-4. If the total is more than the free hours of the week, every day gets its free hours
-   and a message says "Only 31.2 h were free in week 43".
+Nothing is ever spread over the days any more (the distributing week total was
+removed in change round 2).
 
-**Like last week:** each project's share of last week's worked hours (e.g. 23 of 39.5 h)
-is applied to this week's worked hours; the project's total is rounded to 0.25 h and
-spread with the rule above, biggest project first. Archived projects are skipped (their
-share stays as rest). If the week already has hours on projects, it asks before
-replacing them. Disabled (with an explaining tooltip) when last week has no hours on
+**Like last week:** each project's share of the previous ISO week's worked hours (the
+whole week, day and week-level hours) is applied to this segment's worked hours,
+rounded to 0.25 h, biggest project first, never more than the segment's worked hours
+minus its day hours in total (`planLikeLastWeek`). The result **replaces the segment's
+week-level hours**; day hours stay. Archived projects are skipped (their share stays as
+rest). If the segment already has week-level hours, it asks before replacing them.
+One undo step. Disabled (with an explaining tooltip) when last week has no hours on
 active projects or this week has no worked hours.
 
 ### Day panel (right side, non-modal)
@@ -184,12 +200,12 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 ├ month/
 │  ├ YearStrip.tsx, useYearMarks.ts   year arrows, Today, 12 months with marks + tooltips
 │  ├ MonthHeader.tsx         "October 2026  Weeks 40 - 44", Expand all / Collapse all toggle
-│  ├ useMonthModel.ts        weeks of the month, calendar-month summary + time, colours, week states
+│  ├ useMonthModel.ts        week segments of the month, month summary (combineSegments), colours, week states
 │  ├ MonthPanel.tsx, MonthProjectList.tsx   "October by project"
 │  └ MonthTimeBlock.tsx      Worked / Absences / Target / Overtime at the top of the panel
 ├ week/
 │  ├ WeekSection.tsx         memoised; collapsed WeekLine or WeekHeader + WeekGrid
-│  ├ useWeekModel.ts         narrow store subscription (own 7 days + the week before)
+│  ├ useWeekModel.ts         narrow store subscription (own 7 days + the week before, week-level rows); segment summary
 │  ├ WeekColumnHead.tsx      "Worked  Overtime  On projects  SAP" above the weeks
 │  ├ WeekLine.tsx, WeekHeader.tsx, WeekFigures.tsx (shared figure columns), WeekLine.module.css
 │  ├ OvertimeValue.tsx       signed, quiet overtime (also used by the month panel)
@@ -197,33 +213,34 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ WeekGrid.tsx            rows, stable row order, keyboard layout registration
 │  ├ GridRow.tsx, columnClasses.ts, WeekGrid.module.css
 │  ├ DayHeaderRow.tsx, DayHeadCell.tsx (one day: hours, overtime, break icon, menu)
-│  ├ ProjectRow.tsx, HoursCell.tsx, WeekTotalCell.tsx, CellNotePopover.tsx, RestRow.tsx
+│  ├ ProjectRow.tsx, HoursCell.tsx, WeekTotalCell.tsx (week-level hours), CellNotePopover.tsx, RestRow.tsx
+│  ├ OtherMonthCell.tsx      empty placeholder for a weekday of the neighbouring month
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
 ├ panel/                     day panel (DayPanel, times, absence, result, note)
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
-│  ├ weekEdits.ts            week total, clear row, "Like last week" (one undo step each)
+│  ├ weekEdits.ts            week-level hours, clear row, "Like last week" (asks first)
 │  ├ useMonthKeys.ts         PageUp / PageDown
 │  ├ gridFocus.ts            registry of week layouts + focus movement between cells
 │  └ TimesheetMenuProvider.tsx  one shared right-click menu
 └ logic/                     pure functions with tests
    ├ expandedWeeks.ts        which weeks start expanded
    ├ weekRows.ts             row ids, stable order, "Recent" ids of the Add project picker
-   ├ weekSummary.ts          week figures (split, share, overtime, booking state, "Vacation" label)
-   ├ monthTime.ts            month panel: worked, absences, target, overtime
+   ├ weekSummary.ts          segment summary + "Vacation" label, project hours of a day / week-level row
    ├ ruleNotes.ts            break and frame-time sentences ("No break clocked - ...")
-   ├ weekTotal.ts            week total -> hours per day (free hours, distribution)
-   ├ visibleDays.ts          which day columns are visible
+   ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ gridNav.ts              keyboard target cell across weeks; focus day for a new row
    ├ intervals.ts            new-interval defaults, interval problems, copy source
    ├ dayTexts.ts             absence labels, problem texts, day tooltip lines, day overtime
-   └ weekLabel.ts            "Week 46", "28 Sep - 2 Oct", "October 2026", "Weeks 40 - 44"
+   └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), "October 2026", "Weeks 40 - 44"
 ```
 
-Shared logic used here (`@shared`): `weeksOfMonth`, `monthOfWeek`, `shiftMonth`,
-`monthKey` (`calendar/monthWeeks.ts`); `summarizeAllocations`, `sharePct`, `monthMark`
-(`stats/allocationSummary.ts`); `distributeTotal` (`stats/distribute.ts`);
-`planLikeLastWeek` (`stats/likeLastWeek.ts`); `recentProjectIds` (`stats/projectUsage.ts`,
+Shared logic used here (`@shared`): `weekSegmentsOfMonth`, `weekSegmentOf`,
+`segmentStartOf`, `monthOf`, `shiftMonth`, `monthKey` (`calendar/monthSegments.ts`);
+`summarizeSegmentDays`, `combineSegments`, `monthMark`, `TimeFigures`
+(`stats/segmentSummary.ts`, `stats/allocationSummary.ts`, `stats/timeFigures.ts`);
+data actions `setWeekAllocation`, `fillWeekRemaining`, `applyLikeLastWeek`,
+`clearWeekAllocations`; `recentProjectIds` (`stats/projectUsage.ts`,
 for the picker's "Recent", computed only while the picker is open); `assignProjectColors`
 (`stats/projectColors.ts`, mapped to tokens by `projectColorMap` in `@renderer/common`).
 
@@ -232,13 +249,15 @@ for the picker's "Recent", computed only while the picker is open); `assignProje
 - Data (times, allocations, notes) only in the app store; every edit is a store action,
   week-wide edits use `batch` (one undo step). The timesheet keeps no copies.
 - The selected month is local state of `TimesheetView` (reset when the screen opens).
-- Session-only UI state in `state/timesheetUi.ts`: expanded weeks per month ("2026-10"),
-  rows added per week, the day open in the panel, the highlighted day.
+- Session-only UI state in `state/timesheetUi.ts`: expanded week segments per month
+  ("2026-10" -> segment starts), rows added per segment start, the day open in the
+  panel, the highlighted day.
 - The month panel's collapsed state: `localStorage` key
   `timeledger.timesheet.monthPanelCollapsed`.
 - Cell positions for keyboard movement in a module-level registry (`gridFocus.ts`);
-  cells are found in the DOM by `data-cell="<date>|<projectId>"`, week totals by
-  `data-total="<monday>|<projectId>"`.
+  cells are found in the DOM by `data-cell="<date>|<projectId>"`, week cells by
+  `data-total="<segment start>|<projectId>"`, weeks by `data-week="<segment start>"`.
+  The layout registry key (`GridWeek.monday`) holds the segment start.
 
 **Performance**
 
@@ -256,14 +275,14 @@ room for two narrow weekend columns is reserved (`--ts-reserve`).
 ## How to change common things
 
 - **Change which weeks start open:** `logic/expandedWeeks.ts`.
-- **Change the spreading of a week total:** `@shared/stats/distribute.ts` (step size,
-  remainders) and `logic/weekTotal.ts` (which days take part).
-- **Change "Like last week":** `@shared/stats/likeLastWeek.ts` and `state/weekEdits.ts`.
+- **Change "Like last week":** `@shared/stats/likeLastWeek.ts`, the action in
+  `@renderer/data` (`weekAllocationActions.ts`) and `state/weekEdits.ts` (confirm).
 - **Change the "Recent" group of Add project:** `logic/weekRows.ts` (`MAX_RECENT`) and
   `RECENT_LOOKBACK_DAYS` in `week/AddProjectButton.tsx`.
 - **Change the break / frame-time sentences:** `logic/ruleNotes.ts` (+ test).
-- **Change what "Overtime" shows:** `logic/dayTexts.ts` (`dayOvertimeHc`),
-  `logic/weekSummary.ts` (`weekOvertimeHc`), `logic/monthTime.ts`; the look is
+- **Change what "Overtime" shows:** the day rule in `@shared/rules/dayComputation.ts`,
+  sums in `@shared/stats/timeFigures.ts`; display helpers `logic/dayTexts.ts`
+  (`dayOvertimeHc`), `logic/weekSummary.ts` (`weekOvertimeHc`); the look is
   `week/OvertimeValue.tsx`.
 - **Change keyboard behaviour of cells:** `week/HoursCell.tsx` (keys) and
   `logic/gridNav.ts` (where a move goes).

@@ -2,12 +2,14 @@
 import {
   addDays,
   isoWeekOf,
+  minDate,
   monthName,
   monthShort,
   parseIsoDate,
   WEEKDAY_LONG,
   weekdayIndex,
-  weeksOfMonth
+  weekSegmentsOfMonth,
+  type WeekSegment
 } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
 
@@ -16,10 +18,11 @@ export function weekTitle(monday: IsoDate): string {
   return `Week ${isoWeekOf(monday).week}`
 }
 
-/** "5 - 9 Oct", "28 Sep - 2 Oct" (no year; the month header says it). */
+/** "5 - 9 Oct", "28 Sep - 2 Oct", "1 Nov" (no year; the month header says it). */
 export function rangeLabel(from: IsoDate, to: IsoDate): string {
   const a = parseIsoDate(from)
   const b = parseIsoDate(to)
+  if (from === to) return `${a.day} ${monthShort(a.month)}`
   if (a.month !== b.month)
     return `${a.day} ${monthShort(a.month)} - ${b.day} ${monthShort(b.month)}`
   return `${a.day} - ${b.day} ${monthShort(b.month)}`
@@ -35,6 +38,22 @@ export function weekRangeLabel(
   return rangeLabel(monday, addDays(monday, lastOffset))
 }
 
+/**
+ * Range of a week segment: its first date to its last working day (through
+ * the weekend only when it has data), never past the month's end.
+ */
+export function segmentRangeLabel(
+  segment: WeekSegment,
+  saturdayHasData = false,
+  sundayHasData = false
+): string {
+  const lastOffset = sundayHasData ? 6 : saturdayHasData ? 5 : 4
+  const end = minDate(segment.range.to, addDays(segment.monday, lastOffset))
+  return end < segment.range.from
+    ? rangeLabel(segment.range.from, segment.range.to)
+    : rangeLabel(segment.range.from, end)
+}
+
 /** "October 2026" */
 export function monthTitle(year: number, month: number): string {
   return `${monthName(month, 'en')} ${year}`
@@ -42,9 +61,9 @@ export function monthTitle(year: number, month: number): string {
 
 /** "Weeks 40 - 44" */
 export function monthWeeksLabel(year: number, month: number): string {
-  const mondays = weeksOfMonth(year, month)
-  const first = isoWeekOf(mondays[0]).week
-  const last = isoWeekOf(mondays[mondays.length - 1]).week
+  const segments = weekSegmentsOfMonth(year, month)
+  const first = segments[0].isoWeek
+  const last = segments[segments.length - 1].isoWeek
   return `Weeks ${first} - ${last}`
 }
 

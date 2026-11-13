@@ -1,7 +1,8 @@
 /**
- * The grid of an expanded week: day header row, one row per project, the
- * rest row and the "Add project" button. Registers its cell layout for the
- * keyboard navigation, which moves into the next expanded week at the edges.
+ * The grid of an expanded week segment: day header row, one row per project,
+ * the rest row and the "Add project" button. Weekdays of the neighbouring
+ * month are empty placeholders. Registers its cell layout for the keyboard
+ * navigation, which moves into the next expanded week at the edges.
  */
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { addDays } from '@shared/calendar'
@@ -24,17 +25,14 @@ import grid from './WeekGrid.module.css'
 export interface WeekGridProps {
   model: WeekModel
   colors: ReadonlyMap<string, string>
-  /** Month (1..12) the week belongs to. */
-  month: number
 }
 
-export function WeekGrid({ model, colors, month }: WeekGridProps) {
-  const { monday, visible } = model
+export function WeekGrid({ model, colors }: WeekGridProps) {
+  const { segment, start, visible, visibleInSegment } = model
   const booked = useBookedIndex()
   const projectsById = useProjectsById()
-  const sunday = addDays(monday, 6)
   const inWeek = (d: IsoDate | null | undefined): IsoDate | null =>
-    d && d >= monday && d <= sunday ? d : null
+    d && d >= segment.range.from && d <= segment.range.to ? d : null
   const selected = useTimesheetUi((s) => inWeek(s.panelDate))
   const flash = useTimesheetUi((s) => inWeek(s.flash?.date))
 
@@ -57,45 +55,63 @@ export function WeekGrid({ model, colors, month }: WeekGridProps) {
     'minmax(var(--ts-total-w), 1fr)'
   ].join(' ')
 
+  // Only the segment's own days take part in the keyboard navigation.
+  const ownDays = useMemo(
+    () => visible.filter((_, i) => visibleInSegment[i]),
+    [visible, visibleInSegment]
+  )
   useLayoutEffect(() => {
-    const layout: GridWeek = { monday, rows, days: visible.map((d) => d.date) }
+    const layout: GridWeek = { monday: start, rows, days: ownDays.map((d) => d.date) }
     registerWeekLayout(layout)
-    return () => unregisterWeekLayout(monday, layout)
-  }, [monday, rows, visible])
+    return () => unregisterWeekLayout(start, layout)
+  }, [start, rows, ownDays])
 
   return (
     <div
       role="grid"
-      aria-label={`${weekTitle(monday)} hours`}
+      aria-label={`${weekTitle(segment.monday)} hours`}
       className={grid.grid}
       style={{ '--ts-cols': template } as CSSProperties}
     >
       <DayHeaderRow
         visible={visible}
         visibleEntries={model.visibleEntries}
+        inSegment={visibleInSegment}
         colClasses={colClasses}
         colors={colors}
-        month={month}
         today={model.today}
       />
       {rows.map((id, i) => (
         <ProjectRow
           key={id}
-          monday={monday}
+          segment={segment}
           projectId={id}
           project={projectsById.get(id)}
           color={colors.get(id) ?? PROJECT_OTHER_COLOR}
           visible={visible}
           visibleEntries={model.visibleEntries}
-          days={model.days}
-          entries={model.entries}
+          inSegment={visibleInSegment}
+          weekAllocations={model.weekAllocations}
+          segmentRestHc={model.summary.restHc}
           colClasses={colClasses}
           booked={booked}
           first={i === 0}
         />
       ))}
-      <RestRow visible={visible} colClasses={colClasses} today={model.today} />
-      <AddProjectButton monday={monday} visible={visible} today={model.today} shownIds={rows} />
+      <RestRow
+        visible={visible}
+        inSegment={visibleInSegment}
+        summary={model.summary}
+        colClasses={colClasses}
+        today={model.today}
+      />
+      <AddProjectButton
+        weekKey={start}
+        recentBefore={addDays(segment.range.to, 1)}
+        visible={ownDays}
+        today={model.today}
+        shownIds={rows}
+      />
     </div>
   )
 }

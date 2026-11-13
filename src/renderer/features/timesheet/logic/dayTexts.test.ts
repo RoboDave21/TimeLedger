@@ -65,27 +65,28 @@ describe('dayDetailLines', () => {
 })
 
 describe('dayOvertimeHc', () => {
-  it('is the flextime delta of a day with time data, also when it is zero', () => {
+  it('is worked minus target of a day with time data, also when it is zero', () => {
     const date = '2026-11-10'
     expect(dayOvertimeHc(day(date, dayEntry(date, [iv('07:00', '16:18')])))).toBe(30)
     expect(dayOvertimeHc(day(date, dayEntry(date, [iv('07:00', '16:00')])))).toBe(0)
   })
 
-  it('is null without data and for a full-day vacation, but not for a flextime day', () => {
+  it('is null without data and for a full-day vacation or flextime day', () => {
     const date = '2026-11-11'
     expect(dayOvertimeHc(day(date))).toBeNull()
     expect(
       dayOvertimeHc(day(date, dayEntry(date, [], { absence: { type: 'vacation' } })))
     ).toBeNull()
-    expect(dayOvertimeHc(day(date, dayEntry(date, [], { absence: { type: 'flextime' } })))).toBe(
-      -850
-    )
+    // A flextime day off earns no overtime (the flextime balance still drops).
+    expect(
+      dayOvertimeHc(day(date, dayEntry(date, [], { absence: { type: 'flextime' } })))
+    ).toBeNull()
   })
 })
 
 describe('overtimeTip', () => {
-  it('names worked, absences (only when there are any) and target', () => {
+  it('names worked, target and the deducted absences (only when there are any)', () => {
     expect(overtimeTip(3920, 0, 4000)).toBe('Worked 39.2 h, target 40 h')
-    expect(overtimeTip(3120, 800, 4000)).toBe('Worked 31.2 h, absences 8 h, target 40 h')
+    expect(overtimeTip(3120, 800, 3200)).toBe('Worked 31.2 h, target 32 h (absences 8 h deducted)')
   })
 })

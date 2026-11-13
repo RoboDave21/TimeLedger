@@ -1,20 +1,31 @@
-import { eachDay } from '../calendar/dates'
 import { bookedIndex, bookedOnDate } from '../booking/booked'
-import { getDayEntry } from '../rules/context'
+import { periodTotalsOf } from '../booking/periodTotals'
+import { eachDay } from '../calendar/dates'
+import { getDayEntry, weekAllocationsInRange } from '../rules/context'
 import { computeRange } from '../rules/range'
 import type { AppData, DateRange, Hc, IsoDate } from '../types'
-import { addAllocations, byCategoryTotals, orderedCategoryIds } from './allocationTotals'
+import { addAllocationList, byCategoryTotals, orderedCategoryIds } from './allocationTotals'
+import { timeFigures, type TimeFigures } from './timeFigures'
 
-/** Totals of a date range for the statistics screen. See docs/features/statistics-logic.md. */
+/**
+ * Totals of a date range for the statistics screen. Week-level allocations
+ * count on their segment start date. See docs/features/statistics-logic.md.
+ */
 
 export interface RangeSummary {
   range: DateRange
+  /** "Worked" (without doctor's visits) of all days */
   workedHc: Hc
-  /** target of days <= today */
+  /** credited by the time rules (incl. doctor's visits) of all days */
+  creditedHc: Hc
+  /** schedule target (0 on holidays) of days <= today */
   targetHc: Hc
+  /** the owner's Worked / Target / Absence / Overtime (days with time data) */
+  time: TimeFigures
   flexDeltaHc: Hc
+  /** day allocations + week-level allocations dated in the range */
   allocatedHc: Hc
-  /** unassigned hours of days <= today */
+  /** rest per week segment of days <= today (see booking/periodTotals.ts) */
   unassignedHc: Hc
   vacationHc: Hc
   /** days with an absence of that type on a day with a target (partial absences count as 1) */
@@ -23,7 +34,7 @@ export interface RangeSummary {
   flextimeDays: number
   /** holidays that fall on a scheduled working day */
   holidayCount: number
-  /** days with workedHc > 0 */
+  /** days with worked hours > 0 */
   workedDays: number
   homeOfficeDays: number
   bookedHc: Hc
@@ -34,13 +45,17 @@ export interface RangeSummary {
 }
 
 export function summarizeRange(data: AppData, range: DateRange, today: IsoDate): RangeSummary {
+  const days = computeRange(data, range, today)
+  const totals = periodTotalsOf(data, range, days, today)
   const s: RangeSummary = {
     range,
-    workedHc: 0,
+    workedHc: totals.workedHc,
+    creditedHc: 0,
     targetHc: 0,
+    time: timeFigures(days),
     flexDeltaHc: 0,
-    allocatedHc: 0,
-    unassignedHc: 0,
+    allocatedHc: totals.allocatedHc,
+    unassignedHc: totals.unassignedHc,
     vacationHc: 0,
     vacationDays: 0,
     sickDays: 0,
@@ -52,17 +67,13 @@ export function summarizeRange(data: AppData, range: DateRange, today: IsoDate):
     byProject: [],
     byCategory: []
   }
-  for (const d of computeRange(data, range, today)) {
-    s.workedHc += d.workedHc
+  for (const d of days) {
+    s.creditedHc += d.workedHc
     s.flexDeltaHc += d.flexDeltaHc
-    s.allocatedHc += d.allocatedHc
     s.vacationHc += d.vacationHc
-    if (d.date <= today) {
-      s.targetHc += d.targetHc
-      s.unassignedHc += d.unassignedHc
-    }
+    if (d.date <= today) s.targetHc += d.targetHc
     if (d.holiday && d.scheduleHc > 0) s.holidayCount++
-    if (d.workedHc > 0) s.workedDays++
+    if (d.workOnlyHc > 0) s.workedDays++
     if (d.homeOffice) s.homeOfficeDays++
     if (d.absenceType && d.targetHc > 0) {
       if (d.absenceType === 'vacation') s.vacationDays++
@@ -74,8 +85,12 @@ export function summarizeRange(data: AppData, range: DateRange, today: IsoDate):
   const index = bookedIndex(data.bookings)
   const perProject = new Map<string, Hc>()
   for (const date of eachDay(range)) {
-    addAllocations(perProject, getDayEntry(data, date))
+    addAllocationList(perProject, getDayEntry(data, date)?.allocations)
     for (const hc of bookedOnDate(index, date).values()) s.bookedHc += hc
+    for (const hc of bookedOnDate(index, date, 'week').values()) s.bookedHc += hc
+  }
+  for (const w of weekAllocationsInRange(data, range.from, range.to)) {
+    addAllocationList(perProject, w.allocations)
   }
   s.byProject = [...perProject]
     .map(([projectId, hc]) => ({ projectId, hc }))

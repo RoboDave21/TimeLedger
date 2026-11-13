@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { defaultExpandedWeeks, type WeekState } from './expandedWeeks'
 
 const weeks: WeekState[] = [
-  { monday: '2026-09-28', workedHc: 3900, fullyBooked: true },
-  { monday: '2026-10-05', workedHc: 4000, fullyBooked: false },
-  { monday: '2026-10-12', workedHc: 3100, fullyBooked: false },
-  { monday: '2026-10-19', workedHc: 0, fullyBooked: false }
+  { start: '2026-10-01', end: '2026-10-04', workedHc: 3900, fullyBooked: true },
+  { start: '2026-10-05', end: '2026-10-11', workedHc: 4000, fullyBooked: false },
+  { start: '2026-10-12', end: '2026-10-18', workedHc: 3100, fullyBooked: false },
+  { start: '2026-10-19', end: '2026-10-25', workedHc: 0, fullyBooked: false }
 ]
 
 describe('defaultExpandedWeeks', () => {

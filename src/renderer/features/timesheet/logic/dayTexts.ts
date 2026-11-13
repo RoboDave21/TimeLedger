@@ -44,13 +44,13 @@ export function dayProblems(day: DayComputed): string[] {
 const hours = (hc: number) => formatHc(hc, { trimZeros: true })
 
 /**
- * The day's overtime (credited hours + absence credit - target, i.e. its
- * flextime delta), or null when there is nothing to show: no time data, or a
- * holiday / full-day absence that comes out at zero.
+ * The day's overtime (Worked - Target, see DayComputed.overtimeHc), or null
+ * when there is nothing to show: no time data, or a holiday / full-day
+ * absence (also a flextime day off) that comes out at zero.
  */
 export function dayOvertimeHc(day: DayComputed): Hc | null {
-  if (day.flexDeltaHc !== 0) return day.flexDeltaHc
-  return day.workedHc > 0 ? 0 : null
+  if (day.overtimeHc !== 0) return day.overtimeHc
+  return day.workOnlyHc > 0 ? 0 : null
 }
 
 /**
@@ -75,7 +75,8 @@ export function dayDetailLines(
   if (explained) lines.push(explained)
   if (day.holiday) lines.push(day.holiday.name)
   if (day.absenceType) lines.push(ABSENCE_LABELS[day.absenceType])
-  lines.push(`Worked ${hours(day.workedHc)} h, target ${hours(day.targetHc)} h`)
+  if (day.doctorHc > 0) lines.push(`Doctor's visit ${hours(day.doctorHc)} h`)
+  lines.push(`Worked ${hours(day.workOnlyHc)} h, target ${hours(day.effectiveTargetHc)} h`)
   const overtime = dayOvertimeHc(day)
   if (overtime !== null) {
     lines.push(`Overtime ${formatHc(overtime, { trimZeros: true, showPlus: true })} h`)
@@ -86,11 +87,12 @@ export function dayDetailLines(
 
 /**
  * How an overtime figure (week, month) comes about, for its tooltip:
- * "Worked 39.2 h, absences 8 h, target 40 h" (absences only when there are any).
+ * "Worked 39.2 h, target 40 h" or, with absences (already deducted from the
+ * target), "Worked 31.2 h, target 32 h (absences 8 h deducted)".
  */
-export function overtimeTip(workedHc: Hc, absenceCreditHc: Hc, targetHc: Hc): string {
-  const absences = absenceCreditHc > 0 ? `, absences ${hours(absenceCreditHc)} h` : ''
-  return `Worked ${hours(workedHc)} h${absences}, target ${hours(targetHc)} h`
+export function overtimeTip(workedHc: Hc, absenceHc: Hc, targetHc: Hc): string {
+  const absences = absenceHc > 0 ? ` (absences ${hours(absenceHc)} h deducted)` : ''
+  return `Worked ${hours(workedHc)} h, target ${hours(targetHc)} h${absences}`
 }
 
 /**

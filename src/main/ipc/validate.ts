@@ -29,7 +29,7 @@ export function expectObject(value: unknown, what: string): Record<string, unkno
   return value
 }
 
-/** Settings, projects, adjustments and bookings are objects; holidays too (keyed by year). */
+/** Every document is an object (holidays keyed by year, week allocations keyed by date). */
 export function expectDocValue(value: unknown, name: DocName): Record<string, unknown> {
   return expectObject(value, `Document "${name}"`)
 }

@@ -1,12 +1,17 @@
+import { periodTotalsOf } from '../booking/periodTotals'
 import { monthShort } from '../calendar/dateFormat'
 import { clampRange, endOfMonth, startOfMonth } from '../calendar/dates'
 import { isoWeekOf, weekRange } from '../calendar/isoWeek'
-import { getDayEntry } from '../rules/context'
+import { getDayEntry, getWeekAllocations } from '../rules/context'
+import type { DayComputed } from '../rules/dayComputation'
 import { computeRange } from '../rules/range'
 import type { AppData, DateRange, Hc, IsoDate } from '../types'
-import { addAllocations, byCategoryTotals } from './allocationTotals'
+import { addAllocationList, byCategoryTotals } from './allocationTotals'
 
-/** Per-week or per-month totals for charts. */
+/**
+ * Per-week or per-month totals for charts. Week-level allocations count in
+ * the bucket that contains their segment start date.
+ */
 
 export type BucketKind = 'week' | 'month'
 
@@ -17,19 +22,27 @@ export interface BucketSummary {
   label: string
   /** bucket range clipped to the requested range */
   range: DateRange
+  /** "Worked" (without doctor's visits) */
   workedHc: Hc
-  /** target of days <= today */
+  /** schedule target of days <= today */
   targetHc: Hc
-  /** unassigned hours of days <= today */
+  /** rest per week segment of days <= today, week-level hours included */
   unassignedHc: Hc
-  /** allocated hours per category id */
+  /** allocated hours (day + week-level) per category id */
   byCategory: Record<string, Hc>
 }
 
-function bucketOf(date: IsoDate, bucket: BucketKind): { key: string; label: string; full: DateRange } {
+function bucketOf(
+  date: IsoDate,
+  bucket: BucketKind
+): { key: string; label: string; full: DateRange } {
   if (bucket === 'week') {
     const { year, week } = isoWeekOf(date)
-    return { key: `${year}-W${String(week).padStart(2, '0')}`, label: `KW ${week}`, full: weekRange(date) }
+    return {
+      key: `${year}-W${String(week).padStart(2, '0')}`,
+      label: `KW ${week}`,
+      full: weekRange(date)
+    }
   }
   const month = Number(date.slice(5, 7))
   return {
@@ -47,10 +60,12 @@ export function seriesByBucket(
 ): BucketSummary[] {
   const out: BucketSummary[] = []
   let current: BucketSummary | null = null
+  let days: DayComputed[] = []
   let perProject = new Map<string, Hc>()
 
   const close = (): void => {
     if (!current) return
+    current.unassignedHc = periodTotalsOf(data, current.range, days, today).unassignedHc
     for (const [id, hc] of byCategoryTotals(data, perProject)) current.byCategory[id] = hc
     out.push(current)
   }
@@ -60,6 +75,7 @@ export function seriesByBucket(
     if (!current || current.key !== b.key) {
       close()
       perProject = new Map()
+      days = []
       current = {
         key: b.key,
         label: b.label,
@@ -70,12 +86,11 @@ export function seriesByBucket(
         byCategory: {}
       }
     }
-    current.workedHc += d.workedHc
-    if (d.date <= today) {
-      current.targetHc += d.targetHc
-      current.unassignedHc += d.unassignedHc
-    }
-    addAllocations(perProject, getDayEntry(data, d.date))
+    days.push(d)
+    current.workedHc += d.workOnlyHc
+    if (d.date <= today) current.targetHc += d.targetHc
+    addAllocationList(perProject, getDayEntry(data, d.date)?.allocations)
+    addAllocationList(perProject, getWeekAllocations(data, d.date))
   }
   close()
   return out

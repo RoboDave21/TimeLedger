@@ -1,35 +1,45 @@
 import { addDays } from '../calendar/dates'
-import type { AppData, Hc, IsoDate } from '../types'
+import type { Allocation, AppData, Hc, IsoDate } from '../types'
 
-/** How often and how recently projects were used (for pickers and project lists). */
+/**
+ * How often and how recently projects were used (for pickers and project
+ * lists). Week-level allocations count as used on their segment start date.
+ */
 
 export interface ProjectUsage {
   totalHc: Hc
   firstDate: IsoDate
   lastDate: IsoDate
-  /** days with an allocation > 0 for the project */
+  /** dates with an allocation > 0 for the project (a segment start counts once) */
   dayCount: number
+}
+
+/** Every (date, allocations) pair: day entries and week-level allocations. */
+function* allAllocations(data: AppData): Generator<[IsoDate, readonly Allocation[]]> {
+  for (const days of Object.values(data.days)) {
+    for (const entry of Object.values(days)) yield [entry.date, entry.allocations]
+  }
+  for (const [date, list] of Object.entries(data.weekAllocations)) yield [date, list]
 }
 
 /** Usage of every project over all stored days (allocations with hc > 0). */
 export function projectUsage(data: AppData): Map<string, ProjectUsage> {
   const out = new Map<string, ProjectUsage>()
-  for (const days of Object.values(data.days)) {
-    for (const entry of Object.values(days)) {
-      const seen = new Set<string>()
-      for (const a of entry.allocations) {
-        if (a.hc <= 0) continue
-        const u = out.get(a.projectId)
-        if (!u) {
-          out.set(a.projectId, { totalHc: a.hc, firstDate: entry.date, lastDate: entry.date, dayCount: 1 })
-        } else {
-          u.totalHc += a.hc
-          if (entry.date < u.firstDate) u.firstDate = entry.date
-          if (entry.date > u.lastDate) u.lastDate = entry.date
-          if (!seen.has(a.projectId)) u.dayCount++
-        }
-        seen.add(a.projectId)
+  const seen = new Set<string>()
+  for (const [date, allocations] of allAllocations(data)) {
+    for (const a of allocations) {
+      if (a.hc <= 0) continue
+      const u = out.get(a.projectId)
+      const key = `${date}|${a.projectId}`
+      if (!u) {
+        out.set(a.projectId, { totalHc: a.hc, firstDate: date, lastDate: date, dayCount: 1 })
+      } else {
+        u.totalHc += a.hc
+        if (date < u.firstDate) u.firstDate = date
+        if (date > u.lastDate) u.lastDate = date
+        if (!seen.has(key)) u.dayCount++
       }
+      seen.add(key)
     }
   }
   return out
@@ -41,21 +51,25 @@ export function projectUsage(data: AppData): Map<string, ProjectUsage> {
  */
 export function recentProjectIds(data: AppData, before: IsoDate, lookbackDays: number): string[] {
   const from = addDays(before, -lookbackDays)
-  const active = new Set(data.projects.projects.filter((p) => p.status === 'active').map((p) => p.id))
+  const active = new Set(
+    data.projects.projects.filter((p) => p.status === 'active').map((p) => p.id)
+  )
   const last = new Map<string, IsoDate>()
   const total = new Map<string, Hc>()
-  for (const [yearKey, days] of Object.entries(data.days)) {
-    if (yearKey < from.slice(0, 4) || yearKey > before.slice(0, 4)) continue
-    for (const entry of Object.values(days)) {
-      if (entry.date < from || entry.date >= before) continue
-      for (const a of entry.allocations) {
-        if (a.hc <= 0 || !active.has(a.projectId)) continue
-        total.set(a.projectId, (total.get(a.projectId) ?? 0) + a.hc)
-        const prev = last.get(a.projectId)
-        if (!prev || entry.date > prev) last.set(a.projectId, entry.date)
-      }
+  const use = (date: IsoDate, allocations: readonly Allocation[]): void => {
+    if (date < from || date >= before) return
+    for (const a of allocations) {
+      if (a.hc <= 0 || !active.has(a.projectId)) continue
+      total.set(a.projectId, (total.get(a.projectId) ?? 0) + a.hc)
+      const prev = last.get(a.projectId)
+      if (!prev || date > prev) last.set(a.projectId, date)
     }
   }
+  for (const [yearKey, days] of Object.entries(data.days)) {
+    if (yearKey < from.slice(0, 4) || yearKey > before.slice(0, 4)) continue
+    for (const entry of Object.values(days)) use(entry.date, entry.allocations)
+  }
+  for (const [date, list] of Object.entries(data.weekAllocations)) use(date, list)
   return [...last.keys()].sort((a, b) => {
     const la = last.get(a) ?? ''
     const lb = last.get(b) ?? ''

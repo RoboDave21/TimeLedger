@@ -31,6 +31,9 @@ Defined in `src/shared/types/` (start with `index.ts`). In short:
   booking format, UI options.
 - `Holiday`, `Adjustment` (manual balance corrections), `BookingRecord` (what was
   already entered in SAP).
+- `WeekAllocationsDoc` - hours assigned to a project for a whole week segment (the
+  days of an ISO week inside one calendar month), keyed by the segment's first date;
+  never spread over the days.
 
 Everything derived (credited hours, unassigned hours, flextime balance, vacation
 left, booking tables, statistics) is **computed, never stored**.
@@ -42,6 +45,7 @@ One folder with human-readable JSON files:
 ```
 <dataDir>/
   settings.json  projects.json  holidays.json  adjustments.json  bookings.json
+  weekAllocations.json                       (project hours for a whole week segment)
   days-2026.json  days-2027.json  ...        (one file per calendar year)
   meta.json                                  (data format version)
   backups/<YYYY-MM-DD_HHmmss>/...            (copy at startup, at most every 20 h, last 14 kept)

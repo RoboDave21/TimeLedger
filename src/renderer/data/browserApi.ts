@@ -26,7 +26,9 @@ function loadOrSeed(): AppData {
       const stored = JSON.parse(
         window.localStorage.getItem(STORAGE_KEY) ?? 'null'
       ) as StoredPreview | null
-      if (stored?.formatVersion === DATA_FORMAT_VERSION && stored.data?.settings) return stored.data
+      // Spread over the defaults: documents added later (weekAllocations) get their default.
+      if (stored?.formatVersion === DATA_FORMAT_VERSION && stored.data?.settings)
+        return { ...defaultAppData(todayIso()), ...stored.data }
     } catch {
       // Unreadable preview data: fall through and seed again.
     }

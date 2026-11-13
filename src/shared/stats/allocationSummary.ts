@@ -1,90 +1,112 @@
-import { bookedOnDate, dayBookingStatus, type BookedIndex } from '../booking/booked'
-import type { DayComputed } from '../rules/dayComputation'
-import type { DayEntry, Hc } from '../types'
+import { bookedIndex, type BookedIndex } from '../booking/booked'
+import { weekSegmentsOfMonth } from '../calendar/monthSegments'
+import type { AppData, Hc, IsoDate } from '../types'
+import {
+  sharePct,
+  summarizeSegment,
+  type SegmentProjectHours,
+  type SegmentSummary
+} from './segmentSummary'
+import { addTimeFigures, type TimeFigures } from './timeFigures'
 
 /**
- * How the worked hours of a set of days (a week, a calendar month) are split
- * between projects, and how much of it is booked in SAP. Hours that are not
- * on a project are a normal remainder ("rest", stays on the own cost center),
- * not a problem; the interesting figure is the share on projects.
+ * How the worked hours of several week segments (normally the segments of a
+ * calendar month) split between projects - day allocations plus week-level
+ * allocations - and how much of it is booked in SAP. Hours that are not on a
+ * project are a normal remainder ("rest", stays on the own cost center), not
+ * a problem; the interesting figure is the share on projects.
  */
 
-export interface ProjectHours {
-  projectId: string
-  hc: Hc
-}
-
-export interface AllocationSummary {
-  workedHc: Hc
-  /** Hours on projects. */
+export interface PeriodSummary extends TimeFigures {
+  dayAssignedHc: Hc
+  weekAssignedHc: Hc
+  /** Hours on projects (day + week-level). */
   assignedHc: Hc
-  /** Worked minus assigned, never below 0. */
+  /** Sum of the segments' rest (worked minus assigned, never below 0 per segment). */
   restHc: Hc
-  /** Sum of the days' over-allocation (more on projects than worked). */
-  overHc: Hc
+  /** Sum of the segments' over-assignment (more on projects than worked). */
+  overAssignedHc: Hc
   /** assigned / worked in whole percent; null without worked hours. */
   sharePct: number | null
-  /** Projects with hours, most hours first (ties by id). */
-  byProject: ProjectHours[]
-  /** Hours booked in SAP on these days. */
+  /** Projects with hours, total descending (ties by id). */
+  byProject: SegmentProjectHours[]
+  /** Hours booked in SAP for these segments (both scopes). */
   bookedHc: Hc
-  /** Every day with project hours (or bookings) matches its booking exactly. */
+  /** Every segment with project hours (or bookings) matches its booking exactly. */
   fullyBooked: boolean
 }
 
-/** Share in whole percent (half up); null when nothing was worked. */
-export function sharePct(assignedHc: Hc, workedHc: Hc): number | null {
-  if (workedHc <= 0) return null
-  return Math.round((assignedHc * 100) / workedHc)
+export interface MonthSummary extends PeriodSummary {
+  /** The month's week segments, in order. */
+  segments: SegmentSummary[]
 }
 
-/** `days` and `entries` are parallel arrays (entry undefined = nothing stored). */
-export function summarizeAllocations(
-  days: readonly DayComputed[],
-  entries: readonly (DayEntry | undefined)[],
-  booked: BookedIndex
-): AllocationSummary {
-  let workedHc = 0
-  let assignedHc = 0
-  let overHc = 0
+export function combineSegments(list: readonly SegmentSummary[]): PeriodSummary {
+  const time = addTimeFigures(list)
+  const per = new Map<string, SegmentProjectHours>()
+  let dayAssignedHc = 0
+  let weekAssignedHc = 0
+  let restHc = 0
+  let overAssignedHc = 0
   let bookedHc = 0
   let relevant = 0
-  let bookedDays = 0
-  const perProject = new Map<string, Hc>()
-  days.forEach((d, i) => {
-    const entry = entries[i]
-    workedHc += d.workedHc
-    assignedHc += d.allocatedHc
-    overHc += d.overAllocatedHc
-    for (const a of entry?.allocations ?? []) {
-      if (a.hc > 0) perProject.set(a.projectId, (perProject.get(a.projectId) ?? 0) + a.hc)
+  let booked = 0
+  for (const s of list) {
+    dayAssignedHc += s.dayAssignedHc
+    weekAssignedHc += s.weekAssignedHc
+    restHc += s.restHc
+    overAssignedHc += s.overAssignedHc
+    bookedHc += s.bookedHc
+    for (const p of s.byProject) {
+      const r = per.get(p.projectId) ?? { projectId: p.projectId, dayHc: 0, weekHc: 0, totalHc: 0 }
+      per.set(p.projectId, {
+        projectId: p.projectId,
+        dayHc: r.dayHc + p.dayHc,
+        weekHc: r.weekHc + p.weekHc,
+        totalHc: r.totalHc + p.totalHc
+      })
     }
-    const onDate = bookedOnDate(booked, d.date)
-    for (const hc of onDate.values()) bookedHc += hc
-    const status = dayBookingStatus(entry, booked, d.date)
-    if (status === 'none' && d.allocatedHc === 0) return
+    if (s.booking === 'none' && s.assignedHc === 0) continue
     relevant++
-    if (status === 'booked') bookedDays++
-  })
-  const byProject = [...perProject.entries()]
-    .map(([projectId, hc]) => ({ projectId, hc }))
-    .sort((a, b) => b.hc - a.hc || a.projectId.localeCompare(b.projectId))
-  return {
-    workedHc,
-    assignedHc,
-    restHc: Math.max(0, workedHc - assignedHc),
-    overHc,
-    sharePct: sharePct(assignedHc, workedHc),
-    byProject,
-    bookedHc,
-    fullyBooked: relevant > 0 && bookedDays === relevant
+    if (s.booking === 'booked') booked++
   }
+  const assignedHc = dayAssignedHc + weekAssignedHc
+  return {
+    ...time,
+    dayAssignedHc,
+    weekAssignedHc,
+    assignedHc,
+    restHc,
+    overAssignedHc,
+    sharePct: sharePct(assignedHc, time.workedHc),
+    byProject: [...per.values()].sort(
+      (a, b) => b.totalHc - a.totalHc || a.projectId.localeCompare(b.projectId)
+    ),
+    bookedHc,
+    fullyBooked: relevant > 0 && booked === relevant
+  }
+}
+
+/** The calendar month: its segments and their combined figures. */
+export function summarizeMonth(
+  data: AppData,
+  year: number,
+  month: number,
+  today: IsoDate,
+  booked: BookedIndex = bookedIndex(data.bookings)
+): MonthSummary {
+  const segments = weekSegmentsOfMonth(year, month).map((s) =>
+    summarizeSegment(data, s, today, booked)
+  )
+  return { ...combineSegments(segments), segments }
 }
 
 /** Quiet status of a month button: all booked, worked but not all booked, or no data. */
 export type MonthMark = 'booked' | 'open' | 'none'
 
-export function monthMark(s: AllocationSummary): MonthMark {
+export function monthMark(
+  s: Pick<PeriodSummary, 'assignedHc' | 'workedHc' | 'fullyBooked'>
+): MonthMark {
   if (s.assignedHc > 0 && s.fullyBooked) return 'booked'
   return s.workedHc > 0 || s.assignedHc > 0 ? 'open' : 'none'
 }

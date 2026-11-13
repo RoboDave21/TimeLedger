@@ -1,12 +1,15 @@
-/** The project list of the month panel: colour dot, name, hours and a proportional bar. */
-import type { AllocationSummary } from '@shared/stats'
+/**
+ * The project list of the month panel: colour dot, name, hours (day and
+ * week-level hours together) and a proportional bar.
+ */
+import type { PeriodSummary } from '@shared/stats'
 import type { Project } from '@shared/types'
 import { CategoryDot, HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { SplitBar } from '@renderer/ui'
 import styles from './MonthPanel.module.css'
 
 export interface MonthProjectListProps {
-  summary: AllocationSummary
+  summary: PeriodSummary
   colors: ReadonlyMap<string, string>
   projectsById: ReadonlyMap<string, Project>
 }
@@ -16,10 +19,10 @@ export function MonthProjectList({ summary, colors, projectsById }: MonthProject
   if (byProject.length === 0) {
     return <p className={styles.empty}>No hours on projects in this month yet.</p>
   }
-  const max = byProject[0].hc
+  const max = byProject[0].totalHc
   return (
     <ul className={styles.projects}>
-      {byProject.map(({ projectId, hc }) => {
+      {byProject.map(({ projectId, totalHc: hc }) => {
         const p = projectsById.get(projectId)
         const color = colors.get(projectId) ?? PROJECT_OTHER_COLOR
         return (

@@ -57,3 +57,14 @@ values structurally and ignores key order.
 **One row per project per day.** `setAllocation` merges duplicate rows of a project
 (possible after imports) into one, keeping the first row's position and note. This
 keeps "hours of project X on day Y" unambiguous for editing.
+
+## 2026-11-13 - weekAllocations.json, no format version bump
+
+Week-level project hours (change round 2) live in a new document
+`weekAllocations.json`: `{ "<segment start>": Allocation[] }`. It is purely
+additive, so `DATA_FORMAT_VERSION` stays 1: a folder written before has no such file
+and loads it as `{}` (the normal "missing document = default" rule; `normalize.ts`
+also turns a non-object into `{}`). Backups (folder copy and single-file export) and
+the browser preview pick it up automatically through `DOC_NAMES`; the preview spreads
+stored data over the defaults so older localStorage data gets `{}` too. The key is
+the segment start date (a Monday or the 1st of a month); actions reject other dates.

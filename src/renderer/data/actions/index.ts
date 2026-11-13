@@ -15,6 +15,13 @@ export {
   clearAllocations
 } from './allocationActions'
 export {
+  setWeekAllocation,
+  setWeekAllocationNote,
+  clearWeekAllocations,
+  fillWeekRemaining,
+  applyLikeLastWeek
+} from './weekAllocationActions'
+export {
   addProject,
   updateProject,
   setProjectStatus,

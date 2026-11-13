@@ -15,6 +15,10 @@ export interface IntervalAnalysis {
   frameCutMin: Minutes
   breakTakenMin: Minutes
   breakDeductMin: Minutes
+  /** Minutes of paidAbsence intervals (doctor's visits) after frame clipping; part of grossMin. */
+  paidAbsenceMin: Minutes
+  /** Minutes of flextime intervals (time off in lieu) after frame clipping; never credited. */
+  flextimeMin: Minutes
   /** Number of closed, valid intervals (any kind). */
   validCount: number
   homeOffice: boolean
@@ -57,10 +61,15 @@ export function analyzeIntervals(
   const frameEnd = rules.frameEnd ?? Number.POSITIVE_INFINITY
   let rawMin = 0
   let grossMin = 0
+  let paidAbsenceMin = 0
+  let flextimeMin = 0
   for (const iv of valid) {
+    const clipped = overlapLength(iv.start, iv.end, frameStart, frameEnd)
+    if (iv.kind === 'flextime') flextimeMin += clipped
     if (!isCreditedKind(iv.kind)) continue
     rawMin += iv.end - iv.start
-    grossMin += overlapLength(iv.start, iv.end, frameStart, frameEnd)
+    grossMin += clipped
+    if (iv.kind === 'paidAbsence') paidAbsenceMin += clipped
   }
 
   // Rule 4: gaps between consecutive intervals inside the break window.
@@ -70,7 +79,13 @@ export function analyzeIntervals(
   for (const iv of valid) {
     if (latestEnd !== null) {
       if (iv.start < latestEnd) issues.add('overlap')
-      else breakTakenMin += overlapLength(latestEnd, iv.start, rules.breakWindowStart, rules.breakWindowEnd)
+      else
+        breakTakenMin += overlapLength(
+          latestEnd,
+          iv.start,
+          rules.breakWindowStart,
+          rules.breakWindowEnd
+        )
     }
     latestEnd = latestEnd === null ? iv.end : Math.max(latestEnd, iv.end)
   }
@@ -84,6 +99,8 @@ export function analyzeIntervals(
     frameCutMin: rawMin - grossMin,
     breakTakenMin,
     breakDeductMin,
+    paidAbsenceMin,
+    flextimeMin,
     validCount: valid.length,
     homeOffice: intervals.some((iv) => iv.kind === 'homeoffice'),
     issues: [...issues]

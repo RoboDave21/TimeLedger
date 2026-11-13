@@ -1,5 +1,5 @@
 import { holidayMap } from '../calendar/holidayLookup'
-import type { AppData, DayEntry, Holiday, IsoDate, Settings } from '../types'
+import type { Allocation, AppData, DayEntry, Holiday, IsoDate, Settings } from '../types'
 
 /**
  * Everything the day rules need besides the day itself. Build it once per
@@ -35,4 +35,23 @@ export function entriesInRange(data: AppData, from: IsoDate, to: IsoDate): DayEn
     }
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+}
+
+const NO_ALLOCATIONS: Allocation[] = []
+
+/** Week-level allocations of the segment starting at `segmentStart` (empty when none). */
+export function getWeekAllocations(data: AppData, segmentStart: IsoDate): Allocation[] {
+  return data.weekAllocations[segmentStart] ?? NO_ALLOCATIONS
+}
+
+/** Week-level allocations whose segment start lies inside [from, to], sorted by date. */
+export function weekAllocationsInRange(
+  data: AppData,
+  from: IsoDate,
+  to: IsoDate
+): { date: IsoDate; allocations: Allocation[] }[] {
+  return Object.entries(data.weekAllocations)
+    .filter(([date, list]) => date >= from && date <= to && list.length > 0)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([date, allocations]) => ({ date, allocations }))
 }

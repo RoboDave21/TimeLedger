@@ -75,12 +75,15 @@ export function togglePinned(id: string): boolean {
   return project ? updateProject(id, { pinned: !project.pinned }) : false
 }
 
-/** True when any day or SAP booking refers to the project (then it may only be archived). */
+/** True when any day, week-level row or SAP booking refers to the project (then it may only be archived). */
 export function isProjectReferenced(data: AppData, id: string): boolean {
   for (const days of Object.values(data.days)) {
     for (const entry of Object.values(days)) {
       if (entry.allocations.some((a) => a.projectId === id)) return true
     }
+  }
+  for (const list of Object.values(data.weekAllocations)) {
+    if (list.some((a) => a.projectId === id)) return true
   }
   return data.bookings.records.some(
     (r) => r.items.some((i) => i.projectId === id) || r.lines.some((l) => l.projectId === id)

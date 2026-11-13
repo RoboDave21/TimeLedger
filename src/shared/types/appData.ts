@@ -2,6 +2,7 @@ import type { YearDays } from './day'
 import type { AdjustmentsDoc, BookingsDoc, HolidaysDoc } from './ledger'
 import type { ProjectsDoc } from './project'
 import type { Settings } from './settings'
+import type { WeekAllocationsDoc } from './weekAllocations'
 
 /**
  * The named JSON documents in the data folder (besides the per-year day files).
@@ -13,6 +14,8 @@ export interface DocTypes {
   holidays: HolidaysDoc
   adjustments: AdjustmentsDoc
   bookings: BookingsDoc
+  /** Week-level project hours (weekAllocations.json); `{}` for data written before it existed. */
+  weekAllocations: WeekAllocationsDoc
 }
 
 export type DocName = keyof DocTypes

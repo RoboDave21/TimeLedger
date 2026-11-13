@@ -5,7 +5,7 @@
  * See docs/features/timesheet.md.
  */
 import { useEffect, useState, type CSSProperties } from 'react'
-import { mondayOf, monthKey, monthOfWeek, shiftMonth, type YearMonth } from '@shared/calendar'
+import { monthKey, monthOf, segmentStartOf, shiftMonth, type YearMonth } from '@shared/calendar'
 import { goTo, useNav } from '@renderer/app/navStore'
 import { ensureHolidayYears, useProjects, useSettings, useToday } from '@renderer/data'
 import { Banner, Button, cx } from '@renderer/ui'
@@ -37,7 +37,7 @@ const FLASH_MS = 1700
 export function TimesheetView() {
   const today = useToday()
   const params = useNav((s) => s.params)
-  const [ym, setYm] = useState<YearMonth>(() => monthOfWeek(params.date ?? today))
+  const [ym, setYm] = useState<YearMonth>(() => monthOf(params.date ?? today))
   const key = monthKey(ym)
   const model = useMonthModel(ym.year, ym.month)
   const stored = useTimesheetUi((s) => s.expanded[key])
@@ -63,14 +63,13 @@ export function TimesheetView() {
   useEffect(() => {
     const date = params.date
     if (!date) return
-    const target = monthOfWeek(date)
+    const target = monthOf(date)
+    const start = segmentStartOf(date)
     setYm(target)
-    expandWeek(monthKey(target), mondayOf(date))
+    expandWeek(monthKey(target), start)
     flashDay(date)
     const scroll = window.setTimeout(() => {
-      document
-        .querySelector(`[data-week="${mondayOf(date)}"]`)
-        ?.scrollIntoView({ block: 'nearest' })
+      document.querySelector(`[data-week="${start}"]`)?.scrollIntoView({ block: 'nearest' })
     }, 50)
     const clear = window.setTimeout(() => useTimesheetUi.setState({ flash: null }), FLASH_MS)
     return () => {
@@ -95,9 +94,9 @@ export function TimesheetView() {
         <div className={styles.strip}>
           <YearStrip
             selected={ym}
-            current={monthOfWeek(today)}
+            current={monthOf(today)}
             onSelect={setYm}
-            onToday={() => setYm(monthOfWeek(today))}
+            onToday={() => setYm(monthOf(today))}
           />
         </div>
         {!hasProjects && (
@@ -125,19 +124,18 @@ export function TimesheetView() {
             <MonthHeader
               year={ym.year}
               month={ym.month}
-              anyCollapsed={model.mondays.some((m) => !expanded.includes(m))}
-              onExpandAll={() => setExpandedWeeks(key, model.mondays)}
+              anyCollapsed={model.starts.some((s) => !expanded.includes(s))}
+              onExpandAll={() => setExpandedWeeks(key, model.starts)}
               onCollapseAll={() => setExpandedWeeks(key, [])}
             />
             <div className={styles.weeks} style={listStyle}>
               <WeekColumnHead />
-              {model.mondays.map((monday) => (
+              {model.segments.map((segment) => (
                 <WeekSection
-                  key={monday}
-                  monday={monday}
-                  expanded={expanded.includes(monday)}
+                  key={segment.range.from}
+                  segment={segment}
+                  expanded={expanded.includes(segment.range.from)}
                   monthKey={key}
-                  month={ym.month}
                   colors={model.colors}
                 />
               ))}

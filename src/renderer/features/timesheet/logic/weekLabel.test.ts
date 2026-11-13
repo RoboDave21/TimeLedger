@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { dayName, monthTitle, monthWeeksLabel, weekRangeLabel, weekTitle } from './weekLabel'
+import { weekSegmentOf } from '@shared/calendar'
+import {
+  dayName,
+  monthTitle,
+  monthWeeksLabel,
+  segmentRangeLabel,
+  weekRangeLabel,
+  weekTitle
+} from './weekLabel'
 
 describe('week labels', () => {
   it('names the week and its working days', () => {
@@ -9,10 +17,18 @@ describe('week labels', () => {
     expect(weekRangeLabel('2026-10-26', false, true)).toBe('26 Oct - 1 Nov')
     expect(weekRangeLabel('2026-10-05', true)).toBe('5 - 10 Oct')
   })
+  it('names the working days of a week segment', () => {
+    expect(segmentRangeLabel(weekSegmentOf('2026-10-01'))).toBe('1 - 2 Oct')
+    expect(segmentRangeLabel(weekSegmentOf('2026-10-01'), false, true)).toBe('1 - 4 Oct')
+    expect(segmentRangeLabel(weekSegmentOf('2026-09-29'))).toBe('28 - 30 Sep')
+    // 1 Nov 2026 is a Sunday: a one-day segment.
+    expect(segmentRangeLabel(weekSegmentOf('2026-11-01'))).toBe('1 Nov')
+  })
   it('names the month and its weeks', () => {
     expect(monthTitle(2026, 10)).toBe('October 2026')
     expect(monthWeeksLabel(2026, 10)).toBe('Weeks 40 - 44')
-    expect(monthWeeksLabel(2027, 1)).toBe('Weeks 1 - 4')
+    // 1 Jan 2027 is a Friday of ISO week 53 of 2026.
+    expect(monthWeeksLabel(2027, 1)).toBe('Weeks 53 - 4')
   })
   it('gives days an accessible name', () => {
     expect(dayName('2026-11-10')).toBe('Tuesday 10 November')

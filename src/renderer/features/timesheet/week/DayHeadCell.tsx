@@ -10,7 +10,7 @@
  */
 import { useState } from 'react'
 import { StickyNote, Coffee, TriangleAlert } from 'lucide-react'
-import { monthName, monthShort, parseIsoDate, WEEKDAY_SHORT } from '@shared/calendar'
+import { parseIsoDate, WEEKDAY_SHORT } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import type { AbsenceType, DayEntry, IsoDate, TimeRules } from '@shared/types'
 import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
@@ -31,8 +31,6 @@ export interface DayHeadCellProps {
   entry: DayEntry | undefined
   colClass: string
   colors: ReadonlyMap<string, string>
-  /** Month (1..12) the week belongs to; other days are shown as "30 Sep". */
-  month: number
   today: IsoDate
   rules: TimeRules
 }
@@ -62,29 +60,19 @@ function needsTimes(d: DayComputed, entry: DayEntry | undefined, today: IsoDate)
     d.targetHc > 0 &&
     d.date <= today &&
     !d.absenceType &&
-    d.workedHc === 0 &&
+    d.workOnlyHc === 0 &&
     (entry?.intervals.length ?? 0) === 0
   )
 }
 
-export function DayHeadCell({
-  day: d,
-  entry,
-  colClass,
-  colors,
-  month,
-  today,
-  rules
-}: DayHeadCellProps) {
+export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: DayHeadCellProps) {
   const openMenu = useTimesheetMenu()
   // While the break icon is hovered, its own tooltip replaces the day tooltip.
   const [onIcon, setOnIcon] = useState(false)
-  const { month: dayMonth, day } = parseIsoDate(d.date)
-  const otherMonth = dayMonth !== month
+  const { day } = parseIsoDate(d.date)
   const problems = dayProblems(d)
   const empty = needsTimes(d, entry, today)
   const lines = dayDetailLines(d, entry, rules)
-  if (otherMonth) lines.unshift(`Counts toward ${monthName(dayMonth, 'en')}`)
   const brk = breakNote(d, rules, entry?.intervals ?? [])
   const breakDeducted = d.breakDeductMin > 0 && brk !== null
   const overtime = dayOvertimeHc(d)
@@ -116,7 +104,7 @@ export function DayHeadCell({
       >
         <button
           type="button"
-          className={cx(grid.cellButton, styles.head, otherMonth && styles.otherMonth)}
+          className={cx(grid.cellButton, styles.head)}
           onClick={open}
           onContextMenu={(e) => openMenu(e, absenceMenu(d.date, d.absenceType))}
           aria-label={`${dayName(d.date)}. ${lines.join('. ')}. Open day details`}
@@ -136,14 +124,11 @@ export function DayHeadCell({
             )}
             {entry?.note && <StickyNote size={12} className={styles.noteIcon} aria-hidden />}
             <span className={styles.weekday}>{WEEKDAY_SHORT[d.weekday]}</span>
-            <span className={styles.dayNum}>
-              {day}
-              {otherMonth && ` ${monthShort(dayMonth)}`}
-            </span>
+            <span className={styles.dayNum}>{day}</span>
           </span>
           <span className={styles.value}>
-            {d.workedHc > 0 ? (
-              <HoursValue hc={d.workedHc} trimZeros dimZero={false} />
+            {d.workOnlyHc > 0 ? (
+              <HoursValue hc={d.workOnlyHc} trimZeros dimZero={false} />
             ) : name ? (
               <span className={styles.name}>{name}</span>
             ) : empty ? (
@@ -155,9 +140,9 @@ export function DayHeadCell({
           </span>
           <SplitBar
             size="xs"
-            total={d.workedHc}
+            total={d.workOnlyHc}
             segments={segments}
-            className={cx(styles.bar, d.workedHc === 0 && d.allocatedHc === 0 && styles.hidden)}
+            className={cx(styles.bar, d.workOnlyHc === 0 && d.allocatedHc === 0 && styles.hidden)}
           />
         </button>
       </Tooltip>

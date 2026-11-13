@@ -8,7 +8,6 @@
  */
 import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { addDays } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import { recentProjectIds } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
@@ -24,7 +23,11 @@ import styles from './AddProjectButton.module.css'
 const RECENT_LOOKBACK_DAYS = 365
 
 export interface AddProjectButtonProps {
-  monday: IsoDate
+  /** Segment start: key of the week's added rows. */
+  weekKey: IsoDate
+  /** "Recent" looks at the days before this date (the day after the segment). */
+  recentBefore: IsoDate
+  /** The segment's visible days. */
   visible: DayComputed[]
   today: IsoDate
   /** Projects already shown as rows (excluded from the picker). */
@@ -38,12 +41,12 @@ export function AddProjectButton(p: AddProjectButtonProps) {
   // Computed only while the picker is open, so typing in the week stays cheap.
   const recentIds = useMemo(() => {
     if (!open) return NO_IDS
-    const recent = recentProjectIds(getData(), addDays(p.monday, 7), RECENT_LOOKBACK_DAYS)
+    const recent = recentProjectIds(getData(), p.recentBefore, RECENT_LOOKBACK_DAYS)
     return pickerRecentIds(recent, p.shownIds)
-  }, [open, p.monday, p.shownIds])
+  }, [open, p.recentBefore, p.shownIds])
 
   const add = (projectId: string): void => {
-    addRows(p.monday, [projectId])
+    addRows(p.weekKey, [projectId])
     const date = focusDateForNewRow(p.visible, p.today)
     if (date) focusCellSoon({ date, projectId })
   }

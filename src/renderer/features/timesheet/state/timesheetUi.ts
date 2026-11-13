@@ -12,9 +12,9 @@ import type { IsoDate } from '@shared/types'
 export type PanelFocus = 'times' | 'none'
 
 interface TimesheetUiState {
-  /** Month key "2026-10" -> expanded Mondays (absent = month not opened yet). */
+  /** Month key "2026-10" -> expanded week segments, by segment start (absent = month not opened yet). */
   expanded: Record<string, IsoDate[]>
-  /** Monday -> project ids added from a chip or the picker (until they have hours). */
+  /** Segment start -> project ids added from the picker (until they have hours). */
   added: Record<IsoDate, string[]>
   /** Day shown in the day panel (null = closed). */
   panelDate: IsoDate | null
@@ -34,33 +34,31 @@ export const useTimesheetUi = create<TimesheetUiState>()(() => ({
 /** Shared empty list so selectors return a stable value. */
 export const NO_IDS: string[] = []
 
-export function setExpandedWeeks(monthKey: string, mondays: IsoDate[]): void {
-  useTimesheetUi.setState((s) => ({ expanded: { ...s.expanded, [monthKey]: mondays } }))
+export function setExpandedWeeks(monthKey: string, starts: IsoDate[]): void {
+  useTimesheetUi.setState((s) => ({ expanded: { ...s.expanded, [monthKey]: starts } }))
 }
 
-export function toggleWeek(monthKey: string, monday: IsoDate): void {
+export function toggleWeek(monthKey: string, start: IsoDate): void {
   useTimesheetUi.setState((s) => {
     const current = s.expanded[monthKey] ?? NO_IDS
-    const next = current.includes(monday)
-      ? current.filter((d) => d !== monday)
-      : [...current, monday]
+    const next = current.includes(start) ? current.filter((d) => d !== start) : [...current, start]
     return { expanded: { ...s.expanded, [monthKey]: next } }
   })
 }
 
-export function expandWeek(monthKey: string, monday: IsoDate): void {
+export function expandWeek(monthKey: string, start: IsoDate): void {
   useTimesheetUi.setState((s) => {
     const current = s.expanded[monthKey] ?? NO_IDS
-    if (current.includes(monday)) return s
-    return { expanded: { ...s.expanded, [monthKey]: [...current, monday] } }
+    if (current.includes(start)) return s
+    return { expanded: { ...s.expanded, [monthKey]: [...current, start] } }
   })
 }
 
-export function addRows(monday: IsoDate, projectIds: string[]): void {
+export function addRows(start: IsoDate, projectIds: string[]): void {
   useTimesheetUi.setState((s) => {
-    const current = s.added[monday] ?? NO_IDS
+    const current = s.added[start] ?? NO_IDS
     const next = [...current, ...projectIds.filter((id) => !current.includes(id))]
-    return next.length === current.length ? s : { added: { ...s.added, [monday]: next } }
+    return next.length === current.length ? s : { added: { ...s.added, [start]: next } }
   })
 }
 

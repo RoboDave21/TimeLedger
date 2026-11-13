@@ -76,7 +76,7 @@ export function MonthPanel({ model }: MonthPanelProps) {
         <IconButton icon={PanelRightClose} size="sm" label="Hide this panel" onClick={toggle} />
       </header>
 
-      <MonthTimeBlock time={model.time} />
+      <MonthTimeBlock time={summary} />
 
       <MonthProjectList summary={summary} colors={model.colors} projectsById={projectsById} />
 

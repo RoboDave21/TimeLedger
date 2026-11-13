@@ -19,7 +19,8 @@ export {
   useFlextimeBalance,
   useVacationSummary,
   useBookedIndex,
-  useDayBookingStatus
+  useDayBookingStatus,
+  useWeekAllocations
 } from './useLedgerHooks'
 export {
   useProjects,

@@ -31,8 +31,16 @@ export {
   formatDateLong,
   formatDateDe
 } from './dateFormat'
-export { weeksOfMonth, monthOfWeek, shiftMonth, monthKey } from './monthWeeks'
-export type { YearMonth } from './monthWeeks'
+export {
+  weekSegmentsOfMonth,
+  weekSegmentOf,
+  segmentStartOf,
+  isSegmentStart,
+  monthOf,
+  shiftMonth,
+  monthKey
+} from './monthSegments'
+export type { YearMonth, WeekSegment } from './monthSegments'
 export { isoWeekOf, mondayOfIsoWeek, mondayOf, weeksInIsoYear, weekRange } from './isoWeek'
 export { easterSunday, austrianHolidays } from './holidaysAT'
 export type { AustrianHolidayOptions } from './holidaysAT'

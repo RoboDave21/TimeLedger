@@ -29,3 +29,20 @@ must be treated as immutable (rebuild it with `bookedIndex` after changes).
 
 `KW34`, `KW5` (not `KW05`), matching how the period is usually written in SAP texts.
 Custom multi-week ranges across ISO years are labelled `KW52 2026-KW1 2027`.
+
+## 2026-11-13 - Week-level hours are dated on the segment start
+
+The owner wants to assign hours to a project for a whole week without choosing a
+day, and such hours must not be spread over the days. They are stored per **week
+segment** (the days of an ISO week inside one calendar month - a week spanning two
+months has two segments) under the segment's first date. For bookings and
+statistics they count as **dated on the segment start**: a booking period includes a
+segment's week-level hours exactly when it contains that date. Booked items of
+week-level hours carry `scope: 'week'`, so they are tracked apart from a day
+allocation of the same project on the same date (old records without a scope are day
+allocations). Unassigned hours of a booking period are computed per segment (worked
+minus day allocations minus the segment's week-level hours), so week-level hours
+fill the rest of the days they belong to. Considered: spreading them over the days
+(rejected by the owner), dating them on the Thursday or the last day (rejected: the
+start date is the stored key, and a month always contains the start of each of its
+segments).

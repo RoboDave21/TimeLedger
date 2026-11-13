@@ -31,11 +31,17 @@ export interface AdjustmentsDoc {
   vacation: Adjustment[]
 }
 
-/** Hours of one project on one day that were booked in SAP. */
+/**
+ * Hours of one project on one day that were booked in SAP. Week-level hours
+ * (see WeekAllocationsDoc) are dated on their segment start and carry
+ * `scope: 'week'`, so they are tracked apart from a day allocation of the same
+ * project on the same date. Items without a scope are day allocations.
+ */
 export interface BookedItem {
   date: IsoDate
   projectId: string
   hc: Hc
+  scope?: 'week'
 }
 
 /** One row of the SAP booking table, already formatted for display/copy. */

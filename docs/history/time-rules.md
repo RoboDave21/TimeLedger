@@ -27,3 +27,24 @@ flagged and summed as they are, as the spec requires.
 In statistics, absence days on holidays or weekends are not counted, and a partial
 absence counts as one day. Fractional "day" counts were considered but the hours
 (`vacationHc`) already carry the exact amount.
+
+## 2026-11-13 - The owner's four figures: Worked, Target, Absence, Overtime
+
+The owner defined the monthly figures himself (change round 2):
+
+- **Worked** = time actually worked. A doctor's visit (`paidAbsence` interval) is
+  credited by the time system but is *not* worked time, so `workOnlyHc = workedHc -
+  doctorHc`. Only Worked can be assigned to projects (`unassignedHc` /
+  `overAllocatedHc` are based on it).
+- **Absence** = vacation + sick leave + time off in lieu (full/partial flextime day
+  plus `flextime` intervals) + doctor's visits (+ the legacy `otherPaid` type).
+- **Target** = the schedule (0 on public holidays) minus Absence, not below 0.
+- **Overtime** = Worked - Target = the overtime *earned*. It deliberately differs from
+  the change of the flextime balance: a flextime day off shows 0 overtime, while the
+  balance (`flexDeltaHc`, unchanged) still drops by the day's schedule.
+
+All added to `DayComputed` additively; flextime balance and vacation logic are
+untouched. Sums (week segment, month, range) count the target only on days with time
+data, like the overtime, so Worked - Target = Overtime always adds up (same reasoning
+as the earlier "overtime only on days with data" decision). Flextime and doctor's
+minutes are taken after frame clipping, like credited time.

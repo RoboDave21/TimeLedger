@@ -57,17 +57,6 @@
   visibility: hidden;
 }
 
-/* Days of the week that count toward the neighbouring month. */
-.otherMonth .weekday,
-.otherMonth .dayNum,
-.otherMonth .value {
-  color: var(--color-text-subtle);
-}
-
-.otherMonth .dayNum {
-  font-style: italic;
-}
-
 .warn {
   flex-shrink: 0;
   color: var(--color-warning-solid);

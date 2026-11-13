@@ -22,6 +22,13 @@ describe('weekRowIds', () => {
     const entries = [alloc('2026-11-09', ['a', 100], ['z', 400]), alloc('2026-11-10', ['b', 100])]
     expect(hoursByProject(entries).get('z')).toBe(400)
     expect(weekRowIds(entries, ['p', 'a', 'unknown'], all)).toEqual(['z', 'a', 'b', 'p'])
+    // Week-level hours count too.
+    expect(weekRowIds(entries, [], all, [{ projectId: 'p', hc: 300 }])).toEqual([
+      'z',
+      'p',
+      'a',
+      'b'
+    ])
   })
 })
 

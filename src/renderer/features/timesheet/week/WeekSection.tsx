@@ -4,7 +4,7 @@
  * so typing in one week does not re-render the others.
  */
 import { memo } from 'react'
-import type { IsoDate } from '@shared/types'
+import type { WeekSegment } from '@shared/calendar'
 import { cx } from '@renderer/ui'
 import { weekTitle } from '../logic/weekLabel'
 import { toggleWeek } from '../state/timesheetUi'
@@ -15,28 +15,29 @@ import { WeekLine } from './WeekLine'
 import styles from './WeekSection.module.css'
 
 export interface WeekSectionProps {
-  monday: IsoDate
+  /** The days of the week inside the shown month; keyed by its start date. */
+  segment: WeekSegment
   expanded: boolean
-  /** "2026-10": the month the week belongs to (key of the expanded state). */
+  /** "2026-10": the month shown (key of the expanded state). */
   monthKey: string
-  month: number
   colors: ReadonlyMap<string, string>
 }
 
-function WeekSectionImpl({ monday, expanded, monthKey, month, colors }: WeekSectionProps) {
-  const model = useWeekModel(monday)
-  const toggle = (): void => toggleWeek(monthKey, monday)
-  const isCurrent = model.today >= monday && model.today <= model.days[6].date
+function WeekSectionImpl({ segment, expanded, monthKey, colors }: WeekSectionProps) {
+  const model = useWeekModel(segment)
+  const { start } = model
+  const toggle = (): void => toggleWeek(monthKey, start)
+  const isCurrent = model.today >= start && model.today <= segment.range.to
   return (
     <section
       className={cx(styles.week, expanded && styles.expanded, isCurrent && styles.current)}
-      data-week={monday}
-      aria-label={weekTitle(monday)}
+      data-week={start}
+      aria-label={weekTitle(segment.monday)}
     >
       {expanded ? (
         <>
           <WeekHeader model={model} onToggle={toggle} />
-          <WeekGrid model={model} colors={colors} month={month} />
+          <WeekGrid model={model} colors={colors} />
         </>
       ) : (
         <WeekLine model={model} colors={colors} onToggle={toggle} />

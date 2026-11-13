@@ -29,5 +29,6 @@ describe('backup file', () => {
     const data = parseBackupFile({ app: 'TimeLedger', formatVersion: 1, data: {} }, TODAY)
     expect(data.projects.categories.length).toBeGreaterThan(0)
     expect(data.days).toEqual({})
+    expect(data.weekAllocations).toEqual({})
   })
 })

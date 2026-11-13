@@ -1,4 +1,5 @@
-import { computeDay, getDayEntry, makeDayContext } from '@shared/rules'
+import { getDayEntry } from '@shared/rules'
+import { fillDayAmount } from '@shared/stats'
 import type { Allocation, Hc, IsoDate } from '@shared/types'
 import { getData, useAppStore } from '../store'
 import { updateDay } from './dayActions'
@@ -56,12 +57,16 @@ export function setAllocationNote(date: IsoDate, projectId: string, note: string
   )
 }
 
-/** Adds the day's still unassigned hours to a project. Returns the hours added (0 = nothing to do). */
+/**
+ * Adds the day's still unassigned hours to a project, but never more than its
+ * week segment's rest (week-level hours already cover part of the segment).
+ * Returns the hours added (0 = nothing to do).
+ */
 export function fillRemaining(date: IsoDate, projectId: string): Hc {
   assertDate(date)
   const { data, today } = useAppStore.getState()
   const entry = getDayEntry(data, date)
-  const remaining = computeDay(date, entry, makeDayContext(data, today)).unassignedHc
+  const remaining = fillDayAmount(data, date, today)
   if (remaining <= 0) return 0
   const current =
     entry?.allocations.filter((a) => a.projectId === projectId).reduce((s, a) => s + a.hc, 0) ?? 0

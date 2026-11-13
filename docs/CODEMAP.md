@@ -22,19 +22,19 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | ---- | ----- | --- | ------- |
 | Units: hours, clock times, ids | `util/hc.ts`, `util/clock.ts`, `util/id.ts` | `docs/CONVENTIONS.md` | - |
 | Dates, ISO weeks, formatting | `calendar/dates.ts`, `calendar/dateFormat.ts`, `calendar/isoWeek.ts` | `docs/CONVENTIONS.md` | - |
-| Weeks of a month (Thursday rule) | `calendar/monthWeeks.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Week segments of a calendar month (`weekSegmentsOfMonth`, `weekSegmentOf`, segment start) | `calendar/monthSegments.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Holidays (Austria) | `calendar/holidaysAT.ts`, `calendar/holidayLookup.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
-| Day rules (credited hours) | `rules/context.ts`, `rules/intervals.ts`, `rules/dayComputation.ts`, `rules/range.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
+| Day rules (credited hours; Worked / Target / Absence / Overtime) | `rules/context.ts`, `rules/intervals.ts`, `rules/dayComputation.ts`, `rules/absenceFigures.ts`, `rules/range.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Flextime / vacation balances | `rules/flextime.ts`, `rules/vacation.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Booking periods and labels | `booking/period.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
-| Booking table, booked state | `booking/aggregate.ts`, `booking/booked.ts`, `booking/text.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
+| Booking table, booked state (day and week-level scope) | `booking/aggregate.ts`, `booking/items.ts`, `booking/periodTotals.ts`, `booking/booked.ts`, `booking/segmentStatus.ts`, `booking/text.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
 | Copy for SAP (TSV) | `booking/clipboard.ts` | `docs/features/booking-logic.md` | - |
-| Statistics | `stats/totals.ts`, `stats/series.ts`, `stats/projectUsage.ts`, `stats/allocationTotals.ts` | `docs/features/statistics-logic.md` | `docs/history/time-rules.md` |
-| Hours on projects vs rest, share, booked (week / month) | `stats/allocationSummary.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
-| Spreading a total over days, "Like last week" | `stats/distribute.ts`, `stats/likeLastWeek.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Statistics | `stats/totals.ts`, `stats/series.ts`, `stats/projectUsage.ts`, `stats/allocationTotals.ts`, `stats/timeFigures.ts` | `docs/features/statistics-logic.md` | `docs/history/time-rules.md` |
+| Week segment / month summary (day + week-level hours, rest, share, booked) | `stats/segmentSummary.ts`, `stats/allocationSummary.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
+| "Fill the rest" amounts, "Like last week" | `stats/fill.ts`, `stats/likeLastWeek.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
 | Project colour slots | `stats/projectColors.ts` | `docs/DESIGN.md` | `docs/history/timesheet.md` |
 | GFOS paste import | `importers/gfosPaste.ts`, `importers/gfosDiff.ts` | `docs/features/gfos-import.md` | - |
-| Demo data | `demo/demoData.ts`, `demo/demoDays.ts`, `demo/demoAllocations.ts`, `demo/demoProjects.ts`, `demo/rng.ts` | - | - |
+| Demo data | `demo/demoData.ts`, `demo/demoDays.ts`, `demo/demoAllocations.ts`, `demo/demoWeekAllocations.ts`, `demo/demoProjects.ts`, `demo/rng.ts` | - | - |
 | Test builders | `demo/fixtures.ts` | - | - |
 
 ## Main process (src/main)
@@ -69,6 +69,7 @@ Everything screens need is exported from `src/renderer/data/index.ts`. Doc:
 | Automatic saving | `persistence.ts` |
 | Day actions (times, absence, note, import) | `actions/dayActions.ts`, `actions/dayData.ts` |
 | Project hours of a day | `actions/allocationActions.ts` |
+| Week-level project hours, "Like last week" | `actions/weekAllocationActions.ts` |
 | Projects, categories | `actions/projectActions.ts`, `actions/categoryActions.ts` |
 | Settings | `actions/settingsActions.ts` |
 | Holidays, corrections, SAP booking records | `actions/ledgerActions.ts` |
@@ -136,7 +137,7 @@ Paths relative to `src/renderer/`. Work packages 4-7 replace the placeholder vie
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
-| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (column header, week line, header, grid, rows, cells, overtime value, Add project), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (column header, week line, header, grid, rows, cells, other-month placeholder, overtime value, Add project), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Booking (placeholder) | `features/booking/BookingView.tsx` | - | - | - |
 | Insights (placeholder) | `features/insights/InsightsView.tsx` | - | - | - |
 | Projects (placeholder) | `features/projects/ProjectsView.tsx` | - | - | - |

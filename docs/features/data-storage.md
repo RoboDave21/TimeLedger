@@ -25,12 +25,18 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
   holidays.json      { "2026": [ { date, name } ], ... }
   adjustments.json   { flextime: [...], vacation: [...] }
   bookings.json      { records: [...] }
+  weekAllocations.json { "2026-11-09": [ { projectId, hc, note? } ], ... }
   days-2026.json     { "2026-11-13": DayEntry, ... }   one file per calendar year
   meta.json          { formatVersion: 1 }
   backups/2026-11-13_081500/*.json
 ```
 
 - A missing document is replaced by its default (`src/shared/defaults.ts`).
+- `weekAllocations.json` holds hours assigned to a project for a whole **week
+  segment** (the days of an ISO week inside one calendar month), keyed by the
+  segment's first date (a Monday or the 1st of a month). They are never spread over
+  the days. Added after format version 1 shipped: a folder without the file loads it
+  as `{}` (no version bump, see `docs/history/data-storage.md`).
 - `settings.json` is **deep-merged** over the defaults: settings added in a later
   version get their default value. Arrays (e.g. `targetHcByWeekday`) are replaced as
   a whole, never merged element by element.

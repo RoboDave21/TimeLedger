@@ -16,10 +16,21 @@ export {
   bookedIndex,
   bookedHc,
   bookedOnDate,
+  sumByProject,
   allocatedByProject,
-  dayBookingStatus
+  compareBooked,
+  dayBookingStatus,
+  weekLevelBookingStatus
 } from './booked'
-export type { BookedIndex, DayBookingStatus } from './booked'
+export type { BookedIndex, BookedScope, DayBookingStatus } from './booked'
+export {
+  combineBookingStatuses,
+  segmentBookingStatusOf,
+  segmentBookingStatus
+} from './segmentStatus'
 export { buildBooking, createBookingRecord } from './aggregate'
 export type { BookingWarning, BookingPreview } from './aggregate'
+export { collectBookingItems } from './items'
+export { periodTotals, periodTotalsOf } from './periodTotals'
+export type { PeriodTotals } from './periodTotals'
 export { BOOKING_COLUMNS, BOOKING_COLUMN_LABELS, bookingCell, bookingToTsv } from './clipboard'

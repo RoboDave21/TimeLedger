@@ -1,21 +1,18 @@
 import { isWeekend, weekdayIndex } from '../calendar/dates'
 import type { AbsenceType, DayEntry, Hc, Holiday, IsoDate, Minutes, WeekdayIndex } from '../types'
 import { minutesToHc } from '../util/hc'
+import { absenceByKind, sumAbsence, type AbsenceByKind } from './absenceFigures'
 import type { DayContext } from './context'
 import { analyzeIntervals } from './intervals'
 
 /**
  * The core day rules: credited hours, target, absence credit, flextime delta
- * and allocation state of one calendar day. See docs/features/time-rules.md.
+ * and allocation state of one calendar day, plus the owner's four figures
+ * (Worked, Target, Absence, Overtime). See docs/features/time-rules.md.
  */
 
 export type DayIssue =
-  | 'openInterval'
-  | 'overlap'
-  | 'overAllocated'
-  | 'unassigned'
-  | 'noData'
-  | 'invalidInterval'
+  'openInterval' | 'overlap' | 'overAllocated' | 'unassigned' | 'noData' | 'invalidInterval'
 
 export interface DayComputed {
   date: IsoDate
@@ -44,10 +41,24 @@ export interface DayComputed {
   vacationHc: Hc
   /** change of the flextime balance caused by this day */
   flexDeltaHc: Hc
+  /** credited hours of paidAbsence intervals (doctor's visits), after frame clipping */
+  doctorHc: Hc
+  /** "Worked": workedHc - doctorHc, >= 0. The hours that can be assigned to projects. */
+  workOnlyHc: Hc
+  /** hours of each absence kind (vacation, sick, flextime off, doctor, other) */
+  absenceByKind: AbsenceByKind
+  /** "Absence": sum of absenceByKind */
+  absenceHc: Hc
+  /** "Target": targetHc (schedule, 0 on holidays) - absenceHc, >= 0 */
+  effectiveTargetHc: Hc
+  /** "Overtime" earned: workOnlyHc - effectiveTargetHc; 0 on a day without time data */
+  overtimeHc: Hc
+  /** closed valid interval, absence or override (the day counts for flextime and overtime) */
+  hasTimeData: boolean
   allocatedHc: Hc
-  /** >= 0 */
+  /** max(0, workOnlyHc - allocatedHc) */
   unassignedHc: Hc
-  /** >= 0 */
+  /** max(0, allocatedHc - workOnlyHc) */
   overAllocatedHc: Hc
   /** any homeoffice interval */
   homeOffice: boolean
@@ -56,7 +67,11 @@ export interface DayComputed {
   issues: DayIssue[]
 }
 
-export function computeDay(date: IsoDate, entry: DayEntry | undefined, ctx: DayContext): DayComputed {
+export function computeDay(
+  date: IsoDate,
+  entry: DayEntry | undefined,
+  ctx: DayContext
+): DayComputed {
   const { settings } = ctx
   const weekday = weekdayIndex(date)
   const holiday = ctx.holidays.get(date)
@@ -84,12 +99,20 @@ export function computeDay(date: IsoDate, entry: DayEntry | undefined, ctx: DayC
   const flexDeltaHc = hasTimeData ? workedHc + absenceCreditHc - targetHc : 0
   if (!hasTimeData && !holiday && targetHc > 0 && date < ctx.today) issues.push('noData')
 
-  // Rule 10: allocation state.
+  // Rule 11: the owner's figures. Doctor's visits count as absence, not as work.
+  const doctorHc = minutesToHc(iv.paidAbsenceMin)
+  const workOnlyHc = Math.max(0, workedHc - doctorHc)
+  const byKind = absenceByKind(absence, targetHc, iv.flextimeMin, doctorHc)
+  const absenceHc = sumAbsence(byKind)
+  const effectiveTargetHc = Math.max(0, targetHc - absenceHc)
+  const overtimeHc = hasTimeData ? workOnlyHc - effectiveTargetHc : 0
+
+  // Rule 10: allocation state (only "Worked" hours can go to projects).
   const allocations = entry?.allocations ?? []
   let allocatedHc = 0
   for (const a of allocations) allocatedHc += a.hc
-  const unassignedHc = Math.max(0, workedHc - allocatedHc)
-  const overAllocatedHc = Math.max(0, allocatedHc - workedHc)
+  const unassignedHc = Math.max(0, workOnlyHc - allocatedHc)
+  const overAllocatedHc = Math.max(0, allocatedHc - workOnlyHc)
   if (unassignedHc > 0 && date <= ctx.today) issues.push('unassigned')
   if (overAllocatedHc > 0) issues.push('overAllocated')
 
@@ -111,11 +134,19 @@ export function computeDay(date: IsoDate, entry: DayEntry | undefined, ctx: DayC
     absenceCreditHc,
     vacationHc,
     flexDeltaHc,
+    doctorHc,
+    workOnlyHc,
+    absenceByKind: byKind,
+    absenceHc,
+    effectiveTargetHc,
+    overtimeHc,
+    hasTimeData,
     allocatedHc,
     unassignedHc,
     overAllocatedHc,
     homeOffice: iv.homeOffice,
-    hasData: intervals.length > 0 || absence !== undefined || isOverridden || allocations.length > 0,
+    hasData:
+      intervals.length > 0 || absence !== undefined || isOverridden || allocations.length > 0,
     issues
   }
 }

@@ -19,7 +19,7 @@ everything from `@renderer/data`.
 useAppStore: {
   status: 'loading' | 'ready' | 'error'
   errorMessage?: string
-  data: AppData              // settings, projects, holidays, adjustments, bookings, days
+  data: AppData              // settings, projects, holidays, adjustments, bookings, weekAllocations, days
   systemInfo: SystemInfo | null
   today: IsoDate             // kept current (checked every minute and on window focus)
   saveState: 'saved' | 'pending' | 'saving' | 'error'
@@ -46,11 +46,16 @@ a call that would change nothing returns `false` and records no undo step.
 | `setDayNote(date, note)` | Day comment; empty removes it |
 | `setAllocation(date, projectId, hc)` | Project hours of a day; 0 removes; duplicate rows are merged |
 | `setAllocationNote(date, projectId, note)` | Note of a project row |
-| `fillRemaining(date, projectId)` | Adds the unassigned hours to a project; returns the hours added |
+| `fillRemaining(date, projectId)` | Adds min(day's rest, week segment's rest) to a project; returns the hours added |
 | `clearAllocations(date)` | Removes all project rows of a day |
+| `setWeekAllocation(segmentStart, projectId, hc)` | Week-level hours of a project (whole week segment, no day); 0 removes; throws for a date that is not a segment start |
+| `setWeekAllocationNote(segmentStart, projectId, note)` | Note of a week-level row |
+| `clearWeekAllocations(segmentStart)` | Removes the segment's week-level rows (day hours stay) |
+| `fillWeekRemaining(segmentStart, projectId)` | Adds the segment's whole rest as week-level hours; returns the hours added |
+| `applyLikeLastWeek(segmentStart)` | Replaces the segment's week-level hours with the previous ISO week's project shares (day hours stay); one undo step; returns the plan |
 | `applyDayEntries(entries, label)` | Bulk replace for imports; one undo step, any years |
 | `addProject(input)` -> id, `updateProject`, `setProjectStatus`, `togglePinned` | Projects |
-| `deleteProject(id)` | Refuses (`false`) while a day or booking refers to it |
+| `deleteProject(id)` | Refuses (`false`) while a day, week-level row or booking refers to it |
 | `addCategory` -> id, `updateCategory`, `moveCategory(id, 'up'/'down')` | Categories |
 | `deleteCategory(id)` | Refuses (`false`) while projects use it |
 | `updateSettings(updater)` and `updateProfile`, `updateUi`, `updateBookingSettings`, `updateTimeRules`, `updateFlextimeSettings`, `updateVacationSettings`, `setTargetHcByWeekday` | Settings |
@@ -85,6 +90,7 @@ step), `flushNow()`.
 | `useVacationSummary(year)` | vacation account of a year |
 | `useBookedIndex()` | hours booked in SAP per (date, project) |
 | `useDayBookingStatus(date)` | `'none' / 'partial' / 'booked' / 'changed'` |
+| `useWeekAllocations(segmentStart)` | week-level rows of a segment (stable empty list when none) |
 | `useProjects()`, `useProjectsById()` | all projects / by id |
 | `useCategories()`, `useCategoriesById()` | categories in display order / by id |
 | `useActiveProjects()` | active projects by category order, then name |

@@ -8,6 +8,7 @@ import { computeDay } from '../rules/dayComputation'
 import type { AppData, DayEntry, IsoDate } from '../types'
 import { demoAllocations } from './demoAllocations'
 import { demoDays } from './demoDays'
+import { addDemoWeekAllocations } from './demoWeekAllocations'
 import { demoProjects } from './demoProjects'
 import { createRng } from './rng'
 
@@ -42,7 +43,8 @@ export function createDemoData(today: IsoDate): AppData {
   const earliest = plan.entries.reduce((min, e) => (e.date < min ? e.date : min), today)
   data.settings.flextime = { startBalanceHc: 1250, startDate: toIsoDate(yearOf(earliest), 1, 1) }
 
-  // Allocations: full for older days, partial / none for the most recent ones.
+  // Allocations: full for older days, partial / none for the most recent ones,
+  // a few weeks as week-level hours.
   const ctx = { settings: data.settings, holidays: holidayMap(data.holidays), today }
   const recent = plan.workDates.slice(-(UNASSIGNED_DAYS + PARTIAL_DAYS))
   const unassigned = new Set(recent.slice(PARTIAL_DAYS))
@@ -51,9 +53,10 @@ export function createDemoData(today: IsoDate): AppData {
   for (const date of plan.workDates) {
     const entry = byDate.get(date) as DayEntry
     if (unassigned.has(date)) continue
-    const worked = computeDay(date, entry, ctx).workedHc
+    const worked = computeDay(date, entry, ctx).workOnlyHc
     entry.allocations = demoAllocations(date, today, worked, rng, partial.has(date))
   }
+  addDemoWeekAllocations(data, plan.workDates, new Set(recent), byDate, ctx, today, rng)
 
   for (const entry of plan.entries) {
     const key = entry.date.slice(0, 4)

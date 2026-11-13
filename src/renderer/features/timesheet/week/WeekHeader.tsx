@@ -6,7 +6,7 @@
  */
 import { ChevronRight } from 'lucide-react'
 import { cx } from '@renderer/ui'
-import { weekRangeLabel, weekTitle } from '../logic/weekLabel'
+import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { BookingMark } from './BookingMark'
 import { LikeLastWeekButton } from './LikeLastWeekButton'
 import type { WeekModel } from './useWeekModel'
@@ -34,12 +34,12 @@ export function WeekHeader({ model, onToggle }: WeekHeaderProps) {
         <ChevronRight size={16} className={styles.chevron} aria-hidden />
         <span className={styles.title}>{title}</span>
         <span className={styles.range}>
-          {weekRangeLabel(monday, model.saturdayHasData, model.sundayHasData)}
+          {segmentRangeLabel(model.segment, model.saturdayHasData, model.sundayHasData)}
         </span>
       </button>
       <span className={styles.actions}>
         <LikeLastWeekButton model={model} />
-        <WeekMenu monday={monday} dates={model.days.map((d) => d.date)} />
+        <WeekMenu segment={model.segment} />
       </span>
       <WeekFigures summary={summary} />
       <span className={styles.status}>

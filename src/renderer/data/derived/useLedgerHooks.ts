@@ -6,7 +6,7 @@ import {
   type DayBookingStatus
 } from '@shared/booking'
 import { flextimeBalance, vacationSummary, type VacationSummary } from '@shared/rules'
-import type { Hc, IsoDate } from '@shared/types'
+import type { Allocation, Hc, IsoDate } from '@shared/types'
 import { useAppStore } from '../store'
 import { useDayEntry } from './useDayHooks'
 
@@ -43,6 +43,13 @@ export function useVacationSummary(year: number): VacationSummary {
 export function useBookedIndex(): BookedIndex {
   const bookings = useAppStore((s) => s.data.bookings)
   return useMemo(() => bookedIndex(bookings), [bookings])
+}
+
+const NO_ALLOCATIONS: Allocation[] = []
+
+/** Week-level project hours of the segment starting at `segmentStart` (stable empty list when none). */
+export function useWeekAllocations(segmentStart: IsoDate): Allocation[] {
+  return useAppStore((s) => s.data.weekAllocations[segmentStart] ?? NO_ALLOCATIONS)
 }
 
 /** 'none' | 'partial' | 'booked' | 'changed' for one day. */

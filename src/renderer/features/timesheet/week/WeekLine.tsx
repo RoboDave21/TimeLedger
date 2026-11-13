@@ -7,7 +7,7 @@
 import { ChevronRight } from 'lucide-react'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { cx, SplitBar } from '@renderer/ui'
-import { weekRangeLabel, weekTitle } from '../logic/weekLabel'
+import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { BookingMark } from './BookingMark'
 import type { WeekModel } from './useWeekModel'
 import { WeekFigures } from './WeekFigures'
@@ -20,13 +20,13 @@ export interface WeekLineProps {
 }
 
 export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
-  const { monday, summary } = model
+  const { monday, start, summary } = model
   const title = weekTitle(monday)
-  const range = weekRangeLabel(monday, model.saturdayHasData, model.sundayHasData)
+  const range = segmentRangeLabel(model.segment, model.saturdayHasData, model.sundayHasData)
   const hasHours = summary.workedHc > 0 || summary.assignedHc > 0
   const share = hasHours ? `, ${summary.sharePct ?? 0}% on projects` : ''
   return (
-    <div className={styles.line} data-week={monday}>
+    <div className={styles.line} data-week={start}>
       <button
         type="button"
         className={cx(styles.cells, styles.cellsAll)}
@@ -43,7 +43,7 @@ export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
             total={summary.workedHc}
             segments={summary.byProject.map((p) => ({
               key: p.projectId,
-              value: p.hc,
+              value: p.totalHc,
               color: colors.get(p.projectId) ?? PROJECT_OTHER_COLOR
             }))}
           />

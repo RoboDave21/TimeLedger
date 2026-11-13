@@ -4,6 +4,12 @@ How TimeLedger prepares the SAP time sheet: which period is booked, how hours ar
 summed per project, what counts as already booked and how the table is copied.
 Code: `src/shared/booking/`.
 
+**Week-level hours** (hours assigned to a project for a whole week segment, stored in
+`weekAllocations` under the segment start - see `docs/features/data-storage.md`)
+count as **dated on their segment start**: a period includes them exactly when it
+contains that date. A week segment is the part of an ISO week inside one calendar
+month, so a calendar month always contains the start of each of its segments.
+
 ## Periods (`period.ts`)
 
 A `BookingPeriod` is `{ kind: 'day' | 'week' | 'month' | 'custom', range }`.
@@ -31,10 +37,16 @@ filled in (default `"{lastName}: {period}"` -> `Doe: Oktober 2026`). For categor
 with `appendProjectNameToText` (cost-center items such as Meetings) ` - <project
 name>` is appended. Line breaks in names become single spaces.
 
-## Already booked (`booked.ts`)
+## Already booked (`booked.ts`, `segmentStatus.ts`)
 
-Each `BookingRecord` stores per-(date, project) `items`. `bookedIndex` sums the
-items of all records. Day status compared with the current allocations:
+Each `BookingRecord` stores per-(date, project) `items`. Items of week-level hours
+carry `scope: 'week'` and are tracked apart from a day allocation of the same project
+on the same date; items without a scope (also every record written before week-level
+hours existed) are day allocations. `bookedIndex` sums the items of all records per
+(date, project, scope); `bookedHc(index, date, project, scope?)` and
+`bookedOnDate(index, date, scope?)` read it (scope defaults to `'day'`).
+Status compared with the current allocations (`compareBooked`), for a day
+(`dayBookingStatus`) or for a segment's week-level hours (`weekLevelBookingStatus`):
 
 - `none` - nothing booked for the day
 - `booked` - every allocation equals its booked hours, nothing else booked
@@ -42,21 +54,34 @@ items of all records. Day status compared with the current allocations:
   allocation was removed after booking)
 - `partial` - anything else (something booked, something still open)
 
+`segmentBookingStatus(data, segment, index)` (pure core `segmentBookingStatusOf`)
+covers a week segment: its days' allocations plus its week-level hours. Only parts
+with hours or bookings count: `changed` if any part changed after booking, `booked`
+if all match, `partial` if some are booked, else `none` (`combineBookingStatuses`).
+
 ## Aggregation (`aggregate.ts`)
 
 `buildBooking(data, period, { onlyUnbooked }, today)`:
 
-1. Per day and project: allocated hours (duplicate rows summed).
-2. With `onlyUnbooked`, already booked hours are subtracted. A negative difference
-   produces a `bookedMoreThanAllocated` warning (with date and hours) and contributes
-   nothing - SAP corrections are left to the user.
+1. Per day and project: allocated hours (duplicate rows summed); plus, for every
+   date that is a segment start, the segment's week-level hours as items with
+   `scope: 'week'` (`items.ts`, `collectBookingItems`).
+2. With `onlyUnbooked`, already booked hours of the same scope are subtracted. A
+   negative difference produces a `bookedMoreThanAllocated` warning (with date, hours
+   and `scope: 'week'` for week-level hours) and contributes nothing - SAP
+   corrections are left to the user.
 3. Items are summed per project into one `BookingLine` per project with hours > 0,
    sorted by category `sortIndex`, then project name.
 4. Warnings: `missingCode` (empty receiver; the line is still included) and
    `unknownProject` (allocation to a deleted project; left out of lines and items).
-5. Period totals (`workedHc`, `allocatedHc`, `unassignedHc`, `unassignedDates`,
-   `alreadyBookedHc`) do not depend on `onlyUnbooked`. Unassigned hours count only
-   days up to today.
+5. Period totals (`periodTotals.ts`: `workedHc`, `allocatedHc`, `unassignedHc`,
+   `unassignedDates`; plus `alreadyBookedHc`) do not depend on `onlyUnbooked`.
+   Worked is the owner's Worked (without doctor's visits). Allocated includes the
+   week-level hours dated in the period. Unassigned hours count only days up to
+   today and are computed **per week segment**: worked - day allocations - the
+   segment's week-level hours (if its start is in the period), not below 0;
+   `unassignedDates` lists the days with their own rest in segments that still have
+   a rest.
 
 Line fields: name = project name, sending cost center and activity type from the
 profile, receiver = project code, unit `h`, personnel number from the profile, text

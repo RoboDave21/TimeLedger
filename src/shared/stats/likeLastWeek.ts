@@ -1,61 +1,91 @@
-import type { Hc } from '../types'
-import { distributeTotal, roundToStep } from './distribute'
+import { addDays, eachDay } from '../calendar/dates'
+import type { WeekSegment } from '../calendar/monthSegments'
+import { getDayEntry, makeDayContext, weekAllocationsInRange } from '../rules/context'
+import { computeDay } from '../rules/dayComputation'
+import type { AppData, Hc, IsoDate } from '../types'
 
 /**
- * "Like last week": every project gets the same share of this week's worked
- * hours as it had last week. Project week total = share x this week's worked
- * hours, rounded to 0.25 h; each total is then spread over the days with the
- * distribution rule (distributeTotal), biggest project first, each day's free
- * hours shrinking as projects are placed. Existing allocations of this week
- * are replaced, so they are not counted as taken.
+ * "Like last week": every project gets the same share of this segment's
+ * worked hours as it had in the previous ISO week (taken as a whole: day
+ * allocations plus the week-level allocations of its segments). The result
+ * is a set of week-level allocations - nothing is spread over the days.
+ * Each project's hours = share x this segment's worked hours, rounded to
+ * 0.25 h; biggest project first, the total never exceeds `capHc` (the last
+ * project may get an odd remainder).
  */
+
+/** Step for "Like last week": 0.25 h. */
+export const STEP_HC: Hc = 25
+
+/** Rounds to the nearest 0.25 h (half up). */
+export function roundToStep(hc: Hc): Hc {
+  return Math.round(hc / STEP_HC) * STEP_HC
+}
 
 export interface LikeLastWeekInput {
   /** Hours per project in the previous week (only projects that may be used). */
   previousByProject: ReadonlyMap<string, Hc>
   /** Worked hours of the previous week (0 = use the allocated sum as the base). */
   previousWorkedHc: Hc
-  /** Worked hours per day of this week (the days that can take hours). */
-  workedByDay: readonly Hc[]
-}
-
-export interface LikeLastWeekPlan {
-  /** projectId -> hours per day (same order as workedByDay). */
-  byProject: Map<string, Hc[]>
-  /** projectId -> week total that was aimed for. */
-  totals: Map<string, Hc>
-}
-
-/** Week totals per project, biggest first. */
-export function likeLastWeekTotals(
-  previousByProject: ReadonlyMap<string, Hc>,
-  previousWorkedHc: Hc,
+  /** Worked hours of this segment. */
   thisWorkedHc: Hc
-): Map<string, Hc> {
+  /** Most hours the plan may assign in total (worked minus the segment's day allocations). */
+  capHc: Hc
+}
+
+/** Week-level hours per project, biggest first (Map keeps the order). */
+export function planLikeLastWeek(input: LikeLastWeekInput): Map<string, Hc> {
+  const { previousByProject, previousWorkedHc, thisWorkedHc } = input
   let allocated = 0
   for (const hc of previousByProject.values()) allocated += hc
   const base = previousWorkedHc > 0 ? previousWorkedHc : allocated
   const out = new Map<string, Hc>()
   if (base <= 0 || thisWorkedHc <= 0) return out
+  let left = Math.max(0, input.capHc)
   const sorted = [...previousByProject.entries()]
     .filter(([, hc]) => hc > 0)
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
   for (const [id, hc] of sorted) {
-    const total = roundToStep((hc * thisWorkedHc) / base)
-    if (total > 0) out.set(id, total)
+    const total = Math.min(left, roundToStep((hc * thisWorkedHc) / base))
+    if (total <= 0) continue
+    out.set(id, total)
+    left -= total
   }
   return out
 }
 
-export function planLikeLastWeek(input: LikeLastWeekInput): LikeLastWeekPlan {
-  const thisWorked = input.workedByDay.reduce((a, b) => a + b, 0)
-  const totals = likeLastWeekTotals(input.previousByProject, input.previousWorkedHc, thisWorked)
-  const free = input.workedByDay.map((w) => Math.max(0, w))
-  const byProject = new Map<string, Hc[]>()
-  for (const [id, total] of totals) {
-    const { values } = distributeTotal(free, total)
-    values.forEach((v, i) => (free[i] -= v))
-    if (values.some((v) => v > 0)) byProject.set(id, values)
+export interface LikeLastWeekSource {
+  /** Hours per active project in the previous ISO week (day + week-level). */
+  previousByProject: Map<string, Hc>
+  /** Worked hours (without doctor's visits) of the previous ISO week. */
+  previousWorkedHc: Hc
+}
+
+/** What "Like last week" copies for `segment`: the ISO week before the segment's week. */
+export function likeLastWeekSource(
+  data: AppData,
+  segment: WeekSegment,
+  today: IsoDate
+): LikeLastWeekSource {
+  const from = addDays(segment.monday, -7)
+  const to = addDays(segment.monday, -1)
+  const active = new Set(
+    data.projects.projects.filter((p) => p.status === 'active').map((p) => p.id)
+  )
+  const previousByProject = new Map<string, Hc>()
+  const add = (projectId: string, hc: Hc): void => {
+    if (hc <= 0 || !active.has(projectId)) return
+    previousByProject.set(projectId, (previousByProject.get(projectId) ?? 0) + hc)
   }
-  return { byProject, totals }
+  const ctx = makeDayContext(data, today)
+  let previousWorkedHc = 0
+  for (const date of eachDay({ from, to })) {
+    const entry = getDayEntry(data, date)
+    previousWorkedHc += computeDay(date, entry, ctx).workOnlyHc
+    for (const a of entry?.allocations ?? []) add(a.projectId, a.hc)
+  }
+  for (const w of weekAllocationsInRange(data, from, to)) {
+    for (const a of w.allocations) add(a.projectId, a.hc)
+  }
+  return { previousByProject, previousWorkedHc }
 }

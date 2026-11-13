@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { bookedIndex } from '@shared/booking'
+import { weekSegmentOf } from '@shared/calendar'
 import { dayEntry, iv, testData, withDays } from '@shared/demo'
 import { computeRange } from '@shared/rules'
-import type { BookingsDoc, DayEntry } from '@shared/types'
+import type { DayEntry } from '@shared/types'
 import {
+  offLabel,
+  projectHcIn,
   projectHcOn,
   projectNoteOn,
   projectWeekHc,
-  offLabel,
   summarizeWeek,
-  weekBookingStatus,
   weekOvertimeHc
 } from './weekSummary'
 
 const MON = '2026-11-09'
-const dates = ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13']
+const NO_BOOKINGS = bookedIndex({ records: [] })
 
 function entry(date: string, rows: [string, number, string?][]): DayEntry {
   return dayEntry(date, [iv('08:00', '12:00')], {
@@ -25,36 +26,46 @@ function entry(date: string, rows: [string, number, string?][]): DayEntry {
 }
 
 describe('summarizeWeek', () => {
-  it('sums worked, target, flextime and open/over hours per day', () => {
+  it('sums worked, target, overtime and hours on projects (day and week-level)', () => {
     const data = withDays(testData('2026-11-13'), [
-      entry('2026-11-09', [['a', 100]]), // 4 h worked, 3 h open
-      entry('2026-11-10', [['a', 500]]) // 4 h worked, 1 h over
+      entry('2026-11-09', [['a', 100]]), // 4 h worked
+      entry('2026-11-10', [['a', 300]]) // 4 h worked
     ])
     const days = computeRange(data, { from: MON, to: '2026-11-15' }, '2026-11-13')
     const entries = days.map((d) => data.days['2026']?.[d.date])
-    const s = summarizeWeek(days, entries, bookedIndex({ records: [] }))
+    const s = summarizeWeek(
+      weekSegmentOf(MON),
+      days,
+      entries,
+      [{ projectId: 'b', hc: 200 }],
+      NO_BOOKINGS
+    )
     expect(s.workedHc).toBe(800)
-    expect(s.assignedHc).toBe(600)
+    expect(s.dayAssignedHc).toBe(400)
+    expect(s.weekAssignedHc).toBe(200)
     expect(s.restHc).toBe(200)
-    expect(s.overHc).toBe(100)
     expect(s.sharePct).toBe(75)
-    expect(s.byProject).toEqual([{ projectId: 'a', hc: 600 }])
+    expect(s.byProject).toEqual([
+      { projectId: 'a', dayHc: 400, weekHc: 0, totalHc: 400 },
+      { projectId: 'b', dayHc: 0, weekHc: 200, totalHc: 200 }
+    ])
     expect(s.booking).toBe('none')
     expect(s.offLabel).toBeNull()
     // Only Monday and Tuesday have times: the target of the other days does not count.
-    expect(s.targetHc).toBe(days[0].targetHc + days[1].targetHc)
-    expect(s.flexDeltaHc).toBe(days.reduce((t, d) => t + d.flexDeltaHc, 0))
-    expect(s.absenceCreditHc).toBe(0)
-    expect(weekOvertimeHc(s)).toBe(s.flexDeltaHc)
+    expect(s.targetHc).toBe(1700)
+    expect(s.overtimeHc).toBe(-900)
+    expect(weekOvertimeHc(s)).toBe(-900)
   })
 
   it('shows no overtime for a week without data', () => {
     const data = testData('2026-11-13')
     const days = computeRange(data, { from: MON, to: '2026-11-15' }, '2026-11-13')
     const s = summarizeWeek(
+      weekSegmentOf(MON),
       days,
       days.map(() => undefined),
-      bookedIndex({ records: [] })
+      [],
+      NO_BOOKINGS
     )
     expect(weekOvertimeHc(s)).toBeNull()
   })
@@ -70,44 +81,10 @@ describe('project hours', () => {
   it('sums duplicate rows and finds the note', () => {
     expect(projectHcOn(e1, 'a')).toBe(150)
     expect(projectHcOn(undefined, 'a')).toBe(0)
+    expect(projectHcIn([{ projectId: 'a', hc: 75 }], 'a')).toBe(75)
     expect(projectNoteOn(e1, 'a')).toBe('Workshop')
     expect(projectNoteOn(e2, 'a')).toBeUndefined()
     expect(projectWeekHc([e1, undefined, e2], 'a')).toBe(450)
-  })
-})
-
-describe('weekBookingStatus', () => {
-  const entries = [
-    entry(dates[0], [['a', 400]]),
-    entry(dates[1], [['a', 400]]),
-    undefined,
-    undefined,
-    undefined
-  ]
-  function doc(items: { date: string; projectId: string; hc: number }[]): BookingsDoc {
-    return {
-      records: [{ id: 'r', createdAt: '', from: MON, to: MON, periodLabel: '', lines: [], items }]
-    }
-  }
-  it('is none without bookings', () => {
-    expect(weekBookingStatus(dates, entries, bookedIndex({ records: [] }))).toBe('none')
-  })
-  it('is partial when only some days are booked', () => {
-    const idx = bookedIndex(doc([{ date: dates[0], projectId: 'a', hc: 400 }]))
-    expect(weekBookingStatus(dates, entries, idx)).toBe('partial')
-  })
-  it('is booked when every day with hours matches', () => {
-    const idx = bookedIndex(
-      doc([
-        { date: dates[0], projectId: 'a', hc: 400 },
-        { date: dates[1], projectId: 'a', hc: 400 }
-      ])
-    )
-    expect(weekBookingStatus(dates, entries, idx)).toBe('booked')
-  })
-  it('is changed when a day has less than was booked', () => {
-    const idx = bookedIndex(doc([{ date: dates[0], projectId: 'a', hc: 500 }]))
-    expect(weekBookingStatus(dates, entries, idx)).toBe('changed')
   })
 })
 

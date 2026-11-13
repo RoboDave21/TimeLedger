@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dayBookingStatus, bookedIndex } from '../booking/booked'
+import { segmentBookingStatus } from '../booking/segmentStatus'
 import { addDays } from '../calendar/dates'
+import { weekSegmentOf } from '../calendar/monthSegments'
+import { summarizeSegment } from '../stats/segmentSummary'
 import { computeRange } from '../rules/range'
 import { flextimeBalance } from '../rules/flextime'
 import { vacationSummary } from '../rules/vacation'
@@ -63,11 +66,35 @@ describe('createDemoData', () => {
     expect(days.filter((x) => x.absenceType === 'vacation').length).toBeGreaterThanOrEqual(4)
     expect(days.some((x) => x.absenceType === 'flextime')).toBe(true)
     expect(days.some((x) => x.absenceType === 'sick')).toBe(true)
-    const unassigned = days.filter((x) => x.unassignedHc > 0)
+    // Days with a rest, not counting weeks whose rest is covered by week-level hours.
+    const unassigned = days.filter(
+      (x) => x.unassignedHc > 0 && d.weekAllocations[weekSegmentOf(x.date).range.from] === undefined
+    )
     expect(unassigned.length).toBeGreaterThanOrEqual(6)
     expect(unassigned.length).toBeLessThanOrEqual(12)
     expect(vacationSummary(d, 2026, TODAY).plannedHc).toBeGreaterThan(0)
     expect(Number.isInteger(flextimeBalance(d, TODAY, TODAY))).toBe(true)
+  })
+
+  it('has a few weeks with week-level hours, one of them split between two months', () => {
+    const d = createDemoData(TODAY)
+    const starts = Object.keys(d.weekAllocations).sort()
+    expect(starts.length).toBeGreaterThanOrEqual(3)
+    const segments = starts.map((s) => weekSegmentOf(s))
+    expect(segments.every((s) => s.range.from === starts[segments.indexOf(s)])).toBe(true)
+    expect(segments.some((s) => s.partial)).toBe(true)
+    for (const s of segments) {
+      const summary = summarizeSegment(d, s, TODAY)
+      expect(summary.weekAssignedHc).toBeGreaterThan(0)
+      expect(summary.overAssignedHc).toBe(0)
+    }
+    // One week mixes day and week-level hours.
+    expect(
+      segments.some((s) => {
+        const summary = summarizeSegment(d, s, TODAY)
+        return summary.dayAssignedHc > 0 && summary.weekAssignedHc > 0
+      })
+    ).toBe(true)
   })
 
   it('has a booking record for the last complete month', () => {
@@ -78,7 +105,11 @@ describe('createDemoData', () => {
     expect(record?.periodLabel).toBe('Oktober 2026')
     expect(record?.lines.length).toBeGreaterThan(3)
     const index = bookedIndex(d.bookings)
-    expect(dayBookingStatus(d.days['2026']?.['2026-10-14'], index)).toBe('booked')
+    expect(dayBookingStatus(d.days['2026']?.['2026-10-07'], index)).toBe('booked')
+    for (const date of ['2026-10-07', '2026-10-14', '2026-10-21', '2026-10-28']) {
+      expect(segmentBookingStatus(d, weekSegmentOf(date), index)).toBe('booked')
+    }
+    expect(record?.items.some((i) => i.scope === 'week')).toBe(true)
   })
 
   it('stays consistent for other dates', () => {

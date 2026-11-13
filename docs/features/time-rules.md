@@ -24,6 +24,39 @@ Code: `src/shared/rules/` (start at `dayComputation.ts`). All parameters come fr
 - A past working day without any time data does **not** reduce the flextime balance
   (so a forgotten entry does not wreck the balance); it is flagged as `noData`.
 
+## Worked, Target, Absence, Overtime (the owner's figures)
+
+These four figures are what the timesheet shows. They are the owner's own definition
+and differ on purpose from the flextime balance:
+
+- **Worked** - time actually worked. A doctor's visit (interval kind `paidAbsence`,
+  shown as "Doctor's visit") is credited by the time system, but it is *not* worked
+  time. Worked = credited hours - doctor's visits. Only Worked can be assigned to
+  projects.
+- **Absence** - vacation + sick leave + time off in lieu (a flextime day off, part
+  of one, or `flextime` intervals) + doctor's visits (+ the old "other paid leave").
+- **Target** - the scheduled working time of the day (0 on public holidays) minus the
+  absences, never below 0.
+- **Overtime** - Worked - Target: the overtime *earned*. A day without any time data
+  counts 0.
+
+How this differs from the flextime balance: a flextime day off covers the whole
+target, so its **Overtime is 0**, while the **flextime balance still drops** by the
+day's schedule (that is what "time off in lieu" uses up). On all other days the two
+are equal: vacation, sick leave and doctor's visits are neutral for both.
+
+| Day | Worked | Absence | Target | Overtime | Flextime change |
+| --- | ------ | ------- | ------ | -------- | --------------- |
+| Mon, 8.13 h worked | 8.13 | 0 | 8.5 | -0.37 | -0.37 |
+| Mon, vacation | 0 | 8.5 | 0 | 0 | 0 |
+| Mon, flextime day off | 0 | 8.5 | 0 | 0 | **-8.5** |
+| Mon, 4 h work + 4.5 h flextime interval | 4 | 4.5 | 4 | 0 | **-4.5** |
+| Mon, 8.5 h incl. 2 h doctor's visit | 6.5 | 2 | 6.5 | 0 | 0 |
+| Holiday, 2 h worked | 2 | 0 | 0 | +2 | +2 |
+
+When figures are summed (week, month, any range), the target counts only days with
+time data - like the overtime - so Worked - Target = Overtime always adds up.
+
 ## Rule list (`computeDay`)
 
 1. Intervals with `end !== null` and `end > start` are used. Open intervals
@@ -49,9 +82,19 @@ Code: `src/shared/rules/` (start at `dayComputation.ts`). All parameters come fr
 9. `flexDeltaHc = workedHc + absenceCreditHc - targetHc` - except when the day has no
    time data (no closed valid interval, no absence, no override): then 0, and a
    `noData` issue if it is a non-holiday day with target > 0 before today.
-10. `allocatedHc` = sum of allocations; `unassignedHc = max(0, worked - allocated)`
-    (issue `unassigned` only for days up to today); `overAllocatedHc =
-    max(0, allocated - worked)` (issue `overAllocated`).
+10. `allocatedHc` = sum of the day's allocations; `unassignedHc = max(0, workOnly -
+    allocated)` (issue `unassigned` only for days up to today); `overAllocatedHc =
+    max(0, allocated - workOnly)` (issue `overAllocated`). Week-level hours
+    (`weekAllocations`) are not tied to a day and do not change these; see the
+    segment summary in `docs/features/statistics-logic.md`.
+11. The owner's figures: `doctorHc` = credited minutes of `paidAbsence` intervals after
+    frame clipping, as hours; `workOnlyHc = max(0, workedHc - doctorHc)`;
+    `absenceByKind` = `{ vacation, sick, flextimeOff, doctor, other }` (full-day
+    absences cover `targetHc`, partial ones their `hc`; `flextimeOff` adds the
+    frame-clipped minutes of `flextime` intervals; `other` = `otherPaid`);
+    `absenceHc` = their sum; `effectiveTargetHc = max(0, targetHc - absenceHc)`;
+    `overtimeHc = workOnlyHc - effectiveTargetHc`, 0 when the day has no time data
+    (`hasTimeData` = closed valid interval, absence or override).
 
 `hasData` (for the UI) is broader: any interval (even open), absence, override or
 allocation.
@@ -70,9 +113,10 @@ allocation.
 
 | File | Purpose |
 | ---- | ------- |
-| `rules/context.ts` | `DayContext`, `makeDayContext`, `getDayEntry`, `entriesInRange` |
+| `rules/context.ts` | `DayContext`, `makeDayContext`, `getDayEntry`, `entriesInRange`, `getWeekAllocations`, `weekAllocationsInRange` |
 | `rules/intervals.ts` | rules 1-5 (frame clipping, breaks) |
-| `rules/dayComputation.ts` | `computeDay`, `DayComputed`, rules 6-10 |
+| `rules/dayComputation.ts` | `computeDay`, `DayComputed`, rules 6-11 |
+| `rules/absenceFigures.ts` | `absenceByKind`, `sumAbsence`, `addAbsence` (rule 11) |
 | `rules/range.ts` | `computeRange` (one result per calendar day) |
 | `rules/flextime.ts` | `flextimeBalance`, `flextimeSeries` |
 | `rules/vacation.ts` | `vacationSummary` |
