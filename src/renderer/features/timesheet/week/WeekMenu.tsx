@@ -40,7 +40,7 @@ export function WeekMenu({ segment }: WeekMenuProps) {
         { type: 'separator' },
         {
           label: t('timesheet.week.book'),
-          onSelect: () => goTo('booking', { date: segment.range.from })
+          onSelect: () => goTo('booking', { date: segment.range.from, periodKind: 'week' })
         }
       ]}
       trigger={(props) => (

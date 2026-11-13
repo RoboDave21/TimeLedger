@@ -77,6 +77,7 @@ export const undo = {
   removeCorrection: 'Remove correction',
   markBooked: 'Mark as booked',
   removeBooking: 'Remove booking',
+  acceptBookingChanges: 'Accept changed hours',
   changeSettings: 'Change settings',
   editProfile: 'Edit profile',
   changeDisplay: 'Change display settings',
@@ -85,6 +86,18 @@ export const undo = {
   changeFlextime: 'Change flextime settings',
   changeVacation: 'Change vacation settings',
   changeTargets: 'Change target hours'
+}
+
+/** Column names of the SAP booking table (shown as headers and in the copied header row). */
+export const bookingColumns = {
+  name: 'Name',
+  sendingCostCenter: 'Sending cost center',
+  activityType: 'Activity type',
+  receiver: 'Receiver',
+  hours: 'Hours',
+  unit: 'Unit',
+  personnelNo: 'Personnel no.',
+  text: 'Text'
 }
 
 /** Messages of input errors the user can cause (programming errors stay English). */

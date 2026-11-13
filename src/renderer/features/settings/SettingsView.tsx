@@ -3,7 +3,8 @@
  * Every field applies and saves immediately (and is one undo step); invalid
  * input is marked and not saved. Docs: docs/features/settings.md.
  */
-import type { ComponentType } from 'react'
+import { useEffect, type ComponentType } from 'react'
+import { useNav } from '@renderer/app/navStore'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { BookingSection } from './sections/BookingSection'
 import { DataSection } from './sections/DataSection'
@@ -14,7 +15,12 @@ import { TimeRulesSection } from './sections/TimeRulesSection'
 import { VacationSection } from './sections/VacationSection'
 import { WorkingTimeSection } from './sections/WorkingTimeSection'
 import { SettingsNav } from './SettingsNav'
-import { useSettingsUi, type SettingsSectionId } from './state/settingsUi'
+import {
+  SETTINGS_SECTIONS,
+  showSection,
+  useSettingsUi,
+  type SettingsSectionId
+} from './state/settingsUi'
 import styles from './SettingsView.module.css'
 
 const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
@@ -29,8 +35,19 @@ const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   data: DataSection
 }
 
+function isSection(value: string | undefined): value is SettingsSectionId {
+  return (SETTINGS_SECTIONS as readonly string[]).includes(value ?? '')
+}
+
 export function SettingsView() {
   const section = useSettingsUi((s) => s.section)
+  const params = useNav((s) => s.params)
+
+  // "Change format" and similar links from other screens open a given section.
+  useEffect(() => {
+    if (isSection(params.section)) showSection(params.section)
+  }, [params])
+
   const Section = SECTION_COMPONENTS[section]
   return (
     <div className={styles.view}>

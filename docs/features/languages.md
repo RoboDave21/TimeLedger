@@ -140,6 +140,19 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Public holidays | Feiertage |
 | SAP booking format | SAP-Buchungsformat |
 | Copy for SAP | Für SAP kopieren |
+| Period | Zeitraum |
+| Month / Week / Day / Custom range | Monat / Woche / Tag / Freier Zeitraum |
+| To book now | Jetzt zu buchen |
+| Already booked | Bereits gebucht |
+| Only hours not booked yet | Nur noch nicht gebuchte Stunden |
+| Mark as booked | Als gebucht markieren |
+| Posting date | Buchungsdatum |
+| Text for this booking | Text für diese Buchung |
+| History (of bookings) | Verlauf |
+| Take back this booking | Buchung zurücknehmen |
+| Copy again | Erneut kopieren |
+| Change format | Format ändern |
+| Receiver (SAP) | Empfänger |
 | Appearance | Darstellung |
 | Theme | Farbschema |
 | Language | Sprache |

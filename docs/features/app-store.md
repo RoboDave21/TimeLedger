@@ -62,7 +62,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `ensureHolidayYears(years)` | Generates missing holiday years; **no** undo step (applied to history too) |
 | `addHoliday`, `removeHoliday`, `regenerateHolidayYear(year)` | Holiday list |
 | `addAdjustment(kind, input)` -> id, `updateAdjustment(kind, id, patch)`, `removeAdjustment(kind, id)` | Flextime/vacation corrections |
-| `addBookingRecord(record)`, `removeBookingRecord(id)` | "Entered in SAP" records |
+| `addBookingRecord(record)`, `removeBookingRecord(id)` | "Entered in SAP" records (also correcting records; the Booking screen wraps them in `batch('acceptBookingChanges' / 'removeBooking', ...)`) |
 | `initStore()` | Load, generate holiday years, start saving and the date watch (safe to call twice) |
 | `replaceAllData(data)` | Replace everything (backup import); clears history |
 | `reloadFromDisk()` | Re-read the data folder (after moving it) |

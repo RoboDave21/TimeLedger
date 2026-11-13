@@ -43,8 +43,6 @@ export const shell: Messages['shell'] = {
   vacationDaysTip:
     'Etwa {days} Tage übrig in diesem Jahr (1 Tag = {dayHours} h), geplante Tage eingerechnet',
   placeholders: {
-    booking:
-      'SAP-Buchung für einen Zeitraum vorbereiten, im SAP-Format kopieren und als erfasst markieren.',
     insights:
       'Summen, Verläufe, Gleitzeit und Urlaub über die Zeit, und wohin deine Stunden gehen.',
     import:

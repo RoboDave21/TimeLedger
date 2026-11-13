@@ -52,6 +52,8 @@ reverts), not per keystroke. Invalid input is marked red and not saved.
    unchecked); **Include a header row**; and **one copied line** as a small table built
    with the real `bookingCell` from the profile, the first active project with a code
    and 8.5 h (`logic/sapPreview.ts`).
+   Other screens can open this section directly: `goTo('settings', { section: 'booking' })`
+   (the Booking screen's **Change format**); `SettingsView` reacts to `params.section`.
 8. **Appearance** - theme (System / Light / Dark), language (System (Deutsch) / English /
    Deutsch), show weekends. The same settings as the sidebar buttons and the timesheet
    switch.

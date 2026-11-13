@@ -46,3 +46,30 @@ fill the rest of the days they belong to. Considered: spreading them over the da
 (rejected by the owner), dating them on the Thursday or the last day (rejected: the
 start date is the stored key, and a month always contains the start of each of its
 segments).
+
+## 2026-11-13 - Booking screen: decisions
+
+- **"Accept the current values" writes a correcting record, not an edit.** Records
+  stay snapshots of what was entered in SAP; the correction is a separate record with
+  negative items (no new field, so no data format change - `isCorrectionRecord`
+  recognises it). Taking back the original record also takes back the corrections
+  made for it later (`dependentCorrections`), otherwise the booked sum would go below
+  zero and more than the assigned hours would show up as "to book".
+- **"Mark as booked" always records only the hours not booked yet**, also when the
+  switch "Only hours not booked yet" is off (the table then shows booked hours too).
+  Recording the whole table would book those hours twice; the confirmation says so.
+- **The text override replaces the whole text of every line**, including the
+  " - <project name>" suffix of cost-center items (as in the old Excel, where the
+  typed text was used as it is). The hint below the field says which rule applies.
+- **The table shows cells exactly as copied** (`bookingCell`, SAP decimal separator
+  also in the English UI), so what the user sees is what lands in SAP.
+- **The screen chooses the period anew each time it opens** (latest month with
+  unbooked hours, or what the Timesheet asked for) and resets the switch and the text
+  override; a booking is a short task, a stale period or a forgotten override would
+  be more confusing than helpful.
+- **Over-assignment is reported per week segment** (as in the Timesheet's week lines
+  and month panel), not per day.
+- **Custom range dates sit in the page header**, not the top bar: in German at
+  1100 px two date fields next to the period kinds pushed the status chips out.
+- **Record timestamps are local time without a zone** ("2026-11-13T16:05:00"), as the
+  demo data already did; timestamps with a zone are converted for display.

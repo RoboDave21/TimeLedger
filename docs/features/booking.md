@@ -1,0 +1,105 @@
+# SAP Booking screen
+
+The screen where the hours assigned in the Timesheet become SAP lines: pick a period,
+see exactly the lines that go into SAP, copy them, and tick the period off once they
+are entered. The rules behind every number (periods, labels, what counts as booked,
+the copied format) are in `docs/features/booking-logic.md`. Code:
+`src/renderer/features/booking/`. Decisions: `docs/history/booking.md`.
+
+## What the user sees
+
+- **Top bar:** Month (default) / Week / Day / Custom range, previous / next, and the
+  period's label exactly as it appears in the SAP text ("Oktober 2026", "KW34 August
+  2026", "21.08.2026"; `periodLabel` with `settings.booking.periodLanguage`). Below
+  1280 px window width the label is hidden there (the page heading shows it).
+  Switching the kind stays near the same dates: today if the period contains it,
+  otherwise the period's first day; a custom range starts as the current range.
+- **Which period opens:** each time the screen is opened it picks the most recent
+  month that has hours on projects not booked yet (the current month if there is
+  none; later months are ignored). From the Timesheet, **Book October** opens that
+  month and **Book this week** (week menu) opens that ISO week
+  (`goTo('booking', { date, periodKind: 'week' })`). The switch and the text below
+  start from their defaults each time the screen opens.
+- **Header:** the period label as heading with its booking state (Not booked / Partly
+  booked / Booked / Changed after booking), the dates (for a custom range: From / To
+  fields instead) and the **Posting date** (last day of the period, "30.11.2026" as
+  SAP expects it) with a copy button.
+- **Figures** in one row, each labelled: Worked, On projects, Rest (stays on the cost
+  center - neutral, never a warning), Already booked and the prominent **To book now**
+  (the table total). With the switch off it reads **In the table** ("booked hours
+  included").
+- **Things that need attention** (only when they exist, above the table):
+  - *More hours assigned than worked* - the danger banner names each week with the
+    filled "0.5 over" badge and a link to the Timesheet. Copying stays possible; the
+    "Mark as booked" confirmation repeats the warning.
+  - *Project without a receiver* - one banner per project, with **Edit project**
+    (`ProjectFormDialog`).
+  - *Changed after booking* - per project and date (or whole week) the booked value,
+    the current value and the difference, the sentence that SAP needs a manual
+    correction, and **Accept the current values**: it records a correcting booking
+    (negative hours, `createCorrectionRecord`) so TimeLedger and SAP agree again once
+    SAP has been corrected. One undo step.
+- **Quiet notes:** when the period cuts through a week segment with whole-week hours
+  (typical for a day, possible for a custom range) one line names the week, its hours
+  and the day they are counted on - "in this table" or "booked with the period that
+  contains that day". When the period reaches into today or the future: "hours may
+  still change".
+- **The booking table** - exactly what "Copy for SAP" copies: the columns chosen in
+  Settings in SAP order with the SAP column labels, cells formatted with the SAP
+  decimal separator (even in the English UI), one row per project, plus the total.
+  **Change format** opens Settings > SAP booking format. Every column header has a
+  quiet copy button for just that column (one value per line). A row (click, or its
+  chevron button) expands to the days and whole-week entries its hours come from;
+  a click on one opens the Timesheet at that date. A missing receiver shows a
+  "missing" badge in its cell.
+- **Only hours not booked yet** (on by default) subtracts what is already booked.
+  When nothing in the period is booked it is disabled with a tooltip saying it makes
+  no difference.
+- **Text for this booking:** empty = the template from the settings (shown as
+  placeholder; cost-center items get " - <project name>" appended). Anything typed
+  replaces the text of every line for this export only - without the suffix - and is
+  not saved; a reset button returns to the template. The hint below says which rule
+  applies.
+- **Copy for SAP** (primary) copies the table as tab-separated text (`bookingToTsv`,
+  honouring columns, separator and header row) and confirms "Copied 7 lines for SAP".
+- **Mark as booked** asks first (period, number of lines, total; the over-assignment
+  warning when there is one; "only the hours not booked yet are recorded" when the
+  switch is off), then stores a `BookingRecord` (`createBookingRecord` +
+  `addBookingRecord`, one undo step) and shows a toast with **Undo**. It always
+  records only the hours not booked yet, with the text override applied. Disabled
+  when nothing is left to book.
+- **Empty table:** "No hours on projects in this period" (with **Open Timesheet**) or
+  "Everything in this period is booked" (turn the switch off to see the table again).
+- **History:** every booking record, newest first: period, *Correction* badge for
+  correcting records, when it was marked, lines and total. Expands to the stored
+  lines. **Copy again** copies the stored lines with the current format settings.
+  **Take back this booking** (confirm) removes the record so its hours count as not
+  booked again; correcting records made for it later are taken back with it (the
+  confirmation says so). One undo step, toast with Undo.
+
+## Structure
+
+| Part | Files |
+| ---- | ----- |
+| Screen, period choice on open | `BookingView.tsx`, `BookingView.module.css` |
+| Top-bar period controls | `BookingTopBar.tsx` |
+| Header, figures, notes, text field, custom range | `parts/BookingHeader.tsx`, `parts/BookingFigures.tsx`, `parts/PeriodNotes.tsx`, `parts/BookingTextField.tsx`, `parts/CustomRangeFields.tsx`, `parts/parts.module.css` |
+| Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
+| Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/BookingTable.module.css` |
+| History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/BookingHistory.module.css` |
+| What the buttons do (copy, mark, accept, take back) | `useBookingCommands.ts` |
+| Model hook (memoised per data change) | `useBookingModel.ts` |
+| Pure logic (+ tests) | `logic/bookingModel.ts` (everything shown for a period), `logic/periodNav.ts` (initial period, switching kinds, posting date), `logic/overAssigned.ts`, `logic/lines.ts` (text override, columns, sources, SAP hours), `logic/history.ts` (history entries, timestamps) |
+| Shared logic used here (+ tests) | `@shared/booking`: `buildBooking`, `createBookingRecord`, `bookingToTsv`, `bookingColumnToText`, `bookingDifferences`, `createCorrectionRecord`, `dependentCorrections`, `defaultBookingPeriod`, `cutSegmentsWithWeekHours` |
+
+## Where state lives
+
+- **Data** (saved, undoable): booking records in `bookings.json` via
+  `addBookingRecord` / `removeBookingRecord` (`@renderer/data`). A correcting record
+  is an ordinary record whose items are all negative (`isCorrectionRecord`).
+- **Screen state** (not saved): `state/bookingUi.ts` - period, the switch, the text
+  override, expanded table rows and history records. Period, switch and text are
+  reset each time the screen opens; expanded history records survive while the app
+  runs.
+- Records are timestamped in local time without a time zone ("2026-11-13T16:05:00",
+  `localTimestamp`); older timestamps with a zone are shown in local time.

@@ -90,6 +90,35 @@ Line fields: name = project name, sending cost center and activity type from the
 profile, receiver = project code, unit `h`, personnel number from the profile, text
 as above. `createBookingRecord` snapshots lines and items with the period label.
 
+## Corrections after booking (`correction.ts`)
+
+`bookingDifferences(data, range, index?)` lists every (date, project, scope) in the
+range whose booked hours exceed the current allocation (reduced or removed after
+booking), with booked, current and difference. SAP has to be corrected by hand;
+afterwards `createCorrectionRecord(data, period, differences, nowIso)` builds a
+**correcting record**: an ordinary `BookingRecord` with one negative item per
+difference and one negative line per (known) project, labelled with the period.
+Added to the booked index it lowers the booked hours to the current values, so the
+status becomes `booked` again. `isCorrectionRecord` = all items negative.
+`dependentCorrections(records, id)` finds correcting records created after a record
+that touch one of its items: taking that record back must take them back too,
+otherwise their negative hours would count as "not booked yet" on top of the
+allocation.
+
+## Default period and cut week segments
+
+- `defaultBookingPeriod(data, today)` - the month of the latest date (up to the end of
+  the current month) with project hours not booked yet (`latestUnbookedDate`, day and
+  week-level hours), otherwise the current month.
+- `cutSegmentsWithWeekHours(data, range)` - week segments with week-level hours that
+  the range covers only partly, with `countedHere` (segment start inside the range,
+  so the hours are in its table) - used to explain day and custom periods.
+
+## Booking lines (`line.ts`)
+
+`bookingLine(settings, periodLabel, project, category, hc)` builds one table row; used
+by `buildBooking` and by correcting records.
+
 ## Clipboard format (`clipboard.ts`)
 
 Tab-separated text, rows joined by `\r\n`, so it pastes into the SAP grid. Columns
@@ -97,4 +126,5 @@ are `settings.booking.copyColumns`, always in SAP order (name, sending cost cent
 activity type, receiver, hours, unit, personnel no., text). Hours use the configured
 decimal separator with trailing zeros removed (`50,5`, `7`, `8,33`). Tabs and line
 breaks inside cells are replaced by spaces. An optional header row uses the English
-column labels.
+column labels. `bookingColumnToText` copies a single column, one value per line
+(for entering SAP column by column).

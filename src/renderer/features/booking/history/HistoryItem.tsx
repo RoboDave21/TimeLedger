@@ -1,0 +1,88 @@
+/**
+ * One booking in the history: period, when it was marked, lines and total;
+ * expandable to the stored lines; "Copy again" and "Take back this booking".
+ */
+import { ChevronDown, ChevronRight, ClipboardCopy, Undo2 } from 'lucide-react'
+import { HoursValue } from '@renderer/common'
+import { useFormat, useT } from '@renderer/i18n'
+import { Badge, Button, IconButton } from '@renderer/ui'
+import { timestampParts, type HistoryEntry } from '../logic/history'
+import { toggleRecord } from '../state/bookingUi'
+import { useBookingCommands } from '../useBookingCommands'
+import styles from './BookingHistory.module.css'
+
+export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded: boolean }) {
+  const t = useT()
+  const fmt = useFormat()
+  const commands = useBookingCommands()
+  const { record, lineCount, totalHc, correction } = entry
+  const stamp = timestampParts(record.createdAt)
+  const period = record.periodLabel
+  const linesId = `booking-lines-${record.id}`
+  return (
+    <li className={styles.item}>
+      <div className={styles.summary}>
+        <IconButton
+          size="sm"
+          icon={expanded ? ChevronDown : ChevronRight}
+          label={t(expanded ? 'booking.history.hideLines' : 'booking.history.showLines', {
+            period
+          })}
+          aria-expanded={expanded}
+          aria-controls={expanded ? linesId : undefined}
+          onClick={() => toggleRecord(record.id)}
+        />
+        <span className={styles.period}>{period}</span>
+        <span>{correction && <Badge tone="warning">{t('booking.history.correction')}</Badge>}</span>
+        <span className={styles.marked}>
+          {stamp &&
+            t('booking.history.markedAt', {
+              date: fmt.dayMonthYear(stamp.date),
+              time: fmt.clock(stamp.time)
+            })}
+        </span>
+        <span className={styles.count}>
+          {lineCount === 1
+            ? t('booking.count.linesOne')
+            : t('booking.count.lines', { count: lineCount })}
+        </span>
+        <HoursValue className={styles.total} hc={totalHc} trimZeros unit />
+        <span className={styles.actions}>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={ClipboardCopy}
+            disabled={lineCount === 0}
+            onClick={() => void commands.copyLines(record.lines)}
+          >
+            {t('booking.history.copyAgain')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={Undo2}
+            onClick={() => void commands.takeBack(record)}
+          >
+            {t('booking.history.takeBack')}
+          </Button>
+        </span>
+      </div>
+      {expanded && (
+        <table id={linesId} className={styles.lines}>
+          <tbody>
+            {record.lines.map((line) => (
+              <tr key={line.projectId}>
+                <td>{line.name}</td>
+                <td className={styles.muted}>{line.receiver}</td>
+                <td className={styles.num}>
+                  <HoursValue hc={line.hc} trimZeros />
+                </td>
+                <td className={styles.muted}>{line.text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </li>
+  )
+}

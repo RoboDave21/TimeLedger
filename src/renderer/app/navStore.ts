@@ -12,8 +12,12 @@ export type ViewId =
   'timesheet' | 'booking' | 'insights' | 'projects' | 'import' | 'settings' | 'gallery'
 
 export interface NavParams {
-  /** Day the view should show/focus (timesheet). */
+  /** Day the view should show/focus (timesheet), or whose period to open (booking). */
   date?: IsoDate
+  /** Booking: the kind of period to open around `date` (default: its month). */
+  periodKind?: 'day' | 'week' | 'month'
+  /** Settings: the section to show, e.g. 'booking'. */
+  section?: string
 }
 
 interface NavState {

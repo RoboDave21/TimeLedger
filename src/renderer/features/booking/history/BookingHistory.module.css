@@ -1,0 +1,89 @@
+/* History of bookings marked as entered in SAP. */
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.title {
+  margin: 0;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.item + .item {
+  border-top: var(--border-hairline);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1.2fr) auto minmax(9rem, 1fr) 5rem 5.5rem auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 38px;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1-5);
+}
+
+.period {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.marked {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.total {
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+
+.lines {
+  width: calc(100% - var(--space-10));
+  margin: 0 var(--space-3) var(--space-2) var(--space-10);
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.lines td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  border-top: var(--border-hairline);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

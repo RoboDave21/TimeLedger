@@ -104,7 +104,8 @@ collapsed lines once: **Worked**, **Overtime**, **On projects**, **SAP**.
     link to the other part ("28 - 30 Sep in September" - switches to that month, opens
     that part and highlights its first day); the over badge when the segment is
     over-assigned; **Like last week** and a menu (*Clear all allocations of this week*
-    - asks first; *Book this week* - opens Booking); the booking state ("not booked" in
+    - asks first; *Book this week* - opens Booking on that ISO week:
+    `goTo('booking', { date: segment start, periodKind: 'week' })`); the booking state ("not booked" in
     grey when hours are on projects but nothing is booked).
   - Columns: project label | one per day of the segment | **Whole week** | **Total**.
     The two right columns are set apart from the days only by a subtle surface tint and

@@ -77,6 +77,7 @@ export const undo: Messages['undo'] = {
   removeCorrection: 'Korrektur entfernen',
   markBooked: 'Als gebucht markieren',
   removeBooking: 'Buchung entfernen',
+  acceptBookingChanges: 'Geänderte Stunden übernehmen',
   changeSettings: 'Einstellungen ändern',
   editProfile: 'Profil bearbeiten',
   changeDisplay: 'Anzeige ändern',
@@ -85,6 +86,18 @@ export const undo: Messages['undo'] = {
   changeFlextime: 'Gleitzeiteinstellungen ändern',
   changeVacation: 'Urlaubseinstellungen ändern',
   changeTargets: 'Sollstunden ändern'
+}
+
+/** The field names SAP itself uses in its German screens. */
+export const bookingColumns: Messages['bookingColumns'] = {
+  name: 'Name',
+  sendingCostCenter: 'SendStelle',
+  activityType: 'SLstArt',
+  receiver: 'Empfänger-PSP-Element',
+  hours: 'Menge',
+  unit: 'ME',
+  personnelNo: 'PersNr',
+  text: 'Text'
 }
 
 export const errors: Messages['errors'] = {

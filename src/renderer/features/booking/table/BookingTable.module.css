@@ -1,0 +1,129 @@
+/* The booking table card: toolbar, table with copy-a-column buttons, source rows, footer. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-hairline);
+}
+
+.tableWrap {
+  border-bottom: var(--border-hairline);
+}
+
+/* Narrower cells than the default table and headers that may wrap, so all
+   eight SAP columns fit at 1100 px without scrolling sideways. */
+.table th,
+.table td {
+  padding-inline: var(--space-2);
+}
+
+.table th {
+  white-space: normal;
+  line-height: var(--leading-tight);
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+
+/* Copy-a-column buttons stay quiet until the header is hovered or focused. */
+.copyColumn {
+  opacity: 0.45;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+th:hover .copyColumn,
+.copyColumn:focus-visible {
+  opacity: 1;
+}
+
+.expandCol {
+  width: 36px;
+  padding-right: 0;
+  padding-left: var(--space-1-5);
+}
+
+.row {
+  cursor: pointer;
+}
+
+/* Long texts may wrap; codes and numbers stay on one line. */
+.name,
+.text {
+  min-width: 7rem;
+  white-space: normal;
+}
+
+td.sendingCostCenter,
+td.activityType,
+td.receiver,
+td.unit,
+td.personnelNo {
+  white-space: nowrap;
+}
+
+.hours {
+  width: 5rem;
+}
+
+.sourceRow td {
+  height: 26px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-hairline);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-sm);
+}
+
+.sourceLabel {
+  padding-left: var(--space-6);
+}
+
+.sourceHours {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.sourceLink {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-accent-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sourceLink:hover {
+  text-decoration: underline;
+}
+
+.footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: calc(var(--text-sm) * 1.5 + var(--space-1));
+}

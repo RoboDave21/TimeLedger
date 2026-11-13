@@ -6,12 +6,12 @@
  */
 import {
   BOOKING_COLUMNS,
-  BOOKING_COLUMN_LABELS,
   exampleBookingText,
   periodForMonth,
   periodLabel
 } from '@shared/booking'
 import type { BookingSettings } from '@shared/types'
+import { useBookingColumnLabels } from '@renderer/common'
 import { updateBookingSettings, useSettings, useToday } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Checkbox, CommitTextInput, Field, SegmentedControl } from '@renderer/ui'
@@ -24,6 +24,7 @@ import styles from '../parts/settings.module.css'
 export function BookingSection() {
   const t = useT()
   const settings = useSettings()
+  const labels = useBookingColumnLabels()
   const today = useToday()
   const booking = settings.booking
   const period = periodLabel(periodForMonth(today), booking.periodLanguage)
@@ -87,7 +88,7 @@ export function BookingSection() {
                 key={column}
                 checked={checked}
                 disabled={checked && booking.copyColumns.length === 1}
-                label={BOOKING_COLUMN_LABELS[column]}
+                label={labels[column]}
                 onChange={(on) =>
                   updateBookingSettings({
                     copyColumns: toggleColumn(booking.copyColumns, column, on)

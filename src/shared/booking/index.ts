@@ -35,4 +35,21 @@ export type { BookingWarning, BookingPreview } from './aggregate'
 export { collectBookingItems } from './items'
 export { periodTotals, periodTotalsOf } from './periodTotals'
 export type { PeriodTotals } from './periodTotals'
-export { BOOKING_COLUMNS, BOOKING_COLUMN_LABELS, bookingCell, bookingToTsv } from './clipboard'
+export {
+  BOOKING_COLUMNS,
+  BOOKING_COLUMN_LABELS,
+  bookingCell,
+  bookingToTsv,
+  bookingColumnToText
+} from './clipboard'
+export { bookingLine } from './line'
+export {
+  bookingDifferences,
+  createCorrectionRecord,
+  isCorrectionRecord,
+  dependentCorrections
+} from './correction'
+export type { BookingDifference } from './correction'
+export { latestUnbookedDate, defaultBookingPeriod } from './defaultPeriod'
+export { cutSegmentsWithWeekHours } from './segmentCuts'
+export type { CutSegment } from './segmentCuts'

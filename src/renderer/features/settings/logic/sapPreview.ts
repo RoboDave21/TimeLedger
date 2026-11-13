@@ -40,10 +40,14 @@ export function sampleBookingLine(
 }
 
 /** The cells of the copied line, only the selected columns, in SAP order. */
-export function previewCells(settings: Settings, line: BookingLine): PreviewCell[] {
+export function previewCells(
+  settings: Settings,
+  line: BookingLine,
+  labels: Record<BookingColumn, string> = BOOKING_COLUMN_LABELS
+): PreviewCell[] {
   return BOOKING_COLUMNS.filter((c) => settings.booking.copyColumns.includes(c)).map((column) => ({
     column,
-    label: BOOKING_COLUMN_LABELS[column],
+    label: labels[column],
     value: bookingCell(line, column, settings.booking)
   }))
 }

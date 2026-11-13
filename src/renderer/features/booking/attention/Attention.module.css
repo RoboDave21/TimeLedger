@@ -1,0 +1,85 @@
+/* "Things that need attention" banners above the booking table. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.list p {
+  margin: 0 0 var(--space-1);
+}
+
+.weeks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.weekName {
+  font-weight: var(--weight-medium);
+}
+
+.weekDates {
+  color: var(--color-text-muted);
+}
+
+.diffTable {
+  margin: var(--space-1) 0 var(--space-2);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.diffTable th,
+.diffTable td {
+  padding: var(--space-0-5) var(--space-4) var(--space-0-5) 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.diffTable th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.diffTable .num {
+  text-align: right;
+}
+
+.dateLink {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.dateLink:hover {
+  color: var(--color-accent-fg);
+}
+
+.accept {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

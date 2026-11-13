@@ -1,0 +1,186 @@
+/* Booking screen: header, figures row, notes and the text field. */
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.dates {
+  color: var(--color-text-muted);
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.rangeField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.posting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.postingLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  border-bottom: 1px dotted var(--color-border-strong);
+  cursor: help;
+}
+
+.postingValue {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+/* Figures: one surface, five labelled cells; only "To book now" stands out. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.3fr);
+  margin: 0;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.figure + .figure {
+  border-left: var(--border-hairline);
+}
+
+.figureLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.figureValue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+}
+
+.figureSub {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+
+.mainFigure {
+  background: var(--color-accent-bg);
+}
+
+.mainFigure .figureLabel {
+  color: var(--color-accent-fg);
+}
+
+.mainFigure .figureValue {
+  color: var(--color-accent-fg);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/* Quiet notes (whole-week hours cut by the period, period still open). */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.notes li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1-5);
+}
+
+.noteIcon {
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--color-text-subtle);
+}
+
+/* Text for this booking */
+.textField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 20rem;
+  min-width: 0;
+  max-width: 34rem;
+}
+
+.textLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.textRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.textRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.textHint {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}

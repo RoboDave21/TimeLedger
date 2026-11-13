@@ -1,0 +1,103 @@
+/**
+ * One line of the booking table (one project) and, when expanded, the days
+ * and whole-week entries its hours come from. A click on a day opens the
+ * Timesheet at that date.
+ */
+import { ChevronDown, ChevronRight } from 'lucide-react'
+import { bookingCell } from '@shared/booking'
+import { weekSegmentOf } from '@shared/calendar'
+import type { BookedItem, BookingColumn, BookingLine } from '@shared/types'
+import { goTo } from '@renderer/app/navStore'
+import { useSettings } from '@renderer/data'
+import { useFormat, useT } from '@renderer/i18n'
+import { Badge, IconButton, Td, Tooltip, Tr } from '@renderer/ui'
+import { sapHours, sourcesOf } from '../logic/lines'
+import { toggleLine } from '../state/bookingUi'
+import styles from './BookingTable.module.css'
+
+export interface BookingRowProps {
+  line: BookingLine
+  items: readonly BookedItem[]
+  columns: BookingColumn[]
+  expanded: boolean
+}
+
+export function BookingRow({ line, items, columns, expanded }: BookingRowProps) {
+  const t = useT()
+  const booking = useSettings().booking
+  const toggle = (): void => toggleLine(line.projectId)
+  return (
+    <>
+      <Tr onClick={toggle} className={styles.row}>
+        <Td className={styles.expandCol}>
+          <IconButton
+            size="sm"
+            icon={expanded ? ChevronDown : ChevronRight}
+            label={t(expanded ? 'booking.table.hideDays' : 'booking.table.showDays', {
+              name: line.name
+            })}
+            aria-expanded={expanded}
+            onClick={(e) => {
+              e.stopPropagation()
+              toggle()
+            }}
+          />
+        </Td>
+        {columns.map((column) => {
+          const value = bookingCell(line, column, booking)
+          return (
+            <Td key={column} numeric={column === 'hours'} className={styles[column]}>
+              {column === 'receiver' && value === '' ? (
+                <Badge tone="warning">{t('booking.table.missing')}</Badge>
+              ) : (
+                value
+              )}
+            </Td>
+          )
+        })}
+      </Tr>
+      {expanded &&
+        sourcesOf(items, line.projectId).map((item) => (
+          <SourceRow key={`${item.date}|${item.scope ?? 'day'}`} item={item} columns={columns} />
+        ))}
+    </>
+  )
+}
+
+function SourceRow({ item, columns }: { item: BookedItem; columns: BookingColumn[] }) {
+  const t = useT()
+  const fmt = useFormat()
+  const booking = useSettings().booking
+  const hoursIndex = columns.indexOf('hours')
+  const labelSpan = hoursIndex >= 0 ? hoursIndex : columns.length
+  const after = hoursIndex >= 0 ? columns.length - hoursIndex - 1 : 0
+  const date = fmt.dateShort(item.date)
+  const label = item.scope
+    ? t('booking.table.wholeWeek', { week: fmt.weekLabel(weekSegmentOf(item.date).isoWeek) })
+    : date
+  const open = (
+    <button
+      type="button"
+      className={styles.sourceLink}
+      aria-label={t('booking.table.openDay', { date })}
+      onClick={() => goTo('timesheet', { date: item.date })}
+    >
+      {label}
+    </button>
+  )
+  return (
+    <tr className={styles.sourceRow}>
+      <td />
+      <td colSpan={labelSpan} className={styles.sourceLabel}>
+        {item.scope ? (
+          <Tooltip content={t('booking.table.wholeWeekTip', { date })}>{open}</Tooltip>
+        ) : (
+          open
+        )}
+        {hoursIndex < 0 && <span className="num"> {sapHours(item.hc, booking)}</span>}
+      </td>
+      {hoursIndex >= 0 && <td className={styles.sourceHours}>{sapHours(item.hc, booking)}</td>}
+      {after > 0 && <td colSpan={after} />}
+    </tr>
+  )
+}

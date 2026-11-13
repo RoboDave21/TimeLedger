@@ -18,6 +18,7 @@ export const BOOKING_COLUMNS: BookingColumn[] = [
   'text'
 ]
 
+/** English column names; the UI passes translated ones (see useBookingColumnLabels). */
 export const BOOKING_COLUMN_LABELS: Record<BookingColumn, string> = {
   name: 'Name',
   sendingCostCenter: 'Sending cost center',
@@ -34,17 +35,34 @@ function clean(value: string): string {
   return value.replace(/[\t\r\n]+/g, ' ')
 }
 
-export function bookingCell(line: BookingLine, column: BookingColumn, booking: BookingSettings): string {
+export function bookingCell(
+  line: BookingLine,
+  column: BookingColumn,
+  booking: BookingSettings
+): string {
   if (column === 'hours') {
     return formatHc(line.hc, { separator: booking.decimalSeparator, trimZeros: true })
   }
   return clean(line[column])
 }
 
-export function bookingToTsv(lines: BookingLine[], booking: BookingSettings): string {
+export function bookingToTsv(
+  lines: BookingLine[],
+  booking: BookingSettings,
+  labels: Record<BookingColumn, string> = BOOKING_COLUMN_LABELS
+): string {
   const columns = BOOKING_COLUMNS.filter((c) => booking.copyColumns.includes(c))
   const rows: string[] = []
-  if (booking.includeHeaderRow) rows.push(columns.map((c) => BOOKING_COLUMN_LABELS[c]).join('\t'))
+  if (booking.includeHeaderRow) rows.push(columns.map((c) => labels[c]).join('\t'))
   for (const line of lines) rows.push(columns.map((c) => bookingCell(line, c, booking)).join('\t'))
   return rows.join('\r\n')
+}
+
+/** One column of the table, one value per line (for entering SAP column by column). */
+export function bookingColumnToText(
+  lines: BookingLine[],
+  column: BookingColumn,
+  booking: BookingSettings
+): string {
+  return lines.map((line) => bookingCell(line, column, booking)).join('\r\n')
 }

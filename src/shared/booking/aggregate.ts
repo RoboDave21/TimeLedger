@@ -4,7 +4,7 @@ import { bookedIndex } from './booked'
 import { collectBookingItems, type BookingWarning } from './items'
 import { periodTotals } from './periodTotals'
 import { periodLabel as labelFor, type BookingPeriod } from './period'
-import { bookingText } from './text'
+import { bookingLine } from './line'
 
 /**
  * Builds the SAP booking table for a period: allocations (day and week-level)
@@ -65,23 +65,12 @@ export function buildBooking(
   for (const [projectId, hc] of unknown) warnings.push({ kind: 'unknownProject', projectId, hc })
 
   const categories = new Map(data.projects.categories.map((c) => [c.id, c]))
-  const { profile } = data.settings
   const lines: BookingLine[] = []
   for (const [projectId, hc] of perProject) {
     const project = projects.get(projectId)
     if (!project) continue
     if (project.code.trim() === '') warnings.push({ kind: 'missingCode', projectId, hc })
-    lines.push({
-      projectId,
-      name: project.name,
-      sendingCostCenter: profile.costCenter,
-      activityType: profile.activityType,
-      receiver: project.code.trim(),
-      hc,
-      unit: 'h',
-      personnelNo: profile.personnelNo,
-      text: bookingText(data.settings, label, project, categories.get(project.categoryId))
-    })
+    lines.push(bookingLine(data.settings, label, project, categories.get(project.categoryId), hc))
   }
   const sortKey = (projectId: string): number => {
     const p = projects.get(projectId)

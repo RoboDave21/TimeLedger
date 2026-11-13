@@ -3,6 +3,7 @@
  * columns (with the header row when it is included), filled from the profile
  * and a sample project with 8.5 hours.
  */
+import { useBookingColumnLabels } from '@renderer/common'
 import { useActiveProjects, useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Table, Td, Th } from '@renderer/ui'
@@ -14,6 +15,7 @@ export function BookingPreview({ text }: { text: string }) {
   const t = useT()
   const settings = useSettings()
   const projects = useActiveProjects()
+  const labels = useBookingColumnLabels()
   const sample = projects.find((p) => p.code)
   const line = sampleBookingLine(
     settings,
@@ -24,7 +26,7 @@ export function BookingPreview({ text }: { text: string }) {
     },
     text
   )
-  const cells = previewCells(settings, line)
+  const cells = previewCells(settings, line, labels)
   return (
     <div className={styles.stack}>
       <span className={styles.label}>{t('settings.booking.copyPreview')}</span>

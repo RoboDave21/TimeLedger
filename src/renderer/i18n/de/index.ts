@@ -4,11 +4,12 @@
  * docs/features/languages.md (Austrian usage, "du", no "Sie").
  */
 import type { Messages } from '../types'
+import { booking } from './booking'
 import { common } from './common'
 import { day } from './day'
 import { projects } from './projects'
 import { settings } from './settings'
-import { categories, days, errors, holidays, undo } from './domain'
+import { bookingColumns, categories, days, errors, holidays, undo } from './domain'
 import { shell } from './shell'
 import { timesheet } from './timesheet'
 import { ui } from './ui'
@@ -20,10 +21,12 @@ export const de: Messages = {
   days,
   holidays,
   categories,
+  bookingColumns,
   undo,
   errors,
   timesheet,
   day,
   projects,
-  settings
+  settings,
+  booking
 }

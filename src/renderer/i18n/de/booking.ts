@@ -1,0 +1,137 @@
+/** German texts of the SAP-Buchung. */
+import type { Messages } from '../types'
+
+export const booking: Messages['booking'] = {
+  period: {
+    label: 'Zeitraum',
+    kinds: { month: 'Monat', week: 'Woche', day: 'Tag', custom: 'Freier Zeitraum' },
+    previous: 'Vorheriger Zeitraum',
+    next: 'Nächster Zeitraum',
+    from: 'Von',
+    to: 'Bis',
+    sapLabelTip: 'Der Zeitraum, wie er im SAP-Text steht'
+  },
+  status: {
+    none: 'Nicht gebucht',
+    partial: 'Teilweise gebucht',
+    booked: 'Gebucht',
+    changed: 'Nach dem Buchen geändert'
+  },
+  figures: {
+    label: 'Zahlen dieses Zeitraums',
+    worked: 'Gearbeitet',
+    onProjects: 'Auf Projekten',
+    rest: 'Rest, bleibt auf Kostenstelle',
+    alreadyBooked: 'Bereits gebucht',
+    toBookNow: 'Jetzt zu buchen',
+    inTable: 'In der Tabelle',
+    inTableSub: 'gebuchte Stunden eingeschlossen'
+  },
+  onlyUnbooked: 'Nur noch nicht gebuchte Stunden',
+  onlyUnbookedNoEffect:
+    'In diesem Zeitraum ist noch nichts gebucht, daher macht das keinen Unterschied.',
+  table: {
+    label: 'Buchungstabelle für {period}',
+    changeFormat: 'Format ändern',
+    formatHint: 'Die Spalten und ihre Reihenfolge sind genau das, was „Für SAP kopieren“ kopiert.',
+    copyColumn: 'Spalte „{column}“ kopieren',
+    columnCopied: '{count} Werte von „{column}“ kopiert',
+    columnCopiedOne: '1 Wert von „{column}“ kopiert',
+    total: 'Summe',
+    missing: 'fehlt',
+    showDays: 'Tage hinter {name} anzeigen',
+    hideDays: 'Tage hinter {name} ausblenden',
+    wholeWeek: 'Ganze Woche {week}',
+    wholeWeekTip: 'Stunden für die ganze Woche, gezählt am ersten Tag ({date})',
+    openDay: '{date} in der Stundenerfassung öffnen'
+  },
+  text: {
+    label: 'Text für diese Buchung',
+    reset: 'Vorlage verwenden',
+    hintTemplate:
+      'Aus der Vorlage in den Einstellungen. Bei Kostenstellen-Positionen wird „ - <Projektname>“ angehängt.',
+    hintOverride:
+      'Wird nur für diesen Export unverändert für jede Zeile verwendet; der Projektname wird nicht angehängt. Nicht gespeichert.'
+  },
+  postingDate: {
+    label: 'Buchungsdatum',
+    tip: 'Letzter Tag des Zeitraums',
+    copy: 'Buchungsdatum kopieren',
+    copied: 'Buchungsdatum {date} kopiert'
+  },
+  actions: {
+    copyForSap: 'Für SAP kopieren',
+    copied: '{count} Zeilen für SAP kopiert',
+    copiedOne: '1 Zeile für SAP kopiert',
+    copyFailed: 'Kopieren nicht möglich: {error}',
+    markBooked: 'Als gebucht markieren',
+    nothingToMark: 'In diesem Zeitraum ist nichts mehr zu buchen',
+    markTitle: '{period} als gebucht markieren?',
+    markMessage: '{lines} mit {hours} h werden als in SAP erfasst gespeichert.',
+    markOnlyUnbooked: 'Gespeichert werden nur die noch nicht gebuchten Stunden.',
+    markOverWarning:
+      'In {weeks} sind mehr Stunden zugewiesen als gearbeitet. Solche Stunden dürfen nicht gebucht werden - bitte zuerst prüfen.',
+    marked: '{period} als gebucht markiert',
+    undo: 'Rückgängig'
+  },
+  count: {
+    lines: '{count} Zeilen',
+    linesOne: '1 Zeile'
+  },
+  empty: {
+    noHoursTitle: 'Keine Stunden auf Projekten in diesem Zeitraum',
+    noHoursText: 'Stunden in der Stundenerfassung Projekten zuweisen und dann hier buchen.',
+    allBookedTitle: 'In diesem Zeitraum ist alles gebucht',
+    allBookedText:
+      'Alle Stunden auf Projekten sind als gebucht markiert. „Nur noch nicht gebuchte Stunden“ ausschalten, um die ganze Tabelle wieder zu sehen.',
+    openTimesheet: 'Stundenerfassung öffnen'
+  },
+  attention: {
+    label: 'Was Aufmerksamkeit braucht',
+    missingReceiverTitle: 'Projekt ohne Empfänger',
+    missingReceiverText:
+      '„{name}“ hat keinen Empfänger (PSP-Element oder Kostenstelle), daher kann SAP die {hours} h nicht buchen.',
+    editProject: 'Projekt bearbeiten',
+    overTitle: 'Mehr Stunden zugewiesen als gearbeitet',
+    overText:
+      'Auf Projekten liegen mehr Stunden als gearbeitet wurden. Solche Stunden dürfen nicht gebucht werden: bitte in der Stundenerfassung korrigieren.',
+    overBadge: '{hours} zu viel',
+    showInTimesheet: 'In der Stundenerfassung zeigen',
+    diffTitle: 'Nach dem Buchen geändert',
+    diffText:
+      'Diese Stunden wurden in SAP gebucht und danach hier verringert oder entfernt. SAP hat noch die gebuchten Werte: sie müssen in SAP von Hand korrigiert werden.',
+    diffProject: 'Projekt',
+    diffDate: 'Datum',
+    diffBooked: 'Gebucht',
+    diffNow: 'Jetzt',
+    diffDifference: 'Differenz',
+    acceptCurrent: 'Aktuelle Werte übernehmen',
+    acceptHint:
+      'Nach der Korrektur in SAP: speichert eine Korrekturbuchung, damit TimeLedger und SAP wieder übereinstimmen.',
+    accepted: 'Aktuelle Werte für {period} übernommen'
+  },
+  notes: {
+    stillOpen:
+      'Dieser Zeitraum reicht bis heute oder in die Zukunft - Stunden können sich noch ändern.',
+    cutCountedHere:
+      '{week} hat {hours} h für die ganze Woche. Sie zählen am {date} und sind in dieser Tabelle.',
+    cutElsewhere:
+      '{week} hat {hours} h für die ganze Woche. Sie zählen am {date} und werden daher mit dem Zeitraum gebucht, der diesen Tag enthält, nicht hier.'
+  },
+  history: {
+    title: 'Verlauf',
+    empty: 'Noch keine Buchung markiert.',
+    markedAt: 'Markiert {date}, {time}',
+    correction: 'Korrektur',
+    showLines: 'Zeilen von {period} anzeigen',
+    hideLines: 'Zeilen von {period} ausblenden',
+    copyAgain: 'Erneut kopieren',
+    takeBack: 'Buchung zurücknehmen',
+    takeBackTitle: 'Buchung {period} zurücknehmen?',
+    takeBackText: 'Ihre Stunden gelten wieder als nicht gebucht. SAP selbst wird nicht geändert.',
+    takeBackCorrections:
+      'Später dafür gespeicherte Korrekturbuchungen werden mit zurückgenommen ({count}).',
+    takenBack: 'Buchung {period} zurückgenommen',
+    more: 'Buchungsaktionen'
+  }
+}
