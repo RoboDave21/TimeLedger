@@ -1,0 +1,84 @@
+# Insights (Auswertung)
+
+The statistics screen. For a chosen period it answers three questions: how much did I
+work, where did the time go, and how did it develop. Code:
+`src/renderer/features/insights/`. Decisions: `docs/history/insights.md`. Chart rules:
+`docs/DESIGN.md`, "Charts".
+
+## In plain language
+
+- **Period** (top bar): **Year** (default: the current year), **Month** or **Custom
+  range**, with previous / next and **Today**. A custom range is edited with From / To
+  fields in the page header. "Next" stops at the period that contains today.
+- **Days after today never count.** A running year or month is counted up to today
+  (the header says "Up to today, 13 Nov 2026"). A period that starts after today shows
+  an empty state with a "Today" button.
+- Every figure, chart and table follows the period. Without worked hours in the period
+  the screen shows an empty state instead.
+
+## What each block shows and where its numbers come from
+
+All numbers are computed by `logic/insightsModel.ts` (`buildInsights`) in one pass from
+the data, memoised by `useInsightsModel` on the parts of the data it reads. The period
+is cut at today (`countedRange`), split into week segments
+(`summarizeRangeSegments` in `@shared/stats`) and added up with `combineSegments` -
+the same function the Timesheet's month panel uses, so a month shows the same figures
+there and here (a test checks this on the demo data).
+
+| Block | Shows | Source |
+| ----- | ----- | ------ |
+| Figures row | Target, Worked, Absence, Overtime (green plus / red minus), On projects with the share, Rest on the cost center | `combineSegments` of the period's segments (`PeriodSummary`); tooltips reuse the month panel's texts |
+| Quiet line | Working days (days with worked hours), Home-office days, Vacation days (working days with vacation, a half day counts as one), flextime balance at the end of the counted range | `summarizeRange` (`workedDays`, `homeOfficeDays`, `vacationDays`), `flextimeSeries` |
+| Hours over time | Worked hours per bucket stacked by category, the rest (outlined neutral box) on top, the bucket's Target as a line across the bar, the total above it | `groupBuckets` (`logic/buckets.ts`): segments grouped into ISO weeks or calendar months, each a `combineSegments`; categories via `hoursByCategory` |
+| By category | One bar per category with hours and share of Worked, then the rest. A click filters the project table (again: shows all) | `categoryHours` (`logic/categories.ts`) |
+| Top projects | The ten projects with the most hours (category dot, name, muted code, hours, share). Click opens the side panel; "All projects" scrolls to the table | `InsightsModel.projects` |
+| Overtime and flextime | Overtime per bucket (bars, green / red by sign, signed value) and the running flextime balance at each bucket's end (line) | bucket `summary.overtimeHc`, `flextimeEndHc` |
+| Weekdays | Average worked hours per weekday on normal working days (worked hours, no absence, no holiday) against the weekday's schedule | `weekdayAverages` (`@shared/stats`) |
+| All projects | Every project with hours in the period (archived ones marked): category, code, hours, share, days with hours, first and last day; total of the visible rows | `total.byProject` + `projectUsage(data, range)` |
+| Project side panel | The project's total, share, days with hours and hours per month (from its first month with hours); "Open in Projects" opens its edit dialog there | `projectSeries(model.months, id)`; navigation `goTo('projects', { projectId })` |
+
+**Buckets:** weeks when the period is three months (92 days) or shorter, months
+otherwise (`bucketKindFor`). A week that spans two months is one bucket (its two
+segments joined). A week bucket made only of weekend days without hours (a month
+starting on a Sunday) is left out, like the Timesheet leaves out such a week.
+
+**Week-level ("whole week") hours** count where their segment starts: a custom range
+that starts in the middle of a segment does not get that segment's week-level hours
+(they belong to the period containing the segment start), like everywhere else.
+
+**Share** is always hours / Worked of the period, whole percent. The rest is per
+segment `max(0, worked - assigned)`, so categories + rest = Worked (+ any
+over-assignment).
+
+## Project table
+
+- Search: every typed word must appear in the name or code (the pickers' rule).
+- Category filter (select or a click in "By category"); only categories with hours in
+  the period are offered.
+- Sort: click a column header (Enter on keyboard); the same column flips the direction.
+  Numbers and dates start with the biggest / latest, text with A.
+- **Export CSV** writes exactly the visible rows (filter, search and sort applied)
+  through `saveTextFile`: semicolon-separated, hours with the language's decimal
+  separator ("12,50" in German) and no thousands separator, share as a whole number,
+  dates as YYYY-MM-DD, archived marked "yes"/"ja"; UTF-8 with byte order mark, so a
+  German Excel opens it correctly.
+
+## Known differences
+
+- For the **running month** the Timesheet's month panel counts planned absences of
+  future days (e.g. a vacation day booked for next week) in Absence; Insights counts
+  only up to today. Target, Worked, Overtime, On projects and Rest are the same.
+
+## Files
+
+| File | Purpose |
+| ---- | ------- |
+| `InsightsView.tsx`, `InsightsTopBar.tsx`, `useInsightsModel.ts` | Screen, period controls, memoised model |
+| `state/insightsUi.ts` | Period, table filter / search / sort, open side panel (session only) |
+| `logic/period.ts` | Year / month / custom periods, shifting, "Today", counted range, bucket kind |
+| `logic/insightsModel.ts`, `logic/buckets.ts`, `logic/categories.ts` | The figures of a period |
+| `logic/projectTable.ts`, `logic/csv.ts` | Table filter / sort / totals, CSV text |
+| `parts/*` | Page header, figures row, block frame |
+| `charts/*` | Chart colours, axes, ticks, tooltip, legend, target marker, bar list |
+| `blocks/*` | The five chart blocks |
+| `table/*`, `panel/*` | Project table with toolbar and sortable headers, side panel |

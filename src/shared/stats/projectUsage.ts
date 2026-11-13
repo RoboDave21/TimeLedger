@@ -1,5 +1,5 @@
-import { addDays } from '../calendar/dates'
-import type { Allocation, AppData, Hc, IsoDate } from '../types'
+import { addDays, inRange } from '../calendar/dates'
+import type { Allocation, AppData, DateRange, Hc, IsoDate } from '../types'
 
 /**
  * How often and how recently projects were used (for pickers and project
@@ -22,11 +22,16 @@ function* allAllocations(data: AppData): Generator<[IsoDate, readonly Allocation
   for (const [date, list] of Object.entries(data.weekAllocations)) yield [date, list]
 }
 
-/** Usage of every project over all stored days (allocations with hc > 0). */
-export function projectUsage(data: AppData): Map<string, ProjectUsage> {
+/**
+ * Usage of every project over all stored days (allocations with hc > 0), or
+ * only over the dates inside `range` (week-level hours count when their
+ * segment start lies inside it).
+ */
+export function projectUsage(data: AppData, range?: DateRange): Map<string, ProjectUsage> {
   const out = new Map<string, ProjectUsage>()
   const seen = new Set<string>()
   for (const [date, allocations] of allAllocations(data)) {
+    if (range && !inRange(date, range)) continue
     for (const a of allocations) {
       if (a.hc <= 0) continue
       const u = out.get(a.projectId)

@@ -1,0 +1,42 @@
+/* The project side panel: subtitle, three figures, hours per month. */
+
+.subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.code {
+  margin-left: var(--space-2);
+  color: var(--color-text-subtle);
+}
+
+.badge {
+  margin-bottom: var(--space-3);
+}
+
+.figures {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+}
+
+.figures > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.figures dt {
+  color: var(--color-text-muted);
+}
+
+.figures dd {
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+}

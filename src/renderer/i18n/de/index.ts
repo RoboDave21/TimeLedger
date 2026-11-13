@@ -7,6 +7,7 @@ import type { Messages } from '../types'
 import { booking } from './booking'
 import { common } from './common'
 import { day } from './day'
+import { insights } from './insights'
 import { projects } from './projects'
 import { settings } from './settings'
 import { bookingColumns, categories, days, errors, holidays, undo } from './domain'
@@ -28,5 +29,6 @@ export const de: Messages = {
   day,
   projects,
   settings,
-  booking
+  booking,
+  insights
 }

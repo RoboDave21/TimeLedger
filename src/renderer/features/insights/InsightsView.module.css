@@ -1,0 +1,64 @@
+/* Layout of the Insights screen, its page header and top-bar period controls. */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 1280px;
+}
+
+/* Two blocks side by side; one above the other when the window is narrow. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.tableAnchor {
+  scroll-margin-top: var(--space-4);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.subtitle {
+  margin: var(--space-0-5) 0 0;
+  color: var(--color-text-muted);
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rangeField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-text-muted);
+}

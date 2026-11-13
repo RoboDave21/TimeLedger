@@ -40,7 +40,6 @@ export const shell = {
   vacationTip: 'Vacation left this year (taken and planned days subtracted)',
   vacationDaysTip: 'About {days} days left this year (1 day = {dayHours} h), planned days included',
   placeholders: {
-    insights: 'Totals, trends, flextime and vacation over time, and where your hours went.',
     import: 'Bring in clock times from the time system (paste) and your old Excel workbook.'
   }
 }

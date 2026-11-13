@@ -44,7 +44,8 @@ ViewErrorBoundary.tsx
 `ViewId` = `timesheet | booking | insights | projects | import | settings | gallery`.
 `params.date` asks a view to show a day (the timesheet selects that day's month and opens its week; the booking
 screen opens that day's month, or with `params.periodKind` 'day' / 'week' that day or ISO week).
-`params.section` opens a Settings section (e.g. 'booking'). `params` is a
+`params.section` opens a Settings section (e.g. 'booking'). `params.projectId` makes the
+Projects screen open that project's edit dialog (Insights' side panel). `params` is a
 new object on every `goTo`, so use it as an effect dependency to react even to the
 same date twice. Features may import `navStore.ts` - it is the only file in `app/`
 they may import (everything else there imports the features).

@@ -4,10 +4,10 @@
  * project dialog for creating and editing, and the categories dialog.
  * Docs: docs/features/projects.md.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { FolderKanban, Import, Plus, SearchX } from 'lucide-react'
 import type { Project } from '@shared/types'
-import { goTo } from '@renderer/app/navStore'
+import { goTo, useNav } from '@renderer/app/navStore'
 import { ProjectFormDialog } from '@renderer/common'
 import { useCategories, useProjectUsage, useProjects, useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
@@ -36,6 +36,14 @@ export function ProjectsView() {
   const commands = useProjectCommands()
   const [form, setForm] = useState<FormState>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
+  const params = useNav((s) => s.params)
+
+  // Another screen (Insights) asked to open a project: show its edit dialog.
+  useEffect(() => {
+    const project = params.projectId && projects.find((p) => p.id === params.projectId)
+    if (project) setForm({ mode: 'edit', project })
+    // Only `params` (a new object per navigation): later project edits must not reopen it.
+  }, [params])
 
   const groups = useMemo(
     () => buildProjectGroups({ projects, categories, usage, status, query, sort }),

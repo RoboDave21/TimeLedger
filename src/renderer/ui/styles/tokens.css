@@ -87,6 +87,21 @@
   --color-project-other: #a4adb7; /* everything else */
   --color-project-track: var(--color-surface-sunken); /* the unassigned remainder */
 
+  /*
+   * Charts (docs/DESIGN.md "Charts"): worked hours without a category split,
+   * the unassigned rest, the target marker, the flextime balance line, grid
+   * and axis labels. Categories use their stored colour; overtime uses the
+   * success / danger text colours.
+   */
+  --color-chart-worked: #5b7c99;
+  --color-chart-rest: var(--color-project-track);
+  --color-chart-rest-line: var(--color-border-strong);
+  --color-chart-target: var(--color-text);
+  --color-chart-balance: var(--color-flextime-fg);
+  --color-chart-grid: var(--color-border);
+  --color-chart-axis: var(--color-text-subtle);
+  --color-chart-cursor: var(--color-hover);
+
   /* --- Typography --- */
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
@@ -219,6 +234,8 @@
   --color-project-8: #c29878;
   --color-project-other: #66717c;
   --color-project-track: #262d34;
+
+  --color-chart-worked: #7f9db8;
 
   --shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-modal: 0 18px 56px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);

@@ -15,3 +15,7 @@ export { planLikeLastWeek, likeLastWeekSource, roundToStep, STEP_HC } from './li
 export type { LikeLastWeekInput, LikeLastWeekSource } from './likeLastWeek'
 export { fillDayAmount, fillWeekAmount } from './fill'
 export { assignProjectColors, PROJECT_COLOR_COUNT, OTHER_COLOR_SLOT } from './projectColors'
+export { segmentsInRange, summarizeRangeSegments } from './rangeSegments'
+export type { RangeSegments } from './rangeSegments'
+export { weekdayAverages } from './weekdayAverages'
+export type { WeekdayAverage } from './weekdayAverages'

@@ -43,8 +43,6 @@ export const shell: Messages['shell'] = {
   vacationDaysTip:
     'Etwa {days} Tage übrig in diesem Jahr (1 Tag = {dayHours} h), geplante Tage eingerechnet',
   placeholders: {
-    insights:
-      'Summen, Verläufe, Gleitzeit und Urlaub über die Zeit, und wohin deine Stunden gehen.',
     import:
       'Zeiten aus dem Zeiterfassungssystem (Einfügen) und aus der alten Excel-Arbeitsmappe übernehmen.'
   }

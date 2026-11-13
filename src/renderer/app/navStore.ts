@@ -18,6 +18,8 @@ export interface NavParams {
   periodKind?: 'day' | 'week' | 'month'
   /** Settings: the section to show, e.g. 'booking'. */
   section?: string
+  /** Projects: open this project's edit dialog (from Insights). */
+  projectId?: string
 }
 
 interface NavState {

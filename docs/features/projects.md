@@ -29,7 +29,8 @@ archive, restore and delete projects, and manage categories. Code:
     the same category has the same name. Only a hint - the owner really has such cases
     (several cost-center items booked to one cost center).
 - **Row actions:** a click or Enter opens the project dialog (`ProjectFormDialog`, edit
-  mode: name, code, category). Edit / Archive or Restore / Delete appear as quiet icon
+  mode: name, code, category). Other screens can ask for this dialog with
+  `goTo('projects', { projectId })` (Insights' "Open in Projects"). Edit / Archive or Restore / Delete appear as quiet icon
   buttons when the row is hovered or focused, and in the context menu (right click,
   Shift+F10 or the context-menu key). Delete key = Delete.
 - **Archive / Restore** act at once and show a toast with Undo. Archived projects are no

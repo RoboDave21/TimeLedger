@@ -27,6 +27,23 @@ are summed per segment; `fullyBooked` when every segment with hours or bookings 
 `booked`). `summarizeMonth(data, year, month, today)` = the calendar month's segments
 plus their combination. `monthMark(summary)` -> `booked` / `open` / `none`.
 
+## Any range by segments (`rangeSegments.ts`)
+
+`segmentsInRange(range)` cuts any date range into week segments (a calendar month gives
+exactly `weekSegmentsOfMonth`; a segment cut by the range keeps only the range's
+days). `summarizeRangeSegments(data, range, today, booked?)` computes the range once
+and returns `{ days, segments }` with a `SegmentSummary` per segment; a segment cut at
+the range start does not own its week-level hours (they belong to the period with the
+segment start). `combineSegments(segments)` then gives the same figures as the month
+panel for any range (used by the Insights screen).
+
+## Weekday averages (`weekdayAverages.ts`)
+
+`weekdayAverages(days, scheduleByWeekday)`: per weekday the number of normal working
+days (worked hours, no absence of any kind, no holiday), their worked hours, the
+average (whole Hc) and the weekday's schedule. Saturday / Sunday only when scheduled
+or worked.
+
 ## Fill the rest and "Like last week" (`fill.ts`, `likeLastWeek.ts`)
 
 - `fillDayAmount(data, date, today)` = min(the day's own rest, its segment's rest):
@@ -71,9 +88,9 @@ hours per category id (week-level hours in the bucket of their segment start).
 
 ## Project usage (`projectUsage.ts`)
 
-- `projectUsage(data)` - per project: total hours, first and last date, number of
+- `projectUsage(data, range?)` - per project: total hours, first and last date, number of
   dates with an allocation, over all stored days and week-level hours (a segment
-  start counts as a date).
+  start counts as a date); with `range` only dates inside it.
 - `recentProjectIds(data, before, lookbackDays)` - active projects allocated (day or
   week-level) in
   `[before - lookbackDays, before)`, most recently used first; ties by hours in the

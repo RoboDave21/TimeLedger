@@ -71,6 +71,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | Elevation | `--shadow-popover`, `--shadow-modal`, `--shadow-drawer` (floating layers only) |
 | Layers | `--z-sticky` < `--z-sidebar` < `--z-drawer` < `--z-modal` < `--z-popover` < `--z-toast` < `--z-tooltip` |
 | Motion | `--duration-fast` 120 ms, `--duration-normal` 180 ms, `--ease-standard` |
+| Charts | `--color-chart-worked` (hours without a category split), `--color-chart-rest` + `--color-chart-rest-line` (the unassigned rest: outlined neutral box), `--color-chart-target` (target marker), `--color-chart-balance` (flextime line), `--color-chart-grid`, `--color-chart-axis`, `--color-chart-cursor` |
 
 Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 (screen-reader-only text), headings `h1`-`h4` pre-styled (h4 = small caps label).
@@ -115,6 +116,33 @@ share "other". Map a slot to its token with `projectColorVar(slot)` or build a
 whole map with `projectColorMap(hours)` (`@renderer/common`). Use them like category
 colours: dots and bars only, never text or backgrounds. Colour carries no meaning
 beyond "same project" - always show the name and hours as text too.
+
+## Charts
+
+First used by the Insights screen (`src/renderer/features/insights/charts/`); later
+screens follow the same rules - consistency matters more than variety.
+
+- **Library:** `recharts` (no other chart package). Ranked lists (hours by category,
+  top projects) are plain HTML bars (`SplitBar` in a list): names are not cut by an
+  SVG and rows can be real buttons.
+- **Colours** only from tokens, passed as `var(--...)` strings so both themes work
+  without re-rendering. Categories use their stored colour through one helper
+  (`categoryColor`) everywhere; the rest is one neutral, outlined style
+  (`--color-chart-rest` / `-rest-line`); overtime bars use `--color-success-fg` (plus)
+  and `--color-danger-fg` (minus); the flextime balance is a `--color-chart-balance`
+  line.
+- **Bars start at zero.** No 3D, no gradients, **no pie or donut charts.** Bars are
+  capped in width (56 px) so few buckets do not become slabs.
+- **Quiet frame:** thin horizontal hairline grid, no vertical grid, muted axis labels
+  (`--text-xs`, tabular digits), value axis on round hour steps that include zero,
+  values formatted through `useFormat()`.
+- **Never colour alone:** label bars directly where there is room (up to 14 bars), a
+  legend names every colour, every chart has a hover tooltip with named values, and a
+  visually hidden table with the same numbers for screen readers.
+- **Targets** are a short line across the bar (not a second bar).
+- **No animation** (`isAnimationActive={false}`): charts never animate on a re-render,
+  so `prefers-reduced-motion` needs no special case.
+- Keep chart wrappers small and in one place (colours, axes, tooltip, legend, frame).
 
 ## Components - `@renderer/ui`
 

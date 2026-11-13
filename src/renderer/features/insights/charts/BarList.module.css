@@ -1,0 +1,68 @@
+/* Ranked horizontal bars: name | bar | hours | share, on one baseline. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(4rem, 1fr) 4.2rem 3.2rem;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control-h-md);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.pressed,
+.pressed:hover {
+  background: var(--color-accent-bg);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.quiet {
+  color: var(--color-text-muted);
+}
+
+.bar {
+  min-width: 0;
+}
+
+.hours,
+.share {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.share {
+  color: var(--color-text-muted);
+}

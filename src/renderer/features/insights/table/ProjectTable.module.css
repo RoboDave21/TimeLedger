@@ -1,0 +1,122 @@
+/* The "All projects" card: toolbar, sortable headers, project cells. */
+
+.card {
+  scroll-margin-top: var(--space-4);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.search {
+  width: 16rem;
+}
+
+.categorySelect {
+  width: 13rem;
+}
+
+.toolbarSpacer {
+  flex: 1;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-4);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-4);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  color: var(--color-text);
+}
+
+.sortButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.sortIcon {
+  color: var(--color-text);
+}
+
+.sortIconIdle {
+  opacity: 0;
+}
+
+.sortButton:hover .sortIconIdle,
+.sortButton:focus-visible .sortIconIdle {
+  opacity: 0.4;
+}
+
+.nameCell {
+  max-width: 22rem;
+}
+
+.nameButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nameButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.name,
+.archivedName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.archivedName {
+  color: var(--color-text-muted);
+}
+
+.archived {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.noMatch {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+}
