@@ -12,9 +12,3 @@
 .value {
   color: var(--color-text-muted);
 }
-
-.over {
-  color: var(--color-danger-fg);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}

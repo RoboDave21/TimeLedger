@@ -48,3 +48,15 @@
 .partial {
   width: 96px;
 }
+
+.subtitleText {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.badges {
+  justify-content: flex-start;
+}

@@ -16,7 +16,7 @@ export function LikeLastWeekButton({ model }: { model: WeekModel }) {
     : model.summary.workedHc === 0
       ? 'This week has no worked hours yet'
       : null
-  const tip = reason ?? "Split this week's worked hours among projects like last week"
+  const tip = reason ?? "Assigns last week's project shares to this week as whole-week hours"
   const run = (): void => void runLikeLastWeek(model.segment, model.summary.weekAssignedHc)
   return (
     <Tooltip content={tip} describe={false}>

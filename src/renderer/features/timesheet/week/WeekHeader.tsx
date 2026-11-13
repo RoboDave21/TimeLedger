@@ -1,16 +1,19 @@
 /**
- * Header line of an expanded week: chevron, "Week 43", date range (the
- * clickable part that collapses it), "Like last week" and the week menu, then
- * the same figure columns as a collapsed week (worked, overtime, share on
- * projects) and the booking state.
+ * Header line of an expanded week: chevron, "Week 40", the segment's real
+ * date range (the clickable part that collapses it); for a week split by the
+ * month boundary a quiet link to its other part ("28 - 30 Sep in September");
+ * the over-assignment badge when the segment has more hours on projects than
+ * worked; "Like last week", the week menu and the SAP booking state. The
+ * week's figures (worked, overtime, share) stand in the grid's header rows.
  */
 import { ChevronRight } from 'lucide-react'
+import { goTo } from '@renderer/app/navStore'
 import { cx } from '@renderer/ui'
-import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
+import { otherHalf, segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { BookingMark } from './BookingMark'
 import { LikeLastWeekButton } from './LikeLastWeekButton'
+import { OverBadge } from './OverBadge'
 import type { WeekModel } from './useWeekModel'
-import { WeekFigures } from './WeekFigures'
 import { WeekMenu } from './WeekMenu'
 import styles from './WeekLine.module.css'
 
@@ -22,6 +25,7 @@ export interface WeekHeaderProps {
 export function WeekHeader({ model, onToggle }: WeekHeaderProps) {
   const { monday, summary } = model
   const title = weekTitle(monday)
+  const half = otherHalf(model.segment)
   return (
     <div className={cx(styles.line, styles.open)}>
       <button
@@ -37,11 +41,22 @@ export function WeekHeader({ model, onToggle }: WeekHeaderProps) {
           {segmentRangeLabel(model.segment, model.saturdayHasData, model.sundayHasData)}
         </span>
       </button>
-      <span className={styles.actions}>
-        <LikeLastWeekButton model={model} />
-        <WeekMenu segment={model.segment} />
+      <span className={styles.headerMain}>
+        {half && (
+          <button
+            type="button"
+            className={styles.link}
+            onClick={() => goTo('timesheet', { date: half.from })}
+          >
+            {half.label}
+          </button>
+        )}
+        {summary.overAssignedHc > 0 && <OverBadge hc={summary.overAssignedHc} />}
+        <span className={styles.actions}>
+          <LikeLastWeekButton model={model} />
+          <WeekMenu segment={model.segment} />
+        </span>
       </span>
-      <WeekFigures summary={summary} />
       <span className={styles.status}>
         <BookingMark status={summary.booking} showNone={summary.assignedHc > 0} />
       </span>

@@ -169,3 +169,48 @@ now edits the week-level hours; "Like last week" writes week-level hours (shares
 the previous ISO week as a whole) and keeps day hours. "Fill the rest" of a day adds
 min(day rest, segment rest), so it never pushes a segment over its worked hours.
 Interim UI: days of the neighbouring month are empty placeholder cells.
+
+## 2026-11-13 - Change round 2, visible part: Whole week column, colours, six labels
+
+The owner tested the month view with his real data. What matters to him: every number
+obviously labelled, a logical and calm layout, assigning more hours than worked must
+never happen and has to stand out strongly, while unassigned hours are normal (they
+stay on his cost center).
+
+1. **"Whole week" and "Total" columns.** Week-level hours (from the logic part) get
+   their own column that looks and behaves like a day cell (same input, "Rest 4.3"
+   placeholder with the `R` hint, R / Space / double-click = `fillWeekRemaining`, part
+   of the keyboard grid as the column after Sunday). A read-only muted "Total" (day +
+   week-level hours) sits next to it. The two columns are set apart only by a tint and
+   a hairline - the old boxed "week total input" looked like a different kind of thing
+   and invited the misreading that it distributes.
+2. **The week's figures moved into the header rows** above Whole week + Total, on the
+   same lines as the day values, and the big worked-hours number at the far left went
+   away: one place per figure, labelled once by the row labels "Worked", "Overtime",
+   "On projects". The owner had noticed that those labels sat vertically off; the
+   header is now one grid row whose five line tracks every cell shares (CSS subgrid)
+   with baseline alignment, measured equal in the browser. Collapsed lines and the
+   month panel align by baseline too.
+3. **Overtime coloured, over-assignment filled.** Overtime is a normal delta: green
+   text for plus, red text for minus, normal weight, zero neutral. Over-assignment is a
+   different, much stronger signal: a filled danger badge with an alert icon ("0.5
+   over", tooltip "More hours assigned than worked") in the day's rest cell, the Total
+   rest cell, the week header / collapsed line, the month panel and the day panel.
+   No other element on the screen uses that filled style, so it cannot be confused with
+   a negative overtime. The existing `Badge solid tone="danger"` and its tokens already
+   gave light text on the solid fill; no new tokens were needed.
+4. **Exactly six labels** with the owner's English names: Office, Home office,
+   Vacation, Flextime off (his "Zeitausgleich"), Doctor's visit, Sick. "Paid leave" is
+   no longer offered (old `otherPaid` data shows "Other absence" and can be cleared).
+   Names and tones live in one module (`logic/dayKinds.ts`) so no component spells
+   them out. Tones: Vacation = info, Flextime off = flextime, the rest neutral - home
+   office, sick and doctor's visits carry no extra meaning that would justify a
+   colour, and the accent is reserved for selection. The day context menu can switch
+   all work intervals of a day between Office and Home office.
+5. **Split weeks** are labelled with their real range and get a quiet link to the
+   other part ("28 - 30 Sep in September"); it reuses the existing "show this day"
+   navigation (`goTo('timesheet', { date })`), which selects the month, opens the
+   week and highlights the day.
+6. **Month panel order** Target, Worked, Absence, Overtime (the owner's definition),
+   with the deduction explained in the Target tooltip and the absence breakdown per
+   kind in the Absence tooltip.

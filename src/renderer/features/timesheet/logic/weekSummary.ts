@@ -10,7 +10,7 @@ import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import { summarizeSegmentDays, type SegmentSummary } from '@shared/stats'
 import type { Allocation, DayEntry, Hc } from '@shared/types'
-import { ABSENCE_LABELS } from './dayTexts'
+import { ABSENCE_LABELS } from './dayKinds'
 
 export interface WeekSummary extends SegmentSummary {
   /** "Vacation", "Holiday", "Vacation, Holiday" when the week has no worked hours because of them. */

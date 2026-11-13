@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { columnForWeekday, focusDateForNewRow, gridTarget, type GridWeek } from './gridNav'
+import {
+  columnForWeekday,
+  focusDateForNewRow,
+  gridTarget,
+  weekColumnKey,
+  type GridWeek
+} from './gridNav'
 
 const w1: GridWeek = {
   monday: '2026-11-02',
@@ -92,5 +98,42 @@ describe('focusDateForNewRow', () => {
     expect(focusDateForNewRow(days, '2026-12-01')).toBe('2026-11-10')
     expect(focusDateForNewRow([days[0]], '2026-12-01')).toBe('2026-11-09')
     expect(focusDateForNewRow([], '2026-12-01')).toBeUndefined()
+  })
+})
+
+describe('the "Whole week" column', () => {
+  const k1 = weekColumnKey('2026-11-02')
+  const k2 = weekColumnKey('2026-11-09')
+  const a: GridWeek = {
+    monday: '2026-11-02',
+    rows: ['a', 'b'],
+    days: ['2026-11-05', '2026-11-06', k1]
+  }
+  const b: GridWeek = { monday: '2026-11-09', rows: ['c'], days: ['2026-11-09', '2026-11-10', k2] }
+
+  it('follows Friday with Tab and arrows, and wraps to the next row after it', () => {
+    expect(gridTarget([a, b], { date: '2026-11-06', projectId: 'a' }, 'next')).toEqual({
+      date: k1,
+      projectId: 'a'
+    })
+    expect(gridTarget([a, b], { date: '2026-11-06', projectId: 'a' }, 'right')?.date).toBe(k1)
+    expect(gridTarget([a, b], { date: k1, projectId: 'a' }, 'next')).toEqual({
+      date: '2026-11-05',
+      projectId: 'b'
+    })
+  })
+
+  it('goes down to the week column of the next week', () => {
+    expect(gridTarget([a, b], { date: k1, projectId: 'a' }, 'down')).toEqual({
+      date: k1,
+      projectId: 'b'
+    })
+    expect(gridTarget([a, b], { date: k1, projectId: 'b' }, 'down')).toEqual({
+      date: k2,
+      projectId: 'c'
+    })
+    expect(gridTarget([a, b], { date: '2026-11-06', projectId: 'b' }, 'down')?.date).toBe(
+      '2026-11-10'
+    )
   })
 })

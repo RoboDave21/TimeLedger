@@ -1,16 +1,10 @@
-/** One clock interval in the day panel: start, end, kind, note, remove. */
+/** One clock interval in the day panel: start, end, kind (Office, Home office, Doctor's visit, Flextime off), note, remove. */
 import type { KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
-import type { ClockMinutes, IntervalKind, TimeInterval } from '@shared/types'
+import type { ClockMinutes, TimeInterval } from '@shared/types'
 import { ClockInput, IconButton, Select, TextInput } from '@renderer/ui'
+import { INTERVAL_KIND_OPTIONS } from '../logic/dayKinds'
 import styles from './IntervalLine.module.css'
-
-export const KIND_OPTIONS: { value: IntervalKind; label: string }[] = [
-  { value: 'office', label: 'Office' },
-  { value: 'homeoffice', label: 'Home office' },
-  { value: 'paidAbsence', label: 'Paid absence' },
-  { value: 'flextime', label: 'Flextime' }
-]
 
 export interface IntervalLineProps {
   index: number
@@ -71,7 +65,7 @@ export function IntervalLine({
           size="sm"
           value={interval.kind}
           onChange={(kind) => onChange({ kind })}
-          options={KIND_OPTIONS}
+          options={INTERVAL_KIND_OPTIONS}
           aria-label={`Interval ${n} kind`}
           className={styles.kind}
         />

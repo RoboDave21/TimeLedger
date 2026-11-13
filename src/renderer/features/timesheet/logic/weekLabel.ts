@@ -72,3 +72,34 @@ export function dayName(date: IsoDate): string {
   const { month, day } = parseIsoDate(date)
   return `${WEEKDAY_LONG[weekdayIndex(date)]} ${day} ${monthName(month, 'en')}`
 }
+
+/** The part of a split week that lies in the neighbouring month. */
+export interface OtherHalf {
+  /** First day of that part (the date to open, also its segment start). */
+  from: IsoDate
+  /** "28 - 30 Sep in September" */
+  label: string
+}
+
+/**
+ * For a week segment cut by the month boundary: the other part of the week
+ * (working days only), or null when the week is whole or the other part is
+ * only a weekend.
+ */
+export function otherHalf(segment: WeekSegment): OtherHalf | null {
+  const { monday } = segment
+  const sunday = addDays(monday, 6)
+  const [from, to] =
+    segment.range.from > monday
+      ? [monday, addDays(segment.range.from, -1)]
+      : segment.range.to < sunday
+        ? [addDays(segment.range.to, 1), sunday]
+        : [null, null]
+  if (!from || !to) return null
+  const lastWorkday = minDate(to, addDays(monday, 4))
+  if (lastWorkday < from) return null
+  return {
+    from,
+    label: `${rangeLabel(from, lastWorkday)} in ${monthName(parseIsoDate(from).month, 'en')}`
+  }
+}

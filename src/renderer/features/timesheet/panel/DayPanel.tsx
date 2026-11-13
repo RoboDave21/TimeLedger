@@ -9,7 +9,9 @@ import type { IsoDate } from '@shared/types'
 import { formatHc } from '@shared/util'
 import { updateDay, useDayComputed, useDayEntry, useSettings } from '@renderer/data'
 import { Button, confirm, Drawer, IconButton } from '@renderer/ui'
+import { dayBadges } from '../logic/dayKinds'
 import { closeDayPanel, openDayPanel, useTimesheetUi } from '../state/timesheetUi'
+import { DayKindBadges } from '../week/DayKindBadges'
 import { DayAbsenceSection } from './DayAbsenceSection'
 import { DayNoteSection } from './DayNoteSection'
 import { DayResultSection, NO_INTERVALS } from './DayResultSection'
@@ -65,9 +67,10 @@ function DayPanelContent({ date }: { date: IsoDate }) {
 
   const subtitle = (
     <span className={styles.subtitle}>
-      <span>
+      <span className={styles.subtitleText}>
         Week {isoWeekOf(date).week}
         {day.holiday && ` · ${day.holiday.name}`}
+        <DayKindBadges kinds={dayBadges(entry)} className={styles.badges} />
       </span>
       <span className={styles.stepper}>
         <IconButton icon={ChevronLeft} size="sm" label="Previous day" onClick={() => step(-1)} />

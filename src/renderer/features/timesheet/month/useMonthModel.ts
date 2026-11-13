@@ -11,12 +11,19 @@ import { endOfMonth, toIsoDate, weekSegmentsOfMonth, type WeekSegment } from '@s
 import { combineSegments, summarizeSegmentDays, type PeriodSummary } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
 import { projectColorMap } from '@renderer/common'
-import { entryOf, useAppStore, useBookedIndex, useRangeComputed } from '@renderer/data'
+import {
+  entryOf,
+  useAppStore,
+  useBookedIndex,
+  useRangeComputed,
+  useSettings
+} from '@renderer/data'
 import type { WeekState } from '../logic/expandedWeeks'
 
 export interface MonthModel {
+  /** The week segments to show (weekend-only segments without data are left out). */
   segments: WeekSegment[]
-  /** Segment starts (keys of the weeks), in order. */
+  /** Segment starts (keys of the shown weeks), in order. */
   starts: IsoDate[]
   /** First and last day of the calendar month. */
   from: IsoDate
@@ -34,7 +41,7 @@ const NO_HOURS = new Map<string, number>()
 
 export function useMonthModel(year: number, month: number): MonthModel {
   const segments = useMemo(() => weekSegmentsOfMonth(year, month), [year, month])
-  const starts = useMemo(() => segments.map((s) => s.range.from), [segments])
+  const showWeekends = useSettings().ui.showWeekends
   const from = toIsoDate(year, month, 1)
   const to = endOfMonth(from)
   const range = useMemo(() => ({ from, to }), [from, to])
@@ -55,24 +62,38 @@ export function useMonthModel(year: number, month: number): MonthModel {
       })
     )
     const summary = combineSegments(list)
-    const weekStates: WeekState[] = list.map((s) => ({
-      start: s.segment.range.from,
-      end: s.segment.range.to,
-      workedHc: s.workedHc,
-      fullyBooked: s.booking === 'booked'
-    }))
+    // A segment that holds only weekend days (e.g. a month starting on a Sunday)
+    // is hidden unless weekends are shown or it holds data.
+    const shown = segments.filter((segment) => {
+      const segDays = segment.dates.map((d) => byDate.get(d)!)
+      return (
+        showWeekends ||
+        segDays.some((d) => !d.isWeekend || d.hasData) ||
+        (weekDoc[segment.range.from]?.length ?? 0) > 0
+      )
+    })
+    const shownStarts = new Set(shown.map((s) => s.range.from))
+    const weekStates: WeekState[] = list
+      .filter((s) => shownStarts.has(s.segment.range.from))
+      .map((s) => ({
+        start: s.segment.range.from,
+        end: s.segment.range.to,
+        workedHc: s.workedHc,
+        fullyBooked: s.booking === 'booked'
+      }))
     const monthHours = new Map(summary.byProject.map((p) => [p.projectId, p.totalHc]))
     const weekendData = computed.some((d) => d.isWeekend && d.hasData)
     const colors = projectColorMap(monthHours, NO_HOURS)
-    return { summary, weekStates, weekendData, colors }
-  }, [computed, days, weekDoc, booked, segments])
+    return { summary, weekStates, weekendData, colors, shown }
+  }, [computed, days, weekDoc, booked, segments, showWeekends])
+  const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
 
   // Keep the colour map's identity while nothing changes, so memoised weeks do not re-render.
   const colorsRef = useRef(figures.colors)
   if (!sameMap(colorsRef.current, figures.colors)) colorsRef.current = figures.colors
 
   return {
-    segments,
+    segments: figures.shown,
     starts,
     from,
     to,

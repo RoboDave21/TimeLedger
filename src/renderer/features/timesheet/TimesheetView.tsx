@@ -115,8 +115,8 @@ export function TimesheetView() {
               </span>
             }
           >
-            The timesheet shows your times already. To distribute the hours, create projects or
-            import them from your old workbook.
+            The timesheet shows your times already. To assign the hours, create projects or import
+            them from your old workbook.
           </Banner>
         )}
         <div className={cx(styles.body, panelOpen && styles.withPanel)}>

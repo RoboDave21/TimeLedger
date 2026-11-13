@@ -1,9 +1,10 @@
 /**
  * A project row of an expanded week segment: colour dot, name and SAP code
  * (with a row menu), one hour cell per visible day of the segment (days of
- * the neighbouring month are empty placeholders), and the week column, which
- * edits the project's week-level hours (hours for the week as a whole, not
- * spread over the days).
+ * the neighbouring month are empty placeholders), the "Whole week" cell - the
+ * project's week-level hours, an ordinary hour cell that is not tied to a day
+ * and never spread over the days - and the read-only "Total" (day hours +
+ * week-level hours).
  */
 import { memo } from 'react'
 import { MoreHorizontal } from 'lucide-react'
@@ -12,15 +13,14 @@ import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import type { Allocation, DayEntry, Hc, Project } from '@shared/types'
 import { batch, fillRemaining, fillWeekRemaining } from '@renderer/data'
-import { CategoryDot } from '@renderer/common'
+import { CategoryDot, HoursValue } from '@renderer/common'
 import { cx, DropdownMenu, IconButton } from '@renderer/ui'
 import { dayName } from '../logic/weekLabel'
 import { projectHcIn, projectHcOn, projectNoteOn } from '../logic/weekSummary'
-import { clearProjectRow, setWeekHours } from '../state/weekEdits'
+import { clearProjectRow } from '../state/weekEdits'
 import { GridRow } from './GridRow'
 import { HoursCell } from './HoursCell'
 import { OtherMonthCell } from './OtherMonthCell'
-import { WeekTotalCell } from './WeekTotalCell'
 import grid from './WeekGrid.module.css'
 import styles from './ProjectRow.module.css'
 
@@ -34,7 +34,7 @@ export interface ProjectRowProps {
   /** Parallel to `visible`: the column is a day of this segment. */
   inSegment: boolean[]
   weekAllocations: Allocation[]
-  /** Rest of the whole segment (caps "fill the rest" of a day). */
+  /** Rest of the whole segment (caps "fill the rest" of a day; the Whole week placeholder). */
   segmentRestHc: Hc
   colClasses: string[]
   booked: BookedIndex
@@ -46,7 +46,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const start = segment.range.from
   const name = project?.name ?? 'Unknown project'
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
-  const dayTotal = values.reduce((a, b) => a + b, 0)
+  const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
 
   const fillDays = (): void =>
@@ -90,16 +90,22 @@ function ProjectRowImpl(p: ProjectRowProps) {
     <GridRow
       label={label}
       className={cx(grid.projectRow, p.first && grid.firstProject)}
-      total={
-        <WeekTotalCell
-          weekKey={start}
+      week={
+        <HoursCell
+          date={start}
+          weekStart={start}
           projectId={id}
-          name={name}
-          totalHc={weekHc}
+          hc={weekHc}
           bookedHc={bookedHc(p.booked, start, id, 'week')}
-          onCommit={(hc) => setWeekHours(start, id, hc)}
+          remainingHc={p.segmentRestHc}
+          ariaLabel={`${name}, whole week, hours`}
+          className={cx(grid.cell, grid.weekCol)}
         />
       }
+      total={
+        dayTotal + weekHc > 0 && <HoursValue hc={dayTotal + weekHc} trimZeros dimZero={false} />
+      }
+      totalLabel={`${name}, total of the week`}
     >
       {visible.map((d, i) =>
         p.inSegment[i] ? (

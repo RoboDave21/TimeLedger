@@ -1,7 +1,8 @@
 /**
- * "October by project": what the calendar month adds up to. Worked, target
- * and overtime on top, then what will be booked in SAP: projects with their
- * hours, on projects vs rest (stays on the own cost center), the share on
+ * "October by project": what the calendar month adds up to. Target, Worked,
+ * Absence and Overtime on top, then what will be booked in SAP: projects with
+ * their hours, on projects vs rest (stays on the own cost center), the filled
+ * over-assignment badge when more is on projects than worked, the share on
  * projects (neutral, no goal) and how much is booked.
  * Can be collapsed (remembered in localStorage).
  */
@@ -13,6 +14,7 @@ import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
 import { Button, IconButton, SplitBar } from '@renderer/ui'
 import { rangeLabel } from '../logic/weekLabel'
+import { OverBadge } from '../week/OverBadge'
 import type { MonthModel } from './useMonthModel'
 import { MonthProjectList } from './MonthProjectList'
 import { MonthTimeBlock } from './MonthTimeBlock'
@@ -93,6 +95,14 @@ export function MonthPanel({ model }: MonthPanelProps) {
             <HoursValue hc={summary.restHc} trimZeros unit dimZero={false} />
           </dd>
         </div>
+        {summary.overAssignedHc > 0 && (
+          <div className={styles.line}>
+            <dt>Assigned too much</dt>
+            <dd>
+              <OverBadge hc={summary.overAssignedHc} />
+            </dd>
+          </div>
+        )}
         <div className={styles.line}>
           <dt>Share on projects</dt>
           <dd className={styles.share}>{share === null ? '–' : `${share}%`}</dd>

@@ -89,14 +89,3 @@
   background: var(--color-warning-solid);
   opacity: 1;
 }
-
-/* The week total is drawn as an input (it can be typed into), unlike the day cells. */
-.totalWrap {
-  width: 100%;
-}
-
-.totalWrap .totalInput {
-  background: var(--color-surface);
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-}

@@ -1,31 +1,37 @@
 /**
- * One editable hour cell (project x day). Keyboard: Enter/arrows/Tab move
- * (also into the next expanded week), R / Space / double-click fill the rest of
- * the day, Delete on the selected value clears it, Escape reverts. Right-click
- * offers Fill the rest, Clear and Note. A focused empty cell shows "Rest 0.8"
- * and a small R key hint, so the shortcut can be discovered.
- * See docs/features/timesheet.md.
+ * One editable hour cell: project x day, or - with `weekStart` - the project's
+ * "Whole week" cell (week-level hours of the segment, not tied to a day).
+ * Both look and behave alike. Keyboard: Enter/arrows/Tab move (also into the
+ * next expanded week), R / Space / double-click fill the rest (of the day, or
+ * of the week segment), Delete on the selected value clears it, Escape
+ * reverts. Right-click offers Fill the rest, Clear and (day cells) Note. A
+ * focused empty cell shows "Rest 0.8" and a small R key hint, so the shortcut
+ * can be discovered. See docs/features/timesheet.md.
  */
 import { memo, useRef, useState, type KeyboardEvent } from 'react'
 import type { Hc, IsoDate } from '@shared/types'
 import { formatHc } from '@shared/util'
-import { fillRemaining, setAllocation } from '@renderer/data'
+import { fillRemaining, fillWeekRemaining, setAllocation } from '@renderer/data'
 import { HoursInput, toast, Tooltip, cx } from '@renderer/ui'
-import { cellKey, type GridMove } from '../logic/gridNav'
+import { cellKey, weekColumnKey, type GridMove } from '../logic/gridNav'
 import { moveFocus } from '../state/gridFocus'
+import { setWeekHours } from '../state/weekEdits'
 import { useTimesheetMenu } from '../state/TimesheetMenuProvider'
 import { CellNotePopover } from './CellNotePopover'
 import styles from './HoursCell.module.css'
 
 export interface HoursCellProps {
+  /** The day of a day cell (ignored for a week cell). */
   date: IsoDate
+  /** Set for the "Whole week" cell: the segment start (week-level hours). */
+  weekStart?: IsoDate
   projectId: string
-  /** Hours of the project on this day (0 = none). */
+  /** Hours of the project on this day / its week-level hours (0 = none). */
   hc: Hc
   note?: string
   /** Hours booked in SAP for this cell (0 = not booked). */
   bookedHc: Hc
-  /** Unassigned hours of the day ("Rest 0.8" placeholder when the cell is empty). */
+  /** What "fill the rest" would add ("Rest 0.8" placeholder when the cell is empty). */
   remainingHc: Hc
   /** "Plant Alpha, Tuesday 10 November, hours" */
   ariaLabel: string
@@ -34,6 +40,9 @@ export interface HoursCellProps {
 }
 
 const NAV_KEYS: Record<string, GridMove> = { ArrowUp: 'up', ArrowDown: 'down' }
+
+/** Week-level hours may be larger than a day (7 x 24 h). */
+const MAX_WEEK_HC: Hc = 7 * 2400
 
 const hours = (hc: Hc) => formatHc(hc, { trimZeros: true })
 
@@ -44,14 +53,22 @@ function bookedText(bookedHc: Hc, hc: Hc): string | null {
 }
 
 function HoursCellImpl(p: HoursCellProps) {
-  const { date, projectId, hc } = p
+  const { date, weekStart, projectId, hc } = p
   const openMenu = useTimesheetMenu()
   const wrapRef = useRef<HTMLDivElement>(null)
   const [noteOpen, setNoteOpen] = useState(false)
-  const pos = { date, projectId }
+  const pos = { date: weekStart ? weekColumnKey(weekStart) : date, projectId }
 
+  const set = (v: Hc): void => {
+    if (weekStart) setWeekHours(weekStart, projectId, v)
+    else setAllocation(date, projectId, v)
+  }
   const fill = (): void => {
-    if (fillRemaining(date, projectId) === 0) toast.info('Nothing left to assign on this day')
+    if (weekStart) {
+      if (fillWeekRemaining(weekStart, projectId) === 0)
+        toast.info('Nothing left to assign in this week')
+    } else if (fillRemaining(date, projectId) === 0)
+      toast.info('Nothing left to assign on this day')
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
@@ -83,7 +100,7 @@ function HoursCellImpl(p: HoursCellProps) {
       if (!pending) fill()
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && !pending && allSelected && hc > 0) {
       e.preventDefault()
-      setAllocation(date, projectId, 0)
+      set(0)
     }
   }
 
@@ -98,22 +115,23 @@ function HoursCellImpl(p: HoursCellProps) {
             size="sm"
             trimZeros
             value={hc > 0 ? hc : null}
-            onCommit={(v) => setAllocation(date, projectId, v ?? 0)}
+            maxHc={weekStart ? MAX_WEEK_HC : undefined}
+            onCommit={(v) => set(v ?? 0)}
             onKeyDown={onKeyDown}
             onDoubleClick={fill}
             onContextMenu={(e) =>
               openMenu(e, [
                 { label: 'Fill the rest', shortcut: 'R', onSelect: fill },
-                {
-                  label: 'Clear',
-                  disabled: hc === 0,
-                  onSelect: () => setAllocation(date, projectId, 0)
-                },
-                {
-                  label: p.note ? 'Edit note...' : 'Note...',
-                  disabled: hc === 0,
-                  onSelect: () => setNoteOpen(true)
-                }
+                { label: 'Clear', disabled: hc === 0, onSelect: () => set(0) },
+                ...(weekStart
+                  ? []
+                  : [
+                      {
+                        label: p.note ? 'Edit note...' : 'Note...',
+                        disabled: hc === 0,
+                        onSelect: () => setNoteOpen(true)
+                      }
+                    ])
               ])
             }
             placeholder={p.remainingHc > 0 ? `Rest ${hours(p.remainingHc)}` : undefined}

@@ -1,6 +1,7 @@
 /**
  * A collapsed week: one line with chevron, "Week 40", the working-day range,
- * a split bar of the worked hours by project, then the figure columns
+ * a split bar of the worked hours by project (and the filled over-assignment
+ * badge when more is on projects than worked), then the figure columns
  * (worked, overtime, share on projects) and the SAP booking mark. The line
  * up to the share is a button that expands it.
  */
@@ -9,6 +10,7 @@ import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { cx, SplitBar } from '@renderer/ui'
 import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { BookingMark } from './BookingMark'
+import { OverBadge } from './OverBadge'
 import type { WeekModel } from './useWeekModel'
 import { WeekFigures } from './WeekFigures'
 import styles from './WeekLine.module.css'
@@ -38,15 +40,18 @@ export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
         <span className={styles.title}>{title}</span>
         <span className={styles.range}>{range}</span>
         {hasHours ? (
-          <SplitBar
-            className={styles.bar}
-            total={summary.workedHc}
-            segments={summary.byProject.map((p) => ({
-              key: p.projectId,
-              value: p.totalHc,
-              color: colors.get(p.projectId) ?? PROJECT_OTHER_COLOR
-            }))}
-          />
+          <span className={styles.barCell}>
+            <SplitBar
+              className={styles.bar}
+              total={summary.workedHc}
+              segments={summary.byProject.map((p) => ({
+                key: p.projectId,
+                value: p.totalHc,
+                color: colors.get(p.projectId) ?? PROJECT_OTHER_COLOR
+              }))}
+            />
+            {summary.overAssignedHc > 0 && <OverBadge hc={summary.overAssignedHc} />}
+          </span>
         ) : (
           <span className={styles.empty}>{summary.offLabel ?? '–'}</span>
         )}

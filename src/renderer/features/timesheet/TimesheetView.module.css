@@ -77,10 +77,10 @@
  * The card with the weeks. Column widths are shared by every expanded week so
  * the days line up. They depend only on the card width (container query
  * units) and the number of day columns, never on a week's content:
- *  - day columns share the room left by the minimum label and the total,
- *    between 68 and 128 px;
- *  - the label column takes what the days leave over (up to 360 px);
- *  - the total column (1fr in the week template) absorbs the rest.
+ *  - day columns and the "Whole week" column share the room left by the
+ *    minimum label and the Total column, between 68 and 128 px;
+ *  - the label column takes what they leave over (up to 360 px);
+ *  - the Total column (1fr in the week template) absorbs the rest.
  */
 .weeks {
   container-type: inline-size;
@@ -89,19 +89,19 @@
   background: var(--color-surface);
   overflow: hidden;
   --ts-label-min: 196px;
-  --ts-total-w: 88px;
+  --ts-total-w: 76px;
 }
 
 .weeks > * {
   --ts-room: calc(100cqi - var(--ts-total-w) - var(--ts-reserve, 0px));
   --ts-day-w: clamp(
     68px,
-    calc((var(--ts-room) - var(--ts-label-min)) / var(--ts-day-count, 5)),
+    calc((var(--ts-room) - var(--ts-label-min)) / (var(--ts-day-count, 5) + 1)),
     128px
   );
   --ts-label-w: clamp(
     var(--ts-label-min),
-    calc(var(--ts-room) - var(--ts-day-count, 5) * var(--ts-day-w)),
+    calc(var(--ts-room) - (var(--ts-day-count, 5) + 1) * var(--ts-day-w)),
     360px
   );
 }

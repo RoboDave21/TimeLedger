@@ -1,20 +1,27 @@
-/** "Absence" in the day panel: none / vacation / sick / flextime day / paid leave, optionally partial. */
+/**
+ * "Absence" in the day panel: None / Vacation / Sick / Flextime off, optionally
+ * for only part of the day. Old data with "other paid" leave shows it as
+ * "Other absence" (it can be cleared, but not newly chosen).
+ */
 import type { DayComputed } from '@shared/rules'
 import type { AbsenceType, DayEntry, IsoDate } from '@shared/types'
 import { setAbsence } from '@renderer/data'
 import { Field, HoursInput, SegmentedControl } from '@renderer/ui'
-import { ABSENCE_LABELS } from '../logic/dayTexts'
+import { ABSENCE_LABELS, CHOOSABLE_ABSENCES } from '../logic/dayKinds'
 import styles from './DayPanel.module.css'
 
 type Choice = AbsenceType | 'none'
 
-const OPTIONS: { value: Choice; label: string }[] = [
-  { value: 'none', label: 'None' },
-  ...(Object.keys(ABSENCE_LABELS) as AbsenceType[]).map((type) => ({
-    value: type,
-    label: ABSENCE_LABELS[type]
-  }))
-]
+function options(current: AbsenceType | undefined): { value: Choice; label: string }[] {
+  const types =
+    current && !CHOOSABLE_ABSENCES.includes(current)
+      ? [...CHOOSABLE_ABSENCES, current]
+      : CHOOSABLE_ABSENCES
+  return [
+    { value: 'none', label: 'None' },
+    ...types.map((type) => ({ value: type, label: ABSENCE_LABELS[type] }))
+  ]
+}
 
 export interface DayAbsenceSectionProps {
   date: IsoDate
@@ -32,7 +39,7 @@ export function DayAbsenceSection({ date, entry, day }: DayAbsenceSectionProps) 
         aria-label="Absence"
         value={absence?.type ?? 'none'}
         onChange={(v) => setAbsence(date, v === 'none' ? undefined : { type: v, hc: absence?.hc })}
-        options={OPTIONS}
+        options={options(absence?.type)}
       />
       {absence && (
         <Field

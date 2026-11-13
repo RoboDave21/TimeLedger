@@ -3,7 +3,7 @@
  * transparent (clocked, frame time, break, credited) with plain sentences
  * about what the rules did ("No break clocked - 30 min deducted
  * automatically"), the manual override, and the owner's figures of the day:
- * Worked (without doctor's visits), Absences, Target (schedule minus
+ * Worked (without doctor's visits), Absence, Target (schedule minus
  * absences), Overtime (Worked - Target), plus the flextime balance change
  * where it differs, and the project hours.
  */
@@ -16,6 +16,8 @@ import { setWorkedOverride, useSettings } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { cx, HoursInput, IconButton } from '@renderer/ui'
 import { dayRuleNotes } from '../logic/ruleNotes'
+import { OverBadge } from '../week/OverBadge'
+import { OvertimeValue } from '../week/OvertimeValue'
 import styles from './DayResultSection.module.css'
 import panel from './DayPanel.module.css'
 
@@ -117,7 +119,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
           <HoursValue hc={day.workOnlyHc} unit dimZero={false} />
         </Line>
         {day.absenceHc > 0 && (
-          <Line label="Absences">
+          <Line label="Absence">
             <HoursValue hc={day.absenceHc} />
           </Line>
         )}
@@ -125,7 +127,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
           <HoursValue hc={day.effectiveTargetHc} dimZero={false} />
         </Line>
         <Line label="Overtime">
-          <HoursValue hc={day.overtimeHc} showPlus toneBySign />
+          <OvertimeValue hc={day.overtimeHc} />
         </Line>
         {day.flexDeltaHc !== day.overtimeHc && (
           <Line label="Flextime balance change">
@@ -136,8 +138,8 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
           <HoursValue hc={day.allocatedHc} />
         </Line>
         {day.overAllocatedHc > 0 ? (
-          <Line label="Over-allocated">
-            <HoursValue hc={day.overAllocatedHc} tone="danger" />
+          <Line label="Rest, stays on cost center">
+            <OverBadge hc={day.overAllocatedHc} />
           </Line>
         ) : (
           <Line label="Rest, stays on cost center">

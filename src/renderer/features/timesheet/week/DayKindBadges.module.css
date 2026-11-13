@@ -1,0 +1,17 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+/* Quieter than a status badge: small, regular weight, cut off when narrow. */
+.badge {
+  height: 16px;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  font-weight: var(--weight-regular);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

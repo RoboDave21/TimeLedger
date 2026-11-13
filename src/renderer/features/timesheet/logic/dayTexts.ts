@@ -4,24 +4,10 @@
  * the day tooltip in the week grid.
  */
 import type { DayComputed, DayIssue } from '@shared/rules'
-import type { AbsenceType, DayEntry, Hc, TimeRules } from '@shared/types'
+import type { DayEntry, Hc, TimeRules } from '@shared/types'
 import { formatClock, formatDuration, formatHc } from '@shared/util'
+import { ABSENCE_LABELS } from './dayKinds'
 import { dayRuleNotes } from './ruleNotes'
-
-export const ABSENCE_LABELS: Record<AbsenceType, string> = {
-  vacation: 'Vacation',
-  sick: 'Sick',
-  flextime: 'Flextime day',
-  otherPaid: 'Paid leave'
-}
-
-/** Badge tone of an absence (colour meanings: info = vacation, flextime = violet). */
-export const ABSENCE_TONES: Record<AbsenceType, 'info' | 'flextime' | 'neutral'> = {
-  vacation: 'info',
-  sick: 'neutral',
-  flextime: 'flextime',
-  otherPaid: 'neutral'
-}
 
 const PROBLEM_TEXTS: Partial<Record<DayIssue, string>> = {
   openInterval: 'A time interval has no end time',

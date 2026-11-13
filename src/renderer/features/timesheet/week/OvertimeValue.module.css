@@ -1,3 +1,4 @@
+/* Zero stays neutral; plus is green, minus is red (text colours, normal weight). */
 .value {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;

@@ -1,7 +1,9 @@
 /**
  * Keyboard movement between hour cells, across week cards. Pure: works on the
- * layout of every loaded week (its project rows and visible days) and returns
- * the cell to focus, or null when there is nowhere to go.
+ * layout of every loaded week (its project rows and visible columns) and
+ * returns the cell to focus, or null when there is nowhere to go. A week's
+ * columns are its day dates followed by the "Whole week" column, whose key is
+ * `weekColumnKey(segment start)` and which counts as the weekday after Sunday.
  */
 import { weekdayIndex } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
@@ -10,24 +12,37 @@ export interface GridWeek {
   monday: IsoDate
   /** Project ids of the rows that contain hour cells, top to bottom. */
   rows: readonly string[]
-  /** Dates of the visible day columns, left to right. */
-  days: readonly IsoDate[]
+  /** Column keys left to right: dates of the visible days, then the week column key. */
+  days: readonly string[]
 }
 
 export interface CellPos {
-  date: IsoDate
+  /** A date, or the key of a "Whole week" column (`weekColumnKey`). */
+  date: string
   projectId: string
+}
+
+const WEEK_PREFIX = 'week:'
+
+/** Column key of the "Whole week" column of a segment ("week:2026-10-01"). */
+export function weekColumnKey(segmentStart: IsoDate): string {
+  return WEEK_PREFIX + segmentStart
+}
+
+/** Weekday of a column (0 = Monday); the week column comes after Sunday (7). */
+function columnWeekday(key: string): number {
+  return key.startsWith(WEEK_PREFIX) ? 7 : weekdayIndex(key)
 }
 
 /** up/down: rows; left/right: days; next/prev: reading order (Tab / Shift+Tab). */
 export type GridMove = 'up' | 'down' | 'left' | 'right' | 'next' | 'prev'
 
 /** Column whose weekday is closest to `weekday` (exact match preferred, then the earlier one). */
-export function columnForWeekday(days: readonly IsoDate[], weekday: number): number {
+export function columnForWeekday(days: readonly string[], weekday: number): number {
   let best = -1
   let bestDist = Infinity
   days.forEach((d, i) => {
-    const dist = Math.abs(weekdayIndex(d) - weekday)
+    const dist = Math.abs(columnWeekday(d) - weekday)
     if (dist < bestDist) {
       best = i
       bestDist = dist
@@ -71,7 +86,7 @@ export function gridTarget(
       if (n < 0) return null
       const target = weeks[n]
       const row = step === 1 ? 0 : target.rows.length - 1
-      return cell(target, row, columnForWeekday(target.days, weekdayIndex(from.date)))
+      return cell(target, row, columnForWeekday(target.days, columnWeekday(from.date)))
     }
     case 'left':
     case 'right': {

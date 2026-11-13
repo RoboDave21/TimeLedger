@@ -1,0 +1,15 @@
+.wrap {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.badge {
+  padding: 0 var(--space-1);
+}
+
+/* In a narrow day column the text stays, the icon goes. */
+@container (max-width: 76px) {
+  .badge svg {
+    display: none;
+  }
+}

@@ -137,7 +137,7 @@ Paths relative to `src/renderer/`. Work packages 4-7 replace the placeholder vie
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
-| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (column header, week line, header, grid, rows, cells, other-month placeholder, overtime value, Add project), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (column header, week line, header, header rows and week figures, grid, rows, hour cells incl. Whole week, other-month placeholder, overtime value, over badge, day badges, day menu, Add project), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests; day labels and tones: `logic/dayKinds.ts`) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Booking (placeholder) | `features/booking/BookingView.tsx` | - | - | - |
 | Insights (placeholder) | `features/insights/InsightsView.tsx` | - | - | - |
 | Projects (placeholder) | `features/projects/ProjectsView.tsx` | - | - | - |

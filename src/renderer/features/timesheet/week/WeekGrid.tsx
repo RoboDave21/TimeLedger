@@ -1,15 +1,17 @@
 /**
- * The grid of an expanded week segment: day header row, one row per project,
- * the rest row and the "Add project" button. Weekdays of the neighbouring
- * month are empty placeholders. Registers its cell layout for the keyboard
- * navigation, which moves into the next expanded week at the edges.
+ * The grid of an expanded week segment: header rows (days and the week's
+ * figures), one row per project, the rest row and the "Add project" button.
+ * Columns: label | days | Whole week | Total. Weekdays of the neighbouring
+ * month are empty placeholders. Registers its cell layout (days, then the
+ * Whole week column) for the keyboard navigation, which moves into the next
+ * expanded week at the edges.
  */
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { addDays } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useBookedIndex, useProjectsById } from '@renderer/data'
-import type { GridWeek } from '../logic/gridNav'
+import { weekColumnKey, type GridWeek } from '../logic/gridNav'
 import { weekTitle } from '../logic/weekLabel'
 import { stableOrder } from '../logic/weekRows'
 import { registerWeekLayout, unregisterWeekLayout } from '../state/gridFocus'
@@ -52,6 +54,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
     ...visible.map((d) =>
       d.isWeekend && model.extraWeekend ? 'var(--ts-extra-w)' : 'var(--ts-day-w)'
     ),
+    'var(--ts-day-w)',
     'minmax(var(--ts-total-w), 1fr)'
   ].join(' ')
 
@@ -61,7 +64,11 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
     [visible, visibleInSegment]
   )
   useLayoutEffect(() => {
-    const layout: GridWeek = { monday: start, rows, days: ownDays.map((d) => d.date) }
+    const layout: GridWeek = {
+      monday: start,
+      rows,
+      days: [...ownDays.map((d) => d.date), weekColumnKey(start)]
+    }
     registerWeekLayout(layout)
     return () => unregisterWeekLayout(start, layout)
   }, [start, rows, ownDays])
@@ -80,6 +87,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
         colClasses={colClasses}
         colors={colors}
         today={model.today}
+        summary={model.summary}
       />
       {rows.map((id, i) => (
         <ProjectRow

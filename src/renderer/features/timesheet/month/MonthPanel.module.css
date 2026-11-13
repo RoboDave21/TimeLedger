@@ -83,7 +83,7 @@
   border-top: var(--border-hairline);
 }
 
-/* Worked / Target / Overtime at the top of the panel. */
+/* Target / Worked / Absence / Overtime at the top of the panel. */
 .time {
   display: flex;
   flex-direction: column;
@@ -95,6 +95,7 @@
 
 .line {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
   font-size: var(--text-sm);
@@ -111,6 +112,53 @@
 
 .share {
   font-weight: var(--weight-semibold);
+}
+
+/* A figure label that has a tooltip (dotted underline, keyboard reachable). */
+.tipLabel {
+  cursor: help;
+  text-decoration: underline dotted var(--color-text-subtle);
+  text-underline-offset: 2px;
+}
+
+.tipLabel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+/* Absence tooltip: hours per kind, with the kind's tone as a dot. */
+.breakdown {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-0-5) var(--space-1-5);
+  align-items: center;
+}
+
+.breakdownLine {
+  display: contents;
+}
+
+.breakdownHc {
+  text-align: right;
+}
+
+.kindDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.kind-neutral {
+  background: var(--color-text-subtle);
+}
+
+.kind-info {
+  background: var(--color-info-solid);
+}
+
+.kind-flextime {
+  background: var(--color-flextime-solid);
 }
 
 .booking {

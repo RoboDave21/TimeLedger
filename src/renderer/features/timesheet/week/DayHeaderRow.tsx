@@ -1,15 +1,24 @@
 /**
- * Top row of an expanded week: one DayHeadCell per visible day of the segment
- * (hours of the day, its overtime, mini split bar); days of the neighbouring
- * month are empty placeholders. The label cell names the two numbers of the
- * day cells once ("Worked", "Overtime"), on the same lines.
+ * The header rows of an expanded week. One grid row with five line tracks
+ * that every cell shares (CSS subgrid), so labels and numbers of a line sit on
+ * one baseline:
+ *   label column  | one DayHeadCell per day     | "Whole week"  "Total"
+ *   (weekday)     | Mon 19                      | column names
+ *   Worked        | 8.3                         | the week's worked hours (large)
+ *   Overtime      | -0.2                        | the week's overtime
+ *   On projects   | mini split bar              | share on projects
+ *   (badges)      | Home office, Vacation, ...  |
+ * Days of the neighbouring month are empty placeholders.
  */
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate } from '@shared/types'
 import { useSettings } from '@renderer/data'
+import { cx } from '@renderer/ui'
+import type { WeekSummary } from '../logic/weekSummary'
 import { DayHeadCell } from './DayHeadCell'
-import { GridRow } from './GridRow'
 import { OtherMonthCell } from './OtherMonthCell'
+import { WeekHeadFigures } from './WeekHeadFigures'
+import grid from './WeekGrid.module.css'
 import styles from './DayHeaderRow.module.css'
 
 export interface DayHeaderRowProps {
@@ -20,20 +29,25 @@ export interface DayHeaderRowProps {
   colClasses: string[]
   colors: ReadonlyMap<string, string>
   today: IsoDate
+  summary: WeekSummary
 }
 
 export function DayHeaderRow(p: DayHeaderRowProps) {
   const rules = useSettings().timeRules
-  // Same line structure as a day cell, so the captions sit next to the numbers.
-  const label = (
-    <span className={styles.captions} aria-hidden>
-      <span className={styles.titleLine}>&nbsp;</span>
-      <span className={styles.caption}>Worked</span>
-      <span className={styles.overtimeCaption}>Overtime</span>
-    </span>
-  )
   return (
-    <GridRow label={label} total={<span className={styles.totalHead}>Week</span>}>
+    <div role="row" className={cx(grid.row, styles.headRow)}>
+      <div role="rowheader" className={styles.captions}>
+        <span className={styles.lineTitle} />
+        <span className={styles.lineValue}>
+          <span className={styles.caption}>Worked</span>
+        </span>
+        <span className={styles.lineOvertime}>
+          <span className={styles.caption}>Overtime</span>
+        </span>
+        <span className={styles.lineBar}>
+          <span className={styles.caption}>On projects</span>
+        </span>
+      </div>
       {p.visible.map((d, i) =>
         p.inSegment[i] ? (
           <DayHeadCell
@@ -46,9 +60,10 @@ export function DayHeaderRow(p: DayHeaderRowProps) {
             rules={rules}
           />
         ) : (
-          <OtherMonthCell key={d.date} className={p.colClasses[i]} header />
+          <OtherMonthCell key={d.date} className={cx(p.colClasses[i], styles.headCell)} header />
         )
       )}
-    </GridRow>
+      <WeekHeadFigures summary={p.summary} />
+    </div>
   )
 }

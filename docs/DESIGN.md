@@ -27,12 +27,22 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   stands out (a day: its worked hours). Everything else (targets, flextime effects,
   clock times) goes into tooltips or secondary text.
 - **A remainder is not a warning.** Hours not on a project stay on the own cost
-  center; show them in muted neutral styling. Only real errors (over-allocated,
+  center; show them in muted neutral styling. Only real errors (over-assigned,
   broken clock times, changed after booking) get a semantic tone.
-- **A delta is secondary.** Overtime (a signed change such as "+0.7") is small and
-  muted; only its sign carries a subtle tone (green plus, red minus). It is never an
-  alarm. Several figures per line sit in fixed-width columns labelled once by a quiet
-  column header (timesheet week lines: Worked, Overtime, On projects, SAP).
+- **A delta is not an alarm.** Overtime (a signed change such as "+0.7") is shown in
+  the success text colour when positive and the danger text colour when negative,
+  normal weight; zero stays neutral. Several figures per line sit in fixed-width
+  columns labelled once by a quiet column header (timesheet week lines: Worked,
+  Overtime, On projects, SAP).
+- **Over-assignment is the one alarm.** More hours on projects than worked must never
+  be booked. It is the only thing shown as a **filled danger badge** (light text on
+  `--color-danger-solid`, medium weight, alert icon, "0.5 over", tooltip "More hours
+  assigned than worked"; `OverBadge` in the timesheet). Nothing else uses the filled
+  danger style, so a negative overtime (red text) and over-assignment (red fill) can
+  never be confused.
+- **Labels and numbers share a baseline.** A label and the number(s) of its line sit
+  on one baseline (grid `align-items: baseline`; across cells of a row with CSS
+  subgrid), never just centred - texts of different sizes look misaligned otherwise.
 - **Trim needless zeros** where values are read, not compared in long columns:
   "6", "5.2", "8.37", "39.2 h" (`HoursValue trimZeros`, `HoursInput trimZeros`).
   Percentages are whole numbers.
@@ -68,12 +78,26 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 | ---- | ----- | ----------- |
 | `accent` | selected, primary | active nav item, selected row, primary button |
 | `warning` (amber) | needs attention | changed after booking in SAP, broken clock times (never for hours not on a project) |
-| `danger` (red) | over-allocated, invalid, destructive | over-allocated day, input error, Delete |
-| `success` (green) | complete, booked, positive balance | all assigned, booked in SAP, +flextime |
+| `danger` (red) | over-assigned, invalid, destructive, negative overtime | filled badge: more assigned than worked (only use of the fill); text: input error, minus overtime; Delete |
+| `success` (green) | complete, booked, positive balance | booked in SAP, +flextime, plus overtime (text colour) |
 | `info` (blue) | vacation | vacation days and balance |
 | `flextime` (violet) | flextime / time off in lieu | flextime days, flextime absence |
 | `holiday` (quiet neutral) | holidays and weekends | calendar cells (backgrounds via `--color-holiday-bg`) |
 | `neutral` | no special meaning | counts, archived, everything else |
+
+**Kinds of a day** (timesheet; names and tones in
+`features/timesheet/logic/dayKinds.ts`, the same everywhere: day badges, day panel,
+the dots of the month panel's Absence breakdown). A plain office day has no badge.
+
+| Kind | Label | Tone |
+| ---- | ----- | ---- |
+| `office` interval | Office | (no badge) |
+| `homeoffice` interval | Home office | `neutral` |
+| `vacation` absence | Vacation | `info` |
+| `flextime` absence or interval | Flextime off | `flextime` |
+| `paidAbsence` interval | Doctor's visit | `neutral` |
+| `sick` absence | Sick | `neutral` |
+| `otherPaid` absence (old data only) | Other absence | `neutral` |
 
 Category colours come from the user's data (`Category.color`): only as small dots
 or thin bars (`CategoryDot`), never as backgrounds or text colour.
