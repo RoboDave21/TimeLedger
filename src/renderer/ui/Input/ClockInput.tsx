@@ -1,0 +1,63 @@
+import type { InputHTMLAttributes, Ref } from 'react'
+import { formatClock, parseClockInput } from '@shared/util'
+import type { ClockMinutes } from '@shared/types'
+import { cx } from '../internal/cx'
+import styles from './Input.module.css'
+import { useCommitInput } from './useCommitInput'
+
+export interface ClockInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'size' | 'value' | 'onChange' | 'defaultValue'
+> {
+  value: ClockMinutes | null
+  /** Called once per edit with the parsed time (null = cleared), only when it changed. */
+  onCommit: (minutes: ClockMinutes | null) => void
+  allowEmpty?: boolean
+  size?: 'sm' | 'md'
+  invalid?: boolean
+  ref?: Ref<HTMLInputElement>
+}
+
+/**
+ * Time-of-day field. Accepts "7:30", "07:30", "7.30", "730" and "7"; shows "07:30".
+ * Same editing behaviour as HoursInput (commit on Enter/Tab/blur, Escape reverts).
+ */
+export function ClockInput({
+  value,
+  onCommit,
+  allowEmpty,
+  size = 'md',
+  invalid: invalidProp,
+  className,
+  onKeyDown,
+  onFocus,
+  onBlur,
+  ref,
+  ...rest
+}: ClockInputProps) {
+  const { invalid, inputProps } = useCommitInput<ClockMinutes>({
+    value,
+    format: formatClock,
+    parse: parseClockInput,
+    onCommit,
+    allowEmpty,
+    onKeyDown,
+    onFocus,
+    onBlur
+  })
+  return (
+    <input
+      ref={ref}
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      spellCheck={false}
+      placeholder={rest.placeholder ?? 'hh:mm'}
+      aria-invalid={invalid || invalidProp || undefined}
+      className={cx(styles.control, styles.numeric, styles[size], className)}
+      {...rest}
+      title={invalid ? 'Enter a time like 7:30, 0730 or 7' : rest.title}
+      {...inputProps}
+    />
+  )
+}

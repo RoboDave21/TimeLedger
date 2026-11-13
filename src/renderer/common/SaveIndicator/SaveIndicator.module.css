@@ -1,0 +1,33 @@
+/* Small status line; fixed height so the sidebar does not jump between states. */
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--control-h-sm);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.error {
+  color: var(--color-danger-fg);
+  font-weight: var(--weight-medium);
+}
+
+.retry {
+  margin-left: auto;
+  color: var(--color-danger-fg);
+}

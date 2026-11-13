@@ -1,0 +1,136 @@
+/* Left navigation column. Collapsed = icons only. */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-w);
+  height: 100%;
+  flex-shrink: 0;
+  padding: var(--space-3) var(--space-2);
+  border-right: var(--border-hairline);
+  background: var(--color-bg);
+  overflow: hidden;
+  transition: width var(--duration-normal) var(--ease-standard);
+}
+
+.collapsed {
+  width: var(--sidebar-w-collapsed);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-1);
+  margin-bottom: var(--space-4);
+  white-space: nowrap;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.devList {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-hairline);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 34px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.collapsed .item {
+  justify-content: center;
+  padding: 0;
+}
+
+.item:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.active,
+.active:hover {
+  background: var(--color-accent-bg);
+  color: var(--color-accent-fg);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-2) var(--space-1) 0;
+  border-top: var(--border-hairline);
+}
+
+.footerCollapsed {
+  align-items: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.save {
+  padding: 0 var(--space-1);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+
+.footerCollapsed .tools {
+  flex-direction: column;
+}
+
+.collapseButton {
+  margin-left: auto;
+}

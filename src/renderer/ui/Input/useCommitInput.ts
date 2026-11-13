@@ -1,0 +1,117 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent
+} from 'react'
+
+/**
+ * Behaviour shared by HoursInput and ClockInput: the field shows the formatted
+ * value; while focused the user edits a text draft that is parsed and committed
+ * on Enter or blur (Tab). Escape reverts the draft. Invalid text is marked while
+ * typing and reverted (not committed) when the field is left. After focus, Enter
+ * and Escape the whole text is selected, so typing replaces it.
+ */
+
+export interface CommitInputOptions<T> {
+  value: T | null
+  format: (value: T) => string
+  parse: (text: string) => T | null
+  onCommit: (value: T | null) => void
+  /** Whether an empty field commits `null` (default) or reverts. */
+  allowEmpty?: boolean
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void
+  onFocus?: (e: FocusEvent<HTMLInputElement>) => void
+  onBlur?: (e: FocusEvent<HTMLInputElement>) => void
+}
+
+export function useCommitInput<T>(opts: CommitInputOptions<T>) {
+  const { value, format, parse, onCommit, allowEmpty = true } = opts
+  const formatted = value === null ? '' : format(value)
+  const [draft, setDraft] = useState<string | null>(null)
+  // Value sent by the last commit, until the new `value` prop arrives (avoids double commits).
+  const committed = useRef<{ v: T | null } | null>(null)
+  const skipMouseUp = useRef(false)
+  // Field whose text should be selected once React has rendered the new draft.
+  const selectAfterRender = useRef<HTMLInputElement | null>(null)
+
+  useLayoutEffect(() => {
+    const el = selectAfterRender.current
+    // Only while it still has focus (a grid may have moved on after Enter).
+    if (el && document.activeElement === el) el.select()
+    selectAfterRender.current = null
+  })
+
+  useEffect(() => {
+    committed.current = null
+  }, [value])
+
+  const parseDraft = (text: string): { ok: boolean; v: T | null } => {
+    const t = text.trim()
+    if (t === '') return { ok: allowEmpty, v: null }
+    const v = parse(t)
+    return { ok: v !== null, v }
+  }
+
+  /** Commits the draft; returns the text the field should show afterwards. */
+  const commit = (): string => {
+    if (draft === null) return formatted
+    const { ok, v } = parseDraft(draft)
+    if (!ok) return formatted
+    const baseline = committed.current ? committed.current.v : value
+    if (v !== baseline) {
+      committed.current = { v }
+      onCommit(v)
+    }
+    return v === null ? '' : format(v)
+  }
+
+  const invalid = draft !== null && !parseDraft(draft).ok && draft.trim() !== ''
+  const dirty = draft !== null && draft !== formatted
+
+  return {
+    invalid,
+    dirty,
+    inputProps: {
+      value: draft ?? formatted,
+      'data-pending': dirty ? 'true' : 'false',
+      onChange: (e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value),
+      onFocus: (e: FocusEvent<HTMLInputElement>) => {
+        setDraft(formatted)
+        e.currentTarget.select()
+        skipMouseUp.current = true
+        opts.onFocus?.(e)
+      },
+      // Keep the select-all from focus when the focus came from a mouse click.
+      onMouseUp: (e: MouseEvent<HTMLInputElement>) => {
+        if (skipMouseUp.current) e.preventDefault()
+        skipMouseUp.current = false
+      },
+      onBlur: (e: FocusEvent<HTMLInputElement>) => {
+        commit()
+        setDraft(null)
+        opts.onBlur?.(e)
+      },
+      onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+          setDraft(commit())
+          e.currentTarget.select()
+          selectAfterRender.current = e.currentTarget
+        } else if (e.key === 'Escape' && dirty) {
+          // Revert only; stop here so an open dialog does not close as well.
+          e.preventDefault()
+          e.stopPropagation()
+          setDraft(formatted)
+          e.currentTarget.select()
+          selectAfterRender.current = e.currentTarget
+          return
+        }
+        opts.onKeyDown?.(e)
+      }
+    }
+  }
+}

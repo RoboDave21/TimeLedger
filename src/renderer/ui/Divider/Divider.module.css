@@ -1,0 +1,48 @@
+/* Hairline separators. */
+
+.horizontal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.horizontal::before,
+.horizontal::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.horizontal:not(:has(.label))::after {
+  display: none;
+}
+
+.none {
+  margin: 0;
+}
+
+.sm {
+  margin: var(--space-2) 0;
+}
+
+.md {
+  margin: var(--space-3) 0;
+}
+
+.label {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vertical {
+  display: inline-block;
+  align-self: stretch;
+  width: 1px;
+  min-height: 16px;
+  margin: 0 var(--space-1);
+  background: var(--color-border);
+}

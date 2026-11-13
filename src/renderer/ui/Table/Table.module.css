@@ -1,0 +1,75 @@
+/* Dense data table: sticky header, hairline rows, hover, tabular numbers. */
+
+.wrap {
+  overflow: auto;
+  min-width: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  height: 30px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-hairline);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.td {
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-hairline);
+  vertical-align: middle;
+}
+
+.compact .td {
+  height: 30px;
+}
+
+.comfortable .td {
+  height: 36px;
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.tr {
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.tr:not(.total):hover {
+  background: var(--color-hover);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.selected,
+.selected:not(.total):hover {
+  background: var(--color-accent-bg);
+}
+
+.total .td {
+  border-top: 1px solid var(--color-border-strong);
+  border-bottom: none;
+  font-weight: var(--weight-semibold);
+}

@@ -1,0 +1,48 @@
+import { Archive } from 'lucide-react'
+import type { Category, Project } from '@shared/types'
+import { useCategoriesById } from '@renderer/data'
+import { cx } from '@renderer/ui'
+import { CategoryDot } from './CategoryDot'
+import styles from './ProjectLabel.module.css'
+
+export interface ProjectLabelProps {
+  project: Project
+  /** Pass when known (saves a lookup); otherwise it is looked up by `project.categoryId`. */
+  category?: Category
+  /** Show the SAP code after the name in muted text (default true). */
+  showCode?: boolean
+  /** Hide the category dot. */
+  hideDot?: boolean
+  className?: string
+}
+
+/**
+ * How a project is shown everywhere: category dot, name, muted code. Long names
+ * are cut with "…" (full text in the tooltip). Archived projects are muted and
+ * get an archive icon.
+ */
+export function ProjectLabel({
+  project,
+  category,
+  showCode = true,
+  hideDot,
+  className
+}: ProjectLabelProps) {
+  const categories = useCategoriesById()
+  const cat = category ?? categories.get(project.categoryId)
+  const archived = project.status === 'archived'
+  const full = `${project.name}${project.code ? ` (${project.code})` : ''}${archived ? ' - archived' : ''}`
+  return (
+    <span className={cx(styles.label, archived && styles.archived, className)} title={full}>
+      {!hideDot && <CategoryDot category={cat} />}
+      <span className={styles.name}>{project.name}</span>
+      {showCode && project.code && <span className={styles.code}>{project.code}</span>}
+      {archived && (
+        <>
+          <Archive size={12} className={styles.archiveIcon} aria-hidden />
+          <span className="sr-only">(archived)</span>
+        </>
+      )}
+    </span>
+  )
+}

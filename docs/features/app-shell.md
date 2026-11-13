@@ -1,0 +1,95 @@
+# App shell
+
+The frame around all screens: startup, sidebar, top bar, view switching, global
+shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/design.md`.
+
+## In plain language
+
+- At startup the app loads all data (`initStore()`), shows a short loading state,
+  or a full-page error with "Try again" if loading fails.
+- On the left is the **sidebar** with the six screens, undo/redo, the save status,
+  the theme switch and a button to collapse it to icons (remembered).
+- At the top is the **top bar**: the screen title, room for the screen's own
+  controls, and three always-visible figures: **Flextime** balance today,
+  **Vacation** left this year, and **To assign** (hours of the last 60 days not
+  yet given to a project; click it to jump to the oldest such day).
+- Below is the current screen. If a screen crashes, only that screen shows an
+  error with "Reload view"; everything else keeps working.
+
+## Structure
+
+```
+App.tsx              initStore once, theme, loading/error/shell
+└ AppShell.tsx       layout; mounts ToastViewport + ConfirmHost; global shortcuts
+  ├ Sidebar/         Sidebar.tsx (nav from the registry), SidebarFooter.tsx
+  │                  (SaveIndicator, undo/redo, theme, collapse), useSidebarCollapsed.ts
+  ├ TopBar/          TopBar.tsx (title, view slot, chips), StatusChips.tsx,
+  │                  StatusChip.tsx, useStatusFigures.ts (the three numbers)
+  ├ Banner           when systemInfo.corruptFiles is non-empty
+  └ <main>           ViewErrorBoundary key={viewId} > the view component
+views.ts             the view registry (single place where screens are listed)
+navStore.ts          { view, params, goTo } (Zustand)
+shortcuts.ts         all global keyboard shortcuts
+theme.ts             data-theme handling, cached preference
+StartupScreens.tsx   loading and load-error screens
+ViewErrorBoundary.tsx
+```
+
+## Navigation
+
+`useNav((s) => s.view)` / `goTo(view, params?)` from `src/renderer/app/navStore.ts`.
+`ViewId` = `timesheet | booking | insights | projects | import | settings | gallery`.
+`params.date` asks a view to show a day (the "To assign" chip uses it). `params` is a
+new object on every `goTo`, so use it as an effect dependency to react even to the
+same date twice. Features may import `navStore.ts` - it is the only file in `app/`
+they may import (everything else there imports the features).
+
+## How to add a view
+
+1. Create `src/renderer/features/<name>/<Name>View.tsx` exporting `<Name>View`.
+2. Add its id to `ViewId` in `navStore.ts`.
+3. Add one line to `VIEWS` in `views.ts`: `{ id, label, icon, component, shortcut?,
+   devOnly?, fullBleed? }`. The sidebar, the title and the shortcut follow from it.
+4. Update `docs/CODEMAP.md`.
+
+The content area is a scroll container with page padding (`--space-5` top,
+`--space-6` sides). Set `fullBleed: true` for views that draw edge to edge (e.g. a
+grid with its own sticky headers) and handle padding yourself.
+
+## Top-bar slot
+
+A view puts controls next to the title with
+`<TopBarActions>...</TopBarActions>` (from `@renderer/common`). They are rendered
+into the top bar via a portal and disappear with the view. Keep them compact
+(`size="sm"` buttons, a SegmentedControl, a date navigator).
+
+## Keyboard shortcuts (`shortcuts.ts`)
+
+| Keys | Action |
+| ---- | ------ |
+| Ctrl+1 ... Ctrl+6 | Timesheet, Booking, Insights, Projects, Import, Settings (from `VIEWS[].shortcut`) |
+| Ctrl+Z | Undo |
+| Ctrl+Y, Ctrl+Shift+Z | Redo |
+
+- Nothing fires while a modal dialog is open (`hasModalLayer()`).
+- Undo/redo are left to the text field when focus is in a field with its own pending
+  edit: `HoursInput`/`ClockInput` report this with `data-pending="true"`; for other
+  text fields it means "the value changed since the field got focus".
+- View-specific shortcuts belong in the view (a `keydown` handler on its root), not here.
+
+## Theming (`theme.ts`)
+
+- `settings.ui.theme` is `'system' | 'light' | 'dark'`. The shell sets
+  `<html data-theme="light|dark">`; `tokens.css` holds both value sets. `system`
+  follows the Windows setting live (`prefers-color-scheme`).
+- No flash at startup: the last preference is cached in localStorage and applied in
+  `main.tsx` before React renders; `index.html` declares `color-scheme: light dark`.
+  The settings value takes over once the data has loaded.
+- The sidebar button cycles System -> Light -> Dark (`updateUi`). Like every
+  settings change this is one undo step.
+
+## Dev-only
+
+The **UI gallery** (`features/gallery/`) is registered with `devOnly: true`: visible
+in `npm run dev` and the browser preview, hidden in the packaged app. The browser
+preview also shows a "Demo data" badge next to the title.

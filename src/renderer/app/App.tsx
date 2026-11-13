@@ -1,49 +1,25 @@
 import { useEffect } from 'react'
-import { formatHc } from '@shared/util'
-import {
-  countDays,
-  initStore,
-  useAppStore,
-  useFlextimeBalance,
-  useLoadStatus,
-  useProjects,
-  useSaveState
-} from '@renderer/data'
+import { initStore, useLoadStatus, useSettings } from '@renderer/data'
+import { AppShell } from './AppShell'
+import { LoadErrorScreen, LoadingScreen } from './StartupScreens'
+import { useApplyTheme } from './theme'
 
-/** Root component. Temporary smoke test of the data layer until the app shell is built. */
+/**
+ * Root component: loads the data once, keeps the theme in sync with the
+ * settings, and shows loading / error / the app shell.
+ */
 export function App() {
   const { status, errorMessage } = useLoadStatus()
+  const theme = useSettings().ui.theme
 
   useEffect(() => {
     void initStore()
   }, [])
 
-  if (status === 'loading')
-    return <div style={{ padding: 24, fontFamily: 'system-ui' }}>Loading...</div>
-  if (status === 'error') {
-    return (
-      <div style={{ padding: 24, fontFamily: 'system-ui' }}>
-        Could not load the data: {errorMessage}
-      </div>
-    )
-  }
-  return <DataSummary />
-}
+  // Until the data is loaded the settings are defaults; keep the cached theme meanwhile.
+  useApplyTheme(status === 'ready' ? theme : null)
 
-function DataSummary() {
-  const projects = useProjects()
-  const dayCount = useAppStore((s) => countDays(s.data.days))
-  const balance = useFlextimeBalance()
-  const saveState = useSaveState()
-  const dataDir = useAppStore((s) => s.systemInfo?.dataDir)
-  return (
-    <div style={{ padding: 24, fontFamily: 'system-ui', lineHeight: 1.6 }}>
-      <h1 style={{ marginTop: 0 }}>TimeLedger</h1>
-      <div>Projects: {projects.length}</div>
-      <div>Days with data: {dayCount}</div>
-      <div>Flextime balance: {formatHc(balance)} h</div>
-      <div>Save state: {saveState}</div>
-      <div>Data folder: {dataDir}</div>
-    </div>
-  )
+  if (status === 'loading') return <LoadingScreen />
+  if (status === 'error') return <LoadErrorScreen message={errorMessage} />
+  return <AppShell />
 }

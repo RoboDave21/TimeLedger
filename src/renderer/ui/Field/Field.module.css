@@ -1,0 +1,52 @@
+/* Label above (default) or left of the control; message below the control. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.inline {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.inline .label {
+  flex: 0 0 180px;
+  padding-top: calc((var(--control-h-md) - var(--text-base) * var(--leading-normal)) / 2);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1-5);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.optional {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  /* Inputs are width: 100% themselves; buttons/pickers keep their natural width. */
+  align-items: flex-start;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.message {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-danger-fg);
+}

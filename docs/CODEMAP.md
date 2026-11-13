@@ -10,7 +10,7 @@ Keep this file up to date whenever files are added, moved or removed.
 | Data model (types)        | `src/shared/types/*.ts` (start at `index.ts`)                 | `docs/ARCHITECTURE.md`  |
 | Factory defaults          | `src/shared/defaults.ts`                                      | -                       |
 | Main <-> UI API contract  | `src/shared/ipc.ts`, `src/preload/index.ts`, `src/preload/api.d.ts` | `docs/ARCHITECTURE.md` |
-| UI entry                  | `src/renderer/index.html`, `src/renderer/main.tsx`, `src/renderer/app/App.tsx` (temporary data smoke test) | -      |
+| UI entry                  | `src/renderer/index.html`, `src/renderer/main.tsx` (styles, early theme), `src/renderer/app/App.tsx` | `docs/features/app-shell.md` |
 | Demo data                 | `src/shared/demo/` (see below)                                | -                       |
 | Build / tooling config    | `electron.vite.config.ts`, `vite.web.config.ts`, `vitest.config.ts`, `tsconfig*.json`, `electron-builder.yml` | `README.md` |
 
@@ -76,9 +76,64 @@ Everything screens need is exported from `src/renderer/data/index.ts`. Doc:
 | Error text cleanup | `errors.ts` |
 | Test helper | `testSetup.ts` |
 
+## UI components (src/renderer/ui)
+
+Feature-agnostic design system; everything is exported from `ui/index.ts`. Doc:
+`docs/DESIGN.md` (catalogue, tokens, colour meanings), history: `docs/history/design.md`.
+Each component is a folder with `<Name>.tsx` + `<Name>.module.css`.
+
+| Area | Files |
+| ---- | ----- |
+| Design tokens, global base styles | `styles/tokens.css`, `styles/base.css` |
+| Buttons | `Button/`, `IconButton/` |
+| Text-like inputs (shared look `Input/Input.module.css`) | `Input/TextInput.tsx`, `Input/TextArea.tsx`, `Input/Select.tsx`, `Input/DateInput.tsx` |
+| Hours / clock inputs (commit on Enter/blur, Escape reverts) | `Input/HoursInput.tsx`, `Input/ClockInput.tsx`, `Input/useCommitInput.ts` |
+| Choice controls | `Checkbox/`, `Switch/`, `SegmentedControl/`, `Tabs/` |
+| Form field wrapper | `Field/` |
+| Searchable picker | `Combobox/Combobox.tsx`, `Combobox/ComboboxPanel.tsx`, `Combobox/matchWords.ts` (+ test) |
+| Display | `Badge/`, `Card/`, `Divider/`, `EmptyState/`, `Spinner/`, `Kbd/`, `Table/`, `Banner/`, `StatTile/` |
+| Floating layers | `Tooltip/`, `Popover/`, `Menu/Menu.tsx`, `Menu/DropdownMenu.tsx`, `Menu/useContextMenu.tsx`, `Modal/`, `Drawer/` |
+| Confirm dialog (promise API) | `ConfirmDialog/confirm.ts`, `ConfirmDialog/ConfirmHost.tsx` |
+| Toasts | `Toast/toast.ts`, `Toast/ToastViewport.tsx` |
+| Internals: placement maths, layer stack, focus | `internal/position.ts` (+ test), `internal/useFloatingPosition.ts`, `internal/layerStack.ts`, `internal/useLayer.ts`, `internal/useFocusTrap.ts`, `internal/focus.ts`, `internal/usePopupTrigger.ts`, `internal/rovingKeys.ts`, `internal/useMergedRef.ts`, `internal/Portal.tsx`, `internal/cx.ts` |
+
+## Shared domain components (src/renderer/common)
+
+Components that know hours and projects; exported from `common/index.ts`. Doc:
+`docs/DESIGN.md`.
+
+| Area | Files |
+| ---- | ----- |
+| Hours display | `HoursValue/` |
+| Project display | `ProjectLabel/ProjectLabel.tsx`, `ProjectLabel/CategoryDot.tsx` |
+| Project picker (groups: Pinned, Recent, categories) | `ProjectPicker/ProjectPicker.tsx`, `ProjectPicker/useProjectPickerModel.tsx`, `ProjectPicker/projectGroups.ts` (+ test) |
+| Save status | `SaveIndicator/` |
+| Top-bar slot for views | `TopBarActions/TopBarActions.tsx` |
+
+## App shell (src/renderer/app)
+
+Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
+
+| Area | Files |
+| ---- | ----- |
+| Root: load data, theme, loading/error screens | `App.tsx`, `StartupScreens.tsx`, `theme.ts` |
+| Layout, banners, toast/confirm hosts | `AppShell.tsx`, `AppShell.module.css` |
+| View registry, navigation state | `views.ts`, `navStore.ts` (features may import this one) |
+| Sidebar | `Sidebar/Sidebar.tsx`, `Sidebar/SidebarFooter.tsx`, `Sidebar/useSidebarCollapsed.ts` |
+| Top bar and status chips | `TopBar/TopBar.tsx`, `TopBar/StatusChips.tsx`, `TopBar/StatusChip.tsx`, `TopBar/useStatusFigures.ts` |
+| Global keyboard shortcuts | `shortcuts.ts` |
+| Crash isolation per view | `ViewErrorBoundary.tsx` |
+
 ## Features
 
-_(filled in as features are built)_
+Paths relative to `src/renderer/`. Work packages 4-7 replace the placeholder views.
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
+| Timesheet (placeholder) | `features/timesheet/TimesheetView.tsx` | - | - | - |
+| Booking (placeholder) | `features/booking/BookingView.tsx` | - | - | - |
+| Insights (placeholder) | `features/insights/InsightsView.tsx` | - | - | - |
+| Projects (placeholder) | `features/projects/ProjectsView.tsx` | - | - | - |
+| Import (placeholder) | `features/importer/ImportView.tsx` | - | - | - |
+| Settings (placeholder) | `features/settings/SettingsView.tsx` | - | - | - |
+| UI gallery (dev only) | `features/gallery/GalleryView.tsx`, `GallerySection.tsx`, `sections/*Section.tsx` | - | `docs/DESIGN.md` | `docs/history/design.md` |

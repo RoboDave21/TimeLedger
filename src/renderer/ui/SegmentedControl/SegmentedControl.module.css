@@ -1,0 +1,55 @@
+/* Sunken track with the selected segment raised. */
+
+.root {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+}
+
+.md {
+  height: var(--control-h-md);
+}
+
+.sm {
+  height: var(--control-h-sm);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.sm .segment {
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.segment:hover:not(:disabled):not(.selected) {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.segment:disabled {
+  opacity: 0.45;
+}
+
+.selected {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-border);
+}

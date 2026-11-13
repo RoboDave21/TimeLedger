@@ -29,11 +29,13 @@
 - `src/preload/` - exposes the API from `src/shared/ipc.ts` as `window.timeledger`.
 - `src/renderer/` - React UI.
   - `ui/` reusable, feature-agnostic components and the design tokens.
+  - `common/` shared components that know the domain (hours, projects, save state).
   - `data/` API bridge, the app store, derived-data hooks.
-  - `app/` shell (sidebar, navigation, view registry).
+  - `app/` shell (sidebar, top bar, navigation, view registry, shortcuts).
   - `features/<name>/` one folder per screen/feature. A feature may import from
-    `ui/`, `data/`, `@shared/*` and its own folder - **never from another feature**.
-    Shared needs move to `ui/`, `data/` or `@shared`.
+    `ui/`, `common/`, `data/`, `@shared/*`, `app/navStore.ts` (navigation only) and
+    its own folder - **never from another feature** and nothing else from `app/`.
+    Shared needs move to `ui/`, `common/`, `data/` or `@shared`.
 - Import aliases: `@shared/...` and `@renderer/...`.
 
 ## Style

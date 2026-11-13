@@ -1,0 +1,89 @@
+/* KPI tile: small label, big tabular value, sub line. A thin left bar shows the tone. */
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.tile::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: transparent;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.value {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sub {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.accent .value {
+  color: var(--color-accent-fg);
+}
+.accent::before {
+  background: var(--color-accent);
+}
+
+.success .value {
+  color: var(--color-success-fg);
+}
+.success::before {
+  background: var(--color-success-solid);
+}
+
+.warning .value {
+  color: var(--color-warning-fg);
+}
+.warning::before {
+  background: var(--color-warning-solid);
+}
+
+.danger .value {
+  color: var(--color-danger-fg);
+}
+.danger::before {
+  background: var(--color-danger-solid);
+}
+
+.info .value {
+  color: var(--color-info-fg);
+}
+.info::before {
+  background: var(--color-info-solid);
+}
+
+.flextime .value {
+  color: var(--color-flextime-fg);
+}
+.flextime::before {
+  background: var(--color-flextime-solid);
+}

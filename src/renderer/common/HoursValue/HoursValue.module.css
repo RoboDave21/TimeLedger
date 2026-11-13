@@ -1,0 +1,44 @@
+/* Hours with tabular digits; colour classes map to the semantic text colours. */
+
+.value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unit {
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+  font-weight: var(--weight-regular);
+}
+
+.zero {
+  color: var(--color-text-subtle);
+}
+
+.neutral {
+  color: var(--color-text);
+}
+
+.accent {
+  color: var(--color-accent-fg);
+}
+
+.success {
+  color: var(--color-success-fg);
+}
+
+.warning {
+  color: var(--color-warning-fg);
+}
+
+.danger {
+  color: var(--color-danger-fg);
+}
+
+.info {
+  color: var(--color-info-fg);
+}
+
+.flextime {
+  color: var(--color-flextime-fg);
+}

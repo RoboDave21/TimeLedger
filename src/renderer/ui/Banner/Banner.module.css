@@ -1,0 +1,83 @@
+/* Tinted inline message with icon, text, optional action and close button. */
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.icon {
+  margin-top: 2px;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+}
+
+.text {
+  color: var(--color-text);
+}
+
+.action {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.close {
+  display: flex;
+  padding: var(--space-1);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.close:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info-border);
+}
+
+.info .icon {
+  color: var(--color-info-fg);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+}
+
+.warning .icon {
+  color: var(--color-warning-fg);
+}
+
+.danger {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+}
+
+.danger .icon {
+  color: var(--color-danger-fg);
+}
+
+.success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+.success .icon {
+  color: var(--color-success-fg);
+}

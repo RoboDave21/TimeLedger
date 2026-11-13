@@ -1,0 +1,99 @@
+/* Top bar: title left, view controls in the middle, status chips right. */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--topbar-h);
+  flex-shrink: 0;
+  padding: 0 var(--space-4) 0 var(--space-6);
+  border-bottom: var(--border-hairline);
+  background: var(--color-surface);
+}
+
+.title {
+  flex-shrink: 0;
+  font-size: var(--text-lg);
+  white-space: nowrap;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: var(--control-h-md);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.chipButton {
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.chipButton:hover {
+  background: var(--color-hover);
+}
+
+.chipLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.chipValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.neutral .chipValue {
+  color: var(--color-text);
+}
+
+.success .chipValue {
+  color: var(--color-success-fg);
+}
+
+.danger .chipValue {
+  color: var(--color-danger-fg);
+}
+
+.info .chipValue {
+  color: var(--color-info-fg);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+}
+
+.warning .chipValue {
+  color: var(--color-warning-fg);
+}
+
+.warning.chipButton:hover {
+  border-color: var(--color-warning-solid);
+  background: var(--color-warning-bg);
+}

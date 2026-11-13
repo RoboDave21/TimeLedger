@@ -1,0 +1,49 @@
+# Design system and app shell - decision log
+
+Why things are the way they are. Newest first within a date.
+
+## 2026-11-13 - Design system and shell (work package 3)
+
+- **Own layer stack instead of native `<dialog>`.** Native modal dialogs live in the
+  browser's top layer, so a picker popover opened from inside a dialog would render
+  *behind* it. All floating layers (popover, menu, combobox, modal, modal drawer)
+  register in `ui/internal/layerStack.ts`; only the top layer reacts to Escape and to
+  outside clicks. Elements carry `data-layer` so the modal focus trap lets focus move
+  into a popover opened from the modal.
+- **Modals do not close on backdrop click.** Data-entry dialogs would lose typed input
+  on a stray click. Escape and the close button close them.
+- **Non-modal drawer by default.** Editing project details while still seeing the list
+  is the common case; Escape closes it only while focus is inside it.
+- **Popovers are transparent (not `visibility: hidden`) until measured.** Hidden
+  elements cannot receive focus, which broke focusing the search field of a picker.
+- **Popover height limit depends only on the anchor and the window**, never on the
+  content (`maxHeight` from `computePosition`). If it depended on the measured size,
+  applying it would change the size and could oscillate. When neither side fits, the
+  side with more room is used and the list scrolls, so the popover never covers its
+  own trigger.
+- **HoursInput/ClockInput revert invalid text on blur** instead of keeping it: the
+  field must always show the stored value when not being edited, and an invalid draft
+  cannot be stored. Invalid text is marked red while typing.
+- **Undo shortcut vs. text fields:** Ctrl+Z goes to the app's undo unless the focused
+  text field has a pending edit (then the browser's text undo runs first). Commit
+  inputs report this with `data-pending`; other fields compare with the value they had
+  on focus. This needs no cooperation from feature code.
+- **`ComboboxPanel` takes `getGroups(query)`** and recomputes on every render instead
+  of memoising: callers pass inline functions, and memoising on them reset the keyboard
+  highlight on every render. Project lists are small, so this is cheap.
+- **Theme is resolved in JS** (`data-theme` is always `light` or `dark`) so tokens.css
+  needs only one dark block. The preference is cached in localStorage because settings
+  arrive after the first paint.
+- **"Demo data" badge sits in the top bar**, not the sidebar: it stays visible when
+  the sidebar is collapsed and does not crowd the app name.
+- **`TopBarActions` lives in `common/`**, not `app/`: features may not import `app/`
+  (it imports the features). `navStore.ts` is the single allowed exception because
+  views need `goTo` and it imports nothing from features.
+- **Text colours and contrast (checked with the WCAG formula):** muted and subtle text
+  stay at or above 4.5:1 on surface and background in both themes, as do all semantic
+  fg/bg pairs. The dark accent is a lighter teal with dark text on it (white on a mid
+  teal fails AA). Solid badges use white text in light and dark text in dark theme;
+  solid warning (amber) always uses dark text (`--color-warning-contrast`), because
+  white on amber is below 3:1.
+- **Real minus sign in `HoursValue`** (U+2212): the same width as digits in most
+  fonts, so negative balances line up in columns.
