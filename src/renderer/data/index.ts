@@ -1,0 +1,13 @@
+/**
+ * The renderer data layer: everything a screen needs comes from here
+ * (`import { useDayComputed, setIntervals } from '@renderer/data'`).
+ * See docs/features/app-store.md.
+ */
+export * from './actions'
+export * from './derived'
+export { useAppStore, getData } from './store'
+export type { AppState, LoadStatus, SaveState } from './store'
+export { undo, redo, batch, useHistoryStore, MAX_HISTORY } from './history'
+export { flushNow, SAVE_DELAY_MS } from './persistence'
+export { isBrowserPreview } from './api'
+export { errorMessage } from './errors'

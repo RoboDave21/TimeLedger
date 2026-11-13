@@ -1,0 +1,25 @@
+import { ipcMain } from 'electron'
+import { API_METHODS, channelFor } from '@shared/ipc'
+import type { MainContext } from '../mainContext'
+import { dataHandlers } from './dataHandlers'
+import { fileHandlers } from './fileHandlers'
+import { legacyHandlers } from './legacyHandlers'
+import { systemHandlers } from './systemHandlers'
+import type { HandlerMap } from './types'
+
+/**
+ * Registers one ipcMain handler per API method. HandlerMap makes this fail to
+ * compile when a method of TimeLedgerApi has no implementation.
+ */
+export function registerIpcHandlers(ctx: MainContext): void {
+  const handlers: HandlerMap = {
+    ...dataHandlers(ctx),
+    ...systemHandlers(ctx),
+    ...fileHandlers(ctx),
+    ...legacyHandlers()
+  }
+  for (const method of API_METHODS) {
+    const handler = handlers[method]
+    ipcMain.handle(channelFor(method), (_event, ...args: unknown[]) => handler(...args))
+  }
+}

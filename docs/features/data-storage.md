@@ -1,0 +1,108 @@
+# Data storage: files, folder, backups
+
+How TimeLedger keeps its data on disk. Code: `src/main/storage/` (pure Node, testable
+without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
+`window.ts`, `ipc/`). The renderer never touches files; it calls the API in
+`src/shared/ipc.ts` (see `docs/features/app-store.md`).
+
+## In plain language
+
+- All data lives in **one folder** as readable JSON files.
+- Changes are saved automatically about half a second after you stop typing, and
+  once more when the window closes.
+- Every start makes a **backup** copy of the folder (at most one per 20 hours, the
+  newest 14 are kept).
+- You can **move** the folder (e.g. into OneDrive). The old folder is never deleted.
+- A damaged file is put aside (`<name>.corrupt-<timestamp>`) instead of crashing the
+  app; the app starts with defaults for that part and reports the file.
+
+## Files in the data folder
+
+```
+<dataDir>/
+  settings.json      Settings          (deep-merged over the defaults on load)
+  projects.json      { categories, projects }
+  holidays.json      { "2026": [ { date, name } ], ... }
+  adjustments.json   { flextime: [...], vacation: [...] }
+  bookings.json      { records: [...] }
+  days-2026.json     { "2026-11-13": DayEntry, ... }   one file per calendar year
+  meta.json          { formatVersion: 1 }
+  backups/2026-11-13_081500/*.json
+```
+
+- A missing document is replaced by its default (`src/shared/defaults.ts`).
+- `settings.json` is **deep-merged** over the defaults: settings added in a later
+  version get their default value. Arrays (e.g. `targetHcByWeekday`) are replaced as
+  a whole, never merged element by element.
+- A year without any day entry has no file; saving an empty year deletes the file.
+- Writes are **atomic**: the JSON goes to a temp file in the same folder, which is
+  then renamed over the target. Writes to the same file are queued. A rename blocked
+  briefly by a virus scanner or sync client is retried a few times.
+
+## Folder location
+
+| Situation | Data folder |
+| --------- | ----------- |
+| Installed app | `%APPDATA%/TimeLedger/data` (`<userData>/data`) |
+| `npm run dev` | `<project>/.dev-data` (git-ignored) |
+| After "move data folder" | the folder stored in `<userData>/config.json` `{ "dataDir": "..." }` |
+| `npm run dev:web` | no folder: demo data in the browser's localStorage (`?reset` re-seeds) |
+
+In development the app uses its own userData folder (`%APPDATA%/TimeLedger-dev`), so
+the dev pointer file, window state and single-instance lock never mix with the
+installed app.
+
+Other files in `<userData>`: `window-state.json` (size, position, maximized).
+
+## Backups
+
+- `createBackup(dataDir)` copies every `*.json` of the data folder into
+  `<dataDir>/backups/<YYYY-MM-DD_HHmmss>/` (local time) and returns the path.
+- At startup `autoBackup` makes one if the folder holds data (`settings.json` or a
+  `days-*.json`) and the newest backup is older than 20 hours, then deletes the
+  oldest backup folders so 14 remain. Folders with other names are left alone.
+- **Export backup** writes one JSON file `{ app: 'TimeLedger', formatVersion,
+  exportedAt, data }`. **Import backup** validates that shape, fills missing parts
+  with defaults and returns the data *without applying it*; the UI asks first and
+  then calls `replaceAllData`.
+
+## Moving the data folder
+
+`moveDataDir(current, target, userData)`:
+
+1. If the target already contains TimeLedger data (`settings.json` or `days-*.json`),
+   it is **adopted as-is** - nothing is overwritten (useful for a synced folder that
+   another PC already filled).
+2. Otherwise the current `*.json` files are copied there (backups stay behind).
+3. `<userData>/config.json` is updated. The old folder is never deleted.
+
+The renderer flushes pending saves before and reloads from disk afterwards
+(`moveDataFolder()` in `systemActions.ts`).
+
+## Format version and migrations
+
+`meta.json` holds the format version (`DATA_FORMAT_VERSION`, currently 1). It is
+written with the first save. On load:
+
+- newer version than the app understands -> clear error ("Please update TimeLedger"),
+  nothing is read or written;
+- older version -> the steps in `src/main/storage/migrate.ts` run (none yet).
+
+To change a stored type: bump `DATA_FORMAT_VERSION`, add a migration step, note it in
+`docs/history/data-storage.md`.
+
+## Save on close
+
+When the window is about to close, main sends `timeledger:event:before-close`; the
+preload runs the renderer's `onBeforeClose` handlers (the store flushes its saves) and
+answers. Main waits for that answer at most 3 seconds, then closes. A second launch of
+the app only focuses the running window (single-instance lock).
+
+## IPC boundary
+
+`src/main/ipc/register.ts` registers one handler per `API_METHODS` entry; it does not
+compile when a method of `TimeLedgerApi` has no handler. Arguments are validated:
+document names must be known (`DOC_NAMES`), years must match `^\d{4}$`, documents and
+day maps must be objects, strings must be strings. `saveTextFile` writes UTF-8 with
+BOM so Excel opens CSV files with the right umlauts. `pickLegacyExcel` currently
+rejects with "Legacy Excel import is not available yet.".

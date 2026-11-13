@@ -1,0 +1,124 @@
+# App store: in-memory data, actions, hooks, undo
+
+How the UI holds and changes data. Code: `src/renderer/data/`. Screens import
+everything from `@renderer/data`.
+
+## In plain language
+
+- At startup all data is loaded into memory once (`initStore()`).
+- Screens **read** through hooks (`useDayComputed`, `useFlextimeBalance`, ...) and
+  **change** data only through actions (`setIntervals`, `addProject`, ...).
+- Every change is saved automatically ~400 ms later; `useSaveState()` tells the UI
+  whether everything is on disk.
+- Every action is one undo step (`useUndoRedo()`); loading or importing data clears
+  the undo history.
+
+## Store shape (`store.ts`)
+
+```ts
+useAppStore: {
+  status: 'loading' | 'ready' | 'error'
+  errorMessage?: string
+  data: AppData              // settings, projects, holidays, adjustments, bookings, days
+  systemInfo: SystemInfo | null
+  today: IsoDate             // kept current (checked every minute and on window focus)
+  saveState: 'saved' | 'pending' | 'saving' | 'error'
+}
+```
+
+**Immutability rule:** an update creates new objects only for what changed (the day,
+its year map, `days`, `data`); everything else keeps its identity. Persistence finds
+changed files by comparing identities, undo stores plain references, and hooks
+memoise on them. Never mutate `data` in place.
+
+## Actions (`actions/`)
+
+Plain functions. Invalid input (bad date, fractional hours, unknown project) throws;
+a call that would change nothing returns `false` and records no undo step.
+
+| Action | What it does |
+| ------ | ------------ |
+| `updateDay(date, updater, label?)` | General day update; an entry that ends up empty is removed |
+| `setIntervals(date, intervals)` | Clock intervals, stored sorted by start |
+| `setAbsence(date, absence?)` | Whole/partial day absence; `undefined` clears |
+| `setAbsenceRange(range, absence?)` | Same for every day with target > 0 (skips weekends, holidays); one undo step |
+| `setWorkedOverride(date, hc?)` | Manual worked hours; `undefined` returns to the rules |
+| `setDayNote(date, note)` | Day comment; empty removes it |
+| `setAllocation(date, projectId, hc)` | Project hours of a day; 0 removes; duplicate rows are merged |
+| `setAllocationNote(date, projectId, note)` | Note of a project row |
+| `fillRemaining(date, projectId)` | Adds the unassigned hours to a project; returns the hours added |
+| `clearAllocations(date)` | Removes all project rows of a day |
+| `applyDayEntries(entries, label)` | Bulk replace for imports; one undo step, any years |
+| `addProject(input)` -> id, `updateProject`, `setProjectStatus`, `togglePinned` | Projects |
+| `deleteProject(id)` | Refuses (`false`) while a day or booking refers to it |
+| `addCategory` -> id, `updateCategory`, `moveCategory(id, 'up'/'down')` | Categories |
+| `deleteCategory(id)` | Refuses (`false`) while projects use it |
+| `updateSettings(updater)` and `updateProfile`, `updateUi`, `updateBookingSettings`, `updateTimeRules`, `updateFlextimeSettings`, `updateVacationSettings`, `setTargetHcByWeekday` | Settings |
+| `ensureHolidayYears(years)` | Generates missing holiday years; **no** undo step (applied to history too) |
+| `addHoliday`, `removeHoliday`, `regenerateHolidayYear(year)` | Holiday list |
+| `addAdjustment(kind, input)` -> id, `updateAdjustment(kind, id, patch)`, `removeAdjustment(kind, id)` | Flextime/vacation corrections |
+| `addBookingRecord(record)`, `removeBookingRecord(id)` | "Entered in SAP" records |
+| `initStore()` | Load, generate holiday years, start saving and the date watch (safe to call twice) |
+| `replaceAllData(data)` | Replace everything (backup import); clears history |
+| `reloadFromDisk()` | Re-read the data folder (after moving it) |
+| `openDataFolder`, `moveDataFolder`, `createBackupNow`, `exportBackupFile`, `importBackupFile`, `readClipboardText`, `writeClipboardText`, `saveTextFile`, `pickLegacyExcel` | OS features; flush saves first where it matters |
+
+Also exported: `undo()`, `redo()`, `batch(label, fn)` (several actions as one undo
+step), `flushNow()`.
+
+## Hooks (`derived/`)
+
+| Hook | Returns |
+| ---- | ------- |
+| `useToday()` | today's date |
+| `useSettings()` | settings document |
+| `useLoadStatus()` | `{ status, errorMessage }` |
+| `useSystemInfo()` | app version, data folder, corrupt files |
+| `useSaveState()` | save indicator state |
+| `useUndoRedo()` | `{ canUndo, canRedo, undoLabel, redoLabel, undo, redo }` |
+| `useDayContext()` | settings + holiday map + today for `computeDay` |
+| `useDayEntry(date)` | stored entry or `undefined` |
+| `useDayComputed(date)` | `DayComputed` of one day |
+| `useWeekComputed(monday)` | 7 `DayComputed`, Monday first |
+| `useRangeComputed(range)` | `DayComputed` for every day of a range |
+| `useFlextimeBalance(upTo?)` | balance at the end of `upTo` (default today) |
+| `useVacationSummary(year)` | vacation account of a year |
+| `useBookedIndex()` | hours booked in SAP per (date, project) |
+| `useDayBookingStatus(date)` | `'none' / 'partial' / 'booked' / 'changed'` |
+| `useProjects()`, `useProjectsById()` | all projects / by id |
+| `useCategories()`, `useCategoriesById()` | categories in display order / by id |
+| `useActiveProjects()` | active projects by category order, then name |
+| `useProjectUsage()` | total hours, first/last date, day count per project |
+| `useRecentProjectIds(before, lookbackDays)` | recently used active project ids |
+
+Pure versions for tests and non-React code: `entryOf`, `dayContextOf`,
+`rangeComputed`, `weekRangeFrom`, `countDays`, `byId`, `sortedCategories`,
+`activeProjectsSorted` (`derived/selectors.ts`).
+
+## How saving works (`persistence.ts`)
+
+- Remembers the `data` object that is on disk. ~400 ms after the last change it
+  compares each document and each year with it **by identity** and saves only the
+  ones that differ (`saveDoc` / `saveDays`; an emptied year deletes its file).
+- Only one save runs at a time; changes made during a save are saved right after.
+- On error `saveState` becomes `'error'`; the next change (or `flushNow()`) retries.
+- Flushes on window close (`onBeforeClose`), on `beforeunload` and when the page
+  becomes hidden (best effort).
+
+## How undo works (`history.ts`)
+
+- `commit(label, recipe)` is the one way actions change data: it stores the previous
+  `data` reference as a step (max 100) and clears redo.
+- `undo()` / `redo()` swap the reference; persistence saves the result like any edit.
+- `batch(label, fn)` turns several actions into one step.
+- `commitSilently(recipe)` (holiday generation only) changes data without a step and
+  applies the same change to all stored steps, so undo never removes it.
+
+## How to add an action
+
+1. Pick the file in `actions/` for the area (or add a small new one).
+2. Validate input with the helpers in `actions/validate.ts`.
+3. Call `commit('Label for undo', (data) => newData)`; return `data` itself when
+   nothing changes. Build `newData` with spreads, never mutate.
+4. Export it from `actions/index.ts` and add a line to the table above.
+5. Add a test next to it (`*.test.ts`, use `setupStore()` from `testSetup.ts`).

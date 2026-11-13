@@ -43,27 +43,40 @@ One folder with human-readable JSON files:
 <dataDir>/
   settings.json  projects.json  holidays.json  adjustments.json  bookings.json
   days-2026.json  days-2027.json  ...        (one file per calendar year)
-  backups/<timestamp>/...                    (automatic daily copy, last 14 kept)
+  meta.json                                  (data format version)
+  backups/<YYYY-MM-DD_HHmmss>/...            (copy at startup, at most every 20 h, last 14 kept)
 ```
 
-- Default location: `%APPDATA%/TimeLedger/data`. In development: `<repo>/.dev-data`.
-  The user can move it (e.g. into a synced folder) in Settings.
+- Default location: `%APPDATA%/TimeLedger/data`. In development: `<repo>/.dev-data`
+  (and a separate `%APPDATA%/TimeLedger-dev` for app settings). The user can move it
+  (e.g. into a synced folder); `<userData>/config.json` then points to it.
 - The whole data set is small (a few hundred KB per year), so it is loaded completely
-  at startup and saved per document shortly after each change.
+  at startup and saved per document/year shortly after each change.
+- Details: `docs/features/data-storage.md`.
 
 ## Data flow in the UI
 
 ```
-user action -> store action (src/renderer/data) -> new in-memory state
-                                              └-> debounced save via window.timeledger
-components <- derived-data hooks (pure functions from src/shared) <- state
+user action -> store action (src/renderer/data/actions) -> commit() -> new `data` + undo step
+                                                                   └-> persistence: ~400 ms later
+                                                                       saveDoc/saveDays for every
+                                                                       document/year whose object
+                                                                       identity changed
+components <- derived-data hooks (src/renderer/data/derived, pure functions from src/shared) <- state
 ```
+
+- Updates are immutable with structural sharing: unchanged documents, years and days
+  keep their object identity. Undo stores plain references; saving and memoised hooks
+  compare identities.
+- Before the window closes, main asks the renderer to flush (`onBeforeClose`) and
+  waits up to 3 s. Details: `docs/features/app-store.md`.
 
 ## Browser preview mode
 
 `npm run dev:web` serves only the UI in a normal browser. There is no main process
 then, so `src/renderer/data/api.ts` falls back to an in-memory API filled with demo
-data (`src/shared/demo/`). Use it to look at screens quickly and for automated UI
+data (`src/shared/demo/`), kept in localStorage so edits survive a reload (open the
+page with `?reset` for fresh demo data). Use it to look at screens quickly and for automated UI
 checks. Real data is only available in the Electron app.
 
 ## Packaging

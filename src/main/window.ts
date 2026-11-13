@@ -1,0 +1,70 @@
+import { app, BrowserWindow, shell } from 'electron'
+import { join } from 'node:path'
+import { installCloseHandshake } from './closeHandshake'
+import { loadWindowState, saveWindowState } from './windowState'
+
+/**
+ * Creates the application window: remembered size/position, security
+ * settings, external links in the browser, and save-on-close.
+ */
+
+let mainWindow: BrowserWindow | null = null
+
+/** The main window, if it is open (used by dialogs). */
+export function getMainWindow(): BrowserWindow | null {
+  return mainWindow && !mainWindow.isDestroyed() ? mainWindow : null
+}
+
+export async function createMainWindow(userDataDir: string): Promise<BrowserWindow> {
+  const state = await loadWindowState(userDataDir)
+  const win = new BrowserWindow({
+    width: state.width,
+    height: state.height,
+    x: state.x,
+    y: state.y,
+    minWidth: 1024,
+    minHeight: 640,
+    show: false,
+    autoHideMenuBar: true,
+    title: 'TimeLedger',
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  })
+  mainWindow = win
+
+  win.once('ready-to-show', () => {
+    if (state.maximized) win.maximize()
+    win.show()
+  })
+  win.on('closed', () => {
+    if (mainWindow === win) mainWindow = null
+  })
+
+  // Open external links in the default browser, never inside the app.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+
+  installCloseHandshake(win, () => saveWindowState(userDataDir, win))
+
+  if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
+    void win.loadURL(process.env['ELECTRON_RENDERER_URL'])
+  } else {
+    void win.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+  return win
+}
+
+/** Second launch of the app: bring the existing window to the front. */
+export function focusMainWindow(): void {
+  const win = getMainWindow()
+  if (!win) return
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+}

@@ -1,50 +1,39 @@
-import { app, BrowserWindow, shell } from 'electron'
-import { join } from 'node:path'
+import { app, BrowserWindow } from 'electron'
+import { isDev, resolveStartupDataDir, separateDevUserData, userDataDir } from './appPaths'
+import { registerIpcHandlers } from './ipc/register'
+import { createMainContext } from './mainContext'
+import { autoBackup } from './storage/backup'
+import { createMainWindow, focusMainWindow } from './window'
 
 /**
- * Main process entry: creates the application window.
- * IPC handlers and storage are registered from src/main/ipc (see docs/CODEMAP.md).
+ * Main process entry: single-instance lock, data folder, startup backup,
+ * IPC handlers, window. See docs/features/data-storage.md.
  */
 
-function createWindow(): void {
-  const win = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 1024,
-    minHeight: 640,
-    show: false,
-    autoHideMenuBar: true,
-    title: 'TimeLedger',
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true
-    }
+separateDevUserData()
+
+if (!app.requestSingleInstanceLock()) {
+  // Another TimeLedger is already running; it gets focused via 'second-instance'.
+  app.quit()
+} else {
+  app.on('second-instance', focusMainWindow)
+
+  void app.whenReady().then(async () => {
+    const dataDir = await resolveStartupDataDir()
+    const ctx = createMainContext(userDataDir(), dataDir, isDev)
+
+    // A failed backup must not stop the app from starting.
+    await autoBackup(dataDir).catch((err) => console.error('[backup] startup backup failed', err))
+
+    registerIpcHandlers(ctx)
+    await createMainWindow(ctx.userDataDir)
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) void createMainWindow(ctx.userDataDir)
+    })
   })
 
-  win.once('ready-to-show', () => win.show())
-
-  // Open external links in the default browser, never inside the app.
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url)
-    return { action: 'deny' }
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit()
   })
-
-  if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
-    void win.loadURL(process.env['ELECTRON_RENDERER_URL'])
-  } else {
-    void win.loadFile(join(__dirname, '../renderer/index.html'))
-  }
 }
-
-void app.whenReady().then(() => {
-  createWindow()
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
-})
-
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
-})

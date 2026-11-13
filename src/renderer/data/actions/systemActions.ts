@@ -1,0 +1,62 @@
+import type { AppData, LegacyImportResult } from '@shared/types'
+import { flushNow } from '../persistence'
+import { useAppStore } from '../store'
+import { reloadFromDisk, storeApi } from './dataActions'
+
+/**
+ * OS features for screens (data folder, backups, clipboard, files). Screens
+ * call these instead of the API so pending saves are flushed first where the
+ * result depends on what is on disk.
+ */
+
+export async function openDataFolder(): Promise<void> {
+  await storeApi().openDataFolder()
+}
+
+/**
+ * Lets the user pick a new data folder. If that folder already holds TimeLedger
+ * data it is adopted, so the store reloads from disk. Returns false when cancelled.
+ */
+export async function moveDataFolder(): Promise<boolean> {
+  await flushNow()
+  const info = await storeApi().chooseDataFolder()
+  if (!info) return false
+  useAppStore.setState({ systemInfo: info })
+  await reloadFromDisk()
+  return true
+}
+
+/** Copies the data files into a new backup folder; returns its path. */
+export async function createBackupNow(): Promise<string> {
+  await flushNow()
+  return storeApi().createBackup()
+}
+
+/** Save dialog for a single-file backup. Returns the path or null if cancelled. */
+export async function exportBackupFile(): Promise<string | null> {
+  await flushNow()
+  return storeApi().exportBackupFile()
+}
+
+/** Open dialog for a backup file. Returns its data WITHOUT applying it (use replaceAllData). */
+export function importBackupFile(): Promise<AppData | null> {
+  return storeApi().importBackupFile()
+}
+
+export function readClipboardText(): Promise<string> {
+  return storeApi().readClipboardText()
+}
+
+export function writeClipboardText(text: string): Promise<void> {
+  return storeApi().writeClipboardText(text)
+}
+
+/** Save dialog for a text file such as CSV (written as UTF-8 with BOM). */
+export function saveTextFile(defaultFileName: string, content: string): Promise<string | null> {
+  return storeApi().saveTextFile(defaultFileName, content)
+}
+
+/** Open dialog + parse of the old Excel workbook. Not applied. */
+export function pickLegacyExcel(): Promise<LegacyImportResult | null> {
+  return storeApi().pickLegacyExcel()
+}

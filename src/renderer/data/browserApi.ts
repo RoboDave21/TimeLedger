@@ -1,0 +1,122 @@
+import { todayIso } from '@shared/calendar'
+import { defaultAppData } from '@shared/defaults'
+import { createDemoData } from '@shared/demo'
+import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
+import { DATA_FORMAT_VERSION, type AppData } from '@shared/types'
+import { downloadText, pickTextFile } from './browserFiles'
+
+/**
+ * Stand-in for the main process in the browser preview (`npm run dev:web`).
+ * Holds AppData in memory, seeded with fictitious demo data, and keeps it in
+ * localStorage so edits survive a reload. Open the page with `?reset` to start
+ * over with fresh demo data.
+ */
+
+const STORAGE_KEY = 'timeledger.preview'
+
+interface StoredPreview {
+  formatVersion: number
+  data: AppData
+}
+
+function loadOrSeed(): AppData {
+  const reset = new URLSearchParams(window.location.search).has('reset')
+  if (!reset) {
+    try {
+      const stored = JSON.parse(
+        window.localStorage.getItem(STORAGE_KEY) ?? 'null'
+      ) as StoredPreview | null
+      if (stored?.formatVersion === DATA_FORMAT_VERSION && stored.data?.settings) return stored.data
+    } catch {
+      // Unreadable preview data: fall through and seed again.
+    }
+  }
+  const data = createDemoData(todayIso())
+  persist(data)
+  return data
+}
+
+function persist(data: AppData): void {
+  try {
+    const stored: StoredPreview = { formatVersion: DATA_FORMAT_VERSION, data }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored))
+  } catch (err) {
+    console.warn('[preview] could not store data in localStorage', err)
+  }
+}
+
+/** Deep copy so the store never shares objects with the fake "disk". */
+function copy<T>(value: T): T {
+  return structuredClone(value)
+}
+
+/** Minimal check of a backup file; the desktop app validates more thoroughly in main. */
+function parseBackup(text: string): AppData {
+  const file = JSON.parse(text) as {
+    app?: unknown
+    formatVersion?: unknown
+    data?: Partial<AppData>
+  }
+  if (file?.app !== 'TimeLedger' || typeof file.data !== 'object' || file.data === null) {
+    throw new Error('This file is not a TimeLedger backup.')
+  }
+  if (typeof file.formatVersion !== 'number' || file.formatVersion > DATA_FORMAT_VERSION) {
+    throw new Error('The backup was written by a newer TimeLedger version.')
+  }
+  return { ...defaultAppData(todayIso()), ...file.data }
+}
+
+export function createBrowserApi(): TimeLedgerApi {
+  let disk = loadOrSeed()
+  const info: SystemInfo = {
+    appVersion: 'preview',
+    dataDir: '(browser preview - demo data)',
+    isDev: true
+  }
+
+  return {
+    loadAll: async () => copy(disk),
+    saveDoc: async (name, value) => {
+      disk = { ...disk, [name]: copy(value) }
+      persist(disk)
+    },
+    saveDays: async (year, days) => {
+      const next = { ...disk.days }
+      if (Object.keys(days).length === 0) delete next[year]
+      else next[year] = copy(days)
+      disk = { ...disk, days: next }
+      persist(disk)
+    },
+
+    getSystemInfo: async () => ({ ...info }),
+    openDataFolder: async () => undefined,
+    chooseDataFolder: async () => null,
+    createBackup: async () => '(backups are not available in the browser preview)',
+    exportBackupFile: async () => {
+      const fileName = `TimeLedger-backup-${todayIso()}.json`
+      const file = {
+        app: 'TimeLedger',
+        formatVersion: DATA_FORMAT_VERSION,
+        exportedAt: new Date().toISOString(),
+        data: disk
+      }
+      downloadText(fileName, JSON.stringify(file, null, 2), 'application/json')
+      return fileName
+    },
+    importBackupFile: async () => {
+      const text = await pickTextFile('.json,application/json')
+      return text === null ? null : parseBackup(text)
+    },
+
+    readClipboardText: () => navigator.clipboard.readText(),
+    writeClipboardText: (text) => navigator.clipboard.writeText(text),
+    saveTextFile: async (defaultFileName, content) => {
+      downloadText(defaultFileName, '﻿' + content, 'text/plain;charset=utf-8')
+      return defaultFileName
+    },
+
+    pickLegacyExcel: async () => null,
+    // No window close to wait for; persistence also listens to beforeunload.
+    onBeforeClose: () => () => undefined
+  }
+}

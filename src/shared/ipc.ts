@@ -4,8 +4,10 @@ import type { AppData, DocName, DocTypes, LegacyImportResult, YearDays } from '.
  * The contract between the renderer (UI) and the main process (files, dialogs).
  * The renderer calls these as `window.timeledger.<method>()`.
  *
- * To add a method: 1) add it here, 2) implement it in src/main/ipc/,
- * 3) expose it in src/preload/index.ts. Nothing else needs to change.
+ * To add a method: 1) add it here and to API_METHODS, 2) implement it in
+ * src/main/ipc/ (register.ts will not compile until you do), 3) add it to the
+ * browser fallback src/renderer/data/browserApi.ts. The preload forwards every
+ * API_METHODS entry automatically; events (like onBeforeClose) are wired by hand.
  */
 
 export interface SystemInfo {
@@ -14,6 +16,11 @@ export interface SystemInfo {
   dataDir: string
   /** True when running via `npm run dev`. */
   isDev: boolean
+  /**
+   * Data files that could not be read at the last load. Each was renamed to
+   * `<name>.corrupt-<timestamp>` and replaced by defaults; the UI should warn.
+   */
+  corruptFiles?: string[]
 }
 
 export interface TimeLedgerApi {
@@ -43,15 +50,48 @@ export interface TimeLedgerApi {
 
   /** Open dialog + parse the legacy Excel workbook. null = cancelled. Does not apply it. */
   pickLegacyExcel(): Promise<LegacyImportResult | null>
+
+  /**
+   * Event, not a request: `handler` runs when the window is about to close so the
+   * renderer can flush unsaved changes. Main waits for it (at most 3 s).
+   * Returns a function that removes the handler.
+   */
+  onBeforeClose(handler: () => Promise<void>): () => void
+}
+
+/** API members that are events (subscriptions) rather than request/response calls. */
+export type ApiEventMethod = 'onBeforeClose'
+
+/** API members that are request/response calls via ipcRenderer.invoke. */
+export type ApiInvokeMethod = Exclude<keyof TimeLedgerApi, ApiEventMethod>
+
+/** Main -> renderer: "the window is closing, flush your saves". */
+export const BEFORE_CLOSE_CHANNEL = 'timeledger:event:before-close'
+/** Renderer -> main: "saves are flushed, you may close". */
+export const BEFORE_CLOSE_DONE_CHANNEL = 'timeledger:event:before-close-done'
+
+const DOC_NAME_SET: Record<DocName, true> = {
+  settings: true,
+  projects: true,
+  holidays: true,
+  adjustments: true,
+  bookings: true
+}
+
+/** Every named document; the file name is `<name>.json`. */
+export const DOC_NAMES = Object.keys(DOC_NAME_SET) as DocName[]
+
+export function isDocName(value: unknown): value is DocName {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(DOC_NAME_SET, value)
 }
 
 /** IPC channel name for an API method. */
-export function channelFor(method: keyof TimeLedgerApi): string {
+export function channelFor(method: ApiInvokeMethod): string {
   return `timeledger:${method}`
 }
 
-/** All API method names; used by preload and main to wire the channels. */
-export const API_METHODS: (keyof TimeLedgerApi)[] = [
+/** All request/response method names; used by preload and main to wire the channels. */
+export const API_METHODS: ApiInvokeMethod[] = [
   'loadAll',
   'saveDoc',
   'saveDays',

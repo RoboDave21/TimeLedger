@@ -1,0 +1,13 @@
+/** Public exports of the file storage (pure Node, no Electron). See docs/features/data-storage.md. */
+export { readJson, writeJsonAtomic, removeFile } from './jsonFile'
+export type { CorruptFileListener } from './jsonFile'
+export { loadAll, saveDoc, saveDays, hasAppData, listDayYears } from './dataStore'
+export { normalizeAppData, deepMerge } from './normalize'
+export { NewerDataFormatError } from './migrate'
+export { resolveDataDir, writeDataDirPointer, defaultDataDir } from './paths'
+export type { DataDirInputs } from './paths'
+export { createBackup, autoBackup, pruneBackups, listBackups } from './backup'
+export { moveDataDir } from './moveData'
+export type { MoveResult } from './moveData'
+export { buildBackupFile, parseBackupFile } from './backupFile'
+export type { BackupFile } from './backupFile'
