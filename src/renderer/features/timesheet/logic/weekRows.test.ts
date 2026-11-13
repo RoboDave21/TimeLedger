@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayEntry, testProject } from '@shared/demo'
 import type { DayEntry, Project } from '@shared/types'
-import {
-  hoursByProject,
-  MAX_CHIPS,
-  recentIdsFromEntries,
-  stableOrder,
-  suggestionChips,
-  weekRowIds
-} from './weekRows'
+import { hoursByProject, pickerRecentIds, stableOrder, weekRowIds } from './weekRows'
 
 function projects(list: Project[]): Map<string, Project> {
   return new Map(list.map((p) => [p.id, p]))
@@ -42,27 +35,15 @@ describe('stableOrder', () => {
   })
 })
 
-describe('suggestionChips', () => {
-  it('offers pinned, then recent, active and not shown, at most MAX_CHIPS', () => {
-    expect(
-      suggestionChips({ projectsById: all, shownIds: ['a'], recentIds: ['a', 'z', 'x', 'b'] })
-    ).toEqual(['p', 'z', 'b'])
-    const many = projects(
-      Array.from({ length: 10 }, (_, i) => testProject(`m${i}`, { name: `M${i}`, pinned: true }))
-    )
-    expect(suggestionChips({ projectsById: many, shownIds: [], recentIds: [] })).toHaveLength(
-      MAX_CHIPS
-    )
-  })
-})
-
-describe('recentIdsFromEntries', () => {
-  it('orders by last use, then hours', () => {
-    const entries = [
-      alloc('2026-11-02', ['a', 100], ['b', 900]),
-      alloc('2026-11-03', ['z', 100]),
-      alloc('2026-11-04', ['a', 100], ['x', 100])
-    ]
-    expect(recentIdsFromEntries(entries, (id) => id !== 'x')).toEqual(['a', 'z', 'b'])
+describe('pickerRecentIds', () => {
+  it('keeps the order, leaves out rows of the week and stops at five', () => {
+    expect(pickerRecentIds(['a', 'z', 'b'], ['z'])).toEqual(['a', 'b'])
+    expect(pickerRecentIds(['1', '2', '3', '4', '5', '6', '7'], ['2'])).toEqual([
+      '1',
+      '3',
+      '4',
+      '5',
+      '6'
+    ])
   })
 })

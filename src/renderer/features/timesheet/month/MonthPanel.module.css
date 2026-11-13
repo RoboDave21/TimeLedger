@@ -83,6 +83,16 @@
   border-top: var(--border-hairline);
 }
 
+/* Worked / Target / Overtime at the top of the panel. */
+.time {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-hairline);
+}
+
 .line {
   display: flex;
   justify-content: space-between;
@@ -101,13 +111,6 @@
 
 .share {
   font-weight: var(--weight-semibold);
-}
-
-.goal {
-  margin: calc(-1 * var(--space-1)) 0 0;
-  color: var(--color-text-subtle);
-  font-size: var(--text-xs);
-  text-align: right;
 }
 
 .booking {

@@ -1,0 +1,77 @@
+/**
+ * Below the project rows: one quiet "Add project" button that opens the
+ * project search. The list starts with "Recent" (the five projects used most
+ * recently up to this week, not rows yet), then all other projects by
+ * category; typing filters everything, "Create project" opens
+ * ProjectFormDialog. A new row is UI state until it gets hours; the focus
+ * jumps into its most useful cell (today, else the first day with free hours).
+ */
+import { useMemo, useState } from 'react'
+import { Plus } from 'lucide-react'
+import { addDays } from '@shared/calendar'
+import type { DayComputed } from '@shared/rules'
+import { recentProjectIds } from '@shared/stats'
+import type { IsoDate } from '@shared/types'
+import { ProjectFormDialog, ProjectPicker } from '@renderer/common'
+import { getData } from '@renderer/data'
+import { focusDateForNewRow } from '../logic/gridNav'
+import { pickerRecentIds } from '../logic/weekRows'
+import { focusCellSoon } from '../state/gridFocus'
+import { addRows, NO_IDS } from '../state/timesheetUi'
+import styles from './AddProjectButton.module.css'
+
+/** How far back "Recent" looks (days before the end of the week). */
+const RECENT_LOOKBACK_DAYS = 365
+
+export interface AddProjectButtonProps {
+  monday: IsoDate
+  visible: DayComputed[]
+  today: IsoDate
+  /** Projects already shown as rows (excluded from the picker). */
+  shownIds: string[]
+}
+
+export function AddProjectButton(p: AddProjectButtonProps) {
+  const [open, setOpen] = useState(false)
+  const [createName, setCreateName] = useState<string | null>(null)
+
+  // Computed only while the picker is open, so typing in the week stays cheap.
+  const recentIds = useMemo(() => {
+    if (!open) return NO_IDS
+    const recent = recentProjectIds(getData(), addDays(p.monday, 7), RECENT_LOOKBACK_DAYS)
+    return pickerRecentIds(recent, p.shownIds)
+  }, [open, p.monday, p.shownIds])
+
+  const add = (projectId: string): void => {
+    addRows(p.monday, [projectId])
+    const date = focusDateForNewRow(p.visible, p.today)
+    if (date) focusCellSoon({ date, projectId })
+  }
+
+  return (
+    <div className={styles.row}>
+      <ProjectPicker
+        open={open}
+        onOpenChange={setOpen}
+        onSelect={add}
+        excludeIds={p.shownIds}
+        recentIds={recentIds}
+        hidePinned
+        onCreate={(name) => setCreateName(name)}
+        trigger={(t) => (
+          <button {...t} type="button" className={styles.button}>
+            <Plus size={14} aria-hidden />
+            Add project
+          </button>
+        )}
+      />
+      {createName !== null && (
+        <ProjectFormDialog
+          initialName={createName}
+          onClose={() => setCreateName(null)}
+          onSaved={add}
+        />
+      )}
+    </div>
+  )
+}

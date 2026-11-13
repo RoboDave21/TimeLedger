@@ -1,8 +1,8 @@
 /**
- * "October by project": what the calendar month adds up to, i.e. what will be
- * booked in SAP. Projects with their hours, on projects vs rest (stays on the
- * own cost center), the share on projects against the goal, and how much is
- * booked. Neutral colours only - a share below the goal is not a warning.
+ * "October by project": what the calendar month adds up to. Worked, target
+ * and overtime on top, then what will be booked in SAP: projects with their
+ * hours, on projects vs rest (stays on the own cost center), the share on
+ * projects (neutral, no goal) and how much is booked.
  * Can be collapsed (remembered in localStorage).
  */
 import { useState } from 'react'
@@ -10,15 +10,15 @@ import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { monthName, parseIsoDate } from '@shared/calendar'
 import { goTo } from '@renderer/app/navStore'
 import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
-import { useProjectsById, useSettings } from '@renderer/data'
+import { useProjectsById } from '@renderer/data'
 import { Button, IconButton, SplitBar } from '@renderer/ui'
 import { rangeLabel } from '../logic/weekLabel'
 import type { MonthModel } from './useMonthModel'
 import { MonthProjectList } from './MonthProjectList'
+import { MonthTimeBlock } from './MonthTimeBlock'
 import styles from './MonthPanel.module.css'
 
 const STORAGE_KEY = 'timeledger.timesheet.monthPanelCollapsed'
-const DEFAULT_GOAL_PCT = 90
 
 function readCollapsed(): boolean {
   try {
@@ -34,10 +34,7 @@ export interface MonthPanelProps {
 
 export function MonthPanel({ model }: MonthPanelProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
-  const settings = useSettings()
   const projectsById = useProjectsById()
-  // Older stored settings (browser preview) may lack the goal; fall back to the default.
-  const goalPct = settings.projectShareGoalPct ?? DEFAULT_GOAL_PCT
   const { summary, from, to } = model
   const monthLabel = monthName(parseIsoDate(from).month, 'en')
 
@@ -79,6 +76,8 @@ export function MonthPanel({ model }: MonthPanelProps) {
         <IconButton icon={PanelRightClose} size="sm" label="Hide this panel" onClick={toggle} />
       </header>
 
+      <MonthTimeBlock time={model.time} />
+
       <MonthProjectList summary={summary} colors={model.colors} projectsById={projectsById} />
 
       <dl className={styles.totals}>
@@ -102,11 +101,9 @@ export function MonthPanel({ model }: MonthPanelProps) {
       <SplitBar
         size="md"
         total={100}
-        marker={goalPct / 100}
         segments={[{ key: 'share', value: share ?? 0, color: PROJECT_OTHER_COLOR }]}
-        label={`Share on projects ${share ?? 0}%, goal about ${goalPct}%`}
+        label={`Share on projects ${share ?? 0}%`}
       />
-      <p className={styles.goal}>Goal about {goalPct}%</p>
 
       <div className={styles.booking}>
         <span>

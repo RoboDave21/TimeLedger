@@ -12,7 +12,7 @@ import { Button, confirm, Drawer, IconButton } from '@renderer/ui'
 import { closeDayPanel, openDayPanel, useTimesheetUi } from '../state/timesheetUi'
 import { DayAbsenceSection } from './DayAbsenceSection'
 import { DayNoteSection } from './DayNoteSection'
-import { DayResultSection } from './DayResultSection'
+import { DayResultSection, NO_INTERVALS } from './DayResultSection'
 import { DayTimesSection } from './DayTimesSection'
 import styles from './DayPanel.module.css'
 
@@ -103,7 +103,12 @@ function DayPanelContent({ date }: { date: IsoDate }) {
       <div className={styles.body}>
         <DayTimesSection key={`times-${date}`} date={date} entry={entry} autoFocus={focusTimes} />
         <DayAbsenceSection key={`absence-${date}`} date={date} entry={entry} day={day} />
-        <DayResultSection key={`result-${date}`} date={date} day={day} />
+        <DayResultSection
+          key={`result-${date}`}
+          date={date}
+          day={day}
+          intervals={entry?.intervals ?? NO_INTERVALS}
+        />
         <DayNoteSection key={`note-${date}`} date={date} note={entry?.note ?? ''} />
       </div>
     </Drawer>

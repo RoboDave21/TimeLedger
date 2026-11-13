@@ -86,8 +86,7 @@ export function defaultSettings(today: string): Settings {
       ],
       includeHeaderRow: false
     },
-    ui: { theme: 'system', showWeekends: false },
-    projectShareGoalPct: 90
+    ui: { theme: 'system', showWeekends: false }
   }
 }
 

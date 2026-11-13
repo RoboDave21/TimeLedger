@@ -26,6 +26,7 @@ import {
 import { TimesheetMenuProvider } from './state/TimesheetMenuProvider'
 import { useMonthKeys } from './state/useMonthKeys'
 import { TimesheetTopBar } from './TimesheetTopBar'
+import { WeekColumnHead } from './week/WeekColumnHead'
 import { WeekSection } from './week/WeekSection'
 import styles from './TimesheetView.module.css'
 
@@ -124,12 +125,12 @@ export function TimesheetView() {
             <MonthHeader
               year={ym.year}
               month={ym.month}
-              allExpanded={expanded.length === model.mondays.length}
-              noneExpanded={expanded.length === 0}
+              anyCollapsed={model.mondays.some((m) => !expanded.includes(m))}
               onExpandAll={() => setExpandedWeeks(key, model.mondays)}
               onCollapseAll={() => setExpandedWeeks(key, [])}
             />
             <div className={styles.weeks} style={listStyle}>
+              <WeekColumnHead />
               {model.mondays.map((monday) => (
                 <WeekSection
                   key={monday}

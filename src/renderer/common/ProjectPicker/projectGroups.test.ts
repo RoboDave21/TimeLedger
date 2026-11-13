@@ -44,6 +44,17 @@ describe('buildProjectGroups', () => {
     expect(labels(groups)).toEqual(['Pinned: b', 'Recent: t', 'Development: a', 'Other: x'])
   })
 
+  it('can leave out the Pinned group; pinned projects then sit in their category', () => {
+    const groups = buildProjectGroups({
+      projects,
+      categories,
+      query: '',
+      recentIds: ['t'],
+      hidePinned: true
+    })
+    expect(labels(groups)).toEqual(['Recent: t', 'Development: a,b', 'Other: x'])
+  })
+
   it('hides archived projects unless asked', () => {
     const all = buildProjectGroups({ projects, categories, query: '', includeArchived: true })
     expect(all.flatMap((g) => g.items.map((p) => p.id))).toContain('o')

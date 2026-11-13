@@ -4,8 +4,9 @@
  * the day tooltip in the week grid.
  */
 import type { DayComputed, DayIssue } from '@shared/rules'
-import type { AbsenceType, DayEntry } from '@shared/types'
+import type { AbsenceType, DayEntry, Hc, TimeRules } from '@shared/types'
 import { formatClock, formatDuration, formatHc } from '@shared/util'
+import { dayRuleNotes } from './ruleNotes'
 
 export const ABSENCE_LABELS: Record<AbsenceType, string> = {
   vacation: 'Vacation',
@@ -43,10 +44,24 @@ export function dayProblems(day: DayComputed): string[] {
 const hours = (hc: number) => formatHc(hc, { trimZeros: true })
 
 /**
- * Lines of the tooltip on a day header: clock times, rule effects, absence,
- * target and the effect on flextime.
+ * The day's overtime (credited hours + absence credit - target, i.e. its
+ * flextime delta), or null when there is nothing to show: no time data, or a
+ * holiday / full-day absence that comes out at zero.
  */
-export function dayDetailLines(day: DayComputed, entry: DayEntry | undefined): string[] {
+export function dayOvertimeHc(day: DayComputed): Hc | null {
+  if (day.flexDeltaHc !== 0) return day.flexDeltaHc
+  return day.workedHc > 0 ? 0 : null
+}
+
+/**
+ * Lines of the tooltip on a day header: clock times, what the rules did
+ * (frame time, break), absence, target and the overtime of the day.
+ */
+export function dayDetailLines(
+  day: DayComputed,
+  entry: DayEntry | undefined,
+  rules: TimeRules
+): string[] {
   const lines: string[] = []
   const intervals = entry?.intervals ?? []
   if (intervals.length > 0) {
@@ -55,16 +70,27 @@ export function dayDetailLines(day: DayComputed, entry: DayEntry | undefined): s
     )
     lines.push(times.join(', ') + (day.homeOffice ? ' (home office)' : ''))
   }
+  for (const note of dayRuleNotes(day, rules, intervals)) lines.push(note.text)
   const explained = workedExplanation(day)
   if (explained) lines.push(explained)
   if (day.holiday) lines.push(day.holiday.name)
   if (day.absenceType) lines.push(ABSENCE_LABELS[day.absenceType])
   lines.push(`Worked ${hours(day.workedHc)} h, target ${hours(day.targetHc)} h`)
-  if (day.flexDeltaHc !== 0) {
-    lines.push(`Flextime ${formatHc(day.flexDeltaHc, { trimZeros: true, showPlus: true })} h`)
+  const overtime = dayOvertimeHc(day)
+  if (overtime !== null) {
+    lines.push(`Overtime ${formatHc(overtime, { trimZeros: true, showPlus: true })} h`)
   }
   for (const p of dayProblems(day)) lines.push(p)
   return lines
+}
+
+/**
+ * How an overtime figure (week, month) comes about, for its tooltip:
+ * "Worked 39.2 h, absences 8 h, target 40 h" (absences only when there are any).
+ */
+export function overtimeTip(workedHc: Hc, absenceCreditHc: Hc, targetHc: Hc): string {
+  const absences = absenceCreditHc > 0 ? `, absences ${hours(absenceCreditHc)} h` : ''
+  return `Worked ${hours(workedHc)} h${absences}, target ${hours(targetHc)} h`
 }
 
 /**

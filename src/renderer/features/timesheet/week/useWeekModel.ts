@@ -1,8 +1,8 @@
 /**
  * Everything one week shows, computed from a narrow store subscription: the
- * week reads only its own 7 entries plus the 3 weeks before (for the
- * suggestion chips and "Like last week"), so editing one day re-renders at
- * most the weeks that include that day.
+ * week reads only its own 7 entries plus the week before (for "Like last
+ * week"), so editing one day re-renders at most the weeks that include that
+ * day.
  */
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -19,17 +19,12 @@ import {
   useToday
 } from '@renderer/data'
 import { hasExtraWeekend, visibleDays } from '../logic/visibleDays'
-import {
-  hoursByProject,
-  recentIdsFromEntries,
-  suggestionChips,
-  weekRowIds
-} from '../logic/weekRows'
+import { hoursByProject, weekRowIds } from '../logic/weekRows'
 import { summarizeWeek, type WeekSummary } from '../logic/weekSummary'
 import { NO_IDS, useTimesheetUi } from '../state/timesheetUi'
 
-/** Days before the week that count as "recently used" for the chips (3 weeks). */
-const LOOKBACK_DAYS = 21
+/** Days before the week the model reads (the previous week, for "Like last week"). */
+const LOOKBACK_DAYS = 7
 
 export interface WeekModel {
   monday: IsoDate
@@ -47,10 +42,6 @@ export interface WeekModel {
   summary: WeekSummary
   /** Project rows, sorted (most hours first, then added rows). */
   rowIds: string[]
-  /** Suggested projects for the "+ project" chips. */
-  chipIds: string[]
-  /** Projects used in the 3 weeks before, most recent first (for the picker). */
-  recentIds: string[]
   /** Hours per active project in the previous week (for "Like last week"). */
   previousByProject: Map<string, Hc>
   previousWorkedHc: Hc
@@ -75,7 +66,6 @@ export function useWeekModel(monday: IsoDate): WeekModel {
     const days = entries.map((e, i) => computeDay(dates[LOOKBACK_DAYS + i], e, ctx))
     const visibleDates = new Set(visibleDays(days, showWeekends))
     const isActive = (id: string) => projectsById.get(id)?.status === 'active'
-    const recentIds = recentIdsFromEntries(all.slice(0, LOOKBACK_DAYS), isActive)
     const rowIds = weekRowIds(entries, added, projectsById)
     const prevStart = LOOKBACK_DAYS - 7
     const prevEntries = all.slice(prevStart, LOOKBACK_DAYS)
@@ -97,8 +87,6 @@ export function useWeekModel(monday: IsoDate): WeekModel {
       sundayHasData: days[6].hasData,
       summary: summarizeWeek(days, entries, booked),
       rowIds,
-      chipIds: suggestionChips({ projectsById, shownIds: rowIds, recentIds }),
-      recentIds,
       previousByProject,
       previousWorkedHc,
       today

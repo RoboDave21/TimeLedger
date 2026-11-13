@@ -111,7 +111,7 @@ Components that know hours and projects; exported from `common/index.ts`. Doc:
 | Hours display | `HoursValue/` |
 | Project display | `ProjectLabel/ProjectLabel.tsx`, `ProjectLabel/CategoryDot.tsx` |
 | Project colours (slot -> token) | `ProjectColor/projectColor.ts` |
-| Project picker (groups: Pinned, Recent, categories) | `ProjectPicker/ProjectPicker.tsx`, `ProjectPicker/useProjectPickerModel.tsx`, `ProjectPicker/projectGroups.ts` (+ test) |
+| Project picker (groups: Pinned (optional), Recent, categories) | `ProjectPicker/ProjectPicker.tsx`, `ProjectPicker/useProjectPickerModel.tsx`, `ProjectPicker/projectGroups.ts` (+ test) |
 | Create / edit project dialog | `ProjectFormDialog/ProjectFormDialog.tsx` |
 | Save status | `SaveIndicator/` |
 | Top-bar slot for views | `TopBarActions/TopBarActions.tsx` |
@@ -136,7 +136,7 @@ Paths relative to `src/renderer/`. Work packages 4-7 replace the placeholder vie
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
-| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (week line, header, grid, rows, cells, chips), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, month figures), `week/*` (column header, week line, header, grid, rows, cells, overtime value, Add project), `panel/*` (day panel), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Booking (placeholder) | `features/booking/BookingView.tsx` | - | - | - |
 | Insights (placeholder) | `features/insights/InsightsView.tsx` | - | - | - |
 | Projects (placeholder) | `features/projects/ProjectsView.tsx` | - | - | - |

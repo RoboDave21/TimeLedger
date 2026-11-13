@@ -29,6 +29,10 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
 - **A remainder is not a warning.** Hours not on a project stay on the own cost
   center; show them in muted neutral styling. Only real errors (over-allocated,
   broken clock times, changed after booking) get a semantic tone.
+- **A delta is secondary.** Overtime (a signed change such as "+0.7") is small and
+  muted; only its sign carries a subtle tone (green plus, red minus). It is never an
+  alarm. Several figures per line sit in fixed-width columns labelled once by a quiet
+  column header (timesheet week lines: Worked, Overtime, On projects, SAP).
 - **Trim needless zeros** where values are read, not compared in long columns:
   "6", "5.2", "8.37", "39.2 h" (`HoursValue trimZeros`, `HoursInput trimZeros`).
   Percentages are whole numbers.
@@ -112,7 +116,7 @@ beyond "same project" - always show the name and hours as text too.
 | `Kbd` | shortcut hint | `keys` "Ctrl+Z" | |
 | `Table`, `Th`, `Td`, `Tr` | data tables | Table `maxHeight` (sticky header), `density`; Th/Td `numeric`; Td `muted`; Tr `selected`, `total`, `onClick` | layout grids |
 | `Banner` | persistent inline message | `tone` info/warning/danger/success, `title`, `action`, `onDismiss` | feedback after an action (toast) |
-| `SplitBar` | how a total divides into parts (hours by project, a share with a goal) | `segments` (`key`, `value`, `color`), `total` (rest shows the track), `size` xs/sm/md, `marker` (0..1, e.g. a goal), `label` (else decorative) | the only place a number is shown - give it as text too |
+| `SplitBar` | how a total divides into parts (hours by project, a share) | `segments` (`key`, `value`, `color`), `total` (rest shows the track), `size` xs/sm/md, `marker` (0..1, a reference line), `label` (else decorative) | the only place a number is shown - give it as text too |
 | `StatTile` | KPI in a summary row | `label`, `value` (use HoursValue), `sub`, `tone`, `icon` | long lists of figures (Table) |
 | `Tooltip` | short hint on hover/focus | `content`, `shortcut`, `placement`, `describe` | essential info (not seen on touch/SR) |
 | `Popover` | small anchored panel | `open`, `onClose`, `anchor` (element or point), `placement`, `initialFocus` | forms with many fields (Modal/Drawer) |
@@ -134,7 +138,7 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | `projectColorVar`, `projectColorMap` | project colours (see "Project colours") | slot -> token; hours map -> projectId -> colour |
 | `CategoryDot` | category marker | `category` or `color`, `size` |
 | `ProjectLabel` | a project anywhere in the UI | `project`, `category?`, `showCode`, `hideDot` (archived = muted + icon) |
-| `ProjectPicker` / `ProjectPickerPanel` | choosing a project | `onSelect(id)`, `recentIds`, `excludeIds`, `includeArchived`, `onCreate(query)`, `trigger` |
+| `ProjectPicker` / `ProjectPickerPanel` | choosing a project | `onSelect(id)`, `recentIds`, `excludeIds`, `includeArchived`, `hidePinned` (no "Pinned" group), `onCreate(query)`, `trigger` |
 | `ProjectFormDialog` | create a project (e.g. from the picker's "Create project") or edit one: name, SAP code, category, pinned | `onClose`, `project` (edit mode), `initialName`, `initialCategoryId`, `onSaved(id)`; mount only while open |
 | `SaveIndicator` | save status | `compact` |
 | `TopBarActions` | put view controls into the top bar | children |

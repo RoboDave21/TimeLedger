@@ -1,18 +1,22 @@
 /**
  * Figures of one week: how its worked hours split between projects (the
- * collapsed line and the header show them), worked vs target and the
- * flextime change (header tooltip), the SAP booking state, and a label for
- * weeks that are entirely vacation / holiday.
+ * collapsed line and the header show them), the overtime of the week (worked
+ * + absence credit - target, the sum of the days' flextime deltas), the SAP
+ * booking state, and a label for weeks that are entirely vacation / holiday.
  */
 import { dayBookingStatus, type BookedIndex, type DayBookingStatus } from '@shared/booking'
 import type { DayComputed } from '@shared/rules'
 import { summarizeAllocations, type AllocationSummary } from '@shared/stats'
 import type { DayEntry, Hc, IsoDate } from '@shared/types'
 import { ABSENCE_LABELS } from './dayTexts'
+import { countsForOvertime } from './monthTime'
 
 export interface WeekSummary extends AllocationSummary {
+  /** Target of the days that count for the overtime (days with time data). */
   targetHc: Hc
-  /** Sum of the days' flextime deltas. */
+  /** Hours credited by absences (vacation, sick, paid leave). */
+  absenceCreditHc: Hc
+  /** Overtime: sum of the days' flextime deltas. */
   flexDeltaHc: Hc
   booking: DayBookingStatus
   /** "Vacation", "Holiday", "Vacation, Holiday" when the week has no worked hours because of them. */
@@ -26,15 +30,18 @@ export function summarizeWeek(
   booked: BookedIndex
 ): WeekSummary {
   let targetHc = 0
+  let absenceCreditHc = 0
   let flexDeltaHc = 0
   for (const d of days) {
-    targetHc += d.targetHc
+    if (countsForOvertime(d)) targetHc += d.targetHc
+    absenceCreditHc += d.absenceCreditHc
     flexDeltaHc += d.flexDeltaHc
   }
   const base = summarizeAllocations(days, entries, booked)
   return {
     ...base,
     targetHc,
+    absenceCreditHc,
     flexDeltaHc,
     booking: weekBookingStatus(
       days.map((d) => d.date),
@@ -43,6 +50,11 @@ export function summarizeWeek(
     ),
     offLabel: base.workedHc === 0 ? offLabel(days) : null
   }
+}
+
+/** Overtime shown for a week, or null for a week without worked hours and without effect. */
+export function weekOvertimeHc(s: WeekSummary): Hc | null {
+  return s.workedHc > 0 || s.flexDeltaHc !== 0 ? s.flexDeltaHc : null
 }
 
 /**

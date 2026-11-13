@@ -120,3 +120,39 @@ Non-obvious decisions:
   problem marker (it is a quiet dash); hours not on a project are never amber.
 - **With the day panel open on a wide window, the month panel moves below the weeks**,
   otherwise the week grid would be squeezed below its minimum width.
+
+## 2026-11-13 - Owner feedback round: overtime, no goal, Add project
+
+After testing with his real data the owner asked for six changes:
+
+1. **Overtime at every level.** He wants to see per day, per week and for the month
+   how far he is above or below his target. "Overtime" = credited hours + absence
+   credit - target (`flexDeltaHc`). Shown quietly (muted digits, only the sign
+   tinted), never as a warning. The word "Overtime" is used throughout the screen; the
+   top-bar chip keeps the flextime *balance*. Because a collapsed week line now holds
+   several numbers, one quiet column header labels them once (Worked, Overtime, On
+   projects, SAP) and the lines use fixed-width columns (CSS subgrid) so they align.
+   Non-obvious: only days with time data count, **also for the target** shown next to
+   the overtime (month panel, week tooltip). Otherwise today before clocking (or a
+   forgotten day) would add to the target but not to the overtime, and "Worked 75.8,
+   Target 77, Overtime +3.3" would not add up. The month block shows "Absences" when
+   there are any, for the same reason.
+2. **The 90 % goal is gone** (marker, "Goal about 90%", setting `projectShareGoalPct`).
+   The owner reads the share himself and does not want a target. A stray key in an
+   already saved settings file is harmless, so no migration.
+3. **One Expand all / Collapse all toggle** instead of two buttons: "Expand all" while
+   at least one week is collapsed.
+4. **The break deduction is said in words** (`logic/ruleNotes.ts`) in the day panel,
+   the day tooltip and the tooltip of a small cup icon on days where time was deducted
+   - the automatic deduction costs him credited time and he wants to notice it (info
+   tone then, quiet otherwise). Frame-time cuts get the same treatment ("13 min after
+   19:00 not credited"). When the only gaps lie outside the break window, the text
+   names the window ("No break between 11:00 and 14:00 - ...") instead of the
+   misleading "No break clocked".
+5. **Suggestion chips removed in favour of search.** One quiet "Add project" button
+   opens the picker: "Recent" = the five projects used most recently up to the end of
+   the week (active, not rows yet), then everything by category; no "Pinned" group
+   (`ProjectPicker` got an additive `hidePinned` option). "Recent" looks back a year and
+   is computed only while the picker is open, so the week's store subscription shrank
+   from 21 to 7 days before the week.
+6. Docs updated (feature doc, DESIGN, CODEMAP).

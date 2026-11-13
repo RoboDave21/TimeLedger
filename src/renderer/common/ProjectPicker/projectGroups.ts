@@ -4,7 +4,7 @@ import { matchesAllWords, queryWords } from '@renderer/ui/Combobox/matchWords'
 
 /**
  * Builds the groups of the project picker (pure, tested in projectGroups.test.ts):
- * "Pinned", then "Recent" (ids in the given order), then one group per category
+ * "Pinned" (unless `hidePinned`), then "Recent" (ids in the given order), then one group per category
  * in category order (names A-Z inside), then "Other" for projects whose category
  * is missing. Each project appears once. Search matches name and code; every
  * typed word must match.
@@ -17,6 +17,8 @@ export interface ProjectGroupsInput {
   recentIds?: string[]
   excludeIds?: Iterable<string>
   includeArchived?: boolean
+  /** Leave out the "Pinned" group (pinned projects then appear in their category). */
+  hidePinned?: boolean
 }
 
 const byName = (a: Project, b: Project): number =>
@@ -40,11 +42,13 @@ export function buildProjectGroups(input: ProjectGroupsInput): ComboboxGroup<Pro
   }
 
   const groups: ComboboxGroup<Project>[] = []
-  groups.push({
-    key: 'pinned',
-    label: 'Pinned',
-    items: take(candidates.filter((p) => p.pinned).sort(byName))
-  })
+  if (!input.hidePinned) {
+    groups.push({
+      key: 'pinned',
+      label: 'Pinned',
+      items: take(candidates.filter((p) => p.pinned).sort(byName))
+    })
+  }
   const recent = (input.recentIds ?? []).map((id) => byId.get(id)).filter((p): p is Project => !!p)
   groups.push({ key: 'recent', label: 'Recent', items: take(recent) })
 

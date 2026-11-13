@@ -1,46 +1,57 @@
 /*
- * The line of a week (collapsed) and the header line of an expanded week.
- * The toggle is a grid with fixed columns so bars and figures line up from
- * week to week: chevron | title | range | bar | hours | share.
+ * The line of a week (collapsed), the header line of an expanded week and the
+ * column header above the week list. All three use the same grid so the
+ * figures line up from week to week:
+ *   chevron | title | range | bar (or actions) | Worked | Overtime | On projects | SAP
+ * The clickable part is a subgrid (.cells) so its columns are the line's columns.
  */
 .line {
-  display: flex;
+  display: grid;
+  grid-template-columns:
+    16px 4.8em 8.6em minmax(48px, 1fr)
+    5.4em 4.6em 5.4em 5.2em;
+  column-gap: var(--space-3);
   align-items: center;
-  gap: var(--space-2);
   min-height: 38px;
   padding: 0 var(--space-3) 0 var(--space-1);
 }
 
-.toggle {
+.cells {
   display: grid;
-  flex: 1;
-  grid-template-columns: 16px 4.8em 8.6em minmax(48px, 1fr) 5.4em 3.4em;
+  grid-template-columns: subgrid;
   align-items: center;
-  column-gap: var(--space-3);
   min-width: 0;
   min-height: 34px;
-  padding: 0 var(--space-2);
+  /* Left padding only: right padding would shift the last figure column. */
+  padding: 0 0 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
+}
+
+/* Collapsed: chevron to share; expanded header: chevron to range. */
+.cellsAll {
+  grid-column: 1 / 8;
+}
+
+.cellsTitle {
+  grid-column: 1 / 4;
+}
+
+button.cells {
   cursor: pointer;
 }
 
-.toggle:hover {
+button.cells:hover {
   background: var(--color-hover);
 }
 
-.toggle:focus-visible {
+button.cells:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
-}
-
-/* The expanded header has no bar; title and range, then the figures at the end. */
-.headerToggle {
-  grid-template-columns: 16px 4.8em auto 1fr auto;
 }
 
 .chevron {
@@ -67,27 +78,60 @@
   min-width: 0;
 }
 
+/* Column 4 of the expanded header: "Like last week" and the menu, at the right. */
+.actions {
+  grid-column: 4;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
 .hours {
+  grid-column: 5;
   text-align: right;
   white-space: nowrap;
 }
 
+.overtime {
+  grid-column: 6;
+  text-align: right;
+  font-size: var(--text-sm);
+}
+
 .share {
+  grid-column: 7;
   color: var(--color-text-muted);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
+.status {
+  grid-column: 8;
+  display: inline-flex;
+  align-items: center;
+  padding-left: var(--space-2);
+}
+
 .empty {
-  grid-column: 4 / -1;
+  grid-column: 4 / 6;
   color: var(--color-text-subtle);
   font-size: var(--text-sm);
 }
 
-.status {
-  display: inline-flex;
-  justify-content: center;
-  width: 20px;
+/* Column header above the week list: quiet captions, aligned with the figures. */
+.columnHead {
+  min-height: 26px;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.columnHead .hours,
+.columnHead .overtime,
+.columnHead .share {
+  color: inherit;
+  font-size: inherit;
 }
 
 .notBooked {
@@ -112,18 +156,4 @@
 
 .booking-changed {
   color: var(--color-warning-fg);
-}
-
-/* Expanded header: figures and actions on the right. */
-.figures {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  white-space: nowrap;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
 }

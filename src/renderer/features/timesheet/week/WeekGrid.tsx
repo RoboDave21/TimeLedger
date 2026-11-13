@@ -1,6 +1,6 @@
 /**
  * The grid of an expanded week: day header row, one row per project, the
- * rest row and the "+ project" chips. Registers its cell layout for the
+ * rest row and the "Add project" button. Registers its cell layout for the
  * keyboard navigation, which moves into the next expanded week at the edges.
  */
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
@@ -13,7 +13,7 @@ import { weekTitle } from '../logic/weekLabel'
 import { stableOrder } from '../logic/weekRows'
 import { registerWeekLayout, unregisterWeekLayout } from '../state/gridFocus'
 import { useTimesheetUi } from '../state/timesheetUi'
-import { AddRowChips } from './AddRowChips'
+import { AddProjectButton } from './AddProjectButton'
 import { columnClasses } from './columnClasses'
 import { DayHeaderRow } from './DayHeaderRow'
 import { ProjectRow } from './ProjectRow'
@@ -77,7 +77,6 @@ export function WeekGrid({ model, colors, month }: WeekGridProps) {
         colors={colors}
         month={month}
         today={model.today}
-        weekWorkedHc={model.summary.workedHc}
       />
       {rows.map((id, i) => (
         <ProjectRow
@@ -96,15 +95,7 @@ export function WeekGrid({ model, colors, month }: WeekGridProps) {
         />
       ))}
       <RestRow visible={visible} colClasses={colClasses} today={model.today} />
-      <AddRowChips
-        monday={monday}
-        visible={visible}
-        today={model.today}
-        chipIds={model.chipIds}
-        projectsById={projectsById}
-        shownIds={rows}
-        recentIds={model.recentIds}
-      />
+      <AddProjectButton monday={monday} visible={visible} today={model.today} shownIds={rows} />
     </div>
   )
 }

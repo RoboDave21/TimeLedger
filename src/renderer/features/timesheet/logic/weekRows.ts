@@ -1,17 +1,14 @@
 /**
- * Which project rows an expanded week shows and which projects are offered as
- * "+ project" chips below them:
+ * Which project rows an expanded week shows and which projects the "Add
+ * project" picker offers as "Recent":
  *  - rows: every project with hours this week (most hours first), then
- *    projects added from a chip or the picker that have no hours yet;
+ *    projects added from the picker that have no hours yet;
  *  - the order is kept stable while the week stays open (stableOrder), so a
  *    row does not jump away while the user types in it;
- *  - chips: pinned projects, then projects used in the three weeks before,
- *    not already shown, active only, at most MAX_CHIPS.
+ *  - recent: the five projects used most recently up to the week that are
+ *    not rows yet (pickerRecentIds).
  */
-import type { DayEntry, IsoDate, Project } from '@shared/types'
-
-/** Maximum number of suggestion chips per week (plus the "Other project" chip). */
-export const MAX_CHIPS = 6
+import type { DayEntry, Project } from '@shared/types'
 
 /** Hours per project over the entries (duplicate rows summed, zeros dropped). */
 export function hoursByProject(entries: readonly (DayEntry | undefined)[]): Map<string, number> {
@@ -55,56 +52,19 @@ export function stableOrder(previous: readonly string[], sorted: readonly string
   return same ? (previous as string[]) : next
 }
 
-export interface ChipInput {
-  projectsById: ReadonlyMap<string, Project>
-  /** Projects already shown as rows. */
-  shownIds: readonly string[]
-  /** Recently used project ids, most recent first. */
-  recentIds: readonly string[]
-  max?: number
-}
-
-/** Suggested projects for the chips: pinned (by name), then recent. */
-export function suggestionChips(input: ChipInput): string[] {
-  const shown = new Set(input.shownIds)
-  const pinned = [...input.projectsById.values()]
-    .filter((p) => p.pinned)
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-    .map((p) => p.id)
-  const out: string[] = []
-  for (const id of [...pinned, ...input.recentIds]) {
-    if (out.length >= (input.max ?? MAX_CHIPS)) break
-    const p = input.projectsById.get(id)
-    if (!p || p.status !== 'active' || shown.has(id) || out.includes(id)) continue
-    out.push(id)
-  }
-  return out
-}
+/** Number of projects in the "Recent" group of the "Add project" picker. */
+export const MAX_RECENT = 5
 
 /**
- * Projects used on the given entries (e.g. the 3 weeks before a week), most
- * recently used first; ties by hours (desc), then id. Only ids accepted by
- * `include` (e.g. active projects) are returned.
+ * The "Recent" group of the "Add project" picker: the most recently used
+ * projects (`recentIds`, most recent first, active only) that are not rows of
+ * the week yet, at most `max`.
  */
-export function recentIdsFromEntries(
-  entries: readonly (DayEntry | undefined)[],
-  include: (projectId: string) => boolean
+export function pickerRecentIds(
+  recentIds: readonly string[],
+  shownIds: readonly string[],
+  max = MAX_RECENT
 ): string[] {
-  const last = new Map<string, IsoDate>()
-  const total = new Map<string, number>()
-  for (const e of entries) {
-    if (!e) continue
-    for (const a of e.allocations) {
-      if (a.hc <= 0 || !include(a.projectId)) continue
-      total.set(a.projectId, (total.get(a.projectId) ?? 0) + a.hc)
-      const prev = last.get(a.projectId)
-      if (!prev || e.date > prev) last.set(a.projectId, e.date)
-    }
-  }
-  return [...last.keys()].sort((a, b) => {
-    const la = last.get(a) ?? ''
-    const lb = last.get(b) ?? ''
-    if (la !== lb) return la < lb ? 1 : -1
-    return (total.get(b) ?? 0) - (total.get(a) ?? 0) || a.localeCompare(b)
-  })
+  const shown = new Set(shownIds)
+  return recentIds.filter((id) => !shown.has(id)).slice(0, max)
 }

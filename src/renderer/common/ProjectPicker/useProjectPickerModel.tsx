@@ -14,6 +14,8 @@ export interface ProjectPickerOptions {
   /** Projects to hide (e.g. already in the day's rows). */
   excludeIds?: string[]
   includeArchived?: boolean
+  /** Leave out the "Pinned" group (default: shown). */
+  hidePinned?: boolean
   /** When set and nothing matches, offers "Create project "<query>"". */
   onCreate?: (query: string) => void
   placeholder?: string
@@ -33,7 +35,8 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
       query,
       recentIds: opts.recentIds,
       excludeIds: opts.excludeIds,
-      includeArchived: opts.includeArchived
+      includeArchived: opts.includeArchived,
+      hidePinned: opts.hidePinned
     })
 
   const renderItem = (p: Project) => (

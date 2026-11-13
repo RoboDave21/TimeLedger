@@ -78,10 +78,44 @@
   color: var(--color-text-subtle);
 }
 
-.weekHours {
-  color: var(--color-text);
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
+/* The day's overtime: small and quiet, under the hours. */
+.overtime {
+  display: block;
+  min-height: 1.2em;
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  text-align: right;
+}
+
+.breakIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
+}
+
+/* Label cell of the day row: captions on the lines of the day cells. */
+.captions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1-5) 0 var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+/* As tall as the day's hours (1.3em of --text-md), caption on its baseline. */
+.caption {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(1.3 * var(--text-md));
+  line-height: var(--leading-tight);
+}
+
+.overtimeCaption {
+  min-height: 1.2em;
+  line-height: var(--leading-tight);
 }
 
 .totalHead {

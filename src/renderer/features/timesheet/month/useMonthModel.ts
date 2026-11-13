@@ -1,6 +1,7 @@
 /**
  * Figures of the selected month: its weeks (by the Thursday rule), the
- * calendar-month totals for the month panel (what will be booked in SAP),
+ * calendar-month totals for the month panel (what will be booked in SAP, and
+ * worked / target / overtime),
  * the project colours (ranked by hours in the calendar month) and the state
  * of each week for choosing which weeks start expanded.
  */
@@ -19,6 +20,7 @@ import type { IsoDate } from '@shared/types'
 import { projectColorMap } from '@renderer/common'
 import { entryOf, useAppStore, useBookedIndex, useRangeComputed } from '@renderer/data'
 import type { WeekState } from '../logic/expandedWeeks'
+import { monthTime, type MonthTime } from '../logic/monthTime'
 import { hoursByProject } from '../logic/weekRows'
 
 export interface MonthModel {
@@ -28,6 +30,8 @@ export interface MonthModel {
   to: IsoDate
   /** Calendar month: projects, on projects, rest, share, booked. */
   summary: AllocationSummary
+  /** Calendar month: worked, target, overtime (days with time data). */
+  time: MonthTime
   /** projectId -> CSS colour; same identity while the ranking stays the same. */
   colors: Map<string, string>
   weekStates: WeekState[]
@@ -53,11 +57,13 @@ export function useMonthModel(year: number, month: number): MonthModel {
   const figures = useMemo(() => {
     const entries = computed.map((d) => entryOf(days, d.date))
     const inMonth = computed.map((d) => d.date >= from && d.date <= to)
+    const monthDays = computed.filter((_, i) => inMonth[i])
     const summary = summarizeAllocations(
-      computed.filter((_, i) => inMonth[i]),
+      monthDays,
       entries.filter((_, i) => inMonth[i]),
       booked
     )
+    const time = monthTime(monthDays)
     const weekStates = mondays.map((monday) => {
       const i = computed.findIndex((d) => d.date === monday)
       const week = summarizeAllocations(computed.slice(i, i + 7), entries.slice(i, i + 7), booked)
@@ -69,7 +75,8 @@ export function useMonthModel(year: number, month: number): MonthModel {
     const weekendData = computed
       .slice(weekStart, weekStart + mondays.length * 7)
       .some((d) => d.isWeekend && d.hasData)
-    return { summary, weekStates, weekendData, colors: projectColorMap(monthHours, weekHours) }
+    const colors = projectColorMap(monthHours, weekHours)
+    return { summary, time, weekStates, weekendData, colors }
   }, [computed, days, booked, from, to, mondays])
 
   // Keep the colour map's identity while nothing changes, so memoised weeks do not re-render.
@@ -81,6 +88,7 @@ export function useMonthModel(year: number, month: number): MonthModel {
     from,
     to,
     summary: figures.summary,
+    time: figures.time,
     colors: colorsRef.current,
     weekStates: figures.weekStates,
     weekendData: figures.weekendData

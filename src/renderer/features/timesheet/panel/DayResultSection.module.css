@@ -61,3 +61,34 @@
 .overrideInput {
   width: 72px;
 }
+
+/* What the rules did, in words. Info tone when it cost credited time. */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.noteInfo {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
+}
+
+.noteIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}

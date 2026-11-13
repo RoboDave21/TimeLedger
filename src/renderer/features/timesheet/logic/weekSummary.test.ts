@@ -9,7 +9,8 @@ import {
   projectWeekHc,
   offLabel,
   summarizeWeek,
-  weekBookingStatus
+  weekBookingStatus,
+  weekOvertimeHc
 } from './weekSummary'
 
 const MON = '2026-11-09'
@@ -40,8 +41,22 @@ describe('summarizeWeek', () => {
     expect(s.byProject).toEqual([{ projectId: 'a', hc: 600 }])
     expect(s.booking).toBe('none')
     expect(s.offLabel).toBeNull()
-    expect(s.targetHc).toBe(days.reduce((t, d) => t + d.targetHc, 0))
+    // Only Monday and Tuesday have times: the target of the other days does not count.
+    expect(s.targetHc).toBe(days[0].targetHc + days[1].targetHc)
     expect(s.flexDeltaHc).toBe(days.reduce((t, d) => t + d.flexDeltaHc, 0))
+    expect(s.absenceCreditHc).toBe(0)
+    expect(weekOvertimeHc(s)).toBe(s.flexDeltaHc)
+  })
+
+  it('shows no overtime for a week without data', () => {
+    const data = testData('2026-11-13')
+    const days = computeRange(data, { from: MON, to: '2026-11-15' }, '2026-11-13')
+    const s = summarizeWeek(
+      days,
+      days.map(() => undefined),
+      bookedIndex({ records: [] })
+    )
+    expect(weekOvertimeHc(s)).toBeNull()
   })
 })
 

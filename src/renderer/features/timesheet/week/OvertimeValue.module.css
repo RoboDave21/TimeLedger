@@ -1,0 +1,18 @@
+.value {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+
+.digits {
+  color: inherit;
+}
+
+.plus {
+  color: var(--color-success-fg);
+}
+
+.minus {
+  color: var(--color-danger-fg);
+}

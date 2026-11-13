@@ -1,23 +1,30 @@
 /**
  * "Result" in the day panel: a small breakdown that makes the time rules
- * transparent (clocked, frame time, break, credited), the manual override,
- * and what the day means for flextime and for the project hours.
+ * transparent (clocked, frame time, break, credited) with plain sentences
+ * about what the rules did ("No break clocked - 30 min deducted
+ * automatically"), the manual override, and what the day means for the
+ * overtime and for the project hours.
  */
 import type { ReactNode } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { Info, RotateCcw } from 'lucide-react'
 import type { DayComputed } from '@shared/rules'
-import type { IsoDate } from '@shared/types'
+import type { IsoDate, TimeInterval } from '@shared/types'
 import { formatDuration } from '@shared/util'
 import { setWorkedOverride, useSettings } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { cx, HoursInput, IconButton } from '@renderer/ui'
+import { dayRuleNotes } from '../logic/ruleNotes'
 import styles from './DayResultSection.module.css'
 import panel from './DayPanel.module.css'
 
 export interface DayResultSectionProps {
   date: IsoDate
   day: DayComputed
+  intervals: readonly TimeInterval[]
 }
+
+/** Shared empty list so the prop keeps its identity. */
+export const NO_INTERVALS: readonly TimeInterval[] = []
 
 function Line({
   label,
@@ -41,8 +48,10 @@ function Line({
   )
 }
 
-export function DayResultSection({ date, day }: DayResultSectionProps) {
-  const minBreak = useSettings().timeRules.minBreakByWeekday[day.weekday] ?? 0
+export function DayResultSection({ date, day, intervals }: DayResultSectionProps) {
+  const rules = useSettings().timeRules
+  const minBreak = rules.minBreakByWeekday[day.weekday] ?? 0
+  const notes = dayRuleNotes(day, rules, intervals)
   const clocked = day.grossMin + day.frameCutMin
   return (
     <section className={panel.section}>
@@ -53,10 +62,7 @@ export function DayResultSection({ date, day }: DayResultSectionProps) {
           <Line label="Outside frame time">-{formatDuration(day.frameCutMin)}</Line>
         )}
         {minBreak > 0 && (
-          <Line
-            label="Break deducted"
-            sub={`taken ${Math.min(day.breakTakenMin, minBreak)} of ${minBreak} min`}
-          >
+          <Line label="Break deducted">
             {day.breakDeductMin > 0 ? `-${formatDuration(day.breakDeductMin)}` : '0:00'}
           </Line>
         )}
@@ -64,6 +70,16 @@ export function DayResultSection({ date, day }: DayResultSectionProps) {
           <HoursValue hc={day.ruleWorkedHc} unit dimZero={false} />
         </Line>
       </div>
+      {notes.length > 0 && (
+        <ul className={styles.notes}>
+          {notes.map((n) => (
+            <li key={n.text} className={cx(styles.note, n.tone === 'info' && styles.noteInfo)}>
+              {n.tone === 'info' && <Info size={13} aria-hidden className={styles.noteIcon} />}
+              {n.text}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className={styles.override}>
         <label className={styles.overrideLabel} htmlFor={`override-${date}`}>
@@ -101,7 +117,7 @@ export function DayResultSection({ date, day }: DayResultSectionProps) {
         <Line label="Target">
           <HoursValue hc={day.targetHc} dimZero={false} />
         </Line>
-        <Line label="Effect on flextime">
+        <Line label="Overtime">
           <HoursValue hc={day.flexDeltaHc} showPlus toneBySign />
         </Line>
         <Line label="Assigned to projects">

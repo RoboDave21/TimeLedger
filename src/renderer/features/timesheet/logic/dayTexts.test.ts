@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { dayEntry, iv, testData } from '@shared/demo'
 import { computeDay, makeDayContext } from '@shared/rules'
 import type { DayEntry } from '@shared/types'
-import { dayDetailLines, dayProblems, workedExplanation } from './dayTexts'
+import {
+  dayDetailLines,
+  dayOvertimeHc,
+  dayProblems,
+  overtimeTip,
+  workedExplanation
+} from './dayTexts'
 
 const data = testData('2026-11-13')
 const ctx = makeDayContext(data, '2026-11-13')
@@ -45,14 +51,41 @@ describe('dayProblems', () => {
 })
 
 describe('dayDetailLines', () => {
-  it('lists times, rule effects, target and flextime', () => {
+  it('lists times, rule effects, target and overtime', () => {
     const date = '2026-11-10'
     const entry = dayEntry(date, [iv('07:00', '16:18')])
-    expect(dayDetailLines(day(date, entry), entry)).toEqual([
+    expect(dayDetailLines(day(date, entry), entry, data.settings.timeRules)).toEqual([
       '07:00-16:18',
+      'No break clocked - 30 min deducted automatically',
       'Clocked 9:18, break deducted 0:30, credited 8.80 h',
       'Worked 8.8 h, target 8.5 h',
-      'Flextime +0.3 h'
+      'Overtime +0.3 h'
     ])
+  })
+})
+
+describe('dayOvertimeHc', () => {
+  it('is the flextime delta of a day with time data, also when it is zero', () => {
+    const date = '2026-11-10'
+    expect(dayOvertimeHc(day(date, dayEntry(date, [iv('07:00', '16:18')])))).toBe(30)
+    expect(dayOvertimeHc(day(date, dayEntry(date, [iv('07:00', '16:00')])))).toBe(0)
+  })
+
+  it('is null without data and for a full-day vacation, but not for a flextime day', () => {
+    const date = '2026-11-11'
+    expect(dayOvertimeHc(day(date))).toBeNull()
+    expect(
+      dayOvertimeHc(day(date, dayEntry(date, [], { absence: { type: 'vacation' } })))
+    ).toBeNull()
+    expect(dayOvertimeHc(day(date, dayEntry(date, [], { absence: { type: 'flextime' } })))).toBe(
+      -850
+    )
+  })
+})
+
+describe('overtimeTip', () => {
+  it('names worked, absences (only when there are any) and target', () => {
+    expect(overtimeTip(3920, 0, 4000)).toBe('Worked 39.2 h, target 40 h')
+    expect(overtimeTip(3120, 800, 4000)).toBe('Worked 31.2 h, absences 8 h, target 40 h')
   })
 })
