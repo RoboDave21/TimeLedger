@@ -5,7 +5,9 @@
  * automatically"), the manual override, and the owner's figures of the day:
  * Worked (without doctor's visits), Absence, Target (schedule minus
  * absences), Overtime (Worked - Target), plus the flextime balance change
- * where it differs, and the project hours.
+ * where it differs, and the project hours. All hour figures look alike: two
+ * decimals and " h" (they are compared down the column); clocked time and the
+ * minute deductions are durations ("4:34").
  */
 import type { ReactNode } from 'react'
 import { Info, RotateCcw } from 'lucide-react'
@@ -98,6 +100,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
             size="sm"
             value={day.isOverridden ? day.workedHc : null}
             placeholder="-"
+            aria-label={t('day.result.overrideField')}
             onCommit={(hc) => setWorkedOverride(date, hc ?? undefined)}
             className={styles.overrideInput}
           />
@@ -115,7 +118,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
       <div className={styles.table}>
         {day.doctorHc > 0 && (
           <Line label={t('day.result.doctor')}>
-            -<HoursValue hc={day.doctorHc} />
+            -<HoursValue hc={day.doctorHc} unit dimZero={false} />
           </Line>
         )}
         <Line label={t('timesheet.figures.worked')} strong>
@@ -123,25 +126,25 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         </Line>
         {day.absenceHc > 0 && (
           <Line label={t('timesheet.figures.absence')}>
-            <HoursValue hc={day.absenceHc} />
+            <HoursValue hc={day.absenceHc} unit dimZero={false} />
           </Line>
         )}
         <Line
           label={t('timesheet.figures.target')}
           sub={day.absenceHc > 0 ? t('day.result.afterAbsences') : undefined}
         >
-          <HoursValue hc={day.effectiveTargetHc} dimZero={false} />
+          <HoursValue hc={day.effectiveTargetHc} unit dimZero={false} />
         </Line>
         <Line label={t('timesheet.figures.overtime')}>
-          <OvertimeValue hc={day.overtimeHc} />
+          <OvertimeValue hc={day.overtimeHc} unit trimZeros={false} />
         </Line>
         {day.flexDeltaHc !== day.overtimeHc && (
           <Line label={t('day.result.flextimeChange')}>
-            <HoursValue hc={day.flexDeltaHc} showPlus />
+            <HoursValue hc={day.flexDeltaHc} showPlus unit dimZero={false} />
           </Line>
         )}
         <Line label={t('day.result.assigned')}>
-          <HoursValue hc={day.allocatedHc} />
+          <HoursValue hc={day.allocatedHc} unit dimZero={false} />
         </Line>
         {day.overAllocatedHc > 0 ? (
           <Line label={t('timesheet.figures.restStays')}>
@@ -149,7 +152,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
           </Line>
         ) : (
           <Line label={t('timesheet.figures.restStays')}>
-            <HoursValue hc={day.unassignedHc} />
+            <HoursValue hc={day.unassignedHc} unit dimZero={false} />
           </Line>
         )}
       </div>

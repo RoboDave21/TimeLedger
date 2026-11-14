@@ -79,7 +79,7 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
     color: colors.get(a.projectId) ?? PROJECT_OTHER_COLOR
   }))
   return (
-    <div role="columnheader" className={cx(colClass, styles.headCell)}>
+    <div role="columnheader" className={cx(colClass, styles.headCell)} data-day={d.date}>
       <Tooltip
         content={
           <span className={styles.tip}>

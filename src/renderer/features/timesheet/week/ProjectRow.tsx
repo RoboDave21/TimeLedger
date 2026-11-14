@@ -53,7 +53,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const weekHc = projectHcIn(p.weekAllocations, id)
 
   const fillDays = (): void =>
-    batch('fillWeekRest', () => {
+    batch('fillEveryDay', () => {
       visible.forEach((d, i) => {
         if (p.inSegment[i]) fillRemaining(d.date, id)
       })
@@ -78,7 +78,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
             { label: t('timesheet.row.fillEveryDay'), onSelect: fillDays },
             {
               label: t('timesheet.row.fillAsWeek'),
-              onSelect: () => fillWeekRemaining(start, id)
+              onSelect: () => batch('fillAsWeekHours', () => fillWeekRemaining(start, id))
             },
             {
               label: t('timesheet.row.clearRow'),
@@ -130,6 +130,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
             note={projectNoteOn(p.visibleEntries[i], id)}
             bookedHc={bookedHc(p.booked, d.date, id)}
             remainingHc={Math.min(d.unassignedHc, p.segmentRestHc)}
+            weekFull={d.unassignedHc > 0 && p.segmentRestHc <= 0}
             ariaLabel={t('timesheet.row.dayCell', { name, day: dayName(lang, d.date) })}
             className={p.colClasses[i]}
           />

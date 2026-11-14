@@ -21,6 +21,12 @@
   cursor: pointer;
 }
 
+/* Stays in view when the weeks card scrolls sideways (like the row labels). */
+.button {
+  position: sticky;
+  left: var(--space-2);
+}
+
 .button:hover,
 .button[aria-expanded='true'] {
   background: var(--color-hover);

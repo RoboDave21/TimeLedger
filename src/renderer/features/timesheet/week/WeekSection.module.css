@@ -15,7 +15,8 @@
   border-top: 1px solid var(--color-border-strong);
 }
 
-/* The current week: an accent line on the left. */
+/* The current week: an accent line on the left (repeated by the sticky row labels). */
 .current {
-  box-shadow: inset 3px 0 0 var(--color-accent);
+  --ts-accent-line: inset 3px 0 0 var(--color-accent);
+  box-shadow: var(--ts-accent-line);
 }

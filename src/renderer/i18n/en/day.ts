@@ -34,7 +34,18 @@ export const day = {
     partOfDay: 'Only part of the day',
     wholeDayHint: 'Empty = the whole day (the day’s target hours).',
     hoursHint: 'Hours covered by the absence; the rest comes from your times.',
-    wholeDay: 'whole day'
+    wholeDay: 'whole day',
+    hoursField: '{type}: hours for part of the day (empty = whole day)',
+    severalDays: 'Several days...',
+    until: 'Until',
+    apply: 'Set for these days',
+    rangeHint: 'From {date}. Weekends and holidays are skipped; times and project hours stay.',
+    rangeBefore: 'Choose {date} or a later day.',
+    rangeTooLong: 'At most {days} days at once - choose {date} or earlier.',
+    rangeDone: '{type}: {count} days set (weekends and holidays skipped)',
+    rangeDoneOne: '{type}: 1 day set (weekends and holidays skipped)',
+    rangeNone: 'No working days in this period - nothing set',
+    undo: 'Undo'
   },
   result: {
     title: 'Result',
@@ -43,6 +54,7 @@ export const day = {
     breakDeducted: 'Break deducted',
     credited: 'Credited by the rules',
     overrideLabel: 'The time system credited something else? Enter it here',
+    overrideField: 'Worked hours as credited by the time system (empty = rule result)',
     backToRules: 'Back to the rule result',
     doctor: "Doctor's visit (not worked time)",
     afterAbsences: ' (after absences)',

@@ -59,49 +59,84 @@
 }
 
 /*
- * With the day panel open on a wide window, keep the content clear of it and
- * put the month panel below the weeks (both would not fit next to each other).
+ * With the day panel open, the whole screen (year strip, weeks, month panel)
+ * keeps clear of it and the month panel moves below the weeks. --ts-panel-w is
+ * set by TimesheetView (the same width the panel uses). Where the weeks then
+ * do not fit, the weeks card scrolls sideways (see .weeks).
  */
-@media (min-width: 1400px) {
-  .withPanel {
-    grid-template-columns: minmax(0, 1fr);
-    margin-right: calc(var(--ts-panel-w, 420px) - var(--space-6) + var(--space-4));
-  }
+.withPanel {
+  margin-right: calc(var(--ts-panel-w) - var(--space-6) + var(--space-4));
+}
 
-  .withPanel .side {
-    position: static;
-  }
+.withPanel .body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.withPanel .side {
+  position: static;
 }
 
 /*
  * The card with the weeks. Column widths are shared by every expanded week so
  * the days line up. They depend only on the card width (container query
  * units) and the number of day columns, never on a week's content:
- *  - day columns and the "Whole week" column share the room left by the
- *    minimum label and the Total column, between 68 and 128 px;
- *  - the label column takes what they leave over (up to 360 px);
- *  - the Total column (1fr in the week template) absorbs the rest.
+ *  - the day columns and the "Whole week" column share the room left by the
+ *    label column and the fixed Total column, up to 128 px each;
+ *  - when room gets short, the day columns first shrink to 68 px while the
+ *    label column keeps 196 px, then the label column gives up room down to
+ *    144 px, then the days shrink down to 52 px ("12.34" still fits);
+ *  - the label column takes everything the others leave over (large windows).
+ * Only below that minimum (day panel open on a small window) the card scrolls
+ * sideways; the label column stays in place (sticky, WeekGrid.module.css) and
+ * the day open in the panel is scrolled into view (TimesheetView.tsx).
  */
 .weeks {
-  container-type: inline-size;
   border: var(--border-hairline);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-left: var(--ts-label-floor);
   --ts-label-min: 196px;
+  --ts-label-floor: 144px;
+  --ts-day-comfort: 68px;
+  --ts-day-floor: 52px;
   --ts-total-w: 76px;
 }
 
-.weeks > * {
+/*
+ * Everything inside the card; the size container of the column widths. Never
+ * narrower than the week lines (keep in sync with the .line template in
+ * week/WeekLine.module.css: 16px + 48px + 35.5em of columns, 7 gaps, padding)
+ * or the smallest week grid.
+ */
+.weeksInner {
+  container-type: inline-size;
+  --ts-line-min: calc(64px + 35.5em + 8 * var(--space-3) + var(--space-1));
+  min-width: max(
+    var(--ts-line-min),
+    calc(
+      var(--ts-label-floor) + (var(--ts-day-count, 5) + 1) * var(--ts-day-floor) +
+        var(--ts-total-w) + var(--ts-reserve, 0px)
+    )
+  );
+}
+
+.weeksInner > * {
+  --ts-cols-n: calc(var(--ts-day-count, 5) + 1);
   --ts-room: calc(100cqi - var(--ts-total-w) - var(--ts-reserve, 0px));
+  --ts-label-base: clamp(
+    var(--ts-label-floor),
+    calc(var(--ts-room) - var(--ts-cols-n) * var(--ts-day-comfort)),
+    var(--ts-label-min)
+  );
   --ts-day-w: clamp(
-    68px,
-    calc((var(--ts-room) - var(--ts-label-min)) / (var(--ts-day-count, 5) + 1)),
+    var(--ts-day-floor),
+    calc((var(--ts-room) - var(--ts-label-base)) / var(--ts-cols-n)),
     128px
   );
-  --ts-label-w: clamp(
-    var(--ts-label-min),
-    calc(var(--ts-room) - (var(--ts-day-count, 5) + 1) * var(--ts-day-w)),
-    360px
+  --ts-label-w: max(
+    var(--ts-label-base),
+    calc(var(--ts-room) - var(--ts-cols-n) * var(--ts-day-w))
   );
 }

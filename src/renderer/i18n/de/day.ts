@@ -32,7 +32,19 @@ export const day: Messages['day'] = {
     partOfDay: 'Nur ein Teil des Tages',
     wholeDayHint: 'Leer = der ganze Tag (die Sollstunden des Tages).',
     hoursHint: 'Stunden, die die Abwesenheit abdeckt; der Rest kommt aus den Zeiten.',
-    wholeDay: 'ganzer Tag'
+    wholeDay: 'ganzer Tag',
+    hoursField: '{type}: Stunden für einen Teil des Tages (leer = ganzer Tag)',
+    severalDays: 'Mehrere Tage...',
+    until: 'Bis',
+    apply: 'Für diese Tage eintragen',
+    rangeHint:
+      'Ab {date}. Wochenenden und Feiertage werden übersprungen; Zeiten und Projektstunden bleiben.',
+    rangeBefore: 'Wähle {date} oder einen späteren Tag.',
+    rangeTooLong: 'Höchstens {days} Tage auf einmal - wähle {date} oder früher.',
+    rangeDone: '{type}: {count} Tage eingetragen (Wochenenden und Feiertage übersprungen)',
+    rangeDoneOne: '{type}: 1 Tag eingetragen (Wochenenden und Feiertage übersprungen)',
+    rangeNone: 'Keine Arbeitstage in diesem Zeitraum - nichts eingetragen',
+    undo: 'Rückgängig'
   },
   result: {
     title: 'Ergebnis',
@@ -41,6 +53,7 @@ export const day: Messages['day'] = {
     breakDeducted: 'Pause abgezogen',
     credited: 'Laut Regeln angerechnet',
     overrideLabel: 'Das Zeiterfassungssystem hat etwas anderes angerechnet? Hier eintragen',
+    overrideField: 'Gearbeitete Stunden laut Zeiterfassungssystem (leer = Regelergebnis)',
     backToRules: 'Zurück zum Regelergebnis',
     doctor: 'Arztbesuch (keine Arbeitszeit)',
     afterAbsences: ' (nach Abwesenheiten)',

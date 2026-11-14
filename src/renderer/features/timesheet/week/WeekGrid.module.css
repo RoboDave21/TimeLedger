@@ -22,11 +22,26 @@
 .projectRow:hover,
 .projectRow:focus-within {
   background: var(--color-hover);
+  --ts-row-bg: linear-gradient(var(--color-hover), var(--color-hover)), var(--color-surface);
 }
 
 /* First project row: a slightly stronger line separates the day rows from the projects. */
 .firstProject {
   border-top: 1px solid var(--color-border-strong);
+}
+
+/*
+ * Row labels stay in place when the weeks card scrolls sideways (only with the
+ * day panel open on a small window). They need an opaque background (the
+ * row's, via --ts-row-bg) and repeat the accent line of the current week.
+ */
+.label,
+.sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--ts-row-bg, var(--color-surface));
+  box-shadow: var(--ts-accent-line, none);
 }
 
 .label {
@@ -45,18 +60,19 @@
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
-  padding: var(--space-0-5) var(--space-1-5);
+  padding: var(--space-0-5);
   border-left: var(--border-hairline);
   font-variant-numeric: tabular-nums;
 }
 
 /* "Total" of a row: read-only, muted. */
 .total {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
-  padding: 0 var(--space-4) 0 var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-1-5);
   border-left: var(--border-hairline);
   color: var(--color-text-muted);
   font-size: var(--text-base);
@@ -87,7 +103,8 @@
     inset -2px 0 0 var(--color-accent);
 }
 
-.flash {
+.flash,
+.flashWeek .cell.weekCol {
   animation: flash 1.6s var(--ease-standard);
 }
 
@@ -161,7 +178,7 @@
   flex: 1;
   justify-content: flex-end;
   min-width: 0;
-  padding: 0 var(--space-1-5);
+  padding: 0 var(--space-1);
   font-size: var(--text-sm);
 }
 

@@ -15,7 +15,10 @@ The screen always shows **exactly one month** - nothing scrolls endlessly.
   tooltip says the month's worked hours, share on projects and booked hours.
 - Opening the screen selects the month of today's week. Another screen can ask for a
   day (`goTo('timesheet', { date })`): its month is selected, its week opened and the
-  day briefly highlighted.
+  day briefly highlighted. With `wholeWeek: true` (SAP Booking's "Whole week, Week 46"
+  source links) the **Whole week** column of that week is highlighted instead of the day.
+- The months never overlap: when the day panel leaves too little room beside the year
+  controls, the months take a row of their own (two rows of six on a very narrow window).
 - **Top bar:** the **Weekends** switch (`settings.ui.showWeekends`).
 - **No projects yet:** a banner links to the Projects and Import screens.
 
@@ -41,11 +44,13 @@ Hours not on a project are normal: they stay on the own cost center and are show
 muted and neutral ("Rest, stays on cost center"). Assigning **more hours than were
 worked** is the one thing the owner must never do; it is shown as a **filled danger
 badge** (light text on the solid danger fill, medium weight, alert icon) reading
-"0.5 over", tooltip "More hours assigned than worked" (`week/OverBadge.tsx`). It
+"0.5 over", tooltip "More hours assigned than worked" (`week/OverBadge.tsx`). It is
+never cut off: in a narrow column (Total, a day) it wraps between the number and the
+words ("123.45" / "over", "9,73" / "zu viel"). It
 appears in a day's rest cell (day over-assigned), in the Total rest cell, the expanded
 week header and the collapsed week line (segment `overAssignedHc > 0`), in the month
 panel ("Assigned too much", month over-assigned) and in the day panel's result. In a
-narrow day column the icon is dropped, the text stays. Nothing else on the screen uses
+narrow column the icon is dropped, the text stays. Nothing else on the screen uses
 this filled style.
 
 ### The six labels of a day
@@ -81,7 +86,8 @@ columns stay aligned.
 
 ### Month header and weeks
 
-"October 2026  Weeks 40 - 44", with one toggle on the right: **Expand all** while at
+"October 2026  Weeks 40 - 44" (the first and last week actually listed - a hidden
+weekend-only week is not named), with one toggle on the right: **Expand all** while at
 least one week is collapsed, otherwise **Collapse all**. Below, the weeks in one card.
 Its first line is a quiet **column header** that labels the figure columns of the
 collapsed lines once: **Worked**, **Overtime**, **On projects**, **SAP**.
@@ -147,7 +153,9 @@ Rest, stays on cost center | 2.3 | 0 | 8.3  | 8.3    | 5.4    |            | 4.3
   - **Whole week** cell: the project's **week-level hours** - hours for the week segment
     as a whole, not tied to a day and never spread over the days (`setWeekAllocation`).
     It is an ordinary hour cell with the same look and behaviour as a day cell: the
-    focused empty cell shows "Rest 4.3" (the segment's rest) and the `R` key cap; R /
+    focused empty cell shows "[R] Rest 4.3" (the segment's rest) - in a narrow column
+    first the key cap, then the word "Rest" drop out, the amount always stays and
+    nothing overlaps (`week/RestHint.tsx`); R /
     Space / double-click call `fillWeekRemaining`; it takes part in the keyboard grid; a
     small dot marks week-level hours booked in SAP.
   - **Total** (read-only, muted): the project's day hours of the segment + its
@@ -158,7 +166,9 @@ Rest, stays on cost center | 2.3 | 0 | 8.3  | 8.3    | 5.4    |            | 4.3
     more on projects than worked shows the filled over badge instead.
   - **Fill the rest** of a day cell (R / Space / double-click) adds min(the day's rest,
     the segment's rest), so it never pushes the week over its worked hours; the empty
-    cell's "Rest" hint shows the same amount.
+    cell's "Rest" hint shows the same amount. When nothing can be added, a short quiet
+    toast says why ("Nothing left to assign on this day", or "Nothing to fill - this
+    week is already fully assigned" when the day has a rest but the week has none).
   - **Add project** below the rows: one quiet button that opens the project search.
     The list starts with **Recent** - the five projects used most recently up to the
     end of this week (most recent first, active only, not rows of the week yet) - then
@@ -171,7 +181,8 @@ Rest, stays on cost center | 2.3 | 0 | 8.3  | 8.3    | 5.4    |            | 4.3
 
 ### Month panel "October by project" (right; below the weeks in narrow windows)
 
-What the **calendar month** adds up to ("1 - 31 Oct, as booked in SAP") - the sum of
+What the **calendar month** adds up to ("1 - 31 Oct: the period you book in SAP" -
+the booking period, not a claim that it is booked) - the sum of
 its week segments, week-level hours included (`combineSegments`); the calendar month
 equals the days shown. On top, in this order:
 
@@ -187,9 +198,14 @@ projects by hours with a bar, **On projects**, **Rest, cost center**, **Assigned
 much** with the filled over badge (only when the month is over-assigned), **Share on
 projects** with a plain neutral bar (no goal - the owner reads the share himself),
 "121 h of 162.7 h booked" and **Book October** (opens Booking with the 1st of the
-month). Labels and numbers of a line share one baseline. The panel can be collapsed
-(remembered in `localStorage`). While the day panel is open on a wide window, the month
-panel moves below the weeks.
+month; `month/MonthBookingFooter.tsx`). When a week of the month was changed after
+booking (the amber mark of the week lines), the footer says so in amber ("Changed after
+booking - book again") and the "booked" sentence is left out whenever more is booked
+than is now on projects. With no hours on projects and nothing booked, **Book
+October** is disabled; its tooltip says "Nothing to book - no hours on projects in
+this month". Labels and numbers of a line share one baseline. The panel can be
+collapsed (remembered in `localStorage`). While the day panel is open, the month panel
+moves below the weeks.
 
 ### Project colours
 
@@ -207,7 +223,7 @@ share a neutral "other" colour. See `docs/DESIGN.md` ("Project colours").
 | Tab / Shift+Tab | commit and move right / left; after the last day comes Whole week (wraps to the next row, then into the next expanded week) |
 | Arrow Up / Down | move between rows (into the neighbouring expanded week, same weekday or Whole week) |
 | Arrow Left / Right | move between days when the text is fully selected or the caret is at the edge |
-| **R** or Space, double-click | add the rest to this cell (day cell: the day's rest; Whole week: the segment's rest) - an empty focused cell shows "Rest 0.8" and an `R` key cap |
+| **R** or Space, double-click | add the rest to this cell (day cell: the day's rest; Whole week: the segment's rest) - an empty focused cell shows "Rest 0.8" and an `R` key cap; a short toast when there is nothing to add |
 | Delete / Backspace | clear the cell when the value is fully selected |
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... (no note on Whole week) |
@@ -240,12 +256,35 @@ Stays open while other days are clicked; previous / next day buttons (weekends a
 skipped while hidden). The subtitle shows the week, a holiday name and the
 day's badges. Sections: **Times** (one line per interval: start, end, kind - Office /
 Home office / Doctor's visit / Flextime off -, note, remove; *Add interval*; Enter in
-the last end field adds the next line; *Copy times from previous working day*),
-**Absence** (None / Vacation / Sick / Flextime off; "Other absence" only while old data
-has it; optional hours for part of the day), **Result** (clocked, outside frame time,
-break deducted, credited, then what the rules did in plain words, the override field,
-doctor's visit, worked, absence, target, overtime, assigned to projects, rest - or the
-over badge), **Note**, and **Clear day** (asks first; project hours are kept).
+the last end field adds the next line; *Copy times from previous working day*; broken
+clock times - no end yet, overlap, end before start - are warnings: amber text and an
+amber end field), **Absence** (None / Vacation / Sick / Flextime off; "Other absence"
+only while old data has it; optional hours for part of the day; *Several days...* for a
+whole-day absence, see below), **Result** (clocked, outside frame time, break
+deducted as durations "8:22"; then credited, what the rules did in plain words, the
+override field, doctor's visit, worked, absence, target, overtime, flextime balance
+change, assigned to projects, rest - or the over badge; every hour figure in one
+format: two decimals and "h", "+0.33 h"), **Note**, and **Clear day** (asks first;
+project hours are kept).
+
+**Where the panel sits:** below the top bar (the Flextime and Vacation chips stay
+visible while editing), 420 px wide on large windows and 380 px up to about 1300 px
+(`PANEL_WIDTH` in `panel/DayPanel.tsx`). The whole screen - year strip, weeks, month
+panel - moves out of its way, the month panel goes below the weeks. With weekends off
+on a 1280 x 800 window all grid columns stay visible beside it. Where they cannot (a
+1024 px window, or weekends on), the weeks card scrolls sideways inside itself: the
+row labels stay in place and the day open in the panel is scrolled into view.
+
+**Absence for several days:** when a whole-day Vacation, Sick or Flextime off is
+chosen, a quiet *Several days...* button appears. It opens an **Until** date (preset
+to the Friday of the open day's week when that is still ahead) and *Set for these
+days*: the same absence goes on every working day from the open day to that date
+(`setAbsenceRange`): weekends and public holidays are skipped, clock times and
+project hours stay, an absence those days already had is replaced. One undo step
+("Set absence for several days"); a toast says "Vacation: 5 days set (weekends and
+holidays skipped)" with Undo. The date may not be before the open day and the range
+may span at most 42 calendar days (`logic/absenceRange.ts`); otherwise the field says
+why and the button stays disabled. Not offered for part-day absences.
 
 The plain-words notes (`logic/ruleNotes.ts`) use the info tone when the rule cost
 credited time (worth noticing) and a quiet tone otherwise:
@@ -271,6 +310,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ MonthHeader.tsx         "October 2026  Weeks 40 - 44", Expand all / Collapse all toggle
 │  ├ useMonthModel.ts        week segments of the month, month summary (combineSegments), colours, week states
 │  ├ MonthPanel.tsx, MonthProjectList.tsx   "October by project"
+│  ├ MonthBookingFooter.tsx  "121 h of 162.7 h booked" / changed after booking, Book October
 │  └ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel
 ├ week/
 │  ├ WeekSection.tsx         memoised; collapsed WeekLine or WeekHeader + WeekGrid
@@ -286,10 +326,10 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
 │  ├ DayHeadCell.tsx, dayMenu.ts   one day of the header rows; its right-click menu
 │  ├ WeekHeadFigures.tsx     the week's figures above Whole week + Total
-│  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell), CellNotePopover.tsx, RestRow.tsx
+│  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx
 │  ├ OtherMonthCell.tsx      empty placeholder for a weekday of the neighbouring month
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
-├ panel/                     day panel (DayPanel, times, absence, result, note)
+├ panel/                     day panel (DayPanel, times, absence + AbsenceRange "Several days...", result, note)
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
 │  ├ weekEdits.ts            week-level hours, clear row, "Like last week" (asks first)
@@ -304,6 +344,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
    ├ intervals.ts            new-interval defaults, interval problems, copy source
+   ├ absenceRange.ts         "Several days...": latest allowed end, why an end date is refused
    ├ dayKinds.ts             the six labels: names, tones, interval/absence options, day badges, absence lines
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
    └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), other half of a split week, "October 2026", "Weeks 40 - 44"
@@ -341,10 +382,16 @@ for the picker's "Recent", computed only while the picker is open); `assignProje
 - The colour map keeps its identity while the ranking does not change.
 - The month model and the year marks compute the month / year once per edit (cheap).
 
-**Column widths:** set on the weeks card in `TimesheetView.module.css` from its width
-(container query units) and the number of day columns, so the days of all expanded
-weeks line up. When the Weekends switch is off but a weekend of the month holds data,
-room for two narrow weekend columns is reserved (`--ts-reserve`).
+**Column widths:** set in `TimesheetView.module.css` from the width of the weeks card
+(container query units on its inner wrapper) and the number of day columns, so the
+days of all expanded weeks line up. Day columns and Whole week share the room up to
+128 px each; when room gets short they shrink to 68 px, then the label column gives up
+room (196 -> 144 px), then the days shrink to 52 px ("12.34" still fits). Total stays
+76 px; the label column takes everything left over (large windows). All columns fit
+down to 1024 px with weekends on; only with the day panel open on a small window does
+the card scroll sideways (sticky row labels). When the Weekends switch is off but a
+weekend of the month holds data, room for two narrow weekend columns is reserved
+(`--ts-reserve`).
 
 ## How to change common things
 
@@ -367,7 +414,11 @@ room for two narrow weekend columns is reserved (`--ts-reserve`).
 - **Change the month panel:** `month/MonthPanel.tsx`, `month/MonthTimeBlock.tsx`.
 - **Change a day label or its tone:** `logic/dayKinds.ts` (+ test) and the table in
   `docs/DESIGN.md`.
-- **Column widths:** `TimesheetView.module.css` (`--ts-label-min`, `--ts-total-w`, the
-  clamp limits of `--ts-day-w`, which the Whole week column uses too); the figure
-  columns of the week lines:
-  `grid-template-columns` of `.line` in `week/WeekLine.module.css`.
+- **Column widths:** `TimesheetView.module.css` (`--ts-label-min`, `--ts-label-floor`,
+  `--ts-day-comfort`, `--ts-day-floor`, `--ts-total-w`; `--ts-day-w` is used by the
+  Whole week column too); the figure columns of the week lines:
+  `grid-template-columns` of `.line` in `week/WeekLine.module.css` (keep `--ts-line-min`
+  in `TimesheetView.module.css` in sync with it).
+- **Day panel width / position:** `PANEL_WIDTH` in `panel/DayPanel.tsx`, `.panel` in
+  `panel/DayPanel.module.css`, `.withPanel` in `TimesheetView.module.css`.
+- **"Several days..." limit:** `MAX_ABSENCE_RANGE_DAYS` in `logic/absenceRange.ts`.

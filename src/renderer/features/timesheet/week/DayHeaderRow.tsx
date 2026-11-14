@@ -38,7 +38,7 @@ export function DayHeaderRow(p: DayHeaderRowProps) {
   const t = useT()
   return (
     <div role="row" className={cx(grid.row, styles.headRow)}>
-      <div role="rowheader" className={styles.captions}>
+      <div role="rowheader" className={cx(styles.captions, grid.sticky)}>
         <span className={styles.lineTitle} />
         <span className={styles.lineValue}>
           <span className={styles.caption}>{t('timesheet.figures.worked')}</span>

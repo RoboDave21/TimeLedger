@@ -2,14 +2,7 @@
  * Titles of weeks and months on the timesheet and accessible names of its
  * cells. The language is the first parameter ("Week 46" / "KW 46").
  */
-import {
-  addDays,
-  isoWeekOf,
-  minDate,
-  parseIsoDate,
-  weekSegmentsOfMonth,
-  type WeekSegment
-} from '@shared/calendar'
+import { addDays, isoWeekOf, minDate, parseIsoDate, type WeekSegment } from '@shared/calendar'
 import type { IsoDate, Language } from '@shared/types'
 import { formatFor, translate } from '@renderer/i18n'
 
@@ -56,9 +49,13 @@ export function monthTitle(lang: Language, year: number, month: number): string 
   return formatFor(lang).monthYear(year, month)
 }
 
-/** "Weeks 40 - 44" / "KW 40 - 44" */
-export function monthWeeksLabel(lang: Language, year: number, month: number): string {
-  const segments = weekSegmentsOfMonth(year, month)
+/**
+ * "Weeks 45 - 49": the first and last week actually listed for the month (a
+ * weekend-only week without data is hidden, so it is not named either).
+ * Empty text for an empty list.
+ */
+export function monthWeeksLabel(lang: Language, segments: readonly WeekSegment[]): string {
+  if (segments.length === 0) return ''
   const first = segments[0].isoWeek
   const last = segments[segments.length - 1].isoWeek
   return translate(lang, 'timesheet.month.weeks', { first, last })

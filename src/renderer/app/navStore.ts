@@ -14,6 +14,8 @@ export type ViewId =
 export interface NavParams {
   /** Day the view should show/focus (timesheet), or whose period to open (booking). */
   date?: IsoDate
+  /** Timesheet: highlight the "Whole week" column of `date`'s week instead of the day. */
+  wholeWeek?: boolean
   /** Booking: the kind of period to open around `date` (default: its month). */
   periodKind?: 'day' | 'week' | 'month'
   /** Settings: the section to show, e.g. 'booking'. */

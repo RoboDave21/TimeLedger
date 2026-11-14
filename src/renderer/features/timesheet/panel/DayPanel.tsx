@@ -18,8 +18,12 @@ import { DayResultSection, NO_INTERVALS } from './DayResultSection'
 import { DayTimesSection } from './DayTimesSection'
 import styles from './DayPanel.module.css'
 
-/** Width of the drawer; TimesheetView.module.css keeps the cards clear of it (--ts-panel-w). */
-const PANEL_WIDTH = 420
+/**
+ * Width of the drawer: 420 px on large windows, a little narrower (380 px) on
+ * a normal 1280 px window so the weeks still fit beside it.
+ * TimesheetView keeps the screen clear of it (--ts-panel-w).
+ */
+export const PANEL_WIDTH = 'clamp(380px, 100vw - 900px, 420px)'
 
 export function DayPanel() {
   const date = useTimesheetUi((s) => s.panelDate)
@@ -100,6 +104,7 @@ function DayPanelContent({ date }: { date: IsoDate }) {
       title={fmt.dateLong(date)}
       subtitle={subtitle}
       width={PANEL_WIDTH}
+      className={styles.panel}
       footer={
         <Button
           variant="ghost"

@@ -18,6 +18,7 @@ import { moveFocus } from '../state/gridFocus'
 import { setWeekHours } from '../state/weekEdits'
 import { useTimesheetMenu } from '../state/TimesheetMenuProvider'
 import { CellNotePopover } from './CellNotePopover'
+import { RestHint } from './RestHint'
 import styles from './HoursCell.module.css'
 
 export interface HoursCellProps {
@@ -33,6 +34,8 @@ export interface HoursCellProps {
   bookedHc: Hc
   /** What "fill the rest" would add ("Rest 0.8" placeholder when the cell is empty). */
   remainingHc: Hc
+  /** Day cell: the day has a rest, but the week segment has none (R explains why nothing happens). */
+  weekFull?: boolean
   /** "Plant Alpha, Tuesday 10 November, hours" */
   ariaLabel: string
   /** Column classes (today, weekend, ...). */
@@ -68,7 +71,9 @@ function HoursCellImpl(p: HoursCellProps) {
     if (weekStart) {
       if (fillWeekRemaining(weekStart, projectId) === 0)
         toast.info(t('timesheet.cell.nothingLeftWeek'))
-    } else if (fillRemaining(date, projectId) === 0) toast.info(t('timesheet.cell.nothingLeftDay'))
+    } else if (fillRemaining(date, projectId) === 0) {
+      toast.info(t(p.weekFull ? 'timesheet.cell.weekFull' : 'timesheet.cell.nothingLeftDay'))
+    }
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
@@ -147,11 +152,7 @@ function HoursCellImpl(p: HoursCellProps) {
             data-cell={cellKey(pos)}
             className={styles.input}
           />
-          {p.remainingHc > 0 && hc === 0 && (
-            <kbd className={styles.keyHint} aria-hidden>
-              R
-            </kbd>
-          )}
+          {p.remainingHc > 0 && hc === 0 && <RestHint hc={p.remainingHc} />}
           {p.note && <span className={styles.noteMark} aria-hidden />}
           {p.bookedHc > 0 && (
             <span

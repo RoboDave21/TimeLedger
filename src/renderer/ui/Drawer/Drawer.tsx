@@ -15,8 +15,8 @@ export interface DrawerProps {
   /** Small text or controls under the title. */
   subtitle?: ReactNode
   footer?: ReactNode
-  /** Width in px (default 400). */
-  width?: number
+  /** Width in px (default 400), or any CSS width such as `clamp(...)`. */
+  width?: number | string
   /**
    * false (default): the page stays usable, no backdrop; Escape closes only
    * while focus is inside the drawer. true: dims the page and traps focus.

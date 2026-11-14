@@ -2,7 +2,7 @@
 import type { KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
 import type { ClockMinutes, TimeInterval } from '@shared/types'
-import { ClockInput, IconButton, Select, TextInput } from '@renderer/ui'
+import { ClockInput, cx, IconButton, Select, TextInput } from '@renderer/ui'
 import { useLanguage, useT } from '@renderer/i18n'
 import { intervalKindOptions } from '../logic/dayKinds'
 import styles from './IntervalLine.module.css'
@@ -62,7 +62,7 @@ export function IntervalLine({
           placeholder={t('day.times.openEnd')}
           aria-label={t('day.times.end', { n })}
           invalid={problems.length > 0 && interval.end !== null}
-          className={styles.clock}
+          className={cx(styles.clock, styles.warnField)}
         />
         <Select
           size="sm"

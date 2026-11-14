@@ -35,6 +35,8 @@ export interface MonthModel {
   weekStates: WeekState[]
   /** Some Saturday or Sunday of the month holds data (narrow extra columns). */
   weekendData: boolean
+  /** Some week segment of the month was changed after booking in SAP (amber mark). */
+  changedAfterBooking: boolean
 }
 
 const NO_HOURS = new Map<string, number>()
@@ -84,7 +86,8 @@ export function useMonthModel(year: number, month: number): MonthModel {
     const monthHours = new Map(summary.byProject.map((p) => [p.projectId, p.totalHc]))
     const weekendData = computed.some((d) => d.isWeekend && d.hasData)
     const colors = projectColorMap(monthHours, NO_HOURS)
-    return { summary, weekStates, weekendData, colors, shown }
+    const changedAfterBooking = list.some((s) => s.booking === 'changed')
+    return { summary, weekStates, weekendData, colors, shown, changedAfterBooking }
   }, [computed, days, weekDoc, booked, segments, showWeekends])
   const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
 
@@ -100,7 +103,8 @@ export function useMonthModel(year: number, month: number): MonthModel {
     summary: figures.summary,
     colors: colorsRef.current,
     weekStates: figures.weekStates,
-    weekendData: figures.weekendData
+    weekendData: figures.weekendData,
+    changedAfterBooking: figures.changedAfterBooking
   }
 }
 

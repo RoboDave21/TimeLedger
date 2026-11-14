@@ -1,6 +1,7 @@
 .row {
   border-top: 1px dashed var(--color-border);
   background: var(--color-surface-muted);
+  --ts-row-bg: var(--color-surface-muted);
 }
 
 .label {

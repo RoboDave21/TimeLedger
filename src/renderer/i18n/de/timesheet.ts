@@ -22,12 +22,13 @@ export const timesheet: Messages['timesheet'] = {
     byProject: '{month} nach Projekten',
     showPanel: '{month} nach Projekten anzeigen',
     hidePanel: 'Bereich ausblenden',
-    subtitle: '{range}, wie in SAP gebucht',
+    subtitle: '{range}: der Zeitraum, den du in SAP buchst',
     noProjectHours: 'In diesem Monat noch keine Stunden auf Projekten.',
     assignedTooMuch: 'Zu viel zugewiesen',
     shareLabel: 'Anteil auf Projekten {share}',
     bookedOf: '{booked} h von {assigned} h gebucht',
     bookMonth: '{month} buchen',
+    nothingToBook: 'Nichts zu buchen - in diesem Monat sind keine Stunden auf Projekten',
     targetTip:
       'Geplante Stunden. Urlaub, Zeitausgleich, Krankenstand, Arztbesuche und Feiertage sind bereits abgezogen.'
   },
@@ -102,11 +103,13 @@ export const timesheet: Messages['timesheet'] = {
     note: 'Notiz...',
     editNote: 'Notiz bearbeiten...',
     rest: 'Rest {hours}',
+    restWord: 'Rest',
     withNote: '{label}, Notiz: {note}',
     booked: 'Gebucht {hours} h',
     bookedChanged: 'Gebucht {booked} h, jetzt {now} h',
     nothingLeftDay: 'An diesem Tag ist nichts mehr zuzuweisen',
     nothingLeftWeek: 'In dieser Woche ist nichts mehr zuzuweisen',
+    weekFull: 'Nichts aufzufüllen - diese Woche ist schon voll zugewiesen',
     notePlaceholder: 'Notiz zu diesen Stunden'
   },
   dayHead: {

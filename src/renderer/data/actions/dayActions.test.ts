@@ -71,10 +71,27 @@ describe('day actions', () => {
 
   it('setAbsenceRange skips weekends and holidays and is one undo step', () => {
     // 2026-12-07..13: Tue 8th is a public holiday, 12th/13th weekend
-    setAbsenceRange({ from: '2026-12-07', to: '2026-12-13' }, { type: 'vacation' })
+    const count = setAbsenceRange({ from: '2026-12-07', to: '2026-12-13' }, { type: 'vacation' })
+    expect(count).toBe(4)
     const dates = Object.keys(getData().days['2026']).sort()
     expect(dates).toEqual(['2026-12-07', '2026-12-09', '2026-12-10', '2026-12-11'])
     expect(useHistoryStore.getState().past).toHaveLength(1)
+    expect(useHistoryStore.getState().past[0].label).toBe('setAbsenceRange')
+  })
+
+  it('setAbsenceRange keeps clock times and project hours', () => {
+    setIntervals('2026-12-09', [iv('08:00', '10:00')])
+    setAllocation('2026-12-09', 'prj-a', 150)
+    setAbsenceRange({ from: '2026-12-09', to: '2026-12-10' }, { type: 'vacation' })
+    const day = getData().days['2026']['2026-12-09']
+    expect(day.absence).toEqual({ type: 'vacation' })
+    expect(day.intervals).toHaveLength(1)
+    expect(day.allocations).toEqual([{ projectId: 'prj-a', hc: 150 }])
+  })
+
+  it('setAbsenceRange on a weekend only does nothing', () => {
+    expect(setAbsenceRange({ from: '2026-12-12', to: '2026-12-13' }, { type: 'sick' })).toBe(0)
+    expect(useHistoryStore.getState().past).toHaveLength(0)
   })
 
   it('allocations: set, merge duplicates, note, remove', () => {

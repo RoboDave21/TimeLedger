@@ -84,22 +84,28 @@ export function setAbsence(date: IsoDate, absence: Absence | undefined): boolean
 
 /**
  * Sets or clears the absence on every working day of a range: only days with a
- * target above 0 (weekends and holidays are skipped). One undo step.
+ * target above 0 (weekends and holidays are skipped). Clock times and project
+ * hours of those days stay. One undo step ("Set absence for several days").
+ * Returns the number of working days in the range (0 = nothing to do).
  */
-export function setAbsenceRange(range: DateRange, absence: Absence | undefined): boolean {
+export function setAbsenceRange(range: DateRange, absence: Absence | undefined): number {
   assertRange(range)
   const checked = checkAbsence(absence)
   const today = useAppStore.getState().today
-  return commit(absence ? 'setAbsence' : 'clearAbsence', (data) => {
+  let count = 0
+  commit(absence ? 'setAbsenceRange' : 'clearAbsence', (data) => {
     const ctx = makeDayContext(data, today)
     let next = data
+    count = 0
     for (const date of eachDay(range)) {
       // The target depends only on weekday and holidays, not on the entry.
       if (computeDay(date, undefined, ctx).targetHc <= 0) continue
+      count++
       next = applyDayUpdate(next, date, (e) => ({ ...e, absence: checked }))
     }
     return next
   })
+  return count
 }
 
 /** Manual worked hours for a day; undefined returns to the rule result. */

@@ -15,7 +15,7 @@ import { MonthHeader } from './month/MonthHeader'
 import { MonthPanel } from './month/MonthPanel'
 import { useMonthModel } from './month/useMonthModel'
 import { YearStrip } from './month/YearStrip'
-import { DayPanel } from './panel/DayPanel'
+import { DayPanel, PANEL_WIDTH } from './panel/DayPanel'
 import {
   closeDayPanel,
   expandWeek,
@@ -45,7 +45,8 @@ export function TimesheetView() {
   const expanded = stored ?? NO_IDS
   const showWeekends = useSettings().ui.showWeekends
   const hasProjects = useProjects().length > 0
-  const panelOpen = useTimesheetUi((s) => s.panelDate !== null)
+  const panelDate = useTimesheetUi((s) => s.panelDate)
+  const panelOpen = panelDate !== null
   const t = useT()
 
   useMonthKeys((dir) => setYm((m) => shiftMonth(m, dir)))
@@ -69,7 +70,7 @@ export function TimesheetView() {
     const start = segmentStartOf(date)
     setYm(target)
     expandWeek(monthKey(target), start)
-    flashDay(date)
+    flashDay(date, params.wholeWeek === true)
     const scroll = window.setTimeout(() => {
       document.querySelector(`[data-week="${start}"]`)?.scrollIntoView({ block: 'nearest' })
     }, 50)
@@ -80,6 +81,18 @@ export function TimesheetView() {
     }
   }, [params])
 
+  // The day in the panel stays in view: on a small window the weeks card scrolls
+  // sideways next to the panel (after the layout has made room for it).
+  useEffect(() => {
+    if (!panelDate) return
+    const id = window.setTimeout(() => {
+      document
+        .querySelector(`[data-day="${panelDate}"]`)
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }, 50)
+    return () => window.clearTimeout(id)
+  }, [panelDate])
+
   // The day panel belongs to this screen: close it when the screen is left.
   useEffect(() => closeDayPanel, [])
 
@@ -88,11 +101,12 @@ export function TimesheetView() {
     '--ts-extra-w': `${EXTRA_WEEKEND_PX}px`,
     '--ts-reserve': !showWeekends && model.weekendData ? `${2 * EXTRA_WEEKEND_PX}px` : '0px'
   } as CSSProperties
+  const viewStyle = { '--ts-panel-w': PANEL_WIDTH } as CSSProperties
 
   return (
     <TimesheetMenuProvider>
       <TimesheetTopBar />
-      <div className={styles.view}>
+      <div className={cx(styles.view, panelOpen && styles.withPanel)} style={viewStyle}>
         <div className={styles.strip}>
           <YearStrip
             selected={ym}
@@ -120,26 +134,29 @@ export function TimesheetView() {
             {t('timesheet.noProjectsText')}
           </Banner>
         )}
-        <div className={cx(styles.body, panelOpen && styles.withPanel)}>
+        <div className={styles.body}>
           <div className={styles.main}>
             <MonthHeader
               year={ym.year}
               month={ym.month}
+              segments={model.segments}
               anyCollapsed={model.starts.some((s) => !expanded.includes(s))}
               onExpandAll={() => setExpandedWeeks(key, model.starts)}
               onCollapseAll={() => setExpandedWeeks(key, [])}
             />
-            <div className={styles.weeks} style={listStyle}>
-              <WeekColumnHead />
-              {model.segments.map((segment) => (
-                <WeekSection
-                  key={segment.range.from}
-                  segment={segment}
-                  expanded={expanded.includes(segment.range.from)}
-                  monthKey={key}
-                  colors={model.colors}
-                />
-              ))}
+            <div className={styles.weeks} style={listStyle} data-weeks-card="">
+              <div className={styles.weeksInner}>
+                <WeekColumnHead />
+                {model.segments.map((segment) => (
+                  <WeekSection
+                    key={segment.range.from}
+                    segment={segment}
+                    expanded={expanded.includes(segment.range.from)}
+                    monthKey={key}
+                    colors={model.colors}
+                  />
+                ))}
+              </div>
             </div>
           </div>
           <div className={styles.side}>

@@ -28,8 +28,21 @@
   min-width: 0;
 }
 
+/*
+ * Broken clock times (no end yet, overlap, end before start) are warnings, not
+ * errors: amber text and an amber field instead of the red input error look.
+ */
 .problem {
   margin: 0;
-  color: var(--color-danger-fg);
+  color: var(--color-warning-fg);
   font-size: var(--text-xs);
+}
+
+.clock.warnField[aria-invalid='true'] {
+  border-color: var(--color-warning-solid);
+  background: var(--color-warning-bg);
+}
+
+.clock.warnField[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 1px var(--color-warning-solid);
 }

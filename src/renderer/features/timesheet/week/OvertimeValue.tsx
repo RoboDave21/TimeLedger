@@ -14,10 +14,12 @@ export interface OvertimeValueProps {
   hc: Hc
   /** Append " h". */
   unit?: boolean
+  /** Drop needless zeros ("+0.7", default); false keeps two decimals (day panel table). */
+  trimZeros?: boolean
   className?: string
 }
 
-export function OvertimeValue({ hc, unit, className }: OvertimeValueProps) {
+export function OvertimeValue({ hc, unit, trimZeros = true, className }: OvertimeValueProps) {
   const t = useT()
   const sign = hc > 0 ? '+' : hc < 0 ? '−' : ''
   return (
@@ -30,7 +32,7 @@ export function OvertimeValue({ hc, unit, className }: OvertimeValueProps) {
       )}
       <HoursValue
         hc={Math.abs(hc)}
-        trimZeros
+        trimZeros={trimZeros}
         unit={unit}
         dimZero={false}
         className={styles.digits}

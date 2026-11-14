@@ -3,8 +3,22 @@
   min-width: 0;
 }
 
+/*
+ * Never cut off: in a narrow column (Total, a day) the text wraps onto a
+ * second line ("9.73" / "over") instead.
+ */
 .badge {
-  padding: 0 var(--space-1);
+  height: auto;
+  min-height: 20px;
+  padding: var(--space-0-5) var(--space-1);
+  line-height: var(--leading-tight);
+  text-align: right;
+  white-space: normal;
+}
+
+/* One unbreakable piece: the number, or the words ("zu viel"). */
+.part {
+  white-space: nowrap;
 }
 
 /* In a narrow day column the text stays, the icon goes. */

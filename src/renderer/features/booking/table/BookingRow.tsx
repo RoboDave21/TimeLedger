@@ -80,7 +80,9 @@ function SourceRow({ item, columns }: { item: BookedItem; columns: BookingColumn
       type="button"
       className={styles.sourceLink}
       aria-label={t('booking.table.openDay', { date })}
-      onClick={() => goTo('timesheet', { date: item.date })}
+      onClick={() =>
+        goTo('timesheet', item.scope ? { date: item.date, wholeWeek: true } : { date: item.date })
+      }
     >
       {label}
     </button>

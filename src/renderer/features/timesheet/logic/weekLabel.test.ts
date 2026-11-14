@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { weekSegmentOf } from '@shared/calendar'
+import { weekSegmentOf, weekSegmentsOfMonth } from '@shared/calendar'
 import {
   dayName,
   otherHalf,
@@ -27,9 +27,14 @@ describe('week labels', () => {
   })
   it('names the month and its weeks', () => {
     expect(monthTitle('en', 2026, 10)).toBe('October 2026')
-    expect(monthWeeksLabel('en', 2026, 10)).toBe('Weeks 40 - 44')
+    expect(monthWeeksLabel('en', weekSegmentsOfMonth(2026, 10))).toBe('Weeks 40 - 44')
     // 1 Jan 2027 is a Friday of ISO week 53 of 2026.
-    expect(monthWeeksLabel('en', 2027, 1)).toBe('Weeks 53 - 4')
+    expect(monthWeeksLabel('en', weekSegmentsOfMonth(2027, 1))).toBe('Weeks 53 - 4')
+    // November 2026: week 44 is only Sunday 1 Nov; when it is hidden it is not named.
+    const november = weekSegmentsOfMonth(2026, 11)
+    expect(monthWeeksLabel('en', november)).toBe('Weeks 44 - 49')
+    expect(monthWeeksLabel('de', november.slice(1))).toBe('KW 45 - 49')
+    expect(monthWeeksLabel('en', [])).toBe('')
   })
   it('gives days an accessible name', () => {
     expect(dayName('en', '2026-11-10')).toBe('Tuesday 10 November')

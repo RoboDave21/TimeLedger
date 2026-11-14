@@ -214,3 +214,83 @@ stay on his cost center).
 6. **Month panel order** Target, Worked, Absence, Overtime (the owner's definition),
    with the deduction explained in the Target tooltip and the absence breakdown per
    kind in the Absence tooltip.
+
+## 2026-11-14 - Test-report fix round: columns that always fit, the day panel beside the weeks
+
+From the full-app test report (Timesheet findings 1-5, 14, 15, 17-20, 41, 43 and two
+questions).
+
+1. **Columns shrink in a fixed order instead of being cut.** With weekends on, the
+   Whole week and Total columns disappeared at 1280 and 1024 because days never went
+   below 68 px. Now: days shrink to 68 px first, then the label column gives up room
+   (196 -> 144 px), then the days go down to 52 px - still enough for "12.34" once the
+   cell paddings were trimmed to 2 px. All nine columns fit at 1024 x 640. Total is a
+   fixed 76 px everywhere and the label column takes whatever is left (at 1920 the
+   label column is about 530 px, the days 128 px), because a wide Total looked broken
+   (finding 14) while long project names and SAP codes profit from the room.
+2. **The over badge wraps instead of a wider Total.** "123,45 zu viel" needs about
+   110 px; widening Total for a rare alarm would cost every week a column's worth of
+   room. The badge now wraps between the number and the words (each part stays whole,
+   so it never reads "9,73 zu vi"), icon dropped when narrow.
+3. **"Rest" hint as an overlay, parts drop out instead of overlapping.** The hint was a
+   right-aligned placeholder with an absolutely placed key cap, which overlapped as
+   soon as the number had two digits. It is now one line laid out right to left that
+   wraps onto a hidden second line: first the R key cap, then the word "Rest" drop out;
+   the amount always stays. Works for any width and number without measuring.
+4. **Day panel below the top bar; the screen moves aside rather than being covered.**
+   The panel starts under the top bar (Flextime and Vacation chips stay visible) and
+   the whole timesheet - year strip, weeks, month panel - gets a right margin of the
+   panel's width, so nothing sits behind it. The panel is 380 px up to about 1300 px
+   (420 px above), which is what lets all columns stay visible at 1280 with weekends
+   off. Where the weeks still do not fit (1024, or weekends on at 1280), the weeks card
+   scrolls sideways inside itself, with sticky row labels, and the day open in the
+   panel is scrolled into view. The owner allowed covering the right part of the grid
+   there; scrolling was chosen instead because covering would hide Thursday/Friday at
+   1024 - exactly the day being edited - and keeps Whole week and Total reachable.
+   The months of the year strip take their own row (two rows of six at 1024) instead
+   of overlapping in the narrower strip.
+5. **Month panel footer is honest about changes.** When a week of the month was changed
+   after booking, the footer shows the same amber "Changed after booking - book again"
+   as the week lines, and "X h of Y h booked" is hidden whenever more is booked than is
+   now on projects (that sentence read as if hours had appeared from nowhere). "Book
+   December" is disabled with a tooltip when the month has neither project hours nor
+   bookings (with bookings but no hours it stays enabled - the user may need to take a
+   booking back). The subtitle no longer says "as booked in SAP" but "the period you
+   book in SAP".
+6. **Month header names the weeks actually listed** ("KW 45 - 49" when the weekend-only
+   week 44 is hidden), computed from the shown segments.
+7. **Day panel numbers in one format.** The Result block is compared down the column, so
+   every hour figure has two decimals and "h" (overtime "+0.33 h" too, via a new
+   `trimZeros` switch on `OvertimeValue`); clocked time and minute deductions stay
+   durations ("8:22"). Broken clock times use the warning tokens (text and an amber end
+   field) instead of the red input-error look.
+8. **R with nothing to fill** already showed a toast, but it said "nothing left on this
+   day" when the day did have a rest and only the week was full. The day cell now
+   knows that case and says "this week is already fully assigned".
+9. **Undo names match the menu**: "Fill the rest of every day" (was "Fill the rest of the
+   week") and "Fill the rest as week hours" (was the generic "Edit week hours").
+10. **Links to week-level hours highlight the Whole week column.** SAP Booking's
+    "Whole week, Week 46" source passes `wholeWeek: true` (new optional `NavParams`
+    field); the timesheet then flashes the Whole week column of that week instead of
+    its Monday. The whole column, not one cell, to match how day links flash a day
+    column (one line changed in `features/booking/table/BookingRow.tsx`).
+
+## 2026-11-14 - Absence for several days ("Several days...")
+
+The action `setAbsenceRange` existed but had no UI. It is offered in the Absence section
+of the day panel, only for a whole-day Vacation, Sick or Flextime off, behind a quiet
+"Several days..." button so the usual one-day case looks exactly as before. Choices:
+
+- The range starts at the open day (which already carries the absence the user just
+  chose); the "Until" date is preset to the Friday of that week when still ahead - the
+  common vacation week is then two clicks.
+- Weekends and public holidays are skipped (the action's rule: days with a target);
+  clock times and project hours stay; an absence those days already had is replaced
+  (same as choosing it on each day).
+- At most 42 calendar days (six weeks) per step, so a typo in the year cannot fill
+  months; a date before the open day is refused. The field says why, the button stays
+  disabled.
+- One undo step "Set absence for several days" (new undo key `setAbsenceRange`); the
+  action now returns the number of working days in the range for the toast ("Vacation:
+  5 days set (weekends and holidays skipped)", with Undo). The open day's own absence
+  stays a separate, earlier undo step.

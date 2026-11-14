@@ -46,6 +46,7 @@ export const undo = {
   editDay: 'Edit day',
   editTimes: 'Edit times',
   setAbsence: 'Set absence',
+  setAbsenceRange: 'Set absence for several days',
   clearAbsence: 'Clear absence',
   setWorkedHours: 'Set worked hours',
   clearOverride: 'Clear override',
@@ -62,7 +63,9 @@ export const undo = {
   clearWeekHours: 'Clear week hours',
   likeLastWeek: 'Like last week',
   clearRow: 'Clear row',
-  fillWeekRest: 'Fill the rest of the week',
+  // Same wording as the row menu entries that record them.
+  fillEveryDay: 'Fill the rest of every day',
+  fillAsWeekHours: 'Fill the rest as week hours',
   clearWeek: 'Clear week',
   addProject: 'Add project',
   editProject: 'Edit project',

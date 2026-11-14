@@ -43,7 +43,9 @@ ViewErrorBoundary.tsx
 `useNav((s) => s.view)` / `goTo(view, params?)` from `src/renderer/app/navStore.ts`.
 `ViewId` = `timesheet | booking | insights | projects | import | settings | gallery`.
 `params.date` asks a view to show a day (the timesheet selects that day's month and opens its week; the booking
-screen opens that day's month, or with `params.periodKind` 'day' / 'week' that day or ISO week).
+screen opens that day's month, or with `params.periodKind` 'day' / 'week' that day or ISO week;
+with `params.wholeWeek` the timesheet highlights the "Whole week" column of that day's week
+instead of the day - used by SAP Booking's links to week-level hours).
 `params.section` opens a Settings section (e.g. 'booking'). `params.projectId` makes the
 Projects screen open that project's edit dialog (Insights' side panel). `params` is a
 new object on every `goTo`, so use it as an effect dependency to react even to the

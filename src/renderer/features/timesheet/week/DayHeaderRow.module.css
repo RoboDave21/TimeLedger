@@ -29,6 +29,8 @@
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
+  /* One column as wide as the cell: a long badge is cut, it never widens the day. */
+  grid-template-columns: minmax(0, 1fr);
   align-items: baseline;
   justify-items: end;
   padding: var(--space-1) var(--space-1) var(--space-1-5);
@@ -50,10 +52,13 @@
   grid-row: 4;
 }
 
+/* Badges may use the day's side padding too, so "Home office" fits a narrow day. */
 .lineBadges {
   grid-row: 5;
   align-self: start;
-  max-width: 100%;
+  justify-self: stretch;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--space-1));
 }
 
 /* An empty line still has a text baseline (keeps the lines steady). */
@@ -166,7 +171,7 @@
 .weekHead {
   grid-column: span 2;
   grid-template-columns: subgrid;
-  padding: var(--space-1-5) var(--space-4) var(--space-2) var(--space-1-5);
+  padding: var(--space-1-5) var(--space-3) var(--space-2) var(--space-1-5);
   border-left: var(--border-hairline);
 }
 
@@ -178,12 +183,14 @@
   line-height: var(--leading-tight);
 }
 
+/* May wrap ("Whole / week") when the columns are narrow; never cut off. */
 .colName {
   justify-self: end;
+  min-width: 0;
   padding-right: var(--space-1-5);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
-  white-space: nowrap;
+  text-align: right;
 }
 
 .colName:last-child {

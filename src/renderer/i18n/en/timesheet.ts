@@ -20,12 +20,13 @@ export const timesheet = {
     byProject: '{month} by project',
     showPanel: 'Show {month} by project',
     hidePanel: 'Hide this panel',
-    subtitle: '{range}, as booked in SAP',
+    subtitle: '{range}: the period you book in SAP',
     noProjectHours: 'No hours on projects in this month yet.',
     assignedTooMuch: 'Assigned too much',
     shareLabel: 'Share on projects {share}',
     bookedOf: '{booked} h of {assigned} h booked',
     bookMonth: 'Book {month}',
+    nothingToBook: 'Nothing to book - no hours on projects in this month',
     targetTip:
       'Scheduled hours. Vacation, flextime off, sick leave, doctor’s visits and public holidays are already deducted.'
   },
@@ -98,11 +99,13 @@ export const timesheet = {
     note: 'Note...',
     editNote: 'Edit note...',
     rest: 'Rest {hours}',
+    restWord: 'Rest',
     withNote: '{label}, note: {note}',
     booked: 'Booked {hours} h',
     bookedChanged: 'Booked {booked} h, now {now} h',
     nothingLeftDay: 'Nothing left to assign on this day',
     nothingLeftWeek: 'Nothing left to assign in this week',
+    weekFull: 'Nothing to fill - this week is already fully assigned',
     notePlaceholder: 'Note for these hours'
   },
   dayHead: {

@@ -19,8 +19,12 @@ interface TimesheetUiState {
   /** Day shown in the day panel (null = closed). */
   panelDate: IsoDate | null
   panelFocus: PanelFocus
-  /** Day highlighted after a jump; `token` restarts the animation for the same day. */
-  flash: { date: IsoDate; token: number } | null
+  /**
+   * Day highlighted after a jump; `token` restarts the animation for the same
+   * day. With `wholeWeek` the "Whole week" column of that day's week is
+   * highlighted instead (a link to week-level hours, e.g. from SAP Booking).
+   */
+  flash: { date: IsoDate; token: number; wholeWeek?: boolean } | null
 }
 
 export const useTimesheetUi = create<TimesheetUiState>()(() => ({
@@ -70,6 +74,8 @@ export function closeDayPanel(): void {
   useTimesheetUi.setState({ panelDate: null, panelFocus: 'none' })
 }
 
-export function flashDay(date: IsoDate): void {
-  useTimesheetUi.setState((s) => ({ flash: { date, token: (s.flash?.token ?? 0) + 1 } }))
+export function flashDay(date: IsoDate, wholeWeek = false): void {
+  useTimesheetUi.setState((s) => ({
+    flash: { date, token: (s.flash?.token ?? 0) + 1, ...(wholeWeek ? { wholeWeek } : {}) }
+  }))
 }

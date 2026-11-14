@@ -7,6 +7,7 @@
 
 /* Two classes to win over the shared input look (Input.module.css). */
 .wrap .input {
+  padding: 0 var(--space-1);
   border-color: transparent;
   background: transparent;
   color: inherit;
@@ -23,22 +24,47 @@
   color: var(--color-text);
 }
 
-/* The "rest of the day" hint shows only while the empty cell is focused. */
+/* The placeholder only marks the cell as empty; RestHint shows the text. */
 .wrap .input::placeholder {
   color: transparent;
 }
 
-.wrap .input:focus::placeholder {
+/*
+ * "[R] Rest 4.73" while the empty cell is focused (see RestHint.tsx). One line
+ * high; parts that do not fit wrap onto a second line that is cut off.
+ */
+.restHint {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-flow: row-reverse wrap;
+  align-items: center;
+  height: var(--control-h-sm);
+  padding: 0 calc(var(--space-1) + 1px) 0 var(--space-0-5);
+  overflow: hidden;
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
+  line-height: var(--control-h-sm);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-/* Key hint next to the "Rest" placeholder: R fills the rest of the day. */
+.wrap:has(.input:focus:placeholder-shown) .restHint {
+  display: flex;
+}
+
+.restAmount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Row-reverse: the right margin is the gap to the part on the right. */
+.restWord {
+  margin-right: 0.25em;
+}
+
+/* Key cap of the R shortcut. */
 .keyHint {
-  position: absolute;
-  top: 50%;
-  left: var(--space-1);
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 14px;
@@ -52,12 +78,7 @@
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   line-height: 1;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.wrap:has(.input:focus:placeholder-shown) .keyHint {
-  display: inline-flex;
+  margin-right: var(--space-1);
 }
 
 /* Small corner markers: note (top right), booked in SAP (bottom left). */

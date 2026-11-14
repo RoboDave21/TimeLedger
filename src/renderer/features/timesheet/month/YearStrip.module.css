@@ -19,11 +19,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * The twelve months need about 43em in one row. When the year controls leave
+ * less beside them (day panel open), the months take a row of their own; on a
+ * very narrow screen they form two rows of six - they never overlap.
+ */
 .months {
-  display: flex;
-  flex: 1;
+  display: grid;
+  flex: 1 1 43em;
+  grid-template-columns: repeat(12, minmax(max-content, 1fr));
   gap: var(--space-0-5);
   min-width: 0;
+}
+
+/* Two even rows of six (day panel open on a small window). */
+@container (max-width: 600px) {
+  .months {
+    grid-template-columns: repeat(6, minmax(max-content, 1fr));
+  }
 }
 
 .month {

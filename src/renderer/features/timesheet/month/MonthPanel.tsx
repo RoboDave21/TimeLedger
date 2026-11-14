@@ -9,13 +9,13 @@
 import { useState } from 'react'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { parseIsoDate } from '@shared/calendar'
-import { goTo } from '@renderer/app/navStore'
 import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
-import { Button, IconButton, SplitBar } from '@renderer/ui'
+import { IconButton, SplitBar } from '@renderer/ui'
 import { OverBadge } from '../week/OverBadge'
 import type { MonthModel } from './useMonthModel'
+import { MonthBookingFooter } from './MonthBookingFooter'
 import { MonthProjectList } from './MonthProjectList'
 import { MonthTimeBlock } from './MonthTimeBlock'
 import styles from './MonthPanel.module.css'
@@ -125,17 +125,12 @@ export function MonthPanel({ model }: MonthPanelProps) {
         label={t('timesheet.month.shareLabel', { share: fmt.percent(share ?? 0) })}
       />
 
-      <div className={styles.booking}>
-        <span className="num">
-          {t('timesheet.month.bookedOf', {
-            booked: fmt.hours(summary.bookedHc, { trimZeros: true }),
-            assigned: fmt.hours(summary.assignedHc, { trimZeros: true })
-          })}
-        </span>
-        <Button size="sm" onClick={() => goTo('booking', { date: from })}>
-          {t('timesheet.month.bookMonth', { month: monthLabel })}
-        </Button>
-      </div>
+      <MonthBookingFooter
+        summary={summary}
+        changed={model.changedAfterBooking}
+        from={from}
+        monthLabel={monthLabel}
+      />
     </aside>
   )
 }

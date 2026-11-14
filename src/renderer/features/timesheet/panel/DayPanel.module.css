@@ -1,3 +1,8 @@
+/* Below the top bar, so the Flextime and Vacation chips stay visible while editing. */
+.panel {
+  top: var(--topbar-h);
+}
+
 .subtitle {
   display: flex;
   align-items: center;
@@ -47,6 +52,17 @@
 
 .partial {
   width: 96px;
+}
+
+/* "Several days...": the until date and its buttons. */
+.range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rangeDate {
+  width: 150px;
 }
 
 .subtitleText {

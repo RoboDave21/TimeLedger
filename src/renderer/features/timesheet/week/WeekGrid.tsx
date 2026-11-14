@@ -12,6 +12,7 @@ import type { IsoDate } from '@shared/types'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useBookedIndex, useProjectsById } from '@renderer/data'
 import { useLanguage, useT } from '@renderer/i18n'
+import { cx } from '@renderer/ui'
 import { weekColumnKey, type GridWeek } from '../logic/gridNav'
 import { weekTitle } from '../logic/weekLabel'
 import { stableOrder } from '../logic/weekRows'
@@ -39,7 +40,8 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
   const inWeek = (d: IsoDate | null | undefined): IsoDate | null =>
     d && d >= segment.range.from && d <= segment.range.to ? d : null
   const selected = useTimesheetUi((s) => inWeek(s.panelDate))
-  const flash = useTimesheetUi((s) => inWeek(s.flash?.date))
+  const flash = useTimesheetUi((s) => (s.flash?.wholeWeek ? null : inWeek(s.flash?.date)))
+  const flashWeek = useTimesheetUi((s) => s.flash?.wholeWeek === true && !!inWeek(s.flash.date))
 
   // Rows keep their place while the week stays open (no jumping while typing).
   const order = useRef<string[]>([])
@@ -80,7 +82,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
     <div
       role="grid"
       aria-label={t('timesheet.week.gridLabel', { week: weekTitle(lang, segment.monday) })}
-      className={grid.grid}
+      className={cx(grid.grid, flashWeek && grid.flashWeek)}
       style={{ '--ts-cols': template } as CSSProperties}
     >
       <DayHeaderRow
