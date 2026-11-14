@@ -1,4 +1,12 @@
-import type { ClockMinutes, IntervalKind, Minutes, TimeInterval, TimeRules } from '../types'
+import type {
+  ClockMinutes,
+  ClockRange,
+  IntervalKind,
+  Minutes,
+  TimeInterval,
+  TimeRules
+} from '../types'
+import { outsideFrame, rangesMinutes } from './clockRanges'
 
 /**
  * Turns the clock intervals of one day into minutes the way the time system
@@ -11,8 +19,10 @@ export type IntervalIssue = 'openInterval' | 'overlap' | 'invalidInterval'
 export interface IntervalAnalysis {
   /** Credited-kind minutes after frame clipping. */
   grossMin: Minutes
-  /** Credited-kind minutes cut off by the frame. */
+  /** Credited-kind minutes cut off by the frame (= the length of frameCutPieces). */
   frameCutMin: Minutes
+  /** The cut pieces themselves, one or two per credited interval, sorted by start. */
+  frameCutPieces: ClockRange[]
   breakTakenMin: Minutes
   breakDeductMin: Minutes
   /** Minutes of paidAbsence intervals (doctor's visits) after frame clipping; part of grossMin. */
@@ -56,21 +66,22 @@ export function analyzeIntervals(
   }
   valid.sort((a, b) => a.start - b.start || a.end - b.end)
 
-  // Rule 3: clip credited intervals to the frame.
+  // Rule 3: clip credited intervals to the frame; what is cut off is kept as pieces.
   const frameStart = rules.frameStart ?? Number.NEGATIVE_INFINITY
   const frameEnd = rules.frameEnd ?? Number.POSITIVE_INFINITY
-  let rawMin = 0
   let grossMin = 0
   let paidAbsenceMin = 0
   let flextimeMin = 0
+  const frameCutPieces: ClockRange[] = []
   for (const iv of valid) {
     const clipped = overlapLength(iv.start, iv.end, frameStart, frameEnd)
     if (iv.kind === 'flextime') flextimeMin += clipped
     if (!isCreditedKind(iv.kind)) continue
-    rawMin += iv.end - iv.start
     grossMin += clipped
     if (iv.kind === 'paidAbsence') paidAbsenceMin += clipped
+    frameCutPieces.push(...outsideFrame(iv.start, iv.end, rules.frameStart, rules.frameEnd))
   }
+  frameCutPieces.sort((a, b) => a.start - b.start || a.end - b.end)
 
   // Rule 4: gaps between consecutive intervals inside the break window.
   // Overlaps are flagged; the gap is measured from the latest end seen so far.
@@ -96,7 +107,8 @@ export function analyzeIntervals(
 
   return {
     grossMin,
-    frameCutMin: rawMin - grossMin,
+    frameCutMin: rangesMinutes(frameCutPieces),
+    frameCutPieces,
     breakTakenMin,
     breakDeductMin,
     paidAbsenceMin,

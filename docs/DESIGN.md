@@ -214,6 +214,7 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | `ProjectFormDialog` | create a project (e.g. from the picker's "Create project") or edit one: name, code (SAP receiver), category (pinning is not offered) | `onClose`, `project` (edit mode), `initialName`, `initialCategoryId`, `onSaved(id)`; mount only while open |
 | `SaveIndicator` | save status | `compact` |
 | `ProfileGapNote` | quiet note "Missing in your profile: Last name. These values appear in every SAP line." (nothing when complete) | `onOpenProfile` (adds an "Open profile" button), `className` |
+| `UncreditedLink` | quiet clickable line "Uncredited time 0.84 h ›" (work outside the frame time, not credited); nothing when the period has none; opens `UncreditedDialog` (list of days, total, copy as text). Information, never a warning colour | `summary` (`UncreditedSummary`), `periodLabel`, `onOpenDay(date)`, `layout` line/inline |
 | `TopBarActions` | put view controls into the top bar | children |
 
 ## Writing a screen - checklist

@@ -93,3 +93,12 @@ only in development and the preview.
 `useProjectUsage` memoised on `days` only, so the Projects screen's hours and "last
 used" did not change when only week-level hours changed. It now also depends on
 `weekAllocations`.
+
+## 2026-11-14 - Core time in Time rules
+
+Core time windows per weekday (default Mon-Thu 08:30-11:30 and 13:30-16:00, Fri
+08:30-12:00) are edited as one compact line per weekday (at most 3 windows, add /
+remove buttons) rather than grouped weekdays: seven short lines are easier to read than
+a grouping rule, and the owner's days differ only on Friday. Same check-before-save as
+the other time rules ("A core time window must end after it starts - not saved.",
+overlaps refused). The hint says it is information only.

@@ -61,8 +61,21 @@ export const settings: Messages['settings'] = {
       frameOrder: 'Die Rahmenzeit muss nach ihrem Beginn enden - nicht gespeichert.',
       windowOrder: 'Das Pausenfenster muss nach seinem Beginn enden - nicht gespeichert.',
       breakRange: '0 bis 240 Minuten eingeben - nicht gespeichert.',
-      breakAfterRange: '0 bis 16 Stunden eingeben - nicht gespeichert.'
+      breakAfterRange: '0 bis 16 Stunden eingeben - nicht gespeichert.',
+      coreOrder: 'Eine Kernzeit muss nach ihrem Beginn enden - nicht gespeichert.',
+      coreOverlap:
+        'Die Kernzeiten eines Tages dürfen sich nicht überschneiden - nicht gespeichert.',
+      coreCount: 'Höchstens 3 Kernzeiten pro Tag - nicht gespeichert.'
     },
+    core: 'Kernzeit',
+    coreHint:
+      'Nur zur Information: Ein Tag, dessen Zeiten einen Teil der Kernzeit offen lassen, bekommt in der Stundenerfassung einen leisen Hinweis. Hier wird nichts abgezogen oder gezählt.',
+    coreNone: 'Keine Kernzeit',
+    coreFrom: 'Kernzeit {window} am {day}: Beginn',
+    coreTo: 'Kernzeit {window} am {day}: Ende',
+    coreRemove: 'Kernzeit {window} am {day} entfernen',
+    coreAdd: 'Kernzeit am {day} hinzufügen ({window})',
+    coreFull: 'Am {day} kann keine weitere Kernzeit hinzugefügt werden',
     example: 'Beispiel mit diesen Regeln',
     exampleLine: '{day} {start} – {end} ohne Pause → {hours} h angerechnet',
     exampleClocked: '{duration} gestempelt',
@@ -72,7 +85,7 @@ export const settings: Messages['settings'] = {
     reset: 'Auf Standard zurücksetzen',
     resetTitle: 'Zeitregeln zurücksetzen?',
     resetMessage:
-      'Rahmenzeit 06:45 – 19:00, 30 Minuten Pause Montag bis Donnerstag nach 6 Stunden Arbeit, Pausenfenster 11:00 – 14:00. Du kannst das rückgängig machen.',
+      'Rahmenzeit 06:45 – 19:00, 30 Minuten Pause Montag bis Donnerstag nach 6 Stunden Arbeit, Pausenfenster 11:00 – 14:00, Kernzeit Montag bis Donnerstag 08:30 – 11:30 und 13:30 – 16:00, Freitag 08:30 – 12:00. Du kannst das rückgängig machen.',
     resetConfirm: 'Zurücksetzen'
   },
   flextime: {
@@ -153,8 +166,7 @@ export const settings: Messages['settings'] = {
     template: 'Buchungstext',
     templateHint:
       'Platzhalter: {lastName} Nachname, {firstName} Vorname, {period} der gebuchte Zeitraum, in der unten gewählten Sprache des Zeitraums (z. B. „{example}“).',
-    unknownPlaceholders:
-      'Unbekannte Platzhalter: {list}. Sie stünden genau so in jeder SAP-Zeile.',
+    unknownPlaceholders: 'Unbekannte Platzhalter: {list}. Sie stünden genau so in jeder SAP-Zeile.',
     templateMissing: 'Der Buchungstext darf nicht leer sein.',
     preview: 'Sieht so aus: {text}',
     appendNote:

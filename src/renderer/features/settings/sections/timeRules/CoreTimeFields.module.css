@@ -1,0 +1,32 @@
+/* Core time: one compact line per weekday (name, its windows, add). */
+.coreDays {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-1-5) var(--space-3);
+  align-items: start;
+}
+
+.coreDay {
+  display: contents;
+}
+
+.coreWeekday {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  /* On the first line of its windows, also when they wrap. */
+  line-height: var(--control-h-sm);
+}
+
+.coreWindows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-4);
+  min-height: var(--control-h-sm);
+}
+
+.coreWindow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}

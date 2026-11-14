@@ -29,7 +29,7 @@ function loadOrSeed(): AppData {
       ) as StoredPreview | null
       // Spread over the defaults: documents added later (weekAllocations) get their default.
       if (stored?.formatVersion === DATA_FORMAT_VERSION && stored.data?.settings)
-        return { ...defaultAppData(todayIso()), ...stored.data }
+        return withDefaults(stored.data)
     } catch {
       // Unreadable preview data: fall through and seed again.
     }
@@ -46,6 +46,18 @@ function persist(data: AppData): void {
   } catch (err) {
     console.warn('[preview] could not store data in localStorage', err)
   }
+}
+
+/**
+ * Documents and time-rule settings added in later versions get their default
+ * (the desktop app deep-merges all settings in main, see storage/normalize.ts).
+ */
+function withDefaults(data: Partial<AppData>): AppData {
+  const defaults = defaultAppData(todayIso())
+  const merged = { ...defaults, ...data }
+  const settings = { ...defaults.settings, ...data.settings }
+  settings.timeRules = { ...defaults.settings.timeRules, ...settings.timeRules }
+  return { ...merged, settings }
 }
 
 /** Deep copy so the store never shares objects with the fake "disk". */
@@ -68,7 +80,7 @@ function parseBackup(text: string): AppData {
   if (file.formatVersion > DATA_FORMAT_VERSION) {
     throw new Error(backupErrorMessage('newerVersion'))
   }
-  return { ...defaultAppData(todayIso()), ...file.data }
+  return withDefaults(file.data)
 }
 
 export function createBrowserApi(): TimeLedgerApi {

@@ -31,7 +31,7 @@ there and here (a test checks this on the demo data).
 | Block | Shows | Source |
 | ----- | ----- | ------ |
 | Figures row | Target, Worked, Absence, Overtime (green plus / red minus), On projects with the share, Rest on the cost center. A label that does not fit wraps to two lines; the values stay on one line | `combineSegments` of the period's segments (`PeriodSummary`); tooltips reuse the month panel's texts |
-| Quiet line | Working days (days with worked hours), Home-office days, Vacation days (working days with vacation, a half day counts as one), flextime balance at the end of the counted range | `summarizeRange` (`workedDays`, `homeOfficeDays`, `vacationDays`), `flextimeSeries` |
+| Quiet line | Working days (days with worked hours), Home-office days, Vacation days (working days with vacation, a half day counts as one), flextime balance at the end of the counted range; then, only when the counted range has any, **Uncredited time 1.67 h ›** (work outside the frame time, not credited), which opens the same list of days as the Timesheet's month panel (`UncreditedLink` / `UncreditedDialog` from `@renderer/common`; a row opens the day in the Timesheet) | `summarizeRange` (`workedDays`, `homeOfficeDays`, `vacationDays`), `flextimeSeries`, `uncreditedOf` (`@shared/stats`) |
 | Hours over time | Worked hours per bucket stacked by category, the rest (outlined neutral box) on top, the bucket's Target as a line across the bar, the total above it | `groupBuckets` (`logic/buckets.ts`): segments grouped into ISO weeks or calendar months, each a `combineSegments`; categories via `hoursByCategory` |
 | By category | One bar per category with hours and share of Worked, then the rest. A click filters the project table (again: shows all) | `categoryHours` (`logic/categories.ts`) |
 | Top projects | The ten projects with the most hours (category dot, name, muted code, hours, share). The name column first takes the room the longest name needs (up to 60 % of the row), the bars share the rest; when room is short the code gives way first, a name is cut only when it is really too long (full text on hover). Click opens the side panel; "All projects" scrolls to the table | `InsightsModel.projects` |
@@ -81,7 +81,7 @@ over-assignment).
 | `logic/period.ts` | Year / month / custom periods, shifting, "Today", counted range, bucket kind |
 | `logic/insightsModel.ts`, `logic/buckets.ts`, `logic/categories.ts` | The figures of a period |
 | `logic/projectTable.ts`, `logic/csv.ts` | Table filter / sort / totals, CSV text |
-| `parts/*` | Page header, figures row, block frame |
+| `parts/*` | Page header, figures row, block frame, `periodTitle.ts` (the period in words: header and the uncredited-time list) |
 | `charts/*` | Chart colours, axes, ticks, tooltip, legend, target marker, bar list, overtime bar label position (`barLabel.ts` + test) |
 | `blocks/*` | The five chart blocks |
 | `table/*`, `panel/*` | Project table with toolbar and sortable headers, side panel |

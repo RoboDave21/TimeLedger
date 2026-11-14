@@ -22,3 +22,7 @@ export { projectColorVar, useProjectColors, PROJECT_OTHER_COLOR } from './Projec
 export { useBookingColumnLabels } from './bookingColumnLabels'
 export { ProfileGapNote } from './ProfileGapNote/ProfileGapNote'
 export type { ProfileGapNoteProps } from './ProfileGapNote/ProfileGapNote'
+export { UncreditedLink } from './UncreditedTime/UncreditedLink'
+export type { UncreditedLinkProps } from './UncreditedTime/UncreditedLink'
+export { UncreditedDialog } from './UncreditedTime/UncreditedDialog'
+export type { UncreditedDialogProps } from './UncreditedTime/UncreditedDialog'

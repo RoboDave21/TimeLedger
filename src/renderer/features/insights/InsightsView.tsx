@@ -86,7 +86,7 @@ function InsightsBody({ period }: { period: InsightsPeriod }) {
 
   return (
     <>
-      <Figures model={model} />
+      <Figures model={model} period={period} />
       <HoursOverTime
         model={model}
         categories={categories}

@@ -8,6 +8,7 @@ import { useFormat, useT } from '@renderer/i18n'
 import { DateInput } from '@renderer/ui'
 import { customPeriod, type InsightsPeriod } from '../logic/period'
 import { setPeriod } from '../state/insightsUi'
+import { periodTitle } from './periodTitle'
 import styles from '../InsightsView.module.css'
 
 export function PeriodHeader({ period }: { period: InsightsPeriod }) {
@@ -15,11 +16,7 @@ export function PeriodHeader({ period }: { period: InsightsPeriod }) {
   const fmt = useFormat()
   const today = useToday()
   const { from, to } = period.range
-  let title: string
-  if (period.kind === 'year') title = from.slice(0, 4)
-  else if (period.kind === 'month')
-    title = fmt.monthYear(Number(from.slice(0, 4)), Number(from.slice(5, 7)))
-  else title = fmt.dateRange(from, to)
+  const title = periodTitle(fmt, period)
 
   const cut = from <= today && today < to
   return (

@@ -59,8 +59,20 @@ export const settings = {
       frameOrder: 'The frame time must end after it starts - not saved.',
       windowOrder: 'The break window must end after it starts - not saved.',
       breakRange: 'Enter 0 to 240 minutes - not saved.',
-      breakAfterRange: 'Enter 0 to 16 hours - not saved.'
+      breakAfterRange: 'Enter 0 to 16 hours - not saved.',
+      coreOrder: 'A core time window must end after it starts - not saved.',
+      coreOverlap: 'Core time windows of one day must not overlap - not saved.',
+      coreCount: 'At most 3 core time windows per day - not saved.'
     },
+    core: 'Core time',
+    coreHint:
+      'Information only: a day whose clocked times leave part of its core time open gets a quiet hint in the Timesheet. Nothing is deducted or counted here.',
+    coreNone: 'No core time',
+    coreFrom: 'Core time {window} on {day}: start',
+    coreTo: 'Core time {window} on {day}: end',
+    coreRemove: 'Remove core time {window} on {day}',
+    coreAdd: 'Add core time on {day} ({window})',
+    coreFull: 'No more core time can be added on {day}',
     example: 'Example with these rules',
     exampleLine: '{day} {start} – {end} without a break → {hours} h credited',
     exampleClocked: '{duration} clocked',
@@ -70,7 +82,7 @@ export const settings = {
     reset: 'Reset to defaults',
     resetTitle: 'Reset the time rules?',
     resetMessage:
-      'Frame time 06:45 – 19:00, 30 minutes break Monday to Thursday after 6 hours of work, break window 11:00 – 14:00. You can undo this.',
+      'Frame time 06:45 – 19:00, 30 minutes break Monday to Thursday after 6 hours of work, break window 11:00 – 14:00, core time Monday to Thursday 08:30 – 11:30 and 13:30 – 16:00, Friday 08:30 – 12:00. You can undo this.',
     resetConfirm: 'Reset'
   },
   flextime: {

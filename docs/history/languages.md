@@ -76,3 +76,11 @@ den Ist-Stunden"); after a number: "80,4 h Ist". English keeps "Worked"; code
 identifiers are unchanged. Deliberately kept: the over-assignment sentences ("Mehr
 Stunden zugewiesen als gearbeitet", "... als gearbeitet wurden") - they describe the
 act of working, and "als Ist" would read badly.
+
+
+## 2026-11-14 - "Gestrichene Zeit" and "Kernzeit"
+
+Work outside the frame time that is not credited is "Uncredited time" / "Gestrichene
+Zeit" - the owner's own word ("gestrichen"). It must never name the automatic break
+deduction ("Pause abgezogen"), which is normal and cannot be contested. Core time is
+"Kernzeit". Both added to the glossary.

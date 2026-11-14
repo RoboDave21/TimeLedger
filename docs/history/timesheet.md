@@ -373,3 +373,17 @@ points and what was done:
   is replaced by the month name in the accent colour, with "(current month)" in its
   tooltip and accessible name. Months without a mark no longer reserve the mark's
   space, so every name is centred in its pill.
+
+## 2026-11-14 - Uncredited time line, one rule mark per day
+
+- Month panel: one quiet clickable line "Uncredited time 0.84 h ›" under the four
+  figures, only when the month has any; it opens the shared list of days
+  (`@renderer/common` `UncreditedTime/`). A row opens the day: highlight in its week
+  plus the day panel (the clock times are what the owner wants to check next).
+- Day head: the existing break cup became the one rule mark of a day (cup for the break
+  alone, clock when uncredited time or a core-time gap applies) with one tooltip line
+  per item - rather than a second icon, so a day with both stays calm (the owner wants
+  the core-time hint "very unobtrusive").
+- Day panel: the frame notes use the new term ("Uncredited time: 15 min before
+  06:45"); a settled day (hours entered by hand) says it is not counted; a muted "Core
+  time not covered: 13:30-13:52" comes last.

@@ -1,4 +1,4 @@
-import type { ClockMinutes, Hc, IsoDate, Minutes, PerWeekday } from './units'
+import type { ClockMinutes, ClockRange, Hc, IsoDate, Minutes, PerWeekday } from './units'
 
 /** Who is booking. Used for the SAP export. */
 export interface Profile {
@@ -28,6 +28,12 @@ export interface TimeRules {
   /** Only gaps between intervals inside this window count as a taken break. */
   breakWindowStart: ClockMinutes
   breakWindowEnd: ClockMinutes
+  /**
+   * Core time windows per weekday, Monday first (empty = no core time that day).
+   * Information only: a day whose clocked times leave part of a window open gets
+   * a quiet hint; nothing is computed from it. Sorted, not overlapping.
+   */
+  coreTimeByWeekday: PerWeekday<ClockRange[]>
 }
 
 export interface FlextimeSettings {

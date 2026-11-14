@@ -1,4 +1,4 @@
-import type { ClockMinutes, Minutes } from '../types'
+import type { ClockMinutes, ClockRange, Minutes } from '../types'
 
 /** Formatting and parsing of clock times (ClockMinutes) and durations (Minutes). */
 
@@ -9,6 +9,11 @@ function pad2(n: number): string {
 /** 450 -> "07:30". */
 export function formatClock(min: ClockMinutes): string {
   return `${pad2(Math.floor(min / 60))}:${pad2(min % 60)}`
+}
+
+/** Spans of the day as "06:20-11:45, 12:15-16:10" (the same in both languages). */
+export function formatClockRanges(ranges: readonly ClockRange[]): string {
+  return ranges.map((r) => `${formatClock(r.start)}-${formatClock(r.end)}`).join(', ')
 }
 
 function toClock(h: number, m: number): ClockMinutes | null {

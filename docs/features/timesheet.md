@@ -161,8 +161,14 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     badges. The row labels "Worked", "Overtime", "On projects" stand in the label
     column, **right-aligned** next to the numbers they describe. Today is tinted. A
     warning triangle only for broken clock times (open interval, overlap, end before
-    start). A small quiet **cup icon** marks days where the break rule deducted time;
-    its tooltip says how much. Hover on the day: clock times, what the rules did, worked
+    start). At most **one small quiet rule mark** per day (`logic/dayMark.ts`, muted,
+    never amber or red): a **cup** when only the break rule deducted time, a **clock**
+    when time outside the frame was not credited ("0.42 h outside the frame time not
+    credited") and/or the core time was not covered ("Core time not covered:
+    13:30-13:52"). Its tooltip has one line per item, so a day with several stays calm.
+    A settled day (worked hours entered by hand) shows no uncredited line. The core-time
+    hint is information only: no issue, not counted anywhere, not in week or month
+    figures. Hover on the day: clock times, what the rules did, worked
     vs target and the overtime. Click opens the day panel; a past or current working day
     without times shows a dash, and clicking it opens the day panel with a first
     interval line already added and its start focused. Right-click: **Office**, **Home
@@ -217,7 +223,18 @@ equals the days shown. On top, in this order:
    off, Sick; Other only when present), each with its tone dot.
 4. **Overtime** - green plus / red minus.
 
-Days with time data only, see the four figures above. Then what will be booked in SAP:
+Days with time data only, see the four figures above. Below them, only when the month
+has any, one quiet clickable line **Uncredited time 0.84 h ›** (`UncreditedLink` from
+`@renderer/common`; muted text, dotted label, hover background; tooltip "Worked outside
+the frame time 06:45-19:00, not credited. Click to see the days."). It opens the list
+of days (`UncreditedDialog`): title "Uncredited time · November 2026", one sentence on
+what it is (and that the break deduction is not part of it), one row per day (weekday
+and date, clocked times, the uncredited piece(s), hours), the total, a note that days
+with hours entered by hand count as settled, **Copy as text** (plain text in the UI
+language for an e-mail to HR: a title line, "Mon, 2 Nov 2026: clocked 06:20-11:45,
+12:15-16:10; uncredited 06:20-06:45 = 0.42 h" per day, "Total: 0.84 h") and Close. A
+row (or its date button) opens that day: its week opens, the day is highlighted and
+the day panel shows it. Then what will be booked in SAP:
 projects by hours with a bar, **On projects**, **Rest, cost center**, **Assigned too
 much** with the filled over badge (only when the month is over-assigned), **Share on
 projects** with a plain neutral bar (no goal - the owner reads the share himself),
@@ -285,8 +302,8 @@ the last end field adds the next line; *Copy times from previous working day*; b
 clock times - no end yet, overlap, end before start - are warnings: amber text and an
 amber end field), **Absence** (None / Vacation / Sick / Flextime off; "Other absence"
 only while old data has it; optional hours for part of the day; *Several days...* for a
-whole-day absence, see below), **Result** (clocked, outside frame time, break
-deducted as durations "8:22"; then credited, what the rules did in plain words, the
+whole-day absence, see below), **Result** (clocked, uncredited (outside frame time),
+break deducted as durations "8:22"; then credited, what the rules did in plain words, the
 override field, doctor's visit, worked, absence, target, overtime, flextime balance
 change, assigned to projects, rest - or the over badge; every hour figure in one
 format: two decimals and "h", "+0.33 h"), **Note**, and **Clear day** (asks first;
@@ -323,7 +340,9 @@ credited time (worth noticing) and a quiet tone otherwise:
 | break long enough | "Break of 35 min - nothing deducted" (quiet) |
 | no break rule that weekday | "No break rule on Fridays" (quiet) |
 | day too short for the rule | "Under 6 h - no break deducted" (quiet) |
-| work outside the frame time | "15 min before 06:45 not credited", "13 min after 19:00 not credited" |
+| work outside the frame time | "Uncredited time: 15 min before 06:45", "Uncredited time: 13 min after 19:00" (from the day's `frameCutPieces`, the same pieces the month list shows) |
+| ... and worked hours entered by hand | "Settled by the hours entered below - not counted as uncredited time" (quiet) |
+| core time not covered | "Core time not covered: 13:30-13:52" (quiet, last) |
 
 ## How it is built
 
@@ -336,7 +355,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ useMonthModel.ts        week segments of the month, month summary (combineSegments), colours, week states
 │  ├ MonthPanel.tsx, MonthProjectList.tsx   "October by project"
 │  ├ MonthBookingFooter.tsx  "121 h of 162.7 h booked" / changed after booking, Book October
-│  └ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel
+│  └ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel (+ the Uncredited time line)
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
 │  ├ useWeekModel.ts         narrow store subscription (own 7 days + the week before, week-level rows); segment summary
@@ -349,7 +368,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ WeekGrid.tsx            rows, stable row order, keyboard layout registration (days + Whole week)
 │  ├ GridRow.tsx, columnClasses.ts, WeekGrid.module.css
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
-│  ├ DayHeadCell.tsx, dayMenu.ts   one day of the header rows; its right-click menu
+│  ├ DayHeadCell.tsx, dayMenu.ts   one day of the header rows (incl. the one rule mark); its right-click menu
 │  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures)
 │  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; field look at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx
 │  ├ OtherMonthCell.tsx      empty placeholder for a weekday of the neighbouring month
@@ -365,7 +384,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ expandedWeeks.ts        which weeks start expanded
    ├ weekRows.ts             row ids, stable order, "Recent" ids of the Add project picker
    ├ weekSummary.ts          segment summary + kinds of an off week ("Vacation, Holiday"), project hours of a day / week-level row
-   ├ ruleNotes.ts            break and frame-time sentences ("No break clocked - ...")
+   ├ ruleNotes.ts            break, uncredited-time and core-time sentences ("No break clocked - ...")
+   ├ dayMark.ts              the one quiet mark of a day head: cup (break only) or clock, tooltip lines
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
    ├ intervals.ts            new-interval defaults, interval problems, copy source
@@ -426,8 +446,12 @@ weekend of the month holds data, room for two narrow weekend columns is reserved
   `@renderer/data` (`weekAllocationActions.ts`) and `state/weekEdits.ts` (confirm).
 - **Change the "Recent" group of Add project:** `logic/weekRows.ts` (`MAX_RECENT`) and
   `RECENT_LOOKBACK_DAYS` in `week/AddProjectButton.tsx`.
-- **Change the break / frame-time sentences:** the texts are in `i18n/en/day.ts` and
-  `i18n/de/day.ts` (`day.rules`); the logic in `logic/ruleNotes.ts` (+ test).
+- **Change the break / frame-time / core-time sentences:** the texts are in
+  `i18n/en/day.ts` and `i18n/de/day.ts` (`day.rules`); the logic in
+  `logic/ruleNotes.ts` and the day-head mark in `logic/dayMark.ts` (tests:
+  `ruleNotes.test.ts`).
+- **Change the uncredited-time line or list:** `@renderer/common` `UncreditedTime/`
+  (texts: `i18n/*/uncredited.ts`); the numbers: `@shared/stats` `uncreditedTime.ts`.
 - **Texts and languages:** every text of this screen is in the dictionaries
   (`i18n/*/timesheet.ts`, `i18n/*/day.ts`); the pure helpers in `logic/` take the
   language as their first parameter. See `docs/features/languages.md`.

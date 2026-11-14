@@ -36,9 +36,16 @@ the note stays a few seconds or until the next keystroke).
    `analyzeIntervals`; it uses the first weekday that has a break rule). Fields: frame
    time start and end (each with a **Limit** switch; off = no limit), minimum break per
    weekday in minutes (0 - 240), "Break applies after" in hours (0 - 16), and the break
-   window. A change is checked on a copy of the rules first (`logic/timeRulesCheck.ts`):
-   a frame or window that ends before it starts is not saved and the message
-   "... - not saved" stays next to the fields until the next valid change.
+   window. Then **Core time**: a hint that it is information only (a quiet mark in the
+   Timesheet, nothing deducted or counted), and one compact line per weekday with its
+   windows ("08:30 – 11:30", "13:30 – 16:00"), a remove button per window and an add
+   button (a new window: 08:30 – 11:30 on an empty day, otherwise one hour starting an
+   hour after the last; at most 3 per day, then the button is disabled;
+   `logic/coreTimeEdit.ts`). A change is checked on a copy of the rules first
+   (`logic/timeRulesCheck.ts`): a frame, break window or core time window that ends
+   before it starts, or core time windows of a day that overlap, are not saved and the
+   message "... - not saved" stays next to the fields until the next valid change.
+   Reset to defaults also restores the default core time.
 4. **Flextime** - start balance (hours, may be negative: "-12,5") and start date
    ("days before it are ignored"), the balance today, and the **corrections** list
    ("payouts or corrections made by HR"): date, hours with sign, note, remove; **Add
@@ -103,8 +110,8 @@ the note stays a few seconds or until the next keystroke).
 | `parts/AdjustmentList.tsx`                                                                                                                                                                                                                                                                         | Flextime / vacation corrections                                                         |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
-| `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, worked example |
-| `logic/timeRulesCheck.ts`, `logic/workedExample.ts` (test: `timeRules.test.ts`)                                                                                                                                                                                                                    | Validation, worked example                                                              |
+| `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, core time fields (`CoreTimeFields.tsx` + `.module.css`), worked example |
+| `logic/timeRulesCheck.ts`, `logic/workedExample.ts` (test: `timeRules.test.ts`)                                                                                                                                                                                                                    | Validation, worked example; editing core time windows (`logic/coreTimeEdit.ts` + test)  |
 | `logic/vacationYears.ts` (+ test)                                                                                                                                                                                                                                                                  | Years listed for carry-over, hours in days                                              |
 | `logic/backupSummary.ts`, `logic/sapPreview.ts` (test: `settingsLogic.test.ts`)                                                                                                                                                                                                                    | Import summary, copied-line preview, column toggling                                    |
 

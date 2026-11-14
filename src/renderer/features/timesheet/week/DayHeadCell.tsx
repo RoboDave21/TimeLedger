@@ -5,13 +5,14 @@
  * number (or the holiday name); its overtime; a mini split bar by project;
  * badges for what the day is besides plain office work ("Home office",
  * "Vacation", ...). Small icons: a warning for broken clock times, a note,
- * and a quiet cup when the break rule deducted time (its tooltip says how
- * much). Hover shows the day's details; click opens the day panel (a working
+ * and one quiet rule mark (logic/dayMark.ts): a cup when the break rule
+ * deducted time, a clock when time outside the frame was not credited or the
+ * core time was not covered; its tooltip has one line per item. Hover shows the day's details; click opens the day panel (a working
  * day without times gets a first interval line right away); right-click opens
  * the day menu (office / home office, absences).
  */
 import { useState } from 'react'
-import { StickyNote, Coffee, TriangleAlert } from 'lucide-react'
+import { Clock3, Coffee, StickyNote, TriangleAlert } from 'lucide-react'
 import { parseIsoDate } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate, TimeRules } from '@shared/types'
@@ -22,7 +23,7 @@ import { cx, SplitBar, Tooltip } from '@renderer/ui'
 import { dayBadges } from '../logic/dayKinds'
 import { dayDetailLines, dayOvertimeHc, dayProblems } from '../logic/dayTexts'
 import { newInterval } from '../logic/intervals'
-import { breakNote } from '../logic/ruleNotes'
+import { dayMark } from '../logic/dayMark'
 import { dayName } from '../logic/weekLabel'
 import { openDayPanel } from '../state/timesheetUi'
 import { useTimesheetMenu } from '../state/TimesheetMenuProvider'
@@ -57,14 +58,14 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
   const lang = useLanguage()
   const t = useT()
   const fmt = useFormat()
-  // While the break icon is hovered, its own tooltip replaces the day tooltip.
+  // While the rule mark is hovered, its own tooltip replaces the day tooltip.
   const [onIcon, setOnIcon] = useState(false)
   const { day } = parseIsoDate(d.date)
   const problems = dayProblems(lang, d)
   const empty = needsTimes(d, entry, today)
   const lines = dayDetailLines(lang, d, entry, rules)
-  const brk = breakNote(lang, d, rules, entry?.intervals ?? [])
-  const breakDeducted = d.breakDeductMin > 0 && brk !== null
+  const mark = dayMark(lang, d, rules, entry?.intervals ?? [])
+  const MarkIcon = mark?.icon === 'break' ? Coffee : Clock3
   const overtime = dayOvertimeHc(d)
   const open = (): void => {
     if (empty) {
@@ -104,14 +105,24 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
         >
           <span className={cx(styles.lineTitle, styles.titleLine)}>
             {problems.length > 0 && <TriangleAlert size={13} className={styles.warn} aria-hidden />}
-            {breakDeducted && (
-              <Tooltip content={brk.text} describe={false}>
+            {mark && (
+              <Tooltip
+                content={
+                  <span className={styles.tip}>
+                    {mark.lines.map((l) => (
+                      <span key={l}>{l}</span>
+                    ))}
+                  </span>
+                }
+                describe={false}
+              >
                 <span
-                  className={styles.breakIcon}
+                  className={styles.ruleMark}
+                  data-mark={mark.icon}
                   onMouseEnter={() => setOnIcon(true)}
                   onMouseLeave={() => setOnIcon(false)}
                 >
-                  <Coffee size={12} aria-hidden />
+                  <MarkIcon size={12} aria-hidden />
                 </span>
               </Tooltip>
             )}

@@ -81,6 +81,20 @@ describe('dataStore', () => {
     expect(settings.timeRules).toEqual(defaults.timeRules)
   })
 
+  it('time rules saved before core times existed get the default core times', async () => {
+    const dir = await tempDir()
+    const { coreTimeByWeekday: _dropped, ...oldRules } = {
+      ...defaultAppData(TODAY).settings.timeRules,
+      frameEnd: 18 * 60
+    }
+    await writeFile(join(dir, 'settings.json'), JSON.stringify({ timeRules: oldRules }))
+    const { settings } = await loadAll(dir, TODAY)
+    expect(settings.timeRules.frameEnd).toBe(18 * 60)
+    expect(settings.timeRules.coreTimeByWeekday).toEqual(
+      defaultAppData(TODAY).settings.timeRules.coreTimeByWeekday
+    )
+  })
+
   it('deepMerge keeps stored arrays whole and unknown keys', () => {
     expect(deepMerge({ a: [1, 2, 3], b: { c: 1, d: 2 } }, { a: [9], b: { c: 5, x: 1 } })).toEqual({
       a: [9],

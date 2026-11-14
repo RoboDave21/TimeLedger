@@ -1,4 +1,13 @@
-import type { AdjustmentsDoc, AppData, BookingsDoc, Category, ProjectsDoc, Settings } from './types'
+import type {
+  AdjustmentsDoc,
+  AppData,
+  BookingsDoc,
+  Category,
+  ClockRange,
+  PerWeekday,
+  ProjectsDoc,
+  Settings
+} from './types'
 
 /**
  * Factory defaults for a fresh installation. No personal or company data here -
@@ -54,6 +63,15 @@ export function defaultCategories(): Category[] {
   ]
 }
 
+/** Mon-Thu 08:30-11:30 and 13:30-16:00, Fri 08:30-12:00, no core time on weekends. */
+export function defaultCoreTime(): PerWeekday<ClockRange[]> {
+  const long = (): ClockRange[] => [
+    { start: 8 * 60 + 30, end: 11 * 60 + 30 },
+    { start: 13 * 60 + 30, end: 16 * 60 }
+  ]
+  return [long(), long(), long(), long(), [{ start: 8 * 60 + 30, end: 12 * 60 }], [], []]
+}
+
 export function defaultSettings(today: string): Settings {
   const year = today.slice(0, 4)
   return {
@@ -66,7 +84,8 @@ export function defaultSettings(today: string): Settings {
       minBreakByWeekday: [30, 30, 30, 30, 0, 0, 0],
       breakAppliesAfter: 6 * 60,
       breakWindowStart: 11 * 60, // 11:00
-      breakWindowEnd: 14 * 60 // 14:00
+      breakWindowEnd: 14 * 60, // 14:00
+      coreTimeByWeekday: defaultCoreTime()
     },
     flextime: { startBalanceHc: 0, startDate: `${year}-01-01` },
     vacation: { entitlementHcPerYear: 19250, carryOverHcByYear: {} },

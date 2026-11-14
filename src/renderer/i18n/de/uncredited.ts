@@ -1,0 +1,31 @@
+/** German texts of "Gestrichene Zeit" (Arbeit außerhalb der Rahmenzeit, nicht angerechnet). */
+import type { Messages } from '../types'
+
+export const uncredited: Messages['uncredited'] = {
+  term: 'Gestrichene Zeit',
+  linkTip:
+    'Außerhalb der Rahmenzeit {frame} gearbeitet, nicht angerechnet. Klicken zeigt die Tage.',
+  explain:
+    'Außerhalb der Rahmenzeit {frame} gearbeitet und vom Zeiterfassungssystem nicht angerechnet, eine Zeile pro Tag. Der automatische Pausenabzug gehört nicht dazu.',
+  settledHint:
+    'Tage, deren Ist-Stunden du von Hand eingetragen hast, gelten als erledigt und stehen nicht in der Liste.',
+  frameStartOnly: 'ab {time}',
+  frameEndOnly: 'bis {time}',
+  columns: {
+    day: 'Tag',
+    clocked: 'Gestempelt',
+    cut: 'Gestrichen',
+    hours: 'Stunden'
+  },
+  total: 'Summe',
+  openDay: '{day} in der Stundenerfassung öffnen',
+  copy: 'Als Text kopieren',
+  copied: 'Liste kopiert - du kannst sie in eine E-Mail einfügen',
+  copyFailed: 'Die Liste konnte nicht kopiert werden',
+  text: {
+    title:
+      'Gestrichene Zeit {period} (außerhalb der Rahmenzeit {frame} gearbeitet, nicht angerechnet)',
+    line: '{day}: gestempelt {clocked}; gestrichen {pieces} = {hours} h',
+    total: 'Summe: {hours} h'
+  }
+}

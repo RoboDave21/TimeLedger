@@ -2,7 +2,8 @@
  * Everything the Insights screen shows for one period, computed in one pass
  * from the data: the totals (the same `combineSegments` the Timesheet's
  * month panel uses), counts of days, the flextime balance, the chart buckets,
- * hours per category, weekday averages and one row per project with hours.
+ * hours per category, weekday averages, one row per project with hours and
+ * the uncredited time (work outside the frame time, not credited).
  * Only the counted range (the period up to today) is used.
  */
 import { eachDay, isWeekend } from '@shared/calendar'
@@ -13,9 +14,11 @@ import {
   sharePct,
   summarizeRange,
   summarizeRangeSegments,
+  uncreditedOf,
   weekdayAverages,
   type BucketKind,
   type PeriodSummary,
+  type UncreditedSummary,
   type WeekdayAverage
 } from '@shared/stats'
 import type { AppData, DateRange, Hc, IsoDate, Project } from '@shared/types'
@@ -58,6 +61,8 @@ export interface InsightsModel {
   weekdays: WeekdayAverage[]
   /** Projects with hours, most hours first. */
   projects: ProjectRow[]
+  /** Work outside the frame time that was not credited, per day (same as the Timesheet). */
+  uncredited: UncreditedSummary
 }
 
 /**
@@ -124,6 +129,7 @@ export function buildInsights(
     months,
     categories: categoryHours(total.byProject, projectsById, categories, total.workedHc),
     weekdays: weekdayAverages(days, data.settings.targetHcByWeekday),
-    projects
+    projects,
+    uncredited: uncreditedOf(data, days)
   }
 }

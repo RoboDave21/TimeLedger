@@ -1,0 +1,88 @@
+/* Uncredited time: the quiet clickable line and the list of days. */
+
+/* Looks like text, but hover and focus show that it opens something. */
+.link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-1-5));
+  padding: var(--space-0-5) var(--space-1-5);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.link:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+/* A panel line: label left, hours right (like the lines around it). */
+.line {
+  display: flex;
+  justify-content: space-between;
+  width: calc(100% + 2 * var(--space-1-5));
+}
+
+.label {
+  text-decoration: underline dotted var(--color-text-subtle);
+  text-underline-offset: 2px;
+}
+
+.value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-0-5);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  align-self: center;
+  color: var(--color-text-subtle);
+}
+
+.table {
+  width: 100%;
+}
+
+.times {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The day of a row: a link-like button (the whole row is clickable too). */
+.dayButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-fg);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dayButton:hover {
+  text-decoration: underline;
+}
+
+.dayButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+.hint {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}

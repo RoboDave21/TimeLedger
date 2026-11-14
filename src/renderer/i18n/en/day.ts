@@ -50,7 +50,7 @@ export const day = {
   result: {
     title: 'Result',
     clocked: 'Clocked time',
-    outsideFrame: 'Outside frame time',
+    outsideFrame: 'Uncredited (outside frame time)',
     breakDeducted: 'Break deducted',
     credited: 'Credited by the rules',
     overrideLabel: 'The time system credited something else? Enter it here',
@@ -93,7 +93,10 @@ export const day = {
     noBreakClocked: 'No break clocked - {deducted} deducted automatically',
     breakTaken: 'Break of {taken} - nothing deducted',
     underLimit: 'Under {after} - no break deducted',
-    before: '{minutes} before {time} not credited',
-    after: '{minutes} after {time} not credited'
+    before: 'Uncredited time: {minutes} before {time}',
+    after: 'Uncredited time: {minutes} after {time}',
+    settled: 'Settled by the hours entered below - not counted as uncredited time',
+    uncreditedMark: '{hours} h outside the frame time not credited',
+    coreGap: 'Core time not covered: {pieces}'
   }
 }

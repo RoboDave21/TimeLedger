@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { dayEntry, iv, testData } from '@shared/demo'
 import { computeDay, makeDayContext } from '@shared/rules'
 import type { TimeInterval } from '@shared/types'
-import { breakNote, dayRuleNotes, frameCutNotes } from './ruleNotes'
+import { dayMark } from './dayMark'
+import { breakNote, coreTimeNote, dayRuleNotes, frameCutNotes } from './ruleNotes'
 
 const data = testData('2026-11-13')
 const ctx = makeDayContext(data, '2026-11-13')
@@ -79,21 +80,75 @@ describe('breakNote', () => {
 })
 
 describe('frameCutNotes', () => {
-  it('splits the cut time into before the frame start and after the frame end', () => {
+  it('splits the uncredited time into before the frame start and after the frame end', () => {
     const intervals = [iv('06:30', '11:30'), iv('12:00', '19:13')]
     const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)
-    expect(frameCutNotes('en', day, rules, intervals)).toEqual([
-      { text: '15 min before 06:45 not credited', tone: 'info' },
-      { text: '13 min after 19:00 not credited', tone: 'info' }
+    expect(frameCutNotes('en', day, rules)).toEqual([
+      { text: 'Uncredited time: 15 min before 06:45', tone: 'info' },
+      { text: 'Uncredited time: 13 min after 19:00', tone: 'info' }
+    ])
+    expect(frameCutNotes('de', day, rules).map((n) => n.text)).toEqual([
+      'Gestrichene Zeit: 15 min vor 06:45',
+      'Gestrichene Zeit: 13 min nach 19:00'
+    ])
+  })
+
+  it('says that a day with hours entered by hand is settled', () => {
+    const intervals = [iv('06:30', '15:00')]
+    const day = computeDay(TUE, dayEntry(TUE, intervals, { workedOverrideHc: 800 }), ctx)
+    expect(frameCutNotes('en', day, rules).map((n) => n.text)).toEqual([
+      'Uncredited time: 15 min before 06:45',
+      'Settled by the hours entered below - not counted as uncredited time'
     ])
   })
 
   it('is empty when nothing was cut, and dayRuleNotes adds the break', () => {
     const intervals = [iv('07:00', '11:30'), iv('12:05', '16:00')]
     const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)
-    expect(frameCutNotes('en', day, rules, intervals)).toEqual([])
+    expect(frameCutNotes('en', day, rules)).toEqual([])
     expect(dayRuleNotes('en', day, rules, intervals).map((n) => n.text)).toEqual([
       'Break of 35 min - nothing deducted'
     ])
+  })
+})
+
+describe('core time note and the day mark', () => {
+  it('names the uncovered core time, quietly, after the break', () => {
+    const intervals = [iv('07:40', '11:45'), iv('13:52', '16:40')]
+    const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)
+    expect(coreTimeNote('de', day)).toEqual({
+      text: 'Kernzeit nicht abgedeckt: 13:30-13:52',
+      tone: 'quiet'
+    })
+    expect(dayRuleNotes('en', day, rules, intervals).map((n) => n.text)).toEqual([
+      'Break of 2 h 7 min - nothing deducted',
+      'Core time not covered: 13:30-13:52'
+    ])
+  })
+
+  it('is a cup for the break alone, a clock with uncredited or core time', () => {
+    const brk = [iv('07:00', '16:18')]
+    const brkDay = computeDay(TUE, dayEntry(TUE, brk), ctx)
+    expect(dayMark('en', brkDay, rules, brk)).toEqual({
+      icon: 'break',
+      lines: ['No break clocked - 30 min deducted automatically']
+    })
+    const both = [iv('06:20', '11:30'), iv('12:00', '13:00'), iv('14:00', '16:30')]
+    const bothDay = computeDay(TUE, dayEntry(TUE, both), ctx)
+    expect(dayMark('de', bothDay, rules, both)).toEqual({
+      icon: 'clock',
+      lines: [
+        '0,42 h außerhalb der Rahmenzeit nicht angerechnet',
+        'Kernzeit nicht abgedeckt: 13:30-14:00'
+      ]
+    })
+  })
+
+  it('is null on a plain day and on a settled day without other notes', () => {
+    const plain = [iv('08:00', '11:30'), iv('12:05', '16:30')]
+    expect(dayMark('en', computeDay(TUE, dayEntry(TUE, plain), ctx), rules, plain)).toBeNull()
+    const settled = [iv('06:30', '11:30'), iv('12:05', '16:30')]
+    const day = computeDay(TUE, dayEntry(TUE, settled, { workedOverrideHc: 850 }), ctx)
+    expect(dayMark('en', day, rules, settled)).toBeNull()
   })
 })

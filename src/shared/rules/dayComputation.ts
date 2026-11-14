@@ -1,8 +1,18 @@
 import { isWeekend, weekdayIndex } from '../calendar/dates'
-import type { AbsenceType, DayEntry, Hc, Holiday, IsoDate, Minutes, WeekdayIndex } from '../types'
+import type {
+  AbsenceType,
+  ClockRange,
+  DayEntry,
+  Hc,
+  Holiday,
+  IsoDate,
+  Minutes,
+  WeekdayIndex
+} from '../types'
 import { minutesToHc } from '../util/hc'
 import { absenceByKind, sumAbsence, type AbsenceByKind } from './absenceFigures'
 import type { DayContext } from './context'
+import { coreTimeGaps } from './coreTime'
 import { analyzeIntervals } from './intervals'
 
 /**
@@ -27,6 +37,13 @@ export interface DayComputed {
   grossMin: Minutes
   /** minutes lost to frame clipping */
   frameCutMin: Minutes
+  /** the pieces cut off by the frame (before its start, after its end), sorted */
+  frameCutPieces: ClockRange[]
+  /**
+   * "Uncredited time": frameCutMin, but 0 when worked hours were entered by
+   * hand (workedOverrideHc) - such a day counts as settled with the time system.
+   */
+  uncreditedMin: Minutes
   breakTakenMin: Minutes
   breakDeductMin: Minutes
   /** result of the rules */
@@ -62,6 +79,8 @@ export interface DayComputed {
   overAllocatedHc: Hc
   /** any homeoffice interval */
   homeOffice: boolean
+  /** parts of the core time no clocked interval covers (information only, see coreTime.ts) */
+  coreGaps: ClockRange[]
   /** any interval, absence, override or allocation */
   hasData: boolean
   issues: DayIssue[]
@@ -125,6 +144,8 @@ export function computeDay(
     targetHc,
     grossMin: iv.grossMin,
     frameCutMin: iv.frameCutMin,
+    frameCutPieces: iv.frameCutPieces,
+    uncreditedMin: isOverridden ? 0 : iv.frameCutMin,
     breakTakenMin: iv.breakTakenMin,
     breakDeductMin: iv.breakDeductMin,
     ruleWorkedHc,
@@ -145,6 +166,11 @@ export function computeDay(
     unassignedHc,
     overAllocatedHc,
     homeOffice: iv.homeOffice,
+    coreGaps: coreTimeGaps({
+      entry,
+      windows: settings.timeRules.coreTimeByWeekday[weekday] ?? [],
+      targetHc
+    }),
     hasData:
       intervals.length > 0 || absence !== undefined || isOverridden || allocations.length > 0,
     issues

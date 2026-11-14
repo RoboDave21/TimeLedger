@@ -3,16 +3,21 @@
  * Target, Worked, Absence, Overtime (green plus / red minus), On projects
  * (with the share) and the rest on the cost center. Below, a quieter line:
  * working days, home-office days, vacation days and the flextime balance at
- * the end of the period. Target, Absence and Overtime explain themselves in
- * tooltips with the same texts as the Timesheet's month panel.
+ * the end of the period, and - only when there is any - the "Uncredited
+ * time" that opens the list of days (the same as in the Timesheet). Target,
+ * Absence and Overtime explain themselves in tooltips with the same texts as
+ * the Timesheet's month panel.
  */
 import type { ReactElement, ReactNode } from 'react'
 import type { AbsenceByKind } from '@shared/rules'
 import type { Hc } from '@shared/types'
-import { HoursValue } from '@renderer/common'
+import { goTo } from '@renderer/app/navStore'
+import { HoursValue, UncreditedLink } from '@renderer/common'
 import { useFormat, useT, type MessageKey } from '@renderer/i18n'
 import { Tooltip } from '@renderer/ui'
 import type { InsightsModel } from '../logic/insightsModel'
+import type { InsightsPeriod } from '../logic/period'
+import { periodTitle } from './periodTitle'
 import styles from './Figures.module.css'
 
 /** A label with an explanation on hover and keyboard focus. */
@@ -58,7 +63,7 @@ function Figure({ label, value, sub }: { label: ReactNode; value: ReactNode; sub
   )
 }
 
-export function Figures({ model }: { model: InsightsModel }) {
+export function Figures({ model, period }: { model: InsightsModel; period: InsightsPeriod }) {
   const t = useT()
   const fmt = useFormat()
   const s = model.total
@@ -105,53 +110,61 @@ export function Figures({ model }: { model: InsightsModel }) {
         />
         <Figure label={t('timesheet.figures.restCostCenter')} value={value(s.restHc)} />
       </dl>
-      <dl className={styles.secondary}>
-        <div>
-          <dt>
-            <TipLabel
-              label={t('insights.figures.workingDays')}
-              tip={t('insights.figures.workingDaysTip')}
-            />
-          </dt>
-          <dd className="num">{model.workedDays}</dd>
-        </div>
-        <div>
-          <dt>
-            <TipLabel
-              label={t('insights.figures.homeOfficeDays')}
-              tip={t('insights.figures.homeOfficeDaysTip')}
-            />
-          </dt>
-          <dd className="num">{model.homeOfficeDays}</dd>
-        </div>
-        <div>
-          <dt>
-            <TipLabel
-              label={t('insights.figures.vacationDays')}
-              tip={t('insights.figures.vacationDaysTip')}
-            />
-          </dt>
-          <dd className="num">{model.vacationDays}</dd>
-        </div>
-        <div>
-          <dt>
-            <TipLabel
-              label={t('insights.figures.flextimeAt', { date: fmt.dayMonthYear(model.range.to) })}
-              tip={t('insights.figures.flextimeTip')}
-            />
-          </dt>
-          <dd>
-            <HoursValue
-              hc={model.flextimeEndHc}
-              trimZeros
-              unit
-              showPlus
-              toneBySign
-              dimZero={false}
-            />
-          </dd>
-        </div>
-      </dl>
+      <div className={styles.secondaryRow}>
+        <dl className={styles.secondary}>
+          <div>
+            <dt>
+              <TipLabel
+                label={t('insights.figures.workingDays')}
+                tip={t('insights.figures.workingDaysTip')}
+              />
+            </dt>
+            <dd className="num">{model.workedDays}</dd>
+          </div>
+          <div>
+            <dt>
+              <TipLabel
+                label={t('insights.figures.homeOfficeDays')}
+                tip={t('insights.figures.homeOfficeDaysTip')}
+              />
+            </dt>
+            <dd className="num">{model.homeOfficeDays}</dd>
+          </div>
+          <div>
+            <dt>
+              <TipLabel
+                label={t('insights.figures.vacationDays')}
+                tip={t('insights.figures.vacationDaysTip')}
+              />
+            </dt>
+            <dd className="num">{model.vacationDays}</dd>
+          </div>
+          <div>
+            <dt>
+              <TipLabel
+                label={t('insights.figures.flextimeAt', { date: fmt.dayMonthYear(model.range.to) })}
+                tip={t('insights.figures.flextimeTip')}
+              />
+            </dt>
+            <dd>
+              <HoursValue
+                hc={model.flextimeEndHc}
+                trimZeros
+                unit
+                showPlus
+                toneBySign
+                dimZero={false}
+              />
+            </dd>
+          </div>
+        </dl>
+        <UncreditedLink
+          layout="inline"
+          summary={model.uncredited}
+          periodLabel={periodTitle(fmt, period)}
+          onOpenDay={(date) => goTo('timesheet', { date })}
+        />
+      </div>
     </section>
   )
 }

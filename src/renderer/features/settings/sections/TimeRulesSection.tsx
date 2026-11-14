@@ -1,7 +1,8 @@
 /**
  * Settings > Time rules: how the time system credits clock times (frame
  * time, breaks, break window), with a plain explanation, a worked example
- * that follows the values, and "Reset to defaults".
+ * that follows the values, and "Reset to defaults"; then the core time per
+ * weekday (information only: a quiet hint on days that leave it open).
  */
 import { RotateCcw } from 'lucide-react'
 import { defaultSettings } from '@shared/defaults'
@@ -10,10 +11,15 @@ import { useT } from '@renderer/i18n'
 import { Button, confirm } from '@renderer/ui'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
 import { BreakFields } from './timeRules/BreakFields'
+import { CoreTimeFields } from './timeRules/CoreTimeFields'
 import { FrameField } from './timeRules/FrameField'
 import { TimeRulesExample } from './timeRules/TimeRulesExample'
 import { useTimeRulesEditor } from './timeRules/useTimeRulesEditor'
+import type { TimeRulesProblem } from '../logic/timeRulesCheck'
 import styles from '../parts/settings.module.css'
+
+const isCoreProblem = (p: TimeRulesProblem): boolean =>
+  p === 'coreOrder' || p === 'coreOverlap' || p === 'coreCount'
 
 export function TimeRulesSection() {
   const t = useT()
@@ -75,7 +81,16 @@ export function TimeRulesSection() {
       </SettingsGroup>
       <SettingsGroup title={t('settings.timeRules.breaks')}>
         <BreakFields editor={editor} />
-        {problem !== null && problem !== 'frameOrder' && (
+        {problem !== null && problem !== 'frameOrder' && !isCoreProblem(problem) && (
+          <p className={styles.error} role="alert">
+            {t(`settings.timeRules.problems.${problem}`)}
+          </p>
+        )}
+      </SettingsGroup>
+      <SettingsGroup title={t('settings.timeRules.core')}>
+        <p className={styles.subtle}>{t('settings.timeRules.coreHint')}</p>
+        <CoreTimeFields editor={editor} />
+        {problem !== null && isCoreProblem(problem) && (
           <p className={styles.error} role="alert">
             {t(`settings.timeRules.problems.${problem}`)}
           </p>

@@ -160,7 +160,8 @@
   text-align: right;
 }
 
-.breakIcon {
+/* The one quiet rule mark of a day (break cup or clock), see logic/dayMark.ts. */
+.ruleMark {
   display: inline-flex;
   flex-shrink: 0;
   align-self: center;

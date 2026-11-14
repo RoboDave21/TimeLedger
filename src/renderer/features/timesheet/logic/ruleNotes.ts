@@ -1,12 +1,14 @@
 /**
  * Plain-language sentences about what the time rules did to a day: the break
- * ("No break clocked - 30 min deducted automatically") and the frame time
- * ("13 min after 19:00 not credited"). Shown in the day panel, the day
- * tooltip and the small break icon of the day header. The language is the
- * first parameter. See docs/features/time-rules.md (rules 3-5).
+ * ("No break clocked - 30 min deducted automatically"), the frame time
+ * ("Uncredited time: 13 min after 19:00") and, as information only, core time
+ * not covered ("Core time not covered: 13:30-13:52"). Shown in the day panel,
+ * the day tooltip and the small mark of the day header. The language is the
+ * first parameter. See docs/features/time-rules.md (rules 3-5, core time).
  */
-import { isCreditedKind, type DayComputed } from '@shared/rules'
+import type { DayComputed } from '@shared/rules'
 import type { Language, TimeInterval, TimeRules } from '@shared/types'
+import { formatClockRanges } from '@shared/util'
 import { formatFor, translate, type MessageKey, type MessageParams } from '@renderer/i18n'
 
 /** 'info' when the rule cost credited time (worth noticing), 'quiet' otherwise. */
@@ -80,28 +82,20 @@ export function breakNote(
 }
 
 /**
- * Credited work outside the frame time, split into before the frame start
- * and after the frame end: "13 min after 19:00 not credited". Empty when
- * nothing was cut.
+ * Uncredited time: credited work outside the frame time, split into before
+ * the frame start and after the frame end ("Uncredited time: 13 min after
+ * 19:00"). Uses the pieces of the day rules - the same ones the period list
+ * of uncredited time shows. A day with worked hours entered by hand also
+ * says that it counts as settled. Empty when nothing was cut.
  */
-export function frameCutNotes(
-  lang: Language,
-  day: DayComputed,
-  rules: TimeRules,
-  intervals: readonly TimeInterval[]
-): RuleNote[] {
+export function frameCutNotes(lang: Language, day: DayComputed, rules: TimeRules): RuleNote[] {
   if (day.frameCutMin === 0) return []
   const f = formatFor(lang)
   let before = 0
   let after = 0
-  for (const iv of intervals) {
-    if (iv.end === null || iv.end <= iv.start || !isCreditedKind(iv.kind)) continue
-    if (rules.frameStart !== null && iv.start < rules.frameStart) {
-      before += Math.min(iv.end, rules.frameStart) - iv.start
-    }
-    if (rules.frameEnd !== null && iv.end > rules.frameEnd) {
-      after += iv.end - Math.max(iv.start, rules.frameEnd)
-    }
+  for (const p of day.frameCutPieces) {
+    if (rules.frameStart !== null && p.start < rules.frameStart) before += p.end - p.start
+    else after += p.end - p.start
   }
   const notes: RuleNote[] = []
   if (before > 0 && rules.frameStart !== null) {
@@ -112,10 +106,18 @@ export function frameCutNotes(
     const params = { minutes: f.minutes(after), time: f.clock(rules.frameEnd) }
     notes.push({ text: translate(lang, 'day.rules.after', params), tone: 'info' })
   }
+  if (day.isOverridden) notes.push({ text: translate(lang, 'day.rules.settled'), tone: 'quiet' })
   return notes
 }
 
-/** All rule notes of a day: frame time first, then the break. */
+/** "Core time not covered: 13:30-13:52" (information only), or null. */
+export function coreTimeNote(lang: Language, day: DayComputed): RuleNote | null {
+  if (day.coreGaps.length === 0) return null
+  const pieces = formatClockRanges(day.coreGaps)
+  return { text: translate(lang, 'day.rules.coreGap', { pieces }), tone: 'quiet' }
+}
+
+/** All rule notes of a day: uncredited time first, then the break, then the core time. */
 export function dayRuleNotes(
   lang: Language,
   day: DayComputed,
@@ -123,5 +125,6 @@ export function dayRuleNotes(
   intervals: readonly TimeInterval[]
 ): RuleNote[] {
   const brk = breakNote(lang, day, rules, intervals)
-  return [...frameCutNotes(lang, day, rules, intervals), ...(brk ? [brk] : [])]
+  const core = coreTimeNote(lang, day)
+  return [...frameCutNotes(lang, day, rules), ...(brk ? [brk] : []), ...(core ? [core] : [])]
 }

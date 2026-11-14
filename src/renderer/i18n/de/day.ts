@@ -49,7 +49,7 @@ export const day: Messages['day'] = {
   result: {
     title: 'Ergebnis',
     clocked: 'Gestempelte Zeit',
-    outsideFrame: 'Außerhalb der Rahmenzeit',
+    outsideFrame: 'Gestrichen (außerhalb der Rahmenzeit)',
     breakDeducted: 'Pause abgezogen',
     credited: 'Laut Regeln angerechnet',
     overrideLabel: 'Das Zeiterfassungssystem hat etwas anderes angerechnet? Hier eintragen',
@@ -92,7 +92,10 @@ export const day: Messages['day'] = {
     noBreakClocked: 'Keine Pause gestempelt - {deducted} automatisch abgezogen',
     breakTaken: 'Pause von {taken} - nichts abgezogen',
     underLimit: 'Unter {after} - keine Pause abgezogen',
-    before: '{minutes} vor {time} nicht angerechnet',
-    after: '{minutes} nach {time} nicht angerechnet'
+    before: 'Gestrichene Zeit: {minutes} vor {time}',
+    after: 'Gestrichene Zeit: {minutes} nach {time}',
+    settled: 'Durch die unten eingetragenen Stunden erledigt - zählt nicht zur gestrichenen Zeit',
+    uncreditedMark: '{hours} h außerhalb der Rahmenzeit nicht angerechnet',
+    coreGap: 'Kernzeit nicht abgedeckt: {pieces}'
   }
 }

@@ -48,3 +48,32 @@ untouched. Sums (week segment, month, range) count the target only on days with 
 data, like the overtime, so Worked - Target = Overtime always adds up (same reasoning
 as the earlier "overtime only on days with data" decision). Flextime and doctor's
 minutes are taken after frame clipping, like credited time.
+
+## 2026-11-14 - Uncredited time and core time (information only)
+
+The owner asked to see the time the frame time cuts off (work before 06:45 or after
+19:00), per period and per day, because he can contest it with HR ("on this day I
+worked longer, can we count these hours some other way") - unlike the automatic break
+deduction, which he cannot contest. Decisions:
+
+- One computation: `analyzeIntervals` now keeps the cut pieces (`frameCutPieces`);
+  `frameCutMin` is their length, the day panel's note, the day-head mark and the period
+  collection (`@shared/stats` `uncreditedTime.ts`) all read them.
+- Only credited kinds count (office, home office, doctor's visit) - exactly what the
+  frame clipping cuts today; flextime intervals are never credited, so never cut.
+- A day with `workedOverrideHc` counts as settled: the owner enters there what the
+  time system finally credited (e.g. approved work outside the frame). It is left out
+  of the collection (`uncreditedMin` = 0) and the day panel says so, so it is not a
+  silent rule.
+- Period total = sum of the days' rounded hours (not minutes summed and rounded once),
+  so the rows of the list add up to the total the owner reads out to HR.
+- Wording: "Uncredited time" / "Gestrichene Zeit" (the owner says "gestrichen"); the
+  break deduction is never called that.
+
+Core time: the owner's core times are Mon-Thu 08:30-11:30 and 13:30-16:00, Fri
+08:30-12:00. Violating them only means flextime is deducted for that time, so he asked
+for "a very unobtrusive hint", not a warning. `coreTimeByWeekday` (new setting,
+default on load through the settings deep-merge, no format change) and `coreGaps` on
+the day: muted, no issue, not in any sum. Any interval kind covers (a recorded
+flextime interval is the legitimate way to be away); days with an absence, holidays,
+days without target and days still running (an interval without end) get no hint.

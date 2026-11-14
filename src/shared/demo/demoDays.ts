@@ -58,7 +58,47 @@ const DOCTOR_DAY: TimeInterval[] = [
   { start: 12 * 60 + 45, end: 16 * 60 + 30, kind: 'office' }
 ]
 
-const NOTES = ['Site visit Plant Alpha', 'Workshop with supplier', 'Team offsite planning', 'Review meeting ran late']
+/**
+ * Days that show the "Uncredited time" collection and the core-time hint:
+ * work before 06:45 / after 19:00, and a long lunch that leaves 13:30-13:52
+ * of the core time open. Offsets in days before today (the next Mon-Thu that
+ * is still free is used).
+ */
+const SPECIAL_DAYS: { offset: number; intervals: TimeInterval[] }[] = [
+  {
+    offset: -5,
+    intervals: [interval(8 * 60 + 15, 12 * 60, false), interval(12 * 60 + 30, 19 * 60 + 25, false)]
+  },
+  {
+    offset: -8,
+    intervals: [
+      interval(7 * 60 + 40, 11 * 60 + 45, false),
+      interval(13 * 60 + 52, 16 * 60 + 40, false)
+    ]
+  },
+  {
+    offset: -12,
+    intervals: [
+      interval(6 * 60 + 20, 11 * 60 + 45, false),
+      interval(12 * 60 + 15, 16 * 60 + 10, false)
+    ]
+  },
+  {
+    offset: -26,
+    intervals: [
+      interval(6 * 60 + 35, 11 * 60 + 30, false),
+      interval(12 * 60, 16 * 60, false),
+      interval(17 * 60 + 30, 19 * 60 + 40, true)
+    ]
+  }
+]
+
+const NOTES = [
+  'Site visit Plant Alpha',
+  'Workshop with supplier',
+  'Team offsite planning',
+  'Review meeting ran late'
+]
 
 export function demoDays(today: IsoDate, holidays: Map<IsoDate, Holiday>, rng: Rng): DemoDayPlan {
   const start = mondayOf(addDays(today, -16 * 7))
@@ -74,6 +114,15 @@ export function demoDays(today: IsoDate, holidays: Map<IsoDate, Holiday>, rng: R
   const flextimeDay = firstWorkdayFrom(addDays(today, -33), true)
   const sickDay = firstWorkdayFrom(addDays(today, -20), false)
   const doctorDay = firstWorkdayFrom(addDays(today, -45), true)
+  const taken = new Set([flextimeDay, sickDay, doctorDay])
+  const special = new Map<IsoDate, TimeInterval[]>()
+  for (const s of SPECIAL_DAYS) {
+    let date = firstWorkdayFrom(addDays(today, s.offset), true)
+    while (taken.has(date)) date = firstWorkdayFrom(addDays(date, 1), true)
+    if (date > yesterday) continue
+    taken.add(date)
+    special.set(date, s.intervals)
+  }
 
   const entries: DayEntry[] = []
   const workDates: IsoDate[] = []
@@ -87,9 +136,15 @@ export function demoDays(today: IsoDate, holidays: Map<IsoDate, Holiday>, rng: R
     } else if (date === sickDay) {
       entries.push({ date, intervals: [], absence: { type: 'sick' }, allocations: [] })
     } else {
-      const intervals =
+      const generated =
         date === doctorDay ? DOCTOR_DAY : weekdayIndex(date) === 4 ? shortDay(rng) : longDay(rng)
-      const entry: DayEntry = { date, intervals: intervals.map((iv) => ({ ...iv })), allocations: [] }
+      // Special days still draw from the generator, so the other days stay the same.
+      const intervals = special.get(date) ?? generated
+      const entry: DayEntry = {
+        date,
+        intervals: intervals.map((iv) => ({ ...iv })),
+        allocations: []
+      }
       if (date === doctorDay) entry.note = 'Doctor appointment in the morning'
       else if (rng.chance(0.06)) entry.note = NOTES[noteIndex++ % NOTES.length]
       entries.push(entry)

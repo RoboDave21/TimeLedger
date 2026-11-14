@@ -95,3 +95,12 @@ hours per category id (week-level hours in the bucket of their segment start).
   week-level) in
   `[before - lookbackDays, before)`, most recently used first; ties by hours in the
   window, then id. Used to suggest projects when adding allocation rows.
+
+## Uncredited time (`uncreditedTime.ts`)
+
+`collectUncredited(days, intervalsOf)` / `uncreditedOf(data, days)`: the days of a set
+of computed days with uncredited time (work outside the frame time, not credited;
+`DayComputed.uncreditedMin` > 0, so days with hours entered by hand are left out), by
+date, each with its clocked work intervals, cut pieces, minutes and hours; the total
+is the sum of the days' hours. Used by the Timesheet month panel and Insights. Rules:
+`docs/features/time-rules.md` ("Uncredited time").

@@ -3,16 +3,21 @@
  * Absence and Overtime on top, then what will be booked in SAP: projects with
  * their hours, on projects vs rest (stays on the own cost center), the filled
  * over-assignment badge when more is on projects than worked, the share on
- * projects (neutral, no goal) and how much is booked.
+ * projects (neutral, no goal) and how much is booked. Below the four
+ * figures, only when there is any, the quiet "Uncredited time" line that
+ * opens the list of days.
  * Can be collapsed (remembered in localStorage).
  */
 import { useState } from 'react'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { parseIsoDate } from '@shared/calendar'
-import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
+import type { IsoDate } from '@shared/types'
+import { HoursValue, PROJECT_OTHER_COLOR, UncreditedLink } from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { IconButton, SplitBar } from '@renderer/ui'
+import { goTo } from '@renderer/app/navStore'
+import { openDayPanel } from '../state/timesheetUi'
 import { OverBadge } from '../week/OverBadge'
 import type { MonthModel } from './useMonthModel'
 import { MonthBookingFooter } from './MonthBookingFooter'
@@ -40,8 +45,15 @@ export function MonthPanel({ model }: MonthPanelProps) {
   const { summary, from, to } = model
   const t = useT()
   const fmt = useFormat()
-  const monthLabel = fmt.monthName(parseIsoDate(from).month)
+  const { year, month } = parseIsoDate(from)
+  const monthLabel = fmt.monthName(month)
   const byProject = t('timesheet.month.byProject', { month: monthLabel })
+
+  // A day of the uncredited-time list: highlight it in its week and open its panel.
+  const openDay = (date: IsoDate): void => {
+    goTo('timesheet', { date })
+    openDayPanel(date)
+  }
 
   const toggle = (): void => {
     setCollapsed(!collapsed)
@@ -88,7 +100,16 @@ export function MonthPanel({ model }: MonthPanelProps) {
         />
       </header>
 
-      <MonthTimeBlock time={summary} />
+      <MonthTimeBlock
+        time={summary}
+        extra={
+          <UncreditedLink
+            summary={model.uncredited}
+            periodLabel={fmt.monthYear(year, month)}
+            onOpenDay={openDay}
+          />
+        }
+      />
 
       <MonthProjectList summary={summary} colors={model.colors} projectsById={projectsById} />
 

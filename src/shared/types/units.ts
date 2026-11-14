@@ -30,3 +30,9 @@ export interface DateRange {
   from: IsoDate
   to: IsoDate
 }
+
+/** A span of the day from `start` to `end` (end exclusive), e.g. a core time window 08:30-11:30. */
+export interface ClockRange {
+  start: ClockMinutes
+  end: ClockMinutes
+}

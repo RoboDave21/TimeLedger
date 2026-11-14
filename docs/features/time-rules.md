@@ -10,7 +10,8 @@ Code: `src/shared/rules/` (start at `dayComputation.ts`). All parameters come fr
 
 ## In plain language
 
-- Only work inside the **frame time** (default 06:45-19:00) counts.
+- Only work inside the **frame time** (default 06:45-19:00) counts. What is cut off is
+  collected as **uncredited time** (below) - the owner can raise it with HR.
 - On days with a **minimum break** (default 30 min Mon-Thu, none on Fridays), gaps
   between clock intervals count as a break only where they fall inside the **break
   window** (default 11:00-14:00). If the break taken is shorter than required, the
@@ -23,6 +24,8 @@ Code: `src/shared/rules/` (start at `dayComputation.ts`). All parameters come fr
   drops by the day's target.
 - A past working day without any time data does **not** reduce the flextime balance
   (so a forgotten entry does not wreck the balance); it is flagged as `noData`.
+- **Core time** (default Mon-Thu 08:30-11:30 and 13:30-16:00, Fri 08:30-12:00) is
+  information only: a day that leaves part of it open gets a quiet hint.
 
 ## Worked, Target, Absence, Overtime (the owner's figures)
 
@@ -66,7 +69,8 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
 2. Credited kinds: `office`, `homeoffice`, `paidAbsence`. `flextime` intervals are
    never credited.
 3. Each credited interval is clipped to `[frameStart, frameEnd]` (null = no limit).
-   `grossMin` = clipped sum, `frameCutMin` = raw sum - gross.
+   `grossMin` = clipped sum. The parts cut off are kept as `frameCutPieces` (one or two
+   per interval, sorted); `frameCutMin` = their length (= raw sum - gross).
 4. Break taken = the gaps between consecutive intervals (all kinds, unclipped),
    counting only the part inside `[breakWindowStart, breakWindowEnd]`. With
    overlapping intervals the gap is measured from the latest end so far.
@@ -99,6 +103,47 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
 `hasData` (for the UI) is broader: any interval (even open), absence, override or
 allocation.
 
+Two more fields are information only and change no figure:
+
+12. `uncreditedMin` = `frameCutMin`, but 0 when `workedOverrideHc` is set (see below).
+13. `coreGaps` = the parts of the weekday's core time windows not covered by any closed
+    interval (`coreTime.ts`, see below).
+
+## Uncredited time ("Gestrichene Zeit")
+
+Work clocked before the frame start or after the frame end (credited kinds only:
+office, home office, doctor's visit - exactly what rule 3 clips) is not credited by
+the time system. The owner may contest it with HR, so the app collects it:
+
+- **Per day:** `frameCutPieces` (e.g. 06:20-06:45, 19:00-19:40) and `uncreditedMin`.
+- **Settled days:** a day with `workedOverrideHc` (the hours the time system finally
+  credited, entered by hand) counts as settled: its `uncreditedMin` is 0, it is not in
+  any collection, and the day panel says so ("Settled by the hours entered below - not
+  counted as uncredited time").
+- **Per period:** `collectUncredited(days, intervalsOf)` / `uncreditedOf(data, days)` in
+  `@shared/stats` (`uncreditedTime.ts`): the days with uncredited time by date, each
+  with its clocked work intervals, the cut pieces (touching pieces joined), the minutes
+  and the hours (`minutesToHc` per day); the total is the **sum of the days' hours**,
+  so the rows of a list add up to it exactly. The Timesheet's month panel, Insights and
+  the day panel all read these same fields of `DayComputed` - one computation.
+- It is never mixed with the **break deduction**: that is normal, cannot be contested
+  and is never called "uncredited" / "gestrichen".
+
+## Core time ("Kernzeit")
+
+`settings.timeRules.coreTimeByWeekday`: up to 3 windows per weekday, Monday first
+(default Mon-Thu 08:30-11:30 and 13:30-16:00, Fri 08:30-12:00, weekend none). Missing
+in an older `settings.json`, it gets the default on load (settings are deep-merged over
+the defaults).
+
+A day gets the hint (`coreGaps` not empty) when all of this holds: it has closed
+clocked intervals and none without an end (a running day gets no hint), its target is
+above 0 (not a public holiday, not a day without schedule), it has no absence (whole
+or partial), and some part of a core window is covered by no interval of any kind -
+office, home office, doctor's visit and a recorded flextime interval all cover (a
+flextime interval is the legitimate way to be away). Violating core time only means
+the time system deducts flextime for it; the app shows it quietly and counts nothing.
+
 ## Balances
 
 - **Flextime** (`flextime.ts`): `startBalanceHc` + every day's `flexDeltaHc` from
@@ -114,8 +159,11 @@ allocation.
 | File | Purpose |
 | ---- | ------- |
 | `rules/context.ts` | `DayContext`, `makeDayContext`, `getDayEntry`, `entriesInRange`, `getWeekAllocations`, `weekAllocationsInRange` |
-| `rules/intervals.ts` | rules 1-5 (frame clipping, breaks) |
-| `rules/dayComputation.ts` | `computeDay`, `DayComputed`, rules 6-11 |
+| `rules/intervals.ts` | rules 1-5 (frame clipping incl. the cut pieces, breaks) |
+| `rules/clockRanges.ts` | spans of a day: parts outside the frame, joining touching pieces, uncovered parts of a window |
+| `rules/coreTime.ts` | `coreTimeGaps` (core time not covered; rule 13) |
+| `rules/dayComputation.ts` | `computeDay`, `DayComputed`, rules 6-13 |
+| `stats/uncreditedTime.ts` | uncredited time of a period (`collectUncredited`, `uncreditedOf`) |
 | `rules/absenceFigures.ts` | `absenceByKind`, `sumAbsence`, `addAbsence` (rule 11) |
 | `rules/range.ts` | `computeRange` (one result per calendar day) |
 | `rules/flextime.ts` | `flextimeBalance`, `flextimeSeries` |

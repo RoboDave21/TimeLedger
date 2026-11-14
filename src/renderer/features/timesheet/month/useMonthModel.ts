@@ -3,12 +3,19 @@
  * spans two months appears in both, each time with only that month's days),
  * the month totals for the month panel (the owner's Worked / Target / Absence
  * / Overtime and what will be booked in SAP, week-level hours included), the
- * project colours (stable, see useProjectColors) and the state of each
- * segment for choosing which weeks start expanded.
+ * project colours (stable, see useProjectColors), the state of each
+ * segment for choosing which weeks start expanded, and the month's
+ * uncredited time (work outside the frame time, not credited).
  */
 import { useMemo } from 'react'
 import { endOfMonth, toIsoDate, weekSegmentsOfMonth, type WeekSegment } from '@shared/calendar'
-import { combineSegments, summarizeSegmentDays, type PeriodSummary } from '@shared/stats'
+import {
+  collectUncredited,
+  combineSegments,
+  summarizeSegmentDays,
+  type PeriodSummary,
+  type UncreditedSummary
+} from '@shared/stats'
 import type { IsoDate } from '@shared/types'
 import { useProjectColors } from '@renderer/common'
 import { entryOf, useAppStore, useBookedIndex, useRangeComputed, useSettings } from '@renderer/data'
@@ -31,6 +38,8 @@ export interface MonthModel {
   weekendData: boolean
   /** Some week segment of the month was changed after booking in SAP (amber mark). */
   changedAfterBooking: boolean
+  /** Work outside the frame time that was not credited, per day (empty: nothing cut). */
+  uncredited: UncreditedSummary
 }
 
 export function useMonthModel(year: number, month: number): MonthModel {
@@ -78,7 +87,8 @@ export function useMonthModel(year: number, month: number): MonthModel {
       }))
     const weekendData = computed.some((d) => d.isWeekend && d.hasData)
     const changedAfterBooking = list.some((s) => s.booking === 'changed')
-    return { summary, weekStates, weekendData, shown, changedAfterBooking }
+    const uncredited = collectUncredited(computed, (d) => entryOf(days, d)?.intervals ?? [])
+    return { summary, weekStates, weekendData, shown, changedAfterBooking, uncredited }
   }, [computed, days, weekDoc, booked, segments, showWeekends])
   const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
 
@@ -91,6 +101,7 @@ export function useMonthModel(year: number, month: number): MonthModel {
     colors,
     weekStates: figures.weekStates,
     weekendData: figures.weekendData,
-    changedAfterBooking: figures.changedAfterBooking
+    changedAfterBooking: figures.changedAfterBooking,
+    uncredited: figures.uncredited
   }
 }

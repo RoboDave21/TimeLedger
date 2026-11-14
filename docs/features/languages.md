@@ -128,6 +128,8 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Public holiday | Feiertag |
 | Break | Pause |
 | Frame time | Rahmenzeit |
+| Uncredited time (worked outside the frame time, not credited) | Gestrichene Zeit ("gestrichen"); never for the automatic break deduction - that stays "Pause abgezogen" |
+| Core time | Kernzeit |
 | Interval (clock times) | Zeitraum |
 | On projects | Auf Projekten |
 | Share on projects | Anteil auf Projekten |

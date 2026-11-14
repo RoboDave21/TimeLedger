@@ -92,3 +92,13 @@ reopen the dialog.
   Vacation chips stay visible.
 - **"Today" in a custom range** keeps the range's length and ends it today - kept as
   it was, now documented.
+
+## 2026-11-14 - Uncredited time in the quiet line
+
+The period's uncredited time (work outside the frame time, not credited) sits at the
+end of the quiet line under the figures, only when there is any, and opens the same
+list as the Timesheet's month panel (same component, same numbers from
+`uncreditedOf`). It is not a seventh figure tile: it is information the owner looks up
+before calling HR, not a figure he reads every day. A row opens the day in the
+Timesheet (no day panel from here: the Timesheet's panel state is not reachable from
+another feature).

@@ -54,12 +54,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The quiet line: the counts, then (only when there is any) the uncredited time. */
+.secondaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-6);
+  padding: 0 var(--space-1);
+}
+
 .secondary {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-6);
   margin: 0;
-  padding: 0 var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }

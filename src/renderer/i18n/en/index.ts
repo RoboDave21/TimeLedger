@@ -13,6 +13,7 @@ import { bookingColumns, categories, days, errors, holidays, undo } from './doma
 import { shell } from './shell'
 import { timesheet } from './timesheet'
 import { ui } from './ui'
+import { uncredited } from './uncredited'
 
 export const en = {
   common,
@@ -26,6 +27,7 @@ export const en = {
   errors,
   timesheet,
   day,
+  uncredited,
   projects,
   settings,
   booking,

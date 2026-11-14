@@ -4,8 +4,16 @@
  * marked in the field and not saved.
  */
 import type { Minutes, TimeRules } from '@shared/types'
+import { coreTimeProblem } from './coreTimeEdit'
 
-export type TimeRulesProblem = 'frameOrder' | 'windowOrder' | 'breakRange' | 'breakAfterRange'
+export type TimeRulesProblem =
+  | 'frameOrder'
+  | 'windowOrder'
+  | 'breakRange'
+  | 'breakAfterRange'
+  | 'coreOrder'
+  | 'coreOverlap'
+  | 'coreCount'
 
 /** Longest minimum break that can be entered (minutes). */
 export const MAX_BREAK_MIN: Minutes = 240
@@ -25,5 +33,7 @@ export function checkTimeRules(rules: TimeRules): TimeRulesProblem[] {
     rules.breakAppliesAfter > MAX_BREAK_AFTER_MIN
   )
     problems.push('breakAfterRange')
+  const core = coreTimeProblem(rules.coreTimeByWeekday)
+  if (core) problems.push(core)
   return problems
 }
