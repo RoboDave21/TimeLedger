@@ -15,6 +15,10 @@ Read `docs/ARCHITECTURE.md` and `docs/CONVENTIONS.md` when you add new files or 
 kinds of logic. **Do not read `docs/history/` by default** - it is a decision log for
 "why is it like this?" questions and costs tokens for no benefit otherwise.
 
+If you are the chat that plans the work with the owner (not one that implements a
+given task), also read `docs/OPEN-WORK.md`: what is still open, in which order, and how
+the planning and review routine works.
+
 ## Hard rules
 
 - **Languages:** the app is bilingual (English and German). Code, comments, docs and
