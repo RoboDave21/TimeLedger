@@ -17,12 +17,14 @@
   white-space: nowrap;
 }
 
+/* A size container: a view's controls can adapt to the room actually left (@container topbar-slot). */
 .slot {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   flex: 1;
   min-width: 0;
+  container: topbar-slot / inline-size;
 }
 
 .chips {

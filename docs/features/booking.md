@@ -23,21 +23,28 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   stored label, i.e. the SAP text's period as it was booked.
   Switching the kind stays near the same dates: today if the period contains it,
   otherwise the period's first day; a custom range starts as the current range.
-- **Which period opens:** each time the screen is opened it picks the most recent
-  month that has hours on projects not booked yet (the current month if there is
-  none; later months are ignored). From the Timesheet, **Book October** opens that
+- **Which period opens:** the first time in a session the screen picks the most
+  recent month that has hours on projects not booked yet (the current month if there
+  is none; later months are ignored). After that it **looks as it was left**: coming
+  back from any screen (sidebar, Ctrl+2, Back, "Back to Booking") shows the same
+  period, the same expanded rows, switch and text, and the same scroll position (kept
+  in memory for the session, not saved). Back / Forward return to the state the screen
+  had at that point of the history. From the Timesheet, **Book October** opens that
   month and **Book this week** (week menu) opens that ISO week
-  (`goTo('booking', { date, periodKind: 'week' })`). The switch and the text below
-  start from their defaults each time the screen opens.
+  (`goTo('booking', { date, periodKind: 'week' })`); such a link starts from the top
+  with the switch on and no text override.
 - **Header:** the period's name (UI language) as heading with its booking state (Not booked / Partly
   booked / Booked / Changed after booking), the dates ("1 – 30 Nov 2026", shared rule
   `fmt.dateRange`; for a custom range: From / To
   fields instead) and the **Posting date** (last day of the period, "30.11.2026" as
   SAP expects it) with a copy button.
-- **Figures** in one row, each labelled: Worked, On projects, Rest (stays on the cost
-  center - neutral, never a warning), Already booked and the prominent **To book now**
-  (the table total). With the switch off it reads **In the table** ("booked hours
-  included").
+- **Figures** in one row, each labelled: Worked, On projects with its share of Worked
+  as a percentage ("36.52 h 45 %", `fmt.percent`), Rest (stays on the cost center -
+  neutral, never a warning). **Already booked** and the prominent **To book now** (the
+  table total) appear only when something in the period is already booked; otherwise
+  the three would be the same number, so On projects alone is shown and is the
+  prominent figure. With the switch off the last one reads **In the table** ("booked
+  hours included").
 - **Things that need attention** (only when they exist, above the table):
   - *More hours assigned than worked* - the danger banner names each week with the
     filled "0.5 over" badge and a link to the Timesheet. Copying stays possible; the
@@ -74,7 +81,9 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   **Change format** opens Settings > SAP booking format. Every column header has a
   quiet copy button for just that column (one value per line). A row (click, or its
   chevron button) expands to the days and whole-week entries its hours come from;
-  a click on one opens the Timesheet at that date. A missing receiver shows a
+  a click on one opens the Timesheet at that date, which then shows a quiet **Back to
+  Booking** link in its top bar (also after the attention banners' and the empty
+  state's Timesheet links). A missing receiver shows a
   "missing" badge in its cell.
 - **Only hours not booked yet** (on by default) subtracts what is already booked.
   When nothing in the period is booked it is disabled with a tooltip saying it makes
@@ -130,8 +139,12 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   `addBookingRecord` / `removeBookingRecord` (`@renderer/data`). A correcting record
   is an ordinary record whose items are all negative (`isCorrectionRecord`).
 - **Screen state** (not saved): `state/bookingUi.ts` - period, the switch, the text
-  override, expanded table rows and history records. Period, switch and text are
-  reset each time the screen opens; expanded history records survive while the app
-  runs.
+  override, expanded table rows and history records, and the scroll position of the
+  content area. All of it survives switching screens while the app runs; a link that
+  asks for a period resets period, rows, switch, text and scroll. For Back / Forward
+  the screen registers a snapshot (`useNavSnapshot`; `snapshotBooking` also reads the
+  scroll position at that moment) and applies it from `params.restore`
+  (`restoreBooking`); the scroll position is applied after the restored rows are
+  drawn (`pendingScroll`).
 - Records are timestamped in local time without a time zone ("2026-11-13T16:05:00",
   `localTimestamp`); older timestamps with a zone are shown in local time.

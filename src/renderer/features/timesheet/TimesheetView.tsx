@@ -6,7 +6,7 @@
  */
 import { useEffect, useState, type CSSProperties } from 'react'
 import { monthKey, monthOf, segmentStartOf, shiftMonth, type YearMonth } from '@shared/calendar'
-import { goTo, useNav } from '@renderer/app/navStore'
+import { goTo, useNav, useNavSnapshot } from '@renderer/app/navStore'
 import { ensureHolidayYears, useProjects, useSettings, useToday } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Banner, Button, cx } from '@renderer/ui'
@@ -37,7 +37,11 @@ const FLASH_MS = 1700
 export function TimesheetView() {
   const today = useToday()
   const params = useNav((s) => s.params)
-  const [ym, setYm] = useState<YearMonth>(() => monthOf(params.date ?? today))
+  // Back / Forward bring back the month the screen showed when it was left.
+  const [ym, setYm] = useState<YearMonth>(
+    () => (params.restore as YearMonth | undefined) ?? monthOf(params.date ?? today)
+  )
+  useNavSnapshot('timesheet', () => ({ restore: ym }))
   const key = monthKey(ym)
   const model = useMonthModel(ym.year, ym.month)
   const stored = useTimesheetUi((s) => s.expanded[key])

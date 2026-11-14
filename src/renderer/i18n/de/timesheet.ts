@@ -7,6 +7,11 @@ export const timesheet: Messages['timesheet'] = {
     'Die Stundenerfassung zeigt deine Zeiten bereits. Um die Stunden zuzuweisen, leg Projekte an oder importiere sie aus deiner alten Arbeitsmappe.',
   weekends: 'Wochenende',
   weekendsTip: 'Samstag und Sonntag auch ohne Daten anzeigen',
+  backTo: {
+    booking: 'Zurück zur SAP-Buchung',
+    sapCheck: 'Zurück zum SAP-Abgleich',
+    insights: 'Zurück zur Auswertung'
+  },
   year: {
     label: 'Monat',
     previous: 'Voriges Jahr',

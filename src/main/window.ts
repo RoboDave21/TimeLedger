@@ -1,11 +1,13 @@
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
+import { NAVIGATE_CHANNEL } from '@shared/ipc'
 import { installCloseHandshake } from './closeHandshake'
 import { loadWindowState, saveWindowState } from './windowState'
 
 /**
  * Creates the application window: remembered size/position, security
- * settings, external links in the browser, and save-on-close.
+ * settings, external links in the browser, save-on-close, and the mouse
+ * back / forward buttons.
  */
 
 let mainWindow: BrowserWindow | null = null
@@ -51,6 +53,13 @@ export async function createMainWindow(userDataDir: string): Promise<BrowserWind
   })
 
   installCloseHandshake(win, () => saveWindowState(userDataDir, win))
+
+  // Mouse back / forward buttons (and keyboard browser keys) arrive on Windows as
+  // app-command; the UI moves through its own screen history (navInput.ts).
+  win.on('app-command', (_event, command) => {
+    if (command === 'browser-backward') win.webContents.send(NAVIGATE_CHANNEL, 'back')
+    else if (command === 'browser-forward') win.webContents.send(NAVIGATE_CHANNEL, 'forward')
+  })
 
   if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
     void win.loadURL(process.env['ELECTRON_RENDERER_URL'])

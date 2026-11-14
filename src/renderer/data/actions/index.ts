@@ -72,7 +72,8 @@ export {
   writeClipboardText,
   saveTextFile,
   pickLegacyExcel,
-  pickSapStatement
+  pickSapStatement,
+  onWindowNavigate
 } from './systemActions'
 export {
   takeSapTimes,

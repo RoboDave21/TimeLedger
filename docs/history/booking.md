@@ -116,3 +116,24 @@ segments).
   table's labels in the UI language (English UI: "Sending cost center", ...). The docs
   said "English column labels" (booking-logic.md) and "SAP column labels" (booking.md);
   both now describe what the code does.
+
+## 2026-11-14 - Calmer figures, share in percent, the screen looks as it was left
+
+Owner feedback: "It must be intuitive and logical by itself." He books by hand and
+checks it himself; the booking status per week matters little to him.
+
+- **Share on projects in percent** under On projects ("36.52 h 45 %"), number only,
+  like the Timesheet's week line ("70 %"); the label above already says what it is.
+- **Already booked / To book now only when something is booked.** With nothing booked
+  the three figures were the same number three times. Then On projects alone is shown
+  and becomes the prominent figure (Worked | On projects | Rest). The attention items
+  (over-assigned, changed after booking) are unchanged. Values are unchanged too: On
+  projects is still `allocatedHc`, To book now still the table total.
+- **Looks as it was left.** Before, every visit picked the period anew and reset the
+  switch, text and expanded rows - coming back from a day in the Timesheet lost the
+  place. Now the screen state (incl. the scroll position of the content area) stays in
+  memory for the session; only the first visit picks the period, and a link that asks
+  for a period (Book October) starts that period from the top with the defaults.
+  The scroll position is read when the screen is left (in the navigation snapshot), not
+  from scroll events: in a hidden or busy window those can arrive after the screen is
+  gone, which in the test kept an older position.

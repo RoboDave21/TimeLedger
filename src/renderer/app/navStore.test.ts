@@ -1,0 +1,82 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import {
+  goBack,
+  goBackTo,
+  goForward,
+  goTo,
+  registerNavSnapshot,
+  resetNavForTests,
+  useNav
+} from './navStore'
+
+const state = () => useNav.getState()
+
+describe('navigation history', () => {
+  afterEach(() => resetNavForTests())
+
+  it('makes an entry only when the screen changes', () => {
+    goTo('booking')
+    goTo('timesheet', { date: '2026-10-05' })
+    goTo('timesheet', { date: '2026-10-12' })
+    expect(state().past.map((e) => e.view)).toEqual(['timesheet', 'booking'])
+    expect(goBack()).toBe(true)
+    expect(state().view).toBe('booking')
+    expect(goBack()).toBe(true)
+    expect(state().view).toBe('timesheet')
+    expect(goBack()).toBe(false)
+  })
+
+  it('goes forward again, and a new screen drops the way forward', () => {
+    goTo('booking')
+    goTo('insights')
+    goBack()
+    expect(goForward()).toBe(true)
+    expect(state().view).toBe('insights')
+    goBack()
+    goTo('projects')
+    expect(state().future).toEqual([])
+    expect(goForward()).toBe(false)
+  })
+
+  it('remembers how a screen was left through its snapshot', () => {
+    let month = '2026-10'
+    const remove = registerNavSnapshot('booking', () => ({ restore: month }))
+    goTo('booking')
+    month = '2026-09'
+    goTo('timesheet', { date: '2026-09-03', from: 'booking' })
+    remove()
+    goBack()
+    expect(state().view).toBe('booking')
+    expect(state().params).toEqual({ restore: '2026-09' })
+  })
+
+  it('keeps the back link inside the screen and drops it via the sidebar', () => {
+    goTo('booking')
+    goTo('timesheet', { date: '2026-10-05', from: 'booking' })
+    goTo('timesheet', { date: '2026-10-20' })
+    expect(state().params.from).toBe('booking')
+    goTo('timesheet')
+    expect(state().params.from).toBeUndefined()
+  })
+
+  it('brings the back link back with Forward', () => {
+    goTo('booking')
+    goTo('timesheet', { date: '2026-10-05', from: 'booking' })
+    goBack()
+    goForward()
+    expect(state().params.from).toBe('booking')
+  })
+
+  it('follows a back link with Back, or opens the origin when it is not the last screen', () => {
+    goTo('booking')
+    goTo('timesheet', { date: '2026-10-05', from: 'booking' })
+    goBackTo('booking')
+    expect(state().view).toBe('booking')
+    expect(state().future.map((e) => e.view)).toEqual(['timesheet'])
+
+    resetNavForTests()
+    goTo('timesheet', { date: '2026-10-05', from: 'sapCheck' })
+    goBackTo('sapCheck')
+    expect(state().view).toBe('import')
+  })
+})

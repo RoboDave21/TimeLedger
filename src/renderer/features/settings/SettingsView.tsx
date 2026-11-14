@@ -4,7 +4,7 @@
  * input is marked and not saved. Docs: docs/features/settings.md.
  */
 import { useEffect, type ComponentType } from 'react'
-import { useNav } from '@renderer/app/navStore'
+import { useNav, useNavSnapshot } from '@renderer/app/navStore'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { BookingSection } from './sections/BookingSection'
 import { DataSection } from './sections/DataSection'
@@ -42,6 +42,9 @@ function isSection(value: string | undefined): value is SettingsSectionId {
 export function SettingsView() {
   const section = useSettingsUi((s) => s.section)
   const params = useNav((s) => s.params)
+
+  // Back / Forward return to the section the screen showed when it was left.
+  useNavSnapshot('settings', () => ({ section: useSettingsUi.getState().section }))
 
   // "Change format" and similar links from other screens open a given section.
   useEffect(() => {

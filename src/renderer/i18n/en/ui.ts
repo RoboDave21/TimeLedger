@@ -42,7 +42,8 @@ export const ui = {
     name: 'Name',
     nameMissing: 'Enter a name',
     code: 'Receiver',
-    codeHint: 'SAP receiver: PSP element or cost center. Can be added later.',
+    codeHint:
+      'SAP receiver: PSP element or cost center. Can be added later, but SAP cannot book the hours without it.',
     category: 'Category',
     colour: 'Colour',
     likeCategory: 'Like category'

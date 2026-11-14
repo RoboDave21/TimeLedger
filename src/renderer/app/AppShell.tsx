@@ -3,6 +3,7 @@ import { useSystemInfo } from '@renderer/data'
 import { TopBarSlotContext } from '@renderer/common'
 import { useT } from '@renderer/i18n'
 import { Banner, ConfirmHost, ToastViewport, cx } from '@renderer/ui'
+import { useNavInput } from './navInput'
 import { useNav } from './navStore'
 import { useGlobalShortcuts } from './shortcuts'
 import { Sidebar } from './Sidebar/Sidebar'
@@ -15,7 +16,7 @@ import styles from './AppShell.module.css'
 /**
  * The window layout once data is loaded: sidebar | (top bar, warnings, view).
  * Also mounts the toast viewport and the confirm dialog host, and installs the
- * global keyboard shortcuts.
+ * global keyboard shortcuts and the back / forward inputs.
  */
 export function AppShell() {
   const [collapsed, setCollapsed] = useSidebarCollapsed()
@@ -26,6 +27,7 @@ export function AppShell() {
   const corrupt = useSystemInfo()?.corruptFiles ?? []
   const t = useT()
   useGlobalShortcuts()
+  useNavInput()
 
   return (
     <div className={styles.shell}>

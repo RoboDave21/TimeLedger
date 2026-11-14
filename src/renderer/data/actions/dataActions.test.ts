@@ -32,6 +32,7 @@ function fakeApi(overrides: Partial<TimeLedgerApi> = {}): TimeLedgerApi & { save
     pickLegacyExcel: notUsed,
     pickSapStatement: notUsed,
     onBeforeClose: () => () => undefined,
+    onNavigate: () => () => undefined,
     ...overrides
   }
 }

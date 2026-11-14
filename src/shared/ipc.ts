@@ -14,7 +14,7 @@ import type {
  * To add a method: 1) add it here and to API_METHODS, 2) implement it in
  * src/main/ipc/ (register.ts will not compile until you do), 3) add it to the
  * browser fallback src/renderer/data/browserApi.ts. The preload forwards every
- * API_METHODS entry automatically; events (like onBeforeClose) are wired by hand.
+ * API_METHODS entry automatically; events (onBeforeClose, onNavigate) are wired by hand.
  */
 
 export interface SystemInfo {
@@ -70,10 +70,20 @@ export interface TimeLedgerApi {
    * Returns a function that removes the handler.
    */
   onBeforeClose(handler: () => Promise<void>): () => void
+
+  /**
+   * Event: the mouse back / forward buttons (or a keyboard's browser keys) were
+   * pressed on the window (Windows sends them as `app-command`). Returns a
+   * function that removes the handler.
+   */
+  onNavigate(handler: (direction: NavigateDirection) => void): () => void
 }
 
+/** Direction of a back / forward request from the window. */
+export type NavigateDirection = 'back' | 'forward'
+
 /** API members that are events (subscriptions) rather than request/response calls. */
-export type ApiEventMethod = 'onBeforeClose'
+export type ApiEventMethod = 'onBeforeClose' | 'onNavigate'
 
 /** API members that are request/response calls via ipcRenderer.invoke. */
 export type ApiInvokeMethod = Exclude<keyof TimeLedgerApi, ApiEventMethod>
@@ -82,6 +92,8 @@ export type ApiInvokeMethod = Exclude<keyof TimeLedgerApi, ApiEventMethod>
 export const BEFORE_CLOSE_CHANNEL = 'timeledger:event:before-close'
 /** Renderer -> main: "saves are flushed, you may close". */
 export const BEFORE_CLOSE_DONE_CHANNEL = 'timeledger:event:before-close-done'
+/** Main -> renderer: the mouse back / forward button was pressed ('back' | 'forward'). */
+export const NAVIGATE_CHANNEL = 'timeledger:event:navigate'
 
 const DOC_NAME_SET: Record<DocName, true> = {
   settings: true,

@@ -78,6 +78,11 @@
   overflow: hidden;
 }
 
+/* Nothing booked yet: Worked, On projects (prominent), Rest. */
+.figuresShort {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
 .figure {
   display: flex;
   flex-direction: column;

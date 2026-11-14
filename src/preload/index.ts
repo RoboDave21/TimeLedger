@@ -4,6 +4,8 @@ import {
   BEFORE_CLOSE_CHANNEL,
   BEFORE_CLOSE_DONE_CHANNEL,
   channelFor,
+  NAVIGATE_CHANNEL,
+  type NavigateDirection,
   type TimeLedgerApi
 } from '@shared/ipc'
 
@@ -35,6 +37,20 @@ function onBeforeClose(handler: () => Promise<void>): () => void {
   }
 }
 
-const api = { ...invokeMethods, onBeforeClose } as unknown as TimeLedgerApi
+// Mouse back / forward buttons on the window (main forwards Windows' app-command).
+const navigateHandlers = new Set<(direction: NavigateDirection) => void>()
+ipcRenderer.on(NAVIGATE_CHANNEL, (_event, direction: unknown) => {
+  if (direction !== 'back' && direction !== 'forward') return
+  for (const handler of navigateHandlers) handler(direction)
+})
+
+function onNavigate(handler: (direction: NavigateDirection) => void): () => void {
+  navigateHandlers.add(handler)
+  return () => {
+    navigateHandlers.delete(handler)
+  }
+}
+
+const api = { ...invokeMethods, onBeforeClose, onNavigate } as unknown as TimeLedgerApi
 
 contextBridge.exposeInMainWorld('timeledger', api)

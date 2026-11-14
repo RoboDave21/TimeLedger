@@ -98,3 +98,33 @@ changes, since a stretched track was never wanted. `Modal` footers wrap, so a co
 button with a long label ("Zeiten und Projektstunden löschen und Urlaub eintragen")
 never pushes "Cancel" out of the dialog. New principle: ask before one choice silently
 changes what the user entered (a whole-day absence on a day with clock times).
+
+## 2026-11-14 - Back and forward between screens, "Back to ..." links, top-bar slot as container
+
+- **History rule:** an entry only when the screen changes (sidebar, Ctrl+1..6, a link
+  to another screen). Moves inside a screen (periods, PageUp/PageDown, months,
+  Settings sections, the Timesheet's own date links) replace nothing and add nothing;
+  the entry stores how the screen was left (`useNavSnapshot`). Reason: one Back per
+  PageDown press would make Back useless for "where did I come from", which is what
+  the owner wants it for. Settings sections were counted as "inside a screen" too:
+  they are tabs of one page.
+- **Mouse buttons:** handled in the page (`mouseup` button 3/4, which also covers the
+  browser preview and cancels the browser's own Back there) and, for the desktop app,
+  from the window's `app-command` (Windows sends the side buttons and keyboard browser
+  keys that way). Because one press may arrive both ways, a second request in the same
+  direction from the other source within 400 ms is ignored. The `app-command` path
+  could not be tested in the browser preview.
+- **Alt+Left / Alt+Right** are ignored while the focus is in a text field, select or
+  editable text (word-wise cursor movement and select pickers stay untouched) and
+  while a modal is open.
+- **"Back to ..." link** only in the Timesheet (the screen other screens link into),
+  in its top-bar slot: always visible, no layout shift of the grid. Origins: Booking,
+  the SAP check ("Zurück zum SAP-Abgleich") and Insights' uncredited days - the general
+  mechanism (`params.from`) made the last two free. It drops when the user leaves via
+  the sidebar; inside the Timesheet it stays.
+- **Top-bar slot is a size container** (`topbar-slot`). At 1024 px the Projects
+  controls (440 px) did not fit next to the status chips and New project ran into the
+  Flextime chip. A media query cannot know how wide the chips are (they grow with the
+  numbers, and the preview adds the "Demo data" badge), so New project shows only its
+  icon when the slot itself is narrower than its controls. The search may also shrink
+  to 6rem.

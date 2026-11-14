@@ -193,6 +193,6 @@ export function useSapCommands(): SapCommands {
         )
     },
 
-    openDay: (date) => goTo('timesheet', { date })
+    openDay: (date) => goTo('timesheet', { date, from: 'sapCheck' })
   }
 }

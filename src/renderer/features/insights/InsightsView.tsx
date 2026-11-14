@@ -6,8 +6,9 @@
  * Weekdays, and the table of all projects with a side panel per project.
  * Docs: docs/features/insights.md.
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ChartColumn, CalendarClock } from 'lucide-react'
+import { useNav, useNavSnapshot } from '@renderer/app/navStore'
 import { useCategories, useCategoriesById, useProjectsById, useToday } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Button, EmptyState } from '@renderer/ui'
@@ -33,6 +34,13 @@ export function InsightsView() {
   useEffect(() => {
     if (!stored) setPeriod(defaultPeriod(today))
   }, [stored, today])
+
+  // Back / Forward show the period the screen had then (otherwise: as left).
+  const params = useNav((s) => s.params)
+  useNavSnapshot('insights', () => ({ restore: useInsightsUi.getState().period }))
+  useLayoutEffect(() => {
+    if (params.restore) setPeriod(params.restore as InsightsPeriod)
+  }, [params])
 
   return (
     <div className={styles.view}>

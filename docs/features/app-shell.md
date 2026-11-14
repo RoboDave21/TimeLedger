@@ -31,8 +31,11 @@ App.tsx              initStore once, theme, language, loading/error/shell
   ├ Banner           when systemInfo.corruptFiles is non-empty
   └ <main>           ViewErrorBoundary key={viewId} > the view component
 views.ts             the view registry (single place where screens are listed)
-navStore.ts          { view, params, goTo } (Zustand)
-shortcuts.ts         all global keyboard shortcuts
+navStore.ts          { view, params, past, future, goTo }, goBack / goForward /
+                     goBackTo, useNavSnapshot (Zustand)
+navInput.ts          back / forward: mouse side buttons, Alt+Left / Alt+Right,
+                     the desktop window's app-command
+shortcuts.ts         all other global keyboard shortcuts
 theme.ts             data-theme handling, cached preference
 StartupScreens.tsx   loading and load-error screens
 ViewErrorBoundary.tsx
@@ -51,6 +54,46 @@ Projects screen open that project's edit dialog (Insights' side panel). `params`
 new object on every `goTo`, so use it as an effect dependency to react even to the
 same date twice. Features may import `navStore.ts` - it is the only file in `app/`
 they may import (everything else there imports the features).
+
+### Back and forward (like a browser)
+
+- **Inputs:** the mouse back / forward side buttons, **Alt+Left** / **Alt+Right**
+  (`navInput.ts`). Alt+arrow is left alone while the focus is in a text field, a
+  select or editable text, and nothing happens while a modal dialog is open.
+- **Mouse buttons, two ways:** in the page they arrive as `mouseup` with `button` 3
+  (back) / 4 (forward); `mousedown`/`mouseup` are `preventDefault`ed so the browser
+  preview does not leave the page. In the desktop app Windows also sends them (and the
+  browser keys of some keyboards) as the window's `app-command`
+  (`browser-backward` / `browser-forward`); `src/main/window.ts` forwards that over
+  `NAVIGATE_CHANNEL` to `onNavigate` (preload) -> `onWindowNavigate` (data layer). When
+  one press arrives both ways, the second one (same direction, other source, within
+  400 ms) is ignored.
+- **What is a history entry:** only a change of screen - the sidebar, Ctrl+1..6, or a
+  link to another screen. Moving around *inside* a screen makes no entry: stepping
+  periods (Booking, Insights), PageUp/PageDown or picking a month in the Timesheet,
+  choosing a Settings section, a link to the same screen (the Timesheet's own date
+  links). Instead the entry remembers how the screen was **left**, so Back returns to
+  exactly that and one Back never just undoes one PageDown. At most 50 entries; a new
+  screen after Back drops the way forward, as in a browser.
+- **How a screen is remembered:** a view may register a snapshot with
+  `useNavSnapshot(view, () => params)`; it is called whenever the screen is left and
+  stored in the entry. Back / Forward navigate with those params (`params.restore`
+  is the view's own opaque state). Today: Booking (period, switch, text, expanded
+  rows, scroll position), Timesheet (month), Insights (period), Settings (section,
+  via `params.section`). The other screens get no params and simply show their
+  in-memory state; one-shot requests such as `projectId` (open a dialog) are never
+  replayed.
+- **"Back to ..." link:** a link that should offer the way back passes
+  `params.from` (`'booking' | 'sapCheck' | 'insights'`). The Timesheet then shows a
+  quiet link in its top bar - "Back to Booking" / "Zurück zur SAP-Buchung", "Back to
+  the SAP check" / "Zurück zum SAP-Abgleich", "Back to Insights" / "Zurück zur
+  Auswertung" (`features/timesheet/BackLink.tsx`). It does Back when the previous entry
+  is that screen (so it looks as it was left), otherwise opens it (`goBackTo`). The
+  link stays while the user moves inside the Timesheet and disappears once they go
+  elsewhere through the sidebar or a shortcut (a `goTo` without params drops it);
+  Forward brings it back with its entry. Links that pass `from`: Booking's source rows,
+  over-assigned and changed-after-booking banners and "Open Timesheet"; the SAP check's
+  day links; the uncredited-time days in Insights.
 
 ## How to add a view
 
@@ -73,7 +116,10 @@ grid with its own sticky headers) and handle padding yourself.
 A view puts controls next to the title with
 `<TopBarActions>...</TopBarActions>` (from `@renderer/common`). They are rendered
 into the top bar via a portal and disappear with the view. Keep them compact
-(`size="sm"` buttons, a SegmentedControl, a date navigator).
+(`size="sm"` buttons, a SegmentedControl, a date navigator). The slot is a size
+container named `topbar-slot`, so a view can drop labels with
+`@container topbar-slot (max-width: ...)` when the room next to the status chips is
+actually too small (Projects does this for New project).
 
 ## Keyboard shortcuts (`shortcuts.ts`)
 
@@ -82,6 +128,7 @@ into the top bar via a portal and disappear with the view. Keep them compact
 | Ctrl+1 ... Ctrl+6 | Timesheet, Booking, Insights, Projects, Import, Settings (from `VIEWS[].shortcut`) |
 | Ctrl+Z | Undo |
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
+| Alt+Left / Alt+Right, mouse back / forward | Back / forward between screens (`navInput.ts`, see Navigation) |
 
 - Nothing fires while a modal dialog is open (`hasModalLayer()`).
 - Undo/redo are left to the text field when focus is in a field with its own pending

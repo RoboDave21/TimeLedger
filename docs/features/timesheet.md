@@ -21,7 +21,13 @@ The screen always shows **exactly one month** - nothing scrolls endlessly.
   source links) the **Whole week** column of that week is highlighted instead of the day.
 - The months never overlap: when the day panel leaves too little room beside the year
   controls, the months take a row of their own (two rows of six on a very narrow window).
-- **Top bar:** the **Weekends** switch (`settings.ui.showWeekends`).
+- **Top bar:** the **Weekends** switch (`settings.ui.showWeekends`). When the
+  Timesheet was opened through a link from Booking, the SAP check or Insights, a quiet
+  **Back to Booking** ("Zurück zur SAP-Buchung", "Zurück zum SAP-Abgleich", "Zurück
+  zur Auswertung") link sits before it; it returns to that screen as it was left and
+  disappears once the user goes elsewhere via the sidebar (`BackLink.tsx`, rules in
+  `docs/features/app-shell.md` > Back and forward). Back / Forward bring the Timesheet
+  back at the month it showed when it was left.
 - **No projects yet:** a banner links to the Projects and Import screens.
 
 ### "Target", "Worked", "Absence", "Overtime" on this screen
@@ -448,7 +454,7 @@ credited time (worth noticing) and a quiet tone otherwise:
 
 ```
 TimesheetView.tsx            selected month (local state), year strip, banner, weeks, panels
-├ TimesheetTopBar.tsx        Weekends switch in the top-bar slot
+├ TimesheetTopBar.tsx        Weekends switch (and BackLink.tsx) in the top-bar slot
 ├ month/
 │  ├ YearStrip.tsx, useYearMarks.ts   year arrows, Today, 12 months with marks + tooltips (current month in accent colour)
 │  ├ MonthHeader.tsx         "October 2026  Weeks 40 - 44", Expand all / Collapse all toggle

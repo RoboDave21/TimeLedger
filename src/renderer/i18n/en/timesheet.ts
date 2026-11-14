@@ -5,6 +5,11 @@ export const timesheet = {
     'The timesheet shows your times already. To assign the hours, create projects or import them from your old workbook.',
   weekends: 'Weekends',
   weekendsTip: 'Show Saturday and Sunday columns even without data',
+  backTo: {
+    booking: 'Back to Booking',
+    sapCheck: 'Back to the SAP check',
+    insights: 'Back to Insights'
+  },
   year: {
     label: 'Month',
     previous: 'Previous year',

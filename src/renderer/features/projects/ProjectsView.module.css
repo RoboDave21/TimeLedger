@@ -12,10 +12,19 @@
 
 .search {
   width: clamp(7rem, 11vw, 14rem);
+  min-width: 6rem;
+  flex-shrink: 1;
 }
 
 @media (max-width: 1280px) {
   .categoriesLabel {
+    display: none;
+  }
+}
+
+/* Too little room next to the status chips (small window): New project shows only its icon. */
+@container topbar-slot (max-width: 440px) {
+  .newProjectLabel {
     display: none;
   }
 }

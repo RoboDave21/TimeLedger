@@ -29,7 +29,7 @@ export function OverAssignedBanner({ weeks }: { weeks: OverAssignedWeek[] }) {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => goTo('timesheet', { date: segment.range.from })}
+              onClick={() => goTo('timesheet', { date: segment.range.from, from: 'booking' })}
             >
               {t('booking.attention.showInTimesheet')}
             </Button>

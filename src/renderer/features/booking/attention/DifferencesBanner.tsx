@@ -56,7 +56,7 @@ export function DifferencesBanner({
                     type="button"
                     className={styles.dateLink}
                     aria-label={t('booking.table.openDay', { date })}
-                    onClick={() => goTo('timesheet', { date: d.date })}
+                    onClick={() => goTo('timesheet', { date: d.date, from: 'booking' })}
                   >
                     {d.scope
                       ? t('booking.table.wholeWeek', {

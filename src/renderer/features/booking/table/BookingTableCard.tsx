@@ -73,7 +73,10 @@ export function BookingTableCard({
           )}
           action={
             empty === 'noHours' ? (
-              <Button size="sm" onClick={() => goTo('timesheet', { date: period.range.from })}>
+              <Button
+                size="sm"
+                onClick={() => goTo('timesheet', { date: period.range.from, from: 'booking' })}
+              >
                 {t('booking.empty.openTimesheet')}
               </Button>
             ) : undefined

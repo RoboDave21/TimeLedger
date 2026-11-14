@@ -162,7 +162,7 @@ export function Figures({ model, period }: { model: InsightsModel; period: Insig
           layout="inline"
           summary={model.uncredited}
           periodLabel={periodTitle(fmt, period)}
-          onOpenDay={(date) => goTo('timesheet', { date })}
+          onOpenDay={(date) => goTo('timesheet', { date, from: 'insights' })}
         />
       </div>
     </section>

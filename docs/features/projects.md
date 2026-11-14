@@ -10,7 +10,10 @@ archive, restore and delete projects, and manage categories. Code:
   any order - the same rule as the project picker; Escape clears it), the filter
   **Active / Archived / All** (default Active), **Categories** and the primary
   **New project**. Below 1280 px window width the search gets shorter and Categories
-  shows only its icon (name in the tooltip). Search, filter, sort and collapsed groups
+  shows only its icon (name in the tooltip). When the top bar still has too little
+  room next to the status chips (a small window, e.g. 1024 px), New project shows only
+  its "+" icon too (name in the tooltip) - measured on the top-bar slot
+  (`@container topbar-slot`), so it never runs into the Flextime chip. Search, filter, sort and collapsed groups
   are remembered while the app runs (`state/projectsUi.ts`), not saved.
 - **The list** is grouped by category in category order (each group heading is a
   button: collapse / expand, with the number of projects; Left / Right also work).
@@ -37,7 +40,8 @@ archive, restore and delete projects, and manage categories. Code:
     Only a hint - the owner really has such cases (two offers booked to one PSP
     element).
 - **Row actions:** a click or Enter opens the project dialog (`ProjectFormDialog`, edit
-  mode: name, code, category, colour). Other screens can ask for this dialog with
+  mode: name, code, category, colour). The receiver field has no "optional" mark; its
+  hint says it can be added later, but SAP cannot book the hours without it. Other screens can ask for this dialog with
   `goTo('projects', { projectId })` (Insights' "Open in Projects"). Edit / Archive or Restore / Delete appear as quiet icon
   buttons when the row is hovered or focused, and in the context menu (right click,
   Shift+F10 or the context-menu key). Closing the menu (Escape, Tab, a click outside)

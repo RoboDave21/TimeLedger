@@ -95,7 +95,7 @@ export function ProjectFormDialog({
             data-autofocus=""
           />
         </Field>
-        <Field label={t('ui.projects.code')} optional hint={t('ui.projects.codeHint')}>
+        <Field label={t('ui.projects.code')} hint={t('ui.projects.codeHint')}>
           <TextInput value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
         <Field label={t('ui.projects.category')}>

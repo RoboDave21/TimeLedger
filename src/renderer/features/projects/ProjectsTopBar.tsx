@@ -1,7 +1,8 @@
 /**
  * Controls of the Projects screen in the app's top bar: search, Active /
  * Archived / All, Categories, New project. In narrow windows the search gets
- * shorter and Categories shows only its icon (name in the tooltip).
+ * shorter and Categories shows only its icon (name in the tooltip); when the
+ * top bar still has too little room, New project shows only its icon too.
  */
 import { FolderTree, Plus, Search } from 'lucide-react'
 import { TopBarActions } from '@renderer/common'
@@ -60,9 +61,17 @@ export function ProjectsTopBar({ onNewProject, onCategories }: ProjectsTopBarPro
             <span className={styles.categoriesLabel}>{t('projects.categoriesButton')}</span>
           </Button>
         </Tooltip>
-        <Button size="sm" variant="primary" icon={Plus} onClick={onNewProject}>
-          {t('projects.newProject')}
-        </Button>
+        <Tooltip content={t('projects.newProject')}>
+          <Button
+            size="sm"
+            variant="primary"
+            icon={Plus}
+            onClick={onNewProject}
+            aria-label={t('projects.newProject')}
+          >
+            <span className={styles.newProjectLabel}>{t('projects.newProject')}</span>
+          </Button>
+        </Tooltip>
       </div>
     </TopBarActions>
   )

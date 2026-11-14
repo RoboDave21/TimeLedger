@@ -141,6 +141,8 @@ export function createBrowserApi(): TimeLedgerApi {
       statement: parseSapStatement(demoSapStatementText(todayIso()))
     }),
     // No window close to wait for; persistence also listens to beforeunload.
-    onBeforeClose: () => () => undefined
+    onBeforeClose: () => () => undefined,
+    // No window: the mouse buttons are caught in the page itself (app/navInput.ts).
+    onNavigate: () => () => undefined
   }
 }
