@@ -24,6 +24,17 @@
   flex: 1;
 }
 
+/* Narrower cells and headers that may wrap, so all eight columns fit at 1024 px. */
+.table th,
+.table td {
+  padding-inline: var(--space-2);
+}
+
+.table th {
+  white-space: normal;
+  line-height: var(--leading-tight);
+}
+
 .table th:first-child,
 .table td:first-child {
   padding-left: var(--space-4);
@@ -43,7 +54,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  white-space: nowrap;
+  text-align: inherit;
   cursor: pointer;
 }
 
@@ -71,6 +82,7 @@
 }
 
 .nameCell {
+  min-width: 9rem;
   max-width: 22rem;
 }
 
@@ -94,11 +106,10 @@
   border-radius: var(--radius-sm);
 }
 
+/* Long names wrap rather than being cut. */
 .name,
 .archivedName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .archivedName {

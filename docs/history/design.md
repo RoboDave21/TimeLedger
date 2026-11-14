@@ -47,3 +47,10 @@ Why things are the way they are. Newest first within a date.
   white on amber is below 3:1.
 - **Real minus sign in `HoursValue`** (U+2212): the same width as digits in most
   fonts, so negative balances line up in columns.
+
+## 2026-11-14 - Stable scrollbar gutter
+
+The app shell's content area has `scrollbar-gutter: stable`: expanding something that
+makes the page scroll no longer moves everything 10 px sideways (report finding 22).
+Cost: pages that do not scroll keep a 10 px empty strip on the right. Checked on
+Timesheet, Booking, Insights and Import at 1024 / 1280 / 1920.

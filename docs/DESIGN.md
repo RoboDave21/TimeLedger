@@ -109,13 +109,17 @@ or thin bars (`CategoryDot`), never as backgrounds or text colour.
 **Project colours** (`--color-project-1` ... `--color-project-8`,
 `--color-project-other`, `--color-project-track` for the unassigned rest): a
 categorical palette for split bars, row dots and charts, defined for both themes.
-Categories are too coarse for this (many projects share one). Slots are given by
-rank of hours (`assignProjectColors` in `@shared/stats`; the timesheet ranks by the
-selected calendar month): the top 8 projects get distinct colours, all further ones
-share "other". Map a slot to its token with `projectColorVar(slot)` or build a
-whole map with `projectColorMap(hours)` (`@renderer/common`). Use them like category
-colours: dots and bars only, never text or backgrounds. Colour carries no meaning
-beyond "same project" - always show the name and hours as text too.
+Categories are too coarse for this (many projects share one). **A project keeps its
+colour** - in every month, on every screen and while hours are typed
+(`assignProjectColors` in `@shared/stats`): projects are coloured in creation order,
+each taking the first palette colour that no earlier project uses in a calendar month
+they share, so the projects of one month differ as far as 8 colours allow (with more,
+a colour repeats, preferring the project it shares the fewest months with). Hours do
+not matter, only which months a project has hours in. Projects without any hours
+show "other". Use `useProjectColors()` (projectId -> colour) or map one slot with
+`projectColorVar(slot)` (`@renderer/common`). Use them like category colours: dots
+and bars only, never text or backgrounds. Colour carries no meaning beyond "same
+project" - always show the name and hours as text too.
 
 ## Charts
 
@@ -192,7 +196,7 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | Component | For | Key props |
 | --------- | --- | --------- |
 | `HoursValue` | every displayed `Hc` | `hc`, `decimals`, `trimZeros`, `showPlus`, `unit`, `toneBySign`, `tone`, `dimZero`, `zeroText` |
-| `projectColorVar`, `projectColorMap` | project colours (see "Project colours") | slot -> token; hours map -> projectId -> colour |
+| `useProjectColors`, `projectColorVar` | project colours (see "Project colours") | hook: projectId -> colour (stable); slot -> token |
 | `CategoryDot` | category marker | `category` or `color`, `size` |
 | `ProjectLabel` | a project anywhere in the UI | `project`, `category?`, `showCode`, `hideDot` (archived = muted + icon) |
 | `ProjectPicker` / `ProjectPickerPanel` | choosing a project | `onSelect(id)`, `recentIds`, `excludeIds`, `includeArchived`, `hidePinned` (no "Pinned" group), `onCreate(query)`, `trigger` |

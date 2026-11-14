@@ -14,7 +14,13 @@ export type { PeriodSummary, MonthSummary, MonthMark } from './allocationSummary
 export { planLikeLastWeek, likeLastWeekSource, roundToStep, STEP_HC } from './likeLastWeek'
 export type { LikeLastWeekInput, LikeLastWeekSource } from './likeLastWeek'
 export { fillDayAmount, fillWeekAmount } from './fill'
-export { assignProjectColors, PROJECT_COLOR_COUNT, OTHER_COLOR_SLOT } from './projectColors'
+export {
+  assignProjectColors,
+  projectMonths,
+  PROJECT_COLOR_COUNT,
+  OTHER_COLOR_SLOT
+} from './projectColors'
+export type { ColorProject, ProjectColorInput } from './projectColors'
 export { segmentsInRange, summarizeRangeSegments } from './rangeSegments'
 export type { RangeSegments } from './rangeSegments'
 export { weekdayAverages } from './weekdayAverages'

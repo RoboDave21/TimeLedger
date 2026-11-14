@@ -17,6 +17,8 @@
 }
 
 .list {
+  /* The rows switch to two lines in a narrow window (@container below). */
+  container-type: inline-size;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -32,24 +34,41 @@
 .summary {
   display: grid;
   grid-template-columns: auto minmax(8rem, 1.2fr) auto minmax(9rem, 1fr) 5rem 5.5rem auto;
+  grid-template-areas: 'chevron period badge marked count total actions';
   align-items: center;
   gap: var(--space-3);
   min-height: 38px;
   padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1-5);
+  cursor: pointer;
+}
+
+.summary:hover {
+  background: var(--color-hover);
+}
+
+.chevron {
+  grid-area: chevron;
 }
 
 .period {
+  grid-area: period;
   font-weight: var(--weight-medium);
   white-space: nowrap;
 }
 
+.badge {
+  grid-area: badge;
+}
+
 .marked {
+  grid-area: marked;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   white-space: nowrap;
 }
 
 .count {
+  grid-area: count;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   text-align: right;
@@ -57,10 +76,12 @@
 }
 
 .total {
+  grid-area: total;
   text-align: right;
 }
 
 .actions {
+  grid-area: actions;
   display: flex;
   gap: var(--space-1);
   justify-content: flex-end;
@@ -86,4 +107,24 @@
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* Narrow window: the buttons move to a second line, below the period. */
+@container (max-width: 56rem) {
+  .summary {
+    grid-template-columns: auto minmax(0, 1.2fr) auto minmax(0, 1fr) auto 5.5rem;
+    grid-template-areas:
+      'chevron period badge marked count total'
+      '. actions actions actions actions actions';
+    row-gap: 0;
+  }
+
+  .marked {
+    white-space: normal;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    margin-left: calc(-1 * var(--space-2));
+  }
 }

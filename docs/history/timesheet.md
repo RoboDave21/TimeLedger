@@ -294,3 +294,41 @@ of the day panel, only for a whole-day Vacation, Sick or Flextime off, behind a 
   action now returns the number of working days in the range for the toast ("Vacation:
   5 days set (weekends and holidays skipped)", with Undo). The open day's own absence
   stays a separate, earlier undo step.
+
+## 2026-11-14 - Stable project colours
+
+Colours used to follow the project's rank of hours in the selected month, so they
+changed while typing (a project went from teal to orange after 8 h were entered) and
+from month to month. The owner wants each project to keep its colour. The new rule
+(`assignProjectColors` in `src/shared/stats/projectColors.ts`, hook `useProjectColors`
+in `@renderer/common`):
+
+- Projects are coloured one after another in **creation order** (`createdAt`, ties by
+  stored order). Each takes the **first palette colour that no earlier project uses in
+  a calendar month they share** (months with day or week-level hours). So the projects
+  of one month get different colours as far as the 8 colours allow.
+- **Hours do not matter**, only which months a project has hours in. Typing hours for
+  a project that already has hours in that month never changes any colour; the same
+  project has the same colour in every month and on every screen.
+- **No stored data, no migration.** Deleting an unused project or adding a new one
+  changes nothing for the others.
+- Projects without any hours (a row just added) show the neutral "other" colour until
+  they get hours. Before, every project beyond the 8 biggest of the month was "other";
+  now every project with hours has a real colour.
+
+Considered and rejected: a hash of the id (stable, but two of five projects of a month
+share a colour most of the time); creation order modulo 8 (stable, but projects of a
+month collide just as randomly, and deleting a project shifts every later one); storing
+a colour per project (needs a migration and a picker, which the owner does not want
+now).
+
+Known limits:
+- **More than 8 projects in a month:** colours repeat. A project then takes the colour
+  it shares the fewest months with, which need not be a small project - the biggest
+  projects of a month are not guaranteed distinct (that would need hours, i.e. colours
+  that move while typing). Names and hours are always shown as text.
+- **First meeting of two projects:** when a project gets its first hours in a month
+  together with an older project of the same colour that it never shared a month with,
+  the newer of the two changes colour once (everywhere). This happens when an old
+  project is used again; normal work on the same projects never triggers it.
+- Insights colours its bars by **category**, not by project, so it is not affected.

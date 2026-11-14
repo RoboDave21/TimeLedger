@@ -1,6 +1,8 @@
 /**
  * One booking in the history: period, when it was marked, lines and total;
- * expandable to the stored lines; "Copy again" and "Take back this booking".
+ * expandable to the stored lines (a click anywhere on the row head, like the
+ * booking table's rows; the chevron button is the keyboard control); "Copy
+ * again" and "Take back this booking".
  */
 import { ChevronDown, ChevronRight, ClipboardCopy, Undo2 } from 'lucide-react'
 import { HoursValue } from '@renderer/common'
@@ -19,21 +21,28 @@ export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded
   const stamp = timestampParts(record.createdAt)
   const period = record.periodLabel
   const linesId = `booking-lines-${record.id}`
+  const toggle = (): void => toggleRecord(record.id)
   return (
     <li className={styles.item}>
-      <div className={styles.summary}>
+      <div className={styles.summary} onClick={toggle}>
         <IconButton
           size="sm"
+          className={styles.chevron}
           icon={expanded ? ChevronDown : ChevronRight}
           label={t(expanded ? 'booking.history.hideLines' : 'booking.history.showLines', {
             period
           })}
           aria-expanded={expanded}
           aria-controls={expanded ? linesId : undefined}
-          onClick={() => toggleRecord(record.id)}
+          onClick={(e) => {
+            e.stopPropagation()
+            toggle()
+          }}
         />
         <span className={styles.period}>{period}</span>
-        <span>{correction && <Badge tone="warning">{t('booking.history.correction')}</Badge>}</span>
+        <span className={styles.badge}>
+          {correction && <Badge tone="warning">{t('booking.history.correction')}</Badge>}
+        </span>
         <span className={styles.marked}>
           {stamp &&
             t('booking.history.markedAt', {
@@ -47,7 +56,7 @@ export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded
             : t('booking.count.lines', { count: lineCount })}
         </span>
         <HoursValue className={styles.total} hc={totalHc} trimZeros unit />
-        <span className={styles.actions}>
+        <span className={styles.actions} onClick={(e) => e.stopPropagation()}>
           <Button
             size="sm"
             variant="ghost"

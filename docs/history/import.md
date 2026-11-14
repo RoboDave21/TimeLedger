@@ -51,3 +51,24 @@
 - **Times from exceljs** are read with `getUTC...` and rounded to the minute; numbers
   0..1 are day fractions, numbers from 18264 (1950) on in a date column are serial
   dates. Nothing of type `Date` leaves `src/main/legacy/cellValue.ts`.
+
+## 2026-11-14 - The "written" note follows undo
+
+The green note after an import stayed after undo and even after "Load demo data". It
+now keeps the `days` object the import wrote and shows only while that object is the
+current data or one of the undo steps before it (`logic/appliedNote.ts`). Undo moves
+it to the redo side and replacing all data clears the history, so the note hides;
+redo brings it back. `days` (not the whole data object) is compared because the only
+changes made without an undo step - generating holiday years - patch every snapshot
+and would otherwise hide the note too; they never touch `days`.
+
+Other fixes from the same test:
+- The GFOS note lists up to three written days ("9 Nov, 17 Nov, 19 Nov 2026"), more
+  are counted ("12 days within 2 - 19 Nov 2026"); "9 - 19 Nov" suggested days that
+  were not written.
+- The Excel note's range is now first to last day actually written (before: the
+  workbook's whole period, also when existing days were kept). Without any written
+  day there is no note.
+- "Public holidays: 1 added" in the preview became "1 new", like the other lines.
+- "End before start" in the GFOS preview is amber (warning), not red: broken clock
+  times are warnings everywhere; red is reserved for over-assignment.

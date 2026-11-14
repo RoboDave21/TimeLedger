@@ -6,15 +6,20 @@
  */
 import { create } from 'zustand'
 import type { LegacyImportOptions } from '@shared/importers'
-import type { IsoDate, LegacyImportResult } from '@shared/types'
+import type { AppData, IsoDate, LegacyImportResult } from '@shared/types'
 
 export type ImportSource = 'gfos' | 'excel'
 
-/** What was written last (shown as a note with "Open in Timesheet"). */
+/**
+ * What was written last (shown as a note with "Open in Timesheet" while the
+ * import is still in effect, see logic/appliedNote.ts).
+ */
 export interface AppliedNote {
   source: ImportSource
-  first: IsoDate
-  last: IsoDate
+  /** The days written, sorted. */
+  dates: IsoDate[]
+  /** The days object right after the import (to tell whether it was undone). */
+  days: AppData['days']
 }
 
 export type ExcelState =

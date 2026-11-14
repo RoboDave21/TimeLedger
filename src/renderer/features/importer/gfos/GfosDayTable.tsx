@@ -15,7 +15,8 @@ const TONE: Record<GfosRowStatus, Tone> = {
   new: 'neutral',
   changed: 'warning',
   same: 'neutral',
-  invalid: 'danger'
+  // Broken clock times are a warning (amber), like everywhere else; red means over-assigned.
+  invalid: 'warning'
 }
 
 function toggle(date: IsoDate, select: boolean): void {

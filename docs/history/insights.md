@@ -71,3 +71,24 @@ round hour steps (`charts/ticks.ts`) and always include zero.
 `NavParams.projectId` (new) asks the Projects screen to open that project's edit
 dialog. The Projects screen reacts only to a new navigation, so later edits do not
 reopen the dialog.
+
+## 2026-11-14 - Fixes from the full app test
+
+- **Top projects: the name before the bar.** The bar list is one grid whose rows share
+  the columns (subgrid), so bars still start at the same place; the name column is
+  `fit-content(60%)` (the longest name's width, at most 60 %), the bar takes the rest
+  (at least 5rem). The muted code shrinks long before the name. Before, a fixed
+  1.1 : 1 split cut "Plant Alp..." at 1280 px while the bar had room to spare.
+- **All projects at 1024 px:** narrower cell padding, headers that may wrap, names that
+  wrap instead of being cut, and first / last day without the year when the period
+  lies in one year ("20. Jul" instead of "20. Jul 2026"). No sideways scrollbar any
+  more; the CSV export still writes full dates.
+- **Figures row:** labels wrap instead of being cut ("Rest, Kostenstelle" at 1024 px);
+  a subgrid keeps all values on one line.
+- **Overtime bar labels** move past the flextime line's point when it would sit on
+  them (`charts/barLabel.ts`); the point's height is derived from the bar's own pixel
+  scale, so no chart internals are needed.
+- **Side panel below the top bar**, like the Timesheet's day panel, so the Flextime and
+  Vacation chips stay visible.
+- **"Today" in a custom range** keeps the range's length and ends it today - kept as
+  it was, now documented.

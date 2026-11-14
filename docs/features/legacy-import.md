@@ -18,7 +18,9 @@ flextime start balance. Nothing is written before the owner has seen a preview.
      chooses once for all: **Keep my days** (default) or **Replace with Excel**.
    - **In the workbook:** hours on projects, vacation days, flextime days (figures of
      the whole workbook, to compare with the file).
-   - **Public holidays** that are added (only dates that are not holidays yet).
+   - **Public holidays** that will be added ("1 new"; only dates that are not
+     holidays yet). Like the other lines it describes what will happen, not what
+     happened.
    - **Profile:** only empty fields are filled; if the workbook has other values for
      filled fields, a tick box "Replace my profile data (...)" offers to overwrite them.
    - **Flextime start:** a tick box to set the start balance and start date from the
@@ -26,7 +28,10 @@ flextime start balance. Nothing is written before the owner has seen a preview.
    - **Warnings** that could not be read cleanly, translated (the first five, the rest
      on request).
 3. **Import N days** writes everything as one undo step ("Import Excel workbook"),
-   shows a toast with Undo and a note with "Open in Timesheet".
+   shows a toast with Undo and a note "Workbook imported (13 - 17 Jul 2026)" (first to
+   last day written) with "Open in Timesheet". Like the GFOS note it shows only while
+   the import is in effect: undo or replacing all data hides it, redo brings it back.
+   When no day was written (only projects or settings), there is no note.
 
 ## Workbook layout
 

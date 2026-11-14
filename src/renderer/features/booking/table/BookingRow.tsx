@@ -10,7 +10,7 @@ import type { BookedItem, BookingColumn, BookingLine } from '@shared/types'
 import { goTo } from '@renderer/app/navStore'
 import { useSettings } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
-import { Badge, IconButton, Td, Tooltip, Tr } from '@renderer/ui'
+import { Badge, cx, IconButton, Td, Tooltip, Tr } from '@renderer/ui'
 import { sapHours, sourcesOf } from '../logic/lines'
 import { toggleLine } from '../state/bookingUi'
 import styles from './BookingTable.module.css'
@@ -46,7 +46,11 @@ export function BookingRow({ line, items, columns, expanded }: BookingRowProps) 
         {columns.map((column) => {
           const value = bookingCell(line, column, booking)
           return (
-            <Td key={column} numeric={column === 'hours'} className={styles[column]}>
+            <Td
+              key={column}
+              numeric={column === 'hours'}
+              className={cx(styles[column], isLongCode(column, value) && styles.longCode)}
+            >
               {column === 'receiver' && value === '' ? (
                 <Badge tone="warning">{t('booking.table.missing')}</Badge>
               ) : (
@@ -62,6 +66,19 @@ export function BookingRow({ line, items, columns, expanded }: BookingRowProps) 
         ))}
     </>
   )
+}
+
+/** Codes longer than this may wrap (normal codes stay on one line). */
+const LONG_CODE = 20
+const CODE_COLUMNS: ReadonlySet<BookingColumn> = new Set([
+  'sendingCostCenter',
+  'activityType',
+  'receiver',
+  'personnelNo'
+])
+
+function isLongCode(column: BookingColumn, value: string): boolean {
+  return CODE_COLUMNS.has(column) && value.length > LONG_CODE
 }
 
 function SourceRow({ item, columns }: { item: BookedItem; columns: BookingColumn[] }) {

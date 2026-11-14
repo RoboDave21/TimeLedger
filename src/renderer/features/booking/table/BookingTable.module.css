@@ -1,6 +1,8 @@
 /* The booking table card: toolbar, table with copy-a-column buttons, source rows, footer. */
 
 .card {
+  /* Lets the table switch its header layout by the card's width (@container below). */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   border: var(--border-hairline);
@@ -23,15 +25,62 @@
 }
 
 /* Narrower cells than the default table and headers that may wrap, so all
-   eight SAP columns fit at 1100 px without scrolling sideways. */
+   eight SAP columns fit at 1024 px without scrolling sideways. */
 .table th,
 .table td {
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-1-5);
 }
 
 .table th {
   white-space: normal;
   line-height: var(--leading-tight);
+}
+
+/* With room to spare, headers stay on one line. In a narrow card the copy
+   button may go below its label, so code columns stay as narrow as their
+   values and the Text column keeps its room. */
+@container (min-width: 60rem) {
+  .table th {
+    white-space: nowrap;
+  }
+}
+
+@container (max-width: 59.99rem) {
+  /* Only short columns chosen (see BookingTable): no stretching (and no 1 %
+   widths, which would stretch an auto-width table again). */
+  .table.compact {
+    width: auto;
+  }
+
+  .compact .sendingCostCenter,
+  .compact .activityType,
+  .compact .receiver,
+  .compact .hours,
+  .compact .unit,
+  .compact .personnelNo {
+    width: auto;
+    min-width: 4rem;
+  }
+
+  .head {
+    flex-wrap: wrap;
+  }
+}
+
+/* Only short columns chosen (see BookingTable): no stretching (and no 1 %
+   widths, which would stretch an auto-width table again). */
+.table.compact {
+  width: auto;
+}
+
+.compact .sendingCostCenter,
+.compact .activityType,
+.compact .receiver,
+.compact .hours,
+.compact .unit,
+.compact .personnelNo {
+  width: auto;
+  min-width: 4rem;
 }
 
 .head {
@@ -40,32 +89,47 @@
   gap: var(--space-0-5);
 }
 
-/* Copy-a-column buttons stay quiet until the header is hovered or focused. */
-.copyColumn {
+/* Copy-a-column buttons stay quiet (and small) until the header is hovered or focused. */
+.head .copyColumn {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
   opacity: 0.45;
   transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
-th:hover .copyColumn,
-.copyColumn:focus-visible {
+th:hover .head .copyColumn,
+.head .copyColumn:focus-visible {
   opacity: 1;
 }
 
 .expandCol {
-  width: 36px;
+  width: 30px;
   padding-right: 0;
-  padding-left: var(--space-1-5);
+  padding-left: var(--space-1);
 }
 
 .row {
   cursor: pointer;
 }
 
+/* Codes and numbers take only the room they need (width 1% = shrink to the
+   content), so Name and Text share all the remaining width. */
+.sendingCostCenter,
+.activityType,
+.receiver,
+.hours,
+.unit,
+.personnelNo {
+  width: 1%;
+}
+
 /* Long texts may wrap; codes and numbers stay on one line. */
 .name,
 .text {
-  min-width: 7rem;
+  min-width: 8rem;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 td.sendingCostCenter,
@@ -76,8 +140,19 @@ td.personnelNo {
   white-space: nowrap;
 }
 
-.hours {
-  width: 5rem;
+/* An unusually long code (see BookingRow) may wrap, so it does not push the
+   table wider than the card. */
+td.longCode {
+  min-width: 11rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Total row when Quantity is the first column: label and sum share the cell. */
+.totalCell {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .sourceRow td {

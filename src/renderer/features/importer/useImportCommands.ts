@@ -20,6 +20,7 @@ import {
 } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
+import { writtenDates } from './logic/appliedNote'
 import { gfosEntries } from './logic/gfosModel'
 import { setApplied, setExcel, setGfosText, setTextFieldOpen, useImportUi } from './state/importUi'
 
@@ -34,13 +35,8 @@ export interface ImportCommands {
 
 export function useImportCommands(): ImportCommands {
   const t = useT()
-  const undoAction = {
-    label: t('importer.undo'),
-    onClick: () => {
-      undo()
-      setApplied(null)
-    }
-  }
+  // The note hides by itself after undo (and comes back on redo).
+  const undoAction = { label: t('importer.undo'), onClick: () => void undo() }
 
   return {
     pasteFromClipboard: async () => {
@@ -75,7 +71,11 @@ export function useImportCommands(): ImportCommands {
       const count = entries.length
       setGfosText('')
       setTextFieldOpen(false)
-      setApplied({ source: 'gfos', first: entries[0]!.date, last: entries[count - 1]!.date })
+      setApplied({
+        source: 'gfos',
+        dates: writtenDates(entries.map((e) => e.date)),
+        days: getData().days
+      })
       toast.success(
         count === 1 ? t('importer.gfos.appliedOne') : t('importer.gfos.applied', { count }),
         { action: undoAction }
@@ -112,8 +112,10 @@ export function useImportCommands(): ImportCommands {
         return
       }
       setExcel({ status: 'idle' })
-      if (plan.firstDate && plan.lastDate)
-        setApplied({ source: 'excel', first: plan.firstDate, last: plan.lastDate })
+      if (plan.entries.length > 0) {
+        const dates = writtenDates(plan.entries.map((e) => e.date))
+        setApplied({ source: 'excel', dates, days: getData().days })
+      }
       toast.success(
         t('importer.excel.applied', {
           days: plan.entries.length,

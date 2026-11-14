@@ -10,6 +10,7 @@ import {
   warningText
 } from './excelSummary'
 import { gfosEntries, gfosModel, selectionState } from './gfosModel'
+import { importInEffect, writtenDates, type DaysDoc } from './appliedNote'
 
 const row = (date: string, start: string, end: string, note = ''): string =>
   [date, '1', '30T', '1234', date, '1', start, end, 'Doe', 'Jane', 'Montag', note, '1'].join('\t')
@@ -104,5 +105,29 @@ describe('excel summary', () => {
       'Spalte AA'
     )
     expect(profileFieldNames('de', ['lastName', 'personnelNo'])).toBe('Nachname, Personalnummer')
+  })
+})
+
+describe('importInEffect (the "written" note)', () => {
+  const before: DaysDoc = {}
+  const written: DaysDoc = { '2026': {} }
+  const later: DaysDoc = { '2026': {} }
+  const step = (days: DaysDoc) => ({ data: { days } })
+
+  it('is in effect right after the import and after later edits', () => {
+    expect(importInEffect(written, written, [step(before)])).toBe(true)
+    expect(importInEffect(written, later, [step(before), step(written)])).toBe(true)
+  })
+
+  it('is not in effect after undo or when all data was replaced', () => {
+    expect(importInEffect(written, before, [])).toBe(false)
+    expect(importInEffect(written, { '2026': {} }, [])).toBe(false)
+  })
+
+  it('sorts the written days and drops duplicates', () => {
+    expect(writtenDates(['2026-11-19', '2026-11-09', '2026-11-19'])).toEqual([
+      '2026-11-09',
+      '2026-11-19'
+    ])
   })
 })

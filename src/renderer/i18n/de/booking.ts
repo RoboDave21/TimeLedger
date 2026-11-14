@@ -8,8 +8,7 @@ export const booking: Messages['booking'] = {
     previous: 'Vorheriger Zeitraum',
     next: 'Nächster Zeitraum',
     from: 'Von',
-    to: 'Bis',
-    sapLabelTip: 'Der Zeitraum, wie er im SAP-Text steht'
+    to: 'Bis'
   },
   status: {
     none: 'Nicht gebucht',
@@ -63,12 +62,16 @@ export const booking: Messages['booking'] = {
     copyForSap: 'Für SAP kopieren',
     copied: '{count} Zeilen für SAP kopiert',
     copiedOne: '1 Zeile für SAP kopiert',
-    copyFailed: 'Kopieren nicht möglich: {error}',
+    copyFailed: 'Kopieren in die Zwischenablage nicht möglich. Bitte noch einmal versuchen.',
     markBooked: 'Als gebucht markieren',
     nothingToMark: 'In diesem Zeitraum ist nichts mehr zu buchen',
     markTitle: '{period} als gebucht markieren?',
     markMessage: '{lines} mit {hours} h werden als in SAP erfasst gespeichert.',
     markOnlyUnbooked: 'Gespeichert werden nur die noch nicht gebuchten Stunden.',
+    markNoReceiverOne:
+      '1 Zeile hat keinen Empfänger ({names}), SAP kann sie also nicht buchen. Sie wird trotzdem als gebucht markiert.',
+    markNoReceiver:
+      '{count} Zeilen haben keinen Empfänger ({names}), SAP kann sie also nicht buchen. Sie werden trotzdem als gebucht markiert.',
     markOverWarning:
       'In {weeks} sind mehr Stunden zugewiesen als gearbeitet. Solche Stunden dürfen nicht gebucht werden - bitte zuerst prüfen.',
     marked: '{period} als gebucht markiert',
@@ -128,9 +131,12 @@ export const booking: Messages['booking'] = {
     copyAgain: 'Erneut kopieren',
     takeBack: 'Buchung zurücknehmen',
     takeBackTitle: 'Buchung {period} zurücknehmen?',
-    takeBackText: 'Ihre Stunden gelten wieder als nicht gebucht. SAP selbst wird nicht geändert.',
+    takeBackText:
+      'Die Stunden dieser Buchung gelten wieder als nicht gebucht. SAP selbst wird nicht geändert.',
+    takeBackCorrectionsOne:
+      'Die später dafür gespeicherte Korrekturbuchung wird mit zurückgenommen.',
     takeBackCorrections:
-      'Später dafür gespeicherte Korrekturbuchungen werden mit zurückgenommen ({count}).',
+      'Die {count} später dafür gespeicherten Korrekturbuchungen werden mit zurückgenommen.',
     takenBack: 'Buchung {period} zurückgenommen',
     more: 'Buchungsaktionen'
   }

@@ -1,13 +1,16 @@
 /* Small text parts of the chart blocks. */
 
+/* When room is short the muted code gives way long before the name. */
 .name {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .code {
-  flex-shrink: 1;
+  flex: 0 1000 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-subtle);

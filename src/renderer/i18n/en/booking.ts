@@ -6,8 +6,7 @@ export const booking = {
     previous: 'Previous period',
     next: 'Next period',
     from: 'From',
-    to: 'To',
-    sapLabelTip: 'The period as it appears in the SAP text'
+    to: 'To'
   },
   status: {
     none: 'Not booked',
@@ -60,12 +59,16 @@ export const booking = {
     copyForSap: 'Copy for SAP',
     copied: 'Copied {count} lines for SAP',
     copiedOne: 'Copied 1 line for SAP',
-    copyFailed: 'Could not copy: {error}',
+    copyFailed: 'Could not copy to the clipboard. Please try again.',
     markBooked: 'Mark as booked',
     nothingToMark: 'Nothing left to book in this period',
     markTitle: 'Mark {period} as booked?',
     markMessage: '{lines} with {hours} h are recorded as entered in SAP.',
     markOnlyUnbooked: 'Only the hours not booked yet are recorded.',
+    markNoReceiverOne:
+      '1 line has no receiver ({names}), so SAP cannot book it. It is marked as booked anyway.',
+    markNoReceiver:
+      '{count} lines have no receiver ({names}), so SAP cannot book them. They are marked as booked anyway.',
     markOverWarning:
       'More hours are assigned than worked in {weeks}. Such hours must not be booked - check this first.',
     marked: '{period} marked as booked',
@@ -124,8 +127,9 @@ export const booking = {
     copyAgain: 'Copy again',
     takeBack: 'Take back this booking',
     takeBackTitle: 'Take back the booking {period}?',
-    takeBackText: 'Its hours count as not booked again. SAP itself is not changed.',
-    takeBackCorrections: 'Correcting entries made for it later are taken back too ({count}).',
+    takeBackText: 'The hours of this booking count as not booked again. SAP itself is not changed.',
+    takeBackCorrectionsOne: 'The correcting entry made for it later is taken back too.',
+    takeBackCorrections: 'The {count} correcting entries made for it later are taken back too.',
     takenBack: 'Booking {period} taken back',
     more: 'Booking actions'
   }

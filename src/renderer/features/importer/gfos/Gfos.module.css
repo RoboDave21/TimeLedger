@@ -135,7 +135,7 @@
 }
 
 .broken {
-  color: var(--color-danger-fg);
+  color: var(--color-warning-fg);
 }
 
 .open,

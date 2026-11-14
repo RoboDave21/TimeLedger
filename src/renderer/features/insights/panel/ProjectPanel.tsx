@@ -44,6 +44,7 @@ export function ProjectPanel({ model, projectId, categoriesById }: ProjectPanelP
     <Drawer
       open
       onClose={close}
+      className={styles.panel}
       title={name}
       subtitle={
         <span className={styles.subtitle}>

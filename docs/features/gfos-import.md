@@ -60,7 +60,8 @@ Import screen, tab **Clock times from GFOS** (the default tab). Code:
   amber badge "Changes stored times" (tooltip: hand corrections are replaced too) and
   its stored times are struck through. An interval without an end is shown as
   "open". A day with an interval that ends before it starts is marked "End before
-  start" and cannot be written. Unchanged days are only counted ("Show 3 unchanged
+  start" and cannot be written; badge and times use the warning (amber) colour, like
+  broken clock times everywhere (red is only for over-assignment). Unchanged days are only counted ("Show 3 unchanged
   days" expands them); skipped lines are behind "Show skipped lines" (line number,
   reason, text). Pasting again replaces the paste; the paste survives switching
   screens.
@@ -70,5 +71,11 @@ Import screen, tab **Clock times from GFOS** (the default tab). Code:
   and writes them with `applyDayEntries(entries, 'importClockTimes')` as one undo
   step, after generating missing holiday years of those dates (`ensureHolidayYears`,
   so targets are right). Then a toast with Undo, the paste is cleared and a note
-  "Clock times written for 9 - 13 Nov 2026" offers "Open in Timesheet" (first
-  written day).
+  offers "Open in Timesheet" (first written day). The note names exactly what was
+  written: up to three days one by one ("Clock times written for 9 Nov, 17 Nov, 19 Nov
+  2026."), more as a count ("... for 12 days within 2 - 19 Nov 2026."), never a range
+  that suggests days in between.
+- **The note shows only while the import is in effect** (`logic/appliedNote.ts`): it
+  keeps the days object the import wrote and hides as soon as that is no longer the
+  current data or an undo step before it - after undo (Ctrl+Z, the sidebar, the toast)
+  and after all data is replaced (e.g. "Load demo data"). Redo brings it back.

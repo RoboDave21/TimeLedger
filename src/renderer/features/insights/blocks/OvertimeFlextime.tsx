@@ -20,6 +20,7 @@ import {
 } from 'recharts'
 import type { Hc } from '@shared/types'
 import { useFormat, useT } from '@renderer/i18n'
+import { BAR_LABEL_H, barLabelY } from '../charts/barLabel'
 import { ChartFrame } from '../charts/ChartFrame'
 import { ChartLegend } from '../charts/ChartLegend'
 import { ChartTooltip, hoveredRow } from '../charts/ChartTooltip'
@@ -53,6 +54,7 @@ interface LabelProps {
   width?: number | string
   height?: number | string
   value?: unknown
+  index?: number
 }
 
 export function OvertimeFlextime({ model }: { model: InsightsModel }) {
@@ -93,16 +95,23 @@ export function OvertimeFlextime({ model }: { model: InsightsModel }) {
     )
   }
 
-  // Value above a positive bar, below a negative one.
-  const barLabel = ({ x, y, width, height, value }: LabelProps) => {
+  // Value above a positive bar, below a negative one (clear of the line's point).
+  const barLabel = ({ x, y, width, height, value, index }: LabelProps) => {
     const hc = Number(value)
     if (!hc) return null
     const top = Math.min(Number(y), Number(y) + Number(height))
     const bottom = Math.max(Number(y), Number(y) + Number(height))
+    const balance = index === undefined ? undefined : rows[index]?.balanceHc
+    const labelY =
+      balance === undefined || bottom === top
+        ? hc > 0
+          ? top - 5
+          : bottom + BAR_LABEL_H
+        : barLabelY(top, bottom, hc, balance)
     return (
       <text
         x={Number(x) + Number(width) / 2}
-        y={hc > 0 ? top - 5 : bottom + 12}
+        y={labelY}
         textAnchor="middle"
         className={styles.barLabel}
       >

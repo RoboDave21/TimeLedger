@@ -63,7 +63,9 @@ they may import (everything else there imports the features).
 4. Update `docs/CODEMAP.md`.
 
 The content area is a scroll container with page padding (`--space-5` top,
-`--space-6` sides). Set `fullBleed: true` for views that draw edge to edge (e.g. a
+`--space-6` sides). It always keeps the room of its vertical scrollbar
+(`scrollbar-gutter: stable`), so a page does not shift sideways when a scrollbar
+appears (e.g. when a section is expanded). Set `fullBleed: true` for views that draw edge to edge (e.g. a
 grid with its own sticky headers) and handle padding yourself.
 
 ## Top-bar slot

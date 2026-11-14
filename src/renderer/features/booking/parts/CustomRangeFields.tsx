@@ -16,11 +16,21 @@ export function CustomRangeFields({ period }: { period: BookingPeriod }) {
     <span className={styles.range}>
       <label className={styles.rangeField}>
         <span>{t('booking.period.from')}</span>
-        <DateInput size="sm" value={from} onChange={(d) => d && setPeriod(customPeriod(d, to))} />
+        <DateInput
+          size="sm"
+          aria-label={t('booking.period.from')}
+          value={from}
+          onChange={(d) => d && setPeriod(customPeriod(d, to))}
+        />
       </label>
       <label className={styles.rangeField}>
         <span>{t('booking.period.to')}</span>
-        <DateInput size="sm" value={to} onChange={(d) => d && setPeriod(customPeriod(from, d))} />
+        <DateInput
+          size="sm"
+          aria-label={t('booking.period.to')}
+          value={to}
+          onChange={(d) => d && setPeriod(customPeriod(from, d))}
+        />
       </label>
     </span>
   )

@@ -9,9 +9,15 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
 ## What the user sees
 
 - **Top bar:** Month (default) / Week / Day / Custom range, previous / next, and the
-  period's label exactly as it appears in the SAP text ("Oktober 2026", "KW34 August
-  2026", "21.08.2026"; `periodLabel` with `settings.booking.periodLanguage`). Below
-  1280 px window width the label is hidden there (the page heading shows it).
+  period's name in the **UI language** ("November 2026", "Week 46 November 2026",
+  "21.08.2026"; `usePeriodTitle` = `periodLabel` with the UI language). Below 1280 px
+  window width the name is hidden there (the page heading shows it).
+- **Which language where:** everything on the screen (heading, top bar, dialogs,
+  toasts, accessible names) uses the UI language. Only the booking text and what is
+  copied to SAP use the SAP period language from Settings
+  (`settings.booking.periodLanguage`, `model.table.periodLabel`), e.g. "Doe: October
+  2026" in the German UI when English is chosen there. The history shows each record's
+  stored label, i.e. the SAP text's period as it was booked.
   Switching the kind stays near the same dates: today if the period contains it,
   otherwise the period's first day; a custom range starts as the current range.
 - **Which period opens:** each time the screen is opened it picks the most recent
@@ -20,7 +26,7 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   month and **Book this week** (week menu) opens that ISO week
   (`goTo('booking', { date, periodKind: 'week' })`). The switch and the text below
   start from their defaults each time the screen opens.
-- **Header:** the period label as heading with its booking state (Not booked / Partly
+- **Header:** the period's name (UI language) as heading with its booking state (Not booked / Partly
   booked / Booked / Changed after booking), the dates (for a custom range: From / To
   fields instead) and the **Posting date** (last day of the period, "30.11.2026" as
   SAP expects it) with a copy button.
@@ -45,8 +51,19 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   contains that day". When the period reaches into today or the future: "hours may
   still change".
 - **The booking table** - exactly what "Copy for SAP" copies: the columns chosen in
-  Settings in SAP order with the SAP column labels, cells formatted with the SAP
-  decimal separator (even in the English UI), one row per project, plus the total.
+  Settings in SAP order, labelled in the UI language (German uses SAP's own field
+  names "SendStelle", "SLstArt", "Empfänger-PSP-Element", "Menge", "ME", "PersNr";
+  English uses "Sending cost center", "Activity type", "Receiver", "Hours", "Unit",
+  "Personnel no."), cells formatted with the SAP decimal separator (even in the English
+  UI), one row per project, plus the total. The optional header row of "Copy for SAP"
+  uses the same labels as the table, so in the English UI it is English.
+  **Column widths:** codes and numbers take only the room they need, Name and Text
+  share the rest (they wrap, codes stay on one line). In a narrow card (below about
+  960 px, i.e. a small window) the column headers may wrap and the copy button moves
+  below its label, so all columns fit at 1024 px without scrolling sideways. A code
+  longer than 20 characters may wrap too. When neither Name nor Text is chosen, the
+  table keeps to its columns instead of filling the card; when Quantity is the first
+  column, the total's label sits in the same cell as the sum.
   **Change format** opens Settings > SAP booking format. Every column header has a
   quiet copy button for just that column (one value per line). A row (click, or its
   chevron button) expands to the days and whole-week entries its hours come from;
@@ -62,17 +79,23 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   applies.
 - **Copy for SAP** (primary) copies the table as tab-separated text (`bookingToTsv`,
   honouring columns, separator and header row) and confirms "Copied 7 lines for SAP".
+  If the clipboard cannot be written, a plain translated message says so (never the
+  browser's own error text).
 - **Mark as booked** asks first (period, number of lines, total; the over-assignment
   warning when there is one; "only the hours not booked yet are recorded" when the
-  switch is off), then stores a `BookingRecord` (`createBookingRecord` +
+  switch is off; how many lines have no receiver and which projects - SAP cannot take
+  them, but marking stays possible), then stores a `BookingRecord` (`createBookingRecord` +
   `addBookingRecord`, one undo step) and shows a toast with **Undo**. It always
   records only the hours not booked yet, with the text override applied. Disabled
   when nothing is left to book.
 - **Empty table:** "No hours on projects in this period" (with **Open Timesheet**) or
   "Everything in this period is booked" (turn the switch off to see the table again).
+  Then the text field, **Mark as booked** and **Copy for SAP** are not shown at all -
+  the empty state is the reason.
 - **History:** every booking record, newest first: period, *Correction* badge for
-  correcting records, when it was marked, lines and total. Expands to the stored
-  lines. **Copy again** copies the stored lines with the current format settings.
+  correcting records, when it was marked, lines and total. A click anywhere on the row
+  head (or its chevron button, the keyboard control) expands it to the stored lines;
+  in a small window the two buttons move to a second line of the row. **Copy again** copies the stored lines with the current format settings.
   **Take back this booking** (confirm) removes the record so its hours count as not
   booked again; correcting records made for it later are taken back with it (the
   confirmation says so). One undo step, toast with Undo.
@@ -86,6 +109,7 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
 | Header, figures, notes, text field, custom range | `parts/BookingHeader.tsx`, `parts/BookingFigures.tsx`, `parts/PeriodNotes.tsx`, `parts/BookingTextField.tsx`, `parts/CustomRangeFields.tsx`, `parts/parts.module.css` |
 | Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
 | Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/BookingTable.module.css` |
+| Period name in the UI language | `usePeriodTitle.ts` |
 | History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/BookingHistory.module.css` |
 | What the buttons do (copy, mark, accept, take back) | `useBookingCommands.ts` |
 | Model hook (memoised per data change) | `useBookingModel.ts` |

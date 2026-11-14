@@ -66,7 +66,8 @@ export const importer = {
     applyNone: 'Nothing selected',
     applied: '{count} days written',
     appliedOne: '1 day written',
-    appliedBanner: 'Clock times written for {range}.'
+    appliedBannerDays: 'Clock times written for {dates}.',
+    appliedBannerCount: 'Clock times written for {count} days within {range}.'
   },
   excel: {
     title: 'Import your old Excel workbook',
@@ -103,7 +104,7 @@ export const importer = {
     keepDays: 'Keep my days',
     replaceDays: 'Replace with Excel',
     hoursValue: '{hours} h on projects, vacation days: {vacation}, flextime days: {flextime}',
-    holidaysValue: '{count} added',
+    holidaysValue: '{count} new',
     holidaysNone: 'all already there',
     profileFills: 'Fills: {fields}',
     profileNothing: 'nothing to fill',

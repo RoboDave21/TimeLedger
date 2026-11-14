@@ -3,21 +3,15 @@
  * spans two months appears in both, each time with only that month's days),
  * the month totals for the month panel (the owner's Worked / Target / Absence
  * / Overtime and what will be booked in SAP, week-level hours included), the
- * project colours (ranked by hours in the month) and the state of each
+ * project colours (stable, see useProjectColors) and the state of each
  * segment for choosing which weeks start expanded.
  */
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { endOfMonth, toIsoDate, weekSegmentsOfMonth, type WeekSegment } from '@shared/calendar'
 import { combineSegments, summarizeSegmentDays, type PeriodSummary } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
-import { projectColorMap } from '@renderer/common'
-import {
-  entryOf,
-  useAppStore,
-  useBookedIndex,
-  useRangeComputed,
-  useSettings
-} from '@renderer/data'
+import { useProjectColors } from '@renderer/common'
+import { entryOf, useAppStore, useBookedIndex, useRangeComputed, useSettings } from '@renderer/data'
 import type { WeekState } from '../logic/expandedWeeks'
 
 export interface MonthModel {
@@ -30,16 +24,14 @@ export interface MonthModel {
   to: IsoDate
   /** Calendar month: time figures, projects, on projects, rest, share, booked. */
   summary: PeriodSummary
-  /** projectId -> CSS colour; same identity while the ranking stays the same. */
-  colors: Map<string, string>
+  /** projectId -> CSS colour (stable per project); same identity while no colour changes. */
+  colors: ReadonlyMap<string, string>
   weekStates: WeekState[]
   /** Some Saturday or Sunday of the month holds data (narrow extra columns). */
   weekendData: boolean
   /** Some week segment of the month was changed after booking in SAP (amber mark). */
   changedAfterBooking: boolean
 }
-
-const NO_HOURS = new Map<string, number>()
 
 export function useMonthModel(year: number, month: number): MonthModel {
   const segments = useMemo(() => weekSegmentsOfMonth(year, month), [year, month])
@@ -51,6 +43,7 @@ export function useMonthModel(year: number, month: number): MonthModel {
   const days = useAppStore((s) => s.data.days)
   const weekDoc = useAppStore((s) => s.data.weekAllocations)
   const booked = useBookedIndex()
+  const colors = useProjectColors()
 
   const figures = useMemo(() => {
     const byDate = new Map(computed.map((d) => [d.date, d]))
@@ -83,17 +76,11 @@ export function useMonthModel(year: number, month: number): MonthModel {
         workedHc: s.workedHc,
         fullyBooked: s.booking === 'booked'
       }))
-    const monthHours = new Map(summary.byProject.map((p) => [p.projectId, p.totalHc]))
     const weekendData = computed.some((d) => d.isWeekend && d.hasData)
-    const colors = projectColorMap(monthHours, NO_HOURS)
     const changedAfterBooking = list.some((s) => s.booking === 'changed')
-    return { summary, weekStates, weekendData, colors, shown, changedAfterBooking }
+    return { summary, weekStates, weekendData, shown, changedAfterBooking }
   }, [computed, days, weekDoc, booked, segments, showWeekends])
   const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
-
-  // Keep the colour map's identity while nothing changes, so memoised weeks do not re-render.
-  const colorsRef = useRef(figures.colors)
-  if (!sameMap(colorsRef.current, figures.colors)) colorsRef.current = figures.colors
 
   return {
     segments: figures.shown,
@@ -101,15 +88,9 @@ export function useMonthModel(year: number, month: number): MonthModel {
     from,
     to,
     summary: figures.summary,
-    colors: colorsRef.current,
+    colors,
     weekStates: figures.weekStates,
     weekendData: figures.weekendData,
     changedAfterBooking: figures.changedAfterBooking
   }
-}
-
-function sameMap(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string>): boolean {
-  if (a.size !== b.size) return false
-  for (const [k, v] of a) if (b.get(k) !== v) return false
-  return true
 }

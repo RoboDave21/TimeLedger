@@ -125,6 +125,10 @@ Tab-separated text, rows joined by `\r\n`, so it pastes into the SAP grid. Colum
 are `settings.booking.copyColumns`, always in SAP order (name, sending cost center,
 activity type, receiver, hours, unit, personnel no., text). Hours use the configured
 decimal separator with trailing zeros removed (`50,5`, `7`, `8,33`). Tabs and line
-breaks inside cells are replaced by spaces. An optional header row uses the English
-column labels. `bookingColumnToText` copies a single column, one value per line
+breaks inside cells are replaced by spaces. An optional header row uses the labels
+passed in; the Booking screen passes the table's labels in the UI language
+(`useBookingColumnLabels`: German = SAP field names, English = "Sending cost center",
+"Activity type", "Receiver", "Hours", "Unit", "Personnel no."), so in the English UI
+the copied header row is English. Without labels (`BOOKING_COLUMN_LABELS`) it is
+English too. `bookingColumnToText` copies a single column, one value per line
 (for entering SAP column by column).

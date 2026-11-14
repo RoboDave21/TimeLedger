@@ -19,12 +19,14 @@
   margin: var(--space-3) var(--space-6) 0;
 }
 
-/* The view's scroll container. */
+/* The view's scroll container. The scrollbar's room is always kept, so the
+   page does not shift sideways when a scrollbar appears or disappears. */
 .content {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .padded {

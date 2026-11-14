@@ -12,6 +12,7 @@ import type { BookingModel } from '../logic/bookingModel'
 import { BookingTextField } from '../parts/BookingTextField'
 import { setOnlyUnbooked, useBookingUi } from '../state/bookingUi'
 import { useBookingCommands } from '../useBookingCommands'
+import { usePeriodTitle } from '../usePeriodTitle'
 import { BookingTable } from './BookingTable'
 import styles from './BookingTable.module.css'
 
@@ -27,6 +28,7 @@ export function BookingTableCard({
   const commands = useBookingCommands()
   const { table, empty } = model
   const nothingToMark = model.toRecord.lines.length === 0
+  const title = usePeriodTitle(period)
 
   const unbookedSwitch = (
     <Switch
@@ -39,10 +41,7 @@ export function BookingTableCard({
   )
 
   return (
-    <section
-      className={styles.card}
-      aria-label={t('booking.table.label', { period: table.periodLabel })}
-    >
+    <section className={styles.card} aria-label={t('booking.table.label', { period: title })}>
       <div className={styles.toolbar}>
         {model.unbookedSwitchMatters ? (
           unbookedSwitch
@@ -81,7 +80,7 @@ export function BookingTableCard({
           }
         />
       ) : (
-        <BookingTable model={model} />
+        <BookingTable model={model} title={title} />
       )}
 
       {!empty && (
@@ -93,7 +92,7 @@ export function BookingTableCard({
                 <Button
                   icon={CheckCheck}
                   disabled={nothingToMark}
-                  onClick={() => void commands.markBooked(model)}
+                  onClick={() => void commands.markBooked(model, title)}
                 >
                   {t('booking.actions.markBooked')}
                 </Button>

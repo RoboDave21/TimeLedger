@@ -43,7 +43,9 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
     return sortRows(visible, sort, name, (id) => rank.get(id) ?? categories.length)
   }, [model.projects, categoryId, query, sort, categories, unknown])
   const totals = tableTotals(rows, model.total.workedHc)
-  const date = (d: string): string => fmt.dayMonthYear(d)
+  // Within one year the year adds nothing (and costs a column's width).
+  const oneYear = model.range.from.slice(0, 4) === model.range.to.slice(0, 4)
+  const date = (d: string): string => (oneYear ? fmt.dayAndMonth(d) : fmt.dayMonthYear(d))
 
   return (
     <Card

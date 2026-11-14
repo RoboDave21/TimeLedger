@@ -209,10 +209,11 @@ moves below the weeks.
 
 ### Project colours
 
-Split bars, row dots and the month panel use the same colour for the same project:
-projects are ranked by hours in the selected calendar month (projects only in the shown
-weeks' neighbouring days come after them); the top 8 get distinct colours, the others
-share a neutral "other" colour. See `docs/DESIGN.md` ("Project colours").
+Split bars, row dots and the month panel use the same colour for the same project,
+and a project keeps it: in every month, on every screen and while hours are typed.
+Projects used in the same month get different colours as far as the palette of 8
+allows; a project without any hours (e.g. a row just added) shows the neutral "other"
+colour until it gets hours. The rule is in `docs/DESIGN.md` ("Project colours").
 
 ### Keyboard
 
@@ -357,7 +358,7 @@ Shared logic used here (`@shared`): `weekSegmentsOfMonth`, `weekSegmentOf`,
 data actions `setWeekAllocation`, `fillWeekRemaining`, `applyLikeLastWeek`,
 `clearWeekAllocations`; `recentProjectIds` (`stats/projectUsage.ts`,
 for the picker's "Recent", computed only while the picker is open); `assignProjectColors`
-(`stats/projectColors.ts`, mapped to tokens by `projectColorMap` in `@renderer/common`).
+(`stats/projectColors.ts`, mapped to tokens by `useProjectColors` in `@renderer/common`).
 
 **Where state lives**
 
@@ -379,7 +380,7 @@ for the picker's "Recent", computed only while the picker is open); `assignProje
 - Each week subscribes only to its own 7 entries plus the 7 days before with a shallow
   compare, so an edit re-renders at most the weeks that include that day. Weeks,
   project rows and cells are memoised; a cell's props are primitives.
-- The colour map keeps its identity while the ranking does not change.
+- The colour map keeps its identity while no project's colour changes.
 - The month model and the year marks compute the month / year once per edit (cheap).
 
 **Column widths:** set in `TimesheetView.module.css` from the width of the weeks card

@@ -1,17 +1,18 @@
 /**
  * Period controls in the app's top bar: Month / Week / Day / Custom range,
- * previous / next, and the period's label as SAP will see it in the text
- * (hidden on narrow windows; the page heading shows it too). The dates of a
- * custom range are edited in the page header (CustomRangeFields).
+ * previous / next, and the period's name in the UI language (hidden on narrow
+ * windows; the page heading shows it too). The dates of a custom range are
+ * edited in the page header (CustomRangeFields).
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { periodLabel, shiftPeriod, type BookingPeriod, type PeriodKind } from '@shared/booking'
+import { shiftPeriod, type BookingPeriod, type PeriodKind } from '@shared/booking'
 import { TopBarActions } from '@renderer/common'
-import { useSettings, useToday } from '@renderer/data'
+import { useToday } from '@renderer/data'
 import { useT } from '@renderer/i18n'
-import { IconButton, SegmentedControl, Tooltip } from '@renderer/ui'
+import { IconButton, SegmentedControl } from '@renderer/ui'
 import { switchPeriodKind } from './logic/periodNav'
 import { setPeriod } from './state/bookingUi'
+import { usePeriodTitle } from './usePeriodTitle'
 import styles from './BookingView.module.css'
 
 const KINDS: PeriodKind[] = ['month', 'week', 'day', 'custom']
@@ -19,7 +20,7 @@ const KINDS: PeriodKind[] = ['month', 'week', 'day', 'custom']
 export function BookingTopBar({ period }: { period: BookingPeriod }) {
   const t = useT()
   const today = useToday()
-  const language = useSettings().booking.periodLanguage
+  const title = usePeriodTitle(period)
 
   return (
     <TopBarActions>
@@ -41,11 +42,7 @@ export function BookingTopBar({ period }: { period: BookingPeriod }) {
             label={t('booking.period.previous')}
             onClick={() => setPeriod(shiftPeriod(period, -1))}
           />
-          <Tooltip content={t('booking.period.sapLabelTip')}>
-            <span className={styles.periodLabel} tabIndex={0}>
-              {periodLabel(period, language)}
-            </span>
-          </Tooltip>
+          <span className={styles.periodLabel}>{title}</span>
           <IconButton
             size="sm"
             icon={ChevronRight}

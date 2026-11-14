@@ -73,3 +73,36 @@ segments).
   1100 px two date fields next to the period kinds pushed the status chips out.
 - **Record timestamps are local time without a zone** ("2026-11-13T16:05:00"), as the
   demo data already did; timestamps with a zone are converted for display.
+
+## 2026-11-14 - Fixes from the full app test
+
+- **Screen language vs. SAP language.** The heading, the top-bar name, dialogs and
+  toasts now use the UI language (`usePeriodTitle`); only the booking text and the
+  copied lines use the SAP period language. Before, the German UI showed "October
+  2026" as heading when English was chosen for SAP, which read as a translation miss.
+  The top-bar tooltip "the period as it appears in the SAP text" was removed with it.
+  History rows keep showing the stored label (it is part of the record).
+- **Column widths at 1024 px.** Codes and numbers shrink to their content (`width: 1%`)
+  and Name and Text share the rest; in a narrow card (`@container`, below 60rem) the
+  headers may wrap and the column copy button goes below its label. That frees about
+  90 px, enough for all eight German columns at 1024 px without a sideways scrollbar,
+  and every demo row stays on one line at 1024 and 1280. The copy buttons are 22 px
+  instead of 26 px. A code longer than 20 characters may wrap (min 11rem) instead of
+  pushing the table wider; at 1024 px a 40-character cost center then takes three
+  lines, at 1280 px two.
+- **Only short columns chosen:** the table no longer fills the card (`width: auto`
+  without the 1 % widths, which would stretch it again), and with Quantity as the first
+  column the "Total" label shares the sum's cell (before, `colSpan={0}` added a stray
+  cell and pushed the sum to the far edge).
+- **History rows** expand on a click anywhere on the row head, like booking table rows;
+  the chevron stays the keyboard control. In a narrow list (`@container`, below 56rem)
+  the two buttons move to a second line instead of running past the card.
+- **Lines without a receiver** can still be marked as booked (owner decision), but the
+  confirmation now says how many lines and which projects SAP cannot take.
+- **Nothing to book:** with 0 h on projects (or everything booked) the empty state
+  replaces the table, and the text field and both actions are not shown - that already
+  was the behaviour, so nothing changed here.
+- **Header row in English:** checked, not changed: the copied header row uses the
+  table's labels in the UI language (English UI: "Sending cost center", ...). The docs
+  said "English column labels" (booking-logic.md) and "SAP column labels" (booking.md);
+  both now describe what the code does.

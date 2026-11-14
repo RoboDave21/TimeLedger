@@ -73,8 +73,8 @@
 
   /*
    * Project palette: categorical colours for split bars, row dots and charts.
-   * Slots are given by rank of hours (src/shared/stats/projectColors.ts); no
-   * meaning beyond "same project, same colour". Projects beyond 8 share "other".
+   * Each project keeps its slot (src/shared/stats/projectColors.ts); no meaning
+   * beyond "same project, same colour". "other" = a project without hours.
    */
   --color-project-1: #3b6fb6; /* blue */
   --color-project-2: #e08a2c; /* orange */

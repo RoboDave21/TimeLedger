@@ -70,7 +70,8 @@ export const importer: Messages['importer'] = {
     applyNone: 'Nichts ausgewählt',
     applied: '{count} Tage geschrieben',
     appliedOne: '1 Tag geschrieben',
-    appliedBanner: 'Zeiten für {range} geschrieben.'
+    appliedBannerDays: 'Zeiten für {dates} geschrieben.',
+    appliedBannerCount: 'Zeiten für {count} Tage im Zeitraum {range} geschrieben.'
   },
   excel: {
     title: 'Alte Excel-Arbeitsmappe importieren',
@@ -107,7 +108,7 @@ export const importer: Messages['importer'] = {
     keepDays: 'Meine Tage behalten',
     replaceDays: 'Durch Excel ersetzen',
     hoursValue: '{hours} h auf Projekten, Urlaubstage: {vacation}, Zeitausgleichstage: {flextime}',
-    holidaysValue: '{count} hinzugefügt',
+    holidaysValue: '{count} neu',
     holidaysNone: 'alle schon vorhanden',
     profileFills: 'Ergänzt: {fields}',
     profileNothing: 'nichts zu ergänzen',

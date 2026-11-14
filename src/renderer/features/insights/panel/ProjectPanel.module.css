@@ -1,5 +1,11 @@
 /* The project side panel: subtitle, three figures, hours per month. */
 
+/* Below the top bar, so the Flextime and Vacation chips stay visible (like the
+   Timesheet's day panel). */
+.panel {
+  top: var(--topbar-h);
+}
+
 .subtitle {
   display: inline-flex;
   align-items: center;

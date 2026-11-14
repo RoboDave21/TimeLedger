@@ -1,8 +1,7 @@
 /**
- * Head of the Booking screen: the period as SAP will see it, its dates (the
+ * Head of the Booking screen: the period's name (UI language), its dates (the
  * From / To fields for a custom range) and booking state, and the suggested
- * posting date (last day of the period) with
- * a copy button.
+ * posting date (last day of the period) with a copy button.
  */
 import { Copy } from 'lucide-react'
 import type { BookingPeriod, DayBookingStatus } from '@shared/booking'
@@ -13,6 +12,7 @@ import { Badge, IconButton, Tooltip, type Tone } from '@renderer/ui'
 import type { BookingModel } from '../logic/bookingModel'
 import { postingDate } from '../logic/periodNav'
 import { useBookingCommands } from '../useBookingCommands'
+import { usePeriodTitle } from '../usePeriodTitle'
 import { CustomRangeFields } from './CustomRangeFields'
 import styles from './parts.module.css'
 
@@ -36,12 +36,13 @@ export function BookingHeader({ period, model }: { period: BookingPeriod; model:
   const fmt = useFormat()
   const commands = useBookingCommands()
   const posting = postingDate(period)
+  const title = usePeriodTitle(period)
   const { from, to } = period.range
   return (
     <header className={styles.header}>
       <div className={styles.titleBlock}>
         <div className={styles.titleLine}>
-          <h2 className={styles.title}>{model.table.periodLabel}</h2>
+          <h2 className={styles.title}>{title}</h2>
           <Badge tone={STATUS_TONE[model.status]}>{t(`booking.status.${model.status}`)}</Badge>
         </div>
         {period.kind === 'custom' ? (

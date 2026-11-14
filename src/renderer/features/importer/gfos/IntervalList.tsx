@@ -1,7 +1,7 @@
 /**
  * Clock intervals of a day in one line: "07:38-16:50 · 17:15-19:13 Home office".
  * An interval without an end is shown as open; a broken one (end before start)
- * in the danger colour.
+ * in the warning (amber) colour, like broken clock times everywhere.
  */
 import type { IntervalKind, TimeInterval } from '@shared/types'
 import { useFormat, useT, type MessageKey } from '@renderer/i18n'
