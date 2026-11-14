@@ -6,12 +6,12 @@
  */
 import { goTo } from '@renderer/app/navStore'
 import type { Category } from '@shared/types'
-import { CategoryDot, HoursValue } from '@renderer/common'
+import { CategoryDot, HoursValue, useProjectColors } from '@renderer/common'
 import { categoryDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Badge, Button, Drawer } from '@renderer/ui'
 import { Archive, FolderOpen } from 'lucide-react'
 import { BarList } from '../charts/BarList'
-import { categoryColor } from '../charts/chartTheme'
+import { categoryColor, projectChartColor } from '../charts/chartTheme'
 import { projectSeries } from '../logic/buckets'
 import type { InsightsModel } from '../logic/insightsModel'
 import { openProjectPanel } from '../state/insightsUi'
@@ -27,13 +27,14 @@ export function ProjectPanel({ model, projectId, categoriesById }: ProjectPanelP
   const t = useT()
   const fmt = useFormat()
   const lang = useLanguage()
+  const colors = useProjectColors()
   const row = model.projects.find((p) => p.projectId === projectId)
   const close = (): void => openProjectPanel(null)
   if (!row) return null
 
   const name = row.project?.name ?? t('common.unknownProject')
   const category = categoriesById.get(row.categoryId)
-  const color = categoryColor(row.categoryId, categoriesById)
+  const color = projectChartColor(row.projectId, colors)
   // From the project's first month with hours on (a project started in July
   // does not need January to June).
   const series = projectSeries(model.months, row.projectId)
@@ -48,7 +49,7 @@ export function ProjectPanel({ model, projectId, categoriesById }: ProjectPanelP
       title={name}
       subtitle={
         <span className={styles.subtitle}>
-          <CategoryDot color={color} />
+          <CategoryDot color={categoryColor(row.categoryId, categoriesById)} />
           {category ? categoryDisplayName(category, lang) : t('insights.noCategory')}
           {row.project?.code && <span className={styles.code}>{row.project.code}</span>}
         </span>

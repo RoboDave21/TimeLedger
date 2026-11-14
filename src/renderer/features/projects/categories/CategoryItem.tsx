@@ -5,10 +5,10 @@
  */
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import type { Category } from '@shared/types'
+import { ColourPicker } from '@renderer/common'
 import { moveCategory, updateCategory } from '@renderer/data'
 import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
 import { CommitTextInput, IconButton, Switch } from '@renderer/ui'
-import { ColourPicker } from './ColourPicker'
 import styles from './CategoriesDialog.module.css'
 
 export interface CategoryItemProps {
@@ -42,7 +42,7 @@ export function CategoryItem({
         <ColourPicker
           value={category.color}
           label={t('projects.categories.colour', { name })}
-          onChange={(color) => updateCategory(category.id, { color })}
+          onChange={(color) => color && updateCategory(category.id, { color })}
         />
         <CommitTextInput
           size="sm"

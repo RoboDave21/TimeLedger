@@ -439,3 +439,11 @@ figures):
   panel; confirming also removes worked hours taken from the time system; a
   whole-day absence day shows its name in the week instead of a badge and no rest
   figure.
+
+## 2026-11-14 - Project colours: creation-order slots replaced
+
+The stable slot rule for project colours (creation order + shared months) is
+replaced by the owner's own choice with the category colour as default; see
+`docs/history/projects.md` (2026-11-14). Vacation and sick can now be clock-time
+lines in the day panel ("12:00-16:15 Vacation"); the rules are in
+`docs/history/time-rules.md` (2026-11-14).

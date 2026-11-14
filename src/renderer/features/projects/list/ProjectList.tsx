@@ -8,6 +8,7 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
 import type { Project } from '@shared/types'
+import { useProjectColors } from '@renderer/common'
 import { useT } from '@renderer/i18n'
 import { useContextMenu, type MenuEntry } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
@@ -28,6 +29,7 @@ export interface ProjectListProps {
 
 export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProps) {
   const t = useT()
+  const colors = useProjectColors()
   const collapsed = useProjectsUi((s) => s.collapsed)
   const ctx = useContextMenu()
   const ids = useMemo(() => visibleRowIds(groups, collapsed), [groups, collapsed])
@@ -124,6 +126,7 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
                     key={row.project.id}
                     row={row}
                     hint={hints.get(row.project.id)}
+                    color={colors.get(row.project.id)}
                     tabbable={row.project.id === tabbableId}
                     onFocus={() => setFocusId(row.project.id)}
                     onOpen={() => onOpen(row.project)}

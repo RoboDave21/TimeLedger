@@ -67,8 +67,9 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
   return (
     <section className={panel.section}>
       <h4 className={panel.sectionTitle}>{t('day.result.title')}</h4>
-      {/* A day without clock times (e.g. whole-day vacation) skips the stamping lines. */}
-      {intervals.length > 0 && (
+      {/* A day without clock times (e.g. whole-day vacation) skips the stamping lines;
+          so does a day whose times are all vacation / sick (nothing is clocked as work). */}
+      {intervals.some((iv) => iv.kind !== 'vacation' && iv.kind !== 'sick') && (
         <div className={styles.table}>
           <Line label={t('day.result.clocked')}>{fmt.duration(clocked)}</Line>
           {day.frameCutMin > 0 && (

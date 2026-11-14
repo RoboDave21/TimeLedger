@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { exampleBookingText, periodForMonth, periodLabel } from '@shared/booking'
 import type { Category } from '@shared/types'
+import { nextFreeColor } from '@renderer/common'
 import {
   addCategory,
   deleteCategory,
@@ -18,7 +19,6 @@ import {
 } from '@renderer/data'
 import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
 import { Button, Modal, toast } from '@renderer/ui'
-import { nextFreeColor } from '../logic/categoryPalette'
 import { CategoryItem } from './CategoryItem'
 import styles from './CategoriesDialog.module.css'
 

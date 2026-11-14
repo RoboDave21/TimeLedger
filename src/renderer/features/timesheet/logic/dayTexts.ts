@@ -6,7 +6,7 @@
 import type { DayComputed, DayIssue } from '@shared/rules'
 import type { DayEntry, Hc, Language, TimeRules } from '@shared/types'
 import { formatFor, holidayDisplayName, translate, type MessageKey } from '@renderer/i18n'
-import { absenceLabel } from './dayKinds'
+import { absenceLabel, dayKindLabel, INTERVAL_KIND } from './dayKinds'
 import { dayRuleNotes } from './ruleNotes'
 
 const PROBLEM_KEYS: Partial<Record<DayIssue, MessageKey>> = {
@@ -54,8 +54,13 @@ export function dayDetailLines(
   const lines: string[] = []
   const intervals = entry?.intervals ?? []
   if (intervals.length > 0) {
+    // Part of a day as vacation / sick leave is named after its times.
     const times = intervals
-      .map((iv) => `${f.clock(iv.start)}-${iv.end === null ? '...' : f.clock(iv.end)}`)
+      .map((iv) => {
+        const span = `${f.clock(iv.start)}-${iv.end === null ? '...' : f.clock(iv.end)}`
+        const away = iv.kind === 'vacation' || iv.kind === 'sick'
+        return away ? `${span} ${dayKindLabel(lang, INTERVAL_KIND[iv.kind])}` : span
+      })
       .join(', ')
     lines.push(day.homeOffice ? t('day.texts.homeOffice', { times }) : times)
   }

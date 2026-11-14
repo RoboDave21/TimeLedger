@@ -81,6 +81,9 @@ export function stampingKind(label: string): IntervalKind | null {
   if (/^home\s*office|^homeoff|^telearb/i.test(text)) return 'homeoffice'
   if (/^arzt|^beh[oö]rd|^doctor/i.test(text)) return 'paidAbsence'
   if (/^zeitausgl|^gleitz|^glz\b/i.test(text)) return 'flextime'
+  // Part of a day as vacation / sick leave ("12:00-16:15 Urlaub").
+  if (/^urlaub/i.test(text)) return 'vacation'
+  if (/^krank/i.test(text)) return 'sick'
   return null
 }
 

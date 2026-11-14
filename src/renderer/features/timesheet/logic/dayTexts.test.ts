@@ -64,6 +64,16 @@ describe('dayDetailLines', () => {
   })
 })
 
+describe('dayDetailLines with vacation as clock time', () => {
+  it('names the vacation interval after its times', () => {
+    const date = '2026-11-10'
+    const entry = dayEntry(date, [iv('07:45', '12:00'), iv('12:00', '16:15', 'vacation')])
+    const lines = dayDetailLines('en', day(date, entry), entry, data.settings.timeRules)
+    expect(lines[0]).toBe('07:45-12:00, 12:00-16:15 Vacation')
+    expect(lines).toContain('Worked 4.25 h, target 4.25 h')
+  })
+})
+
 describe('dayOvertimeHc', () => {
   it('is worked minus target of a day with time data, also when it is zero', () => {
     const date = '2026-11-10'

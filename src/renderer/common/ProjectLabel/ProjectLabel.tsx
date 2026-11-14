@@ -3,6 +3,7 @@ import type { Category, Project } from '@shared/types'
 import { useCategoriesById } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
+import { useProjectColors } from '../ProjectColor/projectColor'
 import { CategoryDot } from './CategoryDot'
 import styles from './ProjectLabel.module.css'
 
@@ -12,13 +13,14 @@ export interface ProjectLabelProps {
   category?: Category
   /** Show the SAP code after the name in muted text (default true). */
   showCode?: boolean
-  /** Hide the category dot. */
+  /** Hide the colour dot. */
   hideDot?: boolean
   className?: string
 }
 
 /**
- * How a project is shown everywhere: category dot, name, muted code. Long names
+ * How a project is shown everywhere: colour dot (the project's colour, the
+ * category in its tooltip), name, muted code. Long names
  * are cut with "…" (full text in the tooltip). Archived projects are muted and
  * get an archive icon.
  */
@@ -30,6 +32,7 @@ export function ProjectLabel({
   className
 }: ProjectLabelProps) {
   const categories = useCategoriesById()
+  const colors = useProjectColors()
   const t = useT()
   const cat = category ?? categories.get(project.categoryId)
   const archived = project.status === 'archived'
@@ -37,7 +40,7 @@ export function ProjectLabel({
   const full = archived ? t('ui.projects.archivedSuffix', { label: named }) : named
   return (
     <span className={cx(styles.label, archived && styles.archived, className)} title={full}>
-      {!hideDot && <CategoryDot category={cat} />}
+      {!hideDot && <CategoryDot category={cat} color={colors.get(project.id)} />}
       <span className={styles.name}>{project.name}</span>
       {showCode && project.code && <span className={styles.code}>{project.code}</span>}
       {archived && (

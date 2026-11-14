@@ -98,7 +98,7 @@ export function demoSapPeriod(
     const day = computeDay(extra.date, { ...entry, intervals: [...entry.intervals, added] }, ctx)
     extra.stampings.push({ ...added, label: '' })
     extra.creditedHc = day.workedHc
-    extra.workedUncutHc = uncutOf(day)
+    extra.workedUncutHc = uncutOf(day, entry)
     extra.flexHc = day.flexDeltaHc
   }
   // Two days where SAP has home office for an office interval (same times): "take kinds".

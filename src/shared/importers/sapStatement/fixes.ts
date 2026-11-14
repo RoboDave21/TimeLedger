@@ -8,14 +8,34 @@ import type { CarryOverFix, KindChange, MissingPayout, PeriodCheck } from './che
  * the store applies these when the user clicks, one undo step each.
  */
 
-/** "Take times from SAP": replaces the day's clock intervals; project hours, absence, note stay. */
+/**
+ * A part-day vacation or sick absence (hours only) gives way when the day's
+ * intervals now hold that kind as clock time ("12:00-16:15 Vacation" from
+ * SAP): otherwise the day would count it twice. Everything else stays.
+ */
+export function withoutReplacedAbsence(entry: DayEntry): DayEntry {
+  const absence = entry.absence
+  if (!absence || absence.hc === undefined) return entry
+  if (absence.type !== 'vacation' && absence.type !== 'sick') return entry
+  if (!entry.intervals.some((iv) => iv.kind === absence.type)) return entry
+  const { absence: _replaced, ...rest } = entry
+  return rest
+}
+
+/**
+ * "Take times from SAP": replaces the day's clock intervals; project hours,
+ * note and the absence stay - except a part-day vacation / sick absence that
+ * SAP's stampings now hold as clock time (`withoutReplacedAbsence`).
+ */
 export function takeTimesEntry(
   date: IsoDate,
   entry: DayEntry | undefined,
   intervals: readonly TimeInterval[]
 ): DayEntry {
   const copy = intervals.map((iv) => ({ ...iv }))
-  return entry ? { ...entry, intervals: copy } : { date, intervals: copy, allocations: [] }
+  return entry
+    ? withoutReplacedAbsence({ ...entry, intervals: copy })
+    : { date, intervals: copy, allocations: [] }
 }
 
 /** Every "take times" fix of a period, for "Take all times". */
@@ -30,14 +50,16 @@ export function takeAllTimes(check: PeriodCheck): { date: IsoDate; intervals: Ti
 
 /**
  * "Take kinds from SAP": only the kind of the intervals with the same start and
- * end changes; times, notes, project hours and everything else stay.
+ * end changes; times, notes, project hours and everything else stay (a
+ * part-day vacation / sick absence now held as clock time gives way, see
+ * `withoutReplacedAbsence`).
  */
 export function takeKindsEntry(entry: DayEntry, changes: readonly KindChange[]): DayEntry {
   const intervals = entry.intervals.map((iv) => {
     const change = changes.find((c) => c.start === iv.start && c.end === iv.end)
     return change ? { ...iv, kind: change.kind } : iv
   })
-  return { ...entry, intervals }
+  return withoutReplacedAbsence({ ...entry, intervals })
 }
 
 /** Every "take kinds" fix of a period (the days that differ only in the kind). */

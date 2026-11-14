@@ -1,5 +1,5 @@
 import type { DayComputed } from '../../rules/dayComputation'
-import type { Hc, StatementDay } from '../../types'
+import type { Hc, IntervalKind, StatementDay } from '../../types'
 import { minutesToHc } from '../../util/hc'
 import type { BalancePair, DayCheck, DayDiff } from './checkTypes'
 
@@ -7,7 +7,8 @@ import type { BalancePair, DayCheck, DayDiff } from './checkTypes'
  * Time cut off by the frame time ("Gestrichene Zeit"), SAP against
  * TimeLedger. SAP's "Ist.o.pRZ" is the worked time without the frame cut and
  * without credited absences, so its cut of a day is
- * Ist.o.pRZ - (Ist.Z. - credited absence stampings (doctor's visit)).
+ * Ist.o.pRZ - (Ist.Z. - credited absence stampings: doctor's visit, vacation,
+ * sick leave).
  * TimeLedger's is the day's uncredited time (`uncreditedMin`). A day with a
  * taken-over value counts as settled and is left out on both sides, as in the
  * uncredited-time list. SAP rounds its two figures separately, so a day may
@@ -16,12 +17,16 @@ import type { BalancePair, DayCheck, DayDiff } from './checkTypes'
 
 const TOLERANCE_HC = 1
 
+/** Stampings that SAP credits but does not count in "Ist.o.pRZ". */
+const CREDITED_AWAY: ReadonlySet<IntervalKind> = new Set(['paidAbsence', 'vacation', 'sick'])
+
 /** SAP's cut of a day, or null when the day has no "Ist.o.pRZ" / "Ist.Z." value. */
 export function sapFrameCutHc(sap: StatementDay): Hc | null {
   if (sap.workedUncutHc === null || sap.creditedHc === null) return null
   let absenceMin = 0
   for (const s of sap.stampings) {
-    if (s.kind === 'paidAbsence' && s.end !== null && s.end > s.start) absenceMin += s.end - s.start
+    if (s.kind !== null && CREDITED_AWAY.has(s.kind) && s.end !== null && s.end > s.start)
+      absenceMin += s.end - s.start
   }
   const cut = sap.workedUncutHc - (sap.creditedHc - minutesToHc(absenceMin))
   return Math.max(0, cut)

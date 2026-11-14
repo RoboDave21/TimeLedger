@@ -75,10 +75,11 @@ export function summarizeRange(data: AppData, range: DateRange, today: IsoDate):
     if (d.holiday && d.scheduleHc > 0) s.holidayCount++
     if (d.workOnlyHc > 0) s.workedDays++
     if (d.homeOffice) s.homeOfficeDays++
-    if (d.absenceType && d.targetHc > 0) {
-      if (d.absenceType === 'vacation') s.vacationDays++
-      else if (d.absenceType === 'sick') s.sickDays++
-      else if (d.absenceType === 'flextime') s.flextimeDays++
+    if (d.targetHc > 0) {
+      // A vacation / sick interval makes it a vacation / sick day, like a partial absence.
+      if (d.absenceType === 'vacation' || d.absenceByKind.vacation > 0) s.vacationDays++
+      if (d.absenceType === 'sick' || d.absenceByKind.sick > 0) s.sickDays++
+      if (d.absenceType === 'flextime') s.flextimeDays++
     }
   }
 

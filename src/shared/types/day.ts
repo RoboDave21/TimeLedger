@@ -5,8 +5,13 @@ import type { ClockMinutes, Hc, IsoDate } from './units'
  *  - office / homeoffice: normal work, subject to frame time and break rules
  *  - paidAbsence: paid non-work time inside the day (e.g. doctor's visit); counts as credited time
  *  - flextime: partial-day time off in lieu; does NOT count as credited time
+ *  - vacation: part of a day as vacation ("12:00-16:15 Urlaub"); credited like a
+ *    partial vacation absence (fills the target, consumes vacation), not worked time
+ *  - sick: part of a day as sick leave; credited like a partial sick absence, not worked time
+ * See docs/features/time-rules.md.
  */
-export type IntervalKind = 'office' | 'homeoffice' | 'paidAbsence' | 'flextime'
+export type IntervalKind =
+  'office' | 'homeoffice' | 'paidAbsence' | 'flextime' | 'vacation' | 'sick'
 
 /** One clock-in / clock-out pair ("Kommen" / "Gehen" in GFOS). */
 export interface TimeInterval {

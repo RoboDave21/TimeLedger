@@ -131,3 +131,24 @@ cannot decide; the owner says his break window is 11:30-13:30. The factory defau
 changed - the owner sets his own value in Settings > Time rules. A gap that runs
 past 13:30 now counts only up to 13:30 as break (a lunch 11:45-13:52 is a break of
 1 h 45 min, still enough).
+
+## 2026-11-14 - Vacation and sick as a kind of clock interval
+
+The owner wants to enter part of a day as "12:00-16:15 Urlaub" (SAP shows it that
+way). `IntervalKind` gets `vacation` and `sick`. Rule: such an interval counts
+**exactly like a part-day absence of the same hours** - credited, flextime neutral,
+vacation from the account (sick consumes nothing), not worked time, not frame-clipped,
+not in the break rule's worked time, no project hours. Two choices where a part-day
+absence (hours without clock times) gives no answer:
+- **Break gaps:** a vacation / sick interval is a recorded interval like any other,
+  so the time it covers is not a break (rule 4 stays "gaps between intervals of all
+  kinds", as for doctor's visits and flextime intervals). Only matters when the
+  vacation lies between two work intervals and the work exceeds 6 h - rare.
+- **Core time:** it covers core time like a doctor's visit (a part-day absence in
+  hours switches the hint off for the whole day instead).
+The one-click "Enter as vacation / sick" keeps storing hours (`absence.hc`): the
+missing hours are a number, and placing them on the clock would invent times (and
+round hours to minutes). Both forms may exist on one day; their hours add up and the
+missing-hours note counts the intervals, so nothing is counted twice. When SAP's
+times or kinds are taken over and they hold the kind as clock time, a part-day
+absence of that kind gives way (`withoutReplacedAbsence`).

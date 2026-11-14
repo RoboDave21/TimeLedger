@@ -4,8 +4,9 @@ import { cx } from '@renderer/ui'
 import styles from './ProjectLabel.module.css'
 
 export interface CategoryDotProps {
-  /** The category, or just a colour. Missing = neutral grey dot. */
+  /** The category (colour and tooltip), or just a colour. Missing = neutral grey dot. */
   category?: Category
+  /** Wins over the category's colour (e.g. a project's own colour). */
   color?: string
   /** 'sm' 8 px (default, in lists), 'md' 10 px (legends). */
   size?: 'sm' | 'md'
@@ -13,8 +14,8 @@ export interface CategoryDotProps {
 }
 
 /**
- * A small coloured dot that marks a project's category. Category colours come
- * from the user's data, so they are only ever used this small (never as
+ * A small coloured dot that marks a category or a project (its own colour or
+ * its category's). These colours come from the user's data, so they are only ever used this small (never as
  * backgrounds); a thin ring keeps dark colours visible on the dark theme.
  */
 export function CategoryDot({ category, color, size = 'sm', className }: CategoryDotProps) {

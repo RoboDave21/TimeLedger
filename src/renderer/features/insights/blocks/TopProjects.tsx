@@ -1,14 +1,13 @@
 /**
- * "Top projects": the ten projects with the most hours as bars (category
+ * "Top projects": the ten projects with the most hours as bars (project
  * colour, name with the code muted, hours, share). A click opens the
  * project's side panel; "All projects" scrolls to the table.
  */
-import type { Category } from '@shared/types'
-import { CategoryDot } from '@renderer/common'
+import { CategoryDot, useProjectColors } from '@renderer/common'
 import { useFormat, useT } from '@renderer/i18n'
 import { Button } from '@renderer/ui'
 import { BarList, type BarListItem } from '../charts/BarList'
-import { categoryColor } from '../charts/chartTheme'
+import { projectChartColor } from '../charts/chartTheme'
 import type { InsightsModel } from '../logic/insightsModel'
 import { Block } from '../parts/Block'
 import { openProjectPanel } from '../state/insightsUi'
@@ -18,19 +17,19 @@ const TOP_COUNT = 10
 
 export interface TopProjectsProps {
   model: InsightsModel
-  categoriesById: Map<string, Category>
   onShowAll: () => void
 }
 
-export function TopProjects({ model, categoriesById, onShowAll }: TopProjectsProps) {
+export function TopProjects({ model, onShowAll }: TopProjectsProps) {
   const t = useT()
   const fmt = useFormat()
+  const colors = useProjectColors()
   const top = model.projects.slice(0, TOP_COUNT)
   const more = model.projects.length - top.length
 
   const items: BarListItem[] = top.map((p) => {
     const name = p.project?.name ?? t('common.unknownProject')
-    const color = categoryColor(p.categoryId, categoriesById)
+    const color = projectChartColor(p.projectId, colors)
     return {
       key: p.projectId,
       label: (

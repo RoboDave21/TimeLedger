@@ -27,22 +27,30 @@ export const NO_ABSENCE: Readonly<AbsenceByKind> = Object.freeze({
   other: 0
 })
 
+/** Hours of the day's vacation and sick clock intervals ("12:00-16:15 Vacation"). */
+export interface IntervalAbsenceHc {
+  vacation: Hc
+  sick: Hc
+}
+
 /**
  * @param absence    the day's whole/partial absence, if any
  * @param targetHc   the day's schedule, 0 on public holidays (a full-day absence covers it)
  * @param flextimeMin minutes of flextime intervals (after frame clipping)
  * @param doctorHc   credited hours of paidAbsence intervals
+ * @param intervals  hours of vacation / sick intervals (added to that kind)
  */
 export function absenceByKind(
   absence: Absence | undefined,
   targetHc: Hc,
   flextimeMin: number,
-  doctorHc: Hc
+  doctorHc: Hc,
+  intervals: IntervalAbsenceHc = { vacation: 0, sick: 0 }
 ): AbsenceByKind {
   const covered = absence ? (absence.hc ?? targetHc) : 0
   return {
-    vacation: absence?.type === 'vacation' ? covered : 0,
-    sick: absence?.type === 'sick' ? covered : 0,
+    vacation: (absence?.type === 'vacation' ? covered : 0) + intervals.vacation,
+    sick: (absence?.type === 'sick' ? covered : 0) + intervals.sick,
     flextimeOff: (absence?.type === 'flextime' ? covered : 0) + minutesToHc(flextimeMin),
     doctor: doctorHc,
     other: absence?.type === 'otherPaid' ? covered : 0

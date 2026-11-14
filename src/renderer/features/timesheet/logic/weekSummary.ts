@@ -38,19 +38,32 @@ export function weekOvertimeHc(s: SegmentSummary): Hc | null {
 }
 
 /**
- * When every working day of the week is covered by a holiday or a whole-day
- * absence, the kinds of those (shown as "Vacation, Holiday"); otherwise null.
+ * When every working day of the week is covered by a holiday, a whole-day
+ * absence or vacation / sick intervals that fill the whole target, the kinds
+ * of those (shown as "Vacation, Holiday"); otherwise null.
  */
 export function offKinds(days: readonly DayComputed[]): OffKind[] | null {
   const working = days.filter((d) => d.scheduleHc > 0)
   if (working.length === 0) return null
   const kinds: OffKind[] = []
   for (const d of working) {
-    const kind = d.absenceType ? ABSENCE_KIND[d.absenceType] : d.holiday ? 'holiday' : null
+    const kind = d.absenceType
+      ? ABSENCE_KIND[d.absenceType]
+      : d.holiday
+        ? 'holiday'
+        : intervalOffKind(d)
     if (!kind) return null
     if (!kinds.includes(kind)) kinds.push(kind)
   }
   return kinds
+}
+
+/** A day without work whose target is filled by vacation or sick intervals. */
+function intervalOffKind(d: DayComputed): OffKind | null {
+  if (d.workOnlyHc > 0 || d.effectiveTargetHc > 0) return null
+  if (d.absenceByKind.vacation > 0) return 'vacation'
+  if (d.absenceByKind.sick > 0) return 'sick'
+  return null
 }
 
 /** Hours of one project in a list of allocations (duplicate rows summed). */

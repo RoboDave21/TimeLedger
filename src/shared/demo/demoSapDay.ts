@@ -12,7 +12,9 @@ const WEEKDAY_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 export const LABEL: Record<Exclude<IntervalKind, 'office'>, string> = {
   homeoffice: 'Homeoffice',
   paidAbsence: 'Arztbesuch',
-  flextime: 'Zeitausgle'
+  flextime: 'Zeitausgle',
+  vacation: 'Urlaub',
+  sick: 'Krank'
 }
 const ABSENCE_LABEL = {
   vacation: 'Urlaub',
@@ -64,12 +66,22 @@ export function statementDay(
     ...base,
     stampings,
     creditedHc: credited,
-    workedUncutHc: uncutOf(day),
+    workedUncutHc: uncutOf(day, entry),
     flexHc: day.flexDeltaHc
   }
 }
 
-/** "Ist.o.pRZ" as SAP prints it: credited time without the doctor's visit and without the frame cut. */
-export function uncutOf(day: DayComputed): number {
-  return day.workedHc + day.absenceCreditHc - day.doctorHc + minutesToHc(day.uncreditedMin)
+/**
+ * "Ist.o.pRZ" as SAP prints it: credited time without the stamped absences
+ * (doctor's visit, vacation and sick intervals) and without the frame cut.
+ */
+export function uncutOf(day: DayComputed, entry?: DayEntry): number {
+  const awayMin = { vacation: 0, sick: 0 }
+  for (const iv of entry?.intervals ?? []) {
+    if ((iv.kind === 'vacation' || iv.kind === 'sick') && iv.end !== null && iv.end > iv.start)
+      awayMin[iv.kind] += iv.end - iv.start
+  }
+  const stampedAway = minutesToHc(awayMin.vacation) + minutesToHc(awayMin.sick)
+  const credited = day.workedHc + day.absenceCreditHc - day.doctorHc - stampedAway
+  return credited + minutesToHc(day.uncreditedMin)
 }

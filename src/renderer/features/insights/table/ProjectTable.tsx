@@ -7,10 +7,10 @@
 import { useMemo } from 'react'
 import { Archive } from 'lucide-react'
 import type { Category } from '@shared/types'
-import { CategoryDot, HoursValue } from '@renderer/common'
+import { CategoryDot, HoursValue, useProjectColors } from '@renderer/common'
 import { categoryDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Card, queryWords, Table, Td, Tr } from '@renderer/ui'
-import { categoryColor } from '../charts/chartTheme'
+import { projectChartColor } from '../charts/chartTheme'
 import type { InsightsModel, ProjectRow } from '../logic/insightsModel'
 import { filterRows, sortRows, tableTotals } from '../logic/projectTable'
 import { openProjectPanel, useInsightsUi } from '../state/insightsUi'
@@ -28,6 +28,7 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
   const t = useT()
   const fmt = useFormat()
   const lang = useLanguage()
+  const colors = useProjectColors()
   const { categoryId, query, sort, panelProjectId } = useInsightsUi()
 
   const unknown = t('common.unknownProject')
@@ -94,7 +95,7 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
                     }}
                     aria-label={t('insights.table.openProject', { name: nameOf(r) })}
                   >
-                    <CategoryDot color={categoryColor(r.categoryId, categoriesById)} />
+                    <CategoryDot color={projectChartColor(r.projectId, colors)} />
                     <span className={r.archived ? styles.archivedName : styles.name}>
                       {nameOf(r)}
                     </span>

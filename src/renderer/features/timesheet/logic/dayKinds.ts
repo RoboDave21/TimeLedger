@@ -37,7 +37,9 @@ export const INTERVAL_KIND: Record<IntervalKind, DayKind> = {
   office: 'office',
   homeoffice: 'homeoffice',
   paidAbsence: 'doctor',
-  flextime: 'flextime'
+  flextime: 'flextime',
+  vacation: 'vacation',
+  sick: 'sick'
 }
 
 /** Kind of a whole-day (or partial) absence. */
@@ -53,7 +55,15 @@ export function absenceLabel(lang: Language, type: AbsenceType): string {
   return dayKindLabel(lang, ABSENCE_KIND[type])
 }
 
-const INTERVAL_KIND_ORDER = ['office', 'homeoffice', 'paidAbsence', 'flextime'] as const
+/** Work first, then the kinds of time away (part of a day as vacation or sick leave). */
+const INTERVAL_KIND_ORDER = [
+  'office',
+  'homeoffice',
+  'paidAbsence',
+  'flextime',
+  'vacation',
+  'sick'
+] as const
 
 /** Interval kinds offered in the day panel, in this order. */
 export function intervalKindOptions(lang: Language): { value: IntervalKind; label: string }[] {
@@ -78,7 +88,7 @@ const BADGE_ORDER: readonly DayKind[] = [
 
 /**
  * Badges of a day: every kind that is not plain office work - home office
- * intervals, the absence, flextime and doctor's intervals. A plain office day
+ * intervals, the absence, flextime, doctor's, vacation and sick intervals. A plain office day
  * (or a day without data) has none.
  */
 export function dayBadges(entry: DayEntry | undefined): DayKind[] {

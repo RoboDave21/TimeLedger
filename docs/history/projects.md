@@ -64,3 +64,23 @@ At 1100 px the top bar (title, search, filter, two buttons, two status chips) di
 fit in German. Below 1280 px the search shrinks (`clamp`) and Categories shows only
 its icon with the name as tooltip and accessible name; New project keeps its label as
 the primary action.
+
+## 2026-11-14 - Project colours chosen by the owner, default = category colour
+
+Until now each project got a slot of an 8-colour palette by creation order and the
+months it shared with other projects (`assignProjectColors`), so projects of one
+month looked different but the owner could not choose, and a project without hours
+was grey. The owner prefers **stable, chosen colours**: a project now has the
+colour of its category unless he picks one in the project dialog ("Colour": "Like
+category" or one of the ten palette colours). Accepted on purpose: projects of one
+category look alike until he picks a colour. The creation-order rule, its tests and
+the tokens `--color-project-1..8` are gone; one pure rule (`projectColor` /
+`projectColorMap` in `@shared/stats`) feeds every screen. `Project.color` is
+optional (hex, like `Category.color`); "Like category" stores nothing, so the
+project follows later changes of its category's colour, and old data loads
+unchanged. The colours are rendered like category colours in both themes (stored
+hex, dots with the dot ring) - the palette was already chosen for both themes. The
+palette and its button moved from the Projects feature to `@renderer/common`
+(`ColourPicker`), because the project dialog lives there. The Projects list now
+shows each project's dot, so the chosen colours can be seen without opening the
+dialog.

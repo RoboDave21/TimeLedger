@@ -36,8 +36,9 @@ and differ on purpose from the flextime balance:
   shown as "Doctor's visit") is credited by the time system, but it is *not* worked
   time. Worked = credited hours - doctor's visits. Only Worked can be assigned to
   projects.
-- **Absence** - vacation + sick leave + time off in lieu (a flextime day off, part
-  of one, or `flextime` intervals) + doctor's visits (+ the old "other paid leave").
+- **Absence** - vacation + sick leave (whole day, part of a day as hours, or
+  `vacation` / `sick` intervals) + time off in lieu (a flextime day off, part of
+  one, or `flextime` intervals) + doctor's visits (+ the old "other paid leave").
 - **Target** - the scheduled working time of the day (0 on public holidays) minus the
   absences, never below 0.
 - **Overtime** - Worked - Target: the overtime *earned*. A day without any time data
@@ -55,6 +56,7 @@ are equal: vacation, sick leave and doctor's visits are neutral for both.
 | Mon, flextime day off | 0 | 8.5 | 0 | 0 | **-8.5** |
 | Mon, 4 h work + 4.5 h flextime interval | 4 | 4.5 | 4 | 0 | **-4.5** |
 | Mon, 8.5 h incl. 2 h doctor's visit | 6.5 | 2 | 6.5 | 0 | 0 |
+| Mon, 07:45-12:00 office + 12:00-16:15 vacation interval | 4.25 | 4.25 | 4.25 | 0 | 0 |
 | Holiday, 2 h worked | 2 | 0 | 0 | +2 | +2 |
 
 When figures are summed (week, month, any range), the target counts only days with
@@ -67,7 +69,8 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
    `invalidInterval`. Intervals are sorted by start; overlaps raise `overlap` but are
    summed as they are.
 2. Credited kinds: `office`, `homeoffice`, `paidAbsence`. `flextime` intervals are
-   never credited.
+   never credited. `vacation` and `sick` intervals are not worked time either: they
+   are counted as absence hours in rule 8.
 3. Each credited interval is clipped to `[frameStart, frameEnd]` (null = no limit).
    `grossMin` = clipped sum. The parts cut off are kept as `frameCutPieces` (one or two
    per interval, sorted); `frameCutMin` = their length (= raw sum - gross).
@@ -82,7 +85,9 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
    weekday value).
 8. Absence: a full-day absence (`hc` omitted) covers `targetHc`, a partial one covers
    `absence.hc`. `absenceCreditHc` = covered hours for vacation / sick / otherPaid,
-   0 for flextime. `vacationHc` = covered hours for vacation.
+   0 for flextime, **plus** the hours of `vacation` and `sick` intervals.
+   `vacationHc` = covered hours for vacation plus the hours of `vacation` intervals.
+   See "Vacation and sick as clock time" below.
 9. `flexDeltaHc = workedHc + absenceCreditHc - targetHc` - except when the day has no
    time data (no closed valid interval, no absence, no override): then 0, and a
    `noData` issue if it is a non-holiday day with target > 0 before today.
@@ -94,7 +99,8 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
 11. The owner's figures: `doctorHc` = credited minutes of `paidAbsence` intervals after
     frame clipping, as hours; `workOnlyHc = max(0, workedHc - doctorHc)`;
     `absenceByKind` = `{ vacation, sick, flextimeOff, doctor, other }` (full-day
-    absences cover `targetHc`, partial ones their `hc`; `flextimeOff` adds the
+    absences cover `targetHc`, partial ones their `hc`; `vacation` / `sick` add the
+    hours of their intervals; `flextimeOff` adds the
     frame-clipped minutes of `flextime` intervals; `other` = `otherPaid`);
     `absenceHc` = their sum; `effectiveTargetHc = max(0, targetHc - absenceHc)`;
     `overtimeHc = workOnlyHc - effectiveTargetHc`, 0 when the day has no time data
@@ -108,6 +114,34 @@ Two more fields are information only and change no figure:
 12. `uncreditedMin` = `frameCutMin`, but 0 when `workedOverrideHc` is set (see below).
 13. `coreGaps` = the parts of the weekday's core time windows not covered by any closed
     interval (`coreTime.ts`, see below).
+
+## Vacation and sick as clock time
+
+Part of a day as vacation or sick leave can be entered in two ways: as hours (a
+part-day absence, `absence.hc`, e.g. through "Enter as vacation" of the
+missing-hours note) or as a clock-time line of kind `vacation` / `sick`
+("12:00-16:15 Vacation"; also what "Take times from SAP" writes for a stamping
+labelled "Urlaub" / "Krank..."). Both count the same; the interval's length counts
+in full (`minutesToHc` of its minutes per kind and day). The choices:
+
+| Question | Vacation / sick interval | Same as |
+| -------- | ------------------------ | ------- |
+| Fills the target, flextime neutral | yes: `absenceCreditHc` and `absenceByKind` include it, `flexDeltaHc` unchanged | partial absence |
+| Vacation account | a vacation interval counts as taken (up to today) or planned (later), in its vacation year; it lowers "Resturlaub" (`vacationRemainingAt`) | partial vacation |
+| Sick | credited, consumes nothing | partial sick leave |
+| Worked time / project hours | no: not in `grossMin`, not in Worked, cannot be assigned, never in a project's "rest" | partial absence |
+| Frame time | not clipped, never uncredited time (like a partial absence, which has no clock times) | partial absence |
+| Break rule | not work: it never makes the day longer than `breakAppliesAfter`. Like every recorded interval it is not a gap, so it is no break either (rule 4 is unchanged) | doctor's visit / flextime interval |
+| Core time | covers core time, like any recorded interval (a part-day *absence* in hours switches the hint off for the day) | doctor's visit |
+| Counted days (Insights "Vacation days", sick days) | a day with a vacation / sick interval counts as one, like a partial absence | partial absence |
+| Badges, tooltips, Absence breakdown | "Vacation" / "Sick" badge; the tooltip names the interval ("12:00-16:15 Vacation"); hours in the Vacation / Sick line | absence of that kind |
+| Week line of an off week | a day whose target is filled by vacation / sick intervals counts as a vacation / sick day | whole-day absence |
+
+Never twice: both forms may exist on one day; then their hours add up (each hour
+counted once). The missing-hours note already counts the intervals, so it offers
+only what is still missing. Taking SAP's times or kinds removes a part-day vacation
+/ sick absence (hours) when the day's intervals now hold that kind as clock time
+(`withoutReplacedAbsence`, `docs/features/sap-statement-check.md`).
 
 ## Uncredited time ("Gestrichene Zeit")
 
@@ -150,7 +184,7 @@ A day gets the hint (`coreGaps` not empty) when all of this holds: it has closed
 clocked intervals and none without an end (a running day gets no hint), its target is
 above 0 (not a public holiday, not a day without schedule), it has no absence (whole
 or partial), and some part of a core window is covered by no interval of any kind -
-office, home office, doctor's visit and a recorded flextime interval all cover (a
+office, home office, doctor's visit, vacation, sick and a recorded flextime interval all cover (a
 flextime interval is the legitimate way to be away). Violating core time only means
 the time system deducts flextime for it; the app shows it quietly and counts nothing.
 

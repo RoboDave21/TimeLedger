@@ -29,6 +29,10 @@ export interface IntervalAnalysis {
   paidAbsenceMin: Minutes
   /** Minutes of flextime intervals (time off in lieu) after frame clipping; never credited. */
   flextimeMin: Minutes
+  /** Full minutes of vacation intervals (not frame-clipped, not worked time). */
+  vacationMin: Minutes
+  /** Full minutes of sick intervals (not frame-clipped, not worked time). */
+  sickMin: Minutes
   /** Number of closed, valid intervals (any kind). */
   validCount: number
   homeOffice: boolean
@@ -72,10 +76,15 @@ export function analyzeIntervals(
   let grossMin = 0
   let paidAbsenceMin = 0
   let flextimeMin = 0
+  let vacationMin = 0
+  let sickMin = 0
   const frameCutPieces: ClockRange[] = []
   for (const iv of valid) {
     const clipped = overlapLength(iv.start, iv.end, frameStart, frameEnd)
     if (iv.kind === 'flextime') flextimeMin += clipped
+    // Vacation / sick count in full, like a partial absence of that many hours.
+    if (iv.kind === 'vacation') vacationMin += iv.end - iv.start
+    if (iv.kind === 'sick') sickMin += iv.end - iv.start
     if (!isCreditedKind(iv.kind)) continue
     grossMin += clipped
     if (iv.kind === 'paidAbsence') paidAbsenceMin += clipped
@@ -113,6 +122,8 @@ export function analyzeIntervals(
     breakDeductMin,
     paidAbsenceMin,
     flextimeMin,
+    vacationMin,
+    sickMin,
     validCount: valid.length,
     homeOffice: intervals.some((iv) => iv.kind === 'homeoffice'),
     issues: [...issues]

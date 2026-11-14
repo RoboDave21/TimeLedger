@@ -35,6 +35,17 @@ export function categoryColor(
   return categoriesById.get(categoryId)?.color ?? CHART.unknownCategory
 }
 
+/**
+ * Colour of a project: its own or its category's colour (`useProjectColors`,
+ * the same map the Timesheet uses), so a project looks the same on every screen.
+ */
+export function projectChartColor(
+  projectId: string,
+  projectColors: ReadonlyMap<string, string>
+): string {
+  return projectColors.get(projectId) ?? CHART.unknownCategory
+}
+
 /** Overtime bars: green when positive, red when negative (zero stays neutral). */
 export function overtimeColor(hc: Hc): string {
   if (hc > 0) return CHART.positive

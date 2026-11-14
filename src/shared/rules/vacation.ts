@@ -49,8 +49,9 @@ export function vacationSummary(data: AppData, startYear: number, today: IsoDate
   let takenHc = 0
   let plannedHc = 0
   for (const entry of entriesInRange(data, from, to)) {
-    if (entry.absence?.type !== 'vacation') continue
+    // A vacation absence or vacation intervals ("12:00-16:15 Vacation").
     const hc = computeDay(entry.date, entry, ctx).vacationHc
+    if (hc === 0) continue
     if (entry.date <= today) takenHc += hc
     else plannedHc += hc
   }
@@ -94,8 +95,7 @@ export function vacationRemainingAt(data: AppData, date: IsoDate, today: IsoDate
     adjustmentsBetween(data, from, date)
   const ctx = makeDayContext(data, today)
   for (const entry of entriesInRange(data, from, date)) {
-    if (entry.absence?.type === 'vacation')
-      remaining -= computeDay(entry.date, entry, ctx).vacationHc
+    remaining -= computeDay(entry.date, entry, ctx).vacationHc
   }
   return remaining
 }

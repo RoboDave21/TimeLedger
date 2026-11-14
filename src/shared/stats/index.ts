@@ -12,13 +12,8 @@ export type { SegmentSummary, SegmentDaysInput, SegmentProjectHours } from './se
 export { combineSegments, summarizeMonth, monthMark } from './allocationSummary'
 export type { PeriodSummary, MonthSummary, MonthMark } from './allocationSummary'
 export { fillDayAmount, fillWeekAmount } from './fill'
-export {
-  assignProjectColors,
-  projectMonths,
-  PROJECT_COLOR_COUNT,
-  OTHER_COLOR_SLOT
-} from './projectColors'
-export type { ColorProject, ProjectColorInput } from './projectColors'
+export { projectColor, projectColorMap } from './projectColors'
+export type { ColorProject } from './projectColors'
 export { segmentsInRange, summarizeRangeSegments } from './rangeSegments'
 export type { RangeSegments } from './rangeSegments'
 export { weekdayAverages } from './weekdayAverages'

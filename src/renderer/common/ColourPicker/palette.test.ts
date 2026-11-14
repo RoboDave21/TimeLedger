@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CATEGORY_PALETTE, isPaletteColour, nextFreeColor } from './categoryPalette'
+import { CATEGORY_PALETTE, isPaletteColour, nextFreeColor } from './palette'
 
 describe('category palette', () => {
   it('nextFreeColor picks the first unused colour, ignoring case', () => {

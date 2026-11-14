@@ -1,0 +1,85 @@
+/* Colour button and its palette popover (categories, projects). */
+
+.colourButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  flex: 0 0 auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.colourButton:hover {
+  background: var(--color-hover);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--color-dot-ring);
+}
+
+.swatchCheck {
+  color: var(--color-accent-contrast);
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(6, var(--control-h-sm));
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.paletteItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.paletteItem:hover {
+  background: var(--color-hover);
+}
+
+.paletteSelected {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-bg);
+}
+
+.inheritItem {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.inheritItem:hover {
+  background: var(--color-hover);
+}
+
+.inheritItem.paletteSelected {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-bg);
+}

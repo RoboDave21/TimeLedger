@@ -12,7 +12,9 @@ const INTERVAL_KIND_KEY = {
   office: 'days.office',
   homeoffice: 'days.homeoffice',
   paidAbsence: 'days.doctor',
-  flextime: 'days.flextime'
+  flextime: 'days.flextime',
+  vacation: 'days.vacation',
+  sick: 'days.sick'
 } as const
 
 function spanText(lang: Language, s: Span): string {

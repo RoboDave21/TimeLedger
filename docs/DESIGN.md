@@ -114,29 +114,31 @@ the dots of the month panel's Absence breakdown). A plain office day has no badg
 | ---- | ----- | ---- |
 | `office` interval | Office (Büro) | (no badge) |
 | `homeoffice` interval | Home office (Homeoffice) | `neutral` |
-| `vacation` absence | Vacation (Urlaub) | `info` |
+| `vacation` absence or interval | Vacation (Urlaub) | `info` |
 | `flextime` absence or interval | Flextime off (Zeitausgleich) | `flextime` |
 | `paidAbsence` interval | Doctor's visit (Arztbesuch) | `neutral` |
-| `sick` absence | Sick (Krank) | `neutral` |
+| `sick` absence or interval | Sick (Krank) | `neutral` |
 | `otherPaid` absence (old data only) | Other absence (Sonstige Abwesenheit) | `neutral` |
 
 Category colours come from the user's data (`Category.color`): only as small dots
 or thin bars (`CategoryDot`), never as backgrounds or text colour.
 
-**Project colours** (`--color-project-1` ... `--color-project-8`,
-`--color-project-other`, `--color-project-track` for the unassigned rest): a
-categorical palette for split bars, row dots and charts, defined for both themes.
-Categories are too coarse for this (many projects share one). **A project keeps its
-colour** - in every month, on every screen and while hours are typed
-(`assignProjectColors` in `@shared/stats`): projects are coloured in creation order,
-each taking the first palette colour that no earlier project uses in a calendar month
-they share, so the projects of one month differ as far as 8 colours allow (with more,
-a colour repeats, preferring the project it shares the fewest months with). Hours do
-not matter, only which months a project has hours in. Projects without any hours
-show "other". Use `useProjectColors()` (projectId -> colour) or map one slot with
-`projectColorVar(slot)` (`@renderer/common`). Use them like category colours: dots
-and bars only, never text or backgrounds. Colour carries no meaning beyond "same
-project" - always show the name and hours as text too.
+**Project colours**: every project has one colour, the same on every screen
+(Timesheet dots, split bars and month panel, Insights bars, legend, table and
+panel, Projects list, pickers). It is the project's **own colour** when the owner
+picked one in the project dialog ("Colour": "Like category" by default, or one of
+the ten palette colours of `ColourPicker`), otherwise its **category's colour** -
+so changing a category's colour recolours its projects without an own colour.
+One rule (`projectColor` / `projectColorMap` in `@shared/stats`); screens use
+`useProjectColors()` (projectId -> colour) from `@renderer/common`. A project
+whose category was deleted and that has no own colour shows
+`--color-project-other`; `--color-project-track` is the unassigned rest of a
+split bar. Colours are stored hex values like category colours and are rendered
+the same way in both themes (mid-tone palette, dots with the `--color-dot-ring`).
+Use them like category colours: dots and bars only, never text or backgrounds.
+Projects of one category look alike unless the owner picks a colour (chosen on
+purpose, see `docs/history/projects.md`, 2026-11-14). Colour carries no meaning
+beyond "same project" - always show the name and hours as text too.
 
 ## Charts
 
@@ -148,7 +150,8 @@ screens follow the same rules - consistency matters more than variety.
   SVG and rows can be real buttons.
 - **Colours** only from tokens, passed as `var(--...)` strings so both themes work
   without re-rendering. Categories use their stored colour through one helper
-  (`categoryColor`) everywhere; the rest is one neutral, outlined style
+  (`categoryColor`) everywhere, projects their project colour (`projectChartColor`
+  with `useProjectColors`, see "Project colours"); the rest is one neutral, outlined style
   (`--color-chart-rest` / `-rest-line`); overtime bars use `--color-success-fg` (plus)
   and `--color-danger-fg` (minus); the flextime balance is a `--color-chart-balance`
   line.
@@ -213,11 +216,12 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | Component | For | Key props |
 | --------- | --- | --------- |
 | `HoursValue` | every displayed `Hc` | `hc`, `decimals`, `trimZeros`, `showPlus`, `unit`, `toneBySign`, `tone`, `dimZero`, `zeroText` |
-| `useProjectColors`, `projectColorVar` | project colours (see "Project colours") | hook: projectId -> colour (stable); slot -> token |
-| `CategoryDot` | category marker | `category` or `color`, `size` |
+| `useProjectColors` | project colours (see "Project colours") | hook: projectId -> colour (own or category colour; stable identity) |
+| `ColourPicker` | colour button with the fixed palette (categories, projects) | `value` (hex or null), `onChange`, `label`, `inherit` (first choice "Like category" = null) |
+| `CategoryDot` | category or project colour marker | `category` (colour and tooltip) and/or `color` (wins), `size` |
 | `ProjectLabel` | a project anywhere in the UI | `project`, `category?`, `showCode`, `hideDot` (archived = muted + icon) |
 | `ProjectPicker` / `ProjectPickerPanel` | choosing a project | `onSelect(id)`, `recentIds`, `excludeIds`, `includeArchived`, `hidePinned` (no "Pinned" group), `onCreate(query)`, `trigger` |
-| `ProjectFormDialog` | create a project (e.g. from the picker's "Create project") or edit one: name, code (SAP receiver), category (pinning is not offered) | `onClose`, `project` (edit mode), `initialName`, `initialCategoryId`, `onSaved(id)`; mount only while open |
+| `ProjectFormDialog` | create a project (e.g. from the picker's "Create project") or edit one: name, code (SAP receiver), category, colour ("Like category" or a palette colour; pinning is not offered) | `onClose`, `project` (edit mode), `initialName`, `initialCategoryId`, `onSaved(id)`; mount only while open |
 | `SaveIndicator` | save status | `compact` |
 | `ProfileGapNote` | quiet note "Missing in your profile: Last name. These values appear in every SAP line." (nothing when complete) | `onOpenProfile` (adds an "Open profile" button), `className` |
 | `UncreditedLink` | quiet clickable line "Uncredited time 0.84 h ›" (work outside the frame time, not credited); nothing when the period has none; opens `UncreditedDialog` (list of days, total, copy as text). Information, never a warning colour | `summary` (`UncreditedSummary`), `periodLabel`, `onOpenDay(date)`, `layout` line/inline |

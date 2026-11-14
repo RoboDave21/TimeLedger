@@ -20,7 +20,9 @@ describe('day kind labels', () => {
       'Office',
       'Home office',
       "Doctor's visit",
-      'Flextime off'
+      'Flextime off',
+      'Vacation',
+      'Sick'
     ])
     expect(absenceLabel('en', 'vacation')).toBe('Vacation')
     expect(absenceLabel('en', 'otherPaid')).toBe('Other absence')
@@ -31,7 +33,9 @@ describe('day kind labels', () => {
       'Büro',
       'Homeoffice',
       'Arztbesuch',
-      'Zeitausgleich'
+      'Zeitausgleich',
+      'Urlaub',
+      'Krank'
     ])
     expect(absenceLabel('de', 'sick')).toBe('Krank')
     expect(dayKindLabel('de', 'other')).toBe('Sonstige Abwesenheit')
@@ -64,6 +68,15 @@ describe('dayBadges', () => {
   it('names a flextime day and flextime intervals once', () => {
     const entry = dayEntry(D, [iv('14:00', '16:00', 'flextime')], { absence: { type: 'flextime' } })
     expect(dayBadges(entry)).toEqual(['flextime'])
+  })
+
+  it('names vacation and sick intervals like the absence of that kind', () => {
+    const entry = dayEntry(D, [
+      iv('08:00', '12:00'),
+      iv('12:00', '14:00', 'vacation'),
+      iv('14:00', '16:00', 'sick')
+    ])
+    expect(dayBadges(entry)).toEqual(['vacation', 'sick'])
   })
 
   it('shows old "other paid" data as Other absence', () => {

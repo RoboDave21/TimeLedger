@@ -11,12 +11,23 @@ export interface NewProjectInput {
   /** SAP receiver (PSP element or cost center); may be empty for now. */
   code?: string
   categoryId: string
+  /** Own colour (hex); omit to follow the category's colour. */
+  color?: string | null
   status?: ProjectStatus
   pinned?: boolean
   notes?: string
 }
 
-export type ProjectPatch = Partial<Omit<Project, 'id' | 'createdAt'>>
+/** `color: null` removes the own colour (the project follows its category again). */
+export type ProjectPatch = Partial<Omit<Project, 'id' | 'createdAt' | 'color'>> & {
+  color?: string | null
+}
+
+/** The stored form of an own colour: trimmed hex, or undefined for "like category". */
+function ownColor(color: string | null | undefined): string | undefined {
+  const value = color?.trim()
+  return value ? value : undefined
+}
 
 function assertCategory(data: AppData, categoryId: string): void {
   if (!data.projects.categories.some((c) => c.id === categoryId))
@@ -40,6 +51,8 @@ export function addProject(input: NewProjectInput): string {
     pinned: input.pinned ?? false,
     createdAt: new Date().toISOString()
   }
+  const color = ownColor(input.color)
+  if (color) project.color = color
   const notes = optionalText(input.notes)
   if (notes) project.notes = notes
   commit('addProject', (data) => withProjects(data, [...data.projects.projects, project]))
@@ -56,7 +69,13 @@ export function updateProject(id: string, patch: ProjectPatch): boolean {
     const list = data.projects.projects
     const index = list.findIndex((p) => p.id === id)
     if (index < 0) return data
-    const updated: Project = { ...list[index], ...patch }
+    const { color, ...rest } = patch
+    const updated: Project = { ...list[index], ...rest }
+    if ('color' in patch) {
+      const own = ownColor(color)
+      if (own) updated.color = own
+      else delete updated.color
+    }
     if ('notes' in patch && !optionalText(patch.notes)) delete updated.notes
     if (sameJson(updated, list[index])) return data
     return withProjects(

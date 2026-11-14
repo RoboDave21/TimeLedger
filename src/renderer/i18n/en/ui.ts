@@ -43,6 +43,8 @@ export const ui = {
     nameMissing: 'Enter a name',
     code: 'Receiver',
     codeHint: 'SAP receiver: PSP element or cost center. Can be added later.',
-    category: 'Category'
+    category: 'Category',
+    colour: 'Colour',
+    likeCategory: 'Like category'
   }
 }

@@ -66,7 +66,10 @@ Arztbesuch, Krank, Sonstige Abwesenheit):
 absence".
 
 - Kind of a clock interval: Office (`office`), Home office (`homeoffice`), Doctor's
-  visit (`paidAbsence`), Flextime off (`flextime`).
+  visit (`paidAbsence`), Flextime off (`flextime`), Vacation (`vacation`), Sick
+  (`sick`) - in this order in the day panel's kind dropdown, so part of a day can be
+  entered as clock time ("12:00-16:15 Vacation"). A vacation / sick interval counts
+  exactly like a part-day absence of the same hours (`docs/features/time-rules.md`).
 - Whole-day / partial absence: Vacation (`vacation`), Sick (`sick`), Flextime off
   (`flextime`). "Other absence" (`otherPaid`) can only be cleared, not newly chosen.
   The day panel offers part-day absences only as Vacation or Sick (through the
@@ -111,7 +114,8 @@ when the list is narrow).
   (below 630 px: day panel open on a small window) "Worked" and "Overtime" lose their
   labels - the unit "h" and the sign still say what they are; the numbers and "on
   projects" stay. A week without any times shows one quiet **no times yet**; a week
-  that is entirely vacation / holiday says so ("Vacation"). Click (or Enter / Space)
+  that is entirely vacation / holiday says so ("Vacation"; a day whose target is filled
+  by vacation or sick intervals counts as that kind). Click (or Enter / Space)
   expands it; several weeks can be open. All texts of the line share one baseline.
 - **No per-week booking state:** booked / not booked is not shown per week (the owner
   books by hand and checks himself; the month panel and the year strip show the
@@ -262,11 +266,10 @@ moves below the weeks.
 
 ### Project colours
 
-Split bars, row dots and the month panel use the same colour for the same project,
-and a project keeps it: in every month, on every screen and while hours are typed.
-Projects used in the same month get different colours as far as the palette of 8
-allows; a project without any hours (e.g. a row just added) shows the neutral "other"
-colour until it gets hours. The rule is in `docs/DESIGN.md` ("Project colours").
+Split bars, row dots and the month panel use the project's colour: its own colour
+when one was picked in the project dialog, otherwise its category's colour. The
+same colour is used on every screen and never changes while hours are typed. The
+rule is in `docs/DESIGN.md` ("Project colours").
 
 ### Keyboard
 
@@ -306,7 +309,7 @@ badges. From top to bottom:
 2. The content for the answer (below).
 3. **Result** (clocked, uncredited (outside frame time), break deducted as durations
    "8:22" - these stamping lines are left out on a day without clock times, e.g. a
-   whole-day vacation; then credited, what the rules did in plain words, doctor's visit, worked,
+   whole-day vacation, or whose times are all vacation / sick intervals; then credited, what the rules did in plain words, doctor's visit, worked,
    absence, target, overtime, flextime balance change, assigned to projects, rest - or
    the over badge; every hour figure in one format: two decimals and "h", "+0.33 h").
    A day with worked hours **taken from the time system** (`workedOverrideHc`) shows
@@ -317,7 +320,7 @@ badges. From top to bottom:
 4. **Note**, and **Clear day** in the footer (asks first; project hours are kept).
 
 **Worked:** the clock-time lines (start, end, kind - Office / Home office / Doctor's
-visit / Flextime off -, note, remove; *Add interval*; Enter in the last end field adds
+visit / Flextime off / Vacation / Sick -, note, remove; *Add interval*; Enter in the last end field adds
 the next line; *Copy times from previous working day*; broken clock times - no end
 yet, overlap, end before start - are warnings: amber text and an amber end field).
 Below them:
@@ -334,7 +337,11 @@ Below them:
   start; it is today or in the past; and Worked + absences (part-day absence, doctor's
   visits, flextime intervals) stay below the day's target. The amount is target -
   Worked - absences (= the negative overtime). A button stores a part-day absence of
-  that kind with exactly the missing hours. One day holds one absence: with a
+  that kind with exactly the missing hours (a number of hours, not clock times: the
+  shortcut does not invent times; "12:00-16:15 Vacation" is entered as a clock-time
+  line instead). Vacation / sick intervals count as absences here, so the note only
+  offers what is still missing and a day never counts the same hours twice. One day
+  holds one absence: with a
   part-day vacation (or sick leave) already there only that kind is offered and the
   missing hours are added to it; with an old part-day flextime / other absence no
   button is offered. While the absence covers the gap the note is gone; otherwise it
@@ -466,8 +473,8 @@ Shared logic used here (`@shared`): `weekSegmentsOfMonth`, `weekSegmentOf`,
 (`stats/segmentSummary.ts`, `stats/allocationSummary.ts`, `stats/timeFigures.ts`);
 data actions `setWeekAllocation`, `fillWeekRemaining`, `clearWeekAllocations`,
 `setAbsenceRange`, `setWholeDayAbsence`; `planAbsenceRange` (`rules/absenceRange.ts`); `recentProjectIds` (`stats/projectUsage.ts`,
-for the picker's "Recent", computed only while the picker is open); `assignProjectColors`
-(`stats/projectColors.ts`, mapped to tokens by `useProjectColors` in `@renderer/common`).
+for the picker's "Recent", computed only while the picker is open); `projectColorMap`
+(`stats/projectColors.ts`, through `useProjectColors` in `@renderer/common`).
 
 **Where state lives**
 

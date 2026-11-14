@@ -1,5 +1,5 @@
 /**
- * One project in the list: name (archived = muted + badge), code, total hours,
+ * One project in the list: colour dot, name (archived = muted + badge), code, total hours,
  * last used, and quiet row actions (Edit, Archive/Restore, Delete) that show on
  * hover and focus. The row is one keyboard stop (arrow keys move between rows,
  * see ProjectList); the action buttons are reached with the mouse or through
@@ -7,7 +7,7 @@
  */
 import type { MouseEvent } from 'react'
 import { ArchiveRestore, Archive, Pencil, Trash2 } from 'lucide-react'
-import { HoursValue } from '@renderer/common'
+import { CategoryDot, HoursValue } from '@renderer/common'
 import { useFormat, useT } from '@renderer/i18n'
 import { Badge, IconButton, Tooltip, cx } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
@@ -19,6 +19,8 @@ import styles from './ProjectList.module.css'
 export interface ProjectRowProps {
   row: Row
   hint?: DuplicateHint
+  /** The project's colour (own or its category's). */
+  color?: string
   /** The row that takes Tab focus (roving focus). */
   tabbable: boolean
   onOpen: () => void
@@ -31,6 +33,7 @@ export interface ProjectRowProps {
 export function ProjectRow({
   row,
   hint,
+  color,
   tabbable,
   onOpen,
   onToggleArchive,
@@ -56,6 +59,7 @@ export function ProjectRow({
       onFocus={onFocus}
     >
       <td className={styles.nameCell}>
+        <CategoryDot color={color} className={styles.dot} />
         <span className={styles.name}>{project.name}</span>
         {archived && (
           <Badge tone="neutral" icon={Archive} className={styles.badge}>

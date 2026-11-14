@@ -35,7 +35,9 @@ export const INTERVAL_KINDS: readonly IntervalKind[] = [
   'office',
   'homeoffice',
   'paidAbsence',
-  'flextime'
+  'flextime',
+  'vacation',
+  'sick'
 ]
 
 export function assertNonEmpty(text: string, what: string): string {

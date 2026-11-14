@@ -168,6 +168,10 @@
   vertical-align: middle;
 }
 
+.dot {
+  margin-right: var(--space-2);
+}
+
 .badge {
   margin-left: var(--space-2);
 }

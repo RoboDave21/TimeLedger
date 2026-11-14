@@ -52,9 +52,9 @@ export interface DayComputed {
   workedHc: Hc
   isOverridden: boolean
   absenceType?: AbsenceType
-  /** hours credited toward the target by the absence */
+  /** hours credited toward the target by the absence and by vacation / sick intervals */
   absenceCreditHc: Hc
-  /** vacation entitlement consumed */
+  /** vacation entitlement consumed (vacation absence + vacation intervals) */
   vacationHc: Hc
   /** change of the flextime balance caused by this day */
   flexDeltaHc: Hc
@@ -107,11 +107,19 @@ export function computeDay(
   const isOverridden = override !== undefined
   const workedHc = override ?? ruleWorkedHc
 
-  // Rule 8: absences cover the target (full day) or a given number of hours.
+  // Rule 8: absences cover the target (full day) or a given number of hours;
+  // vacation / sick intervals add their hours exactly like a partial absence.
   const absence = entry?.absence
   const coveredHc = absence ? (absence.hc ?? targetHc) : 0
-  const absenceCreditHc = absence && absence.type !== 'flextime' ? coveredHc : 0
-  const vacationHc = absence?.type === 'vacation' ? coveredHc : 0
+  const intervalAbsence = {
+    vacation: minutesToHc(iv.vacationMin),
+    sick: minutesToHc(iv.sickMin)
+  }
+  const absenceCreditHc =
+    (absence && absence.type !== 'flextime' ? coveredHc : 0) +
+    intervalAbsence.vacation +
+    intervalAbsence.sick
+  const vacationHc = (absence?.type === 'vacation' ? coveredHc : 0) + intervalAbsence.vacation
 
   // Rule 9: days without any time data do not move the balance.
   const hasTimeData = iv.validCount > 0 || absence !== undefined || isOverridden
@@ -121,7 +129,7 @@ export function computeDay(
   // Rule 11: the owner's figures. Doctor's visits count as absence, not as work.
   const doctorHc = minutesToHc(iv.paidAbsenceMin)
   const workOnlyHc = Math.max(0, workedHc - doctorHc)
-  const byKind = absenceByKind(absence, targetHc, iv.flextimeMin, doctorHc)
+  const byKind = absenceByKind(absence, targetHc, iv.flextimeMin, doctorHc, intervalAbsence)
   const absenceHc = sumAbsence(byKind)
   const effectiveTargetHc = Math.max(0, targetHc - absenceHc)
   const overtimeHc = hasTimeData ? workOnlyHc - effectiveTargetHc : 0

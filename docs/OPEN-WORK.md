@@ -56,8 +56,11 @@ of the queue. Packages, one sub-chat each:
    his stored break window himself in Settings > Zeitregeln)
 4. With the owner in the real app: payout start, flextime start value, vacation
    year date (he enters his personal dates himself)
-5. 1a project colours + vacation / sick as an interval kind (1.1, 1.2)
-6. 1b calmer whole-day switch, week line, day result, uncredited list (1.3-1.6)
+   Done by the owner on 2026-11-14 (all fine). From here he said: work through
+   all packages without asking for confirmation in between.
+5. 1a project colours + vacation / sick as an interval kind (1.1, 1.2) - done 2026-11-14
+6. 1b calmer whole-day switch, week line, day result, uncredited list (1.3-1.6) -
+   running
 7. 2 SAP Booking and navigation (all of item 2)
 8. 3 window frame, then the app icon once the owner has chosen
 

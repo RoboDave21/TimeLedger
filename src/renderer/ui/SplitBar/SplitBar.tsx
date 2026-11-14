@@ -5,7 +5,7 @@ export interface SplitBarSegment {
   key: string
   /** Any unit (e.g. Hc); only the ratio to `total` matters. */
   value: number
-  /** CSS colour, usually a token: 'var(--color-project-1)'. */
+  /** CSS colour: a token ('var(--color-project-other)') or a stored hex colour. */
   color: string
 }
 

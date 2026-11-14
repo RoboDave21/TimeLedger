@@ -1,5 +1,6 @@
 /**
- * Dialog to create a project or edit one (name, SAP code, category). The
+ * Dialog to create a project or edit one (name, SAP code, category, colour:
+ * "Like category" by default, or one of the palette colours). The
  * stored `pinned` flag is left as it is (the owner asked for fewer concepts).
  * Used by the timesheet ("Create project" in the picker) and the Projects screen.
  * Mount it only while open (`{open && <ProjectFormDialog ... />}`) so the
@@ -10,6 +11,7 @@ import type { Project } from '@shared/types'
 import { addProject, errorMessage, updateProject, useCategories } from '@renderer/data'
 import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
 import { Button, Field, Modal, Select, TextInput } from '@renderer/ui'
+import { ColourPicker } from '../ColourPicker/ColourPicker'
 import styles from './ProjectFormDialog.module.css'
 
 export interface ProjectFormDialogProps {
@@ -39,6 +41,9 @@ export function ProjectFormDialog({
   const [categoryId, setCategoryId] = useState(
     project?.categoryId ?? initialCategoryId ?? categories[0]?.id ?? ''
   )
+  /** Own colour; null = like the category. */
+  const [color, setColor] = useState<string | null>(project?.color ?? null)
+  const category = categories.find((c) => c.id === categoryId)
   const [nameError, setNameError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const formId = project ? `project-form-${project.id}` : 'project-form-new'
@@ -52,10 +57,10 @@ export function ProjectFormDialog({
     try {
       let id: string
       if (project) {
-        updateProject(project.id, { name, code, categoryId })
+        updateProject(project.id, { name, code, categoryId, color })
         id = project.id
       } else {
-        id = addProject({ name, code, categoryId })
+        id = addProject({ name, code, categoryId, color })
       }
       onClose()
       onSaved?.(id)
@@ -102,6 +107,19 @@ export function ProjectFormDialog({
               label: categoryDisplayName(c, language)
             }))}
           />
+        </Field>
+        <Field label={t('ui.projects.colour')}>
+          <span className={styles.colour}>
+            <ColourPicker
+              value={color}
+              onChange={setColor}
+              label={t('ui.projects.colour')}
+              inherit={{ colour: category?.color ?? null, name: t('ui.projects.likeCategory') }}
+            />
+            {color === null && (
+              <span className={styles.colourText}>{t('ui.projects.likeCategory')}</span>
+            )}
+          </span>
         </Field>
         {error && <p className={styles.error}>{error}</p>}
       </form>

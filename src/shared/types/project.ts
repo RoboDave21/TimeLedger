@@ -25,6 +25,11 @@ export interface Project {
   /** SAP receiver: PSP element or cost center. May be empty while not yet assigned. */
   code: string
   categoryId: string
+  /**
+   * CSS colour (hex) the owner picked for this project. Omitted = the
+   * category's colour (see projectColor in @shared/stats).
+   */
+  color?: string
   status: ProjectStatus
   /** Pinned projects are always offered first when adding rows. */
   pinned: boolean

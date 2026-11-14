@@ -3,6 +3,7 @@ import type { Project } from '@shared/types'
 import { useCategories, useCategoriesById, useProjects } from '@renderer/data'
 import { useLanguage, useT } from '@renderer/i18n'
 import type { ComboboxFooterAction, ComboboxGroup } from '@renderer/ui'
+import { useProjectColors } from '../ProjectColor/projectColor'
 import { CategoryDot } from '../ProjectLabel/CategoryDot'
 import { buildProjectGroups } from './projectGroups'
 import styles from './ProjectPicker.module.css'
@@ -27,6 +28,7 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
   const projects = useProjects()
   const categories = useCategories()
   const categoriesById = useCategoriesById()
+  const colors = useProjectColors()
   const { onCreate } = opts
   const language = useLanguage()
   const t = useT()
@@ -45,7 +47,7 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
 
   const renderItem = (p: Project) => (
     <span className={styles.row}>
-      <CategoryDot category={categoriesById.get(p.categoryId)} />
+      <CategoryDot category={categoriesById.get(p.categoryId)} color={colors.get(p.id)} />
       <span className={p.status === 'archived' ? styles.nameArchived : styles.name}>{p.name}</span>
       {p.status === 'archived' && (
         <span className={styles.archived}>{t('ui.projects.archived')}</span>

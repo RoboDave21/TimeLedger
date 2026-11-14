@@ -99,6 +99,23 @@ describe('offKinds', () => {
     const days = computeRange(data, { from: '2026-12-21', to: '2026-12-27' }, '2026-11-13')
     expect(offKinds(days)).toEqual(['vacation', 'holiday'])
   })
+  it('counts a day whose target is filled by vacation / sick intervals', () => {
+    const week = { from: '2026-11-16', to: '2026-11-22' }
+    const vacation = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19'].map((d) =>
+      dayEntry(d, [], { absence: { type: 'vacation' } })
+    )
+    // Friday 4.5 h: 07:30-12:00 as sick leave fills the whole target.
+    const full = withDays(testData('2026-11-13'), [
+      ...vacation,
+      dayEntry('2026-11-20', [iv('07:30', '12:00', 'sick')])
+    ])
+    expect(offKinds(computeRange(full, week, '2026-11-13'))).toEqual(['vacation', 'sick'])
+    const partly = withDays(testData('2026-11-13'), [
+      ...vacation,
+      dayEntry('2026-11-20', [iv('07:30', '10:00', 'sick')])
+    ])
+    expect(offKinds(computeRange(partly, week, '2026-11-13'))).toBeNull()
+  })
   it('is null when a working day is neither', () => {
     const data = testData('2026-11-13')
     const days = computeRange(data, { from: MON, to: '2026-11-15' }, '2026-11-13')

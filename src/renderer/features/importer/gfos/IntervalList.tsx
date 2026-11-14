@@ -12,7 +12,9 @@ const KIND_LABEL: Record<IntervalKind, MessageKey | null> = {
   office: null,
   homeoffice: 'days.homeoffice',
   paidAbsence: 'days.doctor',
-  flextime: 'days.flextime'
+  flextime: 'days.flextime',
+  vacation: 'days.vacation',
+  sick: 'days.sick'
 }
 
 export function IntervalList({

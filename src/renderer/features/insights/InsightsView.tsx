@@ -99,7 +99,7 @@ function InsightsBody({ period }: { period: InsightsPeriod }) {
           categoriesById={categoriesById}
           activeCategoryId={activeCategory}
         />
-        <TopProjects model={model} categoriesById={categoriesById} onShowAll={showTable} />
+        <TopProjects model={model} onShowAll={showTable} />
       </div>
       <div className={styles.pair}>
         <OvertimeFlextime model={model} />

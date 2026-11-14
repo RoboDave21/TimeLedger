@@ -180,3 +180,15 @@ round): same times, same credited time. Listing each as a full "Abweichung" with
   cut shows as 0,09 h), so the period allows 0,01 h per day with a cut. The row is
   information only and does not affect "everything agrees". The parsed field was
   renamed `creditedAltHc` -> `workedUncutHc`.
+
+## 2026-11-14 - SAP stampings "Urlaub" / "Krank..." are interval kinds
+
+A stamping labelled "Urlaub" or "Krank..." (part of a day with clock times) now
+reads as the interval kinds `vacation` / `sick` (before: unknown label, kind not
+compared). Whole days without stampings stay whole-day absences. SAP's frame cut
+subtracts these stampings like doctor's visits ("Ist.o.pRZ" holds no credited
+absences). "Take times / kinds from SAP" removes a part-day vacation / sick absence
+in hours when the stampings now hold it as clock time, so the day never counts it
+twice. GFOS paste import is unchanged: no GFOS label for part-day vacation or sick
+leave is known, and the keyword fallback searches the whole line, where "Urlaub" or
+"Krank" could appear in a note - so they still read as office.

@@ -45,6 +45,8 @@ export const ui: Messages['ui'] = {
     nameMissing: 'Name eingeben',
     code: 'Empfänger',
     codeHint: 'SAP-Empfänger: PSP-Element oder Kostenstelle. Kann später ergänzt werden.',
-    category: 'Kategorie'
+    category: 'Kategorie',
+    colour: 'Farbe',
+    likeCategory: 'Wie Kategorie'
   }
 }

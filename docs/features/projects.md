@@ -15,7 +15,8 @@ archive, restore and delete projects, and manage categories. Code:
 - **The list** is grouped by category in category order (each group heading is a
   button: collapse / expand, with the number of projects; Left / Right also work).
   Projects whose category no longer exists come last under "Without category".
-  Columns: **Name**, **Receiver** (German "Empfänger"; the SAP receiver: PSP element
+  Columns: **Name** (with the project's colour dot - its own colour or its
+  category's, see "Project colour" below), **Receiver** (German "Empfänger"; the SAP receiver: PSP element
   or cost center - stored as `Project.code`),
   **Hours** (all hours ever assigned, single days and whole weeks - `useProjectUsage`)
   and **Last used** ("9 Nov 2026"; "never" when no hours yet). Sorted by name; a click
@@ -36,7 +37,7 @@ archive, restore and delete projects, and manage categories. Code:
     Only a hint - the owner really has such cases (two offers booked to one PSP
     element).
 - **Row actions:** a click or Enter opens the project dialog (`ProjectFormDialog`, edit
-  mode: name, code, category). Other screens can ask for this dialog with
+  mode: name, code, category, colour). Other screens can ask for this dialog with
   `goTo('projects', { projectId })` (Insights' "Open in Projects"). Edit / Archive or Restore / Delete appear as quiet icon
   buttons when the row is hovered or focused, and in the context menu (right click,
   Shift+F10 or the context-menu key). Closing the menu (Escape, Tab, a click outside)
@@ -59,14 +60,28 @@ archive, restore and delete projects, and manage categories. Code:
   `Project.pinned` stays; the project dialog no longer offers it and the only picker
   (timesheet "Add project") already hides the Pinned group.
 
+## Project colour
+
+The project dialog (new and edit) has one small field **Colour** (German "Farbe"):
+a colour button that opens the palette. Its first choice is **Like category**
+("Wie Kategorie", the default; the field then says so next to the button), below
+it the ten palette colours. "Like category" stores nothing (`Project.color`
+omitted), so the project follows its category - also when the category's colour
+is changed later. A picked colour is stored as hex in `Project.color`. That colour
+is used wherever the project is coloured (`docs/DESIGN.md`, "Project colours").
+Saving the dialog is one undo step (`updateProject`; `color: null` removes the own
+colour). Old data without the field loads unchanged and follows its category.
+
 ## Categories dialog
 
 Opened with **Categories**. Every change applies at once and is one undo step (no Save
 button); **Done** closes. Per category, in category order:
 
 - **Colour** - a button with the colour dot opens a small palette of ten fixed colours
-  (`logic/categoryPalette.ts`: the built-in category colours plus the light-theme
-  project palette; stored as hex because charts and exports need a plain colour). A
+  (`ColourPicker` and `palette.ts` in `@renderer/common`, shared with the project
+  dialog: the built-in category colours plus five more mid-tone colours; stored as
+  hex because charts and exports need a plain colour). Projects without an own
+  colour take the new colour at once. A
   colour from older data that is not in the palette is kept and shown as "Current
   colour" until another one is picked.
 - **Name** - saved on Enter or when leaving the field, Escape reverts. An empty name
@@ -87,18 +102,17 @@ button); **Done** closes. Per category, in category order:
 
 ## Files
 
-| File                                                                                                              | Purpose                                                                           |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `ProjectsView.tsx` (+ `.module.css`)                                                                              | Screen: list / empty states, which dialog is open                                 |
-| `ProjectsTopBar.tsx`                                                                                              | Search, filter, Categories, New project in the top bar                            |
-| `useProjectCommands.ts`                                                                                           | Archive / restore / delete with toasts and the "cannot delete" dialog             |
-| `list/ProjectList.tsx` (+ `.module.css`)                                                                          | Table, keyboard, context menu                                                     |
-| `list/ListHeader.tsx`, `list/GroupHeader.tsx`, `list/ProjectRow.tsx`, `list/ProjectMarks.tsx`                     | Column headings (sorting), group headings, one row, the warning / duplicate marks |
-| `list/CodeText.tsx`                                                                                               | The receiver in a row; tooltip with the full text when it is cut                  |
-| `categories/CategoriesDialog.tsx` (+ `.module.css`), `categories/CategoryItem.tsx`, `categories/ColourPicker.tsx` | The categories dialog                                                             |
-| `state/projectsUi.ts`                                                                                             | Session state: search, filter, sort, collapsed groups                             |
-| `logic/projectList.ts` (+ test)                                                                                   | Filter, sort, group, visible row order                                            |
-| `logic/duplicateHints.ts` (+ test)                                                                                | Same receiver / same name hints                                                   |
-| `logic/categoryPalette.ts` (+ test)                                                                               | The fixed category colours                                                        |
+| File                                                                                          | Purpose                                                                           |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `ProjectsView.tsx` (+ `.module.css`)                                                          | Screen: list / empty states, which dialog is open                                 |
+| `ProjectsTopBar.tsx`                                                                          | Search, filter, Categories, New project in the top bar                            |
+| `useProjectCommands.ts`                                                                       | Archive / restore / delete with toasts and the "cannot delete" dialog             |
+| `list/ProjectList.tsx` (+ `.module.css`)                                                      | Table, keyboard, context menu                                                     |
+| `list/ListHeader.tsx`, `list/GroupHeader.tsx`, `list/ProjectRow.tsx`, `list/ProjectMarks.tsx` | Column headings (sorting), group headings, one row, the warning / duplicate marks |
+| `list/CodeText.tsx`                                                                           | The receiver in a row; tooltip with the full text when it is cut                  |
+| `categories/CategoriesDialog.tsx` (+ `.module.css`), `categories/CategoryItem.tsx`            | The categories dialog (colour button: `ColourPicker` in `@renderer/common`)       |
+| `state/projectsUi.ts`                                                                         | Session state: search, filter, sort, collapsed groups                             |
+| `logic/projectList.ts` (+ test)                                                               | Filter, sort, group, visible row order                                            |
+| `logic/duplicateHints.ts` (+ test)                                                            | Same receiver / same name hints                                                   |
 
 Texts: `i18n/en/projects.ts`, `i18n/de/projects.ts`.
