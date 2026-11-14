@@ -7,6 +7,7 @@ import { legacyHandlers } from './legacyHandlers'
 import { sapStatementHandlers } from './sapStatementHandlers'
 import { systemHandlers } from './systemHandlers'
 import type { HandlerMap } from './types'
+import { windowHandlers } from './windowHandlers'
 
 /**
  * Registers one ipcMain handler per API method. HandlerMap makes this fail to
@@ -18,7 +19,8 @@ export function registerIpcHandlers(ctx: MainContext): void {
     ...systemHandlers(ctx),
     ...fileHandlers(ctx),
     ...legacyHandlers(),
-    ...sapStatementHandlers()
+    ...sapStatementHandlers(),
+    ...windowHandlers()
   }
   for (const method of API_METHODS) {
     const handler = handlers[method]

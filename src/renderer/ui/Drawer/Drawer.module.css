@@ -1,4 +1,6 @@
-/* Right-hand side panel, full window height. */
+/* Right-hand side panel, full window height - in the desktop app below the
+   window's title bar strip (env(titlebar-area-height)), so its close button is
+   never under the native minimise / maximise / close buttons. */
 
 .backdrop {
   position: fixed;
@@ -10,7 +12,7 @@
 
 .drawer {
   position: fixed;
-  top: 0;
+  top: env(titlebar-area-height, 0px);
   right: 0;
   bottom: 0;
   z-index: var(--z-drawer);

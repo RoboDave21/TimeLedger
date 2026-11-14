@@ -128,3 +128,30 @@ changes what the user entered (a whole-day absence on a day with clock times).
   numbers, and the preview adds the "Demo data" badge), so New project shows only its
   icon when the slot itself is narrower than its controls. The search may also shrink
   to 6rem.
+
+## 2026-11-14 - No native title bar: the top bar is the title bar
+
+- **Native controls via `titleBarOverlay`,** not drawn buttons: Windows keeps Aero
+  snap, the snap layouts flyout on hovering maximise and double-click-to-maximise.
+  Checked in a sandbox window with `WM_NCHITTEST`: the buttons answer as the real
+  minimise / maximise / close (8 / 9 / 20), title and empty bar as caption (2),
+  controls in the bar as client (1).
+- **Colours from the renderer:** `applyTheme` already runs for every theme change
+  (incl. Windows switching in "System"), so it reads `--color-surface` / `--color-text`
+  after switching and sends them over IPC. Doing it from `nativeTheme` in main would
+  cover only "System" and duplicate the token values; main keeps one light/dark pair
+  only for the first frame. Overlay height 51 px so the bar's hairline stays visible.
+- **Room for the buttons from `env(titlebar-area-*)`** instead of a fixed width: it is
+  exact for any DPI / button width, and in the browser preview the variables are
+  undefined, so the fallback leaves no gap.
+- **1024 px:** the buttons take ~137 px, so Booking, Insights and Projects ran into the
+  Flextime chip. Instead of changing each screen, the bar itself gets tighter below
+  1150 px (gaps, left padding, chip padding; the gap between title / slot / chips is
+  12 px everywhere now) and the Projects search narrows in a slot under 360 px.
+  Measured in DE and EN, incl. the Timesheet's "Zurück zur SAP-Buchung".
+- **Layers over the drag area:** `-webkit-app-region` ignores stacking, so every layer
+  portalled to `<body>` is `no-drag`; drawers start below the title strip and dialogs
+  keep clear of it, so their close buttons are never under the window buttons.
+- **Sandbox switch** (`TIMELEDGER_SANDBOX`, dev only): the owner's development
+  instance holds the single-instance lock and `.dev-data`; testing the real window
+  needs a separate userData and data folder.

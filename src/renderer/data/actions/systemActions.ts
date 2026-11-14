@@ -1,4 +1,4 @@
-import type { NavigateDirection } from '@shared/ipc'
+import type { NavigateDirection, WindowControlsColors } from '@shared/ipc'
 import type { AppData, LegacyImportResult, SapStatementFile } from '@shared/types'
 import { flushNow } from '../persistence'
 import { useAppStore } from '../store'
@@ -70,4 +70,9 @@ export function pickSapStatement(): Promise<SapStatementFile | null> {
 /** Mouse back / forward buttons on the desktop window. Returns the unsubscribe function. */
 export function onWindowNavigate(handler: (direction: NavigateDirection) => void): () => void {
   return storeApi().onNavigate(handler)
+}
+
+/** Colours of the desktop window's native minimise / maximise / close buttons (theme). */
+export function setWindowControlsColors(colors: WindowControlsColors): Promise<void> {
+  return storeApi().setWindowControlsColors(colors)
 }

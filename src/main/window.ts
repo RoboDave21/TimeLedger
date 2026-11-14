@@ -2,10 +2,12 @@ import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
 import { NAVIGATE_CHANNEL } from '@shared/ipc'
 import { installCloseHandshake } from './closeHandshake'
+import { initialTitleBarOverlay } from './titleBar'
 import { loadWindowState, saveWindowState } from './windowState'
 
 /**
- * Creates the application window: remembered size/position, security
+ * Creates the application window: no native title bar (the top bar plus the
+ * native window controls, see titleBar.ts), remembered size/position, security
  * settings, external links in the browser, save-on-close, and the mouse
  * back / forward buttons.
  */
@@ -28,7 +30,10 @@ export async function createMainWindow(userDataDir: string): Promise<BrowserWind
     minHeight: 640,
     show: false,
     autoHideMenuBar: true,
+    // Taskbar / Alt+Tab name; the page's <title> is the same.
     title: 'TimeLedger',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: initialTitleBarOverlay(),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

@@ -60,6 +60,19 @@ installed app.
 
 Other files in `<userData>`: `window-state.json` (size, position, maximized).
 
+### Sandbox switch (development only)
+
+`TIMELEDGER_SANDBOX=<absolute folder>` runs an unpackaged build with
+`<folder>/userData` as userData (own single-instance lock, window state, pointer file)
+and `<folder>/data` as data folder (`src/main/appPaths.ts`). Use it to try the real
+window while the owner's development instance is open on `.dev-data` - without it a
+second instance would share that lock and folder. The packaged app ignores it; a
+relative path is ignored too. Example (PowerShell, after `npm run build`):
+
+```
+$env:TIMELEDGER_SANDBOX = "$env:TEMP\timeledger-sandbox"; npx electron .
+```
+
 ## Backups
 
 - `createBackup(dataDir)` copies every `*.json` of the data folder into

@@ -1,14 +1,29 @@
-/* Top bar: title left, view controls in the middle, status chips right. */
+/* Top bar: title left, view controls in the middle, status chips right.
+   In the desktop app it is also the window's title bar: it drags the window, and
+   Windows draws minimise / maximise / close over its right end. The env()
+   values describe the room left of those buttons (Window Controls Overlay); in
+   the browser preview they are undefined and the fallbacks give the plain padding. */
 
 .bar {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   height: var(--topbar-h);
   flex-shrink: 0;
   padding: 0 var(--space-4) 0 var(--space-6);
+  padding-right: calc(
+    100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--space-4)
+  );
   border-bottom: var(--border-hairline);
   background: var(--color-surface);
+  -webkit-app-region: drag;
+}
+
+/* Everything you can click or focus in the bar stays clickable (not a drag handle). */
+.bar :is(button, a, input, select, textarea, [tabindex], [role='button']),
+.slot > *,
+.chips {
+  -webkit-app-region: no-drag;
 }
 
 .title {
@@ -98,4 +113,21 @@
 .warning.chipButton:hover {
   border-color: var(--color-warning-solid);
   background: var(--color-warning-bg);
+}
+
+/* Narrow windows (down to the 1024 px minimum): the window controls take ~140 px
+   of the bar, so the bar itself gets tighter to leave the view's controls room. */
+@media (max-width: 1150px) {
+  .bar {
+    gap: var(--space-2);
+    padding-left: var(--space-4);
+  }
+
+  .chips {
+    gap: var(--space-1-5);
+  }
+
+  .chip {
+    padding: 0 var(--space-1-5);
+  }
 }

@@ -31,6 +31,7 @@ function fakeApi(overrides: Partial<TimeLedgerApi> = {}): TimeLedgerApi & { save
     saveTextFile: notUsed,
     pickLegacyExcel: notUsed,
     pickSapStatement: notUsed,
+    setWindowControlsColors: async () => undefined,
     onBeforeClose: () => () => undefined,
     onNavigate: () => () => undefined,
     ...overrides

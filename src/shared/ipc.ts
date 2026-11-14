@@ -65,6 +65,12 @@ export interface TimeLedgerApi {
   pickSapStatement(): Promise<SapStatementFile | null>
 
   /**
+   * Colours of the window's minimise / maximise / close buttons, which Windows
+   * draws over the right end of the top bar. Sent on every theme change.
+   */
+  setWindowControlsColors(colors: WindowControlsColors): Promise<void>
+
+  /**
    * Event, not a request: `handler` runs when the window is about to close so the
    * renderer can flush unsaved changes. Main waits for it (at most 3 s).
    * Returns a function that removes the handler.
@@ -77,6 +83,12 @@ export interface TimeLedgerApi {
    * function that removes the handler.
    */
   onNavigate(handler: (direction: NavigateDirection) => void): () => void
+}
+
+/** Top bar colour behind the window controls and the colour of their symbols ("#rrggbb"). */
+export interface WindowControlsColors {
+  color: string
+  symbolColor: string
 }
 
 /** Direction of a back / forward request from the window. */
@@ -131,5 +143,6 @@ export const API_METHODS: ApiInvokeMethod[] = [
   'writeClipboardText',
   'saveTextFile',
   'pickLegacyExcel',
-  'pickSapStatement'
+  'pickSapStatement',
+  'setWindowControlsColors'
 ]

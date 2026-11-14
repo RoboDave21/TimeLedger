@@ -24,6 +24,15 @@ npm run dev        # start the app
 
 Other commands are listed in `AGENTS.md`.
 
+To try the real window next to an already running development instance (which owns
+`.dev-data`), give the second one its own folders with the development-only sandbox
+switch (see `docs/features/data-storage.md`):
+
+```
+npm run build
+$env:TIMELEDGER_SANDBOX = "$env:TEMP\timeledger-sandbox"; npx electron .
+```
+
 ## Building the installer
 
 ```

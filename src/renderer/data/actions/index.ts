@@ -73,7 +73,8 @@ export {
   saveTextFile,
   pickLegacyExcel,
   pickSapStatement,
-  onWindowNavigate
+  onWindowNavigate,
+  setWindowControlsColors
 } from './systemActions'
 export {
   takeSapTimes,

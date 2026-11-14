@@ -29,6 +29,14 @@
   }
 }
 
+/* Smallest window (1024 px, next to the window controls): a shorter search. */
+@container topbar-slot (max-width: 360px) {
+  .search {
+    width: 5rem;
+    min-width: 5rem;
+  }
+}
+
 .emptyActions {
   display: flex;
   gap: var(--space-2);

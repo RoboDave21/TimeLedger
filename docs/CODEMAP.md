@@ -54,15 +54,16 @@ Storage is pure Node (tests next to the code, temp folders); only the files mark
 
 | Area | Files |
 | ---- | ----- |
-| Startup (lock, data folder, backup, IPC, window) (E) | `index.ts`, `mainContext.ts`, `appPaths.ts` |
+| Startup (lock, data folder incl. the dev-only sandbox switch `TIMELEDGER_SANDBOX`, backup, IPC, window) (E) | `index.ts`, `mainContext.ts`, `appPaths.ts` |
 | Window, remembered size/position, save-on-close, mouse back / forward (`app-command`) (E) | `window.ts`, `windowState.ts`, `closeHandshake.ts` |
+| No native title bar: overlay window controls and their colours (E) | `titleBar.ts`, `ipc/windowHandlers.ts` (`setWindowControlsColors`) |
 | Safe JSON read/atomic write, timestamps | `storage/jsonFile.ts`, `storage/timestamp.ts` |
 | Load/save the data folder, defaults merge | `storage/dataStore.ts`, `storage/normalize.ts` |
 | Format version, migrations | `storage/migrate.ts` |
 | Data folder location, pointer file | `storage/paths.ts` |
 | Backups, single-file backup format | `storage/backup.ts`, `storage/backupFile.ts` |
 | Move data folder | `storage/moveData.ts` |
-| IPC handlers (E) | `ipc/register.ts`, `ipc/dataHandlers.ts`, `ipc/systemHandlers.ts`, `ipc/fileHandlers.ts`, `ipc/legacyHandlers.ts`, `ipc/sapStatementHandlers.ts` (SAP time statement: dialog, read, parse), `ipc/dialogs.ts`, `ipc/validate.ts`, `ipc/types.ts` |
+| IPC handlers (E) | `ipc/register.ts`, `ipc/dataHandlers.ts`, `ipc/systemHandlers.ts`, `ipc/windowHandlers.ts`, `ipc/fileHandlers.ts`, `ipc/legacyHandlers.ts`, `ipc/sapStatementHandlers.ts` (SAP time statement: dialog, read, parse), `ipc/dialogs.ts`, `ipc/validate.ts`, `ipc/types.ts` |
 | Old Excel workbook reader (exceljs; layout constants, cell values, projects, days, GFOS notes, holidays/profile) | `legacy/layout.ts`, `legacy/cellValue.ts`, `legacy/readProjects.ts`, `legacy/readDays.ts`, `legacy/readGfosNotes.ts`, `legacy/readExtras.ts`, `legacy/readWorkbook.ts` (+ test, `legacy/testWorkbook.ts`); doc `docs/features/legacy-import.md` |
 | Test helper (temp folders) | `storage/testDir.ts` |
 
@@ -155,12 +156,12 @@ Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
 
 | Area | Files |
 | ---- | ----- |
-| Root: load data, theme, loading/error screens | `App.tsx`, `StartupScreens.tsx`, `theme.ts` |
+| Root: load data, theme (incl. the window controls' colours), loading/error screens | `App.tsx`, `StartupScreens.tsx`, `theme.ts` |
 | Layout, banners, toast/confirm hosts | `AppShell.tsx`, `AppShell.module.css` |
 | View registry, navigation state (`params`: `date`, `periodKind`, `section`, `projectId`, `from`, `restore`), back / forward history and view snapshots | `views.ts`, `navStore.ts` (+ test; features may import this one) |
 | Back / forward inputs: mouse side buttons, Alt+Left / Alt+Right, the window's app-command | `navInput.ts` (main side: `src/main/window.ts`, preload `onNavigate`) |
 | Sidebar | `Sidebar/Sidebar.tsx`, `Sidebar/SidebarFooter.tsx`, `Sidebar/LanguageMenu.tsx`, `Sidebar/useSidebarCollapsed.ts` |
-| Top bar and status chips | `TopBar/TopBar.tsx`, `TopBar/StatusChips.tsx`, `TopBar/StatusChip.tsx`, `TopBar/useStatusFigures.ts` |
+| Top bar (also the window's title bar: drag area, room for the window controls) and status chips | `TopBar/TopBar.tsx`, `TopBar/StatusChips.tsx`, `TopBar/StatusChip.tsx`, `TopBar/useStatusFigures.ts` |
 | Global keyboard shortcuts | `shortcuts.ts` |
 | Crash isolation per view | `ViewErrorBoundary.tsx` |
 

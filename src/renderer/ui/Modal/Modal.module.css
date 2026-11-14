@@ -1,4 +1,5 @@
-/* Dimmed backdrop and centred dialog. */
+/* Dimmed backdrop and centred dialog. In the desktop app the dialog keeps clear
+   of the window's title bar strip (env(titlebar-area-height), 0 in the browser). */
 
 .backdrop {
   position: fixed;
@@ -7,7 +8,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6);
+  --modal-top: max(var(--space-6), env(titlebar-area-height, 0px));
+  padding: var(--modal-top) var(--space-6) var(--space-6);
   background: var(--color-backdrop);
   animation: fade var(--duration-normal) var(--ease-standard);
 }
@@ -16,7 +18,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-height: calc(100vh - 2 * var(--space-6));
+  max-height: calc(100vh - var(--modal-top) - var(--space-6));
   border: var(--border-hairline);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);

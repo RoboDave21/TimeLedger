@@ -140,6 +140,8 @@ export function createBrowserApi(): TimeLedgerApi {
       fileName: 'Zeitnachweisliste-Beispiel.txt',
       statement: parseSapStatement(demoSapStatementText(todayIso()))
     }),
+    // No window controls of our own in the browser.
+    setWindowControlsColors: async () => undefined,
     // No window close to wait for; persistence also listens to beforeunload.
     onBeforeClose: () => () => undefined,
     // No window: the mouse buttons are caught in the page itself (app/navInput.ts).

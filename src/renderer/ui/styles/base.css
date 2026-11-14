@@ -28,6 +28,13 @@ body {
   overflow: hidden; /* the shell scrolls its own regions */
 }
 
+/* Floating layers (dialogs, menus, popovers, toasts) are portalled to <body>. In
+   the desktop app the top bar drags the window, and a drag area would swallow
+   clicks on a layer that lies over it, so every layer opts out. */
+body > :not(#root) {
+  -webkit-app-region: no-drag;
+}
+
 h1,
 h2,
 h3,

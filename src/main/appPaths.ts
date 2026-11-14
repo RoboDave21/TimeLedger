@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { resolveDataDir } from './storage/paths'
 
 /**
@@ -10,24 +10,46 @@ import { resolveDataDir } from './storage/paths'
 export const isDev = !app.isPackaged
 
 /**
+ * Development-only sandbox: TIMELEDGER_SANDBOX=<absolute folder> runs the app with
+ * <folder>/userData (own single-instance lock, window state, pointer file) and
+ * <folder>/data as data folder, so a second instance can run next to the real one
+ * without touching its data. Ignored in the packaged app.
+ */
+function sandboxDir(): string | null {
+  const dir = process.env['TIMELEDGER_SANDBOX']
+  return isDev && dir && isAbsolute(dir) ? dir : null
+}
+
+/**
  * In development, use a separate userData folder ("TimeLedger-dev"). That keeps
  * the dev pointer file, window state and single-instance lock apart from the
  * installed app, so `npm run dev` can never touch the real data folder.
+ * With the sandbox switch, userData is <sandbox>/userData instead.
  * Must run before the app is ready.
  */
 export function separateDevUserData(): void {
-  if (isDev) app.setPath('userData', join(app.getPath('appData'), 'TimeLedger-dev'))
+  const sandbox = sandboxDir()
+  if (sandbox) app.setPath('userData', join(sandbox, 'userData'))
+  else if (isDev) app.setPath('userData', join(app.getPath('appData'), 'TimeLedger-dev'))
 }
 
 export function userDataDir(): string {
   return app.getPath('userData')
 }
 
-/** Data folder at startup: pointer file, else <userData>/data, in development <project>/.dev-data. */
+/**
+ * Data folder at startup: pointer file, else <userData>/data, in development
+ * <project>/.dev-data, in the sandbox <sandbox>/data.
+ */
 export function resolveStartupDataDir(): Promise<string> {
+  const sandbox = sandboxDir()
   return resolveDataDir({
     userDataDir: userDataDir(),
     // In development app.getAppPath() is the project root (folder of package.json).
-    defaultDataDir: isDev ? join(app.getAppPath(), '.dev-data') : undefined
+    defaultDataDir: sandbox
+      ? join(sandbox, 'data')
+      : isDev
+        ? join(app.getAppPath(), '.dev-data')
+        : undefined
   })
 }

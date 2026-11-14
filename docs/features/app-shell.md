@@ -10,6 +10,10 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
 - On the left is the **sidebar** with the six screens, undo/redo, the save status,
   the theme switch, the language menu (System / English / Deutsch) and a button to
   collapse it to icons (remembered).
+- There is **no Windows title bar**. The top bar is the title bar: drag it (or the
+  sidebar's top strip with the TimeLedger mark) to move the window, double-click it to
+  maximise. Windows draws its own minimise / maximise / close buttons in the top-right
+  corner, in the colours of the theme; snapping and snap layouts work as usual.
 - At the top is the **top bar**: the screen title, room for the screen's own
   controls, and two always-visible figures: **Flextime** balance today and
   **Vacation** left in the current vacation year (Settings > Vacation sets its start). (There is no "To assign" figure: hours not on a
@@ -110,6 +114,33 @@ The content area is a scroll container with page padding (`--space-5` top,
 (`scrollbar-gutter: stable`), so a page does not shift sideways when a scrollbar
 appears (e.g. when a section is expanded). Set `fullBleed: true` for views that draw edge to edge (e.g. a
 grid with its own sticky headers) and handle padding yourself.
+
+## Window title bar (desktop app)
+
+- `src/main/window.ts` creates the window with `titleBarStyle: 'hidden'` and a
+  `titleBarOverlay` (`src/main/titleBar.ts`): Windows draws the native minimise /
+  maximise / close buttons over the right end of the top bar. Overlay height 51 px =
+  `--topbar-h` minus the bar's bottom hairline, which stays visible under the buttons.
+  The window title ("TimeLedger", taskbar / Alt+Tab) is unchanged.
+- **Colours follow the theme:** `applyTheme` (`theme.ts`) runs on every theme change
+  (startup, the sidebar toggle, Windows switching light/dark in "System"). After
+  setting `data-theme` it reads `--color-surface` (button background) and
+  `--color-text` (symbols) and calls `setWindowControlsColors` (data layer -> IPC ->
+  `win.setTitleBarOverlay`). Before the UI has sent them, the window starts with the
+  light or dark values matching Windows' setting. The browser preview ignores the call.
+- **Drag area:** the top bar has `-webkit-app-region: drag`; its buttons, links,
+  inputs, focusable elements, every child of the view slot and the status chips are
+  `no-drag`. The sidebar's top strip (`.brand`, as high as the top bar) drags too.
+  Floating layers are portalled to `<body>` and are all `no-drag` (`base.css`),
+  because a drag area would otherwise swallow clicks on a menu or dialog lying over it.
+- **Room for the buttons:** the bar's right padding comes from the Window Controls
+  Overlay variables (`env(titlebar-area-x / -width)`), so the status chips end just
+  left of the buttons. In the browser preview the variables do not exist and the
+  fallback gives the normal padding. Below 1150 px window width the bar is tighter
+  (smaller gaps, left padding and chip padding) so the views' top-bar controls still
+  fit at 1024 px. Drawers start below the title strip and dialogs keep clear of it
+  (`env(titlebar-area-height)`), so their close buttons are never under the window
+  buttons.
 
 ## Top-bar slot
 

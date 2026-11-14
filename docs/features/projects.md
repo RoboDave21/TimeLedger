@@ -13,7 +13,9 @@ archive, restore and delete projects, and manage categories. Code:
   shows only its icon (name in the tooltip). When the top bar still has too little
   room next to the status chips (a small window, e.g. 1024 px), New project shows only
   its "+" icon too (name in the tooltip) - measured on the top-bar slot
-  (`@container topbar-slot`), so it never runs into the Flextime chip. Search, filter, sort and collapsed groups
+  (`@container topbar-slot`), so it never runs into the Flextime chip. In the
+  tightest slot (under 360 px, 1024 px next to the window buttons) the search is
+  5rem wide. Search, filter, sort and collapsed groups
   are remembered while the app runs (`state/projectsUi.ts`), not saved.
 - **The list** is grouped by category in category order (each group heading is a
   button: collapse / expand, with the number of projects; Left / Right also work).

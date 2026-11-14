@@ -1,11 +1,14 @@
 import { useEffect } from 'react'
 import type { UiSettings } from '@shared/types'
+import { setWindowControlsColors } from '@renderer/data'
 
 /**
  * Applies the colour theme: sets <html data-theme="light|dark">, which switches
  * the token values in ui/styles/tokens.css. 'system' follows the Windows setting
  * live. The last preference is cached in localStorage so main.tsx can apply it
  * before the first paint (settings arrive later, after the data has loaded).
+ * The desktop window's native minimise / maximise / close buttons sit on the
+ * top bar, so their colours are sent to the main process with every change.
  */
 
 export type ThemePreference = UiSettings['theme']
@@ -33,11 +36,21 @@ export function resolveTheme(pref: ThemePreference): 'light' | 'dark' {
 
 export function applyTheme(pref: ThemePreference): void {
   document.documentElement.dataset.theme = resolveTheme(pref)
+  syncWindowControls()
   try {
     localStorage.setItem(STORAGE_KEY, pref)
   } catch {
     // Storage may be unavailable; the theme still applies for this session.
   }
+}
+
+/** Window controls: top bar background and text colour of the theme just applied. */
+function syncWindowControls(): void {
+  const style = getComputedStyle(document.documentElement)
+  const color = style.getPropertyValue('--color-surface').trim()
+  const symbolColor = style.getPropertyValue('--color-text').trim()
+  // Best effort: a failure only leaves the buttons in the previous colours.
+  setWindowControlsColors({ color, symbolColor }).catch(() => undefined)
 }
 
 /** Keeps the document theme in sync with `pref` (null = not loaded yet, keep the cached one). */
