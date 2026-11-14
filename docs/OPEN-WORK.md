@@ -119,15 +119,24 @@ parser read the real file without problems. Results, as rules without private fi
 3. **Flextime balance is far off** because SAP books a transfer of -10,00 h
    ("Umbuchung: GLZ-Saldo") in most months that the app does not know, and because the
    start balance taken from the old workbook does not fit the start date. The tab
-   offers each transfer as a flextime correction. To do: ask the owner what the monthly
-   10 h are (probably overtime that is paid out) and whether the app should book them
-   automatically every month instead of one correction per month; then help him set
-   the start balance so the app's balance equals SAP's at a period start.
+   offers each transfer as a flextime correction. **Owner's answer:** this is his
+   overtime arrangement - every month 10 h are taken from the flextime account and paid
+   out. It differs per employee, so it must be a setting. To do: in Settings > Gleitzeit
+   a "monthly payout" (hours per month, valid from a date, off by default) that the
+   balance calculation books at each month end; the statement check then matches SAP's
+   transfers against it instead of offering each one as a correction (a transfer that
+   deviates from the setting is still shown). Then help him set the start balance and
+   start date so the app's balance equals SAP's at a period start.
 4. **Vacation works differently from the app's model:** SAP grants the new yearly
    entitlement in September (the remaining vacation jumps up by the yearly entitlement
    there), not on 1 January, and his carry-over into 2026 is higher than the app has.
-   To do: a setting "vacation year starts on <day and month>" for the entitlement, and
-   let the statement check offer the correct start value.
+   **Owner's answer:** his vacation year starts in early September, on the anniversary
+   of his entry date, and that differs per employee, so it must be a setting too. To
+   do: in Settings > Urlaub a "vacation year starts on <day and month>" (default
+   1 January) that decides when the yearly entitlement is granted and how carry-over
+   is keyed; migrate the stored carry-over sensibly; let the statement check offer the
+   correct start value. He enters the exact date himself - do not write personal dates
+   into the repo.
 5. **Kinds of intervals:** many days differ only because SAP says "Homeoffice" where
    the app says office (the old workbook had no kinds). "Alle Zeiten aus SAP
    übernehmen" fixes that; consider a quieter treatment for kind-only differences.
