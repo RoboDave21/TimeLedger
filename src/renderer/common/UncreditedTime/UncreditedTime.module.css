@@ -60,6 +60,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* "13 min", "1 h 25 min = 1.42 h": never broken. */
+.duration {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* The day of a row: a link-like button (the whole row is clickable too). */
 .dayButton {
   padding: 0;

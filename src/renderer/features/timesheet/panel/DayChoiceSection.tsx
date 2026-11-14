@@ -3,20 +3,24 @@
  * Sick, Flextime off ("Other absence" only while old data has it). Then the
  * content for the answer: clock times with the part-day absence and the
  * missing-hours note (Worked), or what the whole-day absence means with
- * "until" for several days. Switching a day with times to an absence asks
- * first (state/dayChoice.tsx). Old data with a whole-day absence AND times
+ * "until" for several days. Switching a day with times to an absence shows
+ * a short notice right below the choice (SwitchNotice; the chosen absence is
+ * selected meanwhile, the times stay visible). Old data with a whole-day absence AND times
  * keeps the times visible with a note that explains the conflict.
  */
+import { useRef } from 'react'
 import { hasWorkEntries, type DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate, Language } from '@shared/types'
 import { translate, useLanguage, useT } from '@renderer/i18n'
 import { SegmentedControl } from '@renderer/ui'
 import { dayChoiceOf, type DayChoice } from '../logic/dayChoice'
 import { absenceLabel, CHOOSABLE_ABSENCES } from '../logic/dayKinds'
-import { chooseDay } from '../state/dayChoice'
+import { cancelPendingAbsence, chooseDay } from '../state/dayChoice'
+import { useTimesheetUi } from '../state/timesheetUi'
 import { AbsenceRange } from './AbsenceRange'
 import { DayTimesSection } from './DayTimesSection'
 import { PartDayAbsence } from './PartDayAbsence'
+import { SwitchNotice } from './SwitchNotice'
 import { WholeDayAbsence } from './WholeDayAbsence'
 import styles from './DayPanel.module.css'
 
@@ -43,21 +47,40 @@ export function DayChoiceSection({ date, entry, day, focusTimes }: DayChoiceSect
   const lang = useLanguage()
   const t = useT()
   const choice = dayChoiceOf(entry)
+  const pendingType = useTimesheetUi((s) =>
+    s.pendingAbsence?.date === date ? s.pendingAbsence.type : null
+  )
+  const pending = pendingType && hasWorkEntries(entry) ? pendingType : null
+  const sectionRef = useRef<HTMLElement>(null)
+  const focusChoice = (): void => {
+    requestAnimationFrame(() =>
+      sectionRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus()
+    )
+  }
   const title = t('day.kind.title')
   const times = (
     <DayTimesSection key={`times-${date}`} date={date} entry={entry} autoFocus={focusTimes} />
   )
   return (
     <>
-      <section className={styles.section}>
+      <section
+        ref={sectionRef}
+        className={styles.section}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape' || !pending || e.defaultPrevented) return
+          e.preventDefault()
+          cancelPendingAbsence()
+        }}
+      >
         <h4 className={styles.sectionTitle}>{title}</h4>
         <SegmentedControl<DayChoice>
           size="sm"
           aria-label={title}
-          value={choice}
-          onChange={(v) => void chooseDay(date, v)}
+          value={pending ?? choice}
+          onChange={(v) => chooseDay(date, v)}
           options={options(lang, choice)}
         />
+        {pending && <SwitchNotice entry={entry} type={pending} onDone={focusChoice} />}
       </section>
       {choice === 'worked' ? (
         <>

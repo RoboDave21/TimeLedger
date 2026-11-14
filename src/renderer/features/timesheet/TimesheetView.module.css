@@ -107,28 +107,25 @@
 /*
  * Everything inside the list: the cards with a gap between them, and the
  * size container of the column widths (named for the week lines'
- * narrow-mode query). Never narrower than a week line in its narrow mode
+ * container query). Never narrower than a week line
  * (keep --ts-line-min in sync with the .line template in
- * week/WeekLine.module.css: 16px + 13em + 48px + the narrow figure columns,
- * 6 gaps, paddings and the card border) or the smallest week grid.
+ * week/WeekLine.module.css: 16px + 13em + 48px + the figure columns, 6 gaps,
+ * paddings and the card border) or the smallest week grid.
  *
- * The figure columns of the week lines (--ts-fig-*) are sized per language
- * for their label and number ("Overtime +12.25", "100 % auf Projekten").
+ * The figure columns of the week lines (--ts-fig-*) hold only numbers
+ * ("123.45 h", "+12.25", "100 %"), the same in both languages.
  */
 .weeksInner {
   container: ts-weeks / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  --ts-fig-worked: 6.8em;
-  --ts-fig-overtime: 7.4em;
-  --ts-fig-share: 7.6em;
-  --ts-fig-worked-narrow: 5em;
-  --ts-fig-overtime-narrow: 4.2em;
+  --ts-fig-worked: 5.4em;
+  --ts-fig-overtime: 4.4em;
+  --ts-fig-share: 3.8em;
   --ts-line-min: calc(
-    64px + 13em + var(--ts-fig-worked-narrow) + var(--ts-fig-overtime-narrow) +
-      var(--ts-fig-share) + 6 * var(--space-3) + 2 * var(--space-1) + var(--space-5) +
-      var(--ts-card-chrome)
+    64px + 13em + var(--ts-fig-worked) + var(--ts-fig-overtime) + var(--ts-fig-share) + 6 *
+      var(--space-3) + 2 * var(--space-1) + var(--space-5) + var(--ts-card-chrome)
   );
   min-width: max(
     var(--ts-line-min),
@@ -137,12 +134,6 @@
         var(--ts-total-w) + var(--ts-reserve, 0px) + var(--ts-card-chrome)
     )
   );
-}
-
-.weeksInner:lang(de) {
-  --ts-fig-worked: 5.6em;
-  --ts-fig-overtime: 8.6em;
-  --ts-fig-share: 8.4em;
 }
 
 .weeksInner > * {

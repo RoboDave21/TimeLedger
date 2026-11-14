@@ -2,11 +2,12 @@
  * UI state of the timesheet that is not data, kept for the session only:
  * which weeks are expanded per month, project rows added to a week (until
  * they get hours), the day open in the day panel and the day briefly
- * highlighted after a jump. Components subscribe to their own slice so a
+ * highlighted after a jump, and a whole-day absence waiting for "delete
+ * times" in the day panel. Components subscribe to their own slice so a
  * change in one week does not re-render the others.
  */
 import { create } from 'zustand'
-import type { IsoDate } from '@shared/types'
+import type { AbsenceType, IsoDate } from '@shared/types'
 
 /** Section of the day panel that should get the focus when it opens. */
 export type PanelFocus = 'times' | 'none'
@@ -25,6 +26,12 @@ interface TimesheetUiState {
    * highlighted instead (a link to week-level hours, e.g. from SAP Booking).
    */
   flash: { date: IsoDate; token: number; wholeWeek?: boolean } | null
+  /**
+   * A whole-day absence chosen for a day with clock times or project hours:
+   * the day panel shows the notice "... will be deleted" with "Delete times"
+   * and "Cancel" (state/dayChoice.ts). Cleared when the panel shows another day.
+   */
+  pendingAbsence: { date: IsoDate; type: AbsenceType } | null
 }
 
 export const useTimesheetUi = create<TimesheetUiState>()(() => ({
@@ -32,7 +39,8 @@ export const useTimesheetUi = create<TimesheetUiState>()(() => ({
   added: {},
   panelDate: null,
   panelFocus: 'none',
-  flash: null
+  flash: null,
+  pendingAbsence: null
 }))
 
 /** Shared empty list so selectors return a stable value. */
@@ -67,11 +75,19 @@ export function addRows(start: IsoDate, projectIds: string[]): void {
 }
 
 export function openDayPanel(date: IsoDate, focus: PanelFocus = 'none'): void {
-  useTimesheetUi.setState({ panelDate: date, panelFocus: focus })
+  useTimesheetUi.setState((s) => ({
+    panelDate: date,
+    panelFocus: focus,
+    pendingAbsence: s.pendingAbsence?.date === date ? s.pendingAbsence : null
+  }))
 }
 
 export function closeDayPanel(): void {
-  useTimesheetUi.setState({ panelDate: null, panelFocus: 'none' })
+  useTimesheetUi.setState({ panelDate: null, panelFocus: 'none', pendingAbsence: null })
+}
+
+export function setPendingAbsence(pending: TimesheetUiState['pendingAbsence']): void {
+  useTimesheetUi.setState({ pendingAbsence: pending })
 }
 
 export function flashDay(date: IsoDate, wholeWeek = false): void {

@@ -3,7 +3,8 @@
  * from the vacation account" (flextime off: "... from the flextime account";
  * sick: no account). Old data that has clock times or project hours on such
  * a day as well gets a quiet note that explains the conflict and offers to
- * delete them (asks first, one undo step). Nothing is ever deleted on load.
+ * delete them (the note names them; one undo step). Nothing is ever deleted
+ * on load.
  */
 import { hasWorkEntries, type DayComputed } from '@shared/rules'
 import type { AbsenceType, DayEntry, IsoDate } from '@shared/types'
@@ -55,7 +56,7 @@ export function WholeDayAbsence({ date, entry, day, type }: WholeDayAbsenceProps
             {work.times && t('day.absence.oldConflictEffect')}
           </p>
           <div className={styles.sectionActions}>
-            <Button size="sm" onClick={() => void removeWorkForAbsence(date, type)}>
+            <Button variant="danger" size="sm" onClick={() => removeWorkForAbsence(date, type)}>
               {t(removeKey)}
             </Button>
           </div>

@@ -60,8 +60,10 @@ of the queue. Packages, one sub-chat each:
    all packages without asking for confirmation in between.
 5. 1a project colours + vacation / sick as an interval kind (1.1, 1.2) - done 2026-11-14
 6. 1b calmer whole-day switch, week line, day result, uncredited list (1.3-1.6) -
-   running
-7. 2 SAP Booking and navigation (all of item 2)
+   done 2026-11-14. Open rule question: the uncredited total adds the days'
+   rounded hours, so "50 min (0,84 h)" can look off by 0,01 h; computing it
+   from minutes would change month panel / Insights / SAP check figures.
+7. 2 SAP Booking and navigation (all of item 2) - running
 8. 3 window frame, then the app icon once the owner has chosen
 
 Owner's answer on the payout (2026-11-14): always 10 h every month in his

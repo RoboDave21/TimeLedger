@@ -24,7 +24,9 @@ describe('workedExplanation', () => {
   it('explains a deducted break', () => {
     // Tuesday 07:00-16:18 without a break: 9:18 clocked, 0:30 deducted -> 8:48 = 8.80 h
     const d = day('2026-11-10', dayEntry('2026-11-10', [iv('07:00', '16:18')]))
-    expect(workedExplanation('en', d)).toBe('Clocked 9:18, break deducted 0:30, credited 8.80 h')
+    expect(workedExplanation('en', d)).toBe(
+      'Clocked 9 h 18 min, break deducted 30 min, credited 8.80 h'
+    )
   })
 
   it('mentions frame time and manual overrides', () => {
@@ -33,7 +35,7 @@ describe('workedExplanation', () => {
       dayEntry('2026-11-13', [iv('06:00', '10:00')], { workedOverrideHc: 400 })
     )
     expect(workedExplanation('en', d)).toBe(
-      'Clocked 4:00, outside frame time 0:45, credited 3.25 h, taken from the time system 4.00 h (rules: 3.25 h)'
+      'Clocked 4 h, outside frame time 45 min, credited 3.25 h, taken from the time system 4.00 h (rules: 3.25 h)'
     )
   })
 })
@@ -57,7 +59,7 @@ describe('dayDetailLines', () => {
     expect(dayDetailLines('en', day(date, entry), entry, data.settings.timeRules)).toEqual([
       '07:00-16:18',
       'No break clocked - 30 min deducted automatically',
-      'Clocked 9:18, break deducted 0:30, credited 8.80 h',
+      'Clocked 9 h 18 min, break deducted 30 min, credited 8.80 h',
       'Worked 8.8 h, target 8.5 h',
       'Overtime +0.3 h'
     ])
@@ -116,7 +118,7 @@ describe('dayDetailLines in German', () => {
     expect(dayDetailLines('de', day(date, entry), entry, data.settings.timeRules)).toEqual([
       '07:00-16:18 (Homeoffice)',
       'Keine Pause gestempelt - 30 min automatisch abgezogen',
-      'Gestempelt 9:18, Pause abgezogen 0:30, angerechnet 8,80 h',
+      'Gestempelt 9 h 18 min, Pause abgezogen 30 min, angerechnet 8,80 h',
       'Ist 8,8 h, Soll 8,5 h',
       'Überstunden +0,3 h'
     ])

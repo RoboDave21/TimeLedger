@@ -163,8 +163,11 @@ the time system. The owner may contest it with HR, so the app collects it:
 - **Per period:** `collectUncredited(days, intervalsOf)` / `uncreditedOf(data, days)` in
   `@shared/stats` (`uncreditedTime.ts`): the days with uncredited time by date, each
   with its clocked work intervals, the cut pieces (touching pieces joined), the minutes
-  and the hours (`minutesToHc` per day); the total is the **sum of the days' hours**,
-  so the rows of a list add up to it exactly. The Timesheet's month panel, Insights and
+  and the hours (`minutesToHc` per day); the total is the **sum of the days' hours**
+  (`totalHc`, also shown by the month panel link and Insights) and the sum of the
+  minutes (`totalMin`). The list shows each day in minutes ("25 min") and the total in
+  both notations, "50 min (0.84 h)": the hours are rounded per day, so they can be a
+  hundredth off the minutes converted at once - hence brackets, not "=". The Timesheet's month panel, Insights and
   the day panel all read these same fields of `DayComputed` - one computation.
 - **Against SAP:** the SAP time statement check compares the period's uncredited time
   with SAP's cut, derived from its "Ist.o.pRZ" column (worked time without the frame

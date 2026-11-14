@@ -3,7 +3,8 @@
  * kind of all work intervals of the day), Vacation, Sick, Flextime off, Clear
  * absence, Open details. Labels come from logic/dayKinds.ts. An absence is
  * set as in the day panel (`chooseDay`): on a day with clock times or
- * project hours it asks first instead of switching silently.
+ * project hours it opens the day panel with the notice "... will be
+ * deleted" instead of switching silently.
  */
 import type { DayEntry, IntervalKind, IsoDate, Language } from '@shared/types'
 import { setAbsence, setIntervals } from '@renderer/data'
@@ -43,7 +44,7 @@ export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefin
     { type: 'separator' },
     ...CHOOSABLE_ABSENCES.map((type) => ({
       label: checked(absence === type, absenceLabel(lang, type)),
-      onSelect: () => void chooseDay(date, type)
+      onSelect: () => chooseDay(date, type)
     })),
     {
       label: translate(lang, 'timesheet.dayMenu.clearAbsence'),

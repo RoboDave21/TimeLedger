@@ -17,8 +17,9 @@ export const uncredited = {
     day: 'Day',
     clocked: 'Clocked',
     cut: 'Uncredited',
-    hours: 'Hours'
+    duration: 'Duration'
   },
+  totalBoth: '{minutes} ({hours} h)',
   total: 'Total',
   openDay: 'Open {day} in the Timesheet',
   copy: 'Copy as text',
@@ -26,7 +27,7 @@ export const uncredited = {
   copyFailed: 'Could not copy the list',
   text: {
     title: 'Uncredited time {period} (worked outside the frame time {frame}, not credited)',
-    line: '{day}: clocked {clocked}; uncredited {pieces} = {hours} h',
-    total: 'Total: {hours} h'
+    line: '{day}: clocked {clocked}; uncredited {pieces} = {minutes}',
+    total: 'Total: {total}'
   }
 }

@@ -45,6 +45,7 @@ export const timesheet = {
     onProjectsAfter: 'on projects',
     plus: 'plus',
     minus: 'minus',
+    overtimeNamed: 'Overtime: {tip}',
     overtimeTip: 'Worked {worked} h, target {target} h',
     overtimeTipAbsences: 'Worked {worked} h, target {target} h (absences {absences} h deducted)'
   },

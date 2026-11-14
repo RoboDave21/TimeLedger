@@ -1,6 +1,7 @@
 /**
  * Texts of the uncredited-time list: the frame time as words ("06:45-19:00",
- * "until 19:00"), a day's clocked times and cut pieces, and the whole list as
+ * "until 19:00"), a day's clocked times and cut pieces, the total in both
+ * notations ("1 h 25 min (1.42 h)"; a day is "13 min"), and the whole list as
  * plain text for an e-mail to HR (one line per day plus the total), in the
  * UI language. The language is the first parameter.
  */
@@ -37,7 +38,20 @@ function dayLine(lang: Language, d: UncreditedDay): string {
     day: dayText(lang, d.date),
     clocked: formatClockRanges(d.clocked),
     pieces: formatClockRanges(d.pieces),
-    hours: f.hours(d.hc)
+    minutes: f.minutes(d.minutes)
+  })
+}
+
+/**
+ * The total in both notations: "1 h 25 min (1.42 h)". The hours are the sum
+ * of the days' rounded hours (as the time system adds them up), so they can
+ * differ by a hundredth from the minutes converted at once - hence no "=".
+ */
+export function totalText(lang: Language, summary: UncreditedSummary): string {
+  const f = formatFor(lang)
+  return translate(lang, 'uncredited.totalBoth', {
+    minutes: f.minutes(summary.totalMin),
+    hours: f.hours(summary.totalHc)
   })
 }
 
@@ -48,14 +62,13 @@ export function uncreditedPlainText(
   rules: Pick<TimeRules, 'frameStart' | 'frameEnd'>,
   periodLabel: string
 ): string {
-  const f = formatFor(lang)
   const lines = [
     translate(lang, 'uncredited.text.title', {
       period: periodLabel,
       frame: frameText(lang, rules)
     }),
     ...summary.days.map((d) => dayLine(lang, d)),
-    translate(lang, 'uncredited.text.total', { hours: f.hours(summary.totalHc) })
+    translate(lang, 'uncredited.text.total', { total: totalText(lang, summary) })
   ]
   return lines.join('\n')
 }

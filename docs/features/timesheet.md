@@ -107,13 +107,12 @@ when the list is narrow).
   through the weekend only if it has data), "this week" for the current week, a
   **split bar** of the week's worked hours by project (rest in the neutral track
   colour; the over badge next to it when the segment is over-assigned; the amber mark
-  when it changed after booking), then the labelled figures: **Worked 39.2 h**,
-  **Overtime +0.7** (tooltip: worked, target, absences deducted) and **91% on
-  projects** (hours on projects / worked hours). The figure columns have fixed widths
-  per language, so the numbers line up from card to card. Where the list is narrow
-  (below 630 px: day panel open on a small window) "Worked" and "Overtime" lose their
-  labels - the unit "h" and the sign still say what they are; the numbers and "on
-  projects" stay. A week without any times shows one quiet **no times yet**; a week
+  when it changed after booking), then **only the numbers**: "39.2 h   +0.7   91%" -
+  worked hours, overtime and the share on projects (hours on projects / worked
+  hours). Each has a tooltip with its name ("Worked", "Overtime: Worked 39.2 h,
+  target 38.5 h (absences ... deducted)", "On projects"); the unit "h" and the sign
+  already tell them apart. The figure columns have fixed widths (the same in both
+  languages), so the numbers line up from card to card. A week without any times shows one quiet **no times yet**; a week
   that is entirely vacation / holiday says so ("Vacation"; a day whose target is filled
   by vacation or sick intervals counts as that kind). Click (or Enter / Space)
   expands it; several weeks can be open. All texts of the line share one baseline.
@@ -248,7 +247,10 @@ what it is (and that the break deduction is not part of it), one row per day (we
 and date, clocked times, the uncredited piece(s), hours), the total, a note that days
 whose worked hours were taken from the time system count as settled, **Copy as text** (plain text in the UI
 language for an e-mail to HR: a title line, "Mon, 2 Nov 2026: clocked 06:20-11:45,
-12:15-16:10; uncredited 06:20-06:45 = 0.42 h" per day, "Total: 0.84 h") and Close. A
+12:15-16:10; uncredited 06:20-06:45 = 25 min" per day, "Total: 50 min (0.84 h)") and
+Close. Each day's time is in minutes ("25 min", column "Duration"); the total is in
+both notations, "50 min (0.84 h)" - brackets rather than "=", because the hours are
+the sum of the days' rounded hours and can differ by a hundredth from the minutes. A
 row (or its date button) opens that day: its week opens, the day is highlighted and
 the day panel shows it. Then what will be booked in SAP:
 projects by hours with a bar, **On projects**, **Rest, cost center**, **Assigned too
@@ -307,16 +309,42 @@ badges. From top to bottom:
    Flextime off** ("Other absence" is added only while old data has it). Its track is
    exactly as wide as its options.
 2. The content for the answer (below).
-3. **Result** (clocked, uncredited (outside frame time), break deducted as durations
-   "8:22" - these stamping lines are left out on a day without clock times, e.g. a
-   whole-day vacation, or whose times are all vacation / sick intervals; then credited, what the rules did in plain words, doctor's visit, worked,
-   absence, target, overtime, flextime balance change, assigned to projects, rest - or
-   the over badge; every hour figure in one format: two decimals and "h", "+0.33 h").
-   A day with worked hours **taken from the time system** (`workedOverrideHc`) shows
-   them as one more line, "Taken from the time system 5.00 h", with a quiet **reset**
-   (back to the rule result, undoable). There is no field to type such a value any
-   more (removed 2026-11-14; a later cross-check of the time system's statement will
-   set it); the value stays in the data and in every calculation.
+3. **Result** - a small calculation (`logic/dayResult.ts`, `panel/ResultLine.tsx`):
+
+   ```
+   Clocked                11 h 10 min
+   Outside frame time        − 13 min
+   Break                     − 30 min
+   ──────────────────────────────────
+   Worked                    10.45 h
+                     credited by the rules
+   Target                   − 8.00 h
+                     after 0.50 h absence
+   ──────────────────────────────────
+   Overtime                  +2.45 h
+   ```
+
+   Stamped time and its deductions are durations in hours and minutes ("11 h 10 min",
+   "− 13 min"); the sums are decimal hours. A line with nothing deducted (no cut, no
+   break deduction) is left out; the rule sentences below say why ("Break of 35 min -
+   nothing deducted"). A doctor's visit is one more deduction ("Doctor's visit − 1 h")
+   because it is not worked time. The stamping lines are left out on a day without
+   clock times of work (a whole-day absence, or a day whose times are all vacation /
+   sick intervals - those are credited absence, not stamped work: they reduce the
+   target, "after 4.25 h absence"); such a day starts with "Worked 0.00 h". A sum line
+   has a rule above it and bold text. "Target" is subtracted ("− 8.00 h"; "0.00 h"
+   without a minus when there is none) and names the absences already taken off it.
+   Below: "Flextime balance change" where it differs from the overtime, the plain
+   sentences on what the rules did, then **Assigned to projects** and **Rest, stays on
+   cost center** (or the over badge). A day with worked hours **taken from the time
+   system** (`workedOverrideHc`) shows, after the deductions, "Credited by the rules
+   10.45 h" as a sum and then "Taken from the time system 5.00 h" with a quiet
+   **reset** (back to the rule result, undoable); "Worked" then has no "credited by
+   the rules" remark. There is no field to type such a value any more (removed
+   2026-11-14; the SAP time statement check sets it); the value stays in the data and
+   in every calculation. The clock-like notation "8:22" is not used for a duration
+   anywhere on the Timesheet (day tooltip: "Clocked 9 h 18 min, break deducted 30
+   min, credited 8.80 h").
 4. **Note**, and **Clear day** in the footer (asks first; project hours are kept).
 
 **Worked:** the clock-time lines (start, end, kind - Office / Home office / Doctor's
@@ -368,23 +396,28 @@ Below them:
   with a plain message ("Choose Mon 16 Nov or a later day.", "At most 42 days at once
   - choose Sun 27 Dec or earlier."). One rule for preview and action:
   `planAbsenceRange` (`@shared/rules`).
-- On a day **with clock times or project hours** it never switches silently. It asks
-  first and names what is there: "Whole day: Vacation?" - "Times (07:12-16:15) and
-  4.00 h on projects are entered on this day. A whole day of vacation has no working
-  time." and, quieter, "Only part of the day off? Stay with 'Worked' and enter the
-  missing hours as Vacation." (Flextime off: "... missing hours come off the flextime
-  account by themselves."). Buttons: Cancel and "Vacation: delete times and project
-  hours" (German "Zeiten und Projektstunden löschen und Urlaub eintragen"; with only
-  times or only project hours it names only those). Confirming removes the clock
+- On a day **with clock times or project hours** it never switches silently, and
+  there is no dialog: the chosen absence is selected and a short notice appears right
+  below the choice (`panel/SwitchNotice.tsx`; the clock-time lines stay visible
+  below it): one sentence, "Whole day Vacation: the times 07:12-16:15 and 4.00 h on
+  projects will be deleted." (German "Ganzer Tag Urlaub: Die Zeiten ... werden
+  gelöscht."), two compact buttons **Delete times** (danger; "Delete project hours"
+  when there are no times) and **Cancel**, and one quiet line pointing to the
+  alternative for part of a day: "Only part of the day? Choose Vacation as the kind of
+  a time line." The focus moves to Cancel; Escape cancels (the panel stays open);
+  afterwards the focus is back on the day's choice. Confirming removes the clock
   times, the day's project hours and worked hours taken from the time system and sets
   the absence - one undo step that restores everything (`setWholeDayAbsence`). The
-  day's right-click menu (Vacation / Sick / Flextime off) asks the same question.
+  waiting choice is session UI state (`pendingAbsence` in `state/timesheetUi.ts`);
+  showing another day drops it. The day's right-click menu (Vacation / Sick /
+  Flextime off) opens the day panel on that day with the same notice.
 - **Old data** with a whole-day absence AND clock times or project hours loses
   nothing: the absence is selected, the clock-time lines stay visible, and a quiet
   note explains it ("Times (...) and 3.00 h on projects are entered on this day. A
   whole day of vacation has no working time. The worked hours count as overtime on
-  top of it.") with a button "Delete times and project hours" that asks the same
-  question. Nothing is ever deleted on load.
+  top of it.") with a compact danger button "Delete times and project hours" that
+  deletes them at once (the note already names them; one undo step). Nothing is ever
+  deleted on load.
 - **Worked** again removes the whole-day absence (one click, undoable).
 
 **Where the panel sits:** below the top bar (the Flextime and Vacation chips stay
@@ -426,7 +459,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
 │  ├ useWeekModel.ts         narrow store subscription (own 7 days + the week before, week-level rows); segment summary
-│  ├ WeekLine.tsx, WeekHeader.tsx ("this week", other-half link), WeekFigures.tsx (labelled figures of a collapsed line), WeekLine.module.css (incl. narrow mode)
+│  ├ WeekLine.tsx, WeekHeader.tsx ("this week", other-half link), WeekFigures.tsx (numbers of a collapsed line, names in tooltips), WeekLine.module.css
 │  ├ ChangedMark.tsx         amber "changed after booking" (the only per-week booking state)
 │  ├ OvertimeValue.tsx       signed overtime, green plus / red minus (also month panel, day panel)
 │  ├ OverBadge.tsx           filled danger badge "0.5 over" (more assigned than worked)
@@ -442,12 +475,13 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
 ├ panel/                     day panel: DayPanel; DayChoiceSection ("What was this day?"), DayTimesSection,
 │                            PartDayAbsence (part-day line, missing-hours note), WholeDayAbsence (meaning,
-│                            old-data conflict), AbsenceRange (several days), SwitchMessage (text of the
-│                            question); DayResultSection; DayNoteSection
+│                            old-data conflict), AbsenceRange (several days), SwitchNotice (the notice
+│                            "... will be deleted" before a whole-day absence); DayResultSection +
+│                            ResultLine (the calculation); DayNoteSection
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
 │  ├ weekEdits.ts            week-level hours, clear row
-│  ├ dayChoice.tsx           answers "What was this day?" (asks before a day with times becomes a whole-day absence)
+│  ├ dayChoice.ts            answers "What was this day?" (on a day with times: the waiting choice, confirm / cancel)
 │  ├ useMonthKeys.ts         PageUp / PageDown
 │  ├ gridFocus.ts            registry of week layouts + focus movement between cells
 │  └ TimesheetMenuProvider.tsx  one shared right-click menu
@@ -461,7 +495,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
    ├ intervals.ts            new-interval defaults, interval problems, copy source
    ├ absenceRange.ts         several days: latest allowed end, why an end date is refused, short day names
-   ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove
+   ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove (+ the notice sentence)
+   ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
    ├ dayKinds.ts             the six labels: names, tones, interval/absence options, day badges, absence lines
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
    └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), other half of a split week, "October 2026", "Weeks 40 - 44"
@@ -521,7 +556,11 @@ weekend of the month holds data, room for two narrow weekend columns is reserved
   `logic/ruleNotes.ts` and the day-head mark in `logic/dayMark.ts` (tests:
   `ruleNotes.test.ts`).
 - **Change the uncredited-time line or list:** `@renderer/common` `UncreditedTime/`
-  (texts: `i18n/*/uncredited.ts`); the numbers: `@shared/stats` `uncreditedTime.ts`.
+  (texts: `i18n/*/uncredited.ts`; the total "50 min (0.84 h)": `totalText` in
+  `uncreditedText.ts`); the numbers: `@shared/stats` `uncreditedTime.ts`.
+- **Change the day panel's result calculation:** which lines: `logic/dayResult.ts`
+  (+ test); the look: `panel/DayResultSection.tsx`, `panel/ResultLine.tsx`,
+  `panel/DayResultSection.module.css`.
 - **Texts and languages:** every text of this screen is in the dictionaries
   (`i18n/*/timesheet.ts`, `i18n/*/day.ts`); the pure helpers in `logic/` take the
   language as their first parameter. See `docs/features/languages.md`.
@@ -537,10 +576,10 @@ weekend of the month holds data, room for two narrow weekend columns is reserved
 - **Column widths:** `TimesheetView.module.css` (`--ts-label-min`, `--ts-label-floor`,
   `--ts-day-comfort`, `--ts-day-floor`, `--ts-total-w`; `--ts-day-w` is used by the
   Whole week column too); the figure columns of the week lines:
-  `--ts-fig-*` (per language) on `.weeksInner` in `TimesheetView.module.css`, used by
+  `--ts-fig-*` on `.weeksInner` in `TimesheetView.module.css`, used by
   `grid-template-columns` of `.line` in `week/WeekLine.module.css` (keep `--ts-line-min`
-  in sync with the narrow template; the narrow-mode breakpoint is the `@container
-  ts-weeks` query in `WeekLine.module.css`).
+  in sync with that template; "this week" drops out below the `@container ts-weeks`
+  query in `WeekLine.module.css`).
 - **Look of the hour cells:** `.wrap .input` in `week/HoursCell.module.css`; hairlines
   `.cell`, the Whole week / Total separation `.weekCol` and `.total`, other-month cells
   `.otherMonth` in `week/WeekGrid.module.css`; the tinted header rows `.headRow` in

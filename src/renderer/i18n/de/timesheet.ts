@@ -47,6 +47,7 @@ export const timesheet: Messages['timesheet'] = {
     onProjectsAfter: 'auf Projekten',
     plus: 'plus',
     minus: 'minus',
+    overtimeNamed: 'Überstunden: {tip}',
     overtimeTip: 'Ist {worked} h, Soll {target} h',
     overtimeTipAbsences: 'Ist {worked} h, Soll {target} h (Abwesenheiten {absences} h abgezogen)'
   },

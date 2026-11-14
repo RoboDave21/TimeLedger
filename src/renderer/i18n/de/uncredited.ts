@@ -15,8 +15,9 @@ export const uncredited: Messages['uncredited'] = {
     day: 'Tag',
     clocked: 'Gestempelt',
     cut: 'Gestrichen',
-    hours: 'Stunden'
+    duration: 'Dauer'
   },
+  totalBoth: '{minutes} ({hours} h)',
   total: 'Summe',
   openDay: '{day} in der Stundenerfassung öffnen',
   copy: 'Als Text kopieren',
@@ -25,7 +26,7 @@ export const uncredited: Messages['uncredited'] = {
   text: {
     title:
       'Gestrichene Zeit {period} (außerhalb der Rahmenzeit {frame} gearbeitet, nicht angerechnet)',
-    line: '{day}: gestempelt {clocked}; gestrichen {pieces} = {hours} h',
-    total: 'Summe: {hours} h'
+    line: '{day}: gestempelt {clocked}; gestrichen {pieces} = {minutes}',
+    total: 'Summe: {total}'
   }
 }

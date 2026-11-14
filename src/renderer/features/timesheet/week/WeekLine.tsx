@@ -3,9 +3,9 @@
  * "this week" for the current week, a split bar of the worked hours by
  * project (with the filled over-assignment badge when more is on projects
  * than worked, and the amber mark when the week changed after booking), then
- * the labelled figures (worked, overtime, share on projects). A week without
- * times says so in one quiet text instead. The whole line is a button that
- * expands it.
+ * the figures as plain numbers (worked, overtime, share on projects; names
+ * in tooltips). A week without times says so in one quiet text instead. The
+ * whole line is a button that expands it.
  */
 import { ChevronRight } from 'lucide-react'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'

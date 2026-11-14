@@ -27,6 +27,9 @@ describe('number formatting by language', () => {
     expect(en.minutes(13)).toBe('13 min')
     expect(en.minutes(360)).toBe('6 h')
     expect(de.minutes(75)).toBe('1 h 15 min')
+    expect(en.minutes(670)).toBe('11 h 10 min')
+    expect(de.minutes(670)).toBe('11 h 10 min')
+    expect(en.minutes(0)).toBe('0 min')
   })
 })
 

@@ -6,6 +6,7 @@ import {
   dayChoiceOf,
   missingHoursChoices,
   missingHoursHc,
+  switchSentence,
   workEntriesOf,
   workEntriesSentence
 } from './dayChoice'
@@ -80,6 +81,19 @@ describe('workEntriesOf', () => {
     )
     expect(workEntriesSentence('en', { times: null, projectHc: 150 })).toBe(
       '1.50 h on projects are entered on this day.'
+    )
+  })
+
+  it('says in one sentence what a whole-day absence deletes', () => {
+    const both = { times: '07:12-16:15', projectHc: 400 }
+    expect(switchSentence('de', 'vacation', both)).toBe(
+      'Ganzer Tag Urlaub: Die Zeiten 07:12-16:15 und 4,00 h auf Projekten werden gelöscht.'
+    )
+    expect(switchSentence('en', 'sick', { times: '07:12-16:15', projectHc: 0 })).toBe(
+      'Whole day Sick: the times 07:12-16:15 will be deleted.'
+    )
+    expect(switchSentence('de', 'flextime', { times: null, projectHc: 150 })).toBe(
+      'Ganzer Tag Zeitausgleich: 1,50 h auf Projekten werden gelöscht.'
     )
   })
 })

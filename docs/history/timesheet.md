@@ -447,3 +447,47 @@ replaced by the owner's own choice with the category colour as default; see
 `docs/history/projects.md` (2026-11-14). Vacation and sick can now be clock-time
 lines in the day panel ("12:00-16:15 Vacation"); the rules are in
 `docs/history/time-rules.md` (2026-11-14).
+
+## 2026-11-14 - Timesheet polish 2: calmer absence switch, plain week numbers, result as a calculation
+
+Owner feedback: "It must be intuitive and logical by itself."
+
+- **No dialog before a whole-day absence.** The modal with its long red button
+  ("Zeiten und Projektstunden löschen und Urlaub eintragen") overflowed and felt
+  heavy. Now the chosen absence is selected and a notice appears right under "What
+  was this day?": one sentence naming what will be deleted, "Delete times" (danger,
+  compact) and "Cancel", and a quiet line pointing to the kind of a time line for part
+  of a day (since vacation / sick can be clock-time lines, that is the answer to
+  "only part of the day", replacing "stay with Worked and enter the missing hours").
+  The waiting choice lives in the timesheet UI store (`pendingAbsence`), so the day's
+  right-click menu uses the same notice: it opens the day panel on that day. Focus
+  goes to Cancel (the safe answer, like the old dialog's default); Escape cancels
+  without closing the panel. The button says "Delete times" also when project hours
+  go too - the sentence names them; only a day with project hours and no times says
+  "Delete project hours". Old data (whole-day absence AND times) keeps its note, whose
+  button now deletes at once: the note already names what is there, and undo
+  restores it - a second question would only repeat the note.
+- **Several days** (`AbsenceRange`) had no dialog: it skips days with times and never
+  deletes anything, so nothing changed there.
+- **Collapsed week line without labels:** only "40.57 h  +2.07  70%", each named by
+  its tooltip. The narrow mode that dropped labels and the per-language column widths
+  are gone (numbers only, one width for both languages).
+- **Day result as a calculation:** stamped time, cut and break in "h min", the sums
+  in decimal hours; "Credited by the rules" as a separate line went away (it
+  duplicated Worked) and became the grey remark under Worked. Zero deductions are left
+  out: the rule sentence below already says "Break of 35 min - nothing deducted", so a
+  "− 0 min" line would only add noise. The calculation continues to the overtime
+  (Worked, − Target, = Overtime) so the second sum is visibly a sum too; the absence
+  figure moved into Target's remark ("after 4.25 h absence") because Target already
+  has it deducted. Doctor's visits are a deduction line in minutes (doctorHc is
+  minutes rounded to hundredths, so the way back to minutes is exact). With worked
+  hours taken from the time system, the rule result stays visible as a sum line
+  followed by the taken value with "reset", so nothing appears to not add up.
+- **No clock-like durations on the Timesheet:** the day tooltip says "Clocked 9 h 18
+  min" instead of "9:18". `useFormat().minutes` already existed ("13 min", "1 h 15
+  min") and is used; `duration` ("1:05") stays only in the Settings example.
+- **Uncredited list:** days in minutes, the total as "50 min (0.84 h)". Not "=": the
+  hours are the sum of the days' rounded hours (unchanged, so the month panel link,
+  Insights and the SAP check keep their value), and 25 + 25 min gives 0.84 h that way
+  while 50 min alone would be 0.83 h.
+

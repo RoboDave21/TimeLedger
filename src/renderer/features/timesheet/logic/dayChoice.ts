@@ -76,6 +76,22 @@ export function workEntriesSentence(lang: Language, work: WorkEntries): string {
   return translate(lang, 'day.absence.conflictProjects', { hours })
 }
 
+/**
+ * The notice before a day with times becomes a whole-day absence, one
+ * sentence: "Whole day Vacation: the times 07:12-16:15 and 4.00 h on
+ * projects will be deleted."
+ */
+export function switchSentence(lang: Language, type: AbsenceType, work: WorkEntries): string {
+  const params = {
+    type: absenceLabel(lang, type),
+    times: work.times ?? '',
+    hours: formatFor(lang).hours(work.projectHc)
+  }
+  if (work.times && work.projectHc > 0) return translate(lang, 'day.absence.switchBoth', params)
+  if (work.times) return translate(lang, 'day.absence.switchTimes', params)
+  return translate(lang, 'day.absence.switchProjects', params)
+}
+
 /** "A whole day of vacation has no working time." */
 export function noWorkSentence(lang: Language, type: AbsenceType): string {
   if (type === 'vacation') return translate(lang, 'day.absence.noWorkVacation')

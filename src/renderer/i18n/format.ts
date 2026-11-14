@@ -54,9 +54,9 @@ export interface Format {
   percent: (pct: number) => string
   /** 450 -> "07:30" (both languages). */
   clock: (min: ClockMinutes) => string
-  /** 65 -> "1:05" (both languages). */
+  /** 65 -> "1:05" (both languages). Not on the Timesheet: a duration there is `minutes`. */
   duration: (min: Minutes) => string
-  /** 13 -> "13 min", 75 -> "1 h 15 min". */
+  /** A duration in hours and minutes: 13 -> "13 min", 75 -> "1 h 15 min", 670 -> "11 h 10 min". */
   minutes: (min: Minutes) => string
   /** "Mon 9 Nov" / "Mo 9. Nov" */
   dateShort: (date: IsoDate) => string

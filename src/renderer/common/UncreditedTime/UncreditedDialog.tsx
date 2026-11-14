@@ -3,7 +3,8 @@
  * credited by the time system) of a period: one row per day with the clocked
  * times, the cut pieces and the hours, the total at the bottom. A row opens
  * that day (`onOpenDay`); "Copy as text" puts the list on the clipboard as
- * plain text for an e-mail to HR. Used by the Timesheet month panel and
+ * plain text for an e-mail to HR. A day's time is minutes ("13 min"), the
+ * total both ("1 h 25 min (1.42 h)"). Used by the Timesheet month panel and
  * Insights through UncreditedLink.
  */
 import { Copy } from 'lucide-react'
@@ -13,8 +14,7 @@ import { formatClockRanges } from '@shared/util'
 import { useSettings, writeClipboardText } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Button, Modal, Table, Td, Th, toast, Tr } from '@renderer/ui'
-import { HoursValue } from '../HoursValue/HoursValue'
-import { dayText, frameText, uncreditedPlainText } from './uncreditedText'
+import { dayText, frameText, totalText, uncreditedPlainText } from './uncreditedText'
 import styles from './UncreditedTime.module.css'
 
 export interface UncreditedDialogProps {
@@ -70,7 +70,7 @@ export function UncreditedDialog(p: UncreditedDialogProps) {
             <Th>{t('uncredited.columns.day')}</Th>
             <Th>{t('uncredited.columns.clocked')}</Th>
             <Th>{t('uncredited.columns.cut')}</Th>
-            <Th numeric>{t('uncredited.columns.hours')}</Th>
+            <Th numeric>{t('uncredited.columns.duration')}</Th>
           </tr>
         </thead>
         <tbody>
@@ -93,15 +93,15 @@ export function UncreditedDialog(p: UncreditedDialogProps) {
                 {formatClockRanges(d.clocked)}
               </Td>
               <Td className={styles.times}>{formatClockRanges(d.pieces)}</Td>
-              <Td numeric>
-                <HoursValue hc={d.hc} unit dimZero={false} />
+              <Td numeric className={styles.duration}>
+                {fmt.minutes(d.minutes)}
               </Td>
             </Tr>
           ))}
           <Tr total>
             <Td colSpan={3}>{t('uncredited.total')}</Td>
-            <Td numeric>
-              <HoursValue hc={p.summary.totalHc} unit dimZero={false} />
+            <Td numeric className={styles.duration}>
+              {totalText(lang, p.summary)}
             </Td>
           </Tr>
         </tbody>

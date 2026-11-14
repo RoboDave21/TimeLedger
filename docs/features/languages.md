@@ -15,6 +15,12 @@ the dictionaries. Code: `src/renderer/i18n/`. Decisions: `docs/history/languages
   "9. – 13. Nov 2026", "Jänner"; English "8.5", "42%", "Week 46", "Mon 9",
   "9 – 13 Nov 2026". Clock times are "07:30" in both. Typing hours accepts "8,5" and
   "8.5" in both.
+- **Two notations for an amount of time:** decimal hours ("10,45 h", `hours`) for
+  everything that is summed, compared or booked; hours and minutes ("11 h 10 min",
+  "13 min", `minutes`, the same in both languages) for time that comes straight from
+  clock times - stamped time, the frame cut, the break deduction, a day's uncredited
+  time. The clock-like "11:10" is only for clock times, never for a duration on the
+  Timesheet (`duration` "1:05" is left for the Settings example only).
 
 ## Ranges (dates, weeks, months)
 

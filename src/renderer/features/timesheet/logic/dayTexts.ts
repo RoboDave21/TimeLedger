@@ -100,7 +100,7 @@ export function overtimeTip(lang: Language, workedHc: Hc, absenceHc: Hc, targetH
 
 /**
  * Why the worked hours differ from the plain clocked time, or null when they
- * do not: "Clocked 9:18, break deducted 0:30, credited 8.80 h".
+ * do not: "Clocked 9 h 18 min, break deducted 30 min, credited 8.80 h".
  */
 export function workedExplanation(lang: Language, day: DayComputed): string | null {
   const f = formatFor(lang)
@@ -108,11 +108,11 @@ export function workedExplanation(lang: Language, day: DayComputed): string | nu
   const parts: string[] = []
   const changedByRules = day.frameCutMin > 0 || day.breakDeductMin > 0
   if (changedByRules) {
-    parts.push(t('day.texts.clocked', { duration: f.duration(day.grossMin + day.frameCutMin) }))
+    parts.push(t('day.texts.clocked', { duration: f.minutes(day.grossMin + day.frameCutMin) }))
     if (day.frameCutMin > 0)
-      parts.push(t('day.texts.outsideFrame', { duration: f.duration(day.frameCutMin) }))
+      parts.push(t('day.texts.outsideFrame', { duration: f.minutes(day.frameCutMin) }))
     if (day.breakDeductMin > 0)
-      parts.push(t('day.texts.breakDeducted', { duration: f.duration(day.breakDeductMin) }))
+      parts.push(t('day.texts.breakDeducted', { duration: f.minutes(day.breakDeductMin) }))
     parts.push(t('day.texts.credited', { hours: f.hours(day.ruleWorkedHc) }))
   }
   if (day.isOverridden) {
