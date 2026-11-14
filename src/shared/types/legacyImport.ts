@@ -4,18 +4,22 @@ import type { Profile } from './settings'
 import type { Hc, IsoDate } from './units'
 
 /**
- * Result of reading the user's old Excel workbook ("Stundenaufzeichnung ...xlsx").
- * Produced in the main process, previewed and applied in the renderer.
- * Projects are referenced by a temporary `key` because real ids are assigned on apply.
+ * Result of reading the user's old Excel workbook. Produced in the main
+ * process (src/main/legacy/), previewed and applied in the renderer.
+ * Projects are referenced by a temporary `key` because real ids are assigned
+ * on apply. Layout of the workbook: docs/features/legacy-import.md.
  */
 
 export type LegacyCategoryKey = 'costCenter' | 'development' | 'execution' | 'offer' | 'other'
 
 export interface LegacyImportProject {
+  /** Temporary key (the column, e.g. "col-43"), used by day allocations. */
   key: string
   name: string
+  /** Empty when the workbook says "noch nicht ..." (no code yet). */
   code: string
   categoryKey: LegacyCategoryKey
+  /** Hidden column in the workbook. */
   archived: boolean
 }
 
@@ -28,15 +32,37 @@ export interface LegacyImportDay {
   allocations: { projectKey: string; hc: Hc }[]
 }
 
+/**
+ * Something that could not be read cleanly. Structured (code + values) so the
+ * renderer can show it in the UI language.
+ */
+export type LegacyImportWarning =
+  /** Column 4 held a text that is not URL / GLZ / FEI. */
+  | { code: 'unknownMarker'; date: IsoDate; marker: string }
+  /** Hours in a column without a project name (skipped); `days` = how many rows. */
+  | { code: 'hoursWithoutProject'; column: string; days: number }
+  /** An interval ending before it starts (skipped). */
+  | { code: 'endBeforeStart'; date: IsoDate }
+  /** An end time without a start time (skipped). */
+  | { code: 'endWithoutStart'; date: IsoDate }
+  /** A time cell that is neither a time nor empty (skipped); `cell` like "F12". */
+  | { code: 'unreadableTime'; date: IsoDate; cell: string }
+
+export type LegacyImportWarningCode = LegacyImportWarning['code']
+
 export interface LegacyImportResult {
   fileName: string
   year: number
   profile: Partial<Profile>
-  /** Flextime balance at the start of the year, if found. */
+  /** Flextime balance at the start (cell U3), if found. */
   flextimeStartBalanceHc?: Hc
+  /** The date the start balance belongs to: the first date row of the sheet. */
+  flextimeStartDate?: IsoDate
   projects: LegacyImportProject[]
   days: LegacyImportDay[]
   holidays: Holiday[]
-  /** Human readable notes about anything that could not be imported cleanly. */
-  warnings: string[]
+  warnings: LegacyImportWarning[]
 }
+
+/** Why a workbook could not be read at all (sent from the main process as an error). */
+export type LegacyReadErrorCode = 'notAWorkbook' | 'noHoursSheet'

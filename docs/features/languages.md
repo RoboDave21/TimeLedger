@@ -184,6 +184,18 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Flextime balance | Gleitzeitsaldo |
 | Export CSV | CSV exportieren |
 | average | Durchschnitt |
+| Clock times from GFOS | Zeiten aus GFOS |
+| Old Excel workbook | Alte Excel-Arbeitsmappe |
+| Paste from clipboard | Aus der Zwischenablage einfügen |
+| Changes stored times | Ändert gespeicherte Zeiten |
+| Unchanged / New | Unverändert / Neu |
+| open (interval without end) | offen |
+| Skipped lines | Übersprungene Zeilen |
+| Write 3 days (GFOS) | 3 Tage schreiben |
+| Import 3 days (workbook) | 3 Tage importieren |
+| Keep my days / Replace with Excel | Meine Tage behalten / Durch Excel ersetzen |
+| Flextime start | Gleitzeit-Start |
+| Marker (URL, GLZ, FEI) | Markierung |
 
 Holidays (Austrian usage): Neujahr, Heilige Drei Könige, Ostermontag, Staatsfeiertag,
 Christi Himmelfahrt, Pfingstmontag, Fronleichnam, Mariä Himmelfahrt, Nationalfeiertag,

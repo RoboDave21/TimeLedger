@@ -54,6 +54,12 @@ export {
   removeBookingRecord
 } from './ledgerActions'
 export type { AdjustmentKind, AdjustmentInput } from './ledgerActions'
+export {
+  applyLegacyImport,
+  planLegacyImportNow,
+  isEmptyLegacyPlan,
+  defaultLegacyImportOptions
+} from './legacyImportActions'
 export { initStore, replaceAllData, reloadFromDisk, refreshToday } from './dataActions'
 export {
   openDataFolder,

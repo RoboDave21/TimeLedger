@@ -1,0 +1,57 @@
+/* Skipped lines of a GFOS paste and the "nothing recognised" message. */
+
+.skippedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.skippedItem {
+  display: grid;
+  grid-template-columns: 5rem 12rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.skippedLine {
+  color: var(--color-text-muted);
+}
+
+.skippedReason {
+  color: var(--color-text-muted);
+}
+
+.skippedText {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- Nothing recognised ---- */
+
+.nothing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.example {
+  display: block;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre;
+  overflow-x: auto;
+  text-align: left;
+}

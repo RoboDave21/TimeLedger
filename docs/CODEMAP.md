@@ -36,8 +36,9 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | Week segment / month summary (day + week-level hours, rest, share, booked) | `stats/segmentSummary.ts`, `stats/allocationSummary.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
 | "Fill the rest" amounts, "Like last week" | `stats/fill.ts`, `stats/likeLastWeek.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
 | Project colour slots | `stats/projectColors.ts` | `docs/DESIGN.md` | `docs/history/timesheet.md` |
-| GFOS paste import | `importers/gfosPaste.ts`, `importers/gfosDiff.ts` | `docs/features/gfos-import.md` | - |
-| Demo data | `demo/demoData.ts`, `demo/demoDays.ts`, `demo/demoAllocations.ts`, `demo/demoWeekAllocations.ts`, `demo/demoProjects.ts`, `demo/rng.ts` | - | - |
+| GFOS paste import | `importers/gfosPaste.ts`, `importers/gfosDiff.ts` | `docs/features/gfos-import.md` | `docs/history/import.md` |
+| Old Excel workbook: plan, project matching, apply, error codes | `importers/legacyPlan.ts` (+ test), `importers/legacyProjects.ts`, `importers/legacyApply.ts`, `importers/legacyError.ts`; result type `types/legacyImport.ts` | `docs/features/legacy-import.md` | `docs/history/import.md` |
+| Demo data | `demo/demoData.ts`, `demo/demoDays.ts`, `demo/demoLegacyImport.ts` (fictitious workbook result for the browser preview), `demo/demoAllocations.ts`, `demo/demoWeekAllocations.ts`, `demo/demoProjects.ts`, `demo/rng.ts` | - | - |
 | Test builders | `demo/fixtures.ts` | - | - |
 
 ## Main process (src/main)
@@ -57,6 +58,7 @@ Storage is pure Node (tests next to the code, temp folders); only the files mark
 | Backups, single-file backup format | `storage/backup.ts`, `storage/backupFile.ts` |
 | Move data folder | `storage/moveData.ts` |
 | IPC handlers (E) | `ipc/register.ts`, `ipc/dataHandlers.ts`, `ipc/systemHandlers.ts`, `ipc/fileHandlers.ts`, `ipc/legacyHandlers.ts`, `ipc/dialogs.ts`, `ipc/validate.ts`, `ipc/types.ts` |
+| Old Excel workbook reader (exceljs; layout constants, cell values, projects, days, GFOS notes, holidays/profile) | `legacy/layout.ts`, `legacy/cellValue.ts`, `legacy/readProjects.ts`, `legacy/readDays.ts`, `legacy/readGfosNotes.ts`, `legacy/readExtras.ts`, `legacy/readWorkbook.ts` (+ test, `legacy/testWorkbook.ts`); doc `docs/features/legacy-import.md` |
 | Test helper (temp folders) | `storage/testDir.ts` |
 
 ## Renderer data layer (src/renderer/data)
@@ -71,6 +73,7 @@ Everything screens need is exported from `src/renderer/data/index.ts`. Doc:
 | Undo/redo, `commit`, `batch` (labels are `undo.*` keys) | `history.ts` |
 | Automatic saving | `persistence.ts` |
 | Day actions (times, absence, note, import) | `actions/dayActions.ts`, `actions/dayData.ts` |
+| Old Excel workbook import as one undo step | `actions/legacyImportActions.ts` |
 | Project hours of a day | `actions/allocationActions.ts` |
 | Week-level project hours, "Like last week" | `actions/weekAllocationActions.ts` |
 | Projects, categories | `actions/projectActions.ts`, `actions/categoryActions.ts` |
@@ -91,7 +94,7 @@ Doc: `docs/features/languages.md` (how to add a text, glossary), history:
 
 | Area | Files |
 | ---- | ----- |
-| Dictionaries (English = source of truth, German typed against it) | `en/*.ts`, `de/*.ts` (areas: common, shell, ui, domain (days, holidays, categories, undo, errors), timesheet, day, projects, settings, booking, insights) |
+| Dictionaries (English = source of truth, German typed against it) | `en/*.ts`, `de/*.ts` (areas: common, shell, ui, domain (days, holidays, categories, undo, errors), timesheet, day, projects, settings, booking, insights, importer) |
 | Key types, `translate`, `currentT` | `types.ts`, `translate.ts` |
 | Current language, `<html lang>`, cached preference | `languageStore.ts` |
 | Hooks for components | `useT.ts`, `useFormat.ts` |
@@ -151,7 +154,7 @@ Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
 
 ## Features
 
-Paths relative to `src/renderer/`. Later work packages replace the remaining placeholder views.
+Paths relative to `src/renderer/`.
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
@@ -159,6 +162,6 @@ Paths relative to `src/renderer/`. Later work packages replace the remaining pla
 | Booking | `features/booking/BookingView.tsx`, `BookingTopBar.tsx`, `useBookingModel.ts`, `useBookingCommands.ts`, `parts/*` (header, figures, notes, text field, custom range), `attention/*` (over-assigned, missing receiver, changed after booking), `table/*` (table card, table, rows with sources), `history/*`, `state/bookingUi.ts` | `features/booking/logic/*.ts` (+ tests: booking model, period choice, over-assigned weeks, lines, history) | `docs/features/booking.md` | `docs/history/booking.md` |
 | Insights | `features/insights/InsightsView.tsx`, `InsightsTopBar.tsx`, `useInsightsModel.ts`, `state/insightsUi.ts`, `parts/*` (page header, figures row, block frame), `charts/*` (chart colours / axes / bucket labels `chartTheme.ts`, round-hour ticks, frame with hidden data table, tooltip, legend, target marker, HTML bar list), `blocks/*` (Hours over time, By category, Top projects, Overtime and flextime, Weekdays), `table/*` (project table, toolbar with CSV export, sortable header), `panel/*` (project side panel) | `features/insights/logic/*.ts` (+ tests: period, model incl. month-panel agreement, buckets, categories, table filter / sort, CSV; `charts/ticks.test.ts`) | `docs/features/insights.md` | `docs/history/insights.md` |
 | Projects | `features/projects/ProjectsView.tsx`, `ProjectsTopBar.tsx`, `useProjectCommands.ts`, `list/*` (table, headings, rows, marks), `categories/*` (categories dialog, colour picker), `state/projectsUi.ts` | `features/projects/logic/*.ts` (+ tests: list filter / sort / group, duplicate hints, category palette) | `docs/features/projects.md` | `docs/history/projects.md` |
-| Import (placeholder) | `features/importer/ImportView.tsx` | - | - | - |
+| Import | `features/importer/ImportView.tsx` (source tabs, backup hint), `useImportCommands.ts`, `state/importUi.ts`, `parts/AppliedBanner.tsx`, `gfos/*` (paste zone, pasted-text bar, preview, day table, interval list, skipped lines, nothing recognised), `excel/*` (entry, preview, summary rows, projects line, warnings) | `features/importer/logic/*.ts` (+ `importLogic.test.ts`: GFOS rows / selection, Excel summary and warning texts) | `docs/features/gfos-import.md`, `docs/features/legacy-import.md` | `docs/history/import.md` |
 | Settings | `features/settings/SettingsView.tsx`, `SettingsNav.tsx`, `state/settingsUi.ts`, `parts/*` (section frame, shared CSS, corrections list), `sections/*Section.tsx` (one per section) with `sections/timeRules/*`, `sections/holidays/*`, `sections/booking/*`, `sections/data/*` | `features/settings/logic/*.ts` (+ tests: time-rule checks, worked example, vacation years, backup summary, SAP preview) | `docs/features/settings.md` | `docs/history/settings.md` |
 | UI gallery (dev only) | `features/gallery/GalleryView.tsx`, `GallerySection.tsx`, `sections/*Section.tsx` | - | `docs/DESIGN.md` | `docs/history/design.md` |

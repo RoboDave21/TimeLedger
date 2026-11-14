@@ -1,0 +1,172 @@
+/* GFOS paste flow: paste zone, pasted-text bar, preview table, disclosures. */
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---- Paste zone ---- */
+
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-6);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.zoneIcon {
+  width: var(--space-10);
+  height: var(--space-10);
+  color: var(--color-accent-fg);
+}
+
+.zoneTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.zoneText {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--color-text-muted);
+}
+
+.zoneActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.zoneKeys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.zoneOr {
+  color: var(--color-text-subtle);
+}
+
+.textField {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* ---- Pasted text bar ---- */
+
+.pastedBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pastedInfo {
+  margin-right: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- Preview ---- */
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.table {
+  width: 100%;
+  /* Fixed columns so the unchanged-days table lines up with the main one. */
+  table-layout: fixed;
+}
+
+.checkCol {
+  width: 2.25rem;
+}
+
+.dayCol {
+  white-space: nowrap;
+  width: 8rem;
+}
+
+.statusCol {
+  white-space: nowrap;
+  width: 13rem;
+}
+
+.badgeTrigger {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+}
+
+.intervals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  row-gap: var(--space-0-5);
+}
+
+.interval {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.struck .interval > :first-child {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-text-subtle);
+}
+
+.broken {
+  color: var(--color-danger-fg);
+}
+
+.open,
+.kind {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.open {
+  border-radius: var(--radius-sm);
+  font-style: italic;
+}
+
+.none {
+  color: var(--color-text-subtle);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-1);
+}
+
+/* ---- Disclosures (unchanged days, skipped lines) ---- */
+
+.disclosure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.disclosure > button {
+  align-self: flex-start;
+}

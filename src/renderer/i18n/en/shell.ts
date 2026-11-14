@@ -38,8 +38,5 @@ export const shell = {
   flextimeTip: 'Flextime balance at the end of today',
   vacation: 'Vacation',
   vacationTip: 'Vacation left this year (taken and planned days subtracted)',
-  vacationDaysTip: 'About {days} days left this year (1 day = {dayHours} h), planned days included',
-  placeholders: {
-    import: 'Bring in clock times from the time system (paste) and your old Excel workbook.'
-  }
+  vacationDaysTip: 'About {days} days left this year (1 day = {dayHours} h), planned days included'
 }

@@ -52,6 +52,8 @@ export const undo = {
   editNote: 'Edit note',
   clearDay: 'Clear day',
   importDays: 'Import days',
+  importClockTimes: 'Import clock times',
+  importWorkbook: 'Import Excel workbook',
   editProjectHours: 'Edit project hours',
   editProjectNote: 'Edit project note',
   clearProjectHours: 'Clear project hours',

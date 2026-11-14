@@ -54,6 +54,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `fillWeekRemaining(segmentStart, projectId)` | Adds the segment's whole rest as week-level hours; returns the hours added |
 | `applyLikeLastWeek(segmentStart)` | Replaces the segment's week-level hours with the previous ISO week's project shares (day hours stay); one undo step; returns the plan |
 | `applyDayEntries(entries, label)` | Bulk replace for imports; one undo step, any years |
+| `applyLegacyImport(result, options)` -> plan or null | Old Excel workbook: projects, days, holidays, profile, flextime start as one undo step (`importWorkbook`); `planLegacyImportNow`, `defaultLegacyImportOptions`, `isEmptyLegacyPlan` for the preview |
 | `addProject(input)` -> id, `updateProject`, `setProjectStatus`, `togglePinned` | Projects |
 | `deleteProject(id)` | Refuses (`false`) while a day, week-level row or booking refers to it |
 | `addCategory` -> id, `updateCategory`, `moveCategory(id, 'up'/'down')` | Categories |

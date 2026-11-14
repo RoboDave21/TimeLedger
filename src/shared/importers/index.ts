@@ -1,5 +1,11 @@
-/** Public exports of the text importers (GFOS paste). */
-export { parseGfosPaste, kindFromNote, compareIntervals } from './gfosPaste'
-export type { GfosParsedDay, GfosParseResult } from './gfosPaste'
+/** Public exports of the importers (GFOS paste, old Excel workbook planning). */
+export { parseGfosPaste, kindFromNote, intervalNoteFields, compareIntervals } from './gfosPaste'
+export type { GfosParsedDay, GfosParseResult, GfosSkippedLine, GfosSkipReason } from './gfosPaste'
 export { diffGfosImport, applyGfosDay } from './gfosDiff'
 export type { GfosDiffRow } from './gfosDiff'
+export { legacyErrorMessage, legacyErrorCode } from './legacyError'
+export { planLegacyImport, defaultLegacyOptions } from './legacyPlan'
+export type { LegacyImportOptions, LegacyImportPlan } from './legacyPlan'
+export { planLegacyProjects } from './legacyProjects'
+export type { LegacyProjectPlan, IdSource } from './legacyProjects'
+export { applyLegacyPlan } from './legacyApply'

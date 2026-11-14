@@ -1,6 +1,6 @@
 import { todayIso } from '@shared/calendar'
 import { defaultAppData } from '@shared/defaults'
-import { createDemoData } from '@shared/demo'
+import { createDemoData, demoLegacyImport } from '@shared/demo'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
 import { DATA_FORMAT_VERSION, type AppData } from '@shared/types'
 import { downloadText, pickTextFile } from './browserFiles'
@@ -117,7 +117,8 @@ export function createBrowserApi(): TimeLedgerApi {
       return defaultFileName
     },
 
-    pickLegacyExcel: async () => null,
+    // No file dialog in the browser: a fictitious workbook built against the current data.
+    pickLegacyExcel: async () => demoLegacyImport(disk, todayIso()),
     // No window close to wait for; persistence also listens to beforeunload.
     onBeforeClose: () => () => undefined
   }

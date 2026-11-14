@@ -52,6 +52,8 @@ export const undo: Messages['undo'] = {
   editNote: 'Notiz bearbeiten',
   clearDay: 'Tag leeren',
   importDays: 'Tage importieren',
+  importClockTimes: 'Zeiten importieren',
+  importWorkbook: 'Excel-Arbeitsmappe importieren',
   editProjectHours: 'Projektstunden bearbeiten',
   editProjectNote: 'Projektnotiz bearbeiten',
   clearProjectHours: 'Projektstunden entfernen',

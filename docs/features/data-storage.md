@@ -110,5 +110,7 @@ the app only focuses the running window (single-instance lock).
 compile when a method of `TimeLedgerApi` has no handler. Arguments are validated:
 document names must be known (`DOC_NAMES`), years must match `^\d{4}$`, documents and
 day maps must be objects, strings must be strings. `saveTextFile` writes UTF-8 with
-BOM so Excel opens CSV files with the right umlauts. `pickLegacyExcel` currently
-rejects with "Legacy Excel import is not available yet.".
+BOM so Excel opens CSV files with the right umlauts. `pickLegacyExcel` opens a
+file dialog, reads the old workbook with exceljs (`src/main/legacy/`) and returns a
+`LegacyImportResult` without applying it; its errors carry a code (see
+`docs/features/legacy-import.md`).

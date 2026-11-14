@@ -27,8 +27,11 @@ Per line:
   paidAbsence; `Zeitausgleich` / `Gleitzeit` / `GLZ` -> flextime; else office.
   The note text is kept unless it is just "Homeoffice".
 - Blank lines are ignored silently. Lines without date or time, invalid dates
-  (31.02.) and invalid times (25:00) are listed in `skipped` with line number and
-  reason.
+  (31.02.) and invalid times (25:00) are listed in `skipped` with line number and a
+  reason code (`noDate`, `invalidDate`, `noClockTime`, `invalidClockTime`) that the
+  screen translates.
+- `intervalNoteFields(note)` turns a note cell into kind + note; the old-workbook
+  import uses it for its "GFOS" sheet.
 
 Days are grouped by date and sorted; intervals are sorted and exact duplicates
 (same start, end, kind, note) dropped, so pasting overlapping copies is harmless.
@@ -42,4 +45,30 @@ Days are grouped by date and sorted; intervals are sorted and exact duplicates
 
 ## UI
 
-_(added when the import screen is built)_
+Import screen, tab **Clock times from GFOS** (the default tab). Code:
+`src/renderer/features/importer/gfos/`, logic `logic/gfosModel.ts` (+ test), state
+`state/importUi.ts`, commands `useImportCommands.ts`.
+
+- **Paste zone:** says what to copy in GFOS; Ctrl+V anywhere on the screen (not in a
+  text field) or the button "Paste from clipboard" (`readClipboardText`). "Paste into
+  a text field instead" opens a text area for when the clipboard cannot be read (it
+  opens by itself when reading fails). The text is parsed at once, no extra button.
+- **Preview:** one summary line (days found: new, changed, unchanged, with an error;
+  lines skipped), then a table of the new, changed and broken days: tick box, day,
+  status, clock times stored now and from GFOS. New and changed days are ticked by
+  default and can be unticked one by one or all at once. A changed day carries the
+  amber badge "Changes stored times" (tooltip: hand corrections are replaced too) and
+  its stored times are struck through. An interval without an end is shown as
+  "open". A day with an interval that ends before it starts is marked "End before
+  start" and cannot be written. Unchanged days are only counted ("Show 3 unchanged
+  days" expands them); skipped lines are behind "Show skipped lines" (line number,
+  reason, text). Pasting again replaces the paste; the paste survives switching
+  screens.
+- **Nothing recognised:** a kind message with a fictitious valid row (the example
+  above) and the skipped lines.
+- **Write N days:** builds the entries with `applyGfosDay` (only intervals change)
+  and writes them with `applyDayEntries(entries, 'importClockTimes')` as one undo
+  step, after generating missing holiday years of those dates (`ensureHolidayYears`,
+  so targets are right). Then a toast with Undo, the paste is cleared and a note
+  "Clock times written for 9 - 13 Nov 2026" offers "Open in Timesheet" (first
+  written day).

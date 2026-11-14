@@ -12,9 +12,18 @@ export interface GfosParsedDay {
   intervals: TimeInterval[]
 }
 
+/** Why a line was skipped; the UI translates the code. */
+export type GfosSkipReason = 'noDate' | 'invalidDate' | 'noClockTime' | 'invalidClockTime'
+
+export interface GfosSkippedLine {
+  lineNo: number
+  text: string
+  reason: GfosSkipReason
+}
+
 export interface GfosParseResult {
   days: GfosParsedDay[]
-  skipped: { lineNo: number; text: string; reason: string }[]
+  skipped: GfosSkippedLine[]
 }
 
 const DATE_RE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/
@@ -48,14 +57,27 @@ function parseTime(token: string | undefined): ClockMinutes | null {
   return h <= 23 && min <= 59 ? h * 60 + min : null
 }
 
-type LineResult = { date: IsoDate; interval: TimeInterval } | { reason: string }
+type LineResult = { date: IsoDate; interval: TimeInterval } | { reason: GfosSkipReason }
 
-function noteAndKind(cells: string[], startIdx: number, tabbed: boolean): { kind: IntervalKind; note?: string } {
+/**
+ * Kind and note of an interval from the note cell of the time system. The
+ * note is kept unless it is empty or just "Homeoffice" (the kind says that).
+ * Also used by the old-workbook import (sheet "GFOS").
+ */
+export function intervalNoteFields(text: string): { kind: IntervalKind; note?: string } {
+  const note = text.trim()
+  const kind = kindFromNote(note)
+  const keep = note !== '' && !/^home\s*office$/i.test(note)
+  return keep ? { kind, note } : { kind }
+}
+
+function noteAndKind(
+  cells: string[],
+  startIdx: number,
+  tabbed: boolean
+): { kind: IntervalKind; note?: string } {
   if (tabbed && cells.length > startIdx + NOTE_OFFSET) {
-    const note = (cells[startIdx + NOTE_OFFSET] ?? '').trim()
-    const kind = kindFromNote(note)
-    const keep = note !== '' && !/^home\s*office$/i.test(note)
-    return keep ? { kind, note } : { kind }
+    return intervalNoteFields(cells[startIdx + NOTE_OFFSET] ?? '')
   }
   // Fallback: keyword search in the whole line; keep the matching word as note.
   const kind = kindFromNote(cells.join(' '))
@@ -69,16 +91,17 @@ function parseLine(line: string): LineResult {
   const tabbed = line.includes('\t')
   const cells = tabbed ? line.split('\t').map((c) => c.trim()) : line.trim().split(/\s+/)
   const dateIdx = cells.findIndex((c) => DATE_RE.test(c))
-  if (dateIdx < 0) return { reason: 'no date found' }
+  if (dateIdx < 0) return { reason: 'noDate' }
   const date = parseDate(cells[dateIdx] ?? '')
-  if (!date) return { reason: 'invalid date' }
+  if (!date) return { reason: 'invalidDate' }
   const startIdx = cells.findIndex((c, i) => i > dateIdx && TIME_RE.test(c))
-  if (startIdx < 0) return { reason: 'no clock time found' }
+  if (startIdx < 0) return { reason: 'noClockTime' }
   const start = parseTime(cells[startIdx])
-  if (start === null) return { reason: 'invalid clock time' }
+  if (start === null) return { reason: 'invalidClockTime' }
   const endCell = cells[startIdx + 1]
   const end = parseTime(endCell)
-  if (end === null && endCell !== undefined && TIME_RE.test(endCell)) return { reason: 'invalid clock time' }
+  if (end === null && endCell !== undefined && TIME_RE.test(endCell))
+    return { reason: 'invalidClockTime' }
   return { date, interval: { start, end, ...noteAndKind(cells, startIdx, tabbed) } }
 }
 
@@ -87,7 +110,9 @@ function intervalKey(iv: TimeInterval): string {
 }
 
 export function compareIntervals(a: TimeInterval, b: TimeInterval): number {
-  return a.start - b.start || (a.end ?? Number.MAX_SAFE_INTEGER) - (b.end ?? Number.MAX_SAFE_INTEGER)
+  return (
+    a.start - b.start || (a.end ?? Number.MAX_SAFE_INTEGER) - (b.end ?? Number.MAX_SAFE_INTEGER)
+  )
 }
 
 export function parseGfosPaste(text: string): GfosParseResult {

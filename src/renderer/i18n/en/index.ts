@@ -5,6 +5,7 @@
 import { booking } from './booking'
 import { common } from './common'
 import { day } from './day'
+import { importer } from './importer'
 import { insights } from './insights'
 import { projects } from './projects'
 import { settings } from './settings'
@@ -28,5 +29,6 @@ export const en = {
   projects,
   settings,
   booking,
-  insights
+  insights,
+  importer
 }

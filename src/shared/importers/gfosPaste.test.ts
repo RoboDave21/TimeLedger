@@ -45,8 +45,8 @@ describe('parseGfosPaste', () => {
       { start: 510, end: null, kind: 'office' }
     ])
     expect(r.skipped.map((s) => [s.lineNo, s.reason])).toEqual([
-      [1, 'no date found'],
-      [2, 'no date found']
+      [1, 'noDate'],
+      [2, 'noDate']
     ])
   })
   it('handles space-separated variants with keyword fallback', () => {
@@ -65,7 +65,7 @@ describe('parseGfosPaste', () => {
   it('skips lines without time and invalid values', () => {
     const r = parseGfosPaste('04.09.2026 nothing here\n31.02.2026 07:00 08:00\n05.09.2026 25:00 26:00\n   \n')
     expect(r.days).toEqual([])
-    expect(r.skipped.map((s) => s.reason)).toEqual(['no clock time found', 'invalid date', 'invalid clock time'])
+    expect(r.skipped.map((s) => s.reason)).toEqual(['noClockTime', 'invalidDate', 'invalidClockTime'])
     expect(r.skipped[0]!.lineNo).toBe(1)
   })
   it('handles empty input', () => {

@@ -1,0 +1,171 @@
+/* Old-workbook flow: entry, preview header, summary list, warnings, footer. */
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ---- Entry ---- */
+
+.entry {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.entryIcon {
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  color: var(--color-text-muted);
+}
+
+.entryBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 40rem;
+}
+
+.entryTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.entryText {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ---- Preview ---- */
+
+.previewHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.fileLine {
+  margin: 0 auto 0 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: 0;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-4);
+}
+
+.row + .row {
+  border-top: var(--border-hairline);
+}
+
+.rowLabel {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+}
+
+.rowValue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin: 0;
+  min-width: 0;
+}
+
+.rowDetail,
+.note,
+.muted {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.note {
+  margin: 0;
+}
+
+.rowExtra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.categoryList,
+.projectList,
+.warningList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categoryList {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  row-gap: var(--space-0-5);
+}
+
+.categoryItem,
+.projectItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.disclosure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.projectList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-2);
+}
+
+.warningList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.footerNote {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 899px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
