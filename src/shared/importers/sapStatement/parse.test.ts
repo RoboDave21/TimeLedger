@@ -66,7 +66,7 @@ describe('parseSapStatement', () => {
   it('reads a holiday and whole-day absences with an empty Ist.o.pRZ column', () => {
     const holiday = oct!.days[0]!
     expect(holiday).toMatchObject({ wholeDay: 'holiday', stampings: [], targetHc: 850 })
-    expect(holiday).toMatchObject({ creditedHc: 850, creditedAltHc: null, flexHc: 0 })
+    expect(holiday).toMatchObject({ creditedHc: 850, workedUncutHc: null, flexHc: 0 })
     expect(oct!.days[2]).toMatchObject({ wholeDay: 'vacation', creditedHc: 850, flexHc: 0 })
     expect(nov!.days[3]).toMatchObject({ wholeDay: 'sick', dayLabel: 'Krank' })
     expect(nov!.days[6]).toMatchObject({ wholeDay: 'other', dayLabel: 'Dienstreis' })
@@ -80,7 +80,7 @@ describe('parseSapStatement', () => {
       { start: at(8, 30), end: at(12, 15), label: '', kind: 'office' },
       { start: at(13, 30), end: at(16, 30), label: 'Homeoffice', kind: 'homeoffice' }
     ])
-    expect(day).toMatchObject({ targetHc: 850, creditedHc: 817, creditedAltHc: 767, flexHc: -33 })
+    expect(day).toMatchObject({ targetHc: 850, creditedHc: 817, workedUncutHc: 767, flexHc: -33 })
   })
 
   it('reads negative flextime that includes a transfer', () => {
@@ -143,7 +143,7 @@ describe('parseSapStatement', () => {
     const p = parseSapStatement(lines.join('\r\n'))
     expect(p.warnings.some((w) => w.code === 'noColumnHeader')).toBe(true)
     expect(p.periods[1]!.days[2]).toMatchObject({ creditedHc: 817, flexHc: -33 })
-    expect(p.periods[0]!.days[2]).toMatchObject({ creditedHc: 850, flexHc: 0, creditedAltHc: null })
+    expect(p.periods[0]!.days[2]).toMatchObject({ creditedHc: 850, flexHc: 0, workedUncutHc: null })
   })
 
   it('tolerates numbers shifted by a column or two', () => {

@@ -8,6 +8,7 @@
  * end differs, "Adjust carry-over" sets the carry-over of the vacation year
  * containing the period end so both agree (confirm, one undo step); when the
  * needed carry-over is out of range, a quiet line says why it is not offered.
+ * The last row compares the time cut off by the frame time (SapFrameCutRow).
  */
 import { Info } from 'lucide-react'
 import type { BalancePair, CarryOverFix, PeriodCheck } from '@shared/importers'
@@ -17,6 +18,7 @@ import { HoursValue, useVacationYearLabel } from '@renderer/common'
 import { useFormat, useT } from '@renderer/i18n'
 import { Button, Table, Td, Th, Tooltip, Tr } from '@renderer/ui'
 import { useSapCommands } from '../useSapCommands'
+import { SapFrameCutRow, showFrameCut } from './SapFrameCutRow'
 import styles from './Sap.module.css'
 
 type BalanceKey = keyof PeriodCheck['balances']
@@ -137,9 +139,17 @@ export interface SapBalancesProps {
   /** Last day of the period: where "Adjust carry-over" makes the remaining vacation agree. */
   periodTo: IsoDate
   vacationFix: CarryOverFix | null
+  /** Time cut off by the frame time; its row shows only when one side cut something. */
+  frameCut: BalancePair
 }
 
-export function SapBalances({ balances, periodFrom, periodTo, vacationFix }: SapBalancesProps) {
+export function SapBalances({
+  balances,
+  periodFrom,
+  periodTo,
+  vacationFix,
+  frameCut
+}: SapBalancesProps) {
   const t = useT()
   return (
     <section className={styles.block}>
@@ -170,6 +180,7 @@ export function SapBalances({ balances, periodFrom, periodTo, vacationFix }: Sap
               vacationFix={vacationFix}
             />
           ))}
+          {showFrameCut(frameCut) && <SapFrameCutRow pair={frameCut} />}
         </tbody>
       </Table>
     </section>

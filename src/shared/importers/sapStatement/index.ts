@@ -2,11 +2,15 @@
 export { parseSapStatement } from './parse'
 export { decodeStatementBytes } from './decode'
 export { compareStatement, comparePeriod, differingDays, firstStoredDate } from './comparePeriod'
-export { compareDay, stampingIntervals, TOLERANCE_HC } from './compareDay'
+export { compareDay, TOLERANCE_HC } from './compareDay'
+export { stampingIntervals } from './dayFix'
+export { sapFrameCutHc, periodFrameCut } from './frameCut'
 export { compareStampings } from './compareStampings'
 export {
   takeTimesEntry,
   takeAllTimes,
+  takeKindsEntry,
+  takeAllKinds,
   transferCorrection,
   payoutCancelCorrection,
   carryOverFix
@@ -22,6 +26,7 @@ export type {
   DayFix,
   DayKindName,
   IntervalDiff,
+  KindChange,
   MissingPayout,
   NoFixReason,
   PeriodCheck,

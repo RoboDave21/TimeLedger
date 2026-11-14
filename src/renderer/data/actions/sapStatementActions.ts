@@ -1,7 +1,9 @@
 import {
   payoutCancelCorrection,
+  takeKindsEntry,
   takeTimesEntry,
   transferCorrection,
+  type KindChange,
   type MissingPayout
 } from '@shared/importers'
 import { getDayEntry } from '@shared/rules'
@@ -23,6 +25,20 @@ export function takeSapTimes(days: { date: IsoDate; intervals: TimeInterval[] }[
   const data = getData()
   const entries = days.map((d) => takeTimesEntry(d.date, getDayEntry(data, d.date), d.intervals))
   return applyDayEntries(entries, days.length === 1 ? 'sapTakeTimes' : 'sapTakeAllTimes')
+}
+
+/**
+ * Changes only the kind of the matching intervals (same start and end) on days
+ * that differ from SAP only in the kind; times, notes and project hours stay.
+ * Days without stored data are skipped. One undo step.
+ */
+export function takeSapKinds(days: { date: IsoDate; changes: KindChange[] }[]): boolean {
+  const data = getData()
+  const entries = days.flatMap((d) => {
+    const entry = getDayEntry(data, d.date)
+    return entry ? [takeKindsEntry(entry, d.changes)] : []
+  })
+  return entries.length > 0 && applyDayEntries(entries, 'sapTakeKinds')
 }
 
 /** Stores the worked hours that make the app credit what SAP credits (workedOverrideHc). */

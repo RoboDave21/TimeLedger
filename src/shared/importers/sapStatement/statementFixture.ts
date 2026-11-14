@@ -3,7 +3,9 @@
  * periods (Oct and Nov 2026), the November period over two pages, with
  * multi-line days, labels, a public holiday, vacation, sick leave, an unknown
  * whole-day label, two transfers, wage types, broken lines and a day without
- * figures. The figures are consistent with the default time rules. Name and
+ * figures. The figures are consistent with the default time rules; "Ist.o.pRZ"
+ * is the worked time without the frame cut and without the doctor's visit
+ * (04.11. has a doctor's visit, 06.11. starts before the frame time). Name and
  * numbers are invented (Jane Doe, 1234, cost center 4711).
  */
 export const STATEMENT_FIXTURE = `                                   Zeitnachweisliste
@@ -86,8 +88,8 @@ export const STATEMENT_FIXTURE = `                                   Zeitnachwei
       Tag Text        Beguz Enduz  erf.  Sollz Ist.Z. Ist.o.pRZ  Glz   pfl.   frei   pfl.   frei   pfl.   frei  TAZP KuStd.
       ---------------------------------------------------------------------------------------------------------------
       06  Homeoffice  06:40 12:40  6,00
-          Homeoffice  13:20 14:00  0,67   4,50   6,58   6,58   2,08                                            GNFR
-          Wochensumme                    38,50  39,92  30,92   1,42
+          Homeoffice  13:20 14:00  0,67   4,50   6,58   6,67   2,08                                            GNFR
+          Wochensumme                    38,50  39,92  31,01   1,42
 
       09  Zeitausgle  08:30 09:15  0,75
           Homeoffice  09:15 17:45  8,50   8,50   8,00   8,00   0,50-                                           GNMD

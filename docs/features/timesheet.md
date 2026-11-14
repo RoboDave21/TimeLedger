@@ -394,7 +394,7 @@ credited time (worth noticing) and a quiet tone otherwise:
 | Situation | Text |
 | --------- | ---- |
 | no break clocked, time deducted | "No break clocked - 30 min deducted automatically" |
-| gaps only outside the break window | "No break between 11:00 and 14:00 - 30 min deducted automatically" |
+| gaps only outside the break window | "No break between 11:30 and 13:30 - 30 min deducted automatically" |
 | break too short | "Break of 22 min was too short - 8 min deducted (minimum 30 min)" |
 | only partly deducted (day just over 6 h) | "... 10 min deducted automatically (only the time over 6 h)" |
 | break long enough | "Break of 35 min - nothing deducted" (quiet) |

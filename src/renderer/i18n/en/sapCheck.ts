@@ -38,6 +38,8 @@ export const sapCheck = {
     differences: '{count} differences',
     differenceOne: '1 difference',
     fixed: '{count} fixed',
+    kindOnlyOfficeHome: '{count} only office / home office',
+    kindOnly: '{count} only the kind of an interval',
     allAgree: '{count} days checked, everything agrees with TimeLedger.',
     noAppData: 'TimeLedger has no data for this period, so it was not checked.',
     before: '{count} days before your first entry in TimeLedger were not checked ({range}).',
@@ -60,6 +62,22 @@ export const sapCheck = {
     credited: 'Credited time',
     flextime: 'Flextime change'
   },
+  kindOnly: {
+    titleOfficeHome:
+      '{count} days differ only in office / home office. Times and credited time agree.',
+    titleOfficeHomeOne:
+      '1 day differs only in office / home office. Times and credited time agree.',
+    title:
+      '{count} days differ only in the kind of an interval (such as a doctor’s visit). Times and credited time agree.',
+    titleOne:
+      '1 day differs only in the kind of an interval (such as a doctor’s visit). Times and credited time agree.',
+    take: 'Take kinds from SAP',
+    takeTip:
+      'Changes only the kind (office, home office, doctor’s visit) of these intervals to what SAP shows. Times, notes and project hours stay. You can undo it.',
+    show: 'Show days',
+    hide: 'Hide days',
+    item: '{range}: {sap} in SAP instead of {app}'
+  },
   agreesNow: 'Agrees now',
   openDay: 'Open {day} in the Timesheet',
   fix: {
@@ -77,6 +95,8 @@ export const sapCheck = {
     takeTimes: 'Times of {day} taken from SAP',
     takeAllTimes: 'Times of {count} days taken from SAP',
     takeValue: '{day}: SAP value taken over',
+    takeKinds: 'Kinds of {count} days taken from SAP',
+    takeKindsOne: '{day}: kinds taken from SAP',
     takeTransfer: 'Flextime correction of {hours} h added on {day}',
     cancelPayout: 'Payout of {month} cancelled with a correction of {hours} h',
     removeCorrection: 'Flextime correction of {day} deleted',
@@ -110,7 +130,8 @@ export const sapCheck = {
     transferNote: '(not counting the transfer of {hours} h on this day)',
     target: 'Target: {sap} h in SAP, {app} h in TimeLedger',
     coreTime: 'SAP deducted {hours} h for a core-time violation',
-    coreViolation: 'SAP lists a core-time violation of {hours} h on this day'
+    coreViolation: 'SAP lists a core-time violation of {hours} h on this day',
+    frameCut: 'Outside the frame time SAP cuts {sap} h, TimeLedger {app} h'
   },
   kinds: {
     work: 'working day',
@@ -127,6 +148,9 @@ export const sapCheck = {
     flexStart: 'Flextime balance before the period',
     flexEnd: 'Flextime balance at the end',
     vacation: 'Remaining vacation at the end',
+    frameCut: 'Uncredited time (outside the frame time)',
+    frameCutTip:
+      'Work clocked before the start or after the end of the frame time, which is not credited, over the checked days. SAP: “Ist.o.pRZ” minus the credited time without the doctor’s visit. Days with a value taken from SAP are left out.',
     vacationTip:
       'TimeLedger: entitlement + carry-over + vacation corrections - vacation hours of the vacation year up to the end of the period.',
     notInFile: 'not in the file',

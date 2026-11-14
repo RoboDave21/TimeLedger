@@ -14,7 +14,7 @@ Code: `src/shared/rules/` (start at `dayComputation.ts`). All parameters come fr
   collected as **uncredited time** (below) - the owner can raise it with HR.
 - On days with a **minimum break** (default 30 min Mon-Thu, none on Fridays), gaps
   between clock intervals count as a break only where they fall inside the **break
-  window** (default 11:00-14:00). If the break taken is shorter than required, the
+  window** (default 11:30-13:30). If the break taken is shorter than required, the
   missing minutes are deducted - but only from the time worked beyond **6 hours**
   (a 6 h 10 min day loses at most 10 minutes).
 - Minutes are summed first, then converted: `Hc = round(minutes * 100 / 60)`.
@@ -132,6 +132,10 @@ the time system. The owner may contest it with HR, so the app collects it:
   and the hours (`minutesToHc` per day); the total is the **sum of the days' hours**,
   so the rows of a list add up to it exactly. The Timesheet's month panel, Insights and
   the day panel all read these same fields of `DayComputed` - one computation.
+- **Against SAP:** the SAP time statement check compares the period's uncredited time
+  with SAP's cut, derived from its "Ist.o.pRZ" column (worked time without the frame
+  cut and without credited absences); settled days are left out on both sides. See
+  `docs/features/sap-statement-check.md`.
 - It is never mixed with the **break deduction**: that is normal, cannot be contested
   and is never called "uncredited" / "gestrichen".
 

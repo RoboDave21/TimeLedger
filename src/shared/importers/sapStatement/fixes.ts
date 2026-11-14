@@ -1,7 +1,7 @@
 import { vacationRemainingAt } from '../../rules/vacation'
 import { vacationYearOf, vacationYearRange, vacationYearStart } from '../../rules/vacationYear'
 import type { AppData, DayEntry, Hc, IsoDate, StatementTransfer, TimeInterval } from '../../types'
-import type { CarryOverFix, MissingPayout, PeriodCheck } from './checkTypes'
+import type { CarryOverFix, KindChange, MissingPayout, PeriodCheck } from './checkTypes'
 
 /**
  * What the fixes of the SAP check write. Nothing is written automatically:
@@ -24,6 +24,28 @@ export function takeAllTimes(check: PeriodCheck): { date: IsoDate; intervals: Ti
   for (const day of check.days) {
     if (day.differs && day.fix?.kind === 'takeTimes')
       out.push({ date: day.date, intervals: day.fix.intervals })
+  }
+  return out
+}
+
+/**
+ * "Take kinds from SAP": only the kind of the intervals with the same start and
+ * end changes; times, notes, project hours and everything else stay.
+ */
+export function takeKindsEntry(entry: DayEntry, changes: readonly KindChange[]): DayEntry {
+  const intervals = entry.intervals.map((iv) => {
+    const change = changes.find((c) => c.start === iv.start && c.end === iv.end)
+    return change ? { ...iv, kind: change.kind } : iv
+  })
+  return { ...entry, intervals }
+}
+
+/** Every "take kinds" fix of a period (the days that differ only in the kind). */
+export function takeAllKinds(check: PeriodCheck): { date: IsoDate; changes: KindChange[] }[] {
+  const out: { date: IsoDate; changes: KindChange[] }[] = []
+  for (const day of check.days) {
+    if (day.differs && day.fix?.kind === 'takeKinds')
+      out.push({ date: day.date, changes: day.fix.changes })
   }
   return out
 }

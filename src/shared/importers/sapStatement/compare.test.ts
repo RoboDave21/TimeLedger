@@ -3,7 +3,8 @@ import { dayEntry, iv, testData, withDays } from '../../demo'
 import type { AppData, DayEntry } from '../../types'
 import type { DayCheck, PeriodCheck } from './checkTypes'
 import { compareStatement, differingDays } from './comparePeriod'
-import { takeAllTimes } from './fixes'
+import { takeAllKinds, takeAllTimes, takeKindsEntry } from './fixes'
+import { sapFrameCutHc } from './frameCut'
 import { parseSapStatement } from './parse'
 import { STATEMENT_FIXTURE } from './statementFixture'
 
@@ -132,7 +133,7 @@ describe('compareStatement - differences', () => {
     expect(d.noFix).toBe('negative')
   })
 
-  it('an extra, a shifted and a re-kinded interval offer "take times"', () => {
+  it('an extra and a shifted interval offer "take times", a re-kinded one only "take kinds"', () => {
     const data = appData((days) => {
       let out = replaceDay(
         days,
@@ -174,11 +175,12 @@ describe('compareStatement - differences', () => {
       }
     ])
     expect(kind.figure.appHc).toBe(817)
-    expect(takeAllTimes(checks[1]!).map((t) => t.date)).toEqual([
-      '2026-11-02',
-      '2026-11-04',
-      '2026-11-11'
-    ])
+    expect(kind.fix).toEqual({
+      kind: 'takeKinds',
+      changes: [{ start: 810, end: 990, kind: 'homeoffice' }]
+    })
+    expect(takeAllTimes(checks[1]!).map((t) => t.date)).toEqual(['2026-11-02', '2026-11-11'])
+    expect(takeAllKinds(checks[1]!).map((t) => t.date)).toEqual(['2026-11-04'])
   })
 
   it('a day missing in the app takes all stampings with their kinds', () => {
@@ -315,5 +317,104 @@ describe('compareStatement - outside the app data', () => {
     expect(oct!.days.map((d) => d.date.slice(8))).toEqual(['29', '30'])
     const onlyNov = appData((days) => days.filter((d) => d.date >= '2026-11-01'))
     expect(check(onlyNov)[0]!.noAppData).toBe(true)
+  })
+})
+
+describe('compareStatement - days that differ only in the kind', () => {
+  const homeAsOffice = (days: DayEntry[]): DayEntry[] =>
+    replaceDay(
+      days,
+      '2026-11-06',
+      dayEntry('2026-11-06', [iv('06:40', '12:40'), iv('13:20', '14:00', 'homeoffice')], {
+        note: 'kept'
+      })
+    )
+
+  it('office where SAP has home office, same times: only "take kinds", which keeps the rest', () => {
+    const data = appData(homeAsOffice)
+    const d = day(check(data), '2026-11-06')
+    expect(d.diffs.map((x) => x.kind)).toEqual(['intervalKind'])
+    expect(d.fix).toEqual({
+      kind: 'takeKinds',
+      changes: [{ start: 400, end: 760, kind: 'homeoffice' }]
+    })
+    const entry = data.days['2026']!['2026-11-06']!
+    const fixed = takeKindsEntry(entry, d.fix!.kind === 'takeKinds' ? d.fix!.changes : [])
+    expect(fixed.intervals.map((x) => x.kind)).toEqual(['homeoffice', 'homeoffice'])
+    expect(fixed.note).toBe('kept')
+    expect(fixed.intervals.map((x) => [x.start, x.end])).toEqual([
+      [400, 760],
+      [800, 840]
+    ])
+  })
+
+  it('a doctor’s visit counted as office is credited the same, so it is kind-only too', () => {
+    const data = appData((days) =>
+      replaceDay(
+        days,
+        '2026-11-04',
+        dayEntry('2026-11-04', [
+          iv('07:05', '08:00'),
+          iv('08:00', '08:30'),
+          iv('08:30', '12:15'),
+          iv('13:30', '16:30', 'homeoffice')
+        ])
+      )
+    )
+    expect(day(check(data), '2026-11-04').fix?.kind).toBe('takeKinds')
+  })
+
+  it('flextime where SAP has home office changes the credited time: a normal difference', () => {
+    const data = appData((days) =>
+      replaceDay(
+        days,
+        '2026-11-09',
+        dayEntry('2026-11-09', [iv('08:30', '09:15', 'flextime'), iv('09:15', '17:45', 'flextime')])
+      )
+    )
+    const d = day(check(data), '2026-11-09')
+    expect(d.diffs.map((x) => x.kind)).toEqual(['intervalKind', 'credited'])
+    expect(d.fix?.kind).toBe('takeTimes')
+  })
+})
+
+describe('compareStatement - time cut by the frame time ("Ist.o.pRZ")', () => {
+  const statement = parseSapStatement(STATEMENT_FIXTURE)
+  const sapDay = (date: string) =>
+    statement.periods.flatMap((p) => p.days).find((d) => d.date === date)!
+
+  it('derives SAP’s cut: Ist.o.pRZ - (Ist.Z. - doctor’s visit)', () => {
+    expect(sapFrameCutHc(sapDay('2026-11-04'))).toBe(0)
+    expect(sapFrameCutHc(sapDay('2026-11-06'))).toBe(9)
+    expect(sapFrameCutHc(sapDay('2026-11-02'))).toBe(0)
+    expect(sapFrameCutHc(sapDay('2026-11-05'))).toBeNull()
+  })
+
+  it('sums the cut per period; SAP’s separate rounding (0,09 vs 0,08) is within the tolerance', () => {
+    const [oct, nov] = check(appData())
+    expect(oct!.frameCut).toEqual({ appHc: 0, sapHc: 0, differs: false })
+    expect(nov!.frameCut).toEqual({ appHc: 8, sapHc: 9, differs: false })
+  })
+
+  it('explains a credited gap with SAP cutting more', () => {
+    const text = STATEMENT_FIXTURE.replace('4,50   6,58   6,67   2,08', '4,50   6,33   6,67   1,83')
+    const d = day(check(appData(), text), '2026-11-06')
+    expect(d.diffs).toEqual([
+      { kind: 'credited', appHc: 658, sapHc: 633 },
+      { kind: 'frameCut', appHc: 8, sapHc: 34 }
+    ])
+    expect(d.fix?.kind).toBe('takeValue')
+    expect(check(appData(), text)[1]!.frameCut).toEqual({ appHc: 8, sapHc: 34, differs: true })
+  })
+
+  it('leaves out a day with a taken-over value (settled) and a statement without the column', () => {
+    const data = appData((days) =>
+      days.map((d) => (d.date === '2026-11-06' ? { ...d, workedOverrideHc: 658 } : d))
+    )
+    expect(check(data)[1]!.frameCut).toEqual({ appHc: 0, sapHc: 0, differs: false })
+    const noColumn = parseSapStatement(STATEMENT_FIXTURE)
+    for (const p of noColumn.periods) for (const d of p.days) d.workedUncutHc = null
+    const nov = compareStatement(appData(), noColumn, TODAY)[1]!
+    expect(nov.frameCut).toEqual({ appHc: 8, sapHc: null, differs: false })
   })
 })

@@ -1,6 +1,7 @@
 /**
  * One evaluation period of the statement: a calm summary line first ("22 days
- * checked · 20 agree · 2 differences"), then only the differing days, the
+ * checked · 20 agree · 2 differences"), then only the differing days (days
+ * that differ only in office / home office as one quiet group), the
  * balances, transfers and core-time violations. A period that agrees
  * completely says so in one line.
  */
@@ -16,6 +17,7 @@ import { useSapCommands } from '../useSapCommands'
 import { SapBalances } from './SapBalances'
 import { SapCoreTime } from './SapCoreTime'
 import { SapDayTable } from './SapDayTable'
+import { SapKindOnly } from './SapKindOnly'
 import { SapTransfers } from './SapTransfers'
 import styles from './Sap.module.css'
 
@@ -26,7 +28,8 @@ function periodTitle(fmt: Format, from: IsoDate, to: IsoDate): string {
     : fmt.dateRange(from, to)
 }
 
-function summaryParts(t: Translate, c: SapPeriodModel['counts']): string[] {
+function summaryParts(t: Translate, m: SapPeriodModel): string[] {
+  const c = m.counts
   const parts = [
     c.checked === 1
       ? t('sapCheck.period.checkedOne')
@@ -36,6 +39,12 @@ function summaryParts(t: Translate, c: SapPeriodModel['counts']): string[] {
       ? t('sapCheck.period.differenceOne')
       : t('sapCheck.period.differences', { count: c.differ })
   ]
+  if (c.kindOnly > 0)
+    parts.push(
+      m.officeHomeOnly
+        ? t('sapCheck.period.kindOnlyOfficeHome', { count: c.kindOnly })
+        : t('sapCheck.period.kindOnly', { count: c.kindOnly })
+    )
   if (c.fixed > 0) parts.push(t('sapCheck.period.fixed', { count: c.fixed }))
   return parts
 }
@@ -101,7 +110,7 @@ export function SapPeriod({ check, initial }: SapPeriodProps) {
     <Card title={title} actions={takeAll || undefined}>
       <div className={styles.period}>
         <p className={styles.summary}>
-          {summaryParts(t, model.counts).map((part, i) => (
+          {summaryParts(t, model).map((part, i) => (
             <Fragment key={part}>
               {i > 0 && (
                 <span className={styles.summarySep} aria-hidden>
@@ -114,11 +123,19 @@ export function SapPeriod({ check, initial }: SapPeriodProps) {
         </p>
         {beforeLine}
         {model.rows.length > 0 && <SapDayTable rows={model.rows} />}
+        {model.kindOnly.length > 0 && (
+          <SapKindOnly
+            kindOnly={model.kindOnly}
+            officeHomeOnly={model.officeHomeOnly}
+            takeKinds={model.takeKinds}
+          />
+        )}
         <SapBalances
           balances={check.balances}
           periodFrom={check.from}
           periodTo={check.to}
           vacationFix={check.vacationFix}
+          frameCut={check.frameCut}
         />
         {(check.transfers.length > 0 || check.missingPayouts.length > 0) && (
           <SapTransfers transfers={check.transfers} missingPayouts={check.missingPayouts} />

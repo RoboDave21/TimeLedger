@@ -35,8 +35,12 @@ export interface StatementDay {
   targetHc: Hc | null
   /** "Ist.Z.": credited time incl. credited absences (doctor's visit, vacation, holiday). */
   creditedHc: Hc | null
-  /** "Ist.o.pRZ": parsed, but not used for the comparison (meaning not confirmed). */
-  creditedAltHc: Hc | null
+  /**
+   * "Ist.o.pRZ": worked time without the frame cut and without credited absences
+   * (a doctor's visit). SAP's cut of the day = this - (Ist.Z. - credited absence
+   * stampings), see `sapFrameCutHc`. Empty on whole-day absences and holidays.
+   */
+  workedUncutHc: Hc | null
   /** "Glz": change of the flextime balance on that day (includes transfers of that day). */
   flexHc: Hc | null
 }

@@ -47,12 +47,23 @@ export type DayDiff =
   | { kind: 'target'; appHc: Hc; sapHc: Hc }
   /** SAP reduced the flextime by its core-time violation of that day. */
   | { kind: 'coreTime'; hc: Hc }
+  /** Next to `credited`: the frame time cuts a different amount (explains the gap). */
+  | { kind: 'frameCut'; appHc: Hc; sapHc: Hc }
+
+/** The new kind of one interval (same start and end in SAP and TimeLedger). */
+export interface KindChange {
+  start: ClockMinutes
+  end: ClockMinutes | null
+  kind: IntervalKind
+}
 
 /** A fix the user can choose for a day. */
 export type DayFix =
   | { kind: 'takeTimes'; intervals: TimeInterval[] }
   /** Stores workedOverrideHc so the app credits what SAP credits. */
   | { kind: 'takeValue'; workedHc: Hc }
+  /** Only the kind differs (same times, same credited time): change only the kinds. */
+  | { kind: 'takeKinds'; changes: KindChange[] }
 
 /** Why a differing day has no fix (the screen explains it). */
 export type NoFixReason =
@@ -69,6 +80,11 @@ export interface DayCheck {
   noFix?: NoFixReason
   /** A core-time violation SAP lists for this day. */
   coreViolationHc: Hc
+  /**
+   * Time cut off by the frame time on both sides (SAP null without an
+   * "Ist.o.pRZ" value); null on a day with a taken-over value (settled).
+   */
+  frameCut: { appHc: Hc; sapHc: Hc | null } | null
 }
 
 export interface DateSpan {
@@ -129,6 +145,8 @@ export interface PeriodCheck {
   /** Every checked day, equal or not, by date. */
   days: DayCheck[]
   balances: { flexStart: BalancePair; flexEnd: BalancePair; vacation: BalancePair }
+  /** Time cut off by the frame time over the checked days ("Gestrichene Zeit"), see frameCut.ts. */
+  frameCut: BalancePair
   /** "Adjust carry-over" when the remaining vacation at the end differs (else null). */
   vacationFix: CarryOverFix | null
   transfers: TransferCheck[]

@@ -85,7 +85,7 @@ export const settings: Messages['settings'] = {
     reset: 'Auf Standard zurücksetzen',
     resetTitle: 'Zeitregeln zurücksetzen?',
     resetMessage:
-      'Rahmenzeit 06:45 – 19:00, 30 Minuten Pause Montag bis Donnerstag nach 6 Stunden Arbeit, Pausenfenster 11:00 – 14:00, Kernzeit Montag bis Donnerstag 08:30 – 11:30 und 13:30 – 16:00, Freitag 08:30 – 12:00. Du kannst das rückgängig machen.',
+      'Rahmenzeit 06:45 – 19:00, 30 Minuten Pause Montag bis Donnerstag nach 6 Stunden Arbeit, Pausenfenster 11:30 – 13:30, Kernzeit Montag bis Donnerstag 08:30 – 11:30 und 13:30 – 16:00, Freitag 08:30 – 12:00. Du kannst das rückgängig machen.',
     resetConfirm: 'Zurücksetzen'
   },
   flextime: {

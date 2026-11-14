@@ -8,6 +8,7 @@ import { minutesToHc } from '../../util/hc'
 import type { BalancePair, DateSpan, DayCheck, DayDiff, PeriodCheck } from './checkTypes'
 import { compareDay, TOLERANCE_HC } from './compareDay'
 import { carryOverFix } from './fixes'
+import { periodFrameCut } from './frameCut'
 import { checkTransfers } from './payoutCheck'
 import { isCoreTimeViolation } from './sections'
 
@@ -64,6 +65,7 @@ export function comparePeriod(
       flexEnd: pair(null, null),
       vacation: pair(null, null)
     },
+    frameCut: pair(null, null),
     vacationFix: null,
     transfers: [],
     missingPayouts: [],
@@ -130,6 +132,7 @@ export function comparePeriod(
       flexEnd: pair(flexAt(to), period.flexEndHc),
       vacation
     },
+    frameCut: periodFrameCut(days),
     vacationFix: vacation.differs
       ? carryOverFix(data, to, period.vacationRemainingHc, today)
       : null,

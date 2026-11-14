@@ -13,21 +13,37 @@ written unless the user clicks a fix; every fix is one undo step.
    button is **Load example** and returns a fictitious statement of last month.
    **Paste the text instead** opens a text field with a **Check** button.
 2. Per evaluation period a card: a calm summary first ("22 Tage geprüft · 20
-   stimmen überein · 2 Abweichungen"), then only the differing days, the balances,
-   the flextime transfers and the core-time violations. A period that agrees
-   completely says so in one line.
+   stimmen überein · 2 Abweichungen · 3 nur Büro/Homeoffice anders"), then only
+   the differing days, the group of kind-only days (point 4), the balances (with
+   the uncredited time as last row), the flextime transfers and the core-time
+   violations. A period that agrees completely says so in one line.
 3. A differing day shows: the day (click = open it in the Timesheet), what differs
    in plain words ("SAP hat 0,25 h weniger angerechnet", "In SAP steht ein weiterer
    Zeitraum 17:10-17:40"), the fitting fix (or why there is none), and TimeLedger,
    SAP and the difference (SAP - TimeLedger) of the row's figure ("Angerechnete
-   Zeit", or "Gleitzeit-Änderung" when only that differs).
-4. After a fix the row stays, struck through, with "Stimmt jetzt", and the summary
+   Zeit", or "Gleitzeit-Änderung" when only that differs). When the credited time
+   differs and the frame time cuts a different amount on the two sides (in the
+   direction of the gap), one more sentence says so: "Außerhalb der Rahmenzeit
+   streicht SAP 0,34 h, TimeLedger 0,08 h".
+4. **Kind-only days:** a day that differs only because SAP labels an interval
+   "Homeoffice" where TimeLedger has office (or the other way round) - same start
+   and end of every interval, same credited time - is not listed as a difference
+   and not counted as "Abweichung". The summary names these days separately ("3 nur
+   Büro/Homeoffice anders"; "nur die Art eines Zeitraums anders" when another kind
+   such as a doctor's visit is involved), and one quiet group in the card holds
+   them: the count ("3 Tage unterscheiden sich nur bei Büro/Homeoffice. Zeiten und
+   angerechnete Zeit stimmen."), **Arten aus SAP übernehmen**, and "Tage zeigen"
+   with one line per day (date = open the day; "13:30-16:30: in SAP Homeoffice
+   statt Büro"). After the fix the group shows "Stimmt jetzt", the day lines are
+   struck through and the summary counts the days as "behoben". A day that differs
+   in kind **and** anything else stays a normal difference row.
+5. After a fix the row stays, struck through, with "Stimmt jetzt", and the summary
    counts it as "behoben"; undo turns it back into a difference, redo fixes it again
    (the comparison always runs on the current data).
-5. Statement days before the first day stored in TimeLedger, TimeLedger days before
+6. Statement days before the first day stored in TimeLedger, TimeLedger days before
    the statement's first or after its last listed day, and periods without any data
    in TimeLedger are named in one line, never listed as differences.
-6. Lines that could not be read are listed at the end (behind a disclosure).
+7. Lines that could not be read are listed at the end (behind a disclosure).
 
 ## The file format
 
@@ -85,8 +101,10 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   as the end of the day), `erf.` = its raw duration. The day's figures stand on its
   last line: `Sollz` = target, `Ist.Z.` = credited time after break deduction and
   frame cut, including credited absences (doctor's visit, vacation, public
-  holiday), `Ist.o.pRZ` = read but not used (meaning not confirmed; it looks like
-  credited time without the doctor's visit), `Glz` = change of the flextime balance
+  holiday), `Ist.o.pRZ` = worked time **without the frame cut and without credited
+  absences** (checked on the owner's real statement: lower than `Ist.Z.` by the
+  doctor's visit, higher by the time cut before / after the frame time; empty on
+  whole-day absences and holidays; field `workedUncutHc`), `Glz` = change of the flextime balance
   that day, including transfers booked that day. A trailing minus is negative
   ("0,33-"); "1.234,50" and a dot as decimal mark are read too.
 - **Column positions:** numbers are right-aligned under the column header and a
@@ -127,6 +145,22 @@ Per day (`compareDay.ts`), with a tolerance of 0,01 h:
   SAP credits its target (8,50 / 8,50) while TimeLedger sets the target to 0, so
   SAP's target is taken off SAP's credit first (both then show 0 on a holiday
   without work).
+- **Kind only:** when every difference of a day is a kind difference of an
+  interval with the same start and end (so the credited time and the flextime
+  change agree too), the day's fix is "take kinds" and the screen groups it (see
+  point 4 above). The rule is about the figures, not about which kinds: a doctor's
+  visit where TimeLedger has office (or the other way round) is credited the same
+  on both sides and is grouped as well; a flextime interval is never credited, so
+  flextime against office / home office always changes the credited time and stays
+  a normal difference row.
+- **Frame cut** (`frameCut.ts`): SAP's cut of a day = `Ist.o.pRZ` - (`Ist.Z.` -
+  the durations of the day's credited absence stampings, i.e. doctor's visits),
+  never below 0; null when the day has no `Ist.o.pRZ`. TimeLedger's = the day's
+  uncredited time (`uncreditedMin`). A day with a taken-over value counts as
+  settled and is left out on both sides (as in the uncredited-time list). On a day
+  whose credited time differs, a `frameCut` sentence is added when the cuts differ
+  by more than 0,01 h and the difference points the same way as the credited gap
+  (SAP cuts more and credits less, or the other way round).
 - **Flextime change:** SAP `Glz` minus SAP's own transfers dated that day against
   TimeLedger's `flexDeltaHc`. It is listed only when it differs by more than the
   credited time does (otherwise the credited difference already explains it). When
@@ -168,6 +202,14 @@ Per period (`comparePeriod.ts`):
   SAP's the transfer, so a covered transfer agrees.
 - **Core-time violations:** each with whether TimeLedger shows its core-time hint
   that day (and how many hours it finds uncovered).
+- **Uncredited time** ("Gestrichene Zeit (außerhalb der Rahmenzeit)", last row of
+  the balances table, with an info tooltip): the sum of the checked days' cut on
+  both sides (above). SAP shows "nicht in der Datei" when no checked day has an
+  `Ist.o.pRZ` value. SAP rounds `Ist.Z.` and `Ist.o.pRZ` separately, so a day can be
+  0,01 h off (06:40-12:40 with the frame from 06:45: SAP 0,09 h, TimeLedger 0,08 h);
+  the period therefore allows 0,01 h per day with a cut before it shows a
+  difference. Information only: no fix, it does not change "everything agrees",
+  and the row is hidden when neither side cut anything.
 - Which days are checked: statement days from the first day stored in TimeLedger
   on, plus TimeLedger days with time data between the statement's first and last
   listed day. A period without any stored day is not checked.
@@ -177,7 +219,8 @@ Per period (`comparePeriod.ts`):
 | Fix | When | What it stores |
 | --- | ---- | -------------- |
 | **Zeiten aus SAP übernehmen** | stampings differ, SAP has stampings, TimeLedger has no whole-day absence that day | replaces the day's clock intervals with SAP's (kinds from the labels; an unknown label becomes an office interval with the label as note). Project hours, absence, note and a taken-over value stay. Undo step "Take times from SAP" |
-| **Alle Zeiten aus SAP übernehmen (n Tage)** | at least two such days in a period | the same for all of them, one undo step |
+| **Alle Zeiten aus SAP übernehmen (n Tage)** | at least two such days in a period | the same for all of them, one undo step (kind-only days are not among them) |
+| **Arten aus SAP übernehmen** | the group of kind-only days (point 4) | changes only the kind of the intervals with the same start and end to SAP's on all those days; times, notes, project hours, absence and a taken-over value stay. One undo step "Take kinds from SAP", toast "Arten von 3 Tagen aus SAP übernommen" |
 | **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP). Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
 | **Als Gleitzeit-Korrektur übernehmen** | a transfer TimeLedger does not have and the payout setting does not cover | a flextime correction (Settings > Gleitzeit) with the transfer's date, amount and text |
 | **Auszahlung für diesen Monat aufheben** | a month end where the payout setting deducts and SAP booked nothing | a flextime correction of +payout on that month end, note "Monatliche Auszahlung Oktober 2026 von SAP nicht gebucht" (in the app language). Only that month; the setting stays. Undo step "Cancel monthly payout (SAP check)" |
@@ -207,8 +250,8 @@ the day".
 | ---- | ----- |
 | Result types | `src/shared/types/sapStatement.ts` |
 | Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions), `sections.ts` (titles, totals, transfers, wage types), `tokens.ts` (numbers, dates, labels), `decode.ts`, `errors.ts`; test `parse.test.ts` with `statementFixture.ts` |
-| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`; `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
+| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`; `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
 | Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`) |
 | Store actions | `src/renderer/data/actions/sapStatementActions.ts` |
-| Screen | `src/renderer/features/importer/sap/*`, `useSapCommands.ts`, `logic/sapText.ts`, `logic/sapModel.ts` (+ `logic/sapLogic.test.ts`), texts `i18n/*/sapCheck.ts` |
-| Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, the month-end payout of the demo setting (10 h from last month on) covered by the setting, one core-time violation, a remaining vacation 8,50 h higher than TimeLedger's so "Übertrag anpassen" shows), `statementWriter.ts` (writes the fixed-width text, week totals including transfers without a day line; round-trip test `demoSapStatement.test.ts`) |
+| Screen | `src/renderer/features/importer/sap/*` (kind-only group `SapKindOnly.tsx`, uncredited-time row `SapFrameCutRow.tsx`), `useSapCommands.ts`, `logic/sapText.ts`, `logic/sapModel.ts` (+ `logic/sapLogic.test.ts`), texts `i18n/*/sapCheck.ts` |
+| Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less because SAP cuts 0,25 h more outside the frame time, two days where SAP has home office for an office interval (kind-only), "Ist.o.pRZ" following SAP's rule, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, the month-end payout of the demo setting (10 h from last month on) covered by the setting, one core-time violation, a remaining vacation 8,50 h higher than TimeLedger's so "Übertrag anpassen" shows), `demoSapDay.ts` (one day as SAP prints it), `statementWriter.ts` (writes the fixed-width text, week totals including transfers without a day line; round-trip test `demoSapStatement.test.ts`) |

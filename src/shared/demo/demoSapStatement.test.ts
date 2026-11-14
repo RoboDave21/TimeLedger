@@ -21,7 +21,16 @@ describe('demo SAP statement', () => {
     const [check] = compareStatement(createDemoData(TODAY), parsed, TODAY)
     const differing = check!.days.filter((d) => d.differs)
     const found = differing.map((d) => `${d.diffs.map((x) => x.kind).join('+')}:${d.fix?.kind}`)
-    expect(found.sort()).toEqual(['credited:takeValue', 'extraInSap+credited:takeTimes'])
+    expect(found.sort()).toEqual([
+      'credited+frameCut:takeValue',
+      'extraInSap+credited:takeTimes',
+      'intervalKind:takeKinds',
+      'intervalKind:takeKinds'
+    ])
+    // "Ist.o.pRZ" follows SAP's rule: the frame cut agrees except the 0,25 h SAP cuts more.
+    const cut = check!.frameCut
+    expect(cut.appHc).toBeGreaterThan(0)
+    expect(cut.sapHc! - cut.appHc!).toBe(25)
     expect(check!.days.length).toBeGreaterThan(18)
     // The deviating transfer is missing in TimeLedger; the month-end payout is covered by the setting.
     expect(check!.transfers.map((t) => [t.transfer.from, t.byPayout, t.correctionId])).toEqual([

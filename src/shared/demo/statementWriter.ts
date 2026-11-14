@@ -92,7 +92,7 @@ function dayLines(d: StatementDay): string[] {
     line
       .value(COL.target, d.targetHc)
       .value(COL.credited, d.creditedHc)
-      .value(COL.alt, d.creditedAltHc)
+      .value(COL.alt, d.workedUncutHc)
       .value(COL.flex, d.flexHc)
       .put(TAZP, d.targetHc === 450 ? 'GNFR' : 'GNMD')
   if (d.stampings.length === 0) {
@@ -133,7 +133,7 @@ function weekSum(days: StatementDay[], transfers: StatementTransfer[]): string {
     )
     .value(
       COL.alt,
-      sum((d) => d.creditedAltHc)
+      sum((d) => d.workedUncutHc)
     )
     .value(COL.flex, sum((d) => d.flexHc) + offTableTransfers(days, transfers))
     .toString()

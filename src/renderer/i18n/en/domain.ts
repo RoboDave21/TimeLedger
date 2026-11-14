@@ -59,6 +59,7 @@ export const undo = {
   sapTakeTimes: 'Take times from SAP',
   sapTakeAllTimes: 'Take all times from SAP',
   sapTakeValue: 'Take value from SAP',
+  sapTakeKinds: 'Take kinds from SAP',
   sapTakeTransfer: 'Take flextime correction from SAP',
   sapCancelPayout: 'Cancel monthly payout (SAP check)',
   sapRemoveCorrection: 'Delete doubled flextime correction',

@@ -37,6 +37,8 @@ export const sapCheck: Messages['sapCheck'] = {
     differences: '{count} Abweichungen',
     differenceOne: '1 Abweichung',
     fixed: '{count} behoben',
+    kindOnlyOfficeHome: '{count} nur Büro/Homeoffice anders',
+    kindOnly: '{count} nur die Art eines Zeitraums anders',
     allAgree: '{count} Tage geprüft, alles stimmt mit TimeLedger überein.',
     noAppData: 'TimeLedger hat für diesen Zeitraum keine Daten, er wurde nicht geprüft.',
     before: '{count} Tage vor deinem ersten Eintrag in TimeLedger wurden nicht geprüft ({range}).',
@@ -59,6 +61,22 @@ export const sapCheck: Messages['sapCheck'] = {
     credited: 'Angerechnete Zeit',
     flextime: 'Gleitzeit-Änderung'
   },
+  kindOnly: {
+    titleOfficeHome:
+      '{count} Tage unterscheiden sich nur bei Büro/Homeoffice. Zeiten und angerechnete Zeit stimmen.',
+    titleOfficeHomeOne:
+      '1 Tag unterscheidet sich nur bei Büro/Homeoffice. Zeiten und angerechnete Zeit stimmen.',
+    title:
+      '{count} Tage unterscheiden sich nur in der Art eines Zeitraums (z. B. Arztbesuch). Zeiten und angerechnete Zeit stimmen.',
+    titleOne:
+      '1 Tag unterscheidet sich nur in der Art eines Zeitraums (z. B. Arztbesuch). Zeiten und angerechnete Zeit stimmen.',
+    take: 'Arten aus SAP übernehmen',
+    takeTip:
+      'Ändert nur die Art (Büro, Homeoffice, Arztbesuch) dieser Zeiträume auf das, was SAP zeigt. Zeiten, Notizen und Projektstunden bleiben. Du kannst das rückgängig machen.',
+    show: 'Tage zeigen',
+    hide: 'Tage ausblenden',
+    item: '{range}: in SAP {sap} statt {app}'
+  },
   agreesNow: 'Stimmt jetzt',
   openDay: '{day} in der Stundenerfassung öffnen',
   fix: {
@@ -76,6 +94,8 @@ export const sapCheck: Messages['sapCheck'] = {
     takeTimes: 'Zeiten vom {day} aus SAP übernommen',
     takeAllTimes: 'Zeiten von {count} Tagen aus SAP übernommen',
     takeValue: '{day}: SAP-Wert übernommen',
+    takeKinds: 'Arten von {count} Tagen aus SAP übernommen',
+    takeKindsOne: '{day}: Arten aus SAP übernommen',
     takeTransfer: 'Gleitzeit-Korrektur von {hours} h am {day} eingetragen',
     cancelPayout: 'Auszahlung für {month} mit einer Korrektur von {hours} h aufgehoben',
     removeCorrection: 'Gleitzeit-Korrektur vom {day} gelöscht',
@@ -110,7 +130,8 @@ export const sapCheck: Messages['sapCheck'] = {
     transferNote: '(ohne die Umbuchung von {hours} h an diesem Tag)',
     target: 'Soll: {sap} h in SAP, {app} h in TimeLedger',
     coreTime: 'SAP hat {hours} h wegen einer Kernzeitverletzung abgezogen',
-    coreViolation: 'SAP führt an diesem Tag eine Kernzeitverletzung von {hours} h'
+    coreViolation: 'SAP führt an diesem Tag eine Kernzeitverletzung von {hours} h',
+    frameCut: 'Außerhalb der Rahmenzeit streicht SAP {sap} h, TimeLedger {app} h'
   },
   kinds: {
     work: 'Arbeitstag',
@@ -127,6 +148,9 @@ export const sapCheck: Messages['sapCheck'] = {
     flexStart: 'Gleitzeitsaldo vor dem Zeitraum',
     flexEnd: 'Gleitzeitsaldo am Ende',
     vacation: 'Resturlaub am Ende',
+    frameCut: 'Gestrichene Zeit (außerhalb der Rahmenzeit)',
+    frameCutTip:
+      'Vor Beginn oder nach Ende der Rahmenzeit gestempelte Arbeit, die nicht angerechnet wird, über die geprüften Tage. SAP: „Ist.o.pRZ“ minus die angerechnete Zeit ohne Arztbesuch. Tage mit übernommenem SAP-Wert zählen nicht mit.',
     vacationTip:
       'TimeLedger: Anspruch + Übertrag + Urlaubskorrekturen - Urlaubsstunden des Urlaubsjahres bis zum Ende des Zeitraums.',
     notInFile: 'nicht in der Datei',

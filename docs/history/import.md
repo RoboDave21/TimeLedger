@@ -149,3 +149,34 @@ rather than hidden in the carry-over. A needed carry-over beyond ±999 h is not
 offered (it points to a wrong entitlement or start). The browser preview's example
 statement now has a remaining vacation 8,50 h higher than the demo data, so the
 button can be tried.
+
+## 2026-11-14 - SAP check: kind-only days and "Ist.o.pRZ"
+
+Running the owner's real statement showed many days that differ only because SAP
+labels an interval "Homeoffice" where TimeLedger has office (or the other way
+round): same times, same credited time. Listing each as a full "Abweichung" with
+"Zeiten aus SAP übernehmen" buried the real differences.
+- **Kind-only = every difference of the day is an interval-kind difference.** The
+  rule is about the figures, not about which kinds: if the credited time or the
+  flextime change differed, those would be differences too. So a doctor's visit
+  against office (credited the same on both sides) is grouped, while flextime
+  against office / home office never is (a flextime interval is not credited, so
+  the credited time differs). The summary says "nur Büro/Homeoffice anders" when all
+  grouped differences are office/home office, otherwise "nur die Art eines
+  Zeitraums anders".
+- **"Arten aus SAP übernehmen" changes only the kind** of the intervals with the
+  same start and end; it does not rewrite the intervals like "take times", so
+  notes on intervals stay. One undo step for the whole group; the days then count
+  as "behoben". A day with a kind difference and anything else keeps "take times".
+- **"Ist.o.pRZ" = worked time without the frame cut and without credited
+  absences** (checked by the planning chat on the real statement). SAP's cut of a
+  day is therefore Ist.o.pRZ - (Ist.Z. - doctor's visit stampings). It is compared
+  with TimeLedger's uncredited time in a last row of the balances table ("Gestrichene
+  Zeit (außerhalb der Rahmenzeit)" - the glossary word for uncredited time rather
+  than a new phrase) and, on a day whose credited time differs, as one sentence when
+  the cut explains the gap. Days with a taken-over value are left out on both sides,
+  as in the uncredited-time list; otherwise every "SAP-Wert übernehmen" would leave a
+  permanent difference in that row. SAP rounds its two figures separately (a 5 min
+  cut shows as 0,09 h), so the period allows 0,01 h per day with a cut. The row is
+  information only and does not affect "everything agrees". The parsed field was
+  renamed `creditedAltHc` -> `workedUncutHc`.

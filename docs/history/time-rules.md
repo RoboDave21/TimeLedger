@@ -122,3 +122,12 @@ So the start of the vacation year is a setting, `settings.vacation.yearStart`
   2026" and "carry-over into the vacation year starting Sep 2025" are different
   amounts with no exact conversion. The values stay under their year key; when any
   is stored, a confirm says to check them (the SAP check can set the right one).
+
+## 2026-11-14 - Break window default 11:30-13:30
+
+The owner's real data gives the same results for 11:00-14:00 and 11:30-13:30, so it
+cannot decide; the owner says his break window is 11:30-13:30. The factory default
+(and the "Reset to defaults" text) is now 11:30-13:30. Stored settings are not
+changed - the owner sets his own value in Settings > Time rules. A gap that runs
+past 13:30 now counts only up to 13:30 as break (a lunch 11:45-13:52 is a break of
+1 h 45 min, still enough).

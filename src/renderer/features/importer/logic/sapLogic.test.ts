@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DayCheck, PeriodCheck } from '@shared/importers'
 import { sapPeriodModel } from './sapModel'
-import { daySentences, diffText } from './sapText'
+import { daySentences, diffText, kindOnlyText } from './sapText'
 
 describe('SAP check sentences', () => {
   it('says how much SAP credited, in both languages', () => {
@@ -31,6 +31,27 @@ describe('SAP check sentences', () => {
     )
   })
 
+  it('explains a credited gap with the frame cut of both sides', () => {
+    const diff = { kind: 'frameCut', appHc: 13, sapHc: 24 } as const
+    expect(diffText('de', diff)).toBe(
+      'Außerhalb der Rahmenzeit streicht SAP 0,24 h, TimeLedger 0,13 h'
+    )
+    expect(diffText('en', diff)).toBe('Outside the frame time SAP cuts 0.24 h, TimeLedger 0.13 h')
+  })
+
+  it('says in one line which kinds differ on a kind-only day', () => {
+    const diff = {
+      kind: 'intervalKind',
+      range: { start: 810, end: 990 },
+      sapKind: 'homeoffice',
+      appKind: 'office'
+    } as const
+    expect(kindOnlyText('de', [diff])).toBe('13:30-16:30: in SAP Homeoffice statt Büro')
+    expect(kindOnlyText('en', [diff, { ...diff, range: { start: 420, end: 480 } }])).toBe(
+      '13:30-16:30: Home office in SAP instead of Office, 07:00-08:00: Home office in SAP instead of Office'
+    )
+  })
+
   it('adds SAP core-time note to a day', () => {
     const day = { diffs: [], coreViolationHc: 18 } as unknown as DayCheck
     expect(daySentences('en', day)).toEqual([
@@ -51,6 +72,7 @@ describe('sapPeriodModel', () => {
     notListed: null,
     days,
     balances: { flexStart: agree, flexEnd: agree, vacation: agree },
+    frameCut: agree,
     vacationFix: null,
     transfers: [],
     missingPayouts: [],
@@ -67,8 +89,43 @@ describe('sapPeriodModel', () => {
       ['2026-10-05', true]
     ])
     expect(m.rows[1]!.wasDiffs).toEqual([{ kind: 'emptyInApp' }])
-    expect(m.counts).toEqual({ checked: 3, agree: 2, differ: 1, fixed: 1 })
+    expect(m.counts).toEqual({ checked: 3, agree: 2, differ: 1, kindOnly: 0, fixed: 1 })
     expect(m.allAgree).toBe(false)
+  })
+
+  it('groups kind-only days apart from the rows and counts them separately', () => {
+    const kind = {
+      kind: 'intervalKind',
+      range: { start: 810, end: 990 },
+      sapKind: 'homeoffice',
+      appKind: 'office'
+    } as const
+    const changes = [{ start: 810, end: 990, kind: 'homeoffice' }]
+    const kindDay = (date: string): DayCheck =>
+      ({
+        date,
+        differs: true,
+        diffs: [kind],
+        fix: { kind: 'takeKinds', changes },
+        coreViolationHc: 0
+      }) as unknown as DayCheck
+    const days = [kindDay('2026-10-01'), kindDay('2026-10-02'), day('2026-10-05', true)]
+    const initial = { '2026-10-01': [kind], '2026-10-02': [kind], '2026-10-05': [] }
+    const m = sapPeriodModel(check(days), initial)
+    expect(m.rows.map((r) => r.day.date)).toEqual(['2026-10-05'])
+    expect(m.kindOnly.map((r) => r.day.date)).toEqual(['2026-10-01', '2026-10-02'])
+    expect(m.officeHomeOnly).toBe(true)
+    expect(m.takeKinds.map((x) => x.date)).toEqual(['2026-10-01', '2026-10-02'])
+    expect(m.counts).toEqual({ checked: 3, agree: 0, differ: 1, kindOnly: 2, fixed: 0 })
+    // After "Take kinds": the days agree, stay in the group as fixed and count as fixed.
+    const after = sapPeriodModel(
+      check([day('2026-10-01', false), day('2026-10-02', false)]),
+      initial
+    )
+    expect(after.kindOnly.map((r) => r.fixed)).toEqual([true, true])
+    expect(after.takeKinds).toEqual([])
+    expect(after.counts).toEqual({ checked: 2, agree: 2, differ: 0, kindOnly: 0, fixed: 2 })
+    expect(after.allAgree).toBe(false)
   })
 
   it('agrees completely only without rows, balance differences and missing transfers', () => {

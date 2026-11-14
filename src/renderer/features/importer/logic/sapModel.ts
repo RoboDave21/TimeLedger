@@ -3,9 +3,12 @@
  * plus days that differed when the statement was loaded and agree now -
  * shown as fixed, so undo brings them back as differences), the counts of
  * the summary line, whether everything agrees, and the days "Take all
- * times" would write.
+ * times" would write. Days that differ (or differed) only in the kind of an
+ * interval (office / home office, same times and credited time) are not rows:
+ * they form one quiet group with "Take kinds from SAP".
  */
 import {
+  takeAllKinds,
   takeAllTimes,
   type DayCheck,
   type DayDiff,
@@ -24,11 +27,28 @@ export interface SapRow {
 
 export interface SapPeriodModel {
   rows: SapRow[]
-  counts: { checked: number; agree: number; differ: number; fixed: number }
+  /** Days that differ (or differed when loaded) only in the kind of intervals. */
+  kindOnly: SapRow[]
+  /** Every kind difference of those days is office against home office. */
+  officeHomeOnly: boolean
+  /** kindOnly = kind-only days not fixed yet; fixed counts rows and kind-only days. */
+  counts: { checked: number; agree: number; differ: number; kindOnly: number; fixed: number }
   /** No differing day, nothing fixed, balances agree, every transfer settled, no missing payout, every core-time violation has its hint. */
   allAgree: boolean
   takeAll: ReturnType<typeof takeAllTimes>
+  /** What "Take kinds from SAP" writes (the kind-only days not fixed yet). */
+  takeKinds: ReturnType<typeof takeAllKinds>
 }
+
+/** The differences a row shows: the current ones, or the ones when loaded on a fixed row. */
+export function rowDiffs(row: SapRow): DayDiff[] {
+  return row.fixed ? row.wasDiffs : row.day.diffs
+}
+
+const isKindOnly = (diffs: DayDiff[]): boolean =>
+  diffs.length > 0 && diffs.every((d) => d.kind === 'intervalKind')
+
+const OFFICE_HOME = new Set(['office', 'homeoffice'])
 
 /**
  * A transfer needs nothing: covered by the payout setting (and not taken over
@@ -46,24 +66,36 @@ export function sapPeriodModel(
   check: PeriodCheck,
   initial: Readonly<Record<IsoDate, DayDiff[]>>
 ): SapPeriodModel {
-  const rows = check.days
+  const all = check.days
     .filter((d) => d.differs || initial[d.date] !== undefined)
     .map((day) => ({ day, fixed: !day.differs, wasDiffs: initial[day.date] ?? [] }))
+  const rows = all.filter((r) => !isKindOnly(rowDiffs(r)))
+  const kindOnly = all.filter((r) => isKindOnly(rowDiffs(r)))
   const differ = rows.filter((r) => !r.fixed).length
-  const fixed = rows.length - differ
+  const openKinds = kindOnly.filter((r) => !r.fixed).length
+  const fixed = all.length - differ - openKinds
+  const officeHomeOnly = kindOnly.every((r) =>
+    rowDiffs(r).every(
+      (d) => d.kind === 'intervalKind' && OFFICE_HOME.has(d.sapKind) && OFFICE_HOME.has(d.appKind)
+    )
+  )
   const { flexStart, flexEnd, vacation } = check.balances
   const allAgree =
-    rows.length === 0 &&
+    all.length === 0 &&
     !flexStart.differs &&
     !flexEnd.differs &&
     !vacation.differs &&
     check.transfers.every(transferSettled) &&
     check.missingPayouts.every((m) => m.cancelId !== null) &&
     check.coreViolations.every((c) => c.appHint)
+  const checked = check.days.length
   return {
     rows,
-    counts: { checked: check.days.length, agree: check.days.length - differ, differ, fixed },
+    kindOnly,
+    officeHomeOnly,
+    counts: { checked, agree: checked - differ - openKinds, differ, kindOnly: openKinds, fixed },
     allAgree,
-    takeAll: takeAllTimes(check)
+    takeAll: takeAllTimes(check),
+    takeKinds: takeAllKinds(check)
   }
 }

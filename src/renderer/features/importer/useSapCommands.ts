@@ -11,6 +11,7 @@ import {
   sapStatementErrorCode,
   type CarryOverFix,
   type DayCheck,
+  type KindChange,
   type MissingPayout,
   type PeriodCheck
 } from '@shared/importers'
@@ -27,6 +28,7 @@ import {
   pickSapStatement,
   removeDoubledCorrection,
   takeSapCarryOver,
+  takeSapKinds,
   takeSapStartValue,
   takeSapTimes,
   takeSapTransfer,
@@ -45,6 +47,7 @@ export interface SapCommands {
   takeTimes: (day: DayCheck) => void
   takeAllTimes: (days: { date: IsoDate; intervals: TimeInterval[] }[]) => void
   takeValue: (day: DayCheck) => void
+  takeKinds: (days: { date: IsoDate; changes: KindChange[] }[]) => void
   takeTransfer: (transfer: StatementTransfer) => void
   cancelPayout: (missing: MissingPayout) => void
   removeCorrection: (id: string, date: IsoDate) => void
@@ -117,6 +120,14 @@ export function useSapCommands(): SapCommands {
         t('sapCheck.done.takeValue', { day: fmt.dateShort(day.date) })
       )
     },
+
+    takeKinds: (days) =>
+      run(
+        () => takeSapKinds(days),
+        days.length === 1
+          ? t('sapCheck.done.takeKindsOne', { day: fmt.dateShort(days[0]!.date) })
+          : t('sapCheck.done.takeKinds', { count: days.length })
+      ),
 
     takeTransfer: (transfer) =>
       run(

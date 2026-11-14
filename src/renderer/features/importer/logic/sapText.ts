@@ -83,7 +83,27 @@ export function diffText(lang: Language, diff: DayDiff): string {
       return t('sapCheck.diffs.target', { sap: f.hours(diff.sapHc), app: f.hours(diff.appHc) })
     case 'coreTime':
       return t('sapCheck.diffs.coreTime', { hours: f.hours(diff.hc) })
+    case 'frameCut':
+      return t('sapCheck.diffs.frameCut', { sap: f.hours(diff.sapHc), app: f.hours(diff.appHc) })
   }
+}
+
+/** A kind-only day in one line: "13:30-16:30: Home office in SAP instead of Office". */
+export function kindOnlyText(lang: Language, diffs: readonly DayDiff[]): string {
+  const t = translatorFor(lang)
+  return diffs
+    .flatMap((d) =>
+      d.kind === 'intervalKind'
+        ? [
+            t('sapCheck.kindOnly.item', {
+              range: spanText(lang, d.range),
+              sap: kindText(lang, d.sapKind),
+              app: kindText(lang, d.appKind)
+            })
+          ]
+        : []
+    )
+    .join(', ')
 }
 
 /** Every sentence of a day, plus SAP's core-time note when it is not already a difference. */

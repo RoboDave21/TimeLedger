@@ -82,7 +82,7 @@ export const settings = {
     reset: 'Reset to defaults',
     resetTitle: 'Reset the time rules?',
     resetMessage:
-      'Frame time 06:45 – 19:00, 30 minutes break Monday to Thursday after 6 hours of work, break window 11:00 – 14:00, core time Monday to Thursday 08:30 – 11:30 and 13:30 – 16:00, Friday 08:30 – 12:00. You can undo this.',
+      'Frame time 06:45 – 19:00, 30 minutes break Monday to Thursday after 6 hours of work, break window 11:30 – 13:30, core time Monday to Thursday 08:30 – 11:30 and 13:30 – 16:00, Friday 08:30 – 12:00. You can undo this.',
     resetConfirm: 'Reset'
   },
   flextime: {

@@ -59,6 +59,7 @@ export const undo: Messages['undo'] = {
   sapTakeTimes: 'Zeiten aus SAP übernehmen',
   sapTakeAllTimes: 'Alle Zeiten aus SAP übernehmen',
   sapTakeValue: 'SAP-Wert übernehmen',
+  sapTakeKinds: 'Arten aus SAP übernehmen',
   sapTakeTransfer: 'Gleitzeit-Korrektur aus SAP übernehmen',
   sapCancelPayout: 'Monatliche Auszahlung aufheben (SAP-Prüfung)',
   sapRemoveCorrection: 'Doppelte Gleitzeit-Korrektur löschen',

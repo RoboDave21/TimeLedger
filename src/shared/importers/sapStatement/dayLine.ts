@@ -18,7 +18,7 @@ import {
  * numbers decides (see `byCount`).
  */
 
-export type ValueColumn = 'erf' | 'target' | 'credited' | 'creditedAlt' | 'flex' | 'extra'
+export type ValueColumn = 'erf' | 'target' | 'credited' | 'workedUncut' | 'flex' | 'extra'
 
 export interface ColumnLayout {
   columns: { name: ValueColumn; right: number }[]
@@ -35,7 +35,7 @@ function columnName(header: string): ValueColumn | null {
   if (/^erf/i.test(header)) return 'erf'
   if (/^soll/i.test(header)) return 'target'
   if (/^ist\.?z/i.test(header)) return 'credited'
-  if (/^ist\.?o/i.test(header)) return 'creditedAlt'
+  if (/^ist\.?o/i.test(header)) return 'workedUncut'
   if (/^glz/i.test(header)) return 'flex'
   if (/^(pfl|frei|kustd)/i.test(header)) return 'extra'
   return null
@@ -68,7 +68,7 @@ export interface DayTableLine {
   weekSum: boolean
 }
 
-const ORDER_WITH_ALT: ValueColumn[] = ['target', 'credited', 'creditedAlt', 'flex']
+const ORDER_WITH_ALT: ValueColumn[] = ['target', 'credited', 'workedUncut', 'flex']
 const ORDER_WITHOUT_ALT: ValueColumn[] = ['target', 'credited', 'flex']
 
 /** Fallback: the figures in their printed order (an empty "Ist.o.pRZ" leaves 3). */

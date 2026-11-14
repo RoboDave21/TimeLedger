@@ -23,20 +23,29 @@ function FixAction({ day }: { day: DayCheck }) {
     return day.noFix ? (
       <span className={styles.noFix}>{t(`sapCheck.noFix.${day.noFix}`)}</span>
     ) : null
-  const tip =
+  // Kind-only days are grouped (SapKindOnly); this button only covers a row that still has that fix.
+  const { tip, label, onClick } =
     fix.kind === 'takeTimes'
-      ? t('sapCheck.fixTip.takeTimes')
-      : t('sapCheck.fixTip.takeValue', { hours: fmt.hours(fix.workedHc) })
+      ? {
+          tip: t('sapCheck.fixTip.takeTimes'),
+          label: t('sapCheck.fix.takeTimes'),
+          onClick: () => commands.takeTimes(day)
+        }
+      : fix.kind === 'takeValue'
+        ? {
+            tip: t('sapCheck.fixTip.takeValue', { hours: fmt.hours(fix.workedHc) }),
+            label: t('sapCheck.fix.takeValue'),
+            onClick: () => commands.takeValue(day)
+          }
+        : {
+            tip: t('sapCheck.kindOnly.takeTip'),
+            label: t('sapCheck.kindOnly.take'),
+            onClick: () => commands.takeKinds([{ date: day.date, changes: fix.changes }])
+          }
   return (
     <Tooltip content={tip}>
-      <Button
-        size="sm"
-        variant="secondary"
-        onClick={() =>
-          fix.kind === 'takeTimes' ? commands.takeTimes(day) : commands.takeValue(day)
-        }
-      >
-        {fix.kind === 'takeTimes' ? t('sapCheck.fix.takeTimes') : t('sapCheck.fix.takeValue')}
+      <Button size="sm" variant="secondary" onClick={onClick}>
+        {label}
       </Button>
     </Tooltip>
   )

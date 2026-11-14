@@ -166,7 +166,7 @@ class StatementReader {
           stampings: [],
           targetHc: null,
           creditedHc: null,
-          creditedAltHc: null,
+          workedUncutHc: null,
           flexHc: null
         }
       }
@@ -198,7 +198,7 @@ class StatementReader {
     const v = parsed.values
     if (v.target !== undefined) day.targetHc = v.target
     if (v.credited !== undefined) day.creditedHc = v.credited
-    if (v.creditedAlt !== undefined) day.creditedAltHc = v.creditedAlt
+    if (v.workedUncut !== undefined) day.workedUncutHc = v.workedUncut
     if (v.flex !== undefined) day.flexHc = v.flex
   }
 

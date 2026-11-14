@@ -70,7 +70,7 @@ describe('breakNote', () => {
 
   it('names the break window when a gap lies outside it', () => {
     expect(note(TUE, [iv('07:00', '10:00'), iv('10:30', '16:00')])?.text).toBe(
-      'No break between 11:00 and 14:00 - 30 min deducted automatically'
+      'No break between 11:30 and 13:30 - 30 min deducted automatically'
     )
   })
 
@@ -121,7 +121,7 @@ describe('core time note and the day mark', () => {
       tone: 'quiet'
     })
     expect(dayRuleNotes('en', day, rules, intervals).map((n) => n.text)).toEqual([
-      'Break of 2 h 7 min - nothing deducted',
+      'Break of 1 h 45 min - nothing deducted',
       'Core time not covered: 13:30-13:52'
     ])
   })

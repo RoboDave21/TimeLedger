@@ -83,8 +83,8 @@ export function defaultSettings(today: string): Settings {
       frameEnd: 19 * 60, // 19:00
       minBreakByWeekday: [30, 30, 30, 30, 0, 0, 0],
       breakAppliesAfter: 6 * 60,
-      breakWindowStart: 11 * 60, // 11:00
-      breakWindowEnd: 14 * 60, // 14:00
+      breakWindowStart: 11 * 60 + 30, // 11:30
+      breakWindowEnd: 13 * 60 + 30, // 13:30
       coreTimeByWeekday: defaultCoreTime()
     },
     flextime: { startBalanceHc: 0, startDate: `${year}-01-01`, payouts: [] },
