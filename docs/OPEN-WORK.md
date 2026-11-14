@@ -42,7 +42,27 @@ Last updated: 2026-11-14.
 - He books to SAP by hand and checks it himself; booking status per week is not
   important to him.
 
-## Queue (in this order)
+## Queue
+
+**Agreed order (2026-11-14):** the owner asked to start with item 4, then the rest
+of the queue. Packages, one sub-chat each:
+
+1. 4a monthly flextime payout + "Wochensumme" warning (items 4.3, 4.6) - running
+2. 4b vacation year start (4.4)
+3. 4c small things: break window default, kind-only differences, `Ist.o.pRZ`
+   (4.2, 4.5, 4.7)
+4. With the owner in the real app: payout start, flextime start value, vacation
+   year date (he enters his personal dates himself)
+5. 1a project colours + vacation / sick as an interval kind (1.1, 1.2)
+6. 1b calmer whole-day switch, week line, day result, uncredited list (1.3-1.6)
+7. 2 SAP Booking and navigation (all of item 2)
+8. 3 window frame, then the app icon once the owner has chosen
+
+Owner's answer on the payout (2026-11-14): always 10 h every month in his
+arrangement, a month may have been forgotten by SAP; the amount can change, so
+the setting is a list of "from month" rows. His statement shows a transfer at
+every month end from April to September and none for October (printed
+12 November; possibly not booked yet).
 
 ### 1. Timesheet polish 2
 
