@@ -11,7 +11,8 @@ export const timesheet = {
     next: 'Next year',
     monthEmpty: '{month}: no hours recorded',
     monthFigures: '{month}: {worked} h worked, {booked} h booked',
-    monthFiguresShare: '{month}: {worked} h worked, {share} on projects, {booked} h booked'
+    monthFiguresShare: '{month}: {worked} h worked, {share} on projects, {booked} h booked',
+    currentMonth: '{text} (current month)'
   },
   month: {
     weeks: 'Weeks {first} – {last}',
@@ -41,7 +42,7 @@ export const timesheet = {
     restStays: 'Rest, stays on cost center',
     wholeWeek: 'Whole week',
     total: 'Total',
-    sap: 'SAP',
+    onProjectsAfter: 'on projects',
     plus: 'plus',
     minus: 'minus',
     overtimeTip: 'Worked {worked} h, target {target} h',
@@ -51,6 +52,8 @@ export const timesheet = {
     collapse: '{week}, collapse',
     lineLabel: '{week}, {range}',
     lineLabelShare: '{week}, {range}, {share} on projects',
+    thisWeek: 'this week',
+    noTimes: 'no times yet',
     gridLabel: '{week} hours',
     otherHalf: '{range} in {month}',
     wholeWeekTip: 'Hours for the week without a specific day',
@@ -75,10 +78,8 @@ export const timesheet = {
     nothingToAssign: 'Nothing to assign in {week} - all worked hours are on projects'
   },
   booking: {
-    booked: 'Booked in SAP',
-    partial: 'Partly booked in SAP',
     changed: 'Changed after booking - book again',
-    notBooked: 'not booked'
+    changedShort: 'Changed after booking'
   },
   over: {
     badge: '{hours} over',

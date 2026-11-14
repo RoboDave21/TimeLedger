@@ -1,7 +1,7 @@
 /**
  * One row of the week grid: label, one cell per visible day, the "Whole week"
- * cell and the read-only "Total". The two right columns are set apart from the
- * days by a subtle tint (`weekCol`) and a hairline.
+ * cell (an input column, set apart from the days by a hairline: `weekCol`)
+ * and the read-only "Total" (divider and read-only tint: `total`).
  */
 import type { ReactNode } from 'react'
 import { cx } from '@renderer/ui'
@@ -28,7 +28,7 @@ export function GridRow({ label, children, week, total, className, totalLabel }:
       </div>
       {children}
       {week ?? <div role="gridcell" className={cx(styles.cell, styles.weekCol)} />}
-      <div role="gridcell" className={cx(styles.total, styles.weekCol)} aria-label={totalLabel}>
+      <div role="gridcell" className={styles.total} aria-label={totalLabel}>
         {total}
       </div>
     </div>

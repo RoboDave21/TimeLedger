@@ -1,19 +1,20 @@
 /*
- * The line of a week (collapsed), the header line of an expanded week and the
- * column header above the week list. All three use the same grid so the
- * figures line up from week to week:
- *   chevron | title | range | bar (or actions) | Worked | Overtime | On projects | SAP
- * The clickable part is a subgrid (.cells) so its columns are the line's columns.
+ * The line of a collapsed week and the header line of an expanded week. Both
+ * use the same grid, so titles, bars and figures line up from card to card:
+ *   chevron | title | range | bar (or actions) | Worked | Overtime | On projects
+ * The figure columns have fixed widths per language (--ts-fig-*, set on the
+ * week list in TimesheetView.module.css). The clickable part is a subgrid
+ * (.cells) so its columns are the line's columns.
  */
 .line {
   display: grid;
   grid-template-columns:
-    16px 4.8em 8.6em minmax(48px, 1fr)
-    5.4em 5em 5.4em 6.3em;
+    16px 4.8em 8.2em minmax(48px, 1fr)
+    var(--ts-fig-worked) var(--ts-fig-overtime) var(--ts-fig-share);
   column-gap: var(--space-3);
   align-items: center;
-  min-height: 38px;
-  padding: 0 var(--space-3) 0 var(--space-1);
+  min-height: 40px;
+  padding: var(--space-1);
 }
 
 .cells {
@@ -24,9 +25,8 @@
   align-content: center;
   align-self: stretch;
   min-width: 0;
-  min-height: 34px;
-  /* Left padding only: right padding would shift the last figure column. */
-  padding: 0 0 0 var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -35,13 +35,14 @@
   text-align: left;
 }
 
-/* Collapsed: chevron to share; expanded header: chevron to range. */
+/* Collapsed: the whole line; expanded header: chevron to range. */
 .cellsAll {
-  grid-column: 1 / 8;
+  grid-column: 1 / -1;
 }
 
 .cellsTitle {
   grid-column: 1 / 4;
+  padding-right: 0;
 }
 
 button.cells {
@@ -78,12 +79,21 @@ button.cells:focus-visible {
   white-space: nowrap;
 }
 
+/* "this week": the current week, in the accent colour like the current month. */
+.thisWeek {
+  flex-shrink: 0;
+  color: var(--color-accent-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
 .bar {
   flex: 1;
   min-width: 0;
 }
 
-/* Column 4 of a collapsed line: the split bar (and the over-assignment badge). */
+/* Column 4 of a collapsed line: "this week", the split bar, the alarms. */
 .barCell {
   align-self: center;
   display: flex;
@@ -92,13 +102,19 @@ button.cells:focus-visible {
   min-width: 0;
 }
 
-/* Columns 4-7 of the expanded header: other-half link, over badge, then the actions at the right. */
+/* Columns 4 to the end of the expanded header: notes at the left, actions at the right. */
 .headerMain {
-  grid-column: 4 / 8;
+  grid-column: 4 / -1;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
+  padding-right: var(--space-1);
+}
+
+/* The over badge of the header stays in one piece; the actions may shrink. */
+.headerBadge {
+  flex-shrink: 0;
 }
 
 .actions {
@@ -135,77 +151,86 @@ button.cells:focus-visible {
   border-radius: var(--radius-sm);
 }
 
-.hours {
-  grid-column: 5;
+/* The figures: right-aligned, so the numbers line up from week to week. */
+.hours,
+.overtime,
+.share {
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours {
+  grid-column: 5;
 }
 
 .overtime {
   grid-column: 6;
-  text-align: right;
   font-size: var(--text-sm);
 }
 
 .share {
   grid-column: 7;
   color: var(--color-text-muted);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.status {
-  grid-column: 8;
-  display: inline-flex;
-  align-items: center;
-  padding-left: var(--space-2);
-}
-
-.empty {
-  grid-column: 4 / 6;
-  color: var(--color-text-subtle);
   font-size: var(--text-sm);
 }
 
-/*
- * Column header above the week list: quiet captions, aligned with the figures.
- * The small font is set on the captions, not on the line: the columns are in
- * `em`, so the line keeps the week lines' font size to get the same widths.
- */
-.columnHead {
-  align-items: baseline;
-  min-height: 26px;
+/* The small muted label of a figure ("Worked", "Overtime", "on projects"). */
+.figLabel {
+  margin-right: 0.4em;
   color: var(--color-text-subtle);
-}
-
-.columnHead > span,
-.columnHead .hours,
-.columnHead .overtime,
-.columnHead .share {
-  color: inherit;
   font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
 }
 
-.notBooked {
+.figLabelAfter {
+  margin-right: 0;
+  margin-left: 0.4em;
+}
+
+/* "no times yet" or "Vacation, Holiday": one quiet text where the figures would be. */
+.empty {
+  grid-column: 5 / -1;
   color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Changed after booking: the one week-level booking state that is shown (amber). */
+.changed {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-warning-fg);
+}
+
+.changedText {
   font-size: var(--text-sm);
   white-space: nowrap;
 }
 
-.booking-booked,
-.booking-partial,
-.booking-changed {
-  display: inline-flex;
+/*
+ * Narrow weeks (day panel open on a small window): the labels "Worked" and
+ * "Overtime" drop out - the unit "h" and the sign say enough; "on projects"
+ * and every number stay. 630px is where the German labels stop fitting.
+ */
+@container ts-weeks (max-width: 630px) {
+  .line {
+    grid-template-columns:
+      16px 4.8em 8.2em minmax(48px, 1fr)
+      var(--ts-fig-worked-narrow) var(--ts-fig-overtime-narrow) var(--ts-fig-share);
+  }
+
+  .dropLabel {
+    display: none;
+  }
 }
 
-.booking-booked {
-  color: var(--color-success-fg);
-}
-
-.booking-partial {
-  color: var(--color-text-muted);
-}
-
-.booking-changed {
-  color: var(--color-warning-fg);
+/* Narrow weeks drop "this week" first (the accent border still marks the week). */
+@container ts-weeks (max-width: 720px) {
+  .thisWeek {
+    display: none;
+  }
 }

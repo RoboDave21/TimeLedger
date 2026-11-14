@@ -12,8 +12,9 @@ export const timesheet: Messages['timesheet'] = {
     previous: 'Voriges Jahr',
     next: 'Nächstes Jahr',
     monthEmpty: '{month}: keine Stunden erfasst',
-    monthFigures: '{month}: {worked} h gearbeitet, {booked} h gebucht',
-    monthFiguresShare: '{month}: {worked} h gearbeitet, {share} auf Projekten, {booked} h gebucht'
+    monthFigures: '{month}: {worked} h Ist, {booked} h gebucht',
+    monthFiguresShare: '{month}: {worked} h Ist, {share} auf Projekten, {booked} h gebucht',
+    currentMonth: '{text} (aktueller Monat)'
   },
   month: {
     weeks: 'KW {first} – {last}',
@@ -34,7 +35,7 @@ export const timesheet: Messages['timesheet'] = {
   },
   figures: {
     target: 'Soll',
-    worked: 'Gearbeitet',
+    worked: 'Ist',
     absence: 'Abwesenheit',
     overtime: 'Überstunden',
     onProjects: 'Auf Projekten',
@@ -43,17 +44,18 @@ export const timesheet: Messages['timesheet'] = {
     restStays: 'Rest, bleibt auf Kostenstelle',
     wholeWeek: 'Ganze Woche',
     total: 'Summe',
-    sap: 'SAP',
+    onProjectsAfter: 'auf Projekten',
     plus: 'plus',
     minus: 'minus',
-    overtimeTip: 'Gearbeitet {worked} h, Soll {target} h',
-    overtimeTipAbsences:
-      'Gearbeitet {worked} h, Soll {target} h (Abwesenheiten {absences} h abgezogen)'
+    overtimeTip: 'Ist {worked} h, Soll {target} h',
+    overtimeTipAbsences: 'Ist {worked} h, Soll {target} h (Abwesenheiten {absences} h abgezogen)'
   },
   week: {
     collapse: '{week}, zuklappen',
     lineLabel: '{week}, {range}',
     lineLabelShare: '{week}, {range}, {share} auf Projekten',
+    thisWeek: 'diese Woche',
+    noTimes: 'noch keine Zeiten',
     gridLabel: '{week}, Stunden',
     otherHalf: '{range} im {month}',
     wholeWeekTip: 'Stunden für die Woche ohne bestimmten Tag',
@@ -72,17 +74,15 @@ export const timesheet: Messages['timesheet'] = {
     likeLastWeekTip:
       'Überträgt die Projektanteile der letzten Woche als Wochenstunden auf diese Woche',
     noLastWeekHours: 'Letzte Woche hat keine Stunden auf aktiven Projekten',
-    noWorkedHours: 'Diese Woche hat noch keine gearbeiteten Stunden',
+    noWorkedHours: 'Diese Woche hat noch keine Ist-Stunden',
     replaceTitle: 'Wochenstunden der {week} ersetzen?',
     replaceMessage:
       'Die {hours} h, die der ganzen Woche zugewiesen sind, werden durch die Aufteilung der letzten Woche ersetzt. Stunden an einzelnen Tagen bleiben. Mit Strg+Z lässt sich das rückgängig machen.',
-    nothingToAssign: 'Nichts zuzuweisen in {week} - alle gearbeiteten Stunden sind auf Projekten'
+    nothingToAssign: 'Nichts zuzuweisen in {week} - alle Ist-Stunden sind auf Projekten'
   },
   booking: {
-    booked: 'In SAP gebucht',
-    partial: 'Teilweise in SAP gebucht',
     changed: 'Nach dem Buchen geändert - neu buchen',
-    notBooked: 'nicht gebucht'
+    changedShort: 'Nach dem Buchen geändert'
   },
   over: {
     badge: '{hours} zu viel',

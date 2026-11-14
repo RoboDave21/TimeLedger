@@ -66,3 +66,15 @@ The app shell's content area has `scrollbar-gutter: stable`: expanding something
 makes the page scroll no longer moves everything 10 px sideways (report finding 22).
 Cost: pages that do not scroll keep a 10 px empty strip on the right. Checked on
 Timesheet, Booking, Insights and Import at 1024 / 1280 / 1920.
+
+## 2026-11-14 - Editable looks like a field, read-only looks like text
+
+From the owner's Timesheet feedback: the grey "Whole week" column looked as if one
+could not type there, and its field only appeared on hover. Rule now (DESIGN.md
+principles): every cell the user can type into shows as a field at rest (field
+background, quiet border); hover and focus are clearly stronger. Read-only values -
+sums, rests, cells of another month - are plain text, never fields; a column of sums
+gets a clear divider and may carry a subtle read-only tint (`--color-surface-muted`).
+Grey tints are no longer used to group input columns. Figures that sit on one line
+carry their own small label instead of a column header far away. No token or shared
+component changed; the hour-cell look lives in the timesheet (`HoursCell.module.css`).

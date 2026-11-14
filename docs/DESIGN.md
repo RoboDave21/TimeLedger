@@ -34,9 +34,20 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   broken clock times, changed after booking) get a semantic tone.
 - **A delta is not an alarm.** Overtime (a signed change such as "+0.7") is shown in
   the success text colour when positive and the danger text colour when negative,
-  normal weight; zero stays neutral. Several figures per line sit in fixed-width
-  columns labelled once by a quiet column header (timesheet week lines: Worked,
-  Overtime, On projects, SAP).
+  normal weight; zero stays neutral.
+- **Figures name themselves.** Several figures on one line sit in fixed-width
+  columns (so they line up from line to line) and each carries its own small muted
+  label ("Worked 40.45 h", "Overtime +1.95", "70% on projects"; timesheet week
+  lines) instead of a column header far away. Where room is short, labels drop in a
+  sensible order; numbers never do.
+- **Editable looks like a field, read-only looks like text.** Every value the user
+  can type into shows as a field at rest (field background, a quiet border; hover and
+  focus clearly stronger) - never only on hover, and never on a grey tint that
+  suggests "read-only". Read-only values (sums, rests, computed figures) are plain
+  text and never look like fields. A column of sums next to input columns gets a
+  clear divider and may carry a subtle read-only tint (`--color-surface-muted`);
+  timesheet: "Whole week" is an input column, "Total" a sum column. Keep many fields
+  calm: thin borders, compact height, no lines between the input columns.
 - **Over-assignment is the one alarm.** More hours on projects than worked must never
   be booked. It is the only thing shown as a **filled danger badge** (light text on
   `--color-danger-solid`, medium weight, alert icon, "0.5 over", tooltip "More hours

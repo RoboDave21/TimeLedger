@@ -48,7 +48,7 @@ export const undo: Messages['undo'] = {
   setAbsence: 'Abwesenheit setzen',
   setAbsenceRange: 'Abwesenheit für mehrere Tage setzen',
   clearAbsence: 'Abwesenheit entfernen',
-  setWorkedHours: 'Gearbeitete Stunden eintragen',
+  setWorkedHours: 'Ist-Stunden eintragen',
   clearOverride: 'Manuelle Stunden entfernen',
   editNote: 'Notiz bearbeiten',
   clearDay: 'Tag leeren',

@@ -31,9 +31,9 @@
 }
 
 /*
- * Row labels stay in place when the weeks card scrolls sideways (only with the
- * day panel open on a small window). They need an opaque background (the
- * row's, via --ts-row-bg) and repeat the accent line of the current week.
+ * Row labels stay in place when the weeks scroll sideways (only with the day
+ * panel open on a small window). They need an opaque background (the row's,
+ * via --ts-row-bg).
  */
 .label,
 .sticky {
@@ -41,7 +41,6 @@
   left: 0;
   z-index: 1;
   background: var(--ts-row-bg, var(--color-surface));
-  box-shadow: var(--ts-accent-line, none);
 }
 
 .label {
@@ -54,6 +53,11 @@
   font-size: var(--text-sm);
 }
 
+/*
+ * A day cell. No lines between the days: the hour fields and the right-aligned
+ * numbers make the columns. Read-only numbers end where the text of a field
+ * ends (cell padding + field border + field padding), so they line up.
+ */
 .cell {
   position: relative;
   display: flex;
@@ -61,11 +65,22 @@
   justify-content: flex-end;
   min-width: 0;
   padding: var(--space-0-5);
-  border-left: var(--border-hairline);
   font-variant-numeric: tabular-nums;
 }
 
-/* "Total" of a row: read-only, muted. */
+/*
+ * "Whole week" is an input column like the days: set apart from them only by
+ * a hairline and a little space, no tint.
+ */
+.weekCol {
+  padding-left: var(--space-1-5);
+  border-left: var(--border-hairline);
+}
+
+/*
+ * "Total": sums, read-only. A clear divider and a subtle read-only tint set it
+ * apart from the input columns; its numbers are plain text, never fields.
+ */
 .total {
   container-type: inline-size;
   display: flex;
@@ -73,15 +88,11 @@
   justify-content: flex-end;
   min-width: 0;
   padding: 0 var(--space-3) 0 var(--space-1-5);
-  border-left: var(--border-hairline);
+  border-left: 1px solid var(--color-border-strong);
+  background: var(--color-surface-muted);
   color: var(--color-text-muted);
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
-}
-
-/* "Whole week" and "Total": a subtle tint sets them apart from the days. */
-.weekCol {
-  background: color-mix(in srgb, var(--color-surface-sunken) 55%, transparent);
 }
 
 /* Column states (applied to every cell of the column). */
@@ -178,7 +189,7 @@
   flex: 1;
   justify-content: flex-end;
   min-width: 0;
-  padding: 0 var(--space-1);
+  padding: 0 calc(var(--space-1) + 1px);
   font-size: var(--text-sm);
 }
 

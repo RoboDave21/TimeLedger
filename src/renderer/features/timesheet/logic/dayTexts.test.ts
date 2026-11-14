@@ -94,7 +94,7 @@ describe('overtimeTip', () => {
 
   it('uses German words and the decimal comma', () => {
     expect(overtimeTip('de', 3120, 800, 3200)).toBe(
-      'Gearbeitet 31,2 h, Soll 32 h (Abwesenheiten 8 h abgezogen)'
+      'Ist 31,2 h, Soll 32 h (Abwesenheiten 8 h abgezogen)'
     )
   })
 })
@@ -107,7 +107,7 @@ describe('dayDetailLines in German', () => {
       '07:00-16:18 (Homeoffice)',
       'Keine Pause gestempelt - 30 min automatisch abgezogen',
       'Gestempelt 9:18, Pause abgezogen 0:30, angerechnet 8,80 h',
-      'Gearbeitet 8,8 h, Soll 8,5 h',
+      'Ist 8,8 h, Soll 8,5 h',
       'Überstunden +0,3 h'
     ])
     const christmas = '2026-12-25'

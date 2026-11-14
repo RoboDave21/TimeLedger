@@ -18,7 +18,7 @@ export const booking: Messages['booking'] = {
   },
   figures: {
     label: 'Zahlen dieses Zeitraums',
-    worked: 'Gearbeitet',
+    worked: 'Ist',
     onProjects: 'Auf Projekten',
     rest: 'Rest, bleibt auf Kostenstelle',
     alreadyBooked: 'Bereits gebucht',

@@ -1,4 +1,10 @@
-/* An hour cell: the input looks like plain text until hovered or focused. */
+/*
+ * An hour cell: always looks like a field ("where I can type, there is a
+ * field"), also in the "Whole week" column. Quiet at rest - field background
+ * and a light border, so a week with many projects is not a wall of boxes;
+ * hover (input border) and focus (focus ring) from the shared input look are
+ * clearly stronger. Read-only values elsewhere are plain text, never fields.
+ */
 
 .wrap {
   position: relative;
@@ -8,19 +14,19 @@
 /* Two classes to win over the shared input look (Input.module.css). */
 .wrap .input {
   padding: 0 var(--space-1);
-  border-color: transparent;
-  background: transparent;
+  border-color: var(--ts-field-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   color: inherit;
   font-size: var(--text-base);
+  --ts-field-border: color-mix(in srgb, var(--color-border-strong) 55%, var(--color-border));
 }
 
 .wrap .input:hover:not(:focus) {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface);
+  border-color: var(--color-text-subtle);
 }
 
 .wrap .input:focus {
-  background: var(--color-surface);
   color: var(--color-text);
 }
 
@@ -90,7 +96,7 @@
   height: 0;
   border-top: 6px solid var(--color-accent);
   border-left: 6px solid transparent;
-  border-top-right-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-sm);
   pointer-events: none;
 }
 

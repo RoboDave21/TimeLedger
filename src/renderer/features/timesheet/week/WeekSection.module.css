@@ -1,22 +1,16 @@
-/* Weeks sit in one card, separated by hairlines; an expanded week gets air around it. */
+/*
+ * Every week is its own card on the page background, with a gap to the next
+ * one (the gap is set on the list in TimesheetView.module.css). No overflow
+ * clipping here: the row labels inside must stay sticky when the weeks
+ * scroll sideways.
+ */
 .week {
-  border-top: var(--border-hairline);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
-.week:first-child {
-  border-top: 0;
-}
-
-.expanded {
-  padding-bottom: 0;
-}
-
-.expanded + .week {
-  border-top: 1px solid var(--color-border-strong);
-}
-
-/* The current week: an accent line on the left (repeated by the sticky row labels). */
+/* The week containing today: a quiet accent border (and "this week" in its header). */
 .current {
-  --ts-accent-line: inset 3px 0 0 var(--color-accent);
-  box-shadow: var(--ts-accent-line);
+  border-color: var(--color-accent-border);
 }

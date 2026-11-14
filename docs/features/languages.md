@@ -113,7 +113,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Settings | Einstellungen |
 | Today | Heute |
 | Week 46 | KW 46 |
-| Worked | Gearbeitet |
+| Worked | Ist (noun: Ist-Stunden; after a number: "80,4 h Ist"). Over-assignment sentences keep the verb: "Mehr Stunden zugewiesen als gearbeitet" |
 | Target | Soll (long form: Sollarbeitszeit) |
 | Absence | Abwesenheit |
 | Overtime | Überstunden |
@@ -134,6 +134,9 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Rest, stays on cost center | Rest, bleibt auf Kostenstelle |
 | Rest, cost center | Rest, Kostenstelle |
 | Whole week | Ganze Woche |
+| this week (current week) | diese Woche |
+| no times yet | noch keine Zeiten |
+| Changed after booking | Nach dem Buchen geändert |
 | Total | Summe |
 | 0.5 over | 0,5 zu viel |
 | More hours assigned than worked | Mehr Stunden zugewiesen als gearbeitet |

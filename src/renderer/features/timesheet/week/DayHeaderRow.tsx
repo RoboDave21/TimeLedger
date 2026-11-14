@@ -2,13 +2,14 @@
  * The header rows of an expanded week. One grid row with five line tracks
  * that every cell shares (CSS subgrid), so labels and numbers of a line sit on
  * one baseline:
- *   label column  | one DayHeadCell per day     | "Whole week"  "Total"
- *   (weekday)     | Mon 19                      | column names
- *   Worked        | 8.3                         | the week's worked hours (large)
- *   Overtime      | -0.2                        | the week's overtime
- *   On projects   | mini split bar              | share on projects
- *   (badges)      | Home office, Vacation, ...  |
- * Days of the neighbouring month are empty placeholders.
+ *   label column  | one DayHeadCell per day     | Whole week | Total
+ *   (weekday)     | Mon 19                      | its name   | its name
+ *        Worked   | 8.3                         |            | week's worked hours (large)
+ *      Overtime   | -0.2                        |            | week's overtime
+ *   On projects   | mini split bar              |            | share on projects
+ *   (badges)      | Home office, Vacation, ...  |            |
+ * The row labels are right-aligned, beside the first number. Days of the
+ * neighbouring month are empty placeholders.
  */
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate } from '@shared/types'

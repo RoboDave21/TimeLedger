@@ -65,3 +65,14 @@ English used "Code" (Projects, project dialog, Insights table, Import) and "Rece
   column header line now keeps the week lines' font size for its `em`-based grid
   (only the captions are small), so the header columns line up exactly with the
   figures below.
+
+## 2026-11-14 - "Gearbeitet" becomes "Ist"
+
+The owner asked for the classic counterpart of "Soll": Soll / Ist / Abwesenheit /
+Überstunden. Every German label and tooltip that names the figure now says "Ist" (all
+screens: Timesheet week and day panel, month panel, year strip, SAP Booking,
+Insights); where a noun is needed: "Ist-Stunden" ("Tage mit Ist-Stunden", "Anteil an
+den Ist-Stunden"); after a number: "80,4 h Ist". English keeps "Worked"; code
+identifiers are unchanged. Deliberately kept: the over-assignment sentences ("Mehr
+Stunden zugewiesen als gearbeitet", "... als gearbeitet wurden") - they describe the
+act of working, and "als Ist" would read badly.

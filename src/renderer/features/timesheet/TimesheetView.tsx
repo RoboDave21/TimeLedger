@@ -27,7 +27,6 @@ import {
 import { TimesheetMenuProvider } from './state/TimesheetMenuProvider'
 import { useMonthKeys } from './state/useMonthKeys'
 import { TimesheetTopBar } from './TimesheetTopBar'
-import { WeekColumnHead } from './week/WeekColumnHead'
 import { WeekSection } from './week/WeekSection'
 import styles from './TimesheetView.module.css'
 
@@ -81,7 +80,7 @@ export function TimesheetView() {
     }
   }, [params])
 
-  // The day in the panel stays in view: on a small window the weeks card scrolls
+  // The day in the panel stays in view: on a small window the week list scrolls
   // sideways next to the panel (after the layout has made room for it).
   useEffect(() => {
     if (!panelDate) return
@@ -144,9 +143,8 @@ export function TimesheetView() {
               onExpandAll={() => setExpandedWeeks(key, model.starts)}
               onCollapseAll={() => setExpandedWeeks(key, [])}
             />
-            <div className={styles.weeks} style={listStyle} data-weeks-card="">
+            <div className={styles.weeks} style={listStyle}>
               <div className={styles.weeksInner}>
-                <WeekColumnHead />
                 {model.segments.map((segment) => (
                   <WeekSection
                     key={segment.range.from}

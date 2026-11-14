@@ -1,8 +1,8 @@
 /**
- * The week's own figures in the header rows above the "Whole week" and
- * "Total" columns (spanning both): the column names, then the segment's
- * Worked (large), Overtime and share on projects, each on the line of the
- * matching day values.
+ * The header cells of the two right columns, on the lines of the header rows:
+ * "Whole week" (an input column: only its name, with a tooltip) and "Total"
+ * (read-only sums: its name, then the segment's Worked - large -, Overtime
+ * and share on projects, each on the line of the matching day values).
  */
 import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
@@ -19,43 +19,40 @@ export function WeekHeadFigures({ summary }: { summary: WeekSummary }) {
   const lang = useLanguage()
   const fmt = useFormat()
   const tip = t('timesheet.week.wholeWeekTip')
-  const off = summary.offKinds?.map((k) => t(`days.${k}`)).join(', ')
   return (
-    <div role="columnheader" className={cx(grid.weekCol, styles.weekHead)}>
-      <span className={cx(styles.lineTitle, styles.colNames)}>
+    <>
+      <div role="columnheader" className={cx(grid.weekCol, styles.colHead, styles.weekColHead)}>
         <Tooltip content={tip} describe={false}>
           <span
-            className={styles.colName}
+            className={cx(styles.lineTitle, styles.colName)}
             tabIndex={0}
             aria-label={t('timesheet.week.wholeWeekLabel', { tip })}
           >
             {t('timesheet.figures.wholeWeek')}
           </span>
         </Tooltip>
-        <span className={styles.colName}>{t('timesheet.figures.total')}</span>
-      </span>
-      <span className={cx(styles.lineValue, styles.weekValue)}>
-        {summary.workedHc > 0 ? (
-          <HoursValue hc={summary.workedHc} trimZeros dimZero={false} />
-        ) : (
-          <span className={styles.dash}>{off ?? '–'}</span>
-        )}
-      </span>
-      <span className={cx(styles.lineOvertime, styles.weekOvertime)}>
-        {overtime !== null && (
-          <Tooltip
-            content={overtimeTip(lang, summary.workedHc, summary.absenceHc, summary.targetHc)}
-            describe={false}
-          >
-            <span>
-              <OvertimeValue hc={overtime} />
-            </span>
-          </Tooltip>
-        )}
-      </span>
-      <span className={cx(styles.lineBar, styles.weekShare)}>
-        {summary.sharePct === null ? '' : fmt.percent(summary.sharePct)}
-      </span>
-    </div>
+      </div>
+      <div role="columnheader" className={cx(grid.total, styles.colHead)}>
+        <span className={cx(styles.lineTitle, styles.colName)}>{t('timesheet.figures.total')}</span>
+        <span className={cx(styles.lineValue, styles.weekValue)}>
+          {summary.workedHc > 0 && <HoursValue hc={summary.workedHc} trimZeros dimZero={false} />}
+        </span>
+        <span className={cx(styles.lineOvertime, styles.weekOvertime)}>
+          {overtime !== null && (
+            <Tooltip
+              content={overtimeTip(lang, summary.workedHc, summary.absenceHc, summary.targetHc)}
+              describe={false}
+            >
+              <span>
+                <OvertimeValue hc={overtime} />
+              </span>
+            </Tooltip>
+          )}
+        </span>
+        <span className={cx(styles.lineBar, styles.weekShare)}>
+          {summary.sharePct === null ? '' : fmt.percent(summary.sharePct)}
+        </span>
+      </div>
+    </>
   )
 }

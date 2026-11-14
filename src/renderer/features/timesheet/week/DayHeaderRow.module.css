@@ -12,7 +12,7 @@
 /* Every cell of the header row: spans the five lines and shares them. */
 .headCell,
 .captions,
-.weekHead {
+.headRow .colHead {
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
@@ -33,7 +33,8 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: baseline;
   justify-items: end;
-  padding: var(--space-1) var(--space-1) var(--space-1-5);
+  /* Right: numbers end where the text of an hour field ends (see .cell in WeekGrid). */
+  padding: var(--space-1) calc(var(--space-1) + 1px) var(--space-1-5) var(--space-1);
 }
 
 .lineTitle {
@@ -67,11 +68,16 @@
   content: '\200b';
 }
 
-/* Row labels: left, like the project names below them. */
+/*
+ * Row labels of the figure lines: right-aligned, directly beside the first
+ * number they describe (project names below stay left-aligned).
+ */
 .captions {
-  padding: var(--space-1-5) var(--space-2) var(--space-2) var(--space-4);
+  justify-items: end;
+  padding: var(--space-1-5) var(--space-3) var(--space-2) var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  text-align: right;
 }
 
 .caption {
@@ -167,34 +173,28 @@
   gap: var(--space-0-5);
 }
 
-/* The week's figures, above the "Whole week" and "Total" columns. */
-.weekHead {
-  grid-column: span 2;
-  grid-template-columns: subgrid;
-  padding: var(--space-1-5) var(--space-3) var(--space-2) var(--space-1-5);
-  border-left: var(--border-hairline);
+/*
+ * Header cells of "Whole week" and "Total": the column name on the first
+ * line; Total also carries the week's figures on the lines below.
+ */
+.headRow .colHead {
+  justify-items: end;
+  padding-top: var(--space-1-5);
+  padding-bottom: var(--space-2);
 }
 
-.colNames {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: baseline;
-  line-height: var(--leading-tight);
+.headRow .colHead.weekColHead {
+  padding-left: var(--space-1-5);
+  padding-right: calc(var(--space-0-5) + 1px + var(--space-1));
 }
 
-/* May wrap ("Whole / week") when the columns are narrow; never cut off. */
+/* May wrap ("Whole / week") when the column is narrow; never cut off. */
 .colName {
-  justify-self: end;
   min-width: 0;
-  padding-right: var(--space-1-5);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
+  line-height: var(--leading-tight);
   text-align: right;
-}
-
-.colName:last-child {
-  padding-right: 0;
 }
 
 .colName[tabindex] {
@@ -212,14 +212,13 @@
 .weekValue,
 .weekOvertime,
 .weekShare {
-  grid-column: 1 / -1;
-  justify-self: end;
   line-height: var(--leading-tight);
   white-space: nowrap;
 }
 
 /* The one prominent number of the week. */
 .weekValue {
+  color: var(--color-text);
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
 }

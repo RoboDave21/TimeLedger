@@ -15,7 +15,7 @@ export const insights: Messages['insights'] = {
     label: 'Zahlen des Zeitraums',
     shareSub: 'Anteil {share}',
     workingDays: 'Arbeitstage',
-    workingDaysTip: 'Tage mit gearbeiteten Stunden',
+    workingDaysTip: 'Tage mit Ist-Stunden',
     homeOfficeDays: 'Homeoffice-Tage',
     homeOfficeDaysTip: 'Tage mit mindestens einem Homeoffice-Zeitraum',
     vacationDays: 'Urlaubstage',
@@ -27,18 +27,17 @@ export const insights: Messages['insights'] = {
   hoursOverTime: {
     title: 'Stunden im Verlauf',
     subtitleMonths:
-      'Gearbeitete Stunden pro Monat nach Kategorie; der Strich auf jedem Balken ist das Soll',
-    subtitleWeeks:
-      'Gearbeitete Stunden pro Woche nach Kategorie; der Strich auf jedem Balken ist das Soll',
-    worked: 'Gearbeitet',
+      'Ist-Stunden pro Monat nach Kategorie; der Strich auf jedem Balken ist das Soll',
+    subtitleWeeks: 'Ist-Stunden pro Woche nach Kategorie; der Strich auf jedem Balken ist das Soll',
+    worked: 'Ist',
     target: 'Soll',
     rest: 'Rest, Kostenstelle',
-    tableCaption: 'Gearbeitete Stunden nach Kategorie und Soll pro {bucket}'
+    tableCaption: 'Ist-Stunden nach Kategorie und Soll pro {bucket}'
   },
   byCategory: {
     title: 'Nach Kategorie',
     subtitle:
-      'Stunden und Anteil an der gearbeiteten Zeit; Klick auf eine Kategorie filtert die Projektliste',
+      'Stunden und Anteil an den Ist-Stunden; Klick auf eine Kategorie filtert die Projektliste',
     filterTip: 'Nur {category} in der Projektliste zeigen',
     filterActive: 'In der Projektliste: {category}. Nochmals klicken zeigt alle.',
     rest: 'Rest, Kostenstelle'
@@ -62,12 +61,12 @@ export const insights: Messages['insights'] = {
   weekdays: {
     title: 'Wochentage',
     subtitle:
-      'Durchschnittlich gearbeitete Stunden an normalen Arbeitstagen (ohne Abwesenheit und Feiertag) gegenüber dem Soll des Tages',
+      'Durchschnittliche Ist-Stunden an normalen Arbeitstagen (ohne Abwesenheit und Feiertag) gegenüber dem Soll des Tages',
     average: 'Durchschnitt',
     target: 'Soll',
     days: 'Durchschnitt aus {count} Tagen',
     noDays: 'Keine normalen Arbeitstage',
-    tableCaption: 'Durchschnittlich gearbeitete Stunden und Soll pro Wochentag'
+    tableCaption: 'Durchschnittliche Ist-Stunden und Soll pro Wochentag'
   },
   bucket: {
     month: 'Monat',
@@ -109,13 +108,13 @@ export const insights: Messages['insights'] = {
   panel: {
     hoursPerMonth: 'Stunden pro Monat',
     total: 'Summe im Zeitraum',
-    share: 'Anteil an der gearbeiteten Zeit',
+    share: 'Anteil an den Ist-Stunden',
     days: 'Tage mit Stunden',
     openInProjects: 'In Projekten öffnen',
     archived: 'Archiviertes Projekt'
   },
   empty: {
-    title: 'Keine gearbeiteten Stunden in diesem Zeitraum',
+    title: 'Keine Ist-Stunden in diesem Zeitraum',
     text: 'Wähle einen anderen Zeitraum oder erfasse deine Zeiten in der Stundenerfassung.',
     futureTitle: 'Dieser Zeitraum hat noch nicht begonnen',
     futureText: 'Tage nach heute zählen nicht. Geh zurück zu heute, um deine Zahlen zu sehen.'

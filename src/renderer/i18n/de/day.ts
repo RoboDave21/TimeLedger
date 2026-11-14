@@ -53,7 +53,7 @@ export const day: Messages['day'] = {
     breakDeducted: 'Pause abgezogen',
     credited: 'Laut Regeln angerechnet',
     overrideLabel: 'Das Zeiterfassungssystem hat etwas anderes angerechnet? Hier eintragen',
-    overrideField: 'Gearbeitete Stunden laut Zeiterfassungssystem (leer = Regelergebnis)',
+    overrideField: 'Ist-Stunden laut Zeiterfassungssystem (leer = Regelergebnis)',
     backToRules: 'Zurück zum Regelergebnis',
     doctor: 'Arztbesuch (keine Arbeitszeit)',
     afterAbsences: ' (nach Abwesenheiten)',
@@ -68,7 +68,7 @@ export const day: Messages['day'] = {
   texts: {
     homeOffice: '{times} (Homeoffice)',
     doctor: 'Arztbesuch {hours} h',
-    workedTarget: 'Gearbeitet {worked} h, Soll {target} h',
+    workedTarget: 'Ist {worked} h, Soll {target} h',
     overtime: 'Überstunden {hours} h',
     clocked: 'gestempelt {duration}',
     outsideFrame: 'außerhalb der Rahmenzeit {duration}',

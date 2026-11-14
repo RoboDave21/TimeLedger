@@ -62,7 +62,7 @@
  * With the day panel open, the whole screen (year strip, weeks, month panel)
  * keeps clear of it and the month panel moves below the weeks. --ts-panel-w is
  * set by TimesheetView (the same width the panel uses). Where the weeks then
- * do not fit, the weeks card scrolls sideways (see .weeks).
+ * do not fit, the week list scrolls sideways (see .weeks).
  */
 .withPanel {
   margin-right: calc(var(--ts-panel-w) - var(--space-6) + var(--space-4));
@@ -77,23 +77,21 @@
 }
 
 /*
- * The card with the weeks. Column widths are shared by every expanded week so
- * the days line up. They depend only on the card width (container query
- * units) and the number of day columns, never on a week's content:
+ * The list of week cards. Column widths are shared by every expanded week so
+ * the days line up from card to card. They depend only on the list width
+ * (container query units) and the number of day columns, never on a week's
+ * content:
  *  - the day columns and the "Whole week" column share the room left by the
  *    label column and the fixed Total column, up to 128 px each;
  *  - when room gets short, the day columns first shrink to 68 px while the
  *    label column keeps 196 px, then the label column gives up room down to
  *    144 px, then the days shrink down to 52 px ("12.34" still fits);
  *  - the label column takes everything the others leave over (large windows).
- * Only below that minimum (day panel open on a small window) the card scrolls
+ * Only below that minimum (day panel open on a small window) the list scrolls
  * sideways; the label column stays in place (sticky, WeekGrid.module.css) and
  * the day open in the panel is scrolled into view (TimesheetView.tsx).
  */
 .weeks {
-  border: var(--border-hairline);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
   overflow-x: auto;
   overflow-y: hidden;
   scroll-padding-left: var(--ts-label-floor);
@@ -102,29 +100,54 @@
   --ts-day-comfort: 68px;
   --ts-day-floor: 52px;
   --ts-total-w: 76px;
+  /* The two side borders of a week card: the grid inside is that much narrower. */
+  --ts-card-chrome: 2px;
 }
 
 /*
- * Everything inside the card; the size container of the column widths. Never
- * narrower than the week lines (keep in sync with the .line template in
- * week/WeekLine.module.css: 16px + 48px + 35.5em of columns, 7 gaps, padding)
- * or the smallest week grid.
+ * Everything inside the list: the cards with a gap between them, and the
+ * size container of the column widths (named for the week lines'
+ * narrow-mode query). Never narrower than a week line in its narrow mode
+ * (keep --ts-line-min in sync with the .line template in
+ * week/WeekLine.module.css: 16px + 13em + 48px + the narrow figure columns,
+ * 6 gaps, paddings and the card border) or the smallest week grid.
+ *
+ * The figure columns of the week lines (--ts-fig-*) are sized per language
+ * for their label and number ("Overtime +12.25", "100 % auf Projekten").
  */
 .weeksInner {
-  container-type: inline-size;
-  --ts-line-min: calc(64px + 35.5em + 8 * var(--space-3) + var(--space-1));
+  container: ts-weeks / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  --ts-fig-worked: 6.8em;
+  --ts-fig-overtime: 7.4em;
+  --ts-fig-share: 7.6em;
+  --ts-fig-worked-narrow: 5em;
+  --ts-fig-overtime-narrow: 4.2em;
+  --ts-line-min: calc(
+    64px + 13em + var(--ts-fig-worked-narrow) + var(--ts-fig-overtime-narrow) +
+      var(--ts-fig-share) + 6 * var(--space-3) + 2 * var(--space-1) + var(--space-5) +
+      var(--ts-card-chrome)
+  );
   min-width: max(
     var(--ts-line-min),
     calc(
       var(--ts-label-floor) + (var(--ts-day-count, 5) + 1) * var(--ts-day-floor) +
-        var(--ts-total-w) + var(--ts-reserve, 0px)
+        var(--ts-total-w) + var(--ts-reserve, 0px) + var(--ts-card-chrome)
     )
   );
 }
 
+.weeksInner:lang(de) {
+  --ts-fig-worked: 5.6em;
+  --ts-fig-overtime: 8.6em;
+  --ts-fig-share: 8.4em;
+}
+
 .weeksInner > * {
   --ts-cols-n: calc(var(--ts-day-count, 5) + 1);
-  --ts-room: calc(100cqi - var(--ts-total-w) - var(--ts-reserve, 0px));
+  --ts-room: calc(100cqi - var(--ts-card-chrome) - var(--ts-total-w) - var(--ts-reserve, 0px));
   --ts-label-base: clamp(
     var(--ts-label-floor),
     calc(var(--ts-room) - var(--ts-cols-n) * var(--ts-day-comfort)),

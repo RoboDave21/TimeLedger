@@ -332,3 +332,44 @@ Known limits:
   the newer of the two changes colour once (everywhere). This happens when an old
   project is used again; normal work on the same projects never triggers it.
 - Insights colours its bars by **category**, not by project, so it is not affected.
+
+## 2026-11-14 - Week list redesign: one card per week, labelled figures, fields
+
+The owner looked at the week list and asked for a calmer, self-explaining look. His
+points and what was done:
+
+- **The column header above the weeks is gone** (`WeekColumnHead`). It sat close to
+  the edge and, once weeks were expanded, nobody knew what it referred to. Each figure
+  of a week line now carries its own small muted label ("Ist 40,45 h", "Überstunden
+  +1,95", "70 % auf Projekten"), so the numbers stand for themselves. The figure
+  columns keep fixed widths per language (`--ts-fig-*` on the week list) so numbers
+  still line up from week to week. Below 630 px of list width (day panel open on a
+  small window) "Worked" and "Overtime" drop their labels first - the unit "h" and
+  the sign still say what they are; "on projects" stays. A week without times shows
+  one quiet "no times yet" instead of dashes.
+- **No per-week SAP status any more** ("booked", "not booked", the SAP column): the
+  owner books by hand and checks himself. Only the amber "changed after booking"
+  stays, because it asks for action (`ChangedMark`; with its short text in the
+  expanded header). The month panel and the year strip keep the month's state.
+- **Each week is its own card** with a gap between cards - the weeks no longer stick
+  together in one block. The cards stay inside one sideways-scrolling list, so the
+  columns of all weeks still line up and scroll together; the grid subtracts the
+  card's two border pixels (`--ts-card-chrome`). The current week has an accent
+  border and the words "this week" (dropped first on narrow lists); the old inset
+  accent line, repeated by the sticky labels, is gone.
+- **Figure row labels right-aligned**, next to the numbers they describe; project
+  names and the rest row stay left.
+- **Editable cells look like fields at rest** (the owner's rule: "where I can type, it
+  is white / looks like a field"), also in "Whole week", which lost its grey tint and
+  no longer looks read-only. Quiet border, compact height; hover and focus stay
+  stronger. Days of another month are not fields. The vertical lines between the
+  days were dropped - the fields make the columns; read-only numbers end exactly where
+  the text of a field ends.
+- **Input and sums are told apart:** "Whole week" is an input column (hairline and a
+  little space before it); "Total" is a read-only column with a clear divider and a
+  subtle read-only tint, and now also holds the week's figures (worked, overtime,
+  share) under its name.
+- **Year strip:** the thin line under the current month (not centred, not understood)
+  is replaced by the month name in the accent colour, with "(current month)" in its
+  tooltip and accessible name. Months without a mark no longer reserve the mark's
+  space, so every name is centred in its pill.

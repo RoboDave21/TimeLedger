@@ -68,16 +68,14 @@
   outline-offset: 1px;
 }
 
-/* The month that owns today's week: a thin line under the name. */
-.current::after {
-  position: absolute;
-  right: 30%;
-  bottom: 2px;
-  left: 30%;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--color-accent-border);
-  content: '';
+/* The month that owns today's week: its name in the accent colour (also when not selected). */
+.current {
+  color: var(--color-accent-fg);
+  font-weight: var(--weight-medium);
+}
+
+.current:hover {
+  color: var(--color-accent-fg);
 }
 
 .selected,

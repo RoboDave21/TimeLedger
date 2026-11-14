@@ -1,16 +1,18 @@
 /**
  * A collapsed week: one line with chevron, "Week 40", the working-day range,
- * a split bar of the worked hours by project (and the filled over-assignment
- * badge when more is on projects than worked), then the figure columns
- * (worked, overtime, share on projects) and the SAP booking mark. The line
- * up to the share is a button that expands it.
+ * "this week" for the current week, a split bar of the worked hours by
+ * project (with the filled over-assignment badge when more is on projects
+ * than worked, and the amber mark when the week changed after booking), then
+ * the labelled figures (worked, overtime, share on projects). A week without
+ * times says so in one quiet text instead. The whole line is a button that
+ * expands it.
  */
 import { ChevronRight } from 'lucide-react'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, SplitBar } from '@renderer/ui'
 import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
-import { BookingMark } from './BookingMark'
+import { ChangedMark } from './ChangedMark'
 import { OverBadge } from './OverBadge'
 import type { WeekModel } from './useWeekModel'
 import { WeekFigures } from './WeekFigures'
@@ -19,10 +21,12 @@ import styles from './WeekLine.module.css'
 export interface WeekLineProps {
   model: WeekModel
   colors: ReadonlyMap<string, string>
+  /** The week contains today. */
+  current: boolean
   onToggle: () => void
 }
 
-export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
+export function WeekLine({ model, colors, current, onToggle }: WeekLineProps) {
   const { monday, start, summary } = model
   const lang = useLanguage()
   const t = useT()
@@ -45,13 +49,14 @@ export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
         className={cx(styles.cells, styles.cellsAll)}
         aria-expanded={false}
         onClick={onToggle}
-        aria-label={label}
+        aria-label={current ? `${label}, ${t('timesheet.week.thisWeek')}` : label}
       >
         <ChevronRight size={16} className={styles.chevron} aria-hidden />
         <span className={styles.title}>{title}</span>
         <span className={styles.range}>{range}</span>
-        {hasHours ? (
-          <span className={styles.barCell}>
+        <span className={styles.barCell}>
+          {current && <span className={styles.thisWeek}>{t('timesheet.week.thisWeek')}</span>}
+          {hasHours && (
             <SplitBar
               className={styles.bar}
               total={summary.workedHc}
@@ -61,16 +66,16 @@ export function WeekLine({ model, colors, onToggle }: WeekLineProps) {
                 color: colors.get(p.projectId) ?? PROJECT_OTHER_COLOR
               }))}
             />
-            {summary.overAssignedHc > 0 && <OverBadge hc={summary.overAssignedHc} />}
-          </span>
+          )}
+          {summary.overAssignedHc > 0 && <OverBadge hc={summary.overAssignedHc} />}
+          <ChangedMark status={summary.booking} />
+        </span>
+        {hasHours ? (
+          <WeekFigures summary={summary} />
         ) : (
-          <span className={styles.empty}>{off ?? '–'}</span>
+          <span className={styles.empty}>{off ?? t('timesheet.week.noTimes')}</span>
         )}
-        <WeekFigures summary={summary} />
       </button>
-      <span className={styles.status}>
-        <BookingMark status={summary.booking} />
-      </span>
     </div>
   )
 }
