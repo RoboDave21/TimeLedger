@@ -12,7 +12,7 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
   collapse it to icons (remembered).
 - At the top is the **top bar**: the screen title, room for the screen's own
   controls, and two always-visible figures: **Flextime** balance today and
-  **Vacation** left this year. (There is no "To assign" figure: hours not on a
+  **Vacation** left in the current vacation year (Settings > Vacation sets its start). (There is no "To assign" figure: hours not on a
   project are a normal remainder that stays on the own cost center, see
   `docs/features/timesheet.md`.)
 - Below is the current screen. If a screen crashes, only that screen shows an

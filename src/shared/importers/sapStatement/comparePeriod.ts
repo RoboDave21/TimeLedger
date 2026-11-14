@@ -7,6 +7,7 @@ import type { AppData, Hc, IsoDate, SapStatement, StatementPeriod } from '../../
 import { minutesToHc } from '../../util/hc'
 import type { BalancePair, DateSpan, DayCheck, DayDiff, PeriodCheck } from './checkTypes'
 import { compareDay, TOLERANCE_HC } from './compareDay'
+import { carryOverFix } from './fixes'
 import { checkTransfers } from './payoutCheck'
 import { isCoreTimeViolation } from './sections'
 
@@ -63,6 +64,7 @@ export function comparePeriod(
       flexEnd: pair(null, null),
       vacation: pair(null, null)
     },
+    vacationFix: null,
     transfers: [],
     missingPayouts: [],
     coreViolations: []
@@ -114,6 +116,8 @@ export function comparePeriod(
   const flexAt = (date: IsoDate): Hc | null =>
     date < addDays(flexStarts, -1) ? null : flextimeBalance(data, date, today)
 
+  const vacation = pair(vacationRemainingAt(data, to, today), period.vacationRemainingHc)
+
   return {
     from,
     to,
@@ -124,8 +128,11 @@ export function comparePeriod(
     balances: {
       flexStart: pair(flexAt(addDays(from, -1)), period.flexStartHc),
       flexEnd: pair(flexAt(to), period.flexEndHc),
-      vacation: pair(vacationRemainingAt(data, to, today), period.vacationRemainingHc)
+      vacation
     },
+    vacationFix: vacation.differs
+      ? carryOverFix(data, to, period.vacationRemainingHc, today)
+      : null,
     ...checkTransfers(data, period),
     coreViolations: violations.map((w) => {
       const gaps = computeDay(w.date, getDayEntry(data, w.date), ctx).coreGaps

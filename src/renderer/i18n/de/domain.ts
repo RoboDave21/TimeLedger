@@ -63,6 +63,7 @@ export const undo: Messages['undo'] = {
   sapCancelPayout: 'Monatliche Auszahlung aufheben (SAP-Prüfung)',
   sapRemoveCorrection: 'Doppelte Gleitzeit-Korrektur löschen',
   sapTakeStartValue: 'Gleitzeit-Startwert aus SAP übernehmen',
+  sapTakeCarryOver: 'Urlaubsübertrag anpassen (SAP-Prüfung)',
   editProjectHours: 'Projektstunden bearbeiten',
   editProjectNote: 'Projektnotiz bearbeiten',
   clearProjectHours: 'Projektstunden entfernen',

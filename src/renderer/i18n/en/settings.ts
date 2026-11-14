@@ -112,17 +112,27 @@ export const settings = {
   },
   vacation: {
     intro:
-      'Your vacation account per calendar year: entitlement plus carry-over and corrections, minus the vacation days you took or planned.',
+      'Your vacation account per vacation year: entitlement plus carry-over and corrections, minus the vacation days you took or planned.',
     entitlement: 'Entitlement per year',
     entitlementHint: 'In hours, as on your statement.',
     inDays: '= {days} days of {dayHours} h (Monday)',
     carryOver: 'Carry-over',
-    carryOverHint: 'Hours carried over into a year from the year before. May be negative.',
+    carryOverHint:
+      'Hours carried over into a vacation year from the one before. May be negative. The SAP check can set the right value.',
     carryOverOf: 'Carry-over into {year}',
+    yearStart: 'Vacation year starts on',
+    yearStartDay: 'Day',
+    yearStartMonth: 'Month',
+    yearStartHint:
+      'Your yearly entitlement is granted on this day every year. It differs per employee - usually the day you joined the company.',
+    yearStartConfirmTitle: 'Change the start of the vacation year?',
+    yearStartConfirmText:
+      'Your carry-over values stay under their year, but they now belong to differently cut vacation years. Check them afterwards - the SAP check can set the right one. You can undo it.',
+    yearStartConfirm: 'Change start',
     corrections: 'Corrections',
     correctionsHint:
-      'Extra days granted or corrections made by HR. Positive hours add to the year of their date, negative ones subtract.',
-    summary: 'This year ({year})',
+      'Extra days granted or corrections made by HR. Positive hours add to the vacation year of their date, negative ones subtract.',
+    summary: 'Vacation year {year}',
     figures: {
       entitlement: 'Entitlement',
       carryOver: 'Carry-over',

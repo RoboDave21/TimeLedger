@@ -136,3 +136,16 @@ Decisions:
   "week total does not match" warning. Transfers come after the day table, so the
   week totals are now checked after the whole statement is read, adding the week's
   transfers that have no day line.
+
+## 2026-11-14 - SAP check: "Übertrag anpassen"
+
+With the vacation year start set, a remaining difference in "Resturlaub am Ende" is
+usually the carry-over (SAP's includes HR decisions). "Übertrag anpassen" changes
+the carry-over of the vacation year containing the period end by SAP - TimeLedger,
+the same "take SAP's value as start value" idea as the flextime start value. It
+asks first and names the vacation year start, because a wrong start (still
+1 January) also shows up as a vacation difference and should be fixed in Settings
+rather than hidden in the carry-over. A needed carry-over beyond ±999 h is not
+offered (it points to a wrong entitlement or start). The browser preview's example
+statement now has a remaining vacation 8,50 h higher than the demo data, so the
+button can be tried.

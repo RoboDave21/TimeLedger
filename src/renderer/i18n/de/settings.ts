@@ -115,17 +115,27 @@ export const settings: Messages['settings'] = {
   },
   vacation: {
     intro:
-      'Dein Urlaubskonto pro Kalenderjahr: Anspruch plus Übertrag und Korrekturen, minus verbrauchte und geplante Urlaubstage.',
+      'Dein Urlaubskonto pro Urlaubsjahr: Anspruch plus Übertrag und Korrekturen, minus verbrauchte und geplante Urlaubstage.',
     entitlement: 'Anspruch pro Jahr',
     entitlementHint: 'In Stunden, wie in deiner Auswertung.',
     inDays: '= {days} Tage zu {dayHours} h (Montag)',
     carryOver: 'Übertrag',
-    carryOverHint: 'Stunden, die aus dem Vorjahr in ein Jahr übertragen wurden. Darf negativ sein.',
+    carryOverHint:
+      'Stunden, die aus dem vorigen Urlaubsjahr übertragen wurden. Darf negativ sein. Die SAP-Prüfung kann den richtigen Wert setzen.',
     carryOverOf: 'Übertrag in {year}',
+    yearStart: 'Urlaubsjahr beginnt am',
+    yearStartDay: 'Tag',
+    yearStartMonth: 'Monat',
+    yearStartHint:
+      'An diesem Tag bekommst du jedes Jahr deinen Jahresanspruch. Das ist je Mitarbeiter verschieden - meist der Tag deines Eintritts.',
+    yearStartConfirmTitle: 'Beginn des Urlaubsjahres ändern?',
+    yearStartConfirmText:
+      'Deine Übertragswerte bleiben unter ihrem Jahr, gehören dann aber zu anders geschnittenen Urlaubsjahren. Prüfe sie danach - die SAP-Prüfung kann den richtigen setzen. Du kannst es rückgängig machen.',
+    yearStartConfirm: 'Beginn ändern',
     corrections: 'Korrekturen',
     correctionsHint:
-      'Zusätzliche Tage oder Korrekturen durch die Personalabteilung. Positive Stunden zählen zum Jahr ihres Datums dazu, negative ab.',
-    summary: 'Dieses Jahr ({year})',
+      'Zusätzliche Tage oder Korrekturen durch die Personalabteilung. Positive Stunden zählen zum Urlaubsjahr ihres Datums dazu, negative ab.',
+    summary: 'Urlaubsjahr {year}',
     figures: {
       entitlement: 'Anspruch',
       carryOver: 'Übertrag',

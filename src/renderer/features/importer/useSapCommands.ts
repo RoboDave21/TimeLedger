@@ -9,11 +9,15 @@ import {
   differingDays,
   parseSapStatement,
   sapStatementErrorCode,
+  type CarryOverFix,
   type DayCheck,
   type MissingPayout,
   type PeriodCheck
 } from '@shared/importers'
+import { toIsoDate } from '@shared/calendar'
+import { vacationYearStart } from '@shared/rules'
 import type { Hc, IsoDate, SapStatement, StatementTransfer, TimeInterval } from '@shared/types'
+import { useVacationYearLabel } from '@renderer/common'
 import { goTo } from '@renderer/app/navStore'
 import {
   cancelSapPayout,
@@ -22,6 +26,7 @@ import {
   getData,
   pickSapStatement,
   removeDoubledCorrection,
+  takeSapCarryOver,
   takeSapStartValue,
   takeSapTimes,
   takeSapTransfer,
@@ -44,6 +49,7 @@ export interface SapCommands {
   cancelPayout: (missing: MissingPayout) => void
   removeCorrection: (id: string, date: IsoDate) => void
   takeStartValue: (periodFrom: IsoDate, sapHc: Hc) => Promise<void>
+  adjustCarryOver: (fix: CarryOverFix, periodTo: IsoDate) => Promise<void>
   openDay: (date: IsoDate) => void
 }
 
@@ -59,6 +65,7 @@ function showStatement(statement: SapStatement, fileName: string | null): void {
 export function useSapCommands(): SapCommands {
   const t = useT()
   const fmt = useFormat()
+  const yearLabel = useVacationYearLabel()
   const undoAction = { label: t('importer.undo'), onClick: () => void undo() }
   const run = (fn: () => boolean, message: string): void => {
     try {
@@ -149,6 +156,29 @@ export function useSapCommands(): SapCommands {
         run(
           () => takeSapStartValue(periodFrom, sapHc),
           t('sapCheck.done.takeStartValue', { day: date, hours })
+        )
+    },
+
+    adjustCarryOver: async (fix, periodTo) => {
+      const year = yearLabel(fix.startYear)
+      const start = vacationYearStart(getData().settings.vacation)
+      const newHours = fmt.hours(fix.newHc)
+      const ok = await confirm({
+        title: t('sapCheck.balances.carryOverConfirmTitle'),
+        message: t('sapCheck.balances.carryOverConfirmText', {
+          year,
+          old: fmt.hours(fix.oldHc),
+          new: newHours,
+          date: fmt.dayMonthYear(periodTo),
+          sap: fmt.hours(fix.sapHc),
+          start: fmt.dayAndMonth(toIsoDate(2025, start.month, start.day))
+        }),
+        confirmLabel: t('sapCheck.balances.adjustCarryOver')
+      })
+      if (ok)
+        run(
+          () => takeSapCarryOver(fix.startYear, fix.newHc),
+          t('sapCheck.done.adjustCarryOver', { year, hours: newHours })
         )
     },
 

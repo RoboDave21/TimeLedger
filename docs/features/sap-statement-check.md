@@ -149,9 +149,11 @@ Per period (`comparePeriod.ts`):
   the balance at the end of the last day, corrections included). Before the
   flextime start date TimeLedger has no value.
 - **Remaining vacation** at the end: SAP `Resturlaub` vs TimeLedger's entitlement +
-  carry-over of that year + vacation corrections dated from 1 Jan to the period end -
-  vacation hours of the days from 1 Jan to the period end (`vacationRemainingAt`;
-  planned days after the period do not count).
+  carry-over of the vacation year containing the period end + vacation corrections
+  dated from that vacation year's start to the period end - vacation hours of those
+  days (`vacationRemainingAt`; planned days after the period do not count). The
+  vacation year starts on the day set in Settings > Vacation (default 1 January;
+  SAP grants the new entitlement on the employee's start day).
 - **Transfers** (`payoutCheck.ts`): a transfer on a month end whose amount is minus
   that month's **monthly payout** (Settings > Flextime) is covered by the setting
   ("Durch die monatliche Auszahlung abgedeckt"). Every transfer is also matched one
@@ -181,6 +183,7 @@ Per period (`comparePeriod.ts`):
 | **Auszahlung für diesen Monat aufheben** | a month end where the payout setting deducts and SAP booked nothing | a flextime correction of +payout on that month end, note "Monatliche Auszahlung Oktober 2026 von SAP nicht gebucht" (in the app language). Only that month; the setting stays. Undo step "Cancel monthly payout (SAP check)" |
 | **Korrektur löschen** | a transfer covered by the payout setting that also has a correction of the same date and amount | deletes that correction. Undo step "Delete doubled flextime correction" |
 | **Als Startwert übernehmen** | balances block: the flextime balance before the period differs, or TimeLedger keeps none yet (before the flextime start) | after a confirm (it changes which days count): flextime start date = first day of the period, start balance = SAP's "GLZ-Saldo Vorperiode". Undo step "Take flextime start value from SAP" |
+| **Übertrag anpassen** | balances block: "Resturlaub am Ende" differs (`PeriodCheck.vacationFix`, `carryOverFix`) | after a confirm that names the vacation year, the old and new carry-over, SAP's value and the vacation year start (with "if SAP starts it on another day, change that first"): carry-over of the vacation year containing the period end += SAP - TimeLedger, so the remaining vacation at the period end equals SAP's. 0 removes the entry. Undo step "Adjust vacation carry-over (SAP check)", toast "Carry-over into the vacation year … is now … h". Not offered when SAP has no value (the row says "not in the file") or the values agree; when the needed carry-over would be beyond ±999 h, a quiet line says so and points to the entitlement and the vacation year start |
 
 Without a fix the row says why: a whole-day absence in TimeLedger, no stampings in
 SAP, a kind difference, a target difference, SAP's core-time deduction, or "open
@@ -208,4 +211,4 @@ the day".
 | Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`) |
 | Store actions | `src/renderer/data/actions/sapStatementActions.ts` |
 | Screen | `src/renderer/features/importer/sap/*`, `useSapCommands.ts`, `logic/sapText.ts`, `logic/sapModel.ts` (+ `logic/sapLogic.test.ts`), texts `i18n/*/sapCheck.ts` |
-| Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, the month-end payout of the demo setting (10 h from last month on) covered by the setting, one core-time violation), `statementWriter.ts` (writes the fixed-width text, week totals including transfers without a day line; round-trip test `demoSapStatement.test.ts`) |
+| Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, the month-end payout of the demo setting (10 h from last month on) covered by the setting, one core-time violation, a remaining vacation 8,50 h higher than TimeLedger's so "Übertrag anpassen" shows), `statementWriter.ts` (writes the fixed-width text, week totals including transfers without a day line; round-trip test `demoSapStatement.test.ts`) |

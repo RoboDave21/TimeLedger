@@ -80,5 +80,6 @@ export {
   takeSapTransfer,
   cancelSapPayout,
   removeDoubledCorrection,
-  takeSapStartValue
+  takeSapStartValue,
+  takeSapCarryOver
 } from './sapStatementActions'

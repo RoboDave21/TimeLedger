@@ -104,6 +104,19 @@ export interface MissingPayout {
   cancelId: string | null
 }
 
+/** What "Adjust carry-over" writes: the carry-over of one vacation year, before and after. */
+export interface CarryOverFix {
+  /** Calendar year the vacation year starts in (the carry-over key). */
+  startYear: number
+  /** First and last day of that vacation year. */
+  from: IsoDate
+  to: IsoDate
+  oldHc: Hc
+  newHc: Hc
+  /** SAP's "Resturlaub" at the period end (what TimeLedger shows afterwards). */
+  sapHc: Hc
+}
+
 export interface PeriodCheck {
   from: IsoDate
   to: IsoDate
@@ -116,6 +129,8 @@ export interface PeriodCheck {
   /** Every checked day, equal or not, by date. */
   days: DayCheck[]
   balances: { flexStart: BalancePair; flexEnd: BalancePair; vacation: BalancePair }
+  /** "Adjust carry-over" when the remaining vacation at the end differs (else null). */
+  vacationFix: CarryOverFix | null
   transfers: TransferCheck[]
   /** Month ends where the payout setting expects a transfer SAP has not booked. */
   missingPayouts: MissingPayout[]

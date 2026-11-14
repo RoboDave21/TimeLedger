@@ -51,6 +51,7 @@ describe('sapPeriodModel', () => {
     notListed: null,
     days,
     balances: { flexStart: agree, flexEnd: agree, vacation: agree },
+    vacationFix: null,
     transfers: [],
     missingPayouts: [],
     coreViolations: []

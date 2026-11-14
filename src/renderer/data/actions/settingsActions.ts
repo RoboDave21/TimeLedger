@@ -1,4 +1,4 @@
-import { MAX_PAYOUT_HC, isPayoutMonth } from '@shared/rules'
+import { MAX_PAYOUT_HC, isPayoutMonth, isValidYearStart } from '@shared/rules'
 import type {
   BookingSettings,
   FlextimePayout,
@@ -76,6 +76,8 @@ export function setFlextimePayouts(payouts: FlextimePayout[]): boolean {
 export function updateVacationSettings(patch: Partial<VacationSettings>): boolean {
   if (patch.entitlementHcPerYear !== undefined)
     assertHc(patch.entitlementHcPerYear, 'Vacation entitlement')
+  if (patch.yearStart !== undefined && !isValidYearStart(patch.yearStart))
+    throw new Error(`Invalid vacation year start: ${JSON.stringify(patch.yearStart)}`)
   return updateSettings((s) => ({ ...s, vacation: { ...s.vacation, ...patch } }), 'changeVacation')
 }
 

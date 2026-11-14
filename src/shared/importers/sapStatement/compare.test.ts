@@ -265,6 +265,39 @@ describe('compareStatement - differences', () => {
   })
 })
 
+describe('compareStatement - remaining vacation and "Adjust carry-over"', () => {
+  it('offers nothing while the remaining vacation agrees', () => {
+    expect(check(appData()).map((c) => c.vacationFix)).toEqual([null, null])
+  })
+
+  it('sets the carry-over of the vacation year containing the period end so both agree', () => {
+    const data = appData()
+    data.settings.vacation.yearStart = { month: 9, day: 1 }
+    data.settings.vacation.carryOverHcByYear = { '2026': 300, '2025': 9999 }
+    const [, nov] = check(data)
+    expect(nov!.balances.vacation).toEqual({ appHc: 15300, sapHc: 15000, differs: true })
+    expect(nov!.vacationFix).toEqual({
+      startYear: 2026,
+      from: '2026-09-01',
+      to: '2027-08-31',
+      oldHc: 300,
+      newHc: 0,
+      sapHc: 15000
+    })
+    data.settings.vacation.carryOverHcByYear['2026'] = nov!.vacationFix!.newHc
+    const after = check(data)[1]!
+    expect(after.balances.vacation.differs).toBe(false)
+    expect(after.vacationFix).toBeNull()
+  })
+
+  it('with the default start the carry-over of the calendar year is adjusted', () => {
+    const data = appData()
+    data.adjustments.vacation = [{ id: 'v', date: '2026-02-02', hc: -400, note: '' }]
+    const fix = check(data)[1]!.vacationFix
+    expect(fix).toMatchObject({ startYear: 2026, from: '2026-01-01', oldHc: 0, newHc: 400 })
+  })
+})
+
 describe('compareStatement - outside the app data', () => {
   it('days the statement does not list at its start or end are named, not differences', () => {
     const cut = STATEMENT_FIXTURE.replace(/ {6}30 {2}Homeoffice.*\n/, '')

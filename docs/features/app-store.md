@@ -45,6 +45,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `setWholeDayAbsence(date, type)` | Makes a day a whole-day absence: removes its clock times, project hours and worked hours from the time system; one undo step (`wholeDayAbsence`) that restores everything |
 | `setWorkedOverride(date, hc?)` | Worked hours as the time system credited them; `undefined` returns to the rules (the day panel only offers the reset) |
 | `takeSapTimes(days)`, `takeSapValue(date, workedHc)`, `takeSapTransfer(transfer)` | Fixes of the SAP time statement check: replace clock intervals (`sapTakeTimes` / `sapTakeAllTimes`), set `workedOverrideHc` (`sapTakeValue`), add a flextime correction (`sapTakeTransfer`); each one undo step (`actions/sapStatementActions.ts`) |
+| `takeSapCarryOver(startYear, hc)` | SAP check "Übertrag anpassen": sets the carry-over into the vacation year starting in `startYear` (0 removes it); one undo step `sapTakeCarryOver` |
 | `setDayNote(date, note)` | Day comment; empty removes it |
 | `setAllocation(date, projectId, hc)` | Project hours of a day; 0 removes; duplicate rows are merged |
 | `setAllocationNote(date, projectId, note)` | Note of a project row |
@@ -89,7 +90,7 @@ step), `flushNow()`.
 | `useWeekComputed(monday)` | 7 `DayComputed`, Monday first |
 | `useRangeComputed(range)` | `DayComputed` for every day of a range |
 | `useFlextimeBalance(upTo?)` | balance at the end of `upTo` (default today) |
-| `useVacationSummary(year)` | vacation account of a year |
+| `useVacationSummary(startYear?)` | vacation account of a vacation year (default: the one containing today) |
 | `useBookedIndex()` | hours booked in SAP per (date, project) |
 | `useDayBookingStatus(date)` | `'none' / 'partial' / 'booked' / 'changed'` |
 | `useWeekAllocations(segmentStart)` | week-level rows of a segment (stable empty list when none) |

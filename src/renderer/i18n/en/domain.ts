@@ -63,6 +63,7 @@ export const undo = {
   sapCancelPayout: 'Cancel monthly payout (SAP check)',
   sapRemoveCorrection: 'Delete doubled flextime correction',
   sapTakeStartValue: 'Take flextime start value from SAP',
+  sapTakeCarryOver: 'Adjust vacation carry-over (SAP check)',
   editProjectHours: 'Edit project hours',
   editProjectNote: 'Edit project note',
   clearProjectHours: 'Clear project hours',

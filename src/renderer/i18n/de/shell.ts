@@ -39,7 +39,7 @@ export const shell: Messages['shell'] = {
   flextime: 'Gleitzeit',
   flextimeTip: 'Gleitzeitsaldo am Ende des heutigen Tages',
   vacation: 'Urlaub',
-  vacationTip: 'Resturlaub in diesem Jahr (genommene und geplante Tage abgezogen)',
+  vacationTip: 'Resturlaub in diesem Urlaubsjahr (genommene und geplante Tage abgezogen)',
   vacationDaysTip:
-    'Etwa {days} Tage übrig in diesem Jahr (1 Tag = {dayHours} h), geplante Tage eingerechnet'
+    'Etwa {days} Tage übrig in diesem Urlaubsjahr (1 Tag = {dayHours} h), geplante Tage eingerechnet'
 }

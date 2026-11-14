@@ -4,13 +4,17 @@
  * is made up in a tooltip), and the difference (SAP - TimeLedger). When the
  * balance before the period differs (or TimeLedger keeps none yet), "Take as
  * start value" starts the flextime balance at the period start with SAP's
- * value - after a confirm, one undo step.
+ * value - after a confirm, one undo step. When the remaining vacation at the
+ * end differs, "Adjust carry-over" sets the carry-over of the vacation year
+ * containing the period end so both agree (confirm, one undo step); when the
+ * needed carry-over is out of range, a quiet line says why it is not offered.
  */
 import { Info } from 'lucide-react'
-import type { BalancePair, PeriodCheck } from '@shared/importers'
+import type { BalancePair, CarryOverFix, PeriodCheck } from '@shared/importers'
+import { MAX_VACATION_HC } from '@shared/rules'
 import type { IsoDate } from '@shared/types'
-import { HoursValue } from '@renderer/common'
-import { useT } from '@renderer/i18n'
+import { HoursValue, useVacationYearLabel } from '@renderer/common'
+import { useFormat, useT } from '@renderer/i18n'
 import { Button, Table, Td, Th, Tooltip, Tr } from '@renderer/ui'
 import { useSapCommands } from '../useSapCommands'
 import styles from './Sap.module.css'
@@ -26,13 +30,59 @@ function Value({ hc, missing }: { hc: number | null; missing: string }) {
   )
 }
 
+/** Label of the remaining-vacation row: info tooltip, and "Adjust carry-over" or why not. */
+function VacationLabel({ fix, periodTo }: { fix: CarryOverFix | null; periodTo: IsoDate }) {
+  const t = useT()
+  const fmt = useFormat()
+  const commands = useSapCommands()
+  const yearLabel = useVacationYearLabel()
+  const label = t('sapCheck.balances.vacation')
+  const inRange = fix !== null && Math.abs(fix.newHc) <= MAX_VACATION_HC
+  return (
+    <div className={styles.statusStack}>
+      <span className={styles.labelCell}>
+        {label}
+        <Tooltip content={t('sapCheck.balances.vacationTip')}>
+          <span
+            tabIndex={0}
+            className={styles.badgeTrigger}
+            aria-label={t('sapCheck.balances.vacationTip')}
+          >
+            <Info size={13} aria-hidden className={styles.infoIcon} />
+          </span>
+        </Tooltip>
+      </span>
+      {fix !== null && inRange && (
+        <Tooltip
+          content={t('sapCheck.balances.adjustCarryOverTip', { year: yearLabel(fix.startYear) })}
+        >
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => void commands.adjustCarryOver(fix, periodTo)}
+          >
+            {t('sapCheck.balances.adjustCarryOver')}
+          </Button>
+        </Tooltip>
+      )}
+      {fix !== null && !inRange && (
+        <span className={styles.none}>
+          {t('sapCheck.balances.carryOverTooLarge', { hours: fmt.hours(fix.newHc) })}
+        </span>
+      )}
+    </div>
+  )
+}
+
 interface BalanceRowProps {
   name: BalanceKey
   pair: BalancePair
   periodFrom: IsoDate
+  periodTo: IsoDate
+  vacationFix: CarryOverFix | null
 }
 
-function BalanceRow({ name, pair, periodFrom }: BalanceRowProps) {
+function BalanceRow({ name, pair, periodFrom, periodTo, vacationFix }: BalanceRowProps) {
   const t = useT()
   const commands = useSapCommands()
   const sapStart = name === 'flexStart' ? pair.sapHc : null
@@ -43,18 +93,7 @@ function BalanceRow({ name, pair, periodFrom }: BalanceRowProps) {
     <Tr>
       <Td>
         {name === 'vacation' ? (
-          <span className={styles.labelCell}>
-            {label}
-            <Tooltip content={t('sapCheck.balances.vacationTip')}>
-              <span
-                tabIndex={0}
-                className={styles.badgeTrigger}
-                aria-label={t('sapCheck.balances.vacationTip')}
-              >
-                <Info size={13} aria-hidden className={styles.infoIcon} />
-              </span>
-            </Tooltip>
-          </span>
+          <VacationLabel fix={pair.differs ? vacationFix : null} periodTo={periodTo} />
         ) : offerStart ? (
           <div className={styles.statusStack}>
             <span>{label}</span>
@@ -95,9 +134,12 @@ export interface SapBalancesProps {
   balances: PeriodCheck['balances']
   /** First day of the period: the start date "Take as start value" sets. */
   periodFrom: IsoDate
+  /** Last day of the period: where "Adjust carry-over" makes the remaining vacation agree. */
+  periodTo: IsoDate
+  vacationFix: CarryOverFix | null
 }
 
-export function SapBalances({ balances, periodFrom }: SapBalancesProps) {
+export function SapBalances({ balances, periodFrom, periodTo, vacationFix }: SapBalancesProps) {
   const t = useT()
   return (
     <section className={styles.block}>
@@ -119,7 +161,14 @@ export function SapBalances({ balances, periodFrom }: SapBalancesProps) {
         </thead>
         <tbody>
           {ORDER.map((name) => (
-            <BalanceRow key={name} name={name} pair={balances[name]} periodFrom={periodFrom} />
+            <BalanceRow
+              key={name}
+              name={name}
+              pair={balances[name]}
+              periodFrom={periodFrom}
+              periodTo={periodTo}
+              vacationFix={vacationFix}
+            />
           ))}
         </tbody>
       </Table>

@@ -99,3 +99,26 @@ not a rule. Decisions:
   which both include it, so the existing agreement tests stay green.
 - **A row per month, rows sorted:** a row applies until the next row; 0 h stops
   the payout. Simple to explain, and enough for "the amount can change over time".
+
+## 2026-11-14 - Vacation year starts on a set day
+
+The owner's SAP time statement grants the new yearly entitlement in September, on
+the anniversary of his entry date, not on 1 January; the day differs per employee.
+So the start of the vacation year is a setting, `settings.vacation.yearStart`
+(`{ month, day }`, default 1 January). Decisions:
+
+- **Carry-over key = the year the vacation year starts in.** With the default
+  1 January that is exactly the old meaning, so stored data needs no change and
+  every figure stays the same (tested). No format change: older settings get the
+  default through the settings deep-merge; a broken stored value counts as 1 January.
+- **29 February is not allowed** as a start: it exists in one year of four, and
+  "28 Feb or 1 Mar in other years" would be a rule nobody can see. The day select
+  offers 1-28 for February; the store action refuses it.
+- **Granted in full on the start day**, no pro-rating of a first year, and the
+  carry-over stays a stored value (no automatic carry-over from the year before):
+  SAP's carry-over includes HR decisions the app cannot know; the SAP check can set
+  it instead.
+- **Changing the start does not convert carry-over.** "Carry-over into calendar year
+  2026" and "carry-over into the vacation year starting Sep 2025" are different
+  amounts with no exact conversion. The values stay under their year key; when any
+  is stored, a confirm says to check them (the SAP check can set the right one).

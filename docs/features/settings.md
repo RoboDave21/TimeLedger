@@ -57,15 +57,24 @@ the note stays a few seconds or until the next keystroke).
    `setFlextimePayouts`; rules in `docs/features/time-rules.md`), and the **corrections** list
    ("payouts or corrections made by HR"): date, hours with sign, note, remove; **Add
    correction** adds today with 0 h and puts the cursor into the hours.
-5. **Vacation** - this year's account as tiles (Entitlement, Carry-over, Corrections
+5. **Vacation** - the current vacation year's account as tiles, titled "Vacation
+   year 2026" (start 1 January) or "Vacation year 1 Sep 2026 – 31 Aug 2027" (Entitlement, Carry-over, Corrections
    when not 0, Taken = vacation hours up to today, Planned = vacation hours after
    today, Remaining). Every tile shows hours with the unit and two decimals, exactly
    like the top-bar Vacation chip ("143.50 h"); the tiles share the row in even
    columns (wrapping on small windows). Then the yearly
-   entitlement in hours with "= 22.6 days of 8.5 h (Monday)" next to it, carry-over per
-   year (one field per year that has a carry-over, a vacation correction or a vacation
-   day, plus the current and the next year - `logic/vacationYears.ts`; 0 or empty
-   removes the year's entry), and the corrections list.
+   entitlement in hours with "= 22.6 days of 8.5 h (Monday)" next to it; **Vacation
+   year starts on** - a day and a month select (default 1 January; 29 February is not
+   offered; switching the month clamps the day, e.g. 31 -> 30), with the hint that
+   the entitlement is granted on this day and it differs per employee
+   (`sections/vacation/YearStartField.tsx`). When carry-over values are stored,
+   changing it asks first: the values stay under their year (no conversion) and
+   should be checked - the SAP check can set the right one. Then carry-over per
+   vacation year, labelled "2026" (start 1 January) or "1 Sep 2026 – 31 Aug 2027"
+   (one field per vacation year that has a carry-over, a vacation correction or a
+   vacation day, plus the current and the next one - `logic/vacationYears.ts`; 0 or
+   empty removes the entry), and the corrections list (a correction counts in the
+   vacation year of its date).
 6. **Public holidays** - year switcher (generates a missing year from the Austrian
    calendar, `ensureHolidayYears`), the list (date, name - rename in place, remove), a
    last row to add a holiday (date of that year + name; a date that is already a
@@ -116,6 +125,7 @@ the note stays a few seconds or until the next keystroke).
 | `parts/SettingsSection.tsx`, `parts/settings.module.css`                                                                                                                                                                                                                                           | Section frame (title, intro, actions), groups, shared layout                            |
 | `parts/AdjustmentList.tsx`                                                                                                                                                                                                                                                                         | Flextime / vacation corrections                                                         |
 | `sections/flextime/PayoutList.tsx` | Monthly payout rows (Settings > Flextime) |
+| `sections/vacation/YearStartField.tsx` | "Vacation year starts on" (Settings > Vacation) |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
 | `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, core time fields (`CoreTimeFields.tsx` + `.module.css`), worked example |

@@ -188,6 +188,15 @@
   width: 10rem;
 }
 
+/* Vacation year start: day and month selects. */
+.dayField {
+  width: 5rem;
+}
+
+.monthField {
+  width: 10rem;
+}
+
 .bigNumber {
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);

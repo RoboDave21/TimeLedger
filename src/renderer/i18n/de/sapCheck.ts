@@ -79,7 +79,8 @@ export const sapCheck: Messages['sapCheck'] = {
     takeTransfer: 'Gleitzeit-Korrektur von {hours} h am {day} eingetragen',
     cancelPayout: 'Auszahlung für {month} mit einer Korrektur von {hours} h aufgehoben',
     removeCorrection: 'Gleitzeit-Korrektur vom {day} gelöscht',
-    takeStartValue: 'Gleitzeit beginnt jetzt am {day} mit {hours} h'
+    takeStartValue: 'Gleitzeit beginnt jetzt am {day} mit {hours} h',
+    adjustCarryOver: 'Übertrag in das Urlaubsjahr {year} ist jetzt {hours} h'
   },
   noFix: {
     absenceConflict:
@@ -127,7 +128,7 @@ export const sapCheck: Messages['sapCheck'] = {
     flexEnd: 'Gleitzeitsaldo am Ende',
     vacation: 'Resturlaub am Ende',
     vacationTip:
-      'TimeLedger: Anspruch + Übertrag + Urlaubskorrekturen - Urlaubsstunden des Jahres bis zum Ende des Zeitraums.',
+      'TimeLedger: Anspruch + Übertrag + Urlaubskorrekturen - Urlaubsstunden des Urlaubsjahres bis zum Ende des Zeitraums.',
     notInFile: 'nicht in der Datei',
     notTracked: 'vor deinem Gleitzeit-Start',
     agrees: 'stimmt',
@@ -136,7 +137,15 @@ export const sapCheck: Messages['sapCheck'] = {
       'Setzt das Gleitzeit-Startdatum auf den ersten Tag dieses Zeitraums und den Startsaldo auf den Saldo von SAP vor dem Zeitraum.',
     confirmTitle: 'SAP-Saldo als Startwert übernehmen?',
     confirmText:
-      'Das Gleitzeit-Startdatum wird {date}, der Startsaldo {hours} h („GLZ-Saldo Vorperiode“ aus SAP). Tage vor dem {date} zählen dann nicht mehr für deinen Gleitzeitsaldo. Du kannst es rückgängig machen.'
+      'Das Gleitzeit-Startdatum wird {date}, der Startsaldo {hours} h („GLZ-Saldo Vorperiode“ aus SAP). Tage vor dem {date} zählen dann nicht mehr für deinen Gleitzeitsaldo. Du kannst es rückgängig machen.',
+    adjustCarryOver: 'Übertrag anpassen',
+    adjustCarryOverTip:
+      'Ändert den Übertrag des Urlaubsjahres {year} so, dass dein Resturlaub am Ende des Zeitraums dem „Resturlaub“ von SAP entspricht.',
+    carryOverConfirmTitle: 'Urlaubsübertrag anpassen?',
+    carryOverConfirmText:
+      'Übertrag in das Urlaubsjahr {year}: aus {old} h wird {new} h. Dein Resturlaub am {date} entspricht dann den {sap} h von SAP. Dein Urlaubsjahr beginnt am {start} (Einstellungen > Urlaub) - beginnt es in SAP an einem anderen Tag, ändere das zuerst. Du kannst es rückgängig machen.',
+    carryOverTooLarge:
+      'Nicht anpassbar: Der Übertrag müsste {hours} h sein, mehr als 999 h. Prüf den Anspruch und den Beginn des Urlaubsjahres unter Einstellungen > Urlaub.'
   },
   transfers: {
     title: 'Gleitzeit-Umbuchungen',

@@ -27,7 +27,20 @@ export {
   MAX_PAYOUT_HC
 } from './flextimePayout'
 export type { PayoutEvent } from './flextimePayout'
-export { vacationSummary, vacationRemainingAt } from './vacation'
+export {
+  vacationSummary,
+  vacationSummaryAt,
+  vacationRemainingAt,
+  MAX_VACATION_HC
+} from './vacation'
+export {
+  DEFAULT_VACATION_YEAR_START,
+  isValidYearStart,
+  vacationYearStart,
+  isCalendarVacationYear,
+  vacationYearOf,
+  vacationYearRange
+} from './vacationYear'
 export type { VacationSummary } from './vacation'
 export { planAbsenceRange, hasWorkEntries } from './absenceRange'
 export type { AbsenceRangePlan } from './absenceRange'

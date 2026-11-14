@@ -1,16 +1,16 @@
 /**
- * Settings > Vacation: yearly entitlement (also in days), carry-over per year,
- * HR corrections, and this year's account (entitlement, carry-over, taken,
- * planned, remaining).
+ * Settings > Vacation: the current vacation year's account (entitlement,
+ * carry-over, taken, planned, remaining), the yearly entitlement (also in
+ * days), the day the vacation year starts, carry-over per vacation year and HR
+ * corrections.
  */
 import { useId, useMemo } from 'react'
-import { yearOf } from '@shared/calendar'
-import { HoursValue } from '@renderer/common'
+import { MAX_VACATION_HC } from '@shared/rules'
+import { HoursValue, useVacationYearLabel } from '@renderer/common'
 import {
   updateVacationSettings,
   useAppStore,
   useSettings,
-  useToday,
   useVacationSummary
 } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
@@ -18,11 +18,9 @@ import { HoursInput, StatTile } from '@renderer/ui'
 import { AdjustmentList } from '../parts/AdjustmentList'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
 import { daysTenths, vacationYears } from '../logic/vacationYears'
+import { YearStartField } from './vacation/YearStartField'
 import blocks from '../parts/blocks.module.css'
 import styles from '../parts/settings.module.css'
-
-/** Largest entitlement or carry-over: 999 hours. */
-const MAX_VACATION_HC = 99900
 
 /** Tile values: hours with their unit, formatted like the top-bar Vacation chip. */
 const hours = (hc: number) => <HoursValue hc={hc} unit dimZero={false} />
@@ -32,9 +30,9 @@ export function VacationSection() {
   const fmt = useFormat()
   const settings = useSettings()
   const data = useAppStore((s) => s.data)
-  const today = useToday()
-  const year = yearOf(today)
-  const summary = useVacationSummary(year)
+  const summary = useVacationSummary()
+  const yearLabel = useVacationYearLabel()
+  const year = summary.startYear
   const { vacation, targetHcByWeekday } = settings
   const { days, adjustments } = data
   const years = useMemo(() => vacationYears(data, year), [days, adjustments, settings, year])
@@ -52,7 +50,9 @@ export function VacationSection() {
   return (
     <SettingsSection title={t('settings.sections.vacation')} intro={t('settings.vacation.intro')}>
       <div className={blocks.summary}>
-        <span className={styles.label}>{t('settings.vacation.summary', { year })}</span>
+        <span className={styles.label}>
+          {t('settings.vacation.summary', { year: yearLabel(year) })}
+        </span>
         <div className={blocks.tiles}>
           <StatTile
             label={t('settings.vacation.figures.entitlement')}
@@ -115,6 +115,7 @@ export function VacationSection() {
           {t('settings.vacation.entitlementHint')}
         </span>
       </div>
+      <YearStartField />
       <SettingsGroup
         title={t('settings.vacation.carryOver')}
         hint={t('settings.vacation.carryOverHint')}
@@ -122,7 +123,7 @@ export function VacationSection() {
         <div className={blocks.yearRows}>
           {years.map((y) => (
             <label key={y} className={blocks.yearRow}>
-              <span className={blocks.yearLabel}>{y}</span>
+              <span className={blocks.yearLabel}>{yearLabel(y)}</span>
               <HoursInput
                 explainRefusal
                 size="sm"
@@ -131,7 +132,7 @@ export function VacationSection() {
                 trimZeros
                 allowNegative
                 maxHc={MAX_VACATION_HC}
-                aria-label={t('settings.vacation.carryOverOf', { year: y })}
+                aria-label={t('settings.vacation.carryOverOf', { year: yearLabel(y) })}
                 onCommit={(hc) => setCarryOver(y, hc)}
               />
             </label>

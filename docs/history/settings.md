@@ -102,3 +102,13 @@ remove buttons) rather than grouped weekdays: seven short lines are easier to re
 a grouping rule, and the owner's days differ only on Friday. Same check-before-save as
 the other time rules ("A core time window must end after it starts - not saved.",
 overlaps refused). The hint says it is information only.
+
+## 2026-11-14 - Vacation year start in Settings > Vacation
+
+"Vacation year starts on" is two selects (day, month) rather than a date field: a
+date input would ask for a year that means nothing here. Switching the month clamps
+the day (31 -> 30). The summary title and the carry-over rows name a vacation year
+as "2026" when it is the calendar year and as a date range ("1 Sep 2026 – 31 Aug
+2027") otherwise, so users with the default see what they saw before. Changing the
+start while carry-over values are stored asks first and says to check them
+(see `docs/history/time-rules.md`).

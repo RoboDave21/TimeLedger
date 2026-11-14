@@ -49,9 +49,10 @@ of the queue. Packages, one sub-chat each:
 
 1. 4a monthly flextime payout + "Wochensumme" warning (items 4.3, 4.6) - done 2026-11-14; the check now offers "Als Startwert
    übernehmen" for the flextime balance
-2. 4b vacation year start (4.4) - running
+2. 4b vacation year start (4.4) - done 2026-11-14; the check now offers
+   "Übertrag anpassen" for the remaining vacation
 3. 4c small things: break window default, kind-only differences, `Ist.o.pRZ`
-   (4.2, 4.5, 4.7)
+   (4.2, 4.5, 4.7) - running
 4. With the owner in the real app: payout start, flextime start value, vacation
    year date (he enters his personal dates himself)
 5. 1a project colours + vacation / sick as an interval kind (1.1, 1.2)

@@ -169,9 +169,26 @@ the time system deducts flextime for it; the app shows it quietly and counts not
   the payout is **not** part of any day's `flexDeltaHc` or of the period figures
   (Worked / Target / Overtime, `totals.flexDeltaHc`): those describe the days
   worked; only the balance includes it.
-- **Vacation** (`vacation.ts`), per calendar year: entitlement + carry-over into the
-  year + vacation adjustments dated in the year - taken (days up to today) - planned
-  (days after today).
+- **Vacation year** (`vacationYear.ts`, `settings.vacation.yearStart`): the
+  vacation year runs from its start day (day + month, default 1 January; it
+  differs per employee, usually the entry date) to the day before the next start
+  day. With 1 September: 1 Sep 2026 - 31 Aug 2027. The yearly entitlement is
+  granted in full on the start day (no pro-rating). A vacation year is named by
+  the calendar year it **starts** in; that is also the key of its carry-over
+  (`carryOverHcByYear["2026"]` = carry-over into the vacation year starting in
+  2026). With the default 1 January this is exactly the calendar year, so data
+  stored before the setting existed means the same. 29 February is not allowed as
+  a start (it would not exist in three of four years); a missing or invalid stored
+  value counts as 1 January (`vacationYearStart`).
+- **Vacation** (`vacation.ts`), per vacation year: entitlement + carry-over into the
+  vacation year + vacation adjustments dated in it - taken (days up to today) -
+  planned (days after today) (`vacationSummary(data, startYear)`,
+  `vacationSummaryAt(data, date)` for the vacation year containing a date).
+  `vacationRemainingAt(date)` counts from the start of the vacation year containing
+  `date` up to `date` (later planned days not included) - the SAP check compares it
+  with "Resturlaub". The carry-over is a stored value, never computed from the year
+  before. The top-bar Vacation chip, Settings > Vacation and the SAP check all use
+  the vacation year containing today (or the period end).
 
 ## Files
 
@@ -187,7 +204,8 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 | `rules/range.ts` | `computeRange` (one result per calendar day) |
 | `rules/flextime.ts` | `flextimeBalance`, `flextimeSeries` |
 | `rules/flextimePayout.ts` | monthly payout: `payoutsBetween`, `payoutOfMonth`, `cleanPayouts`, `MAX_PAYOUT_HC` (+ test) |
-| `rules/vacation.ts` | `vacationSummary` |
+| `rules/vacation.ts` | `vacationSummary`, `vacationSummaryAt`, `vacationRemainingAt`, `MAX_VACATION_HC` |
+| `rules/vacationYear.ts` | vacation year: `vacationYearStart`, `isValidYearStart`, `vacationYearOf`, `vacationYearRange` (+ `vacationYear.test.ts`) |
 
 Holidays are read from `holidays.json` only. The store must call
 `ensureHolidayYear` (`src/shared/calendar/holidayLookup.ts`) for every year it shows,

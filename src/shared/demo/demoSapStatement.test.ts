@@ -31,7 +31,9 @@ describe('demo SAP statement', () => {
     expect(check!.missingPayouts).toEqual([])
     expect(check!.coreViolations).toHaveLength(1)
     expect(check!.balances.flexStart.differs).toBe(false)
-    expect(check!.balances.vacation.differs).toBe(false)
+    // One day of carry-over more in SAP: "Adjust carry-over" raises this year's 15 h by 8.5 h.
+    expect(check!.balances.vacation.differs).toBe(true)
+    expect(check!.vacationFix).toMatchObject({ startYear: 2026, oldHc: 1500, newHc: 2350 })
     const end = check!.balances.flexEnd
     expect(end.sapHc! - end.appHc!).toBe(-500 - 25 + 50)
   })

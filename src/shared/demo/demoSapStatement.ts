@@ -24,10 +24,15 @@ import { writeSapStatement } from './statementWriter'
  * differences so the cross-check has something to show: one day credited
  * 0,25 h less, one day with an extra stamping 17:10-17:40, one flextime
  * transfer the app does not have, and one core-time violation. The flextime
- * balance at the end differs by exactly these. The month-end payout of the
+ * balance at the end differs by exactly these. SAP's remaining vacation is one
+ * day (8,50 h) higher - a carry-over TimeLedger does not have, so "Adjust
+ * carry-over" has something to do. The month-end payout of the
  * demo settings is booked as SAP does ("Umbuchung: GLZ-Saldo 10,00-" on the
  * last day), so the check shows it as covered. Fictitious data only.
  */
+
+/** SAP's remaining vacation is this much higher than TimeLedger's (one day of carry-over). */
+const VACATION_GAP_HC = 850
 
 const WEEKDAY_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 const LABEL: Record<Exclude<IntervalKind, 'office'>, string> = {
@@ -165,7 +170,7 @@ export function demoSapPeriod(
     days,
     flexStartHc,
     flexEndHc: days.reduce((s, d) => s + (d.flexHc ?? 0), flexStartHc + offTable),
-    vacationRemainingHc: vacationRemainingAt(data, to, today),
+    vacationRemainingHc: vacationRemainingAt(data, to, today) + VACATION_GAP_HC,
     transfers,
     wageTypes: core
       ? [{ code: '0KZV', text: 'Kernzeitverletzung', date: core.date, hc: core.hc }]

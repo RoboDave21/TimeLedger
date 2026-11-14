@@ -5,7 +5,13 @@ import {
   type BookedIndex,
   type DayBookingStatus
 } from '@shared/booking'
-import { flextimeBalance, vacationSummary, type VacationSummary } from '@shared/rules'
+import {
+  flextimeBalance,
+  vacationSummary,
+  vacationYearOf,
+  vacationYearStart,
+  type VacationSummary
+} from '@shared/rules'
 import type { Allocation, Hc, IsoDate } from '@shared/types'
 import { useAppStore } from '../store'
 import { useDayEntry } from './useDayHooks'
@@ -28,11 +34,15 @@ export function useFlextimeBalance(upTo?: IsoDate): Hc {
   )
 }
 
-/** Vacation account of a calendar year (entitlement, taken, planned, remaining). */
-export function useVacationSummary(year: number): VacationSummary {
+/**
+ * Vacation account of the vacation year starting in `startYear` (default: the
+ * vacation year containing today) - entitlement, taken, planned, remaining.
+ */
+export function useVacationSummary(startYear?: number): VacationSummary {
   const data = useAppStore((s) => s.data)
   const today = useAppStore((s) => s.today)
   const { days, settings, holidays, adjustments } = data
+  const year = startYear ?? vacationYearOf(today, vacationYearStart(settings.vacation))
   return useMemo(
     () => vacationSummary(data, year, today),
     [days, settings, holidays, adjustments, year, today]

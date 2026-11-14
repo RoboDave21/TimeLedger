@@ -37,6 +37,7 @@ export const shell = {
   flextime: 'Flextime',
   flextimeTip: 'Flextime balance at the end of today',
   vacation: 'Vacation',
-  vacationTip: 'Vacation left this year (taken and planned days subtracted)',
-  vacationDaysTip: 'About {days} days left this year (1 day = {dayHours} h), planned days included'
+  vacationTip: 'Vacation left in this vacation year (taken and planned days subtracted)',
+  vacationDaysTip:
+    'About {days} days left in this vacation year (1 day = {dayHours} h), planned days included'
 }

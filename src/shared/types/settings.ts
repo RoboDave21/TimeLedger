@@ -57,11 +57,26 @@ export interface FlextimeSettings {
   payouts: FlextimePayout[]
 }
 
+/** A day of the year without the year: month 1-12, day 1-31 (29 Feb not allowed). */
+export interface MonthDay {
+  month: number
+  day: number
+}
+
 export interface VacationSettings {
-  /** Yearly entitlement in hours (e.g. 192.5 h = 19250). */
+  /** Yearly entitlement in hours (e.g. 192.5 h = 19250), granted in full on `yearStart`. */
   entitlementHcPerYear: Hc
-  /** Hours carried over INTO the given year, keyed by year ("2026"). */
+  /**
+   * Hours carried over INTO the vacation year that starts in the given year,
+   * keyed by that year ("2026"). With the default start (1 Jan) this is the
+   * calendar year.
+   */
   carryOverHcByYear: Record<string, Hc>
+  /**
+   * First day of the vacation year (default 1 January). Differs per employee,
+   * usually the anniversary of the entry date. Never 29 February.
+   */
+  yearStart: MonthDay
 }
 
 /** Columns of the SAP booking table, in SAP order. */

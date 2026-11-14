@@ -80,7 +80,8 @@ export const sapCheck = {
     takeTransfer: 'Flextime correction of {hours} h added on {day}',
     cancelPayout: 'Payout of {month} cancelled with a correction of {hours} h',
     removeCorrection: 'Flextime correction of {day} deleted',
-    takeStartValue: 'Flextime now starts on {day} with {hours} h'
+    takeStartValue: 'Flextime now starts on {day} with {hours} h',
+    adjustCarryOver: 'Carry-over into the vacation year {year} is now {hours} h'
   },
   noFix: {
     absenceConflict: 'TimeLedger has a whole-day absence here. Open the day to decide.',
@@ -127,7 +128,7 @@ export const sapCheck = {
     flexEnd: 'Flextime balance at the end',
     vacation: 'Remaining vacation at the end',
     vacationTip:
-      'TimeLedger: entitlement + carry-over + vacation corrections - vacation hours of the year up to the end of the period.',
+      'TimeLedger: entitlement + carry-over + vacation corrections - vacation hours of the vacation year up to the end of the period.',
     notInFile: 'not in the file',
     notTracked: 'before your flextime start',
     agrees: 'agrees',
@@ -136,7 +137,15 @@ export const sapCheck = {
       'Sets the flextime start date to the first day of this period and the start balance to SAP’s balance before the period.',
     confirmTitle: 'Take SAP’s balance as start value?',
     confirmText:
-      'The flextime start date becomes {date} and the start balance {hours} h ("GLZ-Saldo Vorperiode" from SAP). Days before {date} then no longer count for your flextime balance. You can undo it.'
+      'The flextime start date becomes {date} and the start balance {hours} h ("GLZ-Saldo Vorperiode" from SAP). Days before {date} then no longer count for your flextime balance. You can undo it.',
+    adjustCarryOver: 'Adjust carry-over',
+    adjustCarryOverTip:
+      'Changes the carry-over of the vacation year {year} so that your remaining vacation at the end of the period equals SAP’s "Resturlaub".',
+    carryOverConfirmTitle: 'Adjust the vacation carry-over?',
+    carryOverConfirmText:
+      'Carry-over into the vacation year {year}: {old} h becomes {new} h. Your remaining vacation on {date} then equals SAP’s {sap} h. Your vacation year starts on {start} (Settings > Vacation) - if SAP starts it on another day, change that first. You can undo it.',
+    carryOverTooLarge:
+      'Not adjusted: the carry-over would have to be {hours} h, more than 999 h. Check the entitlement and the start of the vacation year in Settings > Vacation.'
   },
   transfers: {
     title: 'Flextime transfers',

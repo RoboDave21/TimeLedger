@@ -77,12 +77,19 @@ describe('flextime', () => {
 describe('vacationSummary', () => {
   it('splits taken and planned and adds adjustments', () => {
     const data = sample()
-    data.settings.vacation = { entitlementHcPerYear: 19250, carryOverHcByYear: { '2026': 1700 } }
+    data.settings.vacation = {
+      entitlementHcPerYear: 19250,
+      carryOverHcByYear: { '2026': 1700 },
+      yearStart: { month: 1, day: 1 }
+    }
     data.adjustments.vacation.push(
       { id: 'v1', date: '2026-03-01', hc: 850, note: 'bonus day' },
       { id: 'v2', date: '2025-03-01', hc: 9999, note: 'other year' }
     )
     expect(vacationSummary(data, 2026, TODAY)).toEqual({
+      startYear: 2026,
+      from: '2026-01-01',
+      to: '2026-12-31',
       entitlementHc: 19250,
       carryOverHc: 1700,
       adjustmentHc: 850,

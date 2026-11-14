@@ -95,6 +95,14 @@ describe('dataStore', () => {
     )
   })
 
+  it('vacation settings saved before the vacation year start existed start on 1 January', async () => {
+    const dir = await tempDir()
+    const vacation = { entitlementHcPerYear: 15000, carryOverHcByYear: { '2026': 400 } }
+    await writeFile(join(dir, 'settings.json'), JSON.stringify({ vacation }))
+    const { settings } = await loadAll(dir, TODAY)
+    expect(settings.vacation).toEqual({ ...vacation, yearStart: { month: 1, day: 1 } })
+  })
+
   it('deepMerge keeps stored arrays whole and unknown keys', () => {
     expect(deepMerge({ a: [1, 2, 3], b: { c: 1, d: 2 } }, { a: [9], b: { c: 5, x: 1 } })).toEqual({
       a: [9],

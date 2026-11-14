@@ -1,5 +1,7 @@
-import type { DayEntry, Hc, IsoDate, StatementTransfer, TimeInterval } from '../../types'
-import type { MissingPayout, PeriodCheck } from './checkTypes'
+import { vacationRemainingAt } from '../../rules/vacation'
+import { vacationYearOf, vacationYearRange, vacationYearStart } from '../../rules/vacationYear'
+import type { AppData, DayEntry, Hc, IsoDate, StatementTransfer, TimeInterval } from '../../types'
+import type { CarryOverFix, MissingPayout, PeriodCheck } from './checkTypes'
 
 /**
  * What the fixes of the SAP check write. Nothing is written automatically:
@@ -41,4 +43,26 @@ export function payoutCancelCorrection(
   note: string
 ): { date: IsoDate; hc: Hc; note: string } {
   return { date: missing.date, hc: missing.hc, note }
+}
+
+/**
+ * "Adjust carry-over": the carry-over of the vacation year containing the
+ * period end, changed by SAP - TimeLedger so that TimeLedger's remaining
+ * vacation at the period end equals SAP's "Resturlaub". Null when SAP has no
+ * value or both agree.
+ */
+export function carryOverFix(
+  data: AppData,
+  periodEnd: IsoDate,
+  sapRemainingHc: Hc | null,
+  today: IsoDate
+): CarryOverFix | null {
+  if (sapRemainingHc === null) return null
+  const gap = sapRemainingHc - vacationRemainingAt(data, periodEnd, today)
+  if (gap === 0) return null
+  const start = vacationYearStart(data.settings.vacation)
+  const startYear = vacationYearOf(periodEnd, start)
+  const { from, to } = vacationYearRange(startYear, start)
+  const oldHc = data.settings.vacation.carryOverHcByYear[String(startYear)] ?? 0
+  return { startYear, from, to, oldHc, newHc: oldHc + gap, sapHc: sapRemainingHc }
 }

@@ -201,6 +201,8 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Adjustment / correction | Korrektur |
 | Entitlement | Anspruch |
 | Carry-over | Übertrag |
+| Vacation year / Vacation year starts on | Urlaubsjahr / Urlaubsjahr beginnt am |
+| Adjust carry-over (SAP check) | Übertrag anpassen |
 | Taken / Planned / Remaining | Verbraucht / Geplant / Rest |
 | Start balance | Startsaldo |
 | Categories: Cost center, Development, Execution, Offers, Other | Kostenstelle, Entwicklung, Ausführung, Angebote, Sonstiges |

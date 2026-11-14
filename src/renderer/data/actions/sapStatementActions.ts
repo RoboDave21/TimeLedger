@@ -57,3 +57,18 @@ export function takeSapStartValue(startDate: IsoDate, startBalanceHc: Hc): boole
     'sapTakeStartValue'
   )
 }
+
+/**
+ * Sets the carry-over into the vacation year starting in `startYear` (from the
+ * SAP check: so the remaining vacation at a period end equals SAP's). 0 removes it.
+ */
+export function takeSapCarryOver(startYear: number, carryOverHc: Hc): boolean {
+  if (!Number.isInteger(startYear)) throw new Error(`Invalid year: ${startYear}`)
+  assertHc(carryOverHc, 'Carry-over', true)
+  return updateSettings((s) => {
+    const next = { ...s.vacation.carryOverHcByYear }
+    if (carryOverHc === 0) delete next[String(startYear)]
+    else next[String(startYear)] = carryOverHc
+    return { ...s, vacation: { ...s.vacation, carryOverHcByYear: next } }
+  }, 'sapTakeCarryOver')
+}

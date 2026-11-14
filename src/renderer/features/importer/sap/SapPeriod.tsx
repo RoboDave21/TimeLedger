@@ -114,7 +114,12 @@ export function SapPeriod({ check, initial }: SapPeriodProps) {
         </p>
         {beforeLine}
         {model.rows.length > 0 && <SapDayTable rows={model.rows} />}
-        <SapBalances balances={check.balances} periodFrom={check.from} />
+        <SapBalances
+          balances={check.balances}
+          periodFrom={check.from}
+          periodTo={check.to}
+          vacationFix={check.vacationFix}
+        />
         {(check.transfers.length > 0 || check.missingPayouts.length > 0) && (
           <SapTransfers transfers={check.transfers} missingPayouts={check.missingPayouts} />
         )}
