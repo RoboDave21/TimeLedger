@@ -4,7 +4,7 @@
  * current week; for a week split by the month boundary a quiet link to its
  * other part ("28 - 30 Sep in September"); the over-assignment badge when
  * the segment has more hours on projects than worked; the amber note when it
- * changed after booking; "Like last week" and the week menu. The week's
+ * changed after booking; the week menu. The week's
  * figures (worked, overtime, share) stand in the grid's Total column.
  */
 import { ChevronRight } from 'lucide-react'
@@ -13,7 +13,6 @@ import { useLanguage, useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import { otherHalf, segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { ChangedMark } from './ChangedMark'
-import { LikeLastWeekButton } from './LikeLastWeekButton'
 import { OverBadge } from './OverBadge'
 import type { WeekModel } from './useWeekModel'
 import { WeekMenu } from './WeekMenu'
@@ -63,7 +62,6 @@ export function WeekHeader({ model, current, onToggle }: WeekHeaderProps) {
         )}
         <ChangedMark status={summary.booking} withText />
         <span className={styles.actions}>
-          <LikeLastWeekButton model={model} />
           <WeekMenu segment={model.segment} />
         </span>
       </span>

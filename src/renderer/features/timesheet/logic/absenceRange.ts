@@ -1,11 +1,12 @@
 /**
- * "Absence for several days" in the day panel: the open day is the first day,
- * the user picks the last one ("until"). The range may not end before the open
+ * "Several days" of a whole-day absence in the day panel: the open day is the
+ * first day, the user picks the last one ("until"). The range may not end before the open
  * day and may span at most MAX_ABSENCE_RANGE_DAYS calendar days (enough for a
  * long vacation, small enough that a typo in the year does not fill months).
  */
-import { addDays } from '@shared/calendar'
-import type { IsoDate } from '@shared/types'
+import { addDays, weekdayIndex } from '@shared/calendar'
+import type { IsoDate, Language } from '@shared/types'
+import { formatFor } from '@renderer/i18n'
 
 /** Longest range in calendar days, the open day included (six weeks). */
 export const MAX_ABSENCE_RANGE_DAYS = 42
@@ -23,4 +24,15 @@ export function absenceRangeProblem(from: IsoDate, until: IsoDate): AbsenceRange
   if (until < from) return 'before'
   if (until > latestUntil(from)) return 'tooLong'
   return null
+}
+
+/** "Mon 9 Nov" / "Mo 9. Nov"; with `comma` "Mon, 9 Nov" / "Mo, 9. Nov". */
+export function rangeDayText(lang: Language, date: IsoDate, comma = false): string {
+  const f = formatFor(lang)
+  return `${f.weekdayShort(weekdayIndex(date))}${comma ? ',' : ''} ${f.dayAndMonth(date)}`
+}
+
+/** "Tue 10 Nov, Wed 11 Nov" - the days a range skipped. */
+export function rangeDayList(lang: Language, dates: readonly IsoDate[]): string {
+  return dates.map((d) => rangeDayText(lang, d)).join(', ')
 }

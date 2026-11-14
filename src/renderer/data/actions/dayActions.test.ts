@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { iv } from '@shared/demo'
 import { getDayEntry } from '@shared/rules'
-import { useHistoryStore } from '../history'
+import { undo, useHistoryStore } from '../history'
 import { getData } from '../store'
 import { setupStore } from '../testSetup'
 import {
@@ -14,6 +14,7 @@ import {
   applyDayEntries,
   setAbsence,
   setAbsenceRange,
+  setWholeDayAbsence,
   setDayNote,
   setIntervals,
   setWorkedOverride,
@@ -71,27 +72,50 @@ describe('day actions', () => {
 
   it('setAbsenceRange skips weekends and holidays and is one undo step', () => {
     // 2026-12-07..13: Tue 8th is a public holiday, 12th/13th weekend
-    const count = setAbsenceRange({ from: '2026-12-07', to: '2026-12-13' }, { type: 'vacation' })
-    expect(count).toBe(4)
+    const plan = setAbsenceRange({ from: '2026-12-07', to: '2026-12-13' }, 'vacation')
+    expect(plan.days).toHaveLength(4)
     const dates = Object.keys(getData().days['2026']).sort()
     expect(dates).toEqual(['2026-12-07', '2026-12-09', '2026-12-10', '2026-12-11'])
     expect(useHistoryStore.getState().past).toHaveLength(1)
     expect(useHistoryStore.getState().past[0].label).toBe('setAbsenceRange')
   })
 
-  it('setAbsenceRange keeps clock times and project hours', () => {
+  it('setAbsenceRange skips days with clock times or project hours and changes nothing there', () => {
     setIntervals('2026-12-09', [iv('08:00', '10:00')])
-    setAllocation('2026-12-09', 'prj-a', 150)
-    setAbsenceRange({ from: '2026-12-09', to: '2026-12-10' }, { type: 'vacation' })
-    const day = getData().days['2026']['2026-12-09']
-    expect(day.absence).toEqual({ type: 'vacation' })
-    expect(day.intervals).toHaveLength(1)
-    expect(day.allocations).toEqual([{ projectId: 'prj-a', hc: 150 }])
+    setAllocation('2026-12-10', 'prj-a', 150)
+    setAbsence('2026-12-11', { type: 'sick' })
+    const plan = setAbsenceRange({ from: '2026-12-09', to: '2026-12-11' }, 'vacation')
+    expect(plan.skipped).toEqual(['2026-12-09', '2026-12-10'])
+    expect(plan.replaced).toEqual(['2026-12-11'])
+    expect(entry('2026-12-09')?.absence).toBeUndefined()
+    expect(entry('2026-12-10')?.absence).toBeUndefined()
+    expect(entry('2026-12-11')?.absence).toEqual({ type: 'vacation' })
+    undo()
+    expect(entry('2026-12-11')?.absence).toEqual({ type: 'sick' })
   })
 
   it('setAbsenceRange on a weekend only does nothing', () => {
-    expect(setAbsenceRange({ from: '2026-12-12', to: '2026-12-13' }, { type: 'sick' })).toBe(0)
+    expect(setAbsenceRange({ from: '2026-12-12', to: '2026-12-13' }, 'sick').days).toEqual([])
     expect(useHistoryStore.getState().past).toHaveLength(0)
+  })
+
+  it('setWholeDayAbsence removes times, project hours and the override in one undo step', () => {
+    setIntervals(DAY, [iv('08:00', '12:00')])
+    setAllocation(DAY, 'prj-a', 200)
+    setWorkedOverride(DAY, 500)
+    setDayNote(DAY, 'keep me')
+    const before = entry()
+    expect(setWholeDayAbsence(DAY, 'vacation')).toBe(true)
+    expect(entry()).toEqual({
+      date: DAY,
+      intervals: [],
+      allocations: [],
+      absence: { type: 'vacation' },
+      note: 'keep me'
+    })
+    expect(useHistoryStore.getState().past.at(-1)?.label).toBe('wholeDayAbsence')
+    undo()
+    expect(entry()).toEqual(before)
   })
 
   it('allocations: set, merge duplicates, note, remove', () => {

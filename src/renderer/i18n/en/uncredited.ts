@@ -9,7 +9,8 @@ export const uncredited = {
   linkTip: 'Worked outside the frame time {frame}, not credited. Click to see the days.',
   explain:
     'Worked outside the frame time {frame} and not credited by the time system, one line per day. The automatic break deduction is not part of this.',
-  settledHint: 'Days whose worked hours you entered by hand count as settled and are not listed.',
+  settledHint:
+    'Days whose worked hours were taken from the time system count as settled and are not listed.',
   frameStartOnly: 'from {time}',
   frameEndOnly: 'until {time}',
   columns: {

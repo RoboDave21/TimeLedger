@@ -11,8 +11,6 @@ export { summarizeSegment, summarizeSegmentDays, sharePct } from './segmentSumma
 export type { SegmentSummary, SegmentDaysInput, SegmentProjectHours } from './segmentSummary'
 export { combineSegments, summarizeMonth, monthMark } from './allocationSummary'
 export type { PeriodSummary, MonthSummary, MonthMark } from './allocationSummary'
-export { planLikeLastWeek, likeLastWeekSource, roundToStep, STEP_HC } from './likeLastWeek'
-export type { LikeLastWeekInput, LikeLastWeekSource } from './likeLastWeek'
 export { fillDayAmount, fillWeekAmount } from './fill'
 export {
   assignProjectColors,

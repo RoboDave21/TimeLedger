@@ -41,8 +41,9 @@ a call that would change nothing returns `false` and records no undo step.
 | `updateDay(date, updater, label?)` | General day update; an entry that ends up empty is removed |
 | `setIntervals(date, intervals)` | Clock intervals, stored sorted by start |
 | `setAbsence(date, absence?)` | Whole/partial day absence; `undefined` clears |
-| `setAbsenceRange(range, absence?)` | Same for every day with target > 0 (skips weekends, holidays); one undo step |
-| `setWorkedOverride(date, hc?)` | Manual worked hours; `undefined` returns to the rules |
+| `setAbsenceRange(range, type)` -> plan | Whole-day absence on the working days of a range (`planAbsenceRange`: weekends and holidays left out, days with clock times or project hours skipped, another absence replaced); one undo step; returns the applied plan (`days`, `skipped`, `replaced`, `hc`) |
+| `setWholeDayAbsence(date, type)` | Makes a day a whole-day absence: removes its clock times, project hours and worked hours from the time system; one undo step (`wholeDayAbsence`) that restores everything |
+| `setWorkedOverride(date, hc?)` | Worked hours as the time system credited them; `undefined` returns to the rules (the day panel only offers the reset) |
 | `setDayNote(date, note)` | Day comment; empty removes it |
 | `setAllocation(date, projectId, hc)` | Project hours of a day; 0 removes; duplicate rows are merged |
 | `setAllocationNote(date, projectId, note)` | Note of a project row |
@@ -52,7 +53,6 @@ a call that would change nothing returns `false` and records no undo step.
 | `setWeekAllocationNote(segmentStart, projectId, note)` | Note of a week-level row |
 | `clearWeekAllocations(segmentStart)` | Removes the segment's week-level rows (day hours stay) |
 | `fillWeekRemaining(segmentStart, projectId)` | Adds the segment's whole rest as week-level hours; returns the hours added |
-| `applyLikeLastWeek(segmentStart)` | Replaces the segment's week-level hours with the previous ISO week's project shares (day hours stay); one undo step; returns the plan |
 | `applyDayEntries(entries, label)` | Bulk replace for imports; one undo step, any years |
 | `applyLegacyImport(result, options)` -> plan or null | Old Excel workbook: projects, days, holidays, profile, flextime start as one undo step (`importWorkbook`); `planLegacyImportNow`, `defaultLegacyImportOptions`, `isEmptyLegacyPlan` for the preview |
 | `addProject(input)` -> id, `updateProject`, `setProjectStatus`, `togglePinned` | Projects |

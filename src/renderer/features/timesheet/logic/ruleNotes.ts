@@ -85,7 +85,7 @@ export function breakNote(
  * Uncredited time: credited work outside the frame time, split into before
  * the frame start and after the frame end ("Uncredited time: 13 min after
  * 19:00"). Uses the pieces of the day rules - the same ones the period list
- * of uncredited time shows. A day with worked hours entered by hand also
+ * of uncredited time shows. A day with worked hours from the time system also
  * says that it counts as settled. Empty when nothing was cut.
  */
 export function frameCutNotes(lang: Language, day: DayComputed, rules: TimeRules): RuleNote[] {

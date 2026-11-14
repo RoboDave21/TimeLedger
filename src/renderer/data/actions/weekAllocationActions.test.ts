@@ -6,7 +6,6 @@ import { setupStore } from '../testSetup'
 import { fillRemaining } from './allocationActions'
 import { deleteProject } from './projectActions'
 import {
-  applyLikeLastWeek,
   clearWeekAllocations,
   fillWeekRemaining,
   setWeekAllocation,
@@ -77,26 +76,6 @@ describe('week-level allocation actions', () => {
     // Monday has 8 h of its own rest, the segment only 3 h.
     expect(fillRemaining('2026-11-09', 'prj-a')).toBe(300)
     expect(fillRemaining('2026-11-09', 'prj-a')).toBe(0)
-  })
-
-  it('"Like last week" replaces the week-level hours in one undo step', () => {
-    setWeekAllocation(WEEK, 'prj-b', 300)
-    const plan = applyLikeLastWeek(WEEK)
-    // Shares of last week's 16 h: prj-a 6 h, prj-b 2 h (archived skipped) -> this week's 16 h.
-    expect([...plan]).toEqual([
-      ['prj-a', 600],
-      ['prj-b', 200]
-    ])
-    expect(week()).toEqual([
-      { projectId: 'prj-a', hc: 600 },
-      { projectId: 'prj-b', hc: 200 }
-    ])
-    // Day hours stay.
-    expect(getData().days['2026']['2026-11-10'].allocations).toEqual([
-      { projectId: 'prj-a', hc: 100 }
-    ])
-    undo()
-    expect(week()).toEqual([{ projectId: 'prj-b', hc: 300 }])
   })
 
   it('refuses to delete a project used by week-level hours', () => {

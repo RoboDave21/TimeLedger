@@ -142,7 +142,6 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Total | Summe |
 | 0.5 over | 0,5 zu viel |
 | More hours assigned than worked | Mehr Stunden zugewiesen als gearbeitet |
-| Like last week | Wie letzte Woche |
 | Add project | Projekt hinzufügen |
 | Recent | Zuletzt verwendet |
 | booked / not booked | gebucht / nicht gebucht |
@@ -151,6 +150,16 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Weekends | Wochenende |
 | Note | Notiz |
 | Times | Zeiten |
+| What was this day? (day panel) | Was war an diesem Tag? |
+| Worked (the answer, a verb) | Gearbeitet |
+| Whole day vacation | Ganzer Tag Urlaub |
+| Vacation account / flextime account | Urlaubskonto / Gleitzeitkonto |
+| 4.25 h are missing on the target | Es fehlen 4,25 h auf das Soll |
+| Enter as vacation / Enter as sick | Als Urlaub eintragen / Als Krank eintragen |
+| Enter vacation (several days) | Urlaub eintragen |
+| Working day(s) | Arbeitstag(e) |
+| Taken from the time system (`workedOverrideHc`) | Vom Zeitsystem übernommen |
+| reset | zurücksetzen |
 | Add interval | Zeitraum hinzufügen |
 | Saved / Saving... | Gespeichert / Speichert... |
 | Undo / Redo | Rückgängig / Wiederholen |

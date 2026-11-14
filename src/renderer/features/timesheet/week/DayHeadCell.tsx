@@ -2,7 +2,8 @@
  * One day in the header rows of an expanded week, five lines that sit on the
  * header rows (CSS subgrid) so they share their baselines with the row
  * labels: weekday and date; the day's worked hours as the one prominent
- * number (or the holiday name); its overtime; a mini split bar by project;
+ * number (or the holiday name, or the name of a whole-day absence -
+ * a part-day absence keeps the hours and shows its badge); its overtime; a mini split bar by project;
  * badges for what the day is besides plain office work ("Home office",
  * "Vacation", ...). Small icons: a warning for broken clock times, a note,
  * and one quiet rule mark (logic/dayMark.ts): a cup when the break rule
@@ -20,7 +21,8 @@ import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { setIntervals } from '@renderer/data'
 import { holidayDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, SplitBar, Tooltip } from '@renderer/ui'
-import { dayBadges } from '../logic/dayKinds'
+import { ABSENCE_KIND, absenceLabel, dayBadges } from '../logic/dayKinds'
+import { dayChoiceOf } from '../logic/dayChoice'
 import { dayDetailLines, dayOvertimeHc, dayProblems } from '../logic/dayTexts'
 import { newInterval } from '../logic/intervals'
 import { dayMark } from '../logic/dayMark'
@@ -74,6 +76,10 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
     } else openDayPanel(d.date)
   }
   const name = d.holiday ? holidayDisplayName(d.holiday, lang) : null
+  // A whole-day absence is named where the hours would be (no badge twice).
+  const choice = dayChoiceOf(entry)
+  const wholeDay = choice !== 'worked' && d.workOnlyHc === 0 && !name ? choice : null
+  const badges = dayBadges(entry).filter((k) => !wholeDay || k !== ABSENCE_KIND[wholeDay])
   const segments = (entry?.allocations ?? []).map((a) => ({
     key: a.projectId,
     value: a.hc,
@@ -135,6 +141,8 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
               <HoursValue hc={d.workOnlyHc} trimZeros dimZero={false} />
             ) : name ? (
               <span className={styles.name}>{name}</span>
+            ) : wholeDay ? (
+              <span className={styles.name}>{absenceLabel(lang, wholeDay)}</span>
             ) : empty ? (
               <span className={styles.dash}>–</span>
             ) : null}
@@ -153,7 +161,7 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
             )}
           />
           <span className={styles.lineBadges}>
-            <DayKindBadges kinds={dayBadges(entry)} />
+            <DayKindBadges kinds={badges} />
           </span>
         </button>
       </Tooltip>

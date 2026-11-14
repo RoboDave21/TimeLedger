@@ -1,6 +1,7 @@
 /**
- * The day panel: a non-modal drawer on the right for everything about one day
- * (times, absence, how the worked hours came about, note). It stays open while
+ * The day panel: a non-modal drawer on the right for everything about one day:
+ * "What was this day?" (worked with its clock times, or a whole-day absence),
+ * how the figures came about (result), note. It stays open while
  * the user clicks other days; previous / next buttons step through the days.
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -12,10 +13,9 @@ import { Button, confirm, Drawer, IconButton } from '@renderer/ui'
 import { dayBadges } from '../logic/dayKinds'
 import { closeDayPanel, openDayPanel, useTimesheetUi } from '../state/timesheetUi'
 import { DayKindBadges } from '../week/DayKindBadges'
-import { DayAbsenceSection } from './DayAbsenceSection'
+import { DayChoiceSection } from './DayChoiceSection'
 import { DayNoteSection } from './DayNoteSection'
 import { DayResultSection, NO_INTERVALS } from './DayResultSection'
-import { DayTimesSection } from './DayTimesSection'
 import styles from './DayPanel.module.css'
 
 /**
@@ -123,8 +123,7 @@ function DayPanelContent({ date }: { date: IsoDate }) {
       }
     >
       <div className={styles.body}>
-        <DayTimesSection key={`times-${date}`} date={date} entry={entry} autoFocus={focusTimes} />
-        <DayAbsenceSection key={`absence-${date}`} date={date} entry={entry} day={day} />
+        <DayChoiceSection date={date} entry={entry} day={day} focusTimes={focusTimes} />
         <DayResultSection
           key={`result-${date}`}
           date={date}

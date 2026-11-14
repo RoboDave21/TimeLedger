@@ -387,3 +387,55 @@ points and what was done:
 - Day panel: the frame notes use the new term ("Uncredited time: 15 min before
   06:45"); a settled day (hours entered by hand) says it is not counted; a muted "Core
   time not covered: 13:30-13:52" comes last.
+
+## 2026-11-14 - Week table back to a calm grid; absences asked as "What was this day?"
+
+Owner feedback on the week-card redesign (he keeps the cards and the labelled
+figures):
+
+- **No box around every cell.** "These little boxes - I liked the previous design
+  much better. It looked a bit like an Excel table, but at least without a frame
+  around every single cell." Hour cells have no frame at rest again; hairlines
+  between the day columns and the rows make the table. Hover and focus still show the
+  field.
+- **White means "type here"** (his rule since the grey "Whole week": "where I can type,
+  it is white"). Project rows x days and "Whole week" stay white; the header figure
+  rows, "Total", the rest row and other-month days get the read-only tint. Header rows
+  tinted (like a table header) rather than white, so the white block has a clear
+  edge at the top as well. Today and weekend tints stay across all rows, as in the
+  design he preferred.
+- **Sums on the same line.** "In the Total column the week's sum is not at the same
+  horizontal height as the sums of each day." Cause: the Total cells are size
+  containers (for the over badge), and containment silently turns a subgrid into a
+  normal grid, so the Total header cell had its own rows. The header cell now resets
+  `container-type`; baselines measured equal at 1024 / 1280 / 1920, weekends on/off,
+  panel open/closed.
+- **"Like last week" removed** ("I will never book my hours like last week"): button,
+  action, plan logic, texts, tests and docs.
+- **Day panel absences** ("not intuitive at all"): choosing vacation while times were
+  entered silently turned all worked hours into overtime; the "part of the day" field
+  and "Several days..." were not understood; the override field ("the time system
+  credited something else") was not understood either. Approved concept: one
+  question "What was this day?" with Worked / Vacation / Sick / Flextime off.
+  Part-day absences come only from a quiet missing-hours note ("4.25 h are missing on
+  the target", Enter as vacation / sick) - vacation and flextime work the same for
+  part of a day, only the account differs, and missing hours already go to flextime
+  without any entry, so part-day flextime is no longer offered (old values stay
+  readable and removable). A whole-day absence on a day with times or project hours
+  asks first and names them; one undo step restores everything. Old data with both is
+  never changed on load: it is shown with a note and a delete button.
+- **Several days** is always visible under a whole-day absence with a preview (days,
+  hours, remaining vacation) and now skips days with times or project hours instead of
+  putting an absence on top of them (same rule for preview and action:
+  `planAbsenceRange` in `@shared/rules`). "Until" starts at the open day (the owner's
+  concept), not at the Friday.
+- **Override field removed** from the panel; a later cross-check of the time
+  system's statement will set `workedOverrideHc`. Existing values are shown as "Taken
+  from the time system" with a reset; texts that said "entered by hand" now say
+  "taken from the time system".
+- **Decisions he might see differently:** the missing-hours note also appears for
+  small gaps (e.g. 0.37 h on a normal short day) - the rule has no threshold; the
+  right-click menu's Vacation / Sick / Flextime off asks the same question as the
+  panel; confirming also removes worked hours taken from the time system; a
+  whole-day absence day shows its name in the week instead of a badge and no rest
+  figure.

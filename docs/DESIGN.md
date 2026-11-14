@@ -40,14 +40,17 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   label ("Worked 40.45 h", "Overtime +1.95", "70% on projects"; timesheet week
   lines) instead of a column header far away. Where room is short, labels drop in a
   sensible order; numbers never do.
-- **Editable looks like a field, read-only looks like text.** Every value the user
-  can type into shows as a field at rest (field background, a quiet border; hover and
-  focus clearly stronger) - never only on hover, and never on a grey tint that
-  suggests "read-only". Read-only values (sums, rests, computed figures) are plain
-  text and never look like fields. A column of sums next to input columns gets a
-  clear divider and may carry a subtle read-only tint (`--color-surface-muted`);
-  timesheet: "Whole week" is an input column, "Total" a sum column. Keep many fields
-  calm: thin borders, compact height, no lines between the input columns.
+- **In tables: white means "type here", no boxes per cell.** Editable cells are
+  plain surface cells (white in the light theme) on a thin hairline grid - like a
+  calm spreadsheet, never a frame around each cell; at rest an editable cell shows
+  no border, hover shows the field border and focus the focus ring. Read-only values
+  (sums, rests, computed figures, header figures, cells that cannot be edited) sit
+  on the read-only tint `--color-surface-readonly`, so the editable cells form one
+  clearly bounded white block. An input column is never tinted; a column of sums
+  next to input columns gets a clear divider (input border colour). Timesheet:
+  project rows x days and "Whole week" are the white block; the header figures,
+  "Total", the rest row and days of another month are tinted. Outside tables, single
+  inputs keep the normal field look (border at rest).
 - **Over-assignment is the one alarm.** More hours on projects than worked must never
   be booked. It is the only thing shown as a **filled danger badge** (light text on
   `--color-danger-solid`, medium weight, alert icon, "0.5 over", tooltip "More hours
@@ -62,7 +65,10 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   Percentages are whole numbers.
 - **Make the best shortcut visible.** Show the key where the action happens (the
   `R` hint next to "Rest 0.8" in an empty hour cell) or put the action on a
-  visible button ("Like last week") instead of hiding it in a menu.
+  visible button instead of hiding it in a menu.
+- **Ask before something silently changes what the user entered.** When one choice
+  would make other entries meaningless (a whole-day absence on a day with clock
+  times), name what is there and ask; never delete or reinterpret on the way.
 
 ## Tokens (`ui/styles/tokens.css`)
 
@@ -70,7 +76,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 
 | Group | Variables |
 | ----- | --------- |
-| Surfaces | `--color-bg` (behind cards, sidebar), `--color-surface` (cards, inputs), `--color-surface-raised` (floating), `--color-surface-muted` (table header), `--color-surface-sunken` (wells, tracks), `--color-hover`, `--color-pressed` (overlays for hover/press), `--color-backdrop` |
+| Surfaces | `--color-bg` (behind cards, sidebar), `--color-surface` (cards, inputs), `--color-surface-raised` (floating), `--color-surface-muted` (table header, quiet notes), `--color-surface-sunken` (wells, tracks), `--color-surface-readonly` (read-only cells next to editable ones; a step darker than the surface in both themes), `--color-hover`, `--color-pressed` (overlays for hover/press), `--color-backdrop` |
 | Lines | `--color-border` (hairlines), `--color-border-strong` (input borders), `--border-hairline` (shorthand) |
 | Text | `--color-text`, `--color-text-muted` (secondary), `--color-text-subtle` (captions, placeholders), `--color-text-disabled` |
 | Accent | `--color-accent` (+ `-hover`, `-pressed`), `--color-accent-contrast` (text on accent), `--color-accent-fg` (accent text/icons), `--color-accent-bg` (selected rows, active nav), `--color-accent-border`, `--color-focus` |
@@ -175,7 +181,7 @@ screens follow the same rules - consistency matters more than variety.
 | `ClockInput` | entering a clock time (`ClockMinutes`) | same as HoursInput | durations |
 | `Checkbox` | on/off inside forms and lists | `checked`, `onChange(bool)`, `label`, `indeterminate` | settings that apply at once (Switch) |
 | `Switch` | settings that apply immediately | `checked`, `onChange`, `label` | choices confirmed by a Save button |
-| `SegmentedControl` | 2-5 exclusive options, all visible | `value`, `onChange`, `options` (`icon`, `iconOnly`), `aria-label` | navigation between sections (Tabs) |
+| `SegmentedControl` | 2-5 exclusive options, all visible; the track is exactly as wide as its options (never stretched) | `value`, `onChange`, `options` (`icon`, `iconOnly`), `aria-label` | navigation between sections (Tabs) |
 | `Tabs` | sections within one screen | `value`, `onChange`, `tabs` (`badge`), `idPrefix` | switching screens (sidebar) |
 | `Field` | label + one control + hint/error | `label`, `hint`, `error`, `optional`, `inline` | groups of controls (use a heading) |
 | `Combobox` | searchable picker in a popover | `getGroups(query)`, `getKey`, `renderItem`, `onSelect`, `trigger`, `footerAction` | projects (ProjectPicker does it) |
@@ -193,7 +199,7 @@ screens follow the same rules - consistency matters more than variety.
 | `Tooltip` | short hint on hover/focus | `content`, `shortcut`, `placement`, `describe` | essential info (not seen on touch/SR) |
 | `Popover` | small anchored panel | `open`, `onClose`, `anchor` (element or point), `placement`, `initialFocus` | forms with many fields (Modal/Drawer) |
 | `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon`, `shortcut`, `tone: 'danger'`, `disabled`, `{ type: 'separator' }`; closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
-| `Modal` | blocking dialog | `open`, `onClose`, `title`, `description`, `footer`, `size` sm/md/lg; mark first field `data-autofocus` | yes/no questions (`confirm`), side editing (Drawer) |
+| `Modal` | blocking dialog (footer buttons wrap when their labels are long) | `open`, `onClose`, `title`, `description`, `footer`, `size` sm/md/lg; mark first field `data-autofocus` | yes/no questions (`confirm`), side editing (Drawer) |
 | `Drawer` | side panel next to a list | `open`, `onClose`, `title`, `subtitle`, `footer`, `width`, `modal` (default false) | |
 | `confirm()` | yes/no question, returns `Promise<boolean>` | `title`, `message`, `confirmLabel`, `cancelLabel`, `tone: 'danger'` | when undo exists - prefer acting + toast with Undo |
 | `toast.*` | short feedback after an action | `toast.success/error/info(text, { action, duration })` | errors the user must fix (Banner/Field error) |

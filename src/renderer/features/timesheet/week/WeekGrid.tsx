@@ -113,6 +113,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
       ))}
       <RestRow
         visible={visible}
+        entries={model.visibleEntries}
         inSegment={visibleInSegment}
         summary={model.summary}
         colClasses={colClasses}

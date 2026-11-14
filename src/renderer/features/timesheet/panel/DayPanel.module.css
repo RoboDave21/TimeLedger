@@ -50,19 +50,81 @@
   font-size: var(--text-sm);
 }
 
-.partial {
-  width: 96px;
+/* A part-day absence: "Vacation [4.25] h  x". */
+.partLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-/* "Several days...": the until date and its buttons. */
+.partLabel {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.partial {
+  width: 72px;
+}
+
+.unit {
+  margin-left: calc(-1 * var(--space-1));
+  color: var(--color-text-muted);
+}
+
+/*
+ * Quiet information with a choice (hours missing on the target; old data with
+ * a whole-day absence and times): neutral, never a warning colour.
+ */
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.missingText {
+  margin: 0;
+  color: var(--color-text);
+}
+
+/* "Whole day vacation · 8.50 h from the vacation account" */
+.meaning {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+/* Several days of a whole-day absence: "from Mon, 9 Nov until [date]", preview, button. */
 .range {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
+.rangeLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
 .rangeDate {
   width: 150px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.previewMain {
+  margin: 0;
+  color: var(--color-text);
 }
 
 .subtitleText {

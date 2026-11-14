@@ -66,16 +66,7 @@ export const timesheet = {
     clearMessage:
       'The hours assigned to projects in this week - on single days and for the week as a whole - are removed. Clock times and absences stay. You can undo this with Ctrl+Z.',
     clearConfirm: 'Clear allocations',
-    book: 'Book this week',
-    likeLastWeek: 'Like last week',
-    likeLastWeekReason: 'Like last week ({reason})',
-    likeLastWeekTip: "Assigns last week's project shares to this week as whole-week hours",
-    noLastWeekHours: 'Last week has no hours on active projects',
-    noWorkedHours: 'This week has no worked hours yet',
-    replaceTitle: 'Replace the week hours of {week}?',
-    replaceMessage:
-      "The {hours} h assigned to the week as a whole are replaced by last week's split. Hours on single days stay. You can undo this with Ctrl+Z.",
-    nothingToAssign: 'Nothing to assign in {week} - all worked hours are on projects'
+    book: 'Book this week'
   },
   booking: {
     changed: 'Changed after booking - book again',

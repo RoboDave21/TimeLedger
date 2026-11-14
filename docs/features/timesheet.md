@@ -69,6 +69,8 @@ absence".
   visit (`paidAbsence`), Flextime off (`flextime`).
 - Whole-day / partial absence: Vacation (`vacation`), Sick (`sick`), Flextime off
   (`flextime`). "Other absence" (`otherPaid`) can only be cleared, not newly chosen.
+  The day panel offers part-day absences only as Vacation or Sick (through the
+  missing-hours note); a stored part-day flextime stays readable and removable.
 - Each day in the week grid shows a small quiet badge for everything that is not plain
   office work ("Home office", "Vacation", "Sick", "Flextime off", "Doctor's visit",
   several if they apply; `dayBadges`). A plain office day has none. The same badges
@@ -124,20 +126,24 @@ when the list is narrow).
     link to the other part ("28 - 30 Sep in September" - switches to that month, opens
     that part and highlights its first day); "this week"; the over badge when the
     segment is over-assigned; the amber "Changed after booking" (icon and short text);
-    **Like last week** and a menu (*Clear all allocations of this week* - asks first;
-    *Book this week* - opens Booking on that ISO week:
-    `goTo('booking', { date: segment start, periodKind: 'week' })`).
+    and a menu (*Clear all allocations of this week* - asks first; *Book this week* -
+    opens Booking on that ISO week:
+    `goTo('booking', { date: segment start, periodKind: 'week' })`). There is no
+    "Like last week" any more (removed 2026-11-14: the owner never books like that).
   - Columns: project label | one per day of the segment | **Whole week** | **Total**.
-    No lines between the days. **Whole week** is an input column like the days, set
-    apart only by a hairline and a little space. **Total** is read-only: a clear
-    divider (input border colour) and a subtle read-only tint (`--color-surface-muted`)
-    make it a different kind of column; it holds sums only, never fields.
-  - **Editable = field, read-only = text:** every hour cell the user can type into
-    (days and Whole week) shows as a field at rest - field background, a quiet border,
-    compact height; hover (stronger border) and focus (focus ring) stand out. Read-only
-    numbers (day figures, rest row, Total) are plain text and end exactly where the
-    text of a field ends, so all numbers of a column line up. Weekdays of the
-    neighbouring month are empty, not fields.
+  - **A calm table, no boxes:** thin hairlines between the day columns and between
+    the rows, like a spreadsheet; an hour cell has no frame at rest (hover shows the
+    field border, focus the focus ring). Read-only numbers end exactly where the text
+    of an hour cell ends, so all numbers of a column line up.
+  - **White means "type here":** the cells the user types into - the project rows
+    across the days and the **Whole week** column - keep the plain surface (white in
+    the light theme) and form one bounded block. Everything display-only sits on the
+    read-only tint `--color-surface-readonly` (a step darker than the surface in both
+    themes): the header rows with the day figures (like a table header), the
+    **Total** column and the rest row. Weekdays of the neighbouring month are tinted
+    too (nothing to type there). Whole week is never tinted; a clear divider (input
+    border colour) separates it from Total, which holds sums only. Today and weekend /
+    holiday columns keep their column tints across all rows, as before the redesign.
 
 ```
                     Mon 19   Tue 20   Wed 21   Thu 22   Fri 23   Whole week | Total
@@ -158,7 +164,13 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     prominent number, and in the Total column the segment's worked hours (large);
     **Overtime** of each day and of the segment (Total column); **On projects** - a
     mini split bar per day and the segment's share (Total column); then the day
-    badges. The row labels "Worked", "Overtime", "On projects" stand in the label
+    badges. The week's figures in Total share the lines and baselines of the day
+    values (the Total header cell is a subgrid like the days; it must not be a size
+    container - containment switches the subgrid off). A **whole-day absence** shows
+    its name ("Vacation", "Sick", "Flextime off") where the hours would be, like a
+    holiday name, and no badge for it; a **part-day absence** keeps the day's hours
+    and shows its badge ("Vacation" under "3.75"). A whole-day absence day without
+    hours shows no rest figure. The row labels "Worked", "Overtime", "On projects" stand in the label
     column, **right-aligned** next to the numbers they describe. Today is tinted. A
     warning triangle only for broken clock times (open interval, overlap, end before
     start). At most **one small quiet rule mark** per day (`logic/dayMark.ts`, muted,
@@ -166,7 +178,7 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     when time outside the frame was not credited ("0.42 h outside the frame time not
     credited") and/or the core time was not covered ("Core time not covered:
     13:30-13:52"). Its tooltip has one line per item, so a day with several stays calm.
-    A settled day (worked hours entered by hand) shows no uncredited line. The core-time
+    A settled day (worked hours taken from the time system) shows no uncredited line. The core-time
     hint is information only: no issue, not counted anywhere, not in week or month
     figures. Hover on the day: clock times, what the rules did, worked
     vs target and the overtime. Click opens the day panel; a past or current working day
@@ -230,7 +242,7 @@ the frame time 06:45-19:00, not credited. Click to see the days."). It opens the
 of days (`UncreditedDialog`): title "Uncredited time · November 2026", one sentence on
 what it is (and that the break deduction is not part of it), one row per day (weekday
 and date, clocked times, the uncredited piece(s), hours), the total, a note that days
-with hours entered by hand count as settled, **Copy as text** (plain text in the UI
+whose worked hours were taken from the time system count as settled, **Copy as text** (plain text in the UI
 language for an e-mail to HR: a title line, "Mon, 2 Nov 2026: clocked 06:20-11:45,
 12:15-16:10; uncredited 06:20-06:45 = 0.42 h" per day, "Total: 0.84 h") and Close. A
 row (or its date button) opens that day: its week opens, the day is highlighted and
@@ -270,44 +282,102 @@ colour until it gets hours. The rule is in `docs/DESIGN.md` ("Project colours").
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... (no note on Whole week) |
 | right-click a day header | Office, Home office, Vacation, Sick, Flextime off, Clear absence, Open details |
-| Ctrl+Z / Ctrl+Y | undo / redo (every change, also "Like last week" or clearing a row, is one step) |
+| Ctrl+Z / Ctrl+Y | undo / redo (every change, also clearing a row or a vacation week, is one step) |
 
 - Values are free decimals ("8", "8,5", "8.25", "7:30"); 0 or empty removes the allocation.
 - Hours are shown without needless zeros ("6", "5.2", "8.37"); percentages are whole.
 - Cells with a note have a small corner mark (tooltip shows the note). Cells booked in
   SAP have a small green dot ("Booked 4 h"); amber when the value changed since.
 
-### Week-level hours and "Like last week"
+### Week-level hours
 
 Hours for the week as a whole live in the **Whole week** column; nothing is ever spread
 over the days.
 
-**Like last week** (tooltip "Assigns last week's project shares to this week as
-whole-week hours"): each project's share of the previous ISO week's worked hours (the
-whole week, day and week-level hours) is applied to this segment's worked hours,
-rounded to 0.25 h, biggest project first, never more than the segment's worked hours
-minus its day hours in total (`planLikeLastWeek`). The result **replaces the segment's
-week-level hours**; day hours stay. Archived projects are skipped (their share stays as
-rest). If the segment already has week-level hours, it asks before replacing them.
-One undo step. Disabled (with an explaining tooltip) when last week has no hours on
-active projects or this week has no worked hours.
-
 ### Day panel (right side, non-modal)
 
 Stays open while other days are clicked; previous / next day buttons (weekends are
-skipped while hidden). The subtitle shows the week, a holiday name and the
-day's badges. Sections: **Times** (one line per interval: start, end, kind - Office /
-Home office / Doctor's visit / Flextime off -, note, remove; *Add interval*; Enter in
-the last end field adds the next line; *Copy times from previous working day*; broken
-clock times - no end yet, overlap, end before start - are warnings: amber text and an
-amber end field), **Absence** (None / Vacation / Sick / Flextime off; "Other absence"
-only while old data has it; optional hours for part of the day; *Several days...* for a
-whole-day absence, see below), **Result** (clocked, uncredited (outside frame time),
-break deducted as durations "8:22"; then credited, what the rules did in plain words, the
-override field, doctor's visit, worked, absence, target, overtime, flextime balance
-change, assigned to projects, rest - or the over badge; every hour figure in one
-format: two decimals and "h", "+0.33 h"), **Note**, and **Clear day** (asks first;
-project hours are kept).
+skipped while hidden). The subtitle shows the week, a holiday name and the day's
+badges. From top to bottom:
+
+1. **What was this day?** - one segmented control **Worked | Vacation | Sick |
+   Flextime off** ("Other absence" is added only while old data has it). Its track is
+   exactly as wide as its options.
+2. The content for the answer (below).
+3. **Result** (clocked, uncredited (outside frame time), break deducted as durations
+   "8:22"; then credited, what the rules did in plain words, doctor's visit, worked,
+   absence, target, overtime, flextime balance change, assigned to projects, rest - or
+   the over badge; every hour figure in one format: two decimals and "h", "+0.33 h").
+   A day with worked hours **taken from the time system** (`workedOverrideHc`) shows
+   them as one more line, "Taken from the time system 5.00 h", with a quiet **reset**
+   (back to the rule result, undoable). There is no field to type such a value any
+   more (removed 2026-11-14; a later cross-check of the time system's statement will
+   set it); the value stays in the data and in every calculation.
+4. **Note**, and **Clear day** in the footer (asks first; project hours are kept).
+
+**Worked:** the clock-time lines (start, end, kind - Office / Home office / Doctor's
+visit / Flextime off -, note, remove; *Add interval*; Enter in the last end field adds
+the next line; *Copy times from previous working day*; broken clock times - no end
+yet, overlap, end before start - are warnings: amber text and an amber end field).
+Below them:
+
+- A **part-day absence** as one line, "Vacation [4.25] h  x": the hours are an hour
+  field (same input rules as other hour fields; empty or 0 removes it), x removes it.
+  Old part-day *flextime* or *other* absences are shown and removable the same way but
+  are no longer offered: missing hours come off the flextime account by themselves.
+- The **missing-hours note** (quiet and neutral, never a warning colour): "4.25 h are
+  missing on the target." with **Enter as vacation** and **Enter as sick**, and below
+  "Without an entry they come off the flextime account." It appears when all of this
+  holds (`missingHoursHc` in `logic/dayChoice.ts`): the day is not a whole-day
+  absence; it has clock times and every interval has an end that is not before its
+  start; it is today or in the past; and Worked + absences (part-day absence, doctor's
+  visits, flextime intervals) stay below the day's target. The amount is target -
+  Worked - absences (= the negative overtime). A button stores a part-day absence of
+  that kind with exactly the missing hours. One day holds one absence: with a
+  part-day vacation (or sick leave) already there only that kind is offered and the
+  missing hours are added to it; with an old part-day flextime / other absence no
+  button is offered. While the absence covers the gap the note is gone; otherwise it
+  shows the remainder.
+
+**Vacation / Sick / Flextime off (whole day):**
+
+- On a day **without clock times and project hours** one click sets it. The content
+  says what it means in one line: "Whole day vacation · 8.50 h from the vacation
+  account" (Flextime off: "... from the flextime account"; Sick: no account; a day
+  without target: "there is no target on this day"). No clock-time fields.
+- **Several days** sits directly below, always visible: "from Mon, 9 Nov until
+  [date]" (preset to the same day; then "For several days, choose a later day." and
+  the button is disabled), a preview "5 working days · 38.50 h from the vacation
+  account · then 105.00 h left" (the balance only for vacation: the open day's year,
+  after this range), "1 of them already has another absence - it is replaced",
+  "Skipped, times are entered there: Tue 10 Nov, Wed 11 Nov", and a button **Enter
+  vacation** (Enter sick days / Enter flextime off). Weekends and public holidays are
+  left out; working days with clock times or project hours are **skipped** (nothing
+  is deleted there); a day with another absence (another kind or a part-day one) gets
+  the new one. One undo step ("Set absence for several days"); the toast says
+  "Vacation: 4 days entered. 1 day skipped, times are entered there: Wed 18 Nov" and
+  offers Undo. An end before the open day or a range over 42 calendar days is refused
+  with a plain message ("Choose Mon 16 Nov or a later day.", "At most 42 days at once
+  - choose Sun 27 Dec or earlier."). One rule for preview and action:
+  `planAbsenceRange` (`@shared/rules`).
+- On a day **with clock times or project hours** it never switches silently. It asks
+  first and names what is there: "Whole day: Vacation?" - "Times (07:12-16:15) and
+  4.00 h on projects are entered on this day. A whole day of vacation has no working
+  time." and, quieter, "Only part of the day off? Stay with 'Worked' and enter the
+  missing hours as Vacation." (Flextime off: "... missing hours come off the flextime
+  account by themselves."). Buttons: Cancel and "Vacation: delete times and project
+  hours" (German "Zeiten und Projektstunden löschen und Urlaub eintragen"; with only
+  times or only project hours it names only those). Confirming removes the clock
+  times, the day's project hours and worked hours taken from the time system and sets
+  the absence - one undo step that restores everything (`setWholeDayAbsence`). The
+  day's right-click menu (Vacation / Sick / Flextime off) asks the same question.
+- **Old data** with a whole-day absence AND clock times or project hours loses
+  nothing: the absence is selected, the clock-time lines stay visible, and a quiet
+  note explains it ("Times (...) and 3.00 h on projects are entered on this day. A
+  whole day of vacation has no working time. The worked hours count as overtime on
+  top of it.") with a button "Delete times and project hours" that asks the same
+  question. Nothing is ever deleted on load.
+- **Worked** again removes the whole-day absence (one click, undoable).
 
 **Where the panel sits:** below the top bar (the Flextime and Vacation chips stay
 visible while editing), 420 px wide on large windows and 380 px up to about 1300 px
@@ -316,17 +386,6 @@ panel - moves out of its way, the month panel goes below the weeks. With weekend
 on a 1280 x 800 window all grid columns stay visible beside it. Where they cannot (a
 1024 px window, or weekends on), the week list scrolls sideways (all cards together): the
 row labels stay in place and the day open in the panel is scrolled into view.
-
-**Absence for several days:** when a whole-day Vacation, Sick or Flextime off is
-chosen, a quiet *Several days...* button appears. It opens an **Until** date (preset
-to the Friday of the open day's week when that is still ahead) and *Set for these
-days*: the same absence goes on every working day from the open day to that date
-(`setAbsenceRange`): weekends and public holidays are skipped, clock times and
-project hours stay, an absence those days already had is replaced. One undo step
-("Set absence for several days"); a toast says "Vacation: 5 days set (weekends and
-holidays skipped)" with Undo. The date may not be before the open day and the range
-may span at most 42 calendar days (`logic/absenceRange.ts`); otherwise the field says
-why and the button stays disabled. Not offered for part-day absences.
 
 The plain-words notes (`logic/ruleNotes.ts`) use the info tone when the rule cost
 credited time (worth noticing) and a quiet tone otherwise:
@@ -341,7 +400,7 @@ credited time (worth noticing) and a quiet tone otherwise:
 | no break rule that weekday | "No break rule on Fridays" (quiet) |
 | day too short for the rule | "Under 6 h - no break deducted" (quiet) |
 | work outside the frame time | "Uncredited time: 15 min before 06:45", "Uncredited time: 13 min after 19:00" (from the day's `frameCutPieces`, the same pieces the month list shows) |
-| ... and worked hours entered by hand | "Settled by the hours entered below - not counted as uncredited time" (quiet) |
+| ... and worked hours taken from the time system | "Settled by the worked hours taken from the time system - not counted as uncredited time" (quiet) |
 | core time not covered | "Core time not covered: 13:30-13:52" (quiet, last) |
 
 ## How it is built
@@ -364,19 +423,23 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ OvertimeValue.tsx       signed overtime, green plus / red minus (also month panel, day panel)
 │  ├ OverBadge.tsx           filled danger badge "0.5 over" (more assigned than worked)
 │  ├ DayKindBadges.tsx       quiet badges "Home office", "Vacation", ... (also day panel)
-│  ├ LikeLastWeekButton.tsx, WeekMenu.tsx
+│  ├ WeekMenu.tsx             week menu: clear all allocations, book this week
 │  ├ WeekGrid.tsx            rows, stable row order, keyboard layout registration (days + Whole week)
 │  ├ GridRow.tsx, columnClasses.ts, WeekGrid.module.css
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
 │  ├ DayHeadCell.tsx, dayMenu.ts   one day of the header rows (incl. the one rule mark); its right-click menu
 │  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures)
-│  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; field look at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx
+│  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; no frame at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx
 │  ├ OtherMonthCell.tsx      empty placeholder for a weekday of the neighbouring month
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
-├ panel/                     day panel (DayPanel, times, absence + AbsenceRange "Several days...", result, note)
+├ panel/                     day panel: DayPanel; DayChoiceSection ("What was this day?"), DayTimesSection,
+│                            PartDayAbsence (part-day line, missing-hours note), WholeDayAbsence (meaning,
+│                            old-data conflict), AbsenceRange (several days), SwitchMessage (text of the
+│                            question); DayResultSection; DayNoteSection
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
-│  ├ weekEdits.ts            week-level hours, clear row, "Like last week" (asks first)
+│  ├ weekEdits.ts            week-level hours, clear row
+│  ├ dayChoice.tsx           answers "What was this day?" (asks before a day with times becomes a whole-day absence)
 │  ├ useMonthKeys.ts         PageUp / PageDown
 │  ├ gridFocus.ts            registry of week layouts + focus movement between cells
 │  └ TimesheetMenuProvider.tsx  one shared right-click menu
@@ -389,7 +452,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
    ├ intervals.ts            new-interval defaults, interval problems, copy source
-   ├ absenceRange.ts         "Several days...": latest allowed end, why an end date is refused
+   ├ absenceRange.ts         several days: latest allowed end, why an end date is refused, short day names
+   ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove
    ├ dayKinds.ts             the six labels: names, tones, interval/absence options, day badges, absence lines
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
    └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), other half of a split week, "October 2026", "Weeks 40 - 44"
@@ -399,8 +463,8 @@ Shared logic used here (`@shared`): `weekSegmentsOfMonth`, `weekSegmentOf`,
 `segmentStartOf`, `monthOf`, `shiftMonth`, `monthKey` (`calendar/monthSegments.ts`);
 `summarizeSegmentDays`, `combineSegments`, `monthMark`, `TimeFigures`
 (`stats/segmentSummary.ts`, `stats/allocationSummary.ts`, `stats/timeFigures.ts`);
-data actions `setWeekAllocation`, `fillWeekRemaining`, `applyLikeLastWeek`,
-`clearWeekAllocations`; `recentProjectIds` (`stats/projectUsage.ts`,
+data actions `setWeekAllocation`, `fillWeekRemaining`, `clearWeekAllocations`,
+`setAbsenceRange`, `setWholeDayAbsence`; `planAbsenceRange` (`rules/absenceRange.ts`); `recentProjectIds` (`stats/projectUsage.ts`,
 for the picker's "Recent", computed only while the picker is open); `assignProjectColors`
 (`stats/projectColors.ts`, mapped to tokens by `useProjectColors` in `@renderer/common`).
 
@@ -442,8 +506,6 @@ weekend of the month holds data, room for two narrow weekend columns is reserved
 ## How to change common things
 
 - **Change which weeks start open:** `logic/expandedWeeks.ts`.
-- **Change "Like last week":** `@shared/stats/likeLastWeek.ts`, the action in
-  `@renderer/data` (`weekAllocationActions.ts`) and `state/weekEdits.ts` (confirm).
 - **Change the "Recent" group of Add project:** `logic/weekRows.ts` (`MAX_RECENT`) and
   `RECENT_LOOKBACK_DAYS` in `week/AddProjectButton.tsx`.
 - **Change the break / frame-time / core-time sentences:** the texts are in
@@ -471,8 +533,13 @@ weekend of the month holds data, room for two narrow weekend columns is reserved
   `grid-template-columns` of `.line` in `week/WeekLine.module.css` (keep `--ts-line-min`
   in sync with the narrow template; the narrow-mode breakpoint is the `@container
   ts-weeks` query in `WeekLine.module.css`).
-- **Look of the hour fields:** `.wrap .input` in `week/HoursCell.module.css`; the
-  Whole week / Total separation: `.weekCol` and `.total` in `week/WeekGrid.module.css`.
+- **Look of the hour cells:** `.wrap .input` in `week/HoursCell.module.css`; hairlines
+  `.cell`, the Whole week / Total separation `.weekCol` and `.total`, other-month cells
+  `.otherMonth` in `week/WeekGrid.module.css`; the tinted header rows `.headRow` in
+  `week/DayHeaderRow.module.css`; the rest row in `week/RestRow.module.css`.
+- **Change when the missing-hours note appears:** `missingHoursHc` in
+  `logic/dayChoice.ts` (+ test).
 - **Day panel width / position:** `PANEL_WIDTH` in `panel/DayPanel.tsx`, `.panel` in
   `panel/DayPanel.module.css`, `.withPanel` in `TimesheetView.module.css`.
-- **"Several days..." limit:** `MAX_ABSENCE_RANGE_DAYS` in `logic/absenceRange.ts`.
+- **Several days limit:** `MAX_ABSENCE_RANGE_DAYS` in `logic/absenceRange.ts`; which
+  days are set or skipped: `planAbsenceRange` in `@shared/rules` (`absenceRange.ts`).

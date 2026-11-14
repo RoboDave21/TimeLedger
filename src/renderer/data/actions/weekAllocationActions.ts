@@ -1,11 +1,6 @@
-import { isSegmentStart, weekSegmentOf } from '@shared/calendar'
+import { isSegmentStart } from '@shared/calendar'
 import { getWeekAllocations } from '@shared/rules'
-import {
-  fillWeekAmount,
-  likeLastWeekSource,
-  planLikeLastWeek,
-  summarizeSegment
-} from '@shared/stats'
+import { fillWeekAmount } from '@shared/stats'
 import type { Allocation, AppData, Hc, IsoDate } from '@shared/types'
 import { commit } from '../history'
 import { getData, useAppStore } from '../store'
@@ -93,27 +88,4 @@ export function fillWeekRemaining(segmentStart: IsoDate, projectId: string): Hc 
     .filter((a) => a.projectId === projectId)
     .reduce((s, a) => s + a.hc, 0)
   return setWeekAllocation(segmentStart, projectId, current + rest) ? rest : 0
-}
-
-/**
- * "Like last week" for a segment: replaces its week-level hours with the
- * previous ISO week's project shares applied to its worked hours (day
- * allocations stay and reduce what may be assigned). One undo step.
- * Returns the planned hours per project (empty = nothing to do).
- */
-export function applyLikeLastWeek(segmentStart: IsoDate): Map<string, Hc> {
-  assertSegmentStart(segmentStart)
-  const { data, today } = useAppStore.getState()
-  const segment = weekSegmentOf(segmentStart)
-  const summary = summarizeSegment(data, segment, today)
-  const source = likeLastWeekSource(data, segment, today)
-  const plan = planLikeLastWeek({
-    ...source,
-    thisWorkedHc: summary.workedHc,
-    capHc: summary.workedHc - summary.dayAssignedHc
-  })
-  if (plan.size === 0) return plan
-  const list: Allocation[] = [...plan].map(([projectId, hc]) => ({ projectId, hc }))
-  commit('likeLastWeek', (d) => withWeekList(d, segmentStart, list))
-  return plan
 }

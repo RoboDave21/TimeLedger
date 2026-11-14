@@ -1,10 +1,13 @@
 /**
  * Right-click menu of a day in the week grid: Office / Home office (switch the
  * kind of all work intervals of the day), Vacation, Sick, Flextime off, Clear
- * absence, Open details. Labels come from logic/dayKinds.ts.
+ * absence, Open details. Labels come from logic/dayKinds.ts. An absence is
+ * set as in the day panel (`chooseDay`): on a day with clock times or
+ * project hours it asks first instead of switching silently.
  */
 import type { DayEntry, IntervalKind, IsoDate, Language } from '@shared/types'
 import { setAbsence, setIntervals } from '@renderer/data'
+import { chooseDay } from '../state/dayChoice'
 import { translate } from '@renderer/i18n'
 import type { MenuEntry } from '@renderer/ui'
 import {
@@ -40,7 +43,7 @@ export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefin
     { type: 'separator' },
     ...CHOOSABLE_ABSENCES.map((type) => ({
       label: checked(absence === type, absenceLabel(lang, type)),
-      onSelect: () => setAbsence(date, { type })
+      onSelect: () => void chooseDay(date, type)
     })),
     {
       label: translate(lang, 'timesheet.dayMenu.clearAbsence'),

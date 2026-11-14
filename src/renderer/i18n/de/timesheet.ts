@@ -68,17 +68,7 @@ export const timesheet: Messages['timesheet'] = {
     clearMessage:
       'Die Stunden, die in dieser Woche Projekten zugewiesen sind - an einzelnen Tagen und für die ganze Woche - werden entfernt. Zeiten und Abwesenheiten bleiben. Mit Strg+Z lässt sich das rückgängig machen.',
     clearConfirm: 'Zuweisungen entfernen',
-    book: 'Diese Woche buchen',
-    likeLastWeek: 'Wie letzte Woche',
-    likeLastWeekReason: 'Wie letzte Woche ({reason})',
-    likeLastWeekTip:
-      'Überträgt die Projektanteile der letzten Woche als Wochenstunden auf diese Woche',
-    noLastWeekHours: 'Letzte Woche hat keine Stunden auf aktiven Projekten',
-    noWorkedHours: 'Diese Woche hat noch keine Ist-Stunden',
-    replaceTitle: 'Wochenstunden der {week} ersetzen?',
-    replaceMessage:
-      'Die {hours} h, die der ganzen Woche zugewiesen sind, werden durch die Aufteilung der letzten Woche ersetzt. Stunden an einzelnen Tagen bleiben. Mit Strg+Z lässt sich das rückgängig machen.',
-    nothingToAssign: 'Nichts zuzuweisen in {week} - alle Ist-Stunden sind auf Projekten'
+    book: 'Diese Woche buchen'
   },
   booking: {
     changed: 'Nach dem Buchen geändert - neu buchen',

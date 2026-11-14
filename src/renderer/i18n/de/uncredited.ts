@@ -8,7 +8,7 @@ export const uncredited: Messages['uncredited'] = {
   explain:
     'Außerhalb der Rahmenzeit {frame} gearbeitet und vom Zeiterfassungssystem nicht angerechnet, eine Zeile pro Tag. Der automatische Pausenabzug gehört nicht dazu.',
   settledHint:
-    'Tage, deren Ist-Stunden du von Hand eingetragen hast, gelten als erledigt und stehen nicht in der Liste.',
+    'Tage, deren Ist-Stunden vom Zeitsystem übernommen wurden, gelten als erledigt und stehen nicht in der Liste.',
   frameStartOnly: 'ab {time}',
   frameEndOnly: 'bis {time}',
   columns: {

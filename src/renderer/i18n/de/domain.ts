@@ -47,6 +47,7 @@ export const undo: Messages['undo'] = {
   editTimes: 'Zeiten bearbeiten',
   setAbsence: 'Abwesenheit setzen',
   setAbsenceRange: 'Abwesenheit für mehrere Tage setzen',
+  wholeDayAbsence: 'Ganztägige Abwesenheit statt Zeiten',
   clearAbsence: 'Abwesenheit entfernen',
   setWorkedHours: 'Ist-Stunden eintragen',
   clearOverride: 'Manuelle Stunden entfernen',
@@ -61,7 +62,6 @@ export const undo: Messages['undo'] = {
   editWeekHours: 'Wochenstunden bearbeiten',
   editWeekNote: 'Wochennotiz bearbeiten',
   clearWeekHours: 'Wochenstunden entfernen',
-  likeLastWeek: 'Wie letzte Woche',
   clearRow: 'Zeile leeren',
   // Same wording as the row menu entries that record them.
   fillEveryDay: 'Rest jedes Tages auffüllen',

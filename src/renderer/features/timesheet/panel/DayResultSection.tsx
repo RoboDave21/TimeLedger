@@ -2,7 +2,9 @@
  * "Result" in the day panel: a small breakdown that makes the time rules
  * transparent (clocked, frame time, break, credited) with plain sentences
  * about what the rules did ("No break clocked - 30 min deducted
- * automatically"), the manual override, and the owner's figures of the day:
+ * automatically"), worked hours taken from the time system (when a day has
+ * them: shown with "reset"; there is no field to type them any more), and the
+ * owner's figures of the day:
  * Worked (without doctor's visits), Absence, Target (schedule minus
  * absences), Overtime (Worked - Target), plus the flextime balance change
  * where it differs, and the project hours. All hour figures look alike: two
@@ -10,13 +12,13 @@
  * minute deductions are durations ("4:34").
  */
 import type { ReactNode } from 'react'
-import { Info, RotateCcw } from 'lucide-react'
+import { Info } from 'lucide-react'
 import type { DayComputed } from '@shared/rules'
 import type { IsoDate, TimeInterval } from '@shared/types'
 import { setWorkedOverride, useSettings } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
-import { cx, HoursInput, IconButton } from '@renderer/ui'
+import { Button, cx } from '@renderer/ui'
 import { dayRuleNotes } from '../logic/ruleNotes'
 import { OverBadge } from '../week/OverBadge'
 import { OvertimeValue } from '../week/OvertimeValue'
@@ -90,30 +92,25 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         </ul>
       )}
 
-      <div className={styles.override}>
-        <label className={styles.overrideLabel} htmlFor={`override-${date}`}>
-          {t('day.result.overrideLabel')}
-        </label>
-        <div className={styles.overrideField}>
-          <HoursInput
-            id={`override-${date}`}
-            size="sm"
-            value={day.isOverridden ? day.workedHc : null}
-            placeholder="-"
-            aria-label={t('day.result.overrideField')}
-            onCommit={(hc) => setWorkedOverride(date, hc ?? undefined)}
-            className={styles.overrideInput}
-          />
-          {day.isOverridden && (
-            <IconButton
-              icon={RotateCcw}
-              size="sm"
-              label={t('day.result.backToRules')}
-              onClick={() => setWorkedOverride(date, undefined)}
-            />
-          )}
+      {day.isOverridden && (
+        <div className={styles.table}>
+          <Line label={t('day.result.fromTimeSystem')} strong>
+            <span className={styles.override}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setWorkedOverride(date, undefined)}
+                aria-label={t('day.result.resetOverrideLabel', {
+                  hours: fmt.hours(day.ruleWorkedHc)
+                })}
+              >
+                {t('day.result.resetOverride')}
+              </Button>
+              <HoursValue hc={day.workedHc} unit dimZero={false} />
+            </span>
+          </Line>
         </div>
-      </div>
+      )}
 
       <div className={styles.table}>
         {day.doctorHc > 0 && (

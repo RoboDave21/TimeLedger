@@ -1,7 +1,8 @@
+/* Read-only figures: on the read-only tint, below the white input block. */
 .row {
-  border-top: 1px dashed var(--color-border);
-  background: var(--color-surface-muted);
-  --ts-row-bg: var(--color-surface-muted);
+  border-top: 1px solid var(--color-border-strong);
+  background: var(--color-surface-readonly);
+  --ts-row-bg: var(--color-surface-readonly);
 }
 
 .label {

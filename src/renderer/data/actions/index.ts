@@ -4,6 +4,7 @@ export {
   setIntervals,
   setAbsence,
   setAbsenceRange,
+  setWholeDayAbsence,
   setWorkedOverride,
   setDayNote,
   applyDayEntries
@@ -18,8 +19,7 @@ export {
   setWeekAllocation,
   setWeekAllocationNote,
   clearWeekAllocations,
-  fillWeekRemaining,
-  applyLikeLastWeek
+  fillWeekRemaining
 } from './weekAllocationActions'
 export {
   addProject,

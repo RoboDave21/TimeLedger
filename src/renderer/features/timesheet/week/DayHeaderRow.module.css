@@ -7,6 +7,9 @@
 .headRow {
   grid-template-rows: repeat(5, auto);
   row-gap: var(--space-1);
+  /* Figures only, nothing to type: the read-only tint (like a table header). */
+  background: var(--color-surface-readonly);
+  --ts-row-bg: var(--color-surface-readonly);
 }
 
 /* Every cell of the header row: spans the five lines and shares them. */
@@ -176,9 +179,13 @@
 
 /*
  * Header cells of "Whole week" and "Total": the column name on the first
- * line; Total also carries the week's figures on the lines below.
+ * line; Total also carries the week's figures on the lines below, on the same
+ * lines as the day values. Not a size container (as the Total cells of the
+ * other rows are): containment would switch the subgrid off, and the week's
+ * figures would no longer share the baselines of the day values.
  */
 .headRow .colHead {
+  container-type: normal;
   justify-items: end;
   padding-top: var(--space-1-5);
   padding-bottom: var(--space-2);

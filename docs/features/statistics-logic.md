@@ -44,18 +44,14 @@ days (worked hours, no absence of any kind, no holiday), their worked hours, the
 average (whole Hc) and the weekday's schedule. Saturday / Sunday only when scheduled
 or worked.
 
-## Fill the rest and "Like last week" (`fill.ts`, `likeLastWeek.ts`)
+## Fill the rest (`fill.ts`)
 
 - `fillDayAmount(data, date, today)` = min(the day's own rest, its segment's rest):
   filling a day never pushes the segment over its worked hours.
   `fillWeekAmount(data, segmentStart, today)` = the segment's rest.
-- `likeLastWeekSource(data, segment, today)`: hours per active project in the
-  previous ISO week as a whole (day + week-level hours) and its worked hours.
-  `planLikeLastWeek({ previousByProject, previousWorkedHc, thisWorkedHc, capHc })`:
-  each project's share x this segment's worked hours, rounded to 0.25 h
-  (`roundToStep`), biggest first, never more than `capHc` in total (the caller passes
-  worked - day allocations); without worked hours last week the allocated sum is the
-  base. The result is week-level hours; nothing is spread over days.
+
+"Like last week" (`likeLastWeek.ts`) was removed on 2026-11-14 - the owner never
+books his hours like last week.
 
 ## Range summary (`totals.ts`)
 
@@ -100,7 +96,7 @@ hours per category id (week-level hours in the bucket of their segment start).
 
 `collectUncredited(days, intervalsOf)` / `uncreditedOf(data, days)`: the days of a set
 of computed days with uncredited time (work outside the frame time, not credited;
-`DayComputed.uncreditedMin` > 0, so days with hours entered by hand are left out), by
+`DayComputed.uncreditedMin` > 0, so days with worked hours taken from the time system are left out), by
 date, each with its clocked work intervals, cut pieces, minutes and hours; the total
 is the sum of the days' hours. Used by the Timesheet month panel and Insights. Rules:
 `docs/features/time-rules.md` ("Uncredited time").

@@ -39,27 +39,11 @@
   white-space: nowrap;
 }
 
+/* "Taken from the time system  [reset]  5.00 h": the reset sits left of the value. */
 .override {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-1) 0;
-}
-
-.overrideLabel {
-  color: var(--color-text-subtle);
-  font-size: var(--text-sm);
-}
-
-.overrideField {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.overrideInput {
-  width: 72px;
+  gap: var(--space-2);
 }
 
 /* What the rules did, in words. Info tone when it cost credited time. */

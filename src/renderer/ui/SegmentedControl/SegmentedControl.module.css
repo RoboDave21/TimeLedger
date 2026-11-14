@@ -1,7 +1,13 @@
-/* Sunken track with the selected segment raised. */
+/*
+ * Sunken track with the selected segment raised. The track is exactly as wide
+ * as its options: `width: fit-content` keeps a flex or grid parent from
+ * stretching it (a stretched track stuck out beyond the last option).
+ */
 
 .root {
   display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
   padding: 2px;
   gap: 2px;
   border-radius: var(--radius-md);

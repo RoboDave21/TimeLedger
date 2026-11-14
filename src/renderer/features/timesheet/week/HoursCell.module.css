@@ -1,9 +1,9 @@
 /*
- * An hour cell: always looks like a field ("where I can type, there is a
- * field"), also in the "Whole week" column. Quiet at rest - field background
- * and a light border, so a week with many projects is not a wall of boxes;
- * hover (input border) and focus (focus ring) from the shared input look are
- * clearly stronger. Read-only values elsewhere are plain text, never fields.
+ * An hour cell: one plain cell of the white input block of the week table.
+ * No box at rest - the hairlines of the grid make the cells, like a calm
+ * spreadsheet; hover shows the field border, focus the focus ring. "White
+ * means type here": the cell keeps the surface background, read-only values
+ * elsewhere sit on the read-only tint (see WeekGrid.module.css).
  */
 
 .wrap {
@@ -14,19 +14,20 @@
 /* Two classes to win over the shared input look (Input.module.css). */
 .wrap .input {
   padding: 0 var(--space-1);
-  border-color: var(--ts-field-border);
+  border-color: transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: transparent;
   color: inherit;
   font-size: var(--text-base);
-  --ts-field-border: color-mix(in srgb, var(--color-border-strong) 55%, var(--color-border));
 }
 
 .wrap .input:hover:not(:focus) {
-  border-color: var(--color-text-subtle);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
 }
 
 .wrap .input:focus {
+  background: var(--color-surface);
   color: var(--color-text);
 }
 

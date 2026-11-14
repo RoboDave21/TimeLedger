@@ -78,3 +78,23 @@ gets a clear divider and may carry a subtle read-only tint (`--color-surface-mut
 Grey tints are no longer used to group input columns. Figures that sit on one line
 carry their own small label instead of a column header far away. No token or shared
 component changed; the hour-cell look lives in the timesheet (`HoursCell.module.css`).
+
+## 2026-11-14 - Tables: hairline grid, white input block, read-only tint (replaces "editable looks like a field")
+
+The owner rejected the field look per cell in the timesheet ("a frame around every
+single cell looks simply wrong"; he preferred the earlier Excel-like table) but kept
+his rule "where I can type, it is white". New rule (DESIGN.md principles): in tables,
+editable cells are plain surface cells on a hairline grid with no border at rest
+(hover: field border, focus: focus ring); read-only values sit on a new token
+`--color-surface-readonly` (surface mixed with the sunken tone: 50 % in light, 75 % in
+dark, where the surfaces are close together), so the editable cells form one clearly
+bounded white block. Input columns are never tinted; a sum column next to inputs gets
+a divider in the input border colour. Outside tables single inputs keep the normal
+field look.
+
+Also: `SegmentedControl` gets `width: fit-content` - in a flex column its grey track was
+stretched wider than its options (the owner noticed it in the day panel); no other use
+changes, since a stretched track was never wanted. `Modal` footers wrap, so a confirm
+button with a long label ("Zeiten und Projektstunden löschen und Urlaub eintragen")
+never pushes "Cancel" out of the dialog. New principle: ask before one choice silently
+changes what the user entered (a whole-day absence on a day with clock times).

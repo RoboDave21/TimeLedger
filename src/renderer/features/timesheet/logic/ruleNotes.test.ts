@@ -93,12 +93,12 @@ describe('frameCutNotes', () => {
     ])
   })
 
-  it('says that a day with hours entered by hand is settled', () => {
+  it('says that a day with worked hours from the time system is settled', () => {
     const intervals = [iv('06:30', '15:00')]
     const day = computeDay(TUE, dayEntry(TUE, intervals, { workedOverrideHc: 800 }), ctx)
     expect(frameCutNotes('en', day, rules).map((n) => n.text)).toEqual([
       'Uncredited time: 15 min before 06:45',
-      'Settled by the hours entered below - not counted as uncredited time'
+      'Settled by the worked hours taken from the time system - not counted as uncredited time'
     ])
   })
 

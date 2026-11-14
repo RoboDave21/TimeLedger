@@ -1,5 +1,4 @@
-import { eachDay } from '@shared/calendar'
-import { computeDay, getDayEntry, makeDayContext } from '@shared/rules'
+import { getDayEntry, planAbsenceRange, type AbsenceRangePlan } from '@shared/rules'
 import type {
   Absence,
   AbsenceType,
@@ -83,32 +82,46 @@ export function setAbsence(date: IsoDate, absence: Absence | undefined): boolean
 }
 
 /**
- * Sets or clears the absence on every working day of a range: only days with a
- * target above 0 (weekends and holidays are skipped). Clock times and project
- * hours of those days stay. One undo step ("Set absence for several days").
- * Returns the number of working days in the range (0 = nothing to do).
+ * Sets a whole-day absence on the working days of a range in one undo step
+ * ("Set absence for several days"). Which days: `planAbsenceRange` (weekends
+ * and holidays are left out; days with clock times or project hours are
+ * skipped - nothing is deleted; another absence is replaced). Returns the
+ * plan that was applied (`days` empty = nothing to do).
  */
-export function setAbsenceRange(range: DateRange, absence: Absence | undefined): number {
+export function setAbsenceRange(range: DateRange, type: AbsenceType): AbsenceRangePlan {
   assertRange(range)
-  const checked = checkAbsence(absence)
-  const today = useAppStore.getState().today
-  let count = 0
-  commit(absence ? 'setAbsenceRange' : 'clearAbsence', (data) => {
-    const ctx = makeDayContext(data, today)
-    let next = data
-    count = 0
-    for (const date of eachDay(range)) {
-      // The target depends only on weekday and holidays, not on the entry.
-      if (computeDay(date, undefined, ctx).targetHc <= 0) continue
-      count++
-      next = applyDayUpdate(next, date, (e) => ({ ...e, absence: checked }))
-    }
+  const absence = checkAbsence({ type })
+  const { data, today } = useAppStore.getState()
+  const plan = planAbsenceRange(data, range, type, today)
+  if (plan.days.length === 0) return plan
+  commit('setAbsenceRange', (current) => {
+    let next = current
+    for (const date of plan.days) next = applyDayUpdate(next, date, (e) => ({ ...e, absence }))
     return next
   })
-  return count
+  return plan
 }
 
-/** Manual worked hours for a day; undefined returns to the rule result. */
+/**
+ * Makes a day a whole-day absence: its clock times, project hours and
+ * worked hours from the time system are removed and the absence is set, in
+ * one undo step (undo restores everything). The day panel asks first.
+ */
+export function setWholeDayAbsence(date: IsoDate, type: AbsenceType): boolean {
+  const absence = checkAbsence({ type })
+  return updateDay(
+    date,
+    (e) => ({ ...e, intervals: [], allocations: [], workedOverrideHc: undefined, absence }),
+    'wholeDayAbsence'
+  )
+}
+
+/**
+ * Worked hours as the time system credited them (when it differs from the
+ * rule result); undefined returns to the rule result. Not offered in the day
+ * panel any more (a cross-check of the time system's statement sets it);
+ * an existing value is shown there and can be reset.
+ */
 export function setWorkedOverride(date: IsoDate, hc: Hc | undefined): boolean {
   if (hc !== undefined) assertHc(hc, 'Worked hours')
   return updateDay(

@@ -14,6 +14,16 @@
   --color-surface-raised: #ffffff; /* floating layers */
   --color-surface-muted: #f6f7f9; /* table headers, subtle fills */
   --color-surface-sunken: #e7ebef; /* wells, track of switches */
+  /*
+   * Read-only cells of a table next to editable ones (sums, rests, header
+   * figures): a little darker than the surface in both themes, so "white =
+   * type here" holds. Computed per theme from the two tokens.
+   */
+  --color-surface-readonly: color-mix(
+    in srgb,
+    var(--color-surface-sunken) 50%,
+    var(--color-surface)
+  );
   --color-hover: rgba(25, 40, 55, 0.06); /* hover overlay on transparent things */
   --color-pressed: rgba(25, 40, 55, 0.1);
   --color-border: #d9dfe5; /* hairlines */
@@ -176,6 +186,12 @@
   --color-surface-raised: #1d2329;
   --color-surface-muted: #1b2026;
   --color-surface-sunken: #0b0e11;
+  /* Darker step than in light: the dark surfaces are close together. */
+  --color-surface-readonly: color-mix(
+    in srgb,
+    var(--color-surface-sunken) 75%,
+    var(--color-surface)
+  );
   --color-hover: rgba(220, 235, 250, 0.06);
   --color-pressed: rgba(220, 235, 250, 0.1);
   --color-border: #2a3239;

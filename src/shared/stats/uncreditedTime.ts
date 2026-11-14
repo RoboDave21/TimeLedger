@@ -11,7 +11,7 @@ import { minutesToHc } from '../util/hc'
  * It is not the break deduction (that is normal and never collected here).
  * The owner can raise these days with HR, so the list says which days, what
  * was clocked, which pieces were cut and how much. A day with worked hours
- * entered by hand counts as settled and is left out (DayComputed.uncreditedMin).
+ * taken from the time system (workedOverrideHc) counts as settled and is left out (DayComputed.uncreditedMin).
  * The numbers come from the day rules (DayComputed.frameCutPieces), the same
  * computation as the day panel's note.
  */

@@ -26,6 +26,7 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | Week segments of a calendar month (`weekSegmentsOfMonth`, `weekSegmentOf`, segment start) | `calendar/monthSegments.ts` | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Holidays (Austria; stable `key`, `builtInHolidayKey`) | `calendar/holidaysAT.ts`, `calendar/holidayLookup.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Day rules (credited hours; Worked / Target / Absence / Overtime; cut pieces, uncredited minutes) | `rules/context.ts`, `rules/intervals.ts`, `rules/dayComputation.ts`, `rules/absenceFigures.ts`, `rules/range.ts`, `rules/clockRanges.ts` (spans of a day) | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
+| Whole-day absence for several days: which days are set, skipped, replaced (`planAbsenceRange`, `hasWorkEntries`) | `rules/absenceRange.ts` (+ test) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Core time not covered (information only) | `rules/coreTime.ts` (+ `coreTime.test.ts`, which also covers `clockRanges.ts` and the cut pieces) | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Flextime / vacation balances | `rules/flextime.ts`, `rules/vacation.ts` | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Booking periods and labels (incl. `customRangeShape`) | `booking/period.ts` | `docs/features/booking-logic.md` | `docs/history/booking.md` |
@@ -36,7 +37,7 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | Uncredited time of a period (work outside the frame time; Timesheet month panel and Insights) | `stats/uncreditedTime.ts` (+ test) | `docs/features/time-rules.md` | `docs/history/time-rules.md` |
 | Any range by week segments, weekday averages (Insights) | `stats/rangeSegments.ts`, `stats/weekdayAverages.ts` (+ `rangeSegments.test.ts`) | `docs/features/statistics-logic.md` | `docs/history/insights.md` |
 | Week segment / month summary (day + week-level hours, rest, share, booked) | `stats/segmentSummary.ts`, `stats/allocationSummary.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
-| "Fill the rest" amounts, "Like last week" | `stats/fill.ts`, `stats/likeLastWeek.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
+| "Fill the rest" amounts | `stats/fill.ts` | `docs/features/statistics-logic.md` | `docs/history/timesheet.md` |
 | Project colour slots (stable per project: creation order + months with hours) | `stats/projectColors.ts` (+ test) | `docs/DESIGN.md` | `docs/history/timesheet.md` |
 | GFOS paste import | `importers/gfosPaste.ts`, `importers/gfosDiff.ts` | `docs/features/gfos-import.md` | `docs/history/import.md` |
 | Old Excel workbook: plan, project matching, apply, error codes | `importers/legacyPlan.ts` (+ test), `importers/legacyProjects.ts`, `importers/legacyApply.ts`, `importers/legacyError.ts`; result type `types/legacyImport.ts` | `docs/features/legacy-import.md` | `docs/history/import.md` |
@@ -75,10 +76,10 @@ Everything screens need is exported from `src/renderer/data/index.ts`. Doc:
 | Store state | `store.ts` |
 | Undo/redo, `commit`, `batch` (labels are `undo.*` keys) | `history.ts` |
 | Automatic saving | `persistence.ts` |
-| Day actions (times, absence incl. a range of days, note, import) | `actions/dayActions.ts`, `actions/dayData.ts` |
+| Day actions (times, absence incl. a range of days and a whole-day absence that replaces times, note, import) | `actions/dayActions.ts`, `actions/dayData.ts` |
 | Old Excel workbook import as one undo step | `actions/legacyImportActions.ts` |
 | Project hours of a day | `actions/allocationActions.ts` |
-| Week-level project hours, "Like last week" | `actions/weekAllocationActions.ts` |
+| Week-level project hours | `actions/weekAllocationActions.ts` |
 | Projects, categories | `actions/projectActions.ts`, `actions/categoryActions.ts` |
 | Settings | `actions/settingsActions.ts` |
 | Holidays, corrections, SAP booking records | `actions/ledgerActions.ts` |
@@ -113,7 +114,7 @@ Each component is a folder with `<Name>.tsx` + `<Name>.module.css`.
 
 | Area | Files |
 | ---- | ----- |
-| Design tokens (incl. chart colours `--color-chart-*`), global base styles | `styles/tokens.css`, `styles/base.css` |
+| Design tokens (incl. chart colours `--color-chart-*`, read-only cell tint `--color-surface-readonly`), global base styles | `styles/tokens.css`, `styles/base.css` |
 | Buttons | `Button/`, `IconButton/` |
 | Text-like inputs (shared look `Input/Input.module.css`) | `Input/TextInput.tsx`, `Input/TextArea.tsx`, `Input/Select.tsx`, `Input/DateInput.tsx`, `Input/CommitTextInput.tsx` (saves on Enter / leaving) |
 | Hours / clock / whole-number inputs (commit on Enter/blur, Escape reverts) | `Input/HoursInput.tsx` (`allowNegative`), `Input/ClockInput.tsx`, `Input/NumberInput.tsx`, `Input/useCommitInput.ts` |
@@ -164,7 +165,7 @@ Paths relative to `src/renderer/`.
 
 | Feature | UI | Logic | Doc | History |
 | ------- | -- | ----- | --- | ------- |
-| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, its booking footer, month figures), `week/*` (one card per week: week line with labelled figures, header, "changed after booking" mark, header rows and Whole week / Total head cells, grid, rows, hour cells (field look) incl. Whole week and their "Rest" hint, other-month placeholder, overtime value, over badge, day badges, day menu, Add project), `panel/*` (day panel; absence for several days: `AbsenceRange.tsx`), `state/*` (UI store, week edits, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests; day labels and tones: `logic/dayKinds.ts`; several-days limit: `logic/absenceRange.ts`; rule sentences: `logic/ruleNotes.ts`; the one rule mark of a day head: `logic/dayMark.ts`) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
+| Timesheet | `features/timesheet/TimesheetView.tsx`, `TimesheetTopBar.tsx`, `month/*` (year strip, month header, month panel, its booking footer, month figures), `week/*` (one card per week: week line with labelled figures, header, "changed after booking" mark, header rows and Whole week / Total head cells, grid (hairlines; white input block, read-only tint), rows, hour cells (no frame at rest) incl. Whole week and their "Rest" hint, other-month placeholder, overtime value, over badge, day badges, day menu, Add project), `panel/*` (day panel: "What was this day?" `DayChoiceSection.tsx`, times, part-day absence and missing-hours note `PartDayAbsence.tsx`, whole-day meaning and old-data conflict `WholeDayAbsence.tsx`, several days `AbsenceRange.tsx`, question text `SwitchMessage.tsx`, result, note), `state/*` (UI store, week edits, the day's answer incl. the question before deleting times `dayChoice.tsx`, focus, menu, PageUp/PageDown) | `features/timesheet/logic/*.ts` (+ tests; day labels and tones: `logic/dayKinds.ts`; several-days limit and short day names: `logic/absenceRange.ts`; the day's answer, missing hours, what a whole-day absence removes: `logic/dayChoice.ts`; rule sentences: `logic/ruleNotes.ts`; the one rule mark of a day head: `logic/dayMark.ts`) | `docs/features/timesheet.md` | `docs/history/timesheet.md` |
 | Booking | `features/booking/BookingView.tsx`, `BookingTopBar.tsx`, `useBookingModel.ts`, `useBookingCommands.ts`, `usePeriodTitle.ts` (period name in the UI language; custom ranges: `logic/periodTitle.ts`), `parts/*` (header, figures, notes, text field, custom range), `attention/*` (over-assigned, missing receiver, changed after booking), `table/*` (table card, table, rows with sources), `history/*`, `state/bookingUi.ts` | `features/booking/logic/*.ts` (+ tests: booking model, period choice, over-assigned weeks, lines, history) | `docs/features/booking.md` | `docs/history/booking.md` |
 | Insights | `features/insights/InsightsView.tsx`, `InsightsTopBar.tsx`, `useInsightsModel.ts`, `state/insightsUi.ts`, `parts/*` (page header, figures row incl. the uncredited-time line, block frame, `periodTitle.ts`), `charts/*` (chart colours / axes / bucket labels `chartTheme.ts`, round-hour ticks, frame with hidden data table, tooltip, legend, target marker, HTML bar list, overtime bar label position `barLabel.ts`), `blocks/*` (Hours over time, By category, Top projects, Overtime and flextime, Weekdays), `table/*` (project table, toolbar with CSV export, sortable header), `panel/*` (project side panel) | `features/insights/logic/*.ts` (+ tests: period, model incl. month-panel agreement, buckets, categories, table filter / sort, CSV; `charts/ticks.test.ts`, `charts/barLabel.test.ts`) | `docs/features/insights.md` | `docs/history/insights.md` |
 | Projects | `features/projects/ProjectsView.tsx`, `ProjectsTopBar.tsx`, `useProjectCommands.ts`, `list/*` (table, headings, rows, marks, receiver with tooltip when cut), `categories/*` (categories dialog, colour picker), `state/projectsUi.ts` | `features/projects/logic/*.ts` (+ tests: list filter / sort / group, duplicate hints, category palette) | `docs/features/projects.md` | `docs/history/projects.md` |

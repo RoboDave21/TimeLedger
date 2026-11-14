@@ -1,52 +1,55 @@
 /**
- * "Several days..." under the absence choice of the day panel: sets the same
- * whole-day absence from the open day until a chosen day in one step (a
- * vacation week). Weekends and holidays are skipped, clock times and project
- * hours of those days stay (`setAbsenceRange`, one undo step). Folded away by
- * default so the one-day case stays as simple as before; a toast says how many
- * days were set and offers Undo.
+ * Several days, directly below a whole-day absence (always visible): "from
+ * Mon, 9 Nov until [date]" (preset to the open day), a preview "5 working
+ * days · 38.50 h from the vacation account · then 105.00 h left" (the balance
+ * only for vacation; replaced and skipped days named) and a button "Enter
+ * vacation". Weekends and holidays are left out; days with clock times or
+ * project hours are skipped and named, nothing is deleted there; another
+ * absence is replaced. One rule for preview and action (`planAbsenceRange`),
+ * one undo step; the toast offers Undo.
  */
-import { useState } from 'react'
-import { addDays, weekdayIndex } from '@shared/calendar'
-import type { AbsenceType, IsoDate } from '@shared/types'
-import { setAbsenceRange, undo } from '@renderer/data'
+import { useMemo, useState } from 'react'
+import { yearOf } from '@shared/calendar'
+import { planAbsenceRange, type AbsenceRangePlan } from '@shared/rules'
+import type { AbsenceType, Hc, IsoDate } from '@shared/types'
+import { setAbsenceRange, undo, useAppStore, useToday, useVacationSummary } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
-import { Button, DateInput, Field, toast } from '@renderer/ui'
-import { absenceRangeProblem, latestUntil, MAX_ABSENCE_RANGE_DAYS } from '../logic/absenceRange'
+import { Button, DateInput, toast } from '@renderer/ui'
+import {
+  absenceRangeProblem,
+  latestUntil,
+  MAX_ABSENCE_RANGE_DAYS,
+  rangeDayList,
+  rangeDayText
+} from '../logic/absenceRange'
 import { absenceLabel } from '../logic/dayKinds'
 import styles from './DayPanel.module.css'
 
 export interface AbsenceRangeProps {
   /** The open day: first day of the range. */
   date: IsoDate
-  /** The whole-day absence chosen for it. */
+  /** The whole-day absence of the open day. */
   type: AbsenceType
 }
 
-/** Friday of the open day's week when that is still ahead (a typical vacation week), else none. */
-function suggestedUntil(date: IsoDate): IsoDate | null {
-  const weekday = weekdayIndex(date)
-  return weekday < 4 ? addDays(date, 4 - weekday) : null
-}
-
 export function AbsenceRange({ date, type }: AbsenceRangeProps) {
-  const [open, setOpen] = useState(false)
-  const [until, setUntil] = useState<IsoDate | null>(() => suggestedUntil(date))
+  const [until, setUntil] = useState<IsoDate | null>(date)
+  const data = useAppStore((s) => s.data)
+  const today = useToday()
+  const vacation = useVacationSummary(yearOf(date))
   const t = useT()
   const fmt = useFormat()
   const lang = useLanguage()
-
-  if (!open) {
-    return (
-      <div>
-        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
-          {t('day.absence.severalDays')}
-        </Button>
-      </div>
-    )
-  }
+  const name = absenceLabel(lang, type)
 
   const problem = until ? absenceRangeProblem(date, until) : null
+  const plan = useMemo(
+    () =>
+      until && until > date && !problem
+        ? planAbsenceRange(data, { from: date, to: until }, type, today)
+        : null,
+    [data, date, until, type, today, problem]
+  )
   const error =
     problem === 'before'
       ? t('day.absence.rangeBefore', { date: fmt.dateShort(date) })
@@ -55,50 +58,117 @@ export function AbsenceRange({ date, type }: AbsenceRangeProps) {
             days: MAX_ABSENCE_RANGE_DAYS,
             date: fmt.dateShort(latestUntil(date))
           })
-        : undefined
+        : null
 
   const apply = (): void => {
-    if (!until || problem) return
-    const count = setAbsenceRange({ from: date, to: until }, { type })
-    const name = absenceLabel(lang, type)
-    if (count === 0) toast.info(t('day.absence.rangeNone'))
-    else {
-      const text =
-        count === 1
-          ? t('day.absence.rangeDoneOne', { type: name })
-          : t('day.absence.rangeDone', { type: name, count })
-      toast.success(text, { action: { label: t('day.absence.undo'), onClick: () => void undo() } })
-      setOpen(false)
+    if (!until || !plan || plan.days.length === 0) return
+    const done = setAbsenceRange({ from: date, to: until }, type)
+    const count = done.days.length
+    const parts = [
+      count === 1
+        ? t('day.absence.rangeDoneOne', { type: name })
+        : t('day.absence.rangeDone', { type: name, count })
+    ]
+    if (done.skipped.length > 0) {
+      const days = rangeDayList(lang, done.skipped)
+      parts.push(
+        done.skipped.length === 1
+          ? t('day.absence.rangeDoneSkippedOne', { days })
+          : t('day.absence.rangeDoneSkipped', { count: done.skipped.length, days })
+      )
     }
+    toast.success(parts.join('. '), {
+      action: { label: t('day.absence.undo'), onClick: () => void undo() }
+    })
+    setUntil(date)
   }
 
+  const applyLabel =
+    type === 'vacation'
+      ? t('day.absence.applyVacation')
+      : type === 'sick'
+        ? t('day.absence.applySick')
+        : type === 'flextime'
+          ? t('day.absence.applyFlextime')
+          : t('day.absence.applyOther', { type: name })
+
   return (
-    <div className={styles.range}>
-      <Field
-        label={t('day.absence.until')}
-        error={error}
-        hint={t('day.absence.rangeHint', { date: fmt.dateShort(date) })}
-      >
+    <section className={styles.range}>
+      <div className={styles.rangeLine}>
+        <span>{t('day.absence.rangeFrom', { date: rangeDayText(lang, date, true) })}</span>
+        <span>{t('day.absence.rangeUntil')}</span>
         <DateInput
           size="sm"
           value={until}
           min={date}
           max={latestUntil(date)}
+          invalid={!!error}
           onChange={setUntil}
+          aria-label={t('day.absence.rangeUntilLabel')}
           onKeyDown={(e) => {
             if (e.key === 'Enter') apply()
           }}
           className={styles.rangeDate}
         />
-      </Field>
+      </div>
+      {error && <p className={styles.error}>{error}</p>}
+      {!error && !plan && <p className={styles.hint}>{t('day.absence.rangeSameDay')}</p>}
+      {plan && <RangePreview plan={plan} type={type} remainingHc={vacation.remainingHc} />}
       <div className={styles.sectionActions}>
-        <Button size="sm" disabled={!until || problem !== null} onClick={apply}>
-          {t('day.absence.apply')}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-          {t('common.cancel')}
+        <Button size="sm" disabled={!plan || plan.days.length === 0} onClick={apply}>
+          {applyLabel}
         </Button>
       </div>
+    </section>
+  )
+}
+
+interface RangePreviewProps {
+  plan: AbsenceRangePlan
+  type: AbsenceType
+  /** Vacation left in the open day's year now (before applying). */
+  remainingHc: Hc
+}
+
+/** "5 working days · 38.50 h from the vacation account · then 105.00 h left" and the notes below. */
+function RangePreview({ plan, type, remainingHc }: RangePreviewProps) {
+  const t = useT()
+  const fmt = useFormat()
+  const lang = useLanguage()
+  const hours = fmt.hours(plan.hc)
+  const parts = [
+    plan.days.length === 1
+      ? t('day.absence.rangeDaysOne')
+      : t('day.absence.rangeDays', { count: plan.days.length }),
+    type === 'vacation'
+      ? t('day.absence.rangeHoursVacation', { hours })
+      : type === 'flextime'
+        ? t('day.absence.rangeHoursFlextime', { hours })
+        : t('day.absence.rangeHours', { hours })
+  ]
+  if (type === 'vacation')
+    parts.push(
+      t('day.absence.rangeRemaining', { hours: fmt.hours(remainingHc - plan.vacationDeltaHc) })
+    )
+  return (
+    <div className={styles.preview}>
+      {plan.days.length > 0 ? (
+        <p className={styles.previewMain}>{parts.join(' · ')}</p>
+      ) : (
+        <p className={styles.previewMain}>{t('day.absence.rangeNone')}</p>
+      )}
+      {plan.replaced.length > 0 && (
+        <p className={styles.hint}>
+          {plan.replaced.length === 1
+            ? t('day.absence.rangeReplacedOne')
+            : t('day.absence.rangeReplaced', { count: plan.replaced.length })}
+        </p>
+      )}
+      {plan.skipped.length > 0 && (
+        <p className={styles.hint}>
+          {t('day.absence.rangeSkipped', { days: rangeDayList(lang, plan.skipped) })}
+        </p>
+      )}
     </div>
   )
 }

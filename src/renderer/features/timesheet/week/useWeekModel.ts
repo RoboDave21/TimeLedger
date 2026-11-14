@@ -1,8 +1,7 @@
 /**
  * Everything one week segment shows, computed from a narrow store
- * subscription: the week reads only its own 7 entries plus the week before
- * (to know whether "Like last week" has something to copy) and the
- * week-level allocations, so editing one day re-renders at most the weeks
+ * subscription: the week reads only its own 7 entries and the week-level
+ * allocations, so editing one day re-renders at most the weeks
  * that include that day. Days of the week outside the segment (they belong
  * to the neighbouring month) are computed for the column layout only.
  */
@@ -21,12 +20,10 @@ import {
   useToday
 } from '@renderer/data'
 import { hasExtraWeekend, visibleDays } from '../logic/visibleDays'
-import { hoursByProject, weekRowIds } from '../logic/weekRows'
+import { weekRowIds } from '../logic/weekRows'
 import { summarizeWeek, type WeekSummary } from '../logic/weekSummary'
 import { NO_IDS, useTimesheetUi } from '../state/timesheetUi'
 
-/** Days before the week the model reads (the previous week, for "Like last week"). */
-const LOOKBACK_DAYS = 7
 const NO_ALLOCATIONS: Allocation[] = []
 
 export interface WeekModel {
@@ -51,21 +48,15 @@ export interface WeekModel {
   weekAllocations: Allocation[]
   /** Project rows, sorted (most hours first, then added rows). */
   rowIds: string[]
-  /** The previous ISO week has hours on active projects ("Like last week" can copy). */
-  previousHasHours: boolean
   today: IsoDate
 }
 
 export function useWeekModel(segment: WeekSegment): WeekModel {
   const { monday } = segment
   const start = segment.range.from
-  const dates = useMemo(
-    () => Array.from({ length: LOOKBACK_DAYS + 7 }, (_, i) => addDays(monday, i - LOOKBACK_DAYS)),
-    [monday]
-  )
+  const dates = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(monday, i)), [monday])
   const all = useAppStore(useShallow((s) => dates.map((d) => entryOf(s.data.days, d))))
   const weekAllocations = useAppStore((s) => s.data.weekAllocations[start] ?? NO_ALLOCATIONS)
-  const weekDoc = useAppStore((s) => s.data.weekAllocations)
   const ctx = useDayContext()
   const today = useToday()
   const showWeekends = useSettings().ui.showWeekends
@@ -73,21 +64,10 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
   const booked = useBookedIndex()
   const added = useTimesheetUi((s) => s.added[start] ?? NO_IDS)
 
-  // Hours of the previous ISO week (day + week-level), for enabling "Like last week".
-  const previousHasHours = useMemo(() => {
-    const isActive = (id: string) => projectsById.get(id)?.status === 'active'
-    const prevFrom = addDays(monday, -7)
-    const weekLevel = Object.entries(weekDoc)
-      .filter(([date]) => date >= prevFrom && date < monday)
-      .flatMap(([, list]) => list)
-    const hours = hoursByProject(all.slice(0, LOOKBACK_DAYS), weekLevel)
-    return [...hours.keys()].some(isActive)
-  }, [all, weekDoc, monday, projectsById])
-
   return useMemo(() => {
     const inSegment = (date: IsoDate) => date >= segment.range.from && date <= segment.range.to
-    const entries = all.slice(LOOKBACK_DAYS)
-    const days = entries.map((e, i) => computeDay(dates[LOOKBACK_DAYS + i], e, ctx))
+    const entries = all
+    const days = entries.map((e, i) => computeDay(dates[i], e, ctx))
     const visibleDates = new Set(visibleDays(days, showWeekends, inSegment))
     const visible = days.filter((d) => visibleDates.has(d.date))
     const segIdx = days.flatMap((d, i) => (inSegment(d.date) ? [i] : []))
@@ -113,7 +93,6 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
       ),
       weekAllocations,
       rowIds: weekRowIds(segEntries, added, projectsById, weekAllocations),
-      previousHasHours,
       today
     }
   }, [
@@ -128,7 +107,6 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
     segment,
     start,
     monday,
-    weekAllocations,
-    previousHasHours
+    weekAllocations
   ])
 }
