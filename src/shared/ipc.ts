@@ -1,4 +1,11 @@
-import type { AppData, DocName, DocTypes, LegacyImportResult, YearDays } from './types'
+import type {
+  AppData,
+  DocName,
+  DocTypes,
+  LegacyImportResult,
+  SapStatementFile,
+  YearDays
+} from './types'
 
 /**
  * The contract between the renderer (UI) and the main process (files, dialogs).
@@ -50,6 +57,12 @@ export interface TimeLedgerApi {
 
   /** Open dialog + parse the legacy Excel workbook. null = cancelled. Does not apply it. */
   pickLegacyExcel(): Promise<LegacyImportResult | null>
+
+  /**
+   * Open dialog + parse the SAP time statement (text file). null = cancelled.
+   * Returns only the parsed result (no name, no personnel number); stores nothing.
+   */
+  pickSapStatement(): Promise<SapStatementFile | null>
 
   /**
    * Event, not a request: `handler` runs when the window is about to close so the
@@ -105,5 +118,6 @@ export const API_METHODS: ApiInvokeMethod[] = [
   'readClipboardText',
   'writeClipboardText',
   'saveTextFile',
-  'pickLegacyExcel'
+  'pickLegacyExcel',
+  'pickSapStatement'
 ]

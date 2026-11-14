@@ -137,7 +137,7 @@ export const day: Messages['day'] = {
     before: 'Gestrichene Zeit: {minutes} vor {time}',
     after: 'Gestrichene Zeit: {minutes} nach {time}',
     settled:
-      'Erledigt durch die vom Zeitsystem übernommenen Ist-Stunden - zählt nicht zur gestrichenen Zeit',
+      'Erledigt: der Wert wurde vom Zeitsystem übernommen (SAP-Zeitnachweis) - zählt nicht zur gestrichenen Zeit',
     uncreditedMark: '{hours} h außerhalb der Rahmenzeit nicht angerechnet',
     coreGap: 'Kernzeit nicht abgedeckt: {pieces}'
   }

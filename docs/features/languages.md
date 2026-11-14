@@ -231,6 +231,19 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Keep my days / Replace with Excel | Meine Tage behalten / Durch Excel ersetzen |
 | Flextime start | Gleitzeit-Start |
 | Marker (URL, GLZ, FEI) | Markierung |
+| SAP time statement ("Zeitnachweisliste") | SAP-Zeitnachweis |
+| Check SAP time statement (Import tab) | SAP-Zeitnachweis prüfen |
+| Evaluation period | Auswertungszeitraum |
+| Credited time (SAP "Ist.Z.") | Angerechnete Zeit ("SAP hat 0,25 h weniger angerechnet") |
+| Flextime change (of a day) | Gleitzeit-Änderung |
+| Take times from SAP / Take all times from SAP | Zeiten aus SAP übernehmen / Alle Zeiten aus SAP übernehmen |
+| Take SAP value | SAP-Wert übernehmen |
+| Take as flextime correction | Als Gleitzeit-Korrektur übernehmen |
+| Flextime transfer | Gleitzeit-Umbuchung |
+| Core-time violation | Kernzeitverletzung |
+| Remaining vacation | Resturlaub |
+| Agrees now / fixed | Stimmt jetzt / behoben |
+| Difference (SAP - TimeLedger) | Differenz |
 
 Holidays (Austrian usage): Neujahr, Heilige Drei Könige, Ostermontag, Staatsfeiertag,
 Christi Himmelfahrt, Pfingstmontag, Fronleichnam, Mariä Himmelfahrt, Nationalfeiertag,

@@ -10,7 +10,7 @@ export const uncredited = {
   explain:
     'Worked outside the frame time {frame} and not credited by the time system, one line per day. The automatic break deduction is not part of this.',
   settledHint:
-    'Days whose worked hours were taken from the time system count as settled and are not listed.',
+    'Days whose value was taken from the SAP time statement count as settled and are not listed.',
   frameStartOnly: 'from {time}',
   frameEndOnly: 'until {time}',
   columns: {

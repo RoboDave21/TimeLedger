@@ -1,7 +1,7 @@
 import { todayIso } from '@shared/calendar'
 import { defaultAppData } from '@shared/defaults'
-import { createDemoData, demoLegacyImport } from '@shared/demo'
-import { backupErrorMessage } from '@shared/importers'
+import { createDemoData, demoLegacyImport, demoSapStatementText } from '@shared/demo'
+import { backupErrorMessage, parseSapStatement } from '@shared/importers'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
 import { DATA_FORMAT_VERSION, type AppData } from '@shared/types'
 import { downloadText, pickTextFile } from './browserFiles'
@@ -134,6 +134,11 @@ export function createBrowserApi(): TimeLedgerApi {
 
     // No file dialog in the browser: a fictitious workbook built against the current data.
     pickLegacyExcel: async () => demoLegacyImport(disk, todayIso()),
+    // No file dialog either: the fictitious example statement of last month, parsed like main does.
+    pickSapStatement: async () => ({
+      fileName: 'Zeitnachweisliste-Beispiel.txt',
+      statement: parseSapStatement(demoSapStatementText(todayIso()))
+    }),
     // No window close to wait for; persistence also listens to beforeunload.
     onBeforeClose: () => () => undefined
   }

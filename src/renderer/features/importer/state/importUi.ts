@@ -1,14 +1,15 @@
 /**
  * UI state of the Import screen (not saved): which source is shown, the GFOS
- * paste and its ticked days, the Excel workbook result and its options, and
- * the "written" note after an apply. Kept while switching screens during a
+ * paste and its ticked days, the Excel workbook result and its options, the
+ * checked SAP time statement (parsed only - never its raw text), and the
+ * "written" note after an apply. Kept while switching screens during a
  * session, so a paste is not lost.
  */
 import { create } from 'zustand'
-import type { LegacyImportOptions } from '@shared/importers'
-import type { AppData, IsoDate, LegacyImportResult } from '@shared/types'
+import type { DayDiff, LegacyImportOptions } from '@shared/importers'
+import type { AppData, IsoDate, LegacyImportResult, SapStatement } from '@shared/types'
 
-export type ImportSource = 'gfos' | 'excel'
+export type ImportSource = 'gfos' | 'excel' | 'sap'
 
 /**
  * What was written last (shown as a note with "Open in Timesheet" while the
@@ -28,6 +29,22 @@ export type ExcelState =
   | { status: 'error'; message: string }
   | { status: 'ready'; result: LegacyImportResult; options: LegacyImportOptions }
 
+export type SapState =
+  | { status: 'idle' }
+  | { status: 'reading' }
+  | { status: 'error'; message: string }
+  | {
+      status: 'ready'
+      /** null = pasted text */
+      fileName: string | null
+      statement: SapStatement
+      /**
+       * Days that differed when the statement was loaded, with their differences,
+       * per period (`from|to`): shown as fixed (struck through) once they agree.
+       */
+      initial: Record<string, Record<IsoDate, DayDiff[]>>
+    }
+
 interface ImportUiState {
   source: ImportSource
   gfosText: string
@@ -36,6 +53,7 @@ interface ImportUiState {
   /** Days the user unticked. */
   deselected: IsoDate[]
   excel: ExcelState
+  sap: SapState
   applied: AppliedNote | null
 }
 
@@ -45,6 +63,7 @@ export const useImportUi = create<ImportUiState>()(() => ({
   textFieldOpen: false,
   deselected: [],
   excel: { status: 'idle' },
+  sap: { status: 'idle' },
   applied: null
 }))
 
@@ -76,4 +95,8 @@ export function setExcelOptions(patch: Partial<LegacyImportOptions>): void {
 
 export function setApplied(applied: AppliedNote | null): void {
   useImportUi.setState({ applied })
+}
+
+export function setSap(sap: SapState): void {
+  useImportUi.setState({ sap })
 }

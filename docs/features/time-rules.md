@@ -118,11 +118,14 @@ the time system. The owner may contest it with HR, so the app collects it:
 - **Per day:** `frameCutPieces` (e.g. 06:20-06:45, 19:00-19:40) and `uncreditedMin`.
 - **Settled days:** a day with `workedOverrideHc` (the worked hours the time system
   finally credited) counts as settled: its `uncreditedMin` is 0, it is not in any
-  collection, and the day panel says so ("Settled by the worked hours taken from the
-  time system - not counted as uncredited time"). The day panel no longer has a field
-  to type this value (removed 2026-11-14); an existing value is shown in its result
-  ("Taken from the time system 5.00 h") with a reset, and a later cross-check of the
-  time system's statement will set it. It stays in every calculation.
+  collection, and the day panel says so ("Settled: the value was taken from the time
+  system (SAP time statement) - not counted as uncredited time"). The day panel no
+  longer has a field to type this value (removed 2026-11-14); an existing value is
+  shown in its result ("Taken from the time system 5.00 h") with a reset. It is set
+  by **"SAP-Wert übernehmen"** in the SAP time statement check
+  (`docs/features/sap-statement-check.md`): `workedOverrideHc = SAP's credited time
+  ("Ist.Z.") - absenceCreditHc`, so Worked + credited absences equal what SAP
+  credited. It stays in every calculation.
 - **Per period:** `collectUncredited(days, intervalsOf)` / `uncreditedOf(data, days)` in
   `@shared/stats` (`uncreditedTime.ts`): the days with uncredited time by date, each
   with its clocked work intervals, the cut pieces (touching pieces joined), the minutes

@@ -10,6 +10,7 @@ import { day } from './day'
 import { importer } from './importer'
 import { insights } from './insights'
 import { projects } from './projects'
+import { sapCheck } from './sapCheck'
 import { settings } from './settings'
 import { bookingColumns, categories, days, errors, holidays, undo } from './domain'
 import { shell } from './shell'
@@ -34,5 +35,6 @@ export const de: Messages = {
   settings,
   booking,
   insights,
-  importer
+  importer,
+  sapCheck
 }

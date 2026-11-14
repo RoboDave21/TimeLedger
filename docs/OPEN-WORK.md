@@ -103,15 +103,40 @@ Last updated: 2026-11-14.
    or three refined variants, then build the `.ico` and use it for window, taskbar and
    installer.
 
-### 4. Check the break window against the real statement
+### 4. What the first run of the real SAP statement showed (2026-11-14)
 
-The break rule only counts gaps inside a window (default 11:00-14:00). That default was
-an assumption; the owner says the break time is 11:30-13:30 (the gap between his core
-times). Once the SAP statement check is in: run the owner's real statement (text file
-in `private/`) against his real data once with each window and see which one gives the
-hours SAP credited. Tell him the result; change the default (and offer to change his
-setting) if 11:30-13:30 is right. This uses private data: do it in the planning chat
-with a temporary test that is deleted again, never in a sub-chat.
+The planning chat ran the owner's real statement (seven months) against a copy of his
+real data with a temporary test (deleted again; never do this in a sub-chat). The
+parser read the real file without problems. Results, as rules without private figures:
+
+1. **The time rules are right.** The credited time agreed on all but a handful of the
+   ~150 days; the differing days are real data differences (a doctor's visit missing in
+   the app, a day that is vacation in the app but work in SAP), which the new tab shows.
+   SAP's core-time violations equal the app's core-time gaps to the minute.
+2. **Break window:** 11:00-14:00 and 11:30-13:30 give identical results for his data,
+   so the data cannot decide. The owner says 11:30-13:30. To do: change the default to
+   11:30-13:30 and offer to change his stored setting.
+3. **Flextime balance is far off** because SAP books a transfer of -10,00 h
+   ("Umbuchung: GLZ-Saldo") in most months that the app does not know, and because the
+   start balance taken from the old workbook does not fit the start date. The tab
+   offers each transfer as a flextime correction. To do: ask the owner what the monthly
+   10 h are (probably overtime that is paid out) and whether the app should book them
+   automatically every month instead of one correction per month; then help him set
+   the start balance so the app's balance equals SAP's at a period start.
+4. **Vacation works differently from the app's model:** SAP grants the new yearly
+   entitlement in September (the remaining vacation jumps up by the yearly entitlement
+   there), not on 1 January, and his carry-over into 2026 is higher than the app has.
+   To do: a setting "vacation year starts on <day and month>" for the entitlement, and
+   let the statement check offer the correct start value.
+5. **Kinds of intervals:** many days differ only because SAP says "Homeoffice" where
+   the app says office (the old workbook had no kinds). "Alle Zeiten aus SAP
+   übernehmen" fixes that; consider a quieter treatment for kind-only differences.
+6. **False parser warning:** a "Wochensumme" whose flextime sum includes a transfer
+   dated on a weekend (no day line) is reported as a mismatch. Take transfers into
+   account before warning.
+7. **`Ist.o.pRZ`** turned out to be the credited time without the frame cut: on a day
+   that starts before the frame, `Ist.o.pRZ` minus `Ist.Z.` is the cut time. It could
+   be shown next to the app's uncredited time.
 
 ## Later (the owner said "later")
 

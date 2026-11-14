@@ -72,3 +72,44 @@ Other fixes from the same test:
 - "Public holidays: 1 added" in the preview became "1 new", like the other lines.
 - "End before start" in the GFOS preview is amber (warning), not red: broken clock
   times are warnings everywhere; red is reserved for over-assignment.
+
+## 2026-11-14 - Cross-check of the SAP time statement
+
+The owner: "At the end of the month I get a listing, a text file, of how my hours
+really are in SAP. There I see the stampings and how much time was credited. I need
+a cross-check that runs over it: I upload the text file and the tool simply tells
+me: on these days the system gave you less time than your tool would have credited,
+or the other way round." The manual day-panel field "the time system credited
+something different" was removed the same day; this check is now the place where
+`workedOverrideHc` is set ("SAP-Wert übernehmen").
+
+Decisions:
+- **A third Import tab, not a screen of its own:** like its siblings it reads a
+  source, shows what differs and writes only on a click.
+- **Parsed in the main process; only the parsed result crosses IPC.** The raw text
+  carries name, personnel number and cost center; the parser never reads the page
+  header beyond "Auswertungszeitraum", and pasted text is dropped once checked.
+- **Numbers by column position, not by count:** a vacation day leaves "Ist.o.pRZ"
+  empty, so counting tokens would put "Glz" into the wrong column. The nearest header
+  edge (at most 4 characters off) decides; the order is the fallback. The week totals
+  are a self-check that warns when the columns were misread.
+- **Credited time = Worked + credited absences**, and SAP's target is taken off its
+  credit on a public holiday (SAP credits 8,50 against a target of 8,50, the app has
+  target 0). "Ist.o.pRZ" is not used: its meaning is not confirmed.
+- **Flextime per day without the transfers of that day:** SAP's "Glz" includes them;
+  transfers are matched with flextime corrections separately. A flextime difference
+  is listed only beyond what the credited difference explains, so one cause gives
+  one sentence.
+- **Remaining vacation at the period end** counts vacation days only up to that end
+  (SAP's Resturlaub cannot know later planned days); assumed to be hours.
+- **Fixed rows stay, struck through ("Stimmt jetzt"),** with the differences found
+  when the statement was loaded; the comparison always runs on the current data, so
+  undo and redo just work.
+- **Days outside are named, not listed:** statement days before the first stored
+  day, app days before / after the statement's listed days (a paste cut short), and
+  periods without stored days each get one quiet line.
+- **"SAP-Wert übernehmen" only on days with stampings** (a whole day with an unknown
+  label could be any absence) and never negative; project hours stay, so a lower
+  value can make the day over-assigned - the tooltip says so.
+- The day panel hides the stamping lines (clocked, break, credited by the rules) on
+  a day without clock times.

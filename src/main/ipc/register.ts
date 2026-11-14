@@ -4,6 +4,7 @@ import type { MainContext } from '../mainContext'
 import { dataHandlers } from './dataHandlers'
 import { fileHandlers } from './fileHandlers'
 import { legacyHandlers } from './legacyHandlers'
+import { sapStatementHandlers } from './sapStatementHandlers'
 import { systemHandlers } from './systemHandlers'
 import type { HandlerMap } from './types'
 
@@ -16,7 +17,8 @@ export function registerIpcHandlers(ctx: MainContext): void {
     ...dataHandlers(ctx),
     ...systemHandlers(ctx),
     ...fileHandlers(ctx),
-    ...legacyHandlers()
+    ...legacyHandlers(),
+    ...sapStatementHandlers()
   }
   for (const method of API_METHODS) {
     const handler = handlers[method]

@@ -1,0 +1,108 @@
+import type { IntervalKind } from './day'
+import type { ClockMinutes, Hc, IsoDate } from './units'
+
+/**
+ * The SAP time statement ("Zeitnachweisliste", a fixed-width text file) as
+ * read by the parser in `@shared/importers` (sapStatement). Holds no name, no
+ * personnel number and no other header data - only what the cross-check
+ * needs. See docs/features/sap-statement-check.md.
+ */
+
+/** One stamping (clock-in / clock-out) of a day in the statement. */
+export interface StatementStamping {
+  start: ClockMinutes
+  /** null when the statement shows a start without an end. */
+  end: ClockMinutes | null
+  /** The "Text" column of the line as printed ("Homeoffice", "Mo", ""). */
+  label: string
+  /** Kind told by the label; null = a label the app does not know (kind not compared). */
+  kind: IntervalKind | null
+}
+
+/** What a day without stampings is, told by its label. */
+export type StatementWholeDay = 'vacation' | 'sick' | 'flextime' | 'holiday' | 'other'
+
+export interface StatementDay {
+  date: IsoDate
+  /** Line number of the day's first line (1-based). */
+  lineNo: number
+  stampings: StatementStamping[]
+  /** Label of a line without clock times ("Urlaub", "Nat.MA nicht anwesend"). */
+  dayLabel?: string
+  /** Set when the day has no stampings and its label says what it is. */
+  wholeDay?: StatementWholeDay
+  /** "Sollz": target of the day. */
+  targetHc: Hc | null
+  /** "Ist.Z.": credited time incl. credited absences (doctor's visit, vacation, holiday). */
+  creditedHc: Hc | null
+  /** "Ist.o.pRZ": parsed, but not used for the comparison (meaning not confirmed). */
+  creditedAltHc: Hc | null
+  /** "Glz": change of the flextime balance on that day (includes transfers of that day). */
+  flexHc: Hc | null
+}
+
+/** A dated transfer of the flextime balance ("Zeitumbuchungen"). */
+export interface StatementTransfer {
+  from: IsoDate
+  to: IsoDate
+  /** Kind code and text as printed ("0005", "Umbuchung: GLZ-Saldo"). */
+  code: string
+  text: string
+  /** Signed: "10,00-" = -1000. */
+  hc: Hc
+}
+
+/** A dated entry of "Zeitlohnarten" (e.g. "0KZV Kernzeitverletzung"). */
+export interface StatementWageType {
+  code: string
+  text: string
+  date: IsoDate
+  hc: Hc
+}
+
+export interface StatementPeriod {
+  /** "Auswertungszeitraum" */
+  from: IsoDate
+  to: IsoDate
+  days: StatementDay[]
+  /** "GLZ-Saldo Vorperiode" */
+  flexStartHc: Hc | null
+  /** "GLZ-Saldo akt. Periode" */
+  flexEndHc: Hc | null
+  /** "Resturlaub" (assumed to be hours) */
+  vacationRemainingHc: Hc | null
+  transfers: StatementTransfer[]
+  wageTypes: StatementWageType[]
+}
+
+/** Why a line could not be used; the screen translates the code. */
+export type StatementWarningCode =
+  | 'unreadableLine'
+  | 'dayOutsidePeriod'
+  | 'duplicateDay'
+  | 'noDayValues'
+  | 'weekSumMismatch'
+  | 'endBeforeStart'
+  | 'noColumnHeader'
+
+export interface StatementWarning {
+  code: StatementWarningCode
+  lineNo: number
+  /** The line (only lines of the day table and the lists; header lines are never kept). */
+  text?: string
+  date?: IsoDate
+}
+
+export interface SapStatement {
+  periods: StatementPeriod[]
+  warnings: StatementWarning[]
+}
+
+/** What the main process returns after the file dialog. */
+export interface SapStatementFile {
+  fileName: string
+  statement: SapStatement
+}
+
+/** Error codes of reading a statement file (sent across IPC, translated by the screen). */
+export type SapStatementReadErrorCode = 'unreadableFile'

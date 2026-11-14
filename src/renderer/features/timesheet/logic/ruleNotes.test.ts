@@ -98,7 +98,7 @@ describe('frameCutNotes', () => {
     const day = computeDay(TUE, dayEntry(TUE, intervals, { workedOverrideHc: 800 }), ctx)
     expect(frameCutNotes('en', day, rules).map((n) => n.text)).toEqual([
       'Uncredited time: 15 min before 06:45',
-      'Settled by the worked hours taken from the time system - not counted as uncredited time'
+      'Settled: the value was taken from the time system (SAP time statement) - not counted as uncredited time'
     ])
   })
 

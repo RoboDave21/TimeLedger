@@ -3,7 +3,11 @@ import type { Messages } from '../types'
 
 export const importer: Messages['importer'] = {
   sourcesLabel: 'Was importieren',
-  sources: { gfos: 'Zeiten aus GFOS', excel: 'Alte Excel-Arbeitsmappe' },
+  sources: {
+    gfos: 'Zeiten aus GFOS',
+    excel: 'Alte Excel-Arbeitsmappe',
+    sap: 'SAP-Zeitnachweis prüfen'
+  },
   backupHint: 'Du willst eine Sicherung wiederherstellen? Das geht unter Einstellungen > Daten.',
   backupLink: 'Einstellungen > Daten öffnen',
   openTimesheet: 'In der Stundenerfassung öffnen',

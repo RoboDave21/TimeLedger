@@ -1,0 +1,64 @@
+/**
+ * Results of the SAP check: the source with "Check another statement", one
+ * card per evaluation period, and the lines that could not be read. The
+ * comparison runs on the current data, so a fix or an undo shows at once.
+ */
+import { useMemo } from 'react'
+import { compareStatement, type DayDiff } from '@shared/importers'
+import type { IsoDate, SapStatement } from '@shared/types'
+import { useAppStore } from '@renderer/data'
+import { useT } from '@renderer/i18n'
+import { Button, EmptyState } from '@renderer/ui'
+import { periodKey } from '../logic/sapModel'
+import { useSapCommands } from '../useSapCommands'
+import { SapPeriod } from './SapPeriod'
+import { SapWarnings } from './SapWarnings'
+import styles from './Sap.module.css'
+
+/** Shared empty map so the prop keeps its identity. */
+const NO_DAYS: Record<IsoDate, DayDiff[]> = {}
+
+export interface SapResultsProps {
+  fileName: string | null
+  statement: SapStatement
+  initial: Record<string, Record<IsoDate, DayDiff[]>>
+}
+
+export function SapResults({ fileName, statement, initial }: SapResultsProps) {
+  const t = useT()
+  const commands = useSapCommands()
+  const data = useAppStore((s) => s.data)
+  const today = useAppStore((s) => s.today)
+  const checks = useMemo(() => compareStatement(data, statement, today), [data, statement, today])
+  const count = statement.periods.length
+
+  return (
+    <div className={styles.flow}>
+      <div className={styles.bar}>
+        <p className={styles.source}>
+          {fileName ? t('sapCheck.sourceFile', { file: fileName }) : t('sapCheck.sourcePasted')}
+          {count > 0 && (
+            <span className={styles.sourceCount}>
+              {count === 1 ? t('sapCheck.periodsOne') : t('sapCheck.periodsCount', { count })}
+            </span>
+          )}
+        </p>
+        <Button variant="secondary" onClick={commands.reset}>
+          {t('sapCheck.chooseOther')}
+        </Button>
+      </div>
+      {count === 0 ? (
+        <EmptyState title={t('sapCheck.nothingTitle')} text={t('sapCheck.nothingText')} />
+      ) : (
+        checks.map((check) => (
+          <SapPeriod
+            key={periodKey(check)}
+            check={check}
+            initial={initial[periodKey(check)] ?? NO_DAYS}
+          />
+        ))
+      )}
+      {statement.warnings.length > 0 && <SapWarnings warnings={statement.warnings} />}
+    </div>
+  )
+}

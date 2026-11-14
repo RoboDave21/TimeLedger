@@ -44,6 +44,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `setAbsenceRange(range, type)` -> plan | Whole-day absence on the working days of a range (`planAbsenceRange`: weekends and holidays left out, days with clock times or project hours skipped, another absence replaced); one undo step; returns the applied plan (`days`, `skipped`, `replaced`, `hc`) |
 | `setWholeDayAbsence(date, type)` | Makes a day a whole-day absence: removes its clock times, project hours and worked hours from the time system; one undo step (`wholeDayAbsence`) that restores everything |
 | `setWorkedOverride(date, hc?)` | Worked hours as the time system credited them; `undefined` returns to the rules (the day panel only offers the reset) |
+| `takeSapTimes(days)`, `takeSapValue(date, workedHc)`, `takeSapTransfer(transfer)` | Fixes of the SAP time statement check: replace clock intervals (`sapTakeTimes` / `sapTakeAllTimes`), set `workedOverrideHc` (`sapTakeValue`), add a flextime correction (`sapTakeTransfer`); each one undo step (`actions/sapStatementActions.ts`) |
 | `setDayNote(date, note)` | Day comment; empty removes it |
 | `setAllocation(date, projectId, hc)` | Project hours of a day; 0 removes; duplicate rows are merged |
 | `setAllocationNote(date, projectId, note)` | Note of a project row |
@@ -67,7 +68,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `initStore()` | Load, generate holiday years, start saving and the date watch (safe to call twice) |
 | `replaceAllData(data)` | Replace everything (backup import); clears history |
 | `reloadFromDisk()` | Re-read the data folder (after moving it) |
-| `openDataFolder`, `moveDataFolder`, `createBackupNow`, `exportBackupFile`, `importBackupFile`, `readClipboardText`, `writeClipboardText`, `saveTextFile`, `pickLegacyExcel` | OS features; flush saves first where it matters |
+| `openDataFolder`, `moveDataFolder`, `createBackupNow`, `exportBackupFile`, `importBackupFile`, `readClipboardText`, `writeClipboardText`, `saveTextFile`, `pickLegacyExcel`, `pickSapStatement` | OS features; flush saves first where it matters |
 
 Also exported: `undo()`, `redo()`, `batch(label, fn)` (several actions as one undo
 step), `flushNow()`.

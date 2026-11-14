@@ -1,0 +1,195 @@
+# SAP time statement check
+
+At the end of the month SAP sends a time statement ("Zeitnachweisliste", a
+fixed-width text file): the stampings of every day and what SAP credited. The
+Import screen (third tab **Check SAP time statement** / **SAP-Zeitnachweis
+prüfen**) reads it and says, day by day, where SAP credited more or less than
+TimeLedger, which clock times differ, and how the balances compare. Nothing is
+written unless the user clicks a fix; every fix is one undo step.
+
+## In plain language
+
+1. **Choose text file...** opens a file dialog (`.txt`); in the browser preview the
+   button is **Load example** and returns a fictitious statement of last month.
+   **Paste the text instead** opens a text field with a **Check** button.
+2. Per evaluation period a card: a calm summary first ("22 Tage geprüft · 20
+   stimmen überein · 2 Abweichungen"), then only the differing days, the balances,
+   the flextime transfers and the core-time violations. A period that agrees
+   completely says so in one line.
+3. A differing day shows: the day (click = open it in the Timesheet), what differs
+   in plain words ("SAP hat 0,25 h weniger angerechnet", "In SAP steht ein weiterer
+   Zeitraum 17:10-17:40"), the fitting fix (or why there is none), and TimeLedger,
+   SAP and the difference (SAP - TimeLedger) of the row's figure ("Angerechnete
+   Zeit", or "Gleitzeit-Änderung" when only that differs).
+4. After a fix the row stays, struck through, with "Stimmt jetzt", and the summary
+   counts it as "behoben"; undo turns it back into a difference, redo fixes it again
+   (the comparison always runs on the current data).
+5. Statement days before the first day stored in TimeLedger, TimeLedger days before
+   the statement's first or after its last listed day, and periods without any data
+   in TimeLedger are named in one line, never listed as differences.
+6. Lines that could not be read are listed at the end (behind a disclosure).
+
+## The file format
+
+UTF-8 with byte order mark and CRLF in the real file; Windows-1252 and LF are read
+too (`decode.ts`). One file holds several evaluation periods, each starting with a
+page header; a period can run over several pages (a header with the same period
+continues it). Fictitious example:
+
+```
+                                   Zeitnachweisliste
+      gedruckt am:          05.12.2026                                Seite:   1
+      Mitarbeiter   :       00001234  Doe Jane
+      Kostenstelle        : 4711                    AZPRegel:            GLEITZT.
+      Auswertungszeitraum       01.11.2026   30.11.2026
+
+                                   Einzelergebnisse
+      Tag Text        Beguz Enduz  erf.  Sollz Ist.Z. Ist.o.pRZ  Glz   pfl.   frei ...
+      ---------------------------------------------------------------------------
+      02  Mo          07:40 16:20  8,67   8,50   8,17   8,17   0,33-          GNMD
+      04  Mi          07:05 08:00  0,92
+          Arztbesuch  08:00 08:30  0,50
+                      08:30 12:15  3,75
+          Homeoffice  13:30 16:30  3,00   8,50   8,17   7,67   0,33-          GNMD
+      05  Urlaub                          8,50   8,50          0,00           GNMD
+      10  Nat.MA nicht anwesend           8,50   8,50          0,00           GNMD
+          Wochensumme                    34,00  33,34  15,84   0,66-
+
+                                   Summenübersicht
+      GLZ-Saldo Vorperiode           12,00     ...
+      GLZ-Saldo akt. Periode         14,35    0,00          Resturlaub      120,00
+                             Zeitumbuchungen
+|Beginn      Ende        Zeitumbuchungsart              Anzahl
+ 11.11.2026 11.11.2026  0005 Umbuchung: GLZ-Saldo         10,00-
+                                   Zeitlohnarten
+0KZV Kernzeitverletzung       13.11.2026       0,18
+Anzahl der selektierten Personalnummern              :                          1
+```
+
+What the parser reads (`src/shared/importers/sapStatement/`):
+
+- **Page header:** only `Auswertungszeitraum dd.mm.yyyy dd.mm.yyyy`. Every other
+  header line (name, personnel number, cost center) is skipped without being looked
+  at and never appears in a warning.
+- **Day table ("Einzelergebnisse"):** a line starting with a 1-2 digit day number
+  starts a day; the year and month come from the period (the month moves on when
+  the numbers restart, for periods across a month end). Lines without a day number
+  belong to the same day. The "Text" column (10 characters, cut: "Zeitausgle") is a
+  weekday abbreviation or nothing for plain office work, or a label: `Homeoffice`,
+  `Arzt...` (doctor's visit), `Zeitausgl...` / `Gleitz...` / `GLZ` (flextime). An
+  unknown label is kept as it is (its kind is not compared). A day without
+  stampings is a whole day: `Urlaub` (vacation), `Krank...` (sick),
+  `Zeitausgl...` (flextime day), "... nicht anwesend" (public holiday, e.g.
+  "Nat.MA nicht anwesend"), anything else "other" with its label shown.
+- **Columns:** `Beguz` / `Enduz` = start / end of a stamping ("24:00" is accepted
+  as the end of the day), `erf.` = its raw duration. The day's figures stand on its
+  last line: `Sollz` = target, `Ist.Z.` = credited time after break deduction and
+  frame cut, including credited absences (doctor's visit, vacation, public
+  holiday), `Ist.o.pRZ` = read but not used (meaning not confirmed; it looks like
+  credited time without the doctor's visit), `Glz` = change of the flextime balance
+  that day, including transfers booked that day. A trailing minus is negative
+  ("0,33-"); "1.234,50" and a dot as decimal mark are read too.
+- **Column positions:** numbers are right-aligned under the column header and a
+  column can be empty (a vacation day has no `Ist.o.pRZ`), so each number goes to
+  the header column whose right edge is nearest (at most 4 characters away, never
+  going back). Without a header (or when a number is further off) the numbers are
+  read by their order: after the clock times `erf.`, then target, credited,
+  (Ist.o.pRZ when there are 4), flextime.
+- **Wochensumme** lines are a self-check: when the sums of target, credited time or
+  flextime of the days read since the last week total differ from the printed
+  totals, a warning names the week.
+- **Summenübersicht:** `GLZ-Saldo Vorperiode`, `GLZ-Saldo akt. Periode`,
+  `Resturlaub` (assumed to be hours).
+- **Zeitumbuchungen:** two dates, a code, a text, an amount ("10,00-"). The transfer
+  belongs to its first date.
+- **Zeitlohnarten:** code, text, date, hours; `0KZV` (or a text with "Kernzeit") is
+  a core-time violation.
+- **Warnings** (codes, translated by the screen): unreadable line, day outside the
+  period, a day twice, a day without figures, week total not matching, an interval
+  ending before it starts, no column header.
+
+## Comparison rules
+
+Per day (`compareDay.ts`), with a tolerance of 0,01 h:
+
+- **Stampings** against the day's clock intervals: same start and end = the same
+  interval (then its kind is compared where the label tells it: office, home
+  office, doctor's visit, flextime); overlapping leftovers = the same interval with
+  other times; the rest = missing on one side. Notes are never compared. No
+  intervals in TimeLedger = "clock times missing"; no stampings in SAP = "SAP has
+  no clock times".
+- **Credited time:** SAP `Ist.Z.` against TimeLedger **workedHc + absenceCreditHc**
+  (credited by the rules or taken from the time system, doctor's visits included,
+  plus vacation / sick / other paid absence). On a day SAP marks as public holiday
+  SAP credits its target (8,50 / 8,50) while TimeLedger sets the target to 0, so
+  SAP's target is taken off SAP's credit first (both then show 0 on a holiday
+  without work).
+- **Flextime change:** SAP `Glz` minus SAP's own transfers dated that day against
+  TimeLedger's `flexDeltaHc`. It is listed only when it differs by more than the
+  credited time does (otherwise the credited difference already explains it). When
+  SAP lists a core-time violation that day and the flextime is lower by exactly
+  its hours, the row says "SAP hat 0,18 h wegen einer Kernzeitverletzung
+  abgezogen" instead.
+- **Target:** SAP `Sollz` against the weekday schedule (`scheduleHc`, which keeps
+  its value on holidays).
+- **Kind of day:** a public holiday on one side only (SAP with a target and no
+  holiday label counts as "no holiday"); a whole-day vacation / sick / flextime day
+  on one side but not the other. An unknown SAP label is not compared.
+- **Only on one side:** a day with time data in TimeLedger that SAP does not list
+  (within the listed days) and a day SAP shows with figures but no stampings while
+  TimeLedger has nothing.
+
+Per period (`comparePeriod.ts`):
+
+- **Flextime balance** before the period (SAP `GLZ-Saldo Vorperiode` vs TimeLedger's
+  balance at the end of the day before) and at the end (`GLZ-Saldo akt. Periode` vs
+  the balance at the end of the last day, corrections included). Before the
+  flextime start date TimeLedger has no value.
+- **Remaining vacation** at the end: SAP `Resturlaub` vs TimeLedger's entitlement +
+  carry-over of that year + vacation corrections dated from 1 Jan to the period end -
+  vacation hours of the days from 1 Jan to the period end (`vacationRemainingAt`;
+  planned days after the period do not count).
+- **Transfers:** each is matched one to one with a flextime correction of the same
+  date and amount.
+- **Core-time violations:** each with whether TimeLedger shows its core-time hint
+  that day (and how many hours it finds uncovered).
+- Which days are checked: statement days from the first day stored in TimeLedger
+  on, plus TimeLedger days with time data between the statement's first and last
+  listed day. A period without any stored day is not checked.
+
+## The fixes
+
+| Fix | When | What it stores |
+| --- | ---- | -------------- |
+| **Zeiten aus SAP übernehmen** | stampings differ, SAP has stampings, TimeLedger has no whole-day absence that day | replaces the day's clock intervals with SAP's (kinds from the labels; an unknown label becomes an office interval with the label as note). Project hours, absence, note and a taken-over value stay. Undo step "Take times from SAP" |
+| **Alle Zeiten aus SAP übernehmen (n Tage)** | at least two such days in a period | the same for all of them, one undo step |
+| **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP). Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
+| **Als Gleitzeit-Korrektur übernehmen** | a transfer TimeLedger does not have | a flextime correction (Settings > Gleitzeit) with the transfer's date, amount and text |
+
+Without a fix the row says why: a whole-day absence in TimeLedger, no stampings in
+SAP, a kind difference, a target difference, SAP's core-time deduction, or "open
+the day".
+
+## Privacy
+
+- The file is read and parsed in the main process; only the parsed result travels
+  to the screen. It holds dates, clock times, figures, labels, transfer and wage
+  type texts - no name, personnel number or cost center.
+- Pasted text stays in the text field until "Check"; only the parsed result is kept
+  in the screen's state, and nothing of the statement is saved unless a fix is
+  clicked (then only that day's times, value or correction).
+- Warnings keep the text of unreadable lines of the day table and the lists only
+  (never header lines), cut to 140 characters.
+- Tests, demo and docs use only the fictitious Jane Doe / 1234 statement.
+
+## Where the code is
+
+| What | Files |
+| ---- | ----- |
+| Result types | `src/shared/types/sapStatement.ts` |
+| Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods), `dayLine.ts` (one line of the day table, column positions), `sections.ts` (titles, totals, transfers, wage types), `tokens.ts` (numbers, dates, labels), `decode.ts`, `errors.ts`; test `parse.test.ts` with `statementFixture.ts` |
+| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `comparePeriod.ts`, `fixes.ts`, `checkTypes.ts`; test `compare.test.ts`; `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
+| Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`) |
+| Store actions | `src/renderer/data/actions/sapStatementActions.ts` |
+| Screen | `src/renderer/features/importer/sap/*`, `useSapCommands.ts`, `logic/sapText.ts`, `logic/sapModel.ts` (+ `logic/sapLogic.test.ts`), texts `i18n/*/sapCheck.ts` |
+| Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, one core-time violation), `statementWriter.ts` (writes the fixed-width text; round-trip test `demoSapStatement.test.ts`) |

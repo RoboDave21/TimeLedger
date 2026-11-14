@@ -47,3 +47,26 @@ export function vacationSummary(data: AppData, year: number, today: IsoDate): Va
     remainingHc: entitlementHc + carryOverHc + adjustmentHc - takenHc - plannedHc
   }
 }
+
+/**
+ * Remaining vacation at the end of `date`: entitlement + carry-over into that
+ * year + vacation adjustments dated from 1 Jan up to `date` - vacation hours of
+ * the days from 1 Jan up to `date` (planned days after it do not count). Used to
+ * compare with "Resturlaub" of the SAP time statement at the end of a period.
+ */
+export function vacationRemainingAt(data: AppData, date: IsoDate, today: IsoDate): Hc {
+  const year = Number(date.slice(0, 4))
+  const from = toIsoDate(year, 1, 1)
+  let remaining =
+    data.settings.vacation.entitlementHcPerYear +
+    (data.settings.vacation.carryOverHcByYear[String(year)] ?? 0)
+  for (const adj of data.adjustments.vacation) {
+    if (adj.date >= from && adj.date <= date) remaining += adj.hc
+  }
+  const ctx = makeDayContext(data, today)
+  for (const entry of entriesInRange(data, from, date)) {
+    if (entry.absence?.type === 'vacation')
+      remaining -= computeDay(entry.date, entry, ctx).vacationHc
+  }
+  return remaining
+}

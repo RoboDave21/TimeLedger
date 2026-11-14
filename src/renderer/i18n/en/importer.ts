@@ -1,7 +1,11 @@
 /** English texts of the Import screen (GFOS paste and the old Excel workbook). */
 export const importer = {
   sourcesLabel: 'What to import',
-  sources: { gfos: 'Clock times from GFOS', excel: 'Old Excel workbook' },
+  sources: {
+    gfos: 'Clock times from GFOS',
+    excel: 'Old Excel workbook',
+    sap: 'Check SAP time statement'
+  },
   backupHint: 'Looking for a backup to restore? That is in Settings > Data.',
   backupLink: 'Open Settings > Data',
   openTimesheet: 'Open in Timesheet',

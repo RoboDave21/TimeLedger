@@ -1,0 +1,97 @@
+/**
+ * Plain sentences for the SAP time statement check: what differs on a day
+ * ("SAP credited 0.25 h less", "SAP has another interval 17:10-17:40") and
+ * why no fix is offered. The language is the first parameter.
+ * See docs/features/sap-statement-check.md.
+ */
+import type { DayCheck, DayDiff, DayKindName, Span } from '@shared/importers'
+import type { IntervalKind, Language } from '@shared/types'
+import { formatFor, translatorFor } from '@renderer/i18n'
+
+const INTERVAL_KIND_KEY = {
+  office: 'days.office',
+  homeoffice: 'days.homeoffice',
+  paidAbsence: 'days.doctor',
+  flextime: 'days.flextime'
+} as const
+
+function spanText(lang: Language, s: Span): string {
+  const f = formatFor(lang)
+  const end = s.end === null ? translatorFor(lang)('importer.gfos.open') : f.clock(s.end)
+  return `${f.clock(s.start)}-${end}`
+}
+
+function kindText(lang: Language, kind: IntervalKind): string {
+  return translatorFor(lang)(INTERVAL_KIND_KEY[kind])
+}
+
+function dayKindText(lang: Language, kind: DayKindName, label?: string): string {
+  if (kind === 'other' && label) return label
+  return translatorFor(lang)(`sapCheck.kinds.${kind}`)
+}
+
+export function diffText(lang: Language, diff: DayDiff): string {
+  const t = translatorFor(lang)
+  const f = formatFor(lang)
+  const span = (s: Span): string => spanText(lang, s)
+  switch (diff.kind) {
+    case 'extraInSap': {
+      const kind =
+        diff.sapKind === null
+          ? diff.label
+          : diff.sapKind === 'office'
+            ? ''
+            : kindText(lang, diff.sapKind)
+      return kind
+        ? t('sapCheck.diffs.extraInSapKind', { range: span(diff.range), kind })
+        : t('sapCheck.diffs.extraInSap', { range: span(diff.range) })
+    }
+    case 'extraInApp':
+      return t('sapCheck.diffs.extraInApp', { range: span(diff.range) })
+    case 'times':
+      return t('sapCheck.diffs.times', { app: span(diff.app), sap: span(diff.sap) })
+    case 'intervalKind':
+      return t('sapCheck.diffs.intervalKind', {
+        range: span(diff.range),
+        sap: kindText(lang, diff.sapKind),
+        app: kindText(lang, diff.appKind)
+      })
+    case 'missingTimes':
+      return t('sapCheck.diffs.missingTimes', { ranges: diff.ranges.map(span).join(', ') })
+    case 'notInSap':
+      return t('sapCheck.diffs.notInSap', { ranges: diff.ranges.map(span).join(', ') })
+    case 'emptyInApp':
+      return t('sapCheck.diffs.emptyInApp')
+    case 'dayKind':
+      return t('sapCheck.diffs.dayKind', {
+        sap: dayKindText(lang, diff.sap, diff.sapLabel),
+        app: dayKindText(lang, diff.app)
+      })
+    case 'credited': {
+      const gap = diff.sapHc - diff.appHc
+      const key = gap < 0 ? 'sapCheck.diffs.creditedLess' : 'sapCheck.diffs.creditedMore'
+      return t(key, { hours: f.hours(Math.abs(gap)) })
+    }
+    case 'flextime': {
+      const gap = diff.sapHc - diff.appHc
+      const key = gap < 0 ? 'sapCheck.diffs.flextimeLower' : 'sapCheck.diffs.flextimeHigher'
+      const text = t(key, { hours: f.hours(Math.abs(gap)) })
+      if (diff.transferHc === 0) return text
+      return `${text} ${t('sapCheck.diffs.transferNote', { hours: f.signedHours(diff.transferHc) })}`
+    }
+    case 'target':
+      return t('sapCheck.diffs.target', { sap: f.hours(diff.sapHc), app: f.hours(diff.appHc) })
+    case 'coreTime':
+      return t('sapCheck.diffs.coreTime', { hours: f.hours(diff.hc) })
+  }
+}
+
+/** Every sentence of a day, plus SAP's core-time note when it is not already a difference. */
+export function daySentences(lang: Language, day: DayCheck): string[] {
+  const out = day.diffs.map((d) => diffText(lang, d))
+  if (day.coreViolationHc > 0 && !day.diffs.some((d) => d.kind === 'coreTime')) {
+    const hours = formatFor(lang).hours(day.coreViolationHc)
+    out.push(translatorFor(lang)('sapCheck.diffs.coreViolation', { hours }))
+  }
+  return out
+}

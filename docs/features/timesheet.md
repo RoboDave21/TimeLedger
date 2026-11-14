@@ -305,7 +305,8 @@ badges. From top to bottom:
    exactly as wide as its options.
 2. The content for the answer (below).
 3. **Result** (clocked, uncredited (outside frame time), break deducted as durations
-   "8:22"; then credited, what the rules did in plain words, doctor's visit, worked,
+   "8:22" - these stamping lines are left out on a day without clock times, e.g. a
+   whole-day vacation; then credited, what the rules did in plain words, doctor's visit, worked,
    absence, target, overtime, flextime balance change, assigned to projects, rest - or
    the over badge; every hour figure in one format: two decimals and "h", "+0.33 h").
    A day with worked hours **taken from the time system** (`workedOverrideHc`) shows

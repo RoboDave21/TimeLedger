@@ -1,4 +1,4 @@
-import type { AppData, LegacyImportResult } from '@shared/types'
+import type { AppData, LegacyImportResult, SapStatementFile } from '@shared/types'
 import { flushNow } from '../persistence'
 import { useAppStore } from '../store'
 import { reloadFromDisk, storeApi } from './dataActions'
@@ -59,4 +59,9 @@ export function saveTextFile(defaultFileName: string, content: string): Promise<
 /** Open dialog + parse of the old Excel workbook. Not applied. */
 export function pickLegacyExcel(): Promise<LegacyImportResult | null> {
   return storeApi().pickLegacyExcel()
+}
+
+/** File dialog + parse of the SAP time statement (browser preview: the fictitious example). */
+export function pickSapStatement(): Promise<SapStatementFile | null> {
+  return storeApi().pickSapStatement()
 }

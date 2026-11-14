@@ -138,7 +138,7 @@ export const day = {
     before: 'Uncredited time: {minutes} before {time}',
     after: 'Uncredited time: {minutes} after {time}',
     settled:
-      'Settled by the worked hours taken from the time system - not counted as uncredited time',
+      'Settled: the value was taken from the time system (SAP time statement) - not counted as uncredited time',
     uncreditedMark: '{hours} h outside the frame time not credited',
     coreGap: 'Core time not covered: {pieces}'
   }

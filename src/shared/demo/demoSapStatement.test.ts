@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { compareStatement, parseSapStatement } from '../importers'
+import { createDemoData } from './demoData'
+import { demoSapStatement, demoSapStatementText } from './demoSapStatement'
+
+const TODAY = '2026-11-14'
+
+describe('demo SAP statement', () => {
+  const text = demoSapStatementText(TODAY)
+  const parsed = parseSapStatement(text)
+
+  it('reads back exactly what was written (round trip of the writer and the parser)', () => {
+    expect(parsed.warnings).toEqual([])
+    const strip = (s: typeof parsed): unknown =>
+      s.periods.map((p) => ({ ...p, days: p.days.map((d) => ({ ...d, lineNo: 0 })) }))
+    expect(strip(parsed)).toEqual(strip(demoSapStatement(TODAY)))
+    expect(parsed.periods[0]).toMatchObject({ from: '2026-10-01', to: '2026-10-31' })
+  })
+
+  it('agrees with the demo data except for the deliberate differences', () => {
+    const [check] = compareStatement(createDemoData(TODAY), parsed, TODAY)
+    const differing = check!.days.filter((d) => d.differs)
+    const found = differing.map((d) => `${d.diffs.map((x) => x.kind).join('+')}:${d.fix?.kind}`)
+    expect(found.sort()).toEqual(['credited:takeValue', 'extraInSap+credited:takeTimes'])
+    expect(check!.days.length).toBeGreaterThan(18)
+    expect(check!.transfers.map((t) => t.inApp)).toEqual([false])
+    expect(check!.coreViolations).toHaveLength(1)
+    expect(check!.balances.flexStart.differs).toBe(false)
+    expect(check!.balances.vacation.differs).toBe(false)
+    const end = check!.balances.flexEnd
+    expect(end.sapHc! - end.appHc!).toBe(-500 - 25 + 50)
+  })
+
+  it('contains a holiday, a vacation-free month and the fictitious name only in the header', () => {
+    expect(text).toContain('Nat.MA nicht anwesend')
+    expect(text).toContain('Doe Jane')
+    expect(JSON.stringify(parsed)).not.toContain('Doe')
+  })
+})

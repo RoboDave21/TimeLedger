@@ -1,0 +1,100 @@
+import type {
+  ClockMinutes,
+  Hc,
+  IntervalKind,
+  IsoDate,
+  StatementDay,
+  StatementTransfer,
+  TimeInterval
+} from '../../types'
+
+/**
+ * Result of comparing the SAP time statement with the app's data, per day and
+ * per period. Pure data; the Import screen turns it into sentences. The rules
+ * are explained in docs/features/sap-statement-check.md.
+ */
+
+/** A clock span; `end` null = no end time. */
+export interface Span {
+  start: ClockMinutes
+  end: ClockMinutes | null
+}
+
+/** What a day is on one side. */
+export type DayKindName = 'work' | 'vacation' | 'sick' | 'flextime' | 'holiday' | 'other' | 'none'
+
+export type IntervalDiff =
+  /** SAP has a stamping the app does not have. */
+  | { kind: 'extraInSap'; range: Span; sapKind: IntervalKind | null; label: string }
+  /** The app has an interval SAP does not have. */
+  | { kind: 'extraInApp'; range: Span; appKind: IntervalKind }
+  /** The same stamping with other start or end time. */
+  | { kind: 'times'; sap: Span; app: Span }
+  /** Same times, other kind (home office, doctor's visit, flextime). */
+  | { kind: 'intervalKind'; range: Span; sapKind: IntervalKind; appKind: IntervalKind }
+
+export type DayDiff =
+  | IntervalDiff
+  /** SAP has stampings, the app has no clock times on this day. */
+  | { kind: 'missingTimes'; ranges: Span[] }
+  /** The app has clock times, SAP has none on this day. */
+  | { kind: 'notInSap'; ranges: Span[] }
+  /** SAP shows figures for a day the app has nothing for. */
+  | { kind: 'emptyInApp' }
+  | { kind: 'dayKind'; sap: DayKindName; app: DayKindName; sapLabel?: string }
+  | { kind: 'credited'; appHc: Hc; sapHc: Hc }
+  | { kind: 'flextime'; appHc: Hc; sapHc: Hc; transferHc: Hc }
+  | { kind: 'target'; appHc: Hc; sapHc: Hc }
+  /** SAP reduced the flextime by its core-time violation of that day. */
+  | { kind: 'coreTime'; hc: Hc }
+
+/** A fix the user can choose for a day. */
+export type DayFix =
+  | { kind: 'takeTimes'; intervals: TimeInterval[] }
+  /** Stores workedOverrideHc so the app credits what SAP credits. */
+  | { kind: 'takeValue'; workedHc: Hc }
+
+/** Why a differing day has no fix (the screen explains it). */
+export type NoFixReason =
+  'absenceConflict' | 'noStampings' | 'negative' | 'dayKind' | 'target' | 'coreTime' | 'openDay'
+
+export interface DayCheck {
+  date: IsoDate
+  differs: boolean
+  sap: StatementDay | null
+  diffs: DayDiff[]
+  /** The figure the row shows: credited time, or the flextime change when only that differs. */
+  figure: { kind: 'credited' | 'flextime'; appHc: Hc; sapHc: Hc | null }
+  fix: DayFix | null
+  noFix?: NoFixReason
+  /** A core-time violation SAP lists for this day. */
+  coreViolationHc: Hc
+}
+
+export interface DateSpan {
+  from: IsoDate
+  to: IsoDate
+  count: number
+}
+
+export interface BalancePair {
+  appHc: Hc | null
+  sapHc: Hc | null
+  differs: boolean
+}
+
+export interface PeriodCheck {
+  from: IsoDate
+  to: IsoDate
+  /** TimeLedger has no day stored in this period: nothing is checked. */
+  noAppData: boolean
+  /** Statement days before the first day stored in TimeLedger (not checked). */
+  before: DateSpan | null
+  /** Days with data in TimeLedger before the statement's first or after its last listed day (not checked). */
+  notListed: DateSpan | null
+  /** Every checked day, equal or not, by date. */
+  days: DayCheck[]
+  balances: { flexStart: BalancePair; flexEnd: BalancePair; vacation: BalancePair }
+  transfers: { transfer: StatementTransfer; inApp: boolean }[]
+  coreViolations: { date: IsoDate; hc: Hc; appHint: boolean; appGapHc: Hc }[]
+}

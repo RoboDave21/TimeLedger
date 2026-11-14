@@ -4,7 +4,7 @@
  * about what the rules did ("No break clocked - 30 min deducted
  * automatically"), worked hours taken from the time system (when a day has
  * them: shown with "reset"; there is no field to type them any more), and the
- * owner's figures of the day:
+ * owner's figures of the day (a day without clock times shows no stamping lines):
  * Worked (without doctor's visits), Absence, Target (schedule minus
  * absences), Overtime (Worked - Target), plus the flextime balance change
  * where it differs, and the project hours. All hour figures look alike: two
@@ -67,20 +67,23 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
   return (
     <section className={panel.section}>
       <h4 className={panel.sectionTitle}>{t('day.result.title')}</h4>
-      <div className={styles.table}>
-        <Line label={t('day.result.clocked')}>{fmt.duration(clocked)}</Line>
-        {day.frameCutMin > 0 && (
-          <Line label={t('day.result.outsideFrame')}>-{fmt.duration(day.frameCutMin)}</Line>
-        )}
-        {minBreak > 0 && (
-          <Line label={t('day.result.breakDeducted')}>
-            {day.breakDeductMin > 0 ? `-${fmt.duration(day.breakDeductMin)}` : fmt.duration(0)}
+      {/* A day without clock times (e.g. whole-day vacation) skips the stamping lines. */}
+      {intervals.length > 0 && (
+        <div className={styles.table}>
+          <Line label={t('day.result.clocked')}>{fmt.duration(clocked)}</Line>
+          {day.frameCutMin > 0 && (
+            <Line label={t('day.result.outsideFrame')}>-{fmt.duration(day.frameCutMin)}</Line>
+          )}
+          {minBreak > 0 && (
+            <Line label={t('day.result.breakDeducted')}>
+              {day.breakDeductMin > 0 ? `-${fmt.duration(day.breakDeductMin)}` : fmt.duration(0)}
+            </Line>
+          )}
+          <Line label={t('day.result.credited')} strong>
+            <HoursValue hc={day.ruleWorkedHc} unit dimZero={false} />
           </Line>
-        )}
-        <Line label={t('day.result.credited')} strong>
-          <HoursValue hc={day.ruleWorkedHc} unit dimZero={false} />
-        </Line>
-      </div>
+        </div>
+      )}
       {notes.length > 0 && (
         <ul className={styles.notes}>
           {notes.map((n) => (

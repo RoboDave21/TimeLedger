@@ -30,6 +30,7 @@ function fakeApi(overrides: Partial<TimeLedgerApi> = {}): TimeLedgerApi & { save
     writeClipboardText: notUsed,
     saveTextFile: notUsed,
     pickLegacyExcel: notUsed,
+    pickSapStatement: notUsed,
     onBeforeClose: () => () => undefined,
     ...overrides
   }

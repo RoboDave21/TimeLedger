@@ -1,0 +1,166 @@
+/** German texts of the SAP time statement check (glossary: docs/features/languages.md). */
+import type { Messages } from '../types'
+
+export const sapCheck: Messages['sapCheck'] = {
+  title: 'SAP-Zeitnachweis prüfen',
+  intro:
+    'Am Monatsende schickt SAP einen Zeitnachweis (eine Textdatei, „Zeitnachweisliste“). TimeLedger vergleicht ihn Tag für Tag mit deinen Daten: wo SAP mehr oder weniger angerechnet hat, welche Zeiten abweichen, und die Salden. Es ändert sich nichts, solange du keine Korrektur anklickst.',
+  privacy:
+    'Gelesen werden nur die Auswertungszeiträume, die Zeiten und die Werte. Name und Personalnummer werden ignoriert, und aus dem Zeitnachweis wird nichts gespeichert, was du nicht übernimmst.',
+  choose: 'Textdatei wählen...',
+  loadExample: 'Beispiel laden',
+  exampleHint: 'Browser-Vorschau: ein erfundener Zeitnachweis des Vormonats.',
+  reading: 'Zeitnachweis wird gelesen...',
+  pasteInstead: 'Stattdessen Text einfügen',
+  hidePaste: 'Textfeld ausblenden',
+  pasteLabel: 'Text des SAP-Zeitnachweises',
+  pastePlaceholder:
+    'Füge hier den ganzen Zeitnachweis ein, mit dem Seitenkopf samt „Auswertungszeitraum“.',
+  check: 'Prüfen',
+  errors: {
+    unreadableFile: 'Diese Datei konnte nicht gelesen werden.',
+    other: 'Der Zeitnachweis konnte nicht gelesen werden: {error}'
+  },
+  sourceFile: '{file}',
+  sourcePasted: 'Eingefügter Text',
+  periodsCount: '{count} Zeiträume',
+  periodsOne: '1 Zeitraum',
+  chooseOther: 'Anderen Zeitnachweis prüfen',
+  close: 'Schließen',
+  nothingTitle: 'Kein Zeitnachweis erkannt',
+  nothingText:
+    'Im Text steht kein Auswertungszeitraum mit Tagen. Wähle oder kopiere den ganzen Zeitnachweis so, wie SAP ihn schickt, mit dem Seitenkopf.',
+  period: {
+    checked: '{count} Tage geprüft',
+    checkedOne: '1 Tag geprüft',
+    agree: '{count} stimmen überein',
+    differences: '{count} Abweichungen',
+    differenceOne: '1 Abweichung',
+    fixed: '{count} behoben',
+    allAgree: '{count} Tage geprüft, alles stimmt mit TimeLedger überein.',
+    noAppData: 'TimeLedger hat für diesen Zeitraum keine Daten, er wurde nicht geprüft.',
+    before: '{count} Tage vor deinem ersten Eintrag in TimeLedger wurden nicht geprüft ({range}).',
+    beforeOne: '1 Tag vor deinem ersten Eintrag in TimeLedger wurde nicht geprüft ({range}).',
+    notListed:
+      '{count} Tage mit Daten in TimeLedger liegen außerhalb der Tage im Zeitnachweis und wurden nicht geprüft ({range}).',
+    notListedOne:
+      '1 Tag mit Daten in TimeLedger liegt außerhalb der Tage im Zeitnachweis und wurde nicht geprüft ({range}).',
+    takeAllTimes: 'Alle Zeiten aus SAP übernehmen ({count} Tage)'
+  },
+  columns: {
+    day: 'Tag',
+    what: 'Was abweicht',
+    app: 'TimeLedger',
+    sap: 'SAP',
+    difference: 'Differenz',
+    action: 'Korrektur'
+  },
+  figure: {
+    credited: 'Angerechnete Zeit',
+    flextime: 'Gleitzeit-Änderung'
+  },
+  agreesNow: 'Stimmt jetzt',
+  openDay: '{day} in der Stundenerfassung öffnen',
+  fix: {
+    takeTimes: 'Zeiten aus SAP übernehmen',
+    takeValue: 'SAP-Wert übernehmen',
+    takeTransfer: 'Als Gleitzeit-Korrektur übernehmen'
+  },
+  fixTip: {
+    takeTimes:
+      'Ersetzt die Zeiten dieses Tages durch die aus SAP. Projektstunden bleiben. Lässt sich rückgängig machen.',
+    takeValue:
+      'TimeLedger rechnet dann an diesem Tag {hours} h Ist an, wie SAP (im Tag als „Vom Zeitsystem übernommen“). Projektstunden bleiben; sind es mehr, zeigt der Tag „zu viel“. Lässt sich rückgängig machen.'
+  },
+  done: {
+    takeTimes: 'Zeiten vom {day} aus SAP übernommen',
+    takeAllTimes: 'Zeiten von {count} Tagen aus SAP übernommen',
+    takeValue: '{day}: SAP-Wert übernommen',
+    takeTransfer: 'Gleitzeit-Korrektur von {hours} h am {day} eingetragen'
+  },
+  noFix: {
+    absenceConflict:
+      'In TimeLedger ist hier eine ganztägige Abwesenheit eingetragen. Öffne den Tag und entscheide dort.',
+    noStampings: 'SAP zeigt für diesen Tag keine Zeiten. Öffne den Tag und trag ein, was er war.',
+    negative:
+      'SAP rechnet weniger an, als die Abwesenheit in TimeLedger abdeckt. Öffne den Tag und prüf die Abwesenheit.',
+    dayKind: 'Öffne den Tag und trag ein, was er war.',
+    target: 'Die Sollstunden weichen ab. Prüf die Sollstunden unter Einstellungen > Zeitregeln.',
+    coreTime: 'SAP zieht hier die Kernzeitverletzung ab. TimeLedger zieht sie nicht ab.',
+    openDay: 'Öffne den Tag und prüf ihn.'
+  },
+  diffs: {
+    extraInSap: 'In SAP steht ein weiterer Zeitraum {range}',
+    extraInSapKind: 'In SAP steht ein weiterer Zeitraum {range} ({kind})',
+    extraInApp: 'In TimeLedger steht ein Zeitraum {range}, den SAP nicht hat',
+    times: 'Zeitraum {app} steht in SAP als {sap}',
+    intervalKind: '{range} ist in SAP {sap}, in TimeLedger {app}',
+    missingTimes: 'In TimeLedger fehlen die Zeiten ({ranges})',
+    notInSap: 'SAP hat für diesen Tag keine Zeiten (TimeLedger: {ranges})',
+    emptyInApp: 'In TimeLedger ist für diesen Tag nichts eingetragen',
+    dayKind: 'SAP: {sap}, TimeLedger: {app}',
+    creditedLess: 'SAP hat {hours} h weniger angerechnet',
+    creditedMore: 'SAP hat {hours} h mehr angerechnet',
+    flextimeLower: 'Die Gleitzeit-Änderung ist in SAP um {hours} h niedriger',
+    flextimeHigher: 'Die Gleitzeit-Änderung ist in SAP um {hours} h höher',
+    transferNote: '(ohne die Umbuchung von {hours} h an diesem Tag)',
+    target: 'Soll: {sap} h in SAP, {app} h in TimeLedger',
+    coreTime: 'SAP hat {hours} h wegen einer Kernzeitverletzung abgezogen',
+    coreViolation: 'SAP führt an diesem Tag eine Kernzeitverletzung von {hours} h'
+  },
+  kinds: {
+    work: 'Arbeitstag',
+    vacation: 'Urlaub',
+    sick: 'Krank',
+    flextime: 'Zeitausgleich',
+    holiday: 'Feiertag',
+    other: 'Sonstige Abwesenheit',
+    none: 'nichts eingetragen'
+  },
+  balances: {
+    title: 'Salden',
+    label: 'Saldo',
+    flexStart: 'Gleitzeitsaldo vor dem Zeitraum',
+    flexEnd: 'Gleitzeitsaldo am Ende',
+    vacation: 'Resturlaub am Ende',
+    vacationTip:
+      'TimeLedger: Anspruch + Übertrag + Urlaubskorrekturen - Urlaubsstunden des Jahres bis zum Ende des Zeitraums.',
+    notInFile: 'nicht in der Datei',
+    notTracked: 'vor deinem Gleitzeit-Start',
+    agrees: 'stimmt'
+  },
+  transfers: {
+    title: 'Gleitzeit-Umbuchungen',
+    date: 'Datum',
+    text: 'Umbuchung',
+    hours: 'Stunden',
+    status: 'In TimeLedger',
+    inApp: 'Als Gleitzeit-Korrektur vorhanden',
+    missing: 'Fehlt'
+  },
+  coreTime: {
+    title: 'Kernzeitverletzungen',
+    date: 'Datum',
+    hours: 'SAP',
+    app: 'TimeLedger',
+    hint: 'Zeigt einen Hinweis ({hours} h nicht abgedeckt)',
+    noHint: 'Zeigt keinen Hinweis'
+  },
+  warnings: {
+    title: 'Zeilen, die nicht gelesen werden konnten',
+    show: '{count} Zeilen anzeigen',
+    showOne: '1 Zeile anzeigen',
+    hide: 'Zeilen ausblenden',
+    line: 'Zeile {line}',
+    codes: {
+      unreadableLine: 'nicht lesbar',
+      dayOutsidePeriod: 'Tag außerhalb des Auswertungszeitraums',
+      duplicateDay: 'der Tag kommt zweimal vor',
+      noDayValues: 'ein Tag ohne Werte',
+      weekSumMismatch: 'die Wochensumme passt nicht zu den gelesenen Tagen - prüf diese Woche',
+      endBeforeStart: 'ein Zeitraum endet vor seinem Beginn',
+      noColumnHeader:
+        'keine Spaltenüberschrift gefunden; die Werte wurden nach ihrer Reihenfolge gelesen'
+    }
+  }
+}
