@@ -1,3 +1,4 @@
+import { backupErrorMessage } from '@shared/importers'
 import { DATA_FORMAT_VERSION, type AppData, type IsoDate } from '@shared/types'
 import { isPlainObject, normalizeAppData, type RawAppData } from './normalize'
 
@@ -23,24 +24,25 @@ export function buildBackupFile(data: AppData, now: Date = new Date()): BackupFi
   }
 }
 
-/** Validates a parsed backup file and returns its data (completed with defaults). Throws a readable error. */
+/**
+ * Validates a parsed backup file and returns its data (completed with defaults).
+ * Throws an error carrying a code (`backupErrorMessage`) the UI translates.
+ */
 export function parseBackupFile(value: unknown, today: IsoDate): AppData {
   if (!isPlainObject(value) || value.app !== 'TimeLedger' || !isPlainObject(value.data)) {
-    throw new Error('This file is not a TimeLedger backup.')
+    throw new Error(backupErrorMessage('notABackup'))
   }
   const version = value.formatVersion
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
-    throw new Error('The backup file has no valid format version.')
+    throw new Error(backupErrorMessage('damaged'))
   }
   if (version > DATA_FORMAT_VERSION) {
-    throw new Error(
-      `The backup was written by a newer TimeLedger version (data format ${version}). Please update TimeLedger.`
-    )
+    throw new Error(backupErrorMessage('newerVersion'))
   }
   // Version 1 is the only format so far; older formats would be migrated here.
   const raw = value.data as RawAppData
   if (raw.days !== undefined && !isPlainObject(raw.days)) {
-    throw new Error('The backup file is damaged (days).')
+    throw new Error(backupErrorMessage('damaged'))
   }
   return normalizeAppData(raw, today)
 }

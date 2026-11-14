@@ -9,7 +9,17 @@
 }
 
 .colCode {
-  width: 11rem;
+  /*
+   * Room for the longest code in the list (--code-chars, set by ProjectList;
+   * monospace characters are about 0.6em wide), plus padding and one mark.
+   * Never narrower than 11rem, never wider than a fifth of the window (a
+   * percentage would make the fixed table layout ignore the width).
+   */
+  width: clamp(
+    11rem,
+    calc(var(--code-chars, 0) * 0.62 * var(--text-sm) + 2 * var(--space-3) + 20px),
+    20vw
+  );
 }
 
 .colHours {
@@ -162,7 +172,17 @@
   margin-left: var(--space-2);
 }
 
+.codeLine {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
 .code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-sm);

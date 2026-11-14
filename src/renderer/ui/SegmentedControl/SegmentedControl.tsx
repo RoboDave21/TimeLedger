@@ -19,6 +19,9 @@ export interface SegmentedControlProps<V extends string> {
   options: SegmentOption<V>[]
   /** Accessible name of the whole group, e.g. "Period". */
   'aria-label': string
+  /** Set by Field: links the group to the field's hint. */
+  id?: string
+  'aria-describedby'?: string
   size?: 'sm' | 'md'
   className?: string
 }
@@ -43,7 +46,9 @@ export function SegmentedControl<V extends string>({
   return (
     <div
       role="radiogroup"
+      id={aria.id}
       aria-label={aria['aria-label']}
+      aria-describedby={aria['aria-describedby']}
       className={cx(styles.root, styles[size], className)}
       onKeyDown={(e) => {
         const next = nextRovingIndex(e, currentIndex, options.length, (i) => !!options[i]?.disabled)

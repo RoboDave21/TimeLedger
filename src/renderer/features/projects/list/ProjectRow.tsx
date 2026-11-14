@@ -12,6 +12,7 @@ import { useFormat, useT } from '@renderer/i18n'
 import { Badge, IconButton, Tooltip, cx } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
 import type { ProjectRow as Row } from '../logic/projectList'
+import { CodeText } from './CodeText'
 import { MissingCodeMark, SameCodeMark, SameNameMark } from './ProjectMarks'
 import styles from './ProjectList.module.css'
 
@@ -64,8 +65,10 @@ export function ProjectRow({
         {hint && <SameNameMark hint={hint} />}
       </td>
       <td className={styles.codeCell}>
-        {project.code ? <span className={styles.code}>{project.code}</span> : <MissingCodeMark />}
-        {hint && <SameCodeMark hint={hint} />}
+        <span className={styles.codeLine}>
+          {project.code ? <CodeText code={project.code} /> : <MissingCodeMark />}
+          {hint && <SameCodeMark hint={hint} />}
+        </span>
       </td>
       <td className={styles.numCell}>
         <HoursValue hc={totalHc} zeroText="–" />

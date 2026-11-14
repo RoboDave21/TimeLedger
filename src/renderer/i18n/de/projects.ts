@@ -85,7 +85,8 @@ export const projects: Messages['projects'] = {
     add: 'Kategorie hinzufügen',
     newName: 'Neue Kategorie',
     notEmpty:
-      '„{name}“ enthält noch Projekte ({count}). Verschiebe sie zuerst in eine andere Kategorie und lösche sie dann.',
+      '„{name}“ enthält noch Projekte ({count}). Um die Kategorie zu löschen, verschiebe zuerst ihre Projekte in eine andere Kategorie.',
+    nameMissing: 'Eine Kategorie braucht einen Namen.',
     deleted: 'Kategorie „{name}“ gelöscht.',
     done: 'Fertig'
   }

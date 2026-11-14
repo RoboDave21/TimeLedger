@@ -19,6 +19,7 @@ export const settings = {
     namesHint: 'Used in the SAP booking text (see SAP booking format).',
     personnelNo: 'Personnel number',
     personnelNoHint: 'Your SAP personnel number.',
+    personnelNoDigits: 'SAP personnel numbers usually contain only digits - please check.',
     costCenter: 'Cost center',
     costCenterHint:
       'Your own cost center - the "sending cost center" in SAP. Hours not on a project stay here.',
@@ -61,7 +62,7 @@ export const settings = {
       breakAfterRange: 'Enter 0 to 16 hours - not saved.'
     },
     example: 'Example with these rules',
-    exampleLine: '{day} {start} - {end} without a break → {hours} h credited',
+    exampleLine: '{day} {start} – {end} without a break → {hours} h credited',
     exampleClocked: '{duration} clocked',
     exampleFrameCut: '{minutes} outside the frame time',
     exampleBreak: '{minutes} missing break deducted',
@@ -69,7 +70,7 @@ export const settings = {
     reset: 'Reset to defaults',
     resetTitle: 'Reset the time rules?',
     resetMessage:
-      'Frame time 06:45 - 19:00, 30 minutes break Monday to Thursday after 6 hours of work, break window 11:00 - 14:00. You can undo this.',
+      'Frame time 06:45 – 19:00, 30 minutes break Monday to Thursday after 6 hours of work, break window 11:00 – 14:00. You can undo this.',
     resetConfirm: 'Reset'
   },
   flextime: {
@@ -106,8 +107,8 @@ export const settings = {
       planned: 'Planned',
       remaining: 'Remaining'
     },
-    takenTip: 'Vacation days up to today',
-    plannedTip: 'Vacation days after today'
+    takenTip: 'Vacation hours up to today',
+    plannedTip: 'Vacation hours after today'
   },
   adjustments: {
     date: 'Date',
@@ -148,7 +149,9 @@ export const settings = {
     intro: 'How the SAP booking table looks and what "Copy for SAP" puts on the clipboard.',
     template: 'Booking text',
     templateHint:
-      'Placeholders: {lastName} last name, {firstName} first name, {period} the booked period (e.g. "Oktober 2026").',
+      'Placeholders: {lastName} last name, {firstName} first name, {period} the booked period, written in the language of the period below (e.g. "{example}").',
+    unknownPlaceholders:
+      'Unknown placeholders: {list}. They would appear in every SAP line exactly as typed.',
     templateMissing: 'The booking text must not be empty.',
     preview: 'Looks like: {text}',
     appendNote:
@@ -168,7 +171,8 @@ export const settings = {
   appearance: {
     theme: 'Theme',
     language: 'Language',
-    languageHint: 'Of the app. The SAP booking text has its own setting.',
+    languageHint:
+      'Applies to the whole app. The SAP booking text has its own setting (SAP booking format).',
     weekends: 'Show weekends',
     weekendsHint: 'Saturday and Sunday in the timesheet even when they hold no data.'
   },
@@ -187,6 +191,9 @@ export const settings = {
     moved: 'Data folder changed to {path}.',
     previewOnly:
       'Not available in the browser preview - the desktop app keeps your data in a folder.',
+    previewFolder: '(browser preview - demo data, no folder)',
+    backupPreviewOnly:
+      '"Create backup now" is not available in the browser preview - there is no data folder to write the backup to. Export and import work.',
     backups: 'Backups',
     backupsHint:
       'The app makes a backup on every start. A backup file holds everything and can be imported on another computer.',
@@ -206,6 +213,12 @@ export const settings = {
     importBookings: 'SAP bookings',
     importConfirm: 'Replace all data',
     imported: 'Backup imported.',
+    backupErrors: {
+      notABackup: 'This file is not a TimeLedger backup.',
+      newerVersion:
+        'This backup was written by a newer TimeLedger version. Please update TimeLedger first.',
+      damaged: 'This backup file is damaged and cannot be imported.'
+    },
     nothing: '-',
     version: 'App version',
     demo: 'Demo data',

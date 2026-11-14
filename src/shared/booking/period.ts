@@ -93,22 +93,48 @@ function weekLabel(monday: IsoDate, lang: 'de' | 'en'): string {
   return `KW${week} ${monthYear(addDays(monday, 3), lang)}`
 }
 
-function customLabel(range: DateRange, lang: 'de' | 'en'): string {
+/**
+ * How a custom range is named: several whole months, whole ISO weeks (Monday to
+ * Friday or Sunday, at least two weeks), or plain dates. Shared by the SAP label
+ * below and the screen title on SAP Booking, so both name a range the same way.
+ */
+export type CustomRangeShape =
+  | { kind: 'months'; from: { year: number; month: number }; to: { year: number; month: number } }
+  | { kind: 'weeks'; from: { year: number; week: number }; to: { year: number; week: number } }
+  | { kind: 'dates' }
+
+export function customRangeShape(range: DateRange): CustomRangeShape {
   const { from, to } = range
   if (wholeMonthCount(range) > 1) {
     const a = parseIsoDate(from)
     const b = parseIsoDate(to)
-    if (a.year === b.year) return `${monthName(a.month, lang)}-${monthName(b.month, lang)} ${a.year}`
-    return `${monthYear(from, lang)}-${monthYear(to, lang)}`
+    return {
+      kind: 'months',
+      from: { year: a.year, month: a.month },
+      to: { year: b.year, month: b.month }
+    }
   }
   const endsFriOrSun = weekdayIndex(to) === 4 || weekdayIndex(to) === 6
   if (weekdayIndex(from) === 0 && endsFriOrSun && diffDays(from, to) >= 7) {
-    const a = isoWeekOf(from)
-    const b = isoWeekOf(to)
+    return { kind: 'weeks', from: isoWeekOf(from), to: isoWeekOf(to) }
+  }
+  return { kind: 'dates' }
+}
+
+/** The SAP form (compact, hyphen without spaces): "Oktober-November 2026", "KW34-36 2026". */
+function customLabel(range: DateRange, lang: 'de' | 'en'): string {
+  const shape = customRangeShape(range)
+  if (shape.kind === 'months') {
+    const { from: a, to: b } = shape
+    if (a.year === b.year) return `${monthName(a.month, lang)}-${monthName(b.month, lang)} ${a.year}`
+    return `${monthYear(range.from, lang)}-${monthYear(range.to, lang)}`
+  }
+  if (shape.kind === 'weeks') {
+    const { from: a, to: b } = shape
     if (a.year === b.year) return `KW${a.week}-${b.week} ${a.year}`
     return `KW${a.week} ${a.year}-KW${b.week} ${b.year}`
   }
-  return `${formatDateDe(from)}-${formatDateDe(to)}`
+  return `${formatDateDe(range.from)}-${formatDateDe(range.to)}`
 }
 
 /** Label for booking texts and record names. `lang` only affects month names. */

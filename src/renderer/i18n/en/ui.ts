@@ -6,10 +6,15 @@ export const ui = {
   closePanel: 'Close panel',
   notifications: 'Notifications',
   dismissNotification: 'Dismiss notification',
-  hoursHint: 'Enter hours like 8, 8.5, 8,5 or 8:30',
-  signedHoursHint: 'Enter hours like 8, -2.5, 8,5 or 8:30',
-  numberHint: 'Enter a whole number from {min} to {max}',
-  clockHint: 'Enter a time like 7:30, 0730 or 7',
+  hoursHint: 'Enter hours from 0 to {max}, like 8, 8.5 or 8:30.',
+  signedHoursHint: 'Enter hours from -{max} to {max}, like 8, -2.5 or 8:30.',
+  numberHint: 'Enter a whole number from {min} to {max}.',
+  clockHint: 'Enter a time like 7:30, 0730 or 7.',
+  refused: 'Not saved.',
+  profileGap: {
+    text: 'Missing in your profile: {fields}. These values appear in every SAP line.',
+    open: 'Open profile'
+  },
   loading: 'Loading',
   keys: { ctrl: 'Ctrl', shift: 'Shift' },
   save: {
@@ -24,7 +29,7 @@ export const ui = {
     pinned: 'Pinned',
     recent: 'Recent',
     noCategory: 'Other',
-    search: 'Search name or code...',
+    search: 'Search name or receiver...',
     noMatch: 'No matching project',
     listLabel: 'Projects',
     create: 'Create project "{name}"',
@@ -36,7 +41,7 @@ export const ui = {
     createButton: 'Create project',
     name: 'Name',
     nameMissing: 'Enter a name',
-    code: 'Code',
+    code: 'Receiver',
     codeHint: 'SAP receiver: PSP element or cost center. Can be added later.',
     category: 'Category'
   }

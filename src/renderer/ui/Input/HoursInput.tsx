@@ -1,10 +1,11 @@
 import type { InputHTMLAttributes, Ref } from 'react'
-import { formatHc, parseHoursInput } from '@shared/util'
+import { formatHc, MAX_HOURS_HC, parseHoursInput } from '@shared/util'
 import { useFormat, useT } from '@renderer/i18n'
 import type { Hc } from '@shared/types'
 import { cx } from '../internal/cx'
 import styles from './Input.module.css'
 import { useCommitInput } from './useCommitInput'
+import { useRefusal } from './useRefusal'
 
 export interface HoursInputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -26,6 +27,8 @@ export interface HoursInputProps extends Omit<
   size?: 'sm' | 'md'
   /** Extra invalid marking from outside (e.g. over-allocated). */
   invalid?: boolean
+  /** When Enter or leaving rejects the text, say why below the field (useRefusal). */
+  explainRefusal?: boolean
   ref?: Ref<HTMLInputElement>
 }
 
@@ -47,6 +50,7 @@ export function HoursInput({
   allowEmpty,
   size = 'md',
   invalid: invalidProp,
+  explainRefusal,
   className,
   onKeyDown,
   onFocus,
@@ -56,28 +60,36 @@ export function HoursInput({
 }: HoursInputProps) {
   const t = useT()
   const fmt = useFormat()
+  const max = formatHc(maxHc ?? MAX_HOURS_HC, { trimZeros: true, separator: fmt.decimalSeparator })
+  const hint = allowNegative ? t('ui.signedHoursHint', { max }) : t('ui.hoursHint', { max })
+  const refusal = useRefusal(explainRefusal ? hint : undefined)
   const { invalid, inputProps } = useCommitInput<Hc>({
     value,
     format: (hc) => formatHc(hc, { decimals, trimZeros, separator: fmt.decimalSeparator }),
     parse: (text) => parseHoursInput(text, maxHc, allowNegative),
     onCommit,
     allowEmpty,
+    onRefuse: refusal.refuse,
+    onEdit: refusal.clear,
     onKeyDown,
     onFocus,
     onBlur
   })
   return (
-    <input
-      ref={ref}
-      type="text"
-      inputMode="decimal"
-      autoComplete="off"
-      spellCheck={false}
-      aria-invalid={invalid || invalidProp || undefined}
-      className={cx(styles.control, styles.numeric, styles[size], className)}
-      {...rest}
-      title={invalid ? t(allowNegative ? 'ui.signedHoursHint' : 'ui.hoursHint') : rest.title}
-      {...inputProps}
-    />
+    <>
+      <input
+        ref={ref}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={invalid || invalidProp || undefined}
+        className={cx(styles.control, styles.numeric, styles[size], className)}
+        {...rest}
+        title={invalid ? hint : rest.title}
+        {...inputProps}
+      />
+      {refusal.note}
+    </>
   )
 }

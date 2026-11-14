@@ -4,6 +4,7 @@ import type { ClockMinutes } from '@shared/types'
 import { cx } from '../internal/cx'
 import styles from './Input.module.css'
 import { useCommitInput } from './useCommitInput'
+import { useRefusal } from './useRefusal'
 import { useT } from '@renderer/i18n'
 
 export interface ClockInputProps extends Omit<
@@ -16,6 +17,8 @@ export interface ClockInputProps extends Omit<
   allowEmpty?: boolean
   size?: 'sm' | 'md'
   invalid?: boolean
+  /** When Enter or leaving rejects the text, say why below the field (useRefusal). */
+  explainRefusal?: boolean
   ref?: Ref<HTMLInputElement>
 }
 
@@ -29,6 +32,7 @@ export function ClockInput({
   allowEmpty,
   size = 'md',
   invalid: invalidProp,
+  explainRefusal,
   className,
   onKeyDown,
   onFocus,
@@ -37,29 +41,36 @@ export function ClockInput({
   ...rest
 }: ClockInputProps) {
   const t = useT()
+  const hint = t('ui.clockHint')
+  const refusal = useRefusal(explainRefusal ? hint : undefined)
   const { invalid, inputProps } = useCommitInput<ClockMinutes>({
     value,
     format: formatClock,
     parse: parseClockInput,
     onCommit,
     allowEmpty,
+    onRefuse: refusal.refuse,
+    onEdit: refusal.clear,
     onKeyDown,
     onFocus,
     onBlur
   })
   return (
-    <input
-      ref={ref}
-      type="text"
-      inputMode="numeric"
-      autoComplete="off"
-      spellCheck={false}
-      placeholder={rest.placeholder ?? 'hh:mm'}
-      aria-invalid={invalid || invalidProp || undefined}
-      className={cx(styles.control, styles.numeric, styles[size], className)}
-      {...rest}
-      title={invalid ? t('ui.clockHint') : rest.title}
-      {...inputProps}
-    />
+    <>
+      <input
+        ref={ref}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={rest.placeholder ?? 'hh:mm'}
+        aria-invalid={invalid || invalidProp || undefined}
+        className={cx(styles.control, styles.numeric, styles[size], className)}
+        {...rest}
+        title={invalid ? hint : rest.title}
+        {...inputProps}
+      />
+      {refusal.note}
+    </>
   )
 }

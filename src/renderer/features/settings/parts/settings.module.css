@@ -192,3 +192,7 @@
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
 }
+
+.exampleNote {
+  margin-top: var(--space-2);
+}

@@ -53,6 +53,7 @@ export function AdjustmentList({ kind }: { kind: AdjustmentKind }) {
               onChange={(date) => date && updateAdjustment(kind, a.id, { date })}
             />
             <HoursInput
+              explainRefusal
               size="sm"
               value={a.hc}
               allowNegative

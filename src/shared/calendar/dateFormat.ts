@@ -5,7 +5,7 @@ import { UI_MONTHS, UI_MONTHS_SHORT, WEEKDAY_LONG_BY_LANG, WEEKDAY_SHORT_BY_LANG
 /**
  * Display formatting of dates, weekday and month names. The `lang` parameter
  * defaults to English so older callers keep their output. UI German: "Mo 9.",
- * "9. - 13. Nov", "Montag, 9. November 2026", Austrian month names. The SAP
+ * "9. – 13. Nov 2026", "Montag, 9. November 2026", Austrian month names. The SAP
  * period labels use `monthName` (standard German "Januar") - keep it that way.
  */
 
@@ -99,17 +99,47 @@ export function formatDayName(date: IsoDate, lang: Language = 'en'): string {
   return `${weekday}${sep}${dayNum(day, lang)} ${uiMonthName(month, lang)}`
 }
 
+/** The one dash between the two ends of every range in the UI: an en dash with spaces. */
+export const RANGE_DASH = ' – '
+
+/** "a – b": joins the two ends of a range (dates, weeks, months) with RANGE_DASH. */
+export function joinRange(from: string, to: string): string {
+  return `${from}${RANGE_DASH}${to}`
+}
+
+export interface DateRangeOptions {
+  /**
+   * Write the year (default true). Leave it out where the context already shows
+   * it (a month view). Ends in different years always get their year.
+   */
+  year?: boolean
+}
+
 /**
- * A date range without the year: "5 - 9 Oct", "28 Sep - 2 Oct", "1 Nov";
- * German "5. - 9. Okt", "28. Sep - 2. Okt", "1. Nov".
+ * A date range for the UI; shared parts are written once:
+ * "1 – 30 Nov 2026", "28 Sep – 4 Oct 2026", "15 Oct 2026 – 14 Jan 2027",
+ * one day "9 Nov 2026"; German "1. – 30. Nov 2026", "28. Sep – 4. Okt 2026",
+ * "15. Okt 2026 – 14. Jän 2027", "9. Nov 2026". With `{ year: false }`:
+ * "1 – 30 Nov", "28 Sep – 4 Oct". Not for SAP texts (they have their own format).
  */
-export function formatDateRange(from: IsoDate, to: IsoDate, lang: Language = 'en'): string {
+export function formatDateRange(
+  from: IsoDate,
+  to: IsoDate,
+  lang: Language = 'en',
+  opts: DateRangeOptions = {}
+): string {
   const a = parseIsoDate(from)
   const b = parseIsoDate(to)
-  if (from === to) return formatDayMonthShort(from, lang)
-  if (a.month !== b.month)
-    return `${formatDayMonthShort(from, lang)} - ${formatDayMonthShort(to, lang)}`
-  return `${dayNum(a.day, lang)} - ${formatDayMonthShort(to, lang)}`
+  if (a.year !== b.year) {
+    return joinRange(formatDayMonthYear(from, lang), formatDayMonthYear(to, lang))
+  }
+  const yearSuffix = opts.year === false ? '' : ` ${a.year}`
+  let body: string
+  if (from === to) body = formatDayMonthShort(from, lang)
+  else if (a.month !== b.month)
+    body = joinRange(formatDayMonthShort(from, lang), formatDayMonthShort(to, lang))
+  else body = joinRange(dayNum(a.day, lang), formatDayMonthShort(to, lang))
+  return body + yearSuffix
 }
 
 /** "October 2026" / "Oktober 2026" (UI month names). */

@@ -9,7 +9,6 @@ export const insights: Messages['insights'] = {
     next: 'Nächster Zeitraum',
     from: 'Von',
     to: 'Bis',
-    range: '{from} – {to}',
     upToToday: 'Bis heute, {date}'
   },
   figures: {

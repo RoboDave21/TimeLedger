@@ -6,7 +6,7 @@ archive, restore and delete projects, and manage categories. Code:
 
 ## What the user sees
 
-- **Top bar:** a search field (matches name and code; every typed word must appear,
+- **Top bar:** a search field (matches name and receiver; every typed word must appear,
   any order - the same rule as the project picker; Escape clears it), the filter
   **Active / Archived / All** (default Active), **Categories** and the primary
   **New project**. Below 1280 px window width the search gets shorter and Categories
@@ -15,24 +15,33 @@ archive, restore and delete projects, and manage categories. Code:
 - **The list** is grouped by category in category order (each group heading is a
   button: collapse / expand, with the number of projects; Left / Right also work).
   Projects whose category no longer exists come last under "Without category".
-  Columns: **Name**, **Code** (the SAP receiver: PSP element or cost center),
+  Columns: **Name**, **Receiver** (German "Empfänger"; the SAP receiver: PSP element
+  or cost center - stored as `Project.code`),
   **Hours** (all hours ever assigned, single days and whole weeks - `useProjectUsage`)
   and **Last used** ("9 Nov 2026"; "never" when no hours yet). Sorted by name; a click
   on the Hours or Last used heading sorts by that (most first), another click reverses;
-  Name returns to the default.
+  Name returns to the default. The Receiver column is as wide as the longest receiver
+  in the list needs (at least 11rem, at most a fifth of the window, `--code-chars`
+  set by `ProjectList`); only a receiver longer than that is cut with "..." and then
+  shows in full in a tooltip (`list/CodeText.tsx`).
 - **Marks** (quiet, icon + tooltip, also read by screen readers):
   - **Archived:** the row is muted and carries an "Archived" badge.
-  - **No code:** an amber warning icon in the Code column - the project cannot be
-    booked in SAP until it has one.
-  - **Possible duplicate:** a small copy icon next to the code when another project has
-    the same code (case and spaces ignored), next to the name when another project in
-    the same category has the same name. Only a hint - the owner really has such cases
-    (several cost-center items booked to one cost center).
+  - **No receiver:** an amber warning icon in the Receiver column - the project cannot
+    be booked in SAP until it has one.
+  - **Possible duplicate:** a small copy icon next to the receiver when another project
+    has the same receiver (case and spaces ignored) - except when that receiver is the
+    own cost center from the profile: several cost-center items (meetings, training,
+    ...) are booked there on purpose, so they get no hint (`logic/duplicateHints.ts`).
+    Next to the name when another project in the same category has the same name.
+    Only a hint - the owner really has such cases (two offers booked to one PSP
+    element).
 - **Row actions:** a click or Enter opens the project dialog (`ProjectFormDialog`, edit
   mode: name, code, category). Other screens can ask for this dialog with
   `goTo('projects', { projectId })` (Insights' "Open in Projects"). Edit / Archive or Restore / Delete appear as quiet icon
   buttons when the row is hovered or focused, and in the context menu (right click,
-  Shift+F10 or the context-menu key). Delete key = Delete.
+  Shift+F10 or the context-menu key). Closing the menu (Escape, Tab, a click outside)
+  puts the focus back on the row, so the arrow keys, Enter and Delete keep working
+  (the shared `useContextMenu` does this for every context menu). Delete key = Delete.
 - **Archive / Restore** act at once and show a toast with Undo. Archived projects are no
   longer offered when assigning hours (pickers), their hours stay.
 - **Delete** works only for a project nothing refers to (no day or week-level hours, no
@@ -60,18 +69,21 @@ button); **Done** closes. Per category, in category order:
   project palette; stored as hex because charts and exports need a plain colour). A
   colour from older data that is not in the palette is kept and shown as "Current
   colour" until another one is picked.
-- **Name** - saved on Enter or when leaving the field, Escape reverts, empty is not
-  accepted. Built-in categories show their translated default name
-  (`categoryDisplayName`) until renamed.
+- **Name** - saved on Enter or when leaving the field, Escape reverts. An empty name
+  is not saved: the old name comes back and a short note below the field says "Not
+  saved. A category needs a name." Built-in categories show their translated default
+  name (`categoryDisplayName`) until renamed.
 - **Number of projects**, **Move up / Move down**, **Delete** - only when the category
-  has no projects; otherwise a toast explains that its projects must be moved first.
+  has no projects; otherwise a toast explains: "To delete the category, first move
+  its projects to another category."
   Deleting shows an Undo toast.
 - The switch **"Add the project name to the SAP booking text"** with a live example
   built from the real template and profile (`exampleBookingText` in `@shared/booking`):
   "Example: Doe: November 2026 - Meetings" (the category's first project, or a sample
-  name; sample person names while the profile is empty).
+  project name). An empty profile name is shown as it is (": November 2026 - ...") -
+  the same as a real booking.
 - **Add category** (footer) adds "New category" with the next unused palette colour and
-  puts the cursor into its name.
+  puts the cursor into its name with the text selected, so typing replaces it.
 
 ## Files
 
@@ -82,10 +94,11 @@ button); **Done** closes. Per category, in category order:
 | `useProjectCommands.ts`                                                                                           | Archive / restore / delete with toasts and the "cannot delete" dialog             |
 | `list/ProjectList.tsx` (+ `.module.css`)                                                                          | Table, keyboard, context menu                                                     |
 | `list/ListHeader.tsx`, `list/GroupHeader.tsx`, `list/ProjectRow.tsx`, `list/ProjectMarks.tsx`                     | Column headings (sorting), group headings, one row, the warning / duplicate marks |
+| `list/CodeText.tsx`                                                                                               | The receiver in a row; tooltip with the full text when it is cut                  |
 | `categories/CategoriesDialog.tsx` (+ `.module.css`), `categories/CategoryItem.tsx`, `categories/ColourPicker.tsx` | The categories dialog                                                             |
 | `state/projectsUi.ts`                                                                                             | Session state: search, filter, sort, collapsed groups                             |
 | `logic/projectList.ts` (+ test)                                                                                   | Filter, sort, group, visible row order                                            |
-| `logic/duplicateHints.ts` (+ test)                                                                                | Same code / same name hints                                                       |
+| `logic/duplicateHints.ts` (+ test)                                                                                | Same receiver / same name hints                                                   |
 | `logic/categoryPalette.ts` (+ test)                                                                               | The fixed category colours                                                        |
 
 Texts: `i18n/en/projects.ts`, `i18n/de/projects.ts`.

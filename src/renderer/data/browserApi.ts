@@ -1,6 +1,7 @@
 import { todayIso } from '@shared/calendar'
 import { defaultAppData } from '@shared/defaults'
 import { createDemoData, demoLegacyImport } from '@shared/demo'
+import { backupErrorMessage } from '@shared/importers'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
 import { DATA_FORMAT_VERSION, type AppData } from '@shared/types'
 import { downloadText, pickTextFile } from './browserFiles'
@@ -54,16 +55,18 @@ function copy<T>(value: T): T {
 
 /** Minimal check of a backup file; the desktop app validates more thoroughly in main. */
 function parseBackup(text: string): AppData {
-  const file = JSON.parse(text) as {
-    app?: unknown
-    formatVersion?: unknown
-    data?: Partial<AppData>
+  let file: { app?: unknown; formatVersion?: unknown; data?: Partial<AppData> } | null
+  try {
+    file = JSON.parse(text.replace(/^\uFEFF/, '')) as typeof file
+  } catch {
+    throw new Error(backupErrorMessage('notABackup'))
   }
   if (file?.app !== 'TimeLedger' || typeof file.data !== 'object' || file.data === null) {
-    throw new Error('This file is not a TimeLedger backup.')
+    throw new Error(backupErrorMessage('notABackup'))
   }
-  if (typeof file.formatVersion !== 'number' || file.formatVersion > DATA_FORMAT_VERSION) {
-    throw new Error('The backup was written by a newer TimeLedger version.')
+  if (typeof file.formatVersion !== 'number') throw new Error(backupErrorMessage('damaged'))
+  if (file.formatVersion > DATA_FORMAT_VERSION) {
+    throw new Error(backupErrorMessage('newerVersion'))
   }
   return { ...defaultAppData(todayIso()), ...file.data }
 }

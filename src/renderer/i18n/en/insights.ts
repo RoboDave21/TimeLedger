@@ -7,7 +7,6 @@ export const insights = {
     next: 'Next period',
     from: 'From',
     to: 'To',
-    range: '{from} – {to}',
     upToToday: 'Up to today, {date}'
   },
   figures: {
@@ -76,7 +75,7 @@ export const insights = {
     subtitle: 'Every project with hours in the period, archived ones included',
     project: 'Project',
     category: 'Category',
-    code: 'Code',
+    code: 'Receiver',
     hours: 'Hours',
     share: 'Share',
     days: 'Days with hours',

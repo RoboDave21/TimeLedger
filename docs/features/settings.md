@@ -10,11 +10,22 @@ section on the right. The chosen section is remembered while the app runs
 (`state/settingsUi.ts`). Every field has a label and, where the meaning is not
 obvious, a short hint below it. **Changes apply and save immediately** and each is one
 undo step (Ctrl+Z); text fields save on Enter or when leaving the field (Escape
-reverts), not per keystroke. Invalid input is marked red and not saved.
+reverts), not per keystroke. Invalid input is marked red while typing and not saved;
+when Enter or leaving the field refuses it, the old value comes back and a short note
+below the field says why, with what is allowed: "Not saved. Enter hours from 0 to 24,
+like 8, 8.5 or 8:30." (one shared approach for every hours, number, clock and required
+text field in Settings: `explainRefusal` / `refusedReason`, `ui/Input/useRefusal.tsx`;
+the note stays a few seconds or until the next keystroke).
 
 1. **Profile** - first name, last name, personnel number, cost center ("the sending
    cost center in SAP"), activity type ("usually the same as the cost center"). The
-   intro says these values appear in every line of the SAP booking table.
+   intro says these values appear in every line of the SAP booking table. When a field
+   that ends up in SAP is empty (the names the booking text template uses, and the
+   personnel number / cost center / activity type when their column is copied -
+   `missingProfileFields` in `@shared/booking`), a quiet note at the top names them
+   (`ProfileGapNote`). A personnel number with anything but digits gets the hint
+   "SAP personnel numbers usually contain only digits - please check." instead of its
+   normal hint; it is still saved.
 2. **Working time** - target hours Monday to Sunday (`setTargetHcByWeekday`) and the
    weekly total. Changing a day changes every figure at once (targets, overtime,
    flextime balance in the top bar).
@@ -33,7 +44,10 @@ reverts), not per keystroke. Invalid input is marked red and not saved.
    ("payouts or corrections made by HR"): date, hours with sign, note, remove; **Add
    correction** adds today with 0 h and puts the cursor into the hours.
 5. **Vacation** - this year's account as tiles (Entitlement, Carry-over, Corrections
-   when not 0, Taken = up to today, Planned = after today, Remaining), the yearly
+   when not 0, Taken = vacation hours up to today, Planned = vacation hours after
+   today, Remaining). Every tile shows hours with the unit and two decimals, exactly
+   like the top-bar Vacation chip ("143.50 h"); the tiles share the row in even
+   columns (wrapping on small windows). Then the yearly
    entitlement in hours with "= 22.6 days of 8.5 h (Monday)" next to it, carry-over per
    year (one field per year that has a carry-over, a vacation correction or a vacation
    day, plus the current and the next year - `logic/vacationYears.ts`; 0 or empty
@@ -41,31 +55,42 @@ reverts), not per keystroke. Invalid input is marked red and not saved.
 6. **Public holidays** - year switcher (generates a missing year from the Austrian
    calendar, `ensureHolidayYears`), the list (date, name - rename in place, remove), a
    last row to add a holiday (date of that year + name; a date that is already a
-   holiday is renamed), and **Reset {year} to the Austrian calendar** (confirm,
+   holiday is renamed; switching the year clears the row and its message), and **Reset {year} to the Austrian calendar** (confirm,
    undoable). Built-in names follow the language until renamed (`holidayDisplayName`).
 7. **SAP booking format** - the booking text template (placeholders `{lastName}`,
-   `{firstName}`, `{period}` explained; empty not accepted) with a live "Looks like:
-   Doe: November 2026" line and a note on the categories' "add the project name"
-   option; the **language of the period** (Deutsch / English, independent of the app
-   language); the **decimal separator**; the **columns of "Copy for SAP"** as
-   checkboxes in SAP order with the SAP column labels (the last checked one cannot be
-   unchecked); **Include a header row**; and **one copied line** as a small table built
-   with the real `bookingCell` from the profile, the first active project with a code
-   and 8.5 h (`logic/sapPreview.ts`).
+   `{firstName}`, `{period}` explained - the period "written in the language of the
+   period below", with this month as example; empty not accepted). Placeholders the
+   app does not know ("{unknown}") are listed in a quiet warning under the field;
+   saving stays possible (`unknownPlaceholders`). A live "Looks like: Doe: November
+   2026" line shows the real result - with an empty last name ": November 2026" - plus
+   the note on the categories' "add the project name" option and, when the profile
+   misses something, the profile note with **Open profile**. Then the **language of
+   the period** (Deutsch / English, independent of the app language); the **decimal
+   separator**; the **columns of "Copy for SAP"** as checkboxes in SAP order with the
+   SAP column labels (the last checked one cannot be unchecked); **Include a header
+   row**; and **one copied line** as a small table built with the same functions as
+   the real copy (`bookingLine` + `bookingCell`) from the profile, the first active
+   project with a code and its category (so a cost-center item shows its
+   " - <project>" suffix), 8.5 h and this month (`logic/sapPreview.ts`).
    Other screens can open this section directly: `goTo('settings', { section: 'booking' })`
    (the Booking screen's **Change format**); `SettingsView` reacts to `params.section`.
 8. **Appearance** - theme (System / Light / Dark), language (System (Deutsch) / English /
-   Deutsch), show weekends. The same settings as the sidebar buttons and the timesheet
+   Deutsch; "Applies to the whole app. The SAP booking text has its own setting"),
+   show weekends. The same settings as the sidebar buttons and the timesheet
    switch.
 9. **Data** - the data folder path, **Open folder**, **Move data folder...** (a confirm
    explains first: an existing TimeLedger folder at the target is adopted, otherwise the
    files are copied; the old folder is never deleted), **Create backup now**, **Export
    everything to a file...**, **Import from a backup file...** (a dialog shows whose
    data, how many projects / days / SAP bookings and which period the file holds, then
-   **Replace all data** calls `replaceAllData`; not undoable, said so), the app
+   **Replace all data** calls `replaceAllData`; not undoable, said so; a file that is
+   not a backup, from a newer version or damaged gives a plain translated message -
+   the error travels as a code, `backupErrorMessage` / `backupErrorCode` in
+   `@shared/importers`), the app
    version, and - only in development and the browser preview - **Load demo data**
-   (confirm). In the browser preview the folder buttons and "Create backup now" are
-   disabled with a one-line explanation; export downloads a file, import opens a file
+   (confirm). In the browser preview the folder path reads "(browser preview - demo
+   data, no folder)", the folder buttons and "Create backup now" are disabled, each
+   group with a one-line explanation; export downloads a file, import opens a file
    picker.
 
 ## Files
@@ -76,6 +101,7 @@ reverts), not per keystroke. Invalid input is marked red and not saved.
 | `state/settingsUi.ts`                                                                                                                                                                                                                                                                              | Section ids, the chosen section                                                         |
 | `parts/SettingsSection.tsx`, `parts/settings.module.css`                                                                                                                                                                                                                                           | Section frame (title, intro, actions), groups, shared layout                            |
 | `parts/AdjustmentList.tsx`                                                                                                                                                                                                                                                                         | Flextime / vacation corrections                                                         |
+| `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
 | `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, worked example |
 | `logic/timeRulesCheck.ts`, `logic/workedExample.ts` (test: `timeRules.test.ts`)                                                                                                                                                                                                                    | Validation, worked example                                                              |

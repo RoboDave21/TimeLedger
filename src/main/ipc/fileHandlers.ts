@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { readFile, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { todayIso } from '@shared/calendar'
+import { backupErrorMessage } from '@shared/importers'
 import type { MainContext } from '../mainContext'
 import { buildBackupFile, parseBackupFile } from '../storage/backupFile'
 import { loadAll } from '../storage/dataStore'
@@ -38,7 +39,7 @@ export function fileHandlers(
       try {
         parsed = JSON.parse((await readFile(path, 'utf8')).replace(/^﻿/, ''))
       } catch {
-        throw new Error('The file could not be read as JSON.')
+        throw new Error(backupErrorMessage('notABackup'))
       }
       // Validated and completed with defaults, but not applied: the renderer decides.
       return parseBackupFile(parsed, todayIso())

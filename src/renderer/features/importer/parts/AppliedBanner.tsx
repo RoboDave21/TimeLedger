@@ -13,14 +13,6 @@ import { importInEffect, LIST_DAYS_MAX } from '../logic/appliedNote'
 import { setApplied, useImportUi, type ImportSource } from '../state/importUi'
 import { useImportCommands } from '../useImportCommands'
 
-/** "9 - 13 Nov 2026" or "28 Dec 2026 - 3 Jan 2027". */
-function rangeText(fmt: Format, first: IsoDate, last: IsoDate): string {
-  if (first === last) return fmt.dayMonthYear(first)
-  return first.slice(0, 4) === last.slice(0, 4)
-    ? `${fmt.dateRange(first, last)} ${first.slice(0, 4)}`
-    : `${fmt.dayMonthYear(first)} - ${fmt.dayMonthYear(last)}`
-}
-
 /** "9 Nov, 17 Nov, 19 Nov 2026" (the year once when all share it). */
 function listText(fmt: Format, dates: IsoDate[]): string {
   const year = dates[0]!.slice(0, 4)
@@ -44,13 +36,13 @@ export function AppliedBanner({ source }: { source: ImportSource }) {
   const last = dates[dates.length - 1]!
   let text: string
   if (source === 'excel') {
-    text = t('importer.excel.appliedBanner', { range: rangeText(fmt, first, last) })
+    text = t('importer.excel.appliedBanner', { range: fmt.dateRange(first, last) })
   } else if (dates.length <= LIST_DAYS_MAX) {
     text = t('importer.gfos.appliedBannerDays', { dates: listText(fmt, dates) })
   } else {
     text = t('importer.gfos.appliedBannerCount', {
       count: dates.length,
-      range: rangeText(fmt, first, last)
+      range: fmt.dateRange(first, last)
     })
   }
   return (

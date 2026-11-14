@@ -49,7 +49,8 @@ export function formatHc(hc: Hc, opts: FormatHcOptions = {}): string {
   return opts.showPlus ? `+${body}` : body
 }
 
-const MAX_HOURS_HC = 2400
+/** Largest hours value an input accepts unless it says otherwise (24 h). */
+export const MAX_HOURS_HC = 2400
 
 /**
  * Parses hours typed by the user into Hc.

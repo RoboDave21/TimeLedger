@@ -1,0 +1,20 @@
+/* One quiet line: warning icon, muted text, an optional small link button. */
+
+.note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.icon {
+  flex: none;
+  color: var(--color-warning-fg);
+}
+
+.action {
+  margin-left: var(--space-1);
+}

@@ -3,7 +3,6 @@
  * or a custom range with its From / To fields) and, when the period reaches
  * past today, the note that it is counted up to today.
  */
-import type { IsoDate } from '@shared/types'
 import { useToday } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { DateInput } from '@renderer/ui'
@@ -16,14 +15,11 @@ export function PeriodHeader({ period }: { period: InsightsPeriod }) {
   const fmt = useFormat()
   const today = useToday()
   const { from, to } = period.range
-  const longRange = (a: IsoDate, b: IsoDate): string =>
-    t('insights.period.range', { from: fmt.dayMonthYear(a), to: fmt.dayMonthYear(b) })
-
   let title: string
   if (period.kind === 'year') title = from.slice(0, 4)
   else if (period.kind === 'month')
     title = fmt.monthYear(Number(from.slice(0, 4)), Number(from.slice(5, 7)))
-  else title = longRange(from, to)
+  else title = fmt.dateRange(from, to)
 
   const cut = from <= today && today < to
   return (

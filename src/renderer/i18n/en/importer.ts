@@ -97,7 +97,7 @@ export const importer = {
     showNewProjects: 'Show new projects',
     hideNewProjects: 'Hide new projects',
     archived: 'archived',
-    noCode: 'no code yet',
+    noCode: 'no receiver yet',
     categoryRecreated: 'The category "{category}" no longer exists and will be created again.',
     daysValue: '{new} new, {existing} already with data',
     existingDaysLabel: 'Days that already have data',

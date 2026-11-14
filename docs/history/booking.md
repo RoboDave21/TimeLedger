@@ -1,5 +1,15 @@
 # Booking - decision history
 
+## 2026-11-14 - Custom range title in the UI range style; profile note
+
+The screen title of a custom range used the SAP label ("KW41-45 2026",
+"21.08.2026-25.08.2026"). It now follows the UI range rule ("Week 41 – 45 2026",
+"21 – 25 Aug 2026", `logic/periodTitle.ts`); both name a range the same way through
+`customRangeShape` in `@shared/booking`, and the SAP label itself is unchanged. Day,
+week and month titles stay the booking label. The screen also shows `ProfileGapNote`
+("Open profile") when the profile misses something the copied lines use - quiet, not
+an attention banner, because it does not block booking.
+
 ## 2026-11-13 - Custom whole-month periods shift by months
 
 `shiftPeriod` on a custom range of whole calendar months (e.g. Oct-Nov) moves to the

@@ -77,7 +77,7 @@ export function MonthPanel({ model }: MonthPanelProps) {
         <div>
           <h3 className={styles.title}>{byProject}</h3>
           <p className={styles.subtitle}>
-            {t('timesheet.month.subtitle', { range: fmt.dateRange(from, to) })}
+            {t('timesheet.month.subtitle', { range: fmt.dateRange(from, to, { year: false }) })}
           </p>
         </div>
         <IconButton

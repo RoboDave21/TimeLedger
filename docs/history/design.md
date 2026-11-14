@@ -2,6 +2,18 @@
 
 Why things are the way they are. Newest first within a date.
 
+## 2026-11-14 - Refusal note, profile note, context-menu focus
+
+- `useRefusal` (ui/Input): the commit inputs can say why they refused a value
+  ("Not saved. <reason>") in a floating note below the field (no layout shift, role
+  alert). Opt-in per field (`explainRefusal`, `refusedReason`).
+- `ProfileGapNote` (common): one quiet line when profile fields used in SAP are empty,
+  optionally with "Open profile". Quiet on purpose: an incomplete profile is not an
+  error, booking stays possible.
+- `useContextMenu` gives the focus back to the element focused when the menu opened
+  (the Timesheet's provider uses it too). `SegmentedControl` accepts `id` and
+  `aria-describedby`, so a `Field` hint is linked to it.
+
 ## 2026-11-13 - Design system and shell (work package 3)
 
 - **Own layer stack instead of native `<dialog>`.** Native modal dialogs live in the

@@ -3,6 +3,7 @@ import { useT } from '@renderer/i18n'
 import { cx } from '../internal/cx'
 import styles from './Input.module.css'
 import { useCommitInput } from './useCommitInput'
+import { useRefusal } from './useRefusal'
 
 export interface NumberInputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -17,6 +18,8 @@ export interface NumberInputProps extends Omit<
   allowEmpty?: boolean
   size?: 'sm' | 'md'
   invalid?: boolean
+  /** When Enter or leaving rejects the text, say why below the field (useRefusal). */
+  explainRefusal?: boolean
   ref?: Ref<HTMLInputElement>
 }
 
@@ -33,6 +36,7 @@ export function NumberInput({
   allowEmpty = false,
   size = 'md',
   invalid: invalidProp,
+  explainRefusal,
   className,
   onKeyDown,
   onFocus,
@@ -41,6 +45,8 @@ export function NumberInput({
   ...rest
 }: NumberInputProps) {
   const t = useT()
+  const hint = t('ui.numberHint', { min, max })
+  const refusal = useRefusal(explainRefusal ? hint : undefined)
   const { invalid, inputProps } = useCommitInput<number>({
     value,
     format: String,
@@ -51,22 +57,27 @@ export function NumberInput({
     },
     onCommit,
     allowEmpty,
+    onRefuse: refusal.refuse,
+    onEdit: refusal.clear,
     onKeyDown,
     onFocus,
     onBlur
   })
   return (
-    <input
-      ref={ref}
-      type="text"
-      inputMode="numeric"
-      autoComplete="off"
-      spellCheck={false}
-      aria-invalid={invalid || invalidProp || undefined}
-      className={cx(styles.control, styles.numeric, styles[size], className)}
-      {...rest}
-      title={invalid ? t('ui.numberHint', { min, max }) : rest.title}
-      {...inputProps}
-    />
+    <>
+      <input
+        ref={ref}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={invalid || invalidProp || undefined}
+        className={cx(styles.control, styles.numeric, styles[size], className)}
+        {...rest}
+        title={invalid ? hint : rest.title}
+        {...inputProps}
+      />
+      {refusal.note}
+    </>
   )
 }

@@ -5,7 +5,8 @@
  */
 import { useLayoutEffect } from 'react'
 import { bookedIndex, type BookingPeriod } from '@shared/booking'
-import { useNav } from '@renderer/app/navStore'
+import { goTo, useNav } from '@renderer/app/navStore'
+import { ProfileGapNote } from '@renderer/common'
 import { getData, useToday } from '@renderer/data'
 import { AttentionList } from './attention/AttentionList'
 import { BookingTopBar } from './BookingTopBar'
@@ -48,6 +49,7 @@ function BookingScreen({ period }: { period: BookingPeriod }) {
         <BookingHeader period={period} model={model} />
         <BookingFigures model={model} />
         <AttentionList period={period} model={model} />
+        <ProfileGapNote onOpenProfile={() => goTo('settings', { section: 'profile' })} />
         <PeriodNotes model={model} />
         <BookingTableCard period={period} model={model} />
         <BookingHistory />

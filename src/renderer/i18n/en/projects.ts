@@ -1,6 +1,6 @@
 /** English texts of the Projects screen and its categories dialog. */
 export const projects = {
-  search: 'Name or code',
+  search: 'Name or receiver',
   searchLabel: 'Search projects',
   filterLabel: 'Which projects',
   filter: { active: 'Active', archived: 'Archived', all: 'All' },
@@ -9,7 +9,7 @@ export const projects = {
   listLabel: 'Projects',
   columns: {
     name: 'Name',
-    code: 'Code',
+    code: 'Receiver',
     codeTip: 'SAP receiver: PSP element or cost center',
     hours: 'Hours',
     hoursTip: 'All hours ever assigned to the project (single days and whole weeks)',
@@ -27,8 +27,8 @@ export const projects = {
   neverUsed: 'never',
   neverUsedTip: 'No hours assigned yet',
   archivedBadge: 'Archived',
-  missingCode: 'No code yet - this project cannot be booked in SAP until it has one.',
-  sameCode: 'Same code as: {names}',
+  missingCode: 'No receiver yet - this project cannot be booked in SAP until it has one.',
+  sameCode: 'Same receiver as: {names}',
   sameName: 'Another project in this category has the same name.',
   actions: {
     edit: 'Edit',
@@ -82,7 +82,8 @@ export const projects = {
     add: 'Add category',
     newName: 'New category',
     notEmpty:
-      '"{name}" still has projects ({count}). Move them to another category first, then delete it.',
+      '"{name}" still has projects ({count}). To delete the category, first move its projects to another category.',
+    nameMissing: 'A category needs a name.',
     deleted: 'Category "{name}" deleted.',
     done: 'Done'
   }

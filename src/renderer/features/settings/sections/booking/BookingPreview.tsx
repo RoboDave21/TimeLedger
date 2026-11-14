@@ -1,31 +1,25 @@
 /**
  * One line as "Copy for SAP" would put it on the clipboard: the selected
- * columns (with the header row when it is included), filled from the profile
- * and a sample project with 8.5 hours.
+ * columns (with the header row when it is included), built with the real
+ * booking line from the profile and the first active project with a code
+ * (its category decides the " - project" suffix), 8.5 hours, this month.
  */
 import { useBookingColumnLabels } from '@renderer/common'
-import { useActiveProjects, useSettings } from '@renderer/data'
+import { useActiveProjects, useCategories, useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Table, Td, Th } from '@renderer/ui'
-import { previewCells, sampleBookingLine } from '../../logic/sapPreview'
+import { previewCells, sampleBookingLine, sampleProject } from '../../logic/sapPreview'
 import blocks from '../../parts/blocks.module.css'
 import styles from '../../parts/settings.module.css'
 
-export function BookingPreview({ text }: { text: string }) {
+export function BookingPreview({ periodLabel }: { periodLabel: string }) {
   const t = useT()
   const settings = useSettings()
   const projects = useActiveProjects()
+  const categories = useCategories()
   const labels = useBookingColumnLabels()
-  const sample = projects.find((p) => p.code)
-  const line = sampleBookingLine(
-    settings,
-    {
-      name: sample?.name ?? t('settings.booking.sampleProject'),
-      code: sample?.code ?? '',
-      hc: 850
-    },
-    text
-  )
+  const sample = sampleProject(projects, categories, t('settings.booking.sampleProject'))
+  const line = sampleBookingLine(settings, periodLabel, sample)
   const cells = previewCells(settings, line, labels)
   return (
     <div className={styles.stack}>

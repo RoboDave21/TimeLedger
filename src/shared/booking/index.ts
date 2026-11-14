@@ -7,10 +7,12 @@ export {
   shiftPeriod,
   periodLabel,
   effectiveKind,
-  wholeMonthCount
+  wholeMonthCount,
+  customRangeShape
 } from './period'
-export type { PeriodKind, BookingPeriod } from './period'
-export { bookingText } from './text'
+export type { PeriodKind, BookingPeriod, CustomRangeShape } from './period'
+export { bookingText, unknownPlaceholders, TEMPLATE_PLACEHOLDERS } from './text'
+export { missingProfileFields } from './profileGaps'
 export { exampleBookingText } from './textExample'
 export type { BookingTextExample } from './textExample'
 export {

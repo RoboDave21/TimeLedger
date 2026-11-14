@@ -11,9 +11,9 @@ export function weekTitle(lang: Language, monday: IsoDate): string {
   return formatFor(lang).weekLabel(isoWeekOf(monday).week)
 }
 
-/** "5 - 9 Oct", "28 Sep - 2 Oct", "1 Nov" (no year; the month header says it). */
+/** "5 – 9 Oct", "28 Sep – 2 Oct", "1 Nov" (no year; the month header says it). */
 export function rangeLabel(lang: Language, from: IsoDate, to: IsoDate): string {
-  return formatFor(lang).dateRange(from, to)
+  return formatFor(lang).dateRange(from, to, { year: false })
 }
 
 /** Working-day range of a week: Monday to Friday, through Sunday / Saturday when the weekend has data. */
@@ -50,7 +50,7 @@ export function monthTitle(lang: Language, year: number, month: number): string 
 }
 
 /**
- * "Weeks 45 - 49": the first and last week actually listed for the month (a
+ * "Weeks 45 – 49": the first and last week actually listed for the month (a
  * weekend-only week without data is hidden, so it is not named either).
  * Empty text for an empty list.
  */
@@ -70,7 +70,7 @@ export function dayName(lang: Language, date: IsoDate): string {
 export interface OtherHalf {
   /** First day of that part (the date to open, also its segment start). */
   from: IsoDate
-  /** "28 - 30 Sep in September" */
+  /** "28 – 30 Sep in September" */
   label: string
 }
 

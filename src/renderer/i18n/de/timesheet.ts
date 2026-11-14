@@ -16,7 +16,7 @@ export const timesheet: Messages['timesheet'] = {
     monthFiguresShare: '{month}: {worked} h gearbeitet, {share} auf Projekten, {booked} h gebucht'
   },
   month: {
-    weeks: 'KW {first} - {last}',
+    weeks: 'KW {first} – {last}',
     expandAll: 'Alle aufklappen',
     collapseAll: 'Alle zuklappen',
     byProject: '{month} nach Projekten',

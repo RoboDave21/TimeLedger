@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { dayEntry, testData, testProject, withDays } from '@shared/demo'
 import { summarizeBackup } from './backupSummary'
-import { previewCells, sampleBookingLine, toggleColumn } from './sapPreview'
+import { bookingLine, bookingToTsv } from '@shared/booking'
+import { previewCells, sampleBookingLine, sampleProject, toggleColumn } from './sapPreview'
 
 describe('summarizeBackup', () => {
   it('counts projects, days and the period', () => {
@@ -31,12 +32,14 @@ describe('summarizeBackup', () => {
 })
 
 describe('SAP preview', () => {
-  const settings = testData('2026-11-13').settings
-  const line = sampleBookingLine(
-    settings,
-    { name: 'Plant Alpha', code: 'AB1.010', hc: 850 },
-    'Doe: Oktober 2026'
-  )
+  const data = testData('2026-11-13')
+  const settings = data.settings
+  const project = testProject('p1', { name: 'Plant Alpha', code: 'AB1.010' })
+  const sample = {
+    project,
+    category: { ...data.projects.categories[0], appendProjectNameToText: false }
+  }
+  const line = sampleBookingLine(settings, 'Oktober 2026', sample)
 
   it('builds the copied cells in SAP order with the decimal separator', () => {
     const cells = previewCells(settings, line)
@@ -69,6 +72,30 @@ describe('SAP preview', () => {
       '1234',
       'Doe: Oktober 2026'
     ])
+  })
+
+  it('shows exactly what "Copy for SAP" copies, " - project" suffix included', () => {
+    const category = { ...data.projects.categories[0], appendProjectNameToText: true }
+    const admin = testProject('p2', {
+      name: 'Administration',
+      code: '4711',
+      categoryId: category.id
+    })
+    const picked = sampleProject([testProject('x', { code: '' }), admin], [category], 'Sample')
+    expect(picked.project).toBe(admin)
+    const cells = previewCells(settings, sampleBookingLine(settings, 'November 2026', picked))
+    const copied = bookingToTsv([bookingLine(settings, 'November 2026', admin, category, 850)], {
+      ...settings.booking,
+      includeHeaderRow: false
+    })
+    expect(cells.map((c) => c.value).join('	')).toBe(copied)
+    expect(cells.at(-1)?.value).toBe('Doe: November 2026 - Administration')
+  })
+
+  it('falls back to a sample project without a code', () => {
+    const picked = sampleProject([], [], 'Sample')
+    expect(picked.project).toMatchObject({ name: 'Sample', code: '' })
+    expect(picked.category).toBeUndefined()
   })
 
   it('toggleColumn keeps SAP order and the last column', () => {

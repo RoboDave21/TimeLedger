@@ -9,8 +9,11 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
 ## What the user sees
 
 - **Top bar:** Month (default) / Week / Day / Custom range, previous / next, and the
-  period's name in the **UI language** ("November 2026", "Week 46 November 2026",
-  "21.08.2026"; `usePeriodTitle` = `periodLabel` with the UI language). Below 1280 px
+  period's name in the **UI language** ("November 2026", "KW46 November 2026",
+  "21.08.2026"; `usePeriodTitle` = `periodLabel` with the UI language). A custom range
+  is written like every range in the UI: "Oktober – November 2026", "Week 41 – 45 2026",
+  "21 – 25 Aug 2026" (`logic/periodTitle.ts`; the SAP text keeps "KW41-45 2026").
+  Below 1280 px
   window width the name is hidden there (the page heading shows it).
 - **Which language where:** everything on the screen (heading, top bar, dialogs,
   toasts, accessible names) uses the UI language. Only the booking text and what is
@@ -27,7 +30,8 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   (`goTo('booking', { date, periodKind: 'week' })`). The switch and the text below
   start from their defaults each time the screen opens.
 - **Header:** the period's name (UI language) as heading with its booking state (Not booked / Partly
-  booked / Booked / Changed after booking), the dates (for a custom range: From / To
+  booked / Booked / Changed after booking), the dates ("1 – 30 Nov 2026", shared rule
+  `fmt.dateRange`; for a custom range: From / To
   fields instead) and the **Posting date** (last day of the period, "30.11.2026" as
   SAP expects it) with a copy button.
 - **Figures** in one row, each labelled: Worked, On projects, Rest (stays on the cost
@@ -45,6 +49,9 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
     correction, and **Accept the current values**: it records a correcting booking
     (negative hours, `createCorrectionRecord`) so TimeLedger and SAP agree again once
     SAP has been corrected. One undo step.
+- **Profile note:** when profile fields that end up in the copied lines are empty
+  (e.g. the last name - the text would start with ":"), one quiet line names them with
+  **Open profile** (Settings > Profile). Booking stays possible (`ProfileGapNote`).
 - **Quiet notes:** when the period cuts through a week segment with whole-week hours
   (typical for a day, possible for a custom range) one line names the week, its hours
   and the day they are counted on - "in this table" or "booked with the period that
@@ -73,7 +80,8 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   When nothing in the period is booked it is disabled with a tooltip saying it makes
   no difference.
 - **Text for this booking:** empty = the template from the settings (shown as
-  placeholder; cost-center items get " - <project name>" appended). Anything typed
+  placeholder with the real profile - no sample names; cost-center items get
+  " - <project name>" appended). Anything typed
   replaces the text of every line for this export only - without the suffix - and is
   not saved; a reset button returns to the template. The hint below says which rule
   applies.
@@ -109,7 +117,7 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
 | Header, figures, notes, text field, custom range | `parts/BookingHeader.tsx`, `parts/BookingFigures.tsx`, `parts/PeriodNotes.tsx`, `parts/BookingTextField.tsx`, `parts/CustomRangeFields.tsx`, `parts/parts.module.css` |
 | Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
 | Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/BookingTable.module.css` |
-| Period name in the UI language | `usePeriodTitle.ts` |
+| Period name in the UI language | `usePeriodTitle.ts`, `logic/periodTitle.ts` (+ test) |
 | History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/BookingHistory.module.css` |
 | What the buttons do (copy, mark, accept, take back) | `useBookingCommands.ts` |
 | Model hook (memoised per data change) | `useBookingModel.ts` |

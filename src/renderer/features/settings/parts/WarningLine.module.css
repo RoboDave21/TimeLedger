@@ -1,0 +1,15 @@
+/* A quiet warning under a field (WarningLine) */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--color-warning-fg);
+}

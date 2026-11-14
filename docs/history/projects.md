@@ -2,6 +2,25 @@
 
 Why the Projects screen is built the way it is. Newest entries at the top.
 
+## 2026-11-14 - Receiver column sized for the longest receiver
+
+The Receiver column had a fixed 11rem, so a 23-character PSP element was cut at
+1280 px while Name had free space. The column now takes the room the longest receiver
+in the list needs (`--code-chars` x the monospace character width, plus padding and
+one mark), at least 11rem and at most 20vw; only a longer receiver is cut, with the
+full text in a tooltip that appears only when the text is really cut. The cap is in
+`vw`, not `%`: with `table-layout: fixed` Chrome ignored a width whose `clamp()`
+contained a percentage and split the free space between Name and Receiver. 20vw
+(not 25vw) keeps Name readable at 1024 px. Considered: auto table layout (columns
+would jump while searching or collapsing groups).
+
+## 2026-11-14 - Focus back to the row after the context menu
+
+Closing the row menu with Escape left the focus on the page body. The fix is in the
+shared `useContextMenu` (remembers the focused element when the menu opens, gives the
+focus back when it closes), so every context menu behaves the same; the Timesheet's
+own copy of that logic (`TimesheetMenuProvider`) now uses the shared hook.
+
 ## 2026-11-13 - A table with group rows, one Tab stop
 
 About fifty projects grouped by category: a native table with a `tbody` per category

@@ -8,10 +8,15 @@ export const ui: Messages['ui'] = {
   closePanel: 'Bereich schließen',
   notifications: 'Benachrichtigungen',
   dismissNotification: 'Benachrichtigung schließen',
-  hoursHint: 'Stunden eingeben, z. B. 8, 8,5 oder 8:30',
-  signedHoursHint: 'Stunden eingeben, z. B. 8, -2,5, 8,5 oder 8:30',
-  numberHint: 'Eine ganze Zahl von {min} bis {max} eingeben',
-  clockHint: 'Uhrzeit eingeben, z. B. 7:30, 0730 oder 7',
+  hoursHint: 'Stunden von 0 bis {max} eingeben, z. B. 8, 8,5 oder 8:30.',
+  signedHoursHint: 'Stunden von -{max} bis {max} eingeben, z. B. 8, -2,5 oder 8:30.',
+  numberHint: 'Eine ganze Zahl von {min} bis {max} eingeben.',
+  clockHint: 'Uhrzeit eingeben, z. B. 7:30, 0730 oder 7.',
+  refused: 'Nicht gespeichert.',
+  profileGap: {
+    text: 'Im Profil fehlt: {fields}. Diese Angaben stehen in jeder SAP-Zeile.',
+    open: 'Profil öffnen'
+  },
   loading: 'Lädt',
   keys: { ctrl: 'Strg', shift: 'Umschalt' },
   save: {

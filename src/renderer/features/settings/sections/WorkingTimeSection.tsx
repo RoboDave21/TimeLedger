@@ -31,6 +31,7 @@ export function WorkingTimeSection() {
               {fmt.weekdayShort(i)}
             </span>
             <HoursInput
+              explainRefusal
               value={hc}
               trimZeros
               aria-label={t('settings.workingTime.targetOf', { day: fmt.weekdayLong(i) })}

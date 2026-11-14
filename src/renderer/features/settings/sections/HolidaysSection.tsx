@@ -82,6 +82,7 @@ export function HolidaysSection() {
               size="sm"
               value={holidayDisplayName(h, language)}
               allowEmpty={false}
+              refusedReason={t('settings.holidays.nameMissing')}
               aria-label={t('settings.holidays.nameOf', { date: fmt.dateLong(h.date) })}
               onCommit={(name) => addHoliday({ date: h.date, name })}
             />
@@ -93,7 +94,8 @@ export function HolidaysSection() {
             />
           </li>
         ))}
-        <HolidayAddRow year={year} />
+        {/* key: a new year starts with an empty add row (no note from the year before) */}
+        <HolidayAddRow key={year} year={year} />
       </ul>
       <div>
         <Button size="sm" icon={RotateCcw} onClick={() => void reset()}>

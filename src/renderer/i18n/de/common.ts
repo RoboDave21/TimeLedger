@@ -15,5 +15,5 @@ export const common: Messages['common'] = {
   optional: 'optional',
   unknownProject: 'Unbekanntes Projekt',
   languageNames: { en: 'English', de: 'Deutsch' },
-  sample: { lastName: 'Muster', firstName: 'Max', project: 'Schulung' }
+  sample: { project: 'Schulung' }
 }

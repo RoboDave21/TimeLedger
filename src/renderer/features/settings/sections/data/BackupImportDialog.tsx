@@ -26,7 +26,7 @@ export function BackupImportDialog({ data, onClose, onConfirm }: BackupImportDia
     [
       t('settings.data.importPeriod'),
       s.firstDate && s.lastDate
-        ? `${fmt.dayMonthYear(s.firstDate)} – ${fmt.dayMonthYear(s.lastDate)}`
+        ? fmt.dateRange(s.firstDate, s.lastDate)
         : none
     ],
     [t('settings.data.importBookings'), String(s.bookings)]

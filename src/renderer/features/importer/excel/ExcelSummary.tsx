@@ -34,9 +34,7 @@ export function ExcelSummary({ data, result, plan, options }: Props) {
     <dl className={styles.summary}>
       {first && last && (
         <SummaryRow label={t('importer.excel.rows.period')}>
-          {first === last
-            ? fmt.dayMonthYear(first)
-            : `${fmt.dayMonthYear(first)} - ${fmt.dayMonthYear(last)}`}
+          {fmt.dateRange(first, last)}
         </SummaryRow>
       )}
       <ExcelProjects data={data} result={result} plan={plan} />

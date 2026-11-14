@@ -2,6 +2,7 @@ import type { InputHTMLAttributes, Ref } from 'react'
 import { cx } from '../internal/cx'
 import styles from './Input.module.css'
 import { useCommitInput } from './useCommitInput'
+import { useRefusal } from './useRefusal'
 
 export interface CommitTextInputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -16,6 +17,8 @@ export interface CommitTextInputProps extends Omit<
   allowEmpty?: boolean
   size?: 'sm' | 'md'
   invalid?: boolean
+  /** Reason shown below the field when Enter or leaving rejects the text (useRefusal). */
+  refusedReason?: string
   ref?: Ref<HTMLInputElement>
 }
 
@@ -31,6 +34,7 @@ export function CommitTextInput({
   allowEmpty = true,
   size = 'md',
   invalid: invalidProp,
+  refusedReason,
   className,
   onKeyDown,
   onFocus,
@@ -38,6 +42,7 @@ export function CommitTextInput({
   ref,
   ...rest
 }: CommitTextInputProps) {
+  const refusal = useRefusal(refusedReason)
   const { invalid, inputProps } = useCommitInput<string>({
     value,
     format: (text) => text,
@@ -45,19 +50,24 @@ export function CommitTextInput({
     onCommit: (text) => onCommit(text ?? ''),
     allowEmpty,
     selectOnFocus: false,
+    onRefuse: refusal.refuse,
+    onEdit: refusal.clear,
     onKeyDown,
     onFocus,
     onBlur
   })
   return (
-    <input
-      ref={ref}
-      type="text"
-      autoComplete="off"
-      aria-invalid={invalid || invalidProp || undefined}
-      className={cx(styles.control, styles[size], className)}
-      {...rest}
-      {...inputProps}
-    />
+    <>
+      <input
+        ref={ref}
+        type="text"
+        autoComplete="off"
+        aria-invalid={invalid || invalidProp || undefined}
+        className={cx(styles.control, styles[size], className)}
+        {...rest}
+        {...inputProps}
+      />
+      {refusal.note}
+    </>
   )
 }

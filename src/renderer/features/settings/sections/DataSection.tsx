@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import type { AppData } from '@shared/types'
 import { createDemoData } from '@shared/demo'
+import { backupErrorCode } from '@shared/importers'
 import {
   createBackupNow,
   errorMessage,
@@ -42,12 +43,14 @@ export function DataSection() {
   const preview = isBrowserPreview()
   const [pending, setPending] = useState<AppData | null>(null)
 
-  /** Runs an OS action; errors become a toast. */
+  /** Runs an OS action; errors become a toast (backup file errors translated by their code). */
   const run = async (action: () => Promise<void>): Promise<void> => {
     try {
       await action()
     } catch (err) {
-      toast.error(errorMessage(err))
+      const text = errorMessage(err)
+      const code = backupErrorCode(text)
+      toast.error(code ? t(`settings.data.backupErrors.${code}`) : text)
     }
   }
 
@@ -80,7 +83,9 @@ export function DataSection() {
   return (
     <SettingsSection title={t('settings.sections.data')}>
       <SettingsGroup title={t('settings.data.location')} hint={t('settings.data.locationHint')}>
-        <code className={blocks.path}>{info?.dataDir}</code>
+        <code className={blocks.path}>
+          {preview ? t('settings.data.previewFolder') : info?.dataDir}
+        </code>
         <div className={styles.actions}>
           <Button
             size="sm"
@@ -138,6 +143,7 @@ export function DataSection() {
             {t('settings.data.importFile')}
           </Button>
         </div>
+        {preview && <p className={styles.muted}>{t('settings.data.backupPreviewOnly')}</p>}
       </SettingsGroup>
       <SettingsGroup title={t('settings.data.version')}>
         <span className={styles.mono}>{info?.appVersion}</span>

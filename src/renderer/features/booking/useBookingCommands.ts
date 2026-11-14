@@ -11,7 +11,6 @@ import {
   createBookingRecord,
   createCorrectionRecord,
   dependentCorrections,
-  periodLabel,
   type BookingPeriod
 } from '@shared/booking'
 import { formatDateDe } from '@shared/calendar'
@@ -30,6 +29,7 @@ import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { confirm, toast } from '@renderer/ui'
 import type { BookingModel } from './logic/bookingModel'
 import { localTimestamp } from './logic/history'
+import { periodTitle } from './logic/periodTitle'
 
 export interface BookingCommands {
   copyLines: (lines: BookingLine[]) => Promise<void>
@@ -136,7 +136,7 @@ export function useBookingCommands(): BookingCommands {
       )
       if (!record) return
       batch('acceptBookingChanges', () => addBookingRecord(record))
-      const title = periodLabel(period, language)
+      const title = periodTitle(period, language)
       toast.success(t('booking.attention.accepted', { period: title }), {
         action: undoAction
       })

@@ -14,7 +14,7 @@ export const timesheet = {
     monthFiguresShare: '{month}: {worked} h worked, {share} on projects, {booked} h booked'
   },
   month: {
-    weeks: 'Weeks {first} - {last}',
+    weeks: 'Weeks {first} – {last}',
     expandAll: 'Expand all',
     collapseAll: 'Collapse all',
     byProject: '{month} by project',

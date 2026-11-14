@@ -49,8 +49,11 @@ export function CategoryItem({
           className={styles.nameInput}
           value={name}
           allowEmpty={false}
+          refusedReason={t('projects.categories.nameMissing')}
           aria-label={t('projects.categories.name')}
           autoFocus={autoFocus}
+          // A new category: "New category" is selected, so typing replaces it.
+          onFocus={autoFocus ? (e) => e.currentTarget.select() : undefined}
           onCommit={(text) => updateCategory(category.id, { name: text })}
         />
         <span className={styles.count}>{countText}</span>

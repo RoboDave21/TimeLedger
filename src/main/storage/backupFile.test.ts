@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoData } from '@shared/demo'
+import { backupErrorMessage } from '@shared/importers'
 import { DATA_FORMAT_VERSION } from '@shared/types'
 import { buildBackupFile, parseBackupFile } from './backupFile'
 
@@ -15,14 +16,14 @@ describe('backup file', () => {
   })
 
   it('rejects foreign files and newer formats', () => {
-    expect(() => parseBackupFile({ hello: 1 }, TODAY)).toThrow('not a TimeLedger backup')
-    expect(() => parseBackupFile({ app: 'TimeLedger', data: {} }, TODAY)).toThrow('format version')
+    expect(() => parseBackupFile({ hello: 1 }, TODAY)).toThrow(backupErrorMessage('notABackup'))
+    expect(() => parseBackupFile({ app: 'TimeLedger', data: {} }, TODAY)).toThrow(backupErrorMessage('damaged'))
     expect(() =>
       parseBackupFile(
         { app: 'TimeLedger', formatVersion: DATA_FORMAT_VERSION + 1, data: {} },
         TODAY
       )
-    ).toThrow('newer TimeLedger')
+    ).toThrow(backupErrorMessage('newerVersion'))
   })
 
   it('fills missing documents with defaults', () => {

@@ -23,12 +23,9 @@ const STATUS_TONE: Record<DayBookingStatus, Tone> = {
   changed: 'warning'
 }
 
-/** "Thursday, 1 October 2026", "1 - 31 Oct 2026" or "28 Dec 2026 - 3 Jan 2027". */
+/** "Thursday, 1 October 2026", "1 – 31 Oct 2026" or "28 Dec 2026 – 3 Jan 2027". */
 function periodDates(fmt: Format, from: IsoDate, to: IsoDate): string {
-  if (from === to) return fmt.dateLong(from)
-  const year = from.slice(0, 4)
-  if (year === to.slice(0, 4)) return `${fmt.dateRange(from, to)} ${year}`
-  return `${fmt.dayMonthYear(from)} - ${fmt.dayMonthYear(to)}`
+  return from === to ? fmt.dateLong(from) : fmt.dateRange(from, to)
 }
 
 export function BookingHeader({ period, model }: { period: BookingPeriod; model: BookingModel }) {

@@ -85,10 +85,10 @@ export function bucketLabel(fmt: Format, b: InsightsBucket, withYear: boolean): 
   return withYear ? `${month} ${String(b.year).slice(2)}` : month
 }
 
-/** Long label for tooltips and tables: "October 2026" or "KW 46 (9. - 13. Nov)". */
+/** Long label for tooltips and tables: "October 2026" or "KW 46 (9. – 13. Nov)". */
 export function bucketTitle(fmt: Format, b: InsightsBucket): string {
   if (b.kind === 'month') return fmt.monthYear(b.year, b.index)
-  return `${fmt.weekLabel(b.index)} (${fmt.dateRange(b.range.from, b.range.to)})`
+  return `${fmt.weekLabel(b.index)} (${fmt.dateRange(b.range.from, b.range.to, { year: false })})`
 }
 
 /** True when the buckets cover more than one calendar year. */

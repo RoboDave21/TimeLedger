@@ -30,6 +30,7 @@ export function BreakFields({ editor }: { editor: TimeRulesEditor }) {
                   {fmt.weekdayShort(i)}
                 </span>
                 <NumberInput
+                  explainRefusal
                   value={min}
                   min={0}
                   max={MAX_BREAK_MIN}
@@ -46,6 +47,7 @@ export function BreakFields({ editor }: { editor: TimeRulesEditor }) {
           hint={t('settings.timeRules.breakAfterHint')}
         >
           <HoursInput
+            explainRefusal
             className={styles.hoursField}
             value={minutesToHc(rules.breakAppliesAfter)}
             trimZeros
@@ -61,6 +63,7 @@ export function BreakFields({ editor }: { editor: TimeRulesEditor }) {
           <span className={styles.label}>{t('settings.timeRules.window')}</span>
           <div className={styles.inlineRow}>
             <ClockInput
+              explainRefusal
               className={styles.clock}
               value={rules.breakWindowStart}
               allowEmpty={false}
@@ -70,6 +73,7 @@ export function BreakFields({ editor }: { editor: TimeRulesEditor }) {
             />
             <span aria-hidden>–</span>
             <ClockInput
+              explainRefusal
               className={styles.clock}
               value={rules.breakWindowEnd}
               allowEmpty={false}

@@ -1,8 +1,9 @@
 /**
  * The ONE place components format numbers and dates for display. Everything
  * follows the UI language: German decimal comma, "42 %", "KW 46", "Mo 9.",
- * "9. - 13. Nov", Austrian month names; English decimal point, "Week 46",
- * "Mon 9", "9 - 13 Nov". Clock times are "07:30" in both. Use `useFormat()`
+ * "9. – 13. Nov 2026", Austrian month names; English decimal point, "Week 46",
+ * "Mon 9", "9 – 13 Nov 2026". Every range uses `dateRange` / `range` (one dash
+ * style, see docs/features/languages.md). Clock times are "07:30" in both. Use `useFormat()`
  * in components and `formatFor(language)` in pure logic and tests.
  */
 import {
@@ -15,10 +16,12 @@ import {
   formatMonthYear,
   formatWeekdayDay,
   formatWeekLabel,
+  joinRange,
   monthShort,
   uiMonthName,
   weekdayLong,
-  weekdayShort
+  weekdayShort,
+  type DateRangeOptions
 } from '@shared/calendar'
 import type { ClockMinutes, Hc, IsoDate, Language, Minutes } from '@shared/types'
 import {
@@ -67,8 +70,14 @@ export interface Format {
   weekdayDay: (date: IsoDate) => string
   /** "Tuesday 10 November" / "Dienstag, 10. November" */
   dayName: (date: IsoDate) => string
-  /** "9 - 13 Nov" / "9. - 13. Nov" */
-  dateRange: (from: IsoDate, to: IsoDate) => string
+  /**
+   * "9 – 13 Nov 2026" / "9. – 13. Nov 2026", "28 Sep – 4 Oct 2026",
+   * "15 Oct 2026 – 14 Jan 2027"; `{ year: false }` where the context shows the
+   * year ("9 – 13 Nov").
+   */
+  dateRange: (from: IsoDate, to: IsoDate, opts?: DateRangeOptions) => string
+  /** Any other range with the same dash: range("KW 45", "49") -> "KW 45 – 49". */
+  range: (from: string, to: string) => string
   /** "October" / "Oktober", "January" / "Jänner" */
   monthName: (month: number) => string
   /** "Oct" / "Okt" */
@@ -112,7 +121,8 @@ function makeFormat(language: Language): Format {
     dayMonthYear: (d) => formatDayMonthYear(d, language),
     weekdayDay: (d) => formatWeekdayDay(d, language),
     dayName: (d) => formatDayName(d, language),
-    dateRange: (from, to) => formatDateRange(from, to, language),
+    dateRange: (from, to, opts) => formatDateRange(from, to, language, opts),
+    range: joinRange,
     monthName: (m) => uiMonthName(m, language),
     monthShort: (m) => monthShort(m, language),
     monthYear: (y, m) => formatMonthYear(y, m, language),

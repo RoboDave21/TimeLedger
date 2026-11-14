@@ -22,9 +22,7 @@ export function BookingTextField({ period }: { period: BookingPeriod }) {
   const placeholder = exampleBookingText(settings, {
     periodLabel: periodLabel(period, settings.booking.periodLanguage),
     projectName: '',
-    appendProjectName: false,
-    sampleLastName: t('common.sample.lastName'),
-    sampleFirstName: t('common.sample.firstName')
+    appendProjectName: false
   })
   return (
     <div className={styles.textField}>

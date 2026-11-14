@@ -2,6 +2,22 @@
 
 Why things are the way they are. Newest first within a date.
 
+## 2026-11-14 - One rule for ranges; "Receiver" in English
+
+Date ranges were written three ways (Insights "15. Okt 2026 – 14. Nov 2026", Booking
+"28. Sep - 4. Okt 2026", Timesheet "1. - 30. Nov"). Now `formatDateRange` /
+`fmt.dateRange` is the only date-range formatter: shared parts once, an en dash with
+spaces, the year by default and left out with `{ year: false }` where the screen
+already shows it (never when the ends are in different years). `fmt.range` joins any
+other range ("KW 45 – 49", "Oktober – November 2026") with the same dash. Compact
+clock-interval lists ("07:30-12:00") stay as they are - they are dense data, not
+prose - and SAP texts keep SAP's own compact format ("KW41-45 2026"), which is why the
+SAP Booking title of a custom range now has its own UI version (`periodTitle`).
+
+English used "Code" (Projects, project dialog, Insights table, Import) and "Receiver"
+(SAP Booking) for the same field. English now says "Receiver" everywhere, like German
+"Empfänger"; only the data field and identifiers stay `code`.
+
 ## 2026-11-13 - English and German UI (language foundation)
 
 - **Why now.** The owner decided the app must be available in German and English.

@@ -42,9 +42,7 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
     exampleBookingText(settings, {
       periodLabel: period,
       projectName: projectsByCategory.get(category.id)?.[0] ?? t('common.sample.project'),
-      appendProjectName: category.appendProjectNameToText,
-      sampleLastName: t('common.sample.lastName'),
-      sampleFirstName: t('common.sample.firstName')
+      appendProjectName: category.appendProjectNameToText
     })
 
   const add = (): void => {

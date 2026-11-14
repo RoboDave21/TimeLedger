@@ -155,12 +155,12 @@ screens follow the same rules - consistency matters more than variety.
 | `Button` | actions | `variant` primary/secondary/ghost/danger, `size` sm/md, `icon`, `iconEnd`, `loading`, `block` | navigation links in text |
 | `IconButton` | toolbar/row actions with only an icon | `icon`, `label` (required, = tooltip + aria), `shortcut`, `variant`, `pressed` | actions users won't recognise from the icon - use Button with text |
 | `TextInput` | single-line text | `size`, `invalid`, `numeric`, `icon` | hours/times (use HoursInput/ClockInput) |
-| `CommitTextInput` | text that saves immediately (settings, names edited in place): commits on Enter / Tab / blur, Escape reverts, one undo step per edit | `value`, `onCommit(text)`, `validate`, `allowEmpty`, `size`, `invalid` | form fields confirmed by a button (TextInput) |
+| `CommitTextInput` | text that saves immediately (settings, names edited in place): commits on Enter / Tab / blur, Escape reverts, one undo step per edit | `value`, `onCommit(text)`, `validate`, `allowEmpty`, `refusedReason` (refused text: "Not saved. <reason>" below the field), `size`, `invalid` | form fields confirmed by a button (TextInput) |
 | `TextArea` | notes | `rows`, `invalid` | |
 | `Select` | short fixed lists (<15) | `value`, `onChange(value)`, `options` | projects (ProjectPicker), 2-4 visible options (SegmentedControl) |
 | `DateInput` | one date as `IsoDate` | `value`, `onChange(iso or null)`, `min`, `max` | |
-| `HoursInput` | entering `Hc` | `value`, `onCommit(hc or null)`, `decimals`, `trimZeros`, `maxHc` (default 24 h), `allowNegative` (balances, corrections: "-2,5"), `allowEmpty`, `size`, `invalid`; forwards `ref`, `onKeyDown`; while focused and untouched it follows outside value changes (undo) | display only (HoursValue) |
-| `NumberInput` | a whole number (minutes, a count) | `value`, `onCommit(n or null)`, `min`, `max`, `allowEmpty` (default false); same editing as HoursInput | hours (HoursInput) |
+| `HoursInput` | entering `Hc` | `value`, `onCommit(hc or null)`, `decimals`, `trimZeros`, `maxHc` (default 24 h), `allowNegative` (balances, corrections: "-2,5"), `allowEmpty`, `explainRefusal` (refused text: "Not saved. Enter hours from 0 to 24, ..." below the field; used in Settings), `size`, `invalid`; forwards `ref`, `onKeyDown`; while focused and untouched it follows outside value changes (undo) | display only (HoursValue) |
+| `NumberInput` | a whole number (minutes, a count) | `value`, `onCommit(n or null)`, `min`, `max`, `allowEmpty` (default false), `explainRefusal`; same editing as HoursInput | hours (HoursInput) |
 | `ClockInput` | entering a clock time (`ClockMinutes`) | same as HoursInput | durations |
 | `Checkbox` | on/off inside forms and lists | `checked`, `onChange(bool)`, `label`, `indeterminate` | settings that apply at once (Switch) |
 | `Switch` | settings that apply immediately | `checked`, `onChange`, `label` | choices confirmed by a Save button |
@@ -181,7 +181,7 @@ screens follow the same rules - consistency matters more than variety.
 | `StatTile` | KPI in a summary row | `label`, `value` (use HoursValue), `sub`, `tone`, `icon` | long lists of figures (Table) |
 | `Tooltip` | short hint on hover/focus | `content`, `shortcut`, `placement`, `describe` | essential info (not seen on touch/SR) |
 | `Popover` | small anchored panel | `open`, `onClose`, `anchor` (element or point), `placement`, `initialFocus` | forms with many fields (Modal/Drawer) |
-| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon`, `shortcut`, `tone: 'danger'`, `disabled`, `{ type: 'separator' }` | choosing a value (Select/Combobox) |
+| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon`, `shortcut`, `tone: 'danger'`, `disabled`, `{ type: 'separator' }`; closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
 | `Modal` | blocking dialog | `open`, `onClose`, `title`, `description`, `footer`, `size` sm/md/lg; mark first field `data-autofocus` | yes/no questions (`confirm`), side editing (Drawer) |
 | `Drawer` | side panel next to a list | `open`, `onClose`, `title`, `subtitle`, `footer`, `width`, `modal` (default false) | |
 | `confirm()` | yes/no question, returns `Promise<boolean>` | `title`, `message`, `confirmLabel`, `cancelLabel`, `tone: 'danger'` | when undo exists - prefer acting + toast with Undo |
@@ -202,6 +202,7 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | `ProjectPicker` / `ProjectPickerPanel` | choosing a project | `onSelect(id)`, `recentIds`, `excludeIds`, `includeArchived`, `hidePinned` (no "Pinned" group), `onCreate(query)`, `trigger` |
 | `ProjectFormDialog` | create a project (e.g. from the picker's "Create project") or edit one: name, code (SAP receiver), category (pinning is not offered) | `onClose`, `project` (edit mode), `initialName`, `initialCategoryId`, `onSaved(id)`; mount only while open |
 | `SaveIndicator` | save status | `compact` |
+| `ProfileGapNote` | quiet note "Missing in your profile: Last name. These values appear in every SAP line." (nothing when complete) | `onOpenProfile` (adds an "Open profile" button), `className` |
 | `TopBarActions` | put view controls into the top bar | children |
 
 ## Writing a screen - checklist

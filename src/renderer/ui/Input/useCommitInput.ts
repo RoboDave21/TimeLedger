@@ -13,7 +13,8 @@ import {
  * Behaviour shared by HoursInput and ClockInput: the field shows the formatted
  * value; while focused the user edits a text draft that is parsed and committed
  * on Enter or blur (Tab). Escape reverts the draft. Invalid text is marked while
- * typing and reverted (not committed) when the field is left. After focus, Enter
+ * typing and reverted (not committed) when the field is left (`onRefuse` lets the
+ * field say why, see useRefusal). After focus, Enter
  * and Escape the whole text is selected, so typing replaces it.
  */
 
@@ -26,6 +27,10 @@ export interface CommitInputOptions<T> {
   allowEmpty?: boolean
   /** Select the whole text on focus, Enter and Escape (default true; free text sets false). */
   selectOnFocus?: boolean
+  /** Enter or leaving rejected changed text (the old value comes back) - see useRefusal. */
+  onRefuse?: (field: HTMLInputElement) => void
+  /** The user typed (e.g. to hide a refusal note). */
+  onEdit?: () => void
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void
   onFocus?: (e: FocusEvent<HTMLInputElement>) => void
   onBlur?: (e: FocusEvent<HTMLInputElement>) => void
@@ -74,10 +79,13 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
   }
 
   /** Commits the draft; returns the text the field should show afterwards. */
-  const commit = (): string => {
+  const commit = (field: HTMLInputElement): string => {
     if (draft === null) return formatted
     const { ok, v } = parseDraft(draft)
-    if (!ok) return formatted
+    if (!ok) {
+      if (draft !== formatted) opts.onRefuse?.(field)
+      return formatted
+    }
     const baseline = committed.current ? committed.current.v : value
     if (v !== baseline) {
       committed.current = { v }
@@ -95,7 +103,10 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
     inputProps: {
       value: draft ?? formatted,
       'data-pending': dirty ? 'true' : 'false',
-      onChange: (e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value),
+      onChange: (e: ChangeEvent<HTMLInputElement>) => {
+        setDraft(e.target.value)
+        opts.onEdit?.()
+      },
       onFocus: (e: FocusEvent<HTMLInputElement>) => {
         focusedEl.current = e.currentTarget
         setDraft(formatted)
@@ -112,13 +123,13 @@ export function useCommitInput<T>(opts: CommitInputOptions<T>) {
       },
       onBlur: (e: FocusEvent<HTMLInputElement>) => {
         focusedEl.current = null
-        commit()
+        commit(e.currentTarget)
         setDraft(null)
         opts.onBlur?.(e)
       },
       onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter') {
-          setDraft(commit())
+          setDraft(commit(e.currentTarget))
           if (selectOnFocus) {
             e.currentTarget.select()
             selectAfterRender.current = e.currentTarget

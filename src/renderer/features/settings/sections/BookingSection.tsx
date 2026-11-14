@@ -8,14 +8,17 @@ import {
   BOOKING_COLUMNS,
   exampleBookingText,
   periodForMonth,
-  periodLabel
+  periodLabel,
+  unknownPlaceholders
 } from '@shared/booking'
 import type { BookingSettings } from '@shared/types'
-import { useBookingColumnLabels } from '@renderer/common'
+import { ProfileGapNote, useBookingColumnLabels } from '@renderer/common'
 import { updateBookingSettings, useSettings, useToday } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Checkbox, CommitTextInput, Field, SegmentedControl } from '@renderer/ui'
 import { toggleColumn } from '../logic/sapPreview'
+import { showSection } from '../state/settingsUi'
+import { WarningLine } from '../parts/WarningLine'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
 import { BookingPreview } from './booking/BookingPreview'
 import blocks from '../parts/blocks.module.css'
@@ -31,25 +34,39 @@ export function BookingSection() {
   const text = exampleBookingText(settings, {
     periodLabel: period,
     projectName: t('settings.booking.sampleProject'),
-    appendProjectName: false,
-    sampleLastName: t('common.sample.lastName'),
-    sampleFirstName: t('common.sample.firstName')
+    appendProjectName: false
   })
+  const unknown = unknownPlaceholders(booking.textTemplate)
 
   return (
     <SettingsSection title={t('settings.sections.booking')} intro={t('settings.booking.intro')}>
       <div className={styles.fields}>
-        <Field label={t('settings.booking.template')} hint={t('settings.booking.templateHint')}>
-          <CommitTextInput
-            value={booking.textTemplate}
-            allowEmpty={false}
-            className={styles.mono}
-            onCommit={(textTemplate) => updateBookingSettings({ textTemplate })}
-          />
-        </Field>
+        <div className={styles.stack}>
+          <Field
+            label={t('settings.booking.template')}
+            hint={t('settings.booking.templateHint', { example: period })}
+          >
+            <CommitTextInput
+              value={booking.textTemplate}
+              allowEmpty={false}
+              refusedReason={t('settings.booking.templateMissing')}
+              className={styles.mono}
+              onCommit={(textTemplate) => updateBookingSettings({ textTemplate })}
+            />
+          </Field>
+          {unknown.length > 0 && (
+            <WarningLine>
+              {t('settings.booking.unknownPlaceholders', { list: unknown.join(', ') })}
+            </WarningLine>
+          )}
+        </div>
         <div className={styles.example}>
           <p className={styles.exampleLine}>{t('settings.booking.preview', { text })}</p>
           <p className={styles.exampleDetail}>{t('settings.booking.appendNote')}</p>
+          <ProfileGapNote
+            className={styles.exampleNote}
+            onOpenProfile={() => showSection('profile')}
+          />
         </div>
         <div className={styles.pair}>
           <Field
@@ -103,7 +120,7 @@ export function BookingSection() {
           label={t('settings.booking.headerRow')}
           onChange={(includeHeaderRow) => updateBookingSettings({ includeHeaderRow })}
         />
-        <BookingPreview text={text} />
+        <BookingPreview periodLabel={period} />
       </SettingsGroup>
     </SettingsSection>
   )

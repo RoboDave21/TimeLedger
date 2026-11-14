@@ -21,7 +21,7 @@ export function OverAssignedBanner({ weeks }: { weeks: OverAssignedWeek[] }) {
           <li key={segment.range.from} className={styles.week}>
             <span className={styles.weekName}>{fmt.weekLabel(segment.isoWeek)}</span>
             <span className={styles.weekDates}>
-              {fmt.dateRange(segment.range.from, segment.range.to)}
+              {fmt.dateRange(segment.range.from, segment.range.to, { year: false })}
             </span>
             <Badge tone="danger" solid icon={CircleAlert}>
               {t('booking.attention.overBadge', { hours: fmt.hours(overHc, { trimZeros: true }) })}

@@ -3,7 +3,7 @@
  * HR corrections, and this year's account (entitlement, carry-over, taken,
  * planned, remaining).
  */
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { yearOf } from '@shared/calendar'
 import { HoursValue } from '@renderer/common'
 import {
@@ -14,7 +14,7 @@ import {
   useVacationSummary
 } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
-import { Field, HoursInput, StatTile } from '@renderer/ui'
+import { HoursInput, StatTile } from '@renderer/ui'
 import { AdjustmentList } from '../parts/AdjustmentList'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
 import { daysTenths, vacationYears } from '../logic/vacationYears'
@@ -24,7 +24,8 @@ import styles from '../parts/settings.module.css'
 /** Largest entitlement or carry-over: 999 hours. */
 const MAX_VACATION_HC = 99900
 
-const hours = (hc: number) => <HoursValue hc={hc} trimZeros />
+/** Tile values: hours with their unit, formatted like the top-bar Vacation chip. */
+const hours = (hc: number) => <HoursValue hc={hc} unit dimZero={false} />
 
 export function VacationSection() {
   const t = useT()
@@ -38,6 +39,7 @@ export function VacationSection() {
   const { days, adjustments } = data
   const years = useMemo(() => vacationYears(data, year), [days, adjustments, settings, year])
   const dayHc = targetHcByWeekday[0]
+  const entitlementId = useId()
   const tenths = daysTenths(vacation.entitlementHcPerYear, dayHc)
 
   const setCarryOver = (y: number, hc: number | null): void => {
@@ -63,7 +65,7 @@ export function VacationSection() {
           {summary.adjustmentHc !== 0 && (
             <StatTile
               label={t('settings.vacation.figures.corrections')}
-              value={<HoursValue hc={summary.adjustmentHc} trimZeros showPlus />}
+              value={<HoursValue hc={summary.adjustmentHc} showPlus unit dimZero={false} />}
             />
           )}
           <StatTile
@@ -79,16 +81,20 @@ export function VacationSection() {
           <StatTile
             label={t('settings.vacation.figures.remaining')}
             tone="info"
-            value={<HoursValue hc={summary.remainingHc} trimZeros unit />}
+            value={hours(summary.remainingHc)}
           />
         </div>
       </div>
-      <Field
-        label={t('settings.vacation.entitlement')}
-        hint={t('settings.vacation.entitlementHint')}
-      >
+      <div className={styles.stack}>
+        {/* Not a Field: the "= 22.6 days" text sits next to the input, so the label is wired by hand. */}
+        <label htmlFor={entitlementId} className={styles.label}>
+          {t('settings.vacation.entitlement')}
+        </label>
         <span className={styles.inlineRow}>
           <HoursInput
+            explainRefusal
+            id={entitlementId}
+            aria-describedby={`${entitlementId}-hint`}
             className={styles.hoursField}
             value={vacation.entitlementHcPerYear}
             trimZeros
@@ -105,7 +111,10 @@ export function VacationSection() {
             </span>
           )}
         </span>
-      </Field>
+        <span id={`${entitlementId}-hint`} className={styles.subtle}>
+          {t('settings.vacation.entitlementHint')}
+        </span>
+      </div>
       <SettingsGroup
         title={t('settings.vacation.carryOver')}
         hint={t('settings.vacation.carryOverHint')}
@@ -115,6 +124,7 @@ export function VacationSection() {
             <label key={y} className={blocks.yearRow}>
               <span className={blocks.yearLabel}>{y}</span>
               <HoursInput
+                explainRefusal
                 size="sm"
                 className={styles.hoursField}
                 value={vacation.carryOverHcByYear[String(y)] ?? 0}

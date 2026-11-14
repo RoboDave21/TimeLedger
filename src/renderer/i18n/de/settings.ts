@@ -21,6 +21,7 @@ export const settings: Messages['settings'] = {
     namesHint: 'Für den SAP-Buchungstext (siehe SAP-Buchungsformat).',
     personnelNo: 'Personalnummer',
     personnelNoHint: 'Deine SAP-Personalnummer.',
+    personnelNoDigits: 'SAP-Personalnummern bestehen meist nur aus Ziffern - bitte prüfen.',
     costCenter: 'Kostenstelle',
     costCenterHint:
       'Deine eigene Kostenstelle - in SAP die „Sendende Kostenstelle“. Stunden ohne Projekt bleiben hier.',
@@ -63,7 +64,7 @@ export const settings: Messages['settings'] = {
       breakAfterRange: '0 bis 16 Stunden eingeben - nicht gespeichert.'
     },
     example: 'Beispiel mit diesen Regeln',
-    exampleLine: '{day} {start} - {end} ohne Pause → {hours} h angerechnet',
+    exampleLine: '{day} {start} – {end} ohne Pause → {hours} h angerechnet',
     exampleClocked: '{duration} gestempelt',
     exampleFrameCut: '{minutes} außerhalb der Rahmenzeit',
     exampleBreak: '{minutes} fehlende Pause abgezogen',
@@ -71,7 +72,7 @@ export const settings: Messages['settings'] = {
     reset: 'Auf Standard zurücksetzen',
     resetTitle: 'Zeitregeln zurücksetzen?',
     resetMessage:
-      'Rahmenzeit 06:45 - 19:00, 30 Minuten Pause Montag bis Donnerstag nach 6 Stunden Arbeit, Pausenfenster 11:00 - 14:00. Du kannst das rückgängig machen.',
+      'Rahmenzeit 06:45 – 19:00, 30 Minuten Pause Montag bis Donnerstag nach 6 Stunden Arbeit, Pausenfenster 11:00 – 14:00. Du kannst das rückgängig machen.',
     resetConfirm: 'Zurücksetzen'
   },
   flextime: {
@@ -108,8 +109,8 @@ export const settings: Messages['settings'] = {
       planned: 'Geplant',
       remaining: 'Rest'
     },
-    takenTip: 'Urlaubstage bis heute',
-    plannedTip: 'Urlaubstage nach heute'
+    takenTip: 'Urlaubsstunden bis heute',
+    plannedTip: 'Urlaubsstunden nach heute'
   },
   adjustments: {
     date: 'Datum',
@@ -151,7 +152,9 @@ export const settings: Messages['settings'] = {
       'Wie die SAP-Buchungstabelle aussieht und was „Für SAP kopieren“ in die Zwischenablage legt.',
     template: 'Buchungstext',
     templateHint:
-      'Platzhalter: {lastName} Nachname, {firstName} Vorname, {period} der gebuchte Zeitraum (z. B. „Oktober 2026“).',
+      'Platzhalter: {lastName} Nachname, {firstName} Vorname, {period} der gebuchte Zeitraum, in der unten gewählten Sprache des Zeitraums (z. B. „{example}“).',
+    unknownPlaceholders:
+      'Unbekannte Platzhalter: {list}. Sie stünden genau so in jeder SAP-Zeile.',
     templateMissing: 'Der Buchungstext darf nicht leer sein.',
     preview: 'Sieht so aus: {text}',
     appendNote:
@@ -171,7 +174,8 @@ export const settings: Messages['settings'] = {
   appearance: {
     theme: 'Farbschema',
     language: 'Sprache',
-    languageHint: 'Der App. Der SAP-Buchungstext hat eine eigene Einstellung.',
+    languageHint:
+      'Gilt für die ganze App. Der SAP-Buchungstext hat eine eigene Einstellung (SAP-Buchungsformat).',
     weekends: 'Wochenende anzeigen',
     weekendsHint: 'Samstag und Sonntag in der Stundenerfassung auch ohne Daten.'
   },
@@ -190,6 +194,9 @@ export const settings: Messages['settings'] = {
     moved: 'Datenordner geändert: {path}',
     previewOnly:
       'In der Browser-Vorschau nicht verfügbar - die Desktop-App speichert deine Daten in einem Ordner.',
+    previewFolder: '(Browser-Vorschau - Demodaten, kein Ordner)',
+    backupPreviewOnly:
+      '„Jetzt sichern“ ist in der Browser-Vorschau nicht verfügbar - es gibt keinen Datenordner für die Sicherung. Exportieren und Importieren funktionieren.',
     backups: 'Sicherungen',
     backupsHint:
       'Die App legt bei jedem Start eine Sicherung an. Eine Sicherungsdatei enthält alles und lässt sich auf einem anderen Computer importieren.',
@@ -209,6 +216,12 @@ export const settings: Messages['settings'] = {
     importBookings: 'SAP-Buchungen',
     importConfirm: 'Alle Daten ersetzen',
     imported: 'Sicherung importiert.',
+    backupErrors: {
+      notABackup: 'Diese Datei ist keine TimeLedger-Sicherung.',
+      newerVersion:
+        'Diese Sicherung stammt von einer neueren TimeLedger-Version. Bitte aktualisiere zuerst TimeLedger.',
+      damaged: 'Diese Sicherungsdatei ist beschädigt und kann nicht importiert werden.'
+    },
     nothing: '-',
     version: 'App-Version',
     demo: 'Demodaten',

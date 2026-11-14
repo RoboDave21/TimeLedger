@@ -26,6 +26,7 @@ export function FrameField({ label, hint, value, fallback, invalid, onChange }: 
       </label>
       <div className={styles.inlineRow}>
         <ClockInput
+          explainRefusal
           id={id}
           className={styles.clock}
           value={value}

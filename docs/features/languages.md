@@ -12,8 +12,29 @@ the dictionaries. Code: `src/renderer/i18n/`. Decisions: `docs/history/languages
   Settings > Appearance. Changing it switches every text, number and
   date at once and is one undo step.
 - Numbers and dates follow the language: German "8,5", "42 %", "KW 46", "Mo 9.",
-  "9. - 13. Nov", "Jänner"; English "8.5", "42%", "Week 46", "Mon 9", "9 - 13 Nov".
-  Clock times are "07:30" in both. Typing hours accepts "8,5" and "8.5" in both.
+  "9. – 13. Nov 2026", "Jänner"; English "8.5", "42%", "Week 46", "Mon 9",
+  "9 – 13 Nov 2026". Clock times are "07:30" in both. Typing hours accepts "8,5" and
+  "8.5" in both.
+
+## Ranges (dates, weeks, months)
+
+One rule for every range in the UI, one formatter: `fmt.dateRange(from, to)`
+(`formatDateRange` in `@shared/calendar`), and `fmt.range(a, b)` for other ranges.
+
+- **One dash:** an en dash with a space on each side: "1. – 30. Nov 2026",
+  "KW 45 – 49", "Oktober – November 2026". Never a hyphen ("-") between the two ends.
+- **Shared parts once:** same month "1. – 30. Nov 2026" / "1 – 30 Nov 2026"; same
+  year "28. Sep – 4. Okt 2026" / "28 Sep – 4 Oct 2026"; different years
+  "15. Okt 2026 – 14. Jän 2027" / "15 Oct 2026 – 14 Jan 2027"; one day "9. Nov 2026".
+- **Year by option:** `fmt.dateRange(from, to, { year: false })` leaves the year out
+  where the context already shows it (the timesheet's weeks under "November 2026",
+  week tooltips in a chart). Ends in different years always keep their years.
+- Ranges inside dictionary texts ("KW {first} – {last}", "06:45 – 19:00" in running
+  text) use the same dash.
+- **Not covered:** the compact clock-interval lists ("07:30-12:00, 12:30-16:00" in the
+  day panel, the GFOS preview) keep their short form, and the SAP texts (period
+  labels such as "KW41-45 2026", the booking text) are SAP's format and never change
+  with this rule.
 - **Not affected:** the SAP booking text and period labels have their own language
   setting (`settings.booking.periodLanguage`); the SAP column labels; user data
   (project names, notes) is never translated.
@@ -32,8 +53,8 @@ the dictionaries. Code: `src/renderer/i18n/`. Decisions: `docs/history/languages
 - **Components:** `const t = useT()` then `t('timesheet.week.book')` or
   `t('day.times.copied', { date })`. `useFormat()` gives the formatters (`hours`,
   `signedHours`, `percent`, `clock`, `duration`, `minutes`, `dateShort`, `dateLong`,
-  `dayAndMonth`, `weekdayDay`, `dayName`, `dateRange`, `monthName`, `monthShort`,
-  `monthYear`, `weekdayShort`, `weekdayLong`, `weekLabel`). Both re-render the
+  `dayAndMonth`, `dayMonthYear`, `weekdayDay`, `dayName`, `dateRange`, `range`,
+  `monthName`, `monthShort`, `monthYear`, `weekdayShort`, `weekdayLong`, `weekLabel`). Both re-render the
   component when the language changes. `HoursValue` and `HoursInput` already use them.
 - **Pure logic** gets the language as its **first parameter** (`dayDetailLines(lang,
   day, entry, rules)`) and uses `translate(lang, key, params)` and `formatFor(lang)`.
@@ -152,7 +173,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Take back this booking | Buchung zurücknehmen |
 | Copy again | Erneut kopieren |
 | Change format | Format ändern |
-| Receiver (SAP) | Empfänger |
+| Receiver (SAP; also the project field - never "Code" in the UI) | Empfänger |
 | Appearance | Darstellung |
 | Theme | Farbschema |
 | Language | Sprache |
@@ -162,7 +183,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Archived | Archiviert |
 | Category | Kategorie |
 | New project | Neues Projekt |
-| Code (of a project: the SAP receiver) | Empfänger (hint: PSP-Element oder Kostenstelle) |
+| Receiver of a project (stored as `code`) | Empfänger (hint: PSP-Element oder Kostenstelle) |
 | Adjustment / correction | Korrektur |
 | Entitlement | Anspruch |
 | Carry-over | Übertrag |
@@ -204,7 +225,7 @@ Allerheiligen, Mariä Empfängnis, Heiliger Abend, Christtag, Stefanitag, Silves
 ## Known gaps
 
 - Error messages of programming errors in the data layer (`assertHc`, unknown ids) and
-  messages from the main process (file and backup errors) are English only. The
-  error the user can cause from the UI today (an interval ending before it starts)
-  is translated.
+  most messages from the main process (file errors) are English only. The errors the
+  user can cause from the UI (an interval ending before it starts) and the errors of
+  reading an old Excel workbook or a backup file (sent as codes) are translated.
 - The UI gallery (developer view) stays English.

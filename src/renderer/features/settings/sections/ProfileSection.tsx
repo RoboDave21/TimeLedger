@@ -2,6 +2,7 @@
 import type { Profile } from '@shared/types'
 import { updateProfile, useSettings } from '@renderer/data'
 import { useT, type MessageKey } from '@renderer/i18n'
+import { ProfileGapNote } from '@renderer/common'
 import { CommitTextInput, Field } from '@renderer/ui'
 import { SettingsSection } from '../parts/SettingsSection'
 import styles from '../parts/settings.module.css'
@@ -17,8 +18,11 @@ function ProfileField({
 }) {
   const t = useT()
   const value = useSettings().profile[field]
+  // A quiet hint, not a block: SAP personnel numbers are digits only.
+  const notDigits = field === 'personnelNo' && /\D/.test(value.trim())
+  const hint = notDigits ? t('settings.profile.personnelNoDigits') : hintKey ? t(hintKey) : undefined
   return (
-    <Field label={t(labelKey)} hint={hintKey ? t(hintKey) : undefined}>
+    <Field label={t(labelKey)} hint={hint}>
       <CommitTextInput value={value} onCommit={(text) => updateProfile({ [field]: text })} />
     </Field>
   )
@@ -29,6 +33,7 @@ export function ProfileSection() {
   return (
     <SettingsSection title={t('settings.sections.profile')} intro={t('settings.profile.intro')}>
       <div className={styles.fields}>
+        <ProfileGapNote />
         <div className={styles.pair}>
           <ProfileField field="firstName" labelKey="settings.profile.firstName" />
           <ProfileField

@@ -2,6 +2,47 @@
 
 Why the Settings screen is built the way it is. Newest entries at the top.
 
+## 2026-11-14 - Refused input says why (one shared note)
+
+Fields that rejected a value restored the old one silently. Now the commit inputs can
+say why: `HoursInput`, `NumberInput`, `ClockInput` with `explainRefusal` and
+`CommitTextInput` with `refusedReason` show "Not saved. <what is allowed>" in a small
+floating note below the field for six seconds or until the next keystroke (announced
+to screen readers, no layout shift). The text comes from the input itself (range from
+`maxHc` / `min` / `max`), so every field in Settings uses the same wording. It is
+opt-in so the timesheet grid (out of scope of this round) keeps its behaviour; it
+could be switched on there later. Considered: a toast (far from the field) and the
+`Field` error line (many Settings inputs are not inside a `Field`).
+
+## 2026-11-14 - Honest previews instead of sample names
+
+The booking text previews (Settings, categories dialog, the SAP Booking placeholder)
+used sample names ("Doe") while the profile was empty, so they hid that the real text
+starts with ":". `exampleBookingText` now uses the real profile, and a quiet
+`ProfileGapNote` names the missing fields (Settings > Profile, SAP booking format, SAP
+Booking with "Open profile"). Which fields count: the names the template uses and the
+personnel number / cost center / activity type when their column is copied
+(`missingProfileFields`). Booking is never blocked. A personnel number with non-digits
+only changes the field's hint. The copied-line preview is built with `bookingLine`, the
+same function as the real copy, from the first active project with a receiver and its
+category (so the " - project" suffix appears exactly when it will in SAP).
+
+## 2026-11-14 - Vacation tiles in hours like the top-bar chip
+
+The tiles showed "42,5" next to "Urlaubstage bis heute", which read as days. All tiles
+now show hours with the unit and two decimals like the Vacation chip ("139,50 h"), and
+the sub lines say "vacation hours". With units the five tiles no longer fitted one row
+at 1280 px, so the tiles are an even grid (`auto-fit`, min 8.5rem): one row at 1280
+and 1920, 3 + 2 at 1024; a long sub line wraps inside its tile.
+
+## 2026-11-14 - Backup file errors travel as codes
+
+A non-backup file showed the raw JSON error ("Unexpected token ..."). Like the Excel
+reader (`legacyError.ts`), backup reading now throws `backupErrorMessage(code)`
+(`notABackup`, `newerVersion`, `damaged`) in the main process and the browser
+preview; Settings > Data turns the code into a translated sentence. A file that is not
+JSON counts as "not a TimeLedger backup".
+
 ## 2026-11-13 - Text fields save on Enter / leaving, not per keystroke
 
 Every change is an undo step. Saving the profile or the booking template on every

@@ -5,7 +5,7 @@
  * context-menu key opens the row menu. Left/Right on a group heading collapses
  * or expands it.
  */
-import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
 import type { Project } from '@shared/types'
 import { useT } from '@renderer/i18n'
@@ -33,6 +33,11 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
   const ids = useMemo(() => visibleRowIds(groups, collapsed), [groups, collapsed])
   const [focusId, setFocusId] = useState<string | null>(null)
   const tabbableId = focusId && ids.includes(focusId) ? focusId : ids[0]
+  // The code column gets room for the longest code shown (see .colCode).
+  const codeChars = useMemo(
+    () => Math.max(0, ...groups.flatMap((g) => g.rows.map((r) => r.project.code.length))),
+    [groups]
+  )
   const byId = useMemo(
     () => new Map(groups.flatMap((g) => g.rows.map((r) => [r.project.id, r.project]))),
     [groups]
@@ -93,7 +98,12 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
 
   return (
     <>
-      <table className={styles.table} aria-label={t('projects.listLabel')} onKeyDown={onKeyDown}>
+      <table
+        className={styles.table}
+        style={{ '--code-chars': codeChars } as CSSProperties}
+        aria-label={t('projects.listLabel')}
+        onKeyDown={onKeyDown}
+      >
         <colgroup>
           <col />
           <col className={styles.colCode} />

@@ -22,6 +22,7 @@ export function FlextimeSection() {
           hint={t('settings.flextime.startBalanceHint')}
         >
           <HoursInput
+            explainRefusal
             className={styles.hoursField}
             value={flextime.startBalanceHc}
             allowNegative
