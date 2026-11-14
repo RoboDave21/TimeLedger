@@ -5,7 +5,13 @@
  * the summary line, whether everything agrees, and the days "Take all
  * times" would write.
  */
-import { takeAllTimes, type DayCheck, type DayDiff, type PeriodCheck } from '@shared/importers'
+import {
+  takeAllTimes,
+  type DayCheck,
+  type DayDiff,
+  type PeriodCheck,
+  type TransferCheck
+} from '@shared/importers'
 import type { IsoDate } from '@shared/types'
 
 export interface SapRow {
@@ -19,9 +25,17 @@ export interface SapRow {
 export interface SapPeriodModel {
   rows: SapRow[]
   counts: { checked: number; agree: number; differ: number; fixed: number }
-  /** No differing day, nothing fixed, balances agree, every transfer is in the app, every core-time violation has its hint. */
+  /** No differing day, nothing fixed, balances agree, every transfer settled, no missing payout, every core-time violation has its hint. */
   allAgree: boolean
   takeAll: ReturnType<typeof takeAllTimes>
+}
+
+/**
+ * A transfer needs nothing: covered by the payout setting (and not taken over
+ * as a correction too), or there as a correction.
+ */
+export function transferSettled(t: TransferCheck): boolean {
+  return t.byPayout ? t.correctionId === null : t.correctionId !== null
 }
 
 export function periodKey(check: { from: IsoDate; to: IsoDate }): string {
@@ -43,7 +57,8 @@ export function sapPeriodModel(
     !flexStart.differs &&
     !flexEnd.differs &&
     !vacation.differs &&
-    check.transfers.every((t) => t.inApp) &&
+    check.transfers.every(transferSettled) &&
+    check.missingPayouts.every((m) => m.cancelId !== null) &&
     check.coreViolations.every((c) => c.appHint)
   return {
     rows,

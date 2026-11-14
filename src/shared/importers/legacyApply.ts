@@ -33,7 +33,9 @@ export function applyLegacyPlan(data: AppData, plan: LegacyImportPlan): AppData 
   const settings = {
     ...data.settings,
     profile: { ...data.settings.profile, ...plan.profile },
-    flextime: plan.flextime ? { ...plan.flextime } : data.settings.flextime
+    flextime: plan.flextime
+      ? { ...data.settings.flextime, ...plan.flextime }
+      : data.settings.flextime
   }
   return {
     ...data,

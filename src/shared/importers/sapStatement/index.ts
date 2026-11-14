@@ -4,7 +4,8 @@ export { decodeStatementBytes } from './decode'
 export { compareStatement, comparePeriod, differingDays, firstStoredDate } from './comparePeriod'
 export { compareDay, stampingIntervals, TOLERANCE_HC } from './compareDay'
 export { compareStampings } from './compareStampings'
-export { takeTimesEntry, takeAllTimes, transferCorrection } from './fixes'
+export { takeTimesEntry, takeAllTimes, transferCorrection, payoutCancelCorrection } from './fixes'
+export { checkTransfers } from './payoutCheck'
 export { sapStatementErrorMessage, sapStatementErrorCode } from './errors'
 export type {
   BalancePair,
@@ -14,7 +15,9 @@ export type {
   DayFix,
   DayKindName,
   IntervalDiff,
+  MissingPayout,
   NoFixReason,
   PeriodCheck,
-  Span
+  Span,
+  TransferCheck
 } from './checkTypes'

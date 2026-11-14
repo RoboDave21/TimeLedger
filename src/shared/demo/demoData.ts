@@ -41,7 +41,12 @@ export function createDemoData(today: IsoDate): AppData {
 
   const plan = demoDays(today, holidayMap(data.holidays), rng)
   const earliest = plan.entries.reduce((min, e) => (e.date < min ? e.date : min), today)
-  data.settings.flextime = { startBalanceHc: 1250, startDate: toIsoDate(yearOf(earliest), 1, 1) }
+  // A monthly payout of 10 h from last month on (SAP books it as "Umbuchung: GLZ-Saldo").
+  data.settings.flextime = {
+    startBalanceHc: 1250,
+    startDate: toIsoDate(yearOf(earliest), 1, 1),
+    payouts: [{ fromMonth: addMonths(startOfMonth(today), -1).slice(0, 7), hcPerMonth: 1000 }]
+  }
 
   // Allocations: full for older days, partial / none for the most recent ones,
   // a few weeks as week-level hours.

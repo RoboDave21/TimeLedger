@@ -114,8 +114,10 @@ export function SapPeriod({ check, initial }: SapPeriodProps) {
         </p>
         {beforeLine}
         {model.rows.length > 0 && <SapDayTable rows={model.rows} />}
-        <SapBalances balances={check.balances} />
-        {check.transfers.length > 0 && <SapTransfers transfers={check.transfers} />}
+        <SapBalances balances={check.balances} periodFrom={check.from} />
+        {(check.transfers.length > 0 || check.missingPayouts.length > 0) && (
+          <SapTransfers transfers={check.transfers} missingPayouts={check.missingPayouts} />
+        )}
         {check.coreViolations.length > 0 && <SapCoreTime violations={check.coreViolations} />}
       </div>
     </Card>

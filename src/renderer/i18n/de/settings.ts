@@ -99,7 +99,19 @@ export const settings: Messages['settings'] = {
     current: 'Saldo heute',
     corrections: 'Korrekturen',
     correctionsHint:
-      'Auszahlungen oder Korrekturen durch die Personalabteilung. Positive Stunden erhöhen den Saldo, negative verringern ihn.'
+      'Auszahlungen oder Korrekturen durch die Personalabteilung. Positive Stunden erhöhen den Saldo, negative verringern ihn.',
+    payouts: 'Monatliche Auszahlung',
+    payoutsHint:
+      'Stunden, die am Ende jedes Monats vom Gleitzeitsaldo abgezogen werden – wie die „Umbuchung“ im SAP-Zeitnachweis. Die Regelung ist je Mitarbeiter verschieden. Eine Zeile gilt ab ihrem Monat bis zur nächsten Zeile; 0 h beendet die Auszahlung.',
+    payoutsEmpty: 'Keine monatliche Auszahlung.',
+    payoutFrom: 'Ab',
+    payoutHours: 'Stunden',
+    payoutMonthOf: 'Monat, ab dem die Auszahlung gilt',
+    payoutYearOf: 'Jahr, ab dem die Auszahlung gilt',
+    payoutHoursOf: 'Ausgezahlte Stunden pro Monat',
+    payoutPerMonth: 'pro Monat',
+    payoutAdd: 'Zeile hinzufügen',
+    payoutRemove: 'Zeile entfernen'
   },
   vacation: {
     intro:

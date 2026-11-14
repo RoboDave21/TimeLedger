@@ -39,7 +39,7 @@ function matchingDays(): DayEntry[] {
 
 function appData(change: (days: DayEntry[]) => DayEntry[] = (d) => d): AppData {
   const data = withDays(testData(TODAY, [2026]), change(matchingDays()))
-  data.settings.flextime = { startBalanceHc: 1000, startDate: '2026-10-01' }
+  data.settings.flextime = { startBalanceHc: 1000, startDate: '2026-10-01', payouts: [] }
   data.settings.vacation.entitlementHcPerYear = 15850
   data.adjustments.flextime = [
     { id: 'a1', date: '2026-10-29', hc: -500, note: 'Umbuchung' },
@@ -80,7 +80,9 @@ describe('compareStatement - a correctly recorded month agrees', () => {
   })
 
   it('finds the transfers among the flextime corrections and the core-time violations', () => {
-    expect(checks[1]!.transfers.map((t) => t.inApp)).toEqual([true])
+    expect(checks[1]!.transfers.map((t) => t.correctionId)).toEqual(['a2'])
+    expect(checks[1]!.transfers[0]!.byPayout).toBe(false)
+    expect(checks[1]!.missingPayouts).toEqual([])
     expect(checks[0]!.coreViolations).toEqual([
       { date: '2026-10-27', hc: 25, appHint: false, appGapHc: 0 }
     ])
@@ -213,7 +215,7 @@ describe('compareStatement - differences', () => {
     const data = appData()
     data.adjustments.flextime = data.adjustments.flextime.filter((a) => a.id !== 'a2')
     const nov = check(data)[1]!
-    expect(nov.transfers[0]!.inApp).toBe(false)
+    expect(nov.transfers[0]!.correctionId).toBeNull()
     expect(day([nov], '2026-11-11').differs).toBe(false)
     expect(nov.balances.flexEnd).toEqual({ appHc: 834, sapHc: -166, differs: true })
   })

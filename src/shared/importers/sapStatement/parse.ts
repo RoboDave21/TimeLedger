@@ -1,6 +1,5 @@
 import { isValidIsoDate, toIsoDate } from '../../calendar/dates'
 import type {
-  Hc,
   IsoDate,
   SapStatement,
   StatementDay,
@@ -8,13 +7,7 @@ import type {
   StatementWarning,
   StatementWarningCode
 } from '../../types'
-import {
-  hasDayFigures,
-  layoutFromHeader,
-  parseDayTableLine,
-  type ColumnLayout,
-  type DayValues
-} from './dayLine'
+import { hasDayFigures, layoutFromHeader, parseDayTableLine, type ColumnLayout } from './dayLine'
 import {
   isDecorLine,
   periodRange,
@@ -25,6 +18,13 @@ import {
   type SectionName
 } from './sections'
 import { stampingKind, wholeDayKind } from './tokens'
+import {
+  addDayToWeek,
+  emptyWeek,
+  weekSumMismatch,
+  type PendingWeekSum,
+  type WeekSums
+} from './weekSums'
 
 /**
  * Reads the SAP time statement ("Zeitnachweisliste") line by line. One file
@@ -37,14 +37,6 @@ import { stampingKind, wholeDayKind } from './tokens'
 
 /** Longest line text kept in a warning. */
 const WARNING_TEXT_MAX = 140
-const TOLERANCE_HC = 1
-
-interface WeekSums {
-  target: Hc
-  credited: Hc
-  flex: Hc
-  last: IsoDate | null
-}
 
 class StatementReader {
   readonly periods: StatementPeriod[] = []
@@ -57,11 +49,16 @@ class StatementReader {
   /** After a day number outside the period: its lines are skipped. */
   private skipping = false
   private cursor = { year: 0, month: 0, lastDay: 0 }
-  private week: WeekSums = { target: 0, credited: 0, flex: 0, last: null }
+  private week: WeekSums = emptyWeek()
+  /** Week totals are checked at the end: the transfers come after the day table. */
+  private weekSums: PendingWeekSum[] = []
 
   read(lines: string[]): void {
     lines.forEach((line, i) => this.readLine(line, i + 1))
     this.finishDay()
+    for (const w of this.weekSums) {
+      if (weekSumMismatch(w)) this.warn('weekSumMismatch', w.lineNo, w.line, w.sums.last!)
+    }
     for (const p of this.periods) p.days.sort((a, b) => (a.date < b.date ? -1 : 1))
     this.periods.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
   }
@@ -110,7 +107,7 @@ class StatementReader {
     this.headerWarned = false
     this.skipping = false
     this.cursor = { year: Number(from.slice(0, 4)), month: Number(from.slice(5, 7)), lastDay: 0 }
-    this.week = { target: 0, credited: 0, flex: 0, last: null }
+    this.week = emptyWeek()
   }
 
   /** Day number -> date: the month of the period start, the next one once the numbers restart. */
@@ -141,7 +138,14 @@ class StatementReader {
     }
     if (parsed.weekSum) {
       this.finishDay()
-      this.checkWeekSum(parsed.values, lineNo, line)
+      this.weekSums.push({
+        period: this.period!,
+        lineNo,
+        line,
+        sums: this.week,
+        printed: parsed.values
+      })
+      this.week = emptyWeek()
       return
     }
     if (parsed.dayNo !== null) {
@@ -209,23 +213,7 @@ class StatementReader {
     if (day.targetHc === null && day.creditedHc === null && day.flexHc === null)
       this.warn('noDayValues', day.lineNo, undefined, day.date)
     this.period.days.push(day)
-    this.week.target += day.targetHc ?? 0
-    this.week.credited += day.creditedHc ?? 0
-    this.week.flex += day.flexHc ?? 0
-    this.week.last = day.date
-  }
-
-  /** "Wochensumme": a self-check that the figures were read from the right columns. */
-  private checkWeekSum(values: DayValues, lineNo: number, line: string): void {
-    const w = this.week
-    const off = (sum: Hc, printed: Hc | undefined): boolean =>
-      printed !== undefined && Math.abs(sum - printed) > TOLERANCE_HC
-    if (
-      w.last !== null &&
-      (off(w.target, values.target) || off(w.credited, values.credited) || off(w.flex, values.flex))
-    )
-      this.warn('weekSumMismatch', lineNo, line, w.last)
-    this.week = { target: 0, credited: 0, flex: 0, last: null }
+    addDayToWeek(this.week, day)
   }
 
   private readSummary(line: string): void {

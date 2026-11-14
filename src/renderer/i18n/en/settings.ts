@@ -96,7 +96,19 @@ export const settings = {
     current: 'Balance today',
     corrections: 'Corrections',
     correctionsHint:
-      'Payouts or corrections made by HR. Positive hours add to the balance, negative ones subtract.'
+      'Payouts or corrections made by HR. Positive hours add to the balance, negative ones subtract.',
+    payouts: 'Monthly payout',
+    payoutsHint:
+      'Hours taken off the flextime balance at the end of every month, like the "Umbuchung" on the SAP time statement. The arrangement differs per employee. A row applies from its month until the next row; 0 h stops the payout.',
+    payoutsEmpty: 'No monthly payout.',
+    payoutFrom: 'From',
+    payoutHours: 'Hours',
+    payoutMonthOf: 'Month from which the payout applies',
+    payoutYearOf: 'Year from which the payout applies',
+    payoutHoursOf: 'Hours paid out per month',
+    payoutPerMonth: 'per month',
+    payoutAdd: 'Add row',
+    payoutRemove: 'Remove row'
   },
   vacation: {
     intro:

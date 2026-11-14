@@ -23,7 +23,12 @@ describe('demo SAP statement', () => {
     const found = differing.map((d) => `${d.diffs.map((x) => x.kind).join('+')}:${d.fix?.kind}`)
     expect(found.sort()).toEqual(['credited:takeValue', 'extraInSap+credited:takeTimes'])
     expect(check!.days.length).toBeGreaterThan(18)
-    expect(check!.transfers.map((t) => t.inApp)).toEqual([false])
+    // The deviating transfer is missing in TimeLedger; the month-end payout is covered by the setting.
+    expect(check!.transfers.map((t) => [t.transfer.from, t.byPayout, t.correctionId])).toEqual([
+      [expect.any(String), false, null],
+      ['2026-10-31', true, null]
+    ])
+    expect(check!.missingPayouts).toEqual([])
     expect(check!.coreViolations).toHaveLength(1)
     expect(check!.balances.flexStart.differs).toBe(false)
     expect(check!.balances.vacation.differs).toBe(false)

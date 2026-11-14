@@ -47,7 +47,14 @@ the note stays a few seconds or until the next keystroke).
    message "... - not saved" stays next to the fields until the next valid change.
    Reset to defaults also restores the default core time.
 4. **Flextime** - start balance (hours, may be negative: "-12,5") and start date
-   ("days before it are ignored"), the balance today, and the **corrections** list
+   ("days before it are ignored"), the balance today, the **monthly payout**
+   (group "Monatliche Auszahlung": rows "Ab <Monat> <Jahr>" + "<Stunden> pro Monat"
+   + remove; **Zeile hinzufügen** adds the month after the last row (or this month)
+   with the last row's hours and puts the cursor into the hours; a month used by
+   another row cannot be chosen; 0 to 200 h; empty = no payout; one hint that it is
+   deducted at every month end like the "Umbuchung" of the SAP time statement and
+   differs per employee - `sections/flextime/PayoutList.tsx`,
+   `setFlextimePayouts`; rules in `docs/features/time-rules.md`), and the **corrections** list
    ("payouts or corrections made by HR"): date, hours with sign, note, remove; **Add
    correction** adds today with 0 h and puts the cursor into the hours.
 5. **Vacation** - this year's account as tiles (Entitlement, Carry-over, Corrections
@@ -108,6 +115,7 @@ the note stays a few seconds or until the next keystroke).
 | `state/settingsUi.ts`                                                                                                                                                                                                                                                                              | Section ids, the chosen section                                                         |
 | `parts/SettingsSection.tsx`, `parts/settings.module.css`                                                                                                                                                                                                                                           | Section frame (title, intro, actions), groups, shared layout                            |
 | `parts/AdjustmentList.tsx`                                                                                                                                                                                                                                                                         | Flextime / vacation corrections                                                         |
+| `sections/flextime/PayoutList.tsx` | Monthly payout rows (Settings > Flextime) |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
 | `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, core time fields (`CoreTimeFields.tsx` + `.module.css`), worked example |

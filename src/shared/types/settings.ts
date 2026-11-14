@@ -36,11 +36,25 @@ export interface TimeRules {
   coreTimeByWeekday: PerWeekday<ClockRange[]>
 }
 
+/**
+ * One row of the monthly flextime payout: from `fromMonth` on (until the next
+ * row's month) `hcPerMonth` is taken off the flextime balance at the end of
+ * every month - like the "Umbuchung: GLZ-Saldo" on the SAP time statement.
+ */
+export interface FlextimePayout {
+  /** First month the amount applies to, "YYYY-MM". */
+  fromMonth: string
+  /** Hours deducted at each month end (positive; 0 = the payout stops from this month). */
+  hcPerMonth: Hc
+}
+
 export interface FlextimeSettings {
   /** Flextime ("GLZ") balance at the start of `startDate`, before that day is counted. */
   startBalanceHc: Hc
   /** Days before this date are ignored for the flextime balance. */
   startDate: IsoDate
+  /** Monthly payout rows (empty = no payout). Differs per employee. */
+  payouts: FlextimePayout[]
 }
 
 export interface VacationSettings {

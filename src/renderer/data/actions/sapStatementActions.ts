@@ -1,11 +1,17 @@
-import { takeTimesEntry, transferCorrection } from '@shared/importers'
+import {
+  payoutCancelCorrection,
+  takeTimesEntry,
+  transferCorrection,
+  type MissingPayout
+} from '@shared/importers'
 import { getDayEntry } from '@shared/rules'
 import type { Hc, IsoDate, StatementTransfer, TimeInterval } from '@shared/types'
 import { batch } from '../history'
 import { getData } from '../store'
 import { applyDayEntries, updateDay } from './dayActions'
-import { addAdjustment } from './ledgerActions'
-import { assertHc } from './validate'
+import { addAdjustment, removeAdjustment } from './ledgerActions'
+import { updateSettings } from './settingsActions'
+import { assertDate, assertHc } from './validate'
 
 /**
  * The fixes of the SAP time statement check (Import screen). Each click is
@@ -28,4 +34,26 @@ export function takeSapValue(date: IsoDate, workedHc: Hc): boolean {
 /** Adds SAP's flextime transfer as a flextime correction of the same date and amount. */
 export function takeSapTransfer(transfer: StatementTransfer): string {
   return batch('sapTakeTransfer', () => addAdjustment('flextime', transferCorrection(transfer)))
+}
+
+/** Cancels the monthly payout of one month end SAP did not book: a correction of +hours that day. */
+export function cancelSapPayout(missing: MissingPayout, note: string): string {
+  return batch('sapCancelPayout', () =>
+    addAdjustment('flextime', payoutCancelCorrection(missing, note))
+  )
+}
+
+/** Deletes a flextime correction that the monthly payout already covers (it counted twice). */
+export function removeDoubledCorrection(id: string): boolean {
+  return batch('sapRemoveCorrection', () => removeAdjustment('flextime', id))
+}
+
+/** Starts the flextime balance at a period start with SAP's balance before the period. */
+export function takeSapStartValue(startDate: IsoDate, startBalanceHc: Hc): boolean {
+  assertDate(startDate)
+  assertHc(startBalanceHc, 'Start balance', true)
+  return updateSettings(
+    (s) => ({ ...s, flextime: { ...s.flextime, startDate, startBalanceHc } }),
+    'sapTakeStartValue'
+  )
 }

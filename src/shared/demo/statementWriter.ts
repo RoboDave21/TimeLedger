@@ -1,5 +1,12 @@
-import { mondayOf } from '../calendar/isoWeek'
-import type { Hc, IsoDate, SapStatement, StatementDay, StatementPeriod } from '../types'
+import { mondayOf, weekRange } from '../calendar/isoWeek'
+import type {
+  Hc,
+  IsoDate,
+  SapStatement,
+  StatementDay,
+  StatementPeriod,
+  StatementTransfer
+} from '../types'
 
 /**
  * Writes a SAP time statement ("Zeitnachweisliste") as fixed-width text in
@@ -102,7 +109,16 @@ function dayLines(d: StatementDay): string[] {
   })
 }
 
-function weekSum(days: StatementDay[]): string {
+function offTableTransfers(days: StatementDay[], transfers: StatementTransfer[]): Hc {
+  const { from, to } = weekRange(days[days.length - 1]!.date)
+  const listed = new Set(days.map((d) => d.date))
+  return transfers
+    .filter((t) => t.from >= from && t.from <= to && !listed.has(t.from))
+    .reduce((s, t) => s + t.hc, 0)
+}
+
+/** SAP's week total holds the flextime transfers of the week that have no day line (a Saturday month end). */
+function weekSum(days: StatementDay[], transfers: StatementTransfer[]): string {
   const sum = (pick: (d: StatementDay) => Hc | null): Hc =>
     days.reduce((s, d) => s + (pick(d) ?? 0), 0)
   return new Line()
@@ -119,10 +135,7 @@ function weekSum(days: StatementDay[]): string {
       COL.alt,
       sum((d) => d.creditedAltHc)
     )
-    .value(
-      COL.flex,
-      sum((d) => d.flexHc)
-    )
+    .value(COL.flex, sum((d) => d.flexHc) + offTableTransfers(days, transfers))
     .toString()
 }
 
@@ -161,7 +174,7 @@ export function writeSapStatement(statement: SapStatement, h: StatementHeader): 
       week.push(d)
       const next = p.days[k + 1]
       if (!next || mondayOf(next.date) !== mondayOf(d.date)) {
-        out.push(weekSum(week), '')
+        out.push(weekSum(week, p.transfers), '')
         week = []
       }
     })

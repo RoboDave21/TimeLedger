@@ -1,5 +1,7 @@
+import { MAX_PAYOUT_HC, isPayoutMonth } from '@shared/rules'
 import type {
   BookingSettings,
+  FlextimePayout,
   FlextimeSettings,
   Hc,
   PerWeekday,
@@ -50,6 +52,25 @@ export function updateTimeRules(patch: Partial<TimeRules>): boolean {
 export function updateFlextimeSettings(patch: Partial<FlextimeSettings>): boolean {
   if (patch.startBalanceHc !== undefined) assertHc(patch.startBalanceHc, 'Start balance', true)
   return updateSettings((s) => ({ ...s, flextime: { ...s.flextime, ...patch } }), 'changeFlextime')
+}
+
+/**
+ * Replaces the monthly payout rows (sorted by month). Each row needs a month
+ * ("YYYY-MM"), hours from 0 to 200, and its own month.
+ */
+export function setFlextimePayouts(payouts: FlextimePayout[]): boolean {
+  const months = new Set<string>()
+  for (const p of payouts) {
+    if (!isPayoutMonth(p.fromMonth)) throw new Error(`Invalid month: ${p.fromMonth}`)
+    assertHc(p.hcPerMonth, 'Monthly payout')
+    if (p.hcPerMonth > MAX_PAYOUT_HC) throw new Error(`Monthly payout too large: ${p.hcPerMonth}`)
+    if (months.has(p.fromMonth)) throw new Error(`Two payout rows for ${p.fromMonth}`)
+    months.add(p.fromMonth)
+  }
+  const sorted = payouts
+    .map((p) => ({ fromMonth: p.fromMonth, hcPerMonth: p.hcPerMonth }))
+    .sort((a, b) => (a.fromMonth < b.fromMonth ? -1 : 1))
+  return updateFlextimeSettings({ payouts: sorted })
 }
 
 export function updateVacationSettings(patch: Partial<VacationSettings>): boolean {

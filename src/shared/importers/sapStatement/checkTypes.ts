@@ -83,6 +83,27 @@ export interface BalancePair {
   differs: boolean
 }
 
+/** A flextime transfer of the statement and what TimeLedger has for it. */
+export interface TransferCheck {
+  transfer: StatementTransfer
+  /** A month-end transfer of minus that month's payout (Settings > Flextime > Monthly payout). */
+  byPayout: boolean
+  /**
+   * Id of a flextime correction with the same date and amount, or null. With
+   * `byPayout` it counts twice (setting and correction).
+   */
+  correctionId: string | null
+}
+
+/** A month end the payout setting deducts, without a matching transfer in the statement. */
+export interface MissingPayout {
+  date: IsoDate
+  /** Hours the setting takes off (positive). */
+  hc: Hc
+  /** Id of a correction of +hc on that date that cancels the payout, or null. */
+  cancelId: string | null
+}
+
 export interface PeriodCheck {
   from: IsoDate
   to: IsoDate
@@ -95,6 +116,8 @@ export interface PeriodCheck {
   /** Every checked day, equal or not, by date. */
   days: DayCheck[]
   balances: { flexStart: BalancePair; flexEnd: BalancePair; vacation: BalancePair }
-  transfers: { transfer: StatementTransfer; inApp: boolean }[]
+  transfers: TransferCheck[]
+  /** Month ends where the payout setting expects a transfer SAP has not booked. */
+  missingPayouts: MissingPayout[]
   coreViolations: { date: IsoDate; hc: Hc; appHint: boolean; appGapHc: Hc }[]
 }

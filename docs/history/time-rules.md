@@ -77,3 +77,25 @@ default on load through the settings deep-merge, no format change) and `coreGaps
 the day: muted, no issue, not in any sum. Any interval kind covers (a recorded
 flextime interval is the legitimate way to be away); days with an absence, holidays,
 days without target and days still running (an interval without end) get no hint.
+
+## 2026-11-14 - Monthly flextime payout
+
+The owner's first real SAP time statement showed a transfer "Umbuchung: GLZ-Saldo
+10,00-" on the last day of each month: his overtime arrangement takes 10 h off the
+flextime account every month and pays them out. It differs per employee and may
+change, so it is a setting (`settings.flextime.payouts`, rows "from month" + hours),
+not a rule. Decisions:
+
+- **No migration:** the list defaults to `[]`; older settings get it through the
+  settings deep-merge on load (and the browser preview's merge). Rows that are not
+  valid (bad month, negative, over 200 h) are ignored when computing, never thrown.
+- **Booked on the last calendar day** of each month (also a weekend), as SAP does,
+  and only on or after the flextime start date. A month's payout is in today's
+  balance only once its month end is reached.
+- **Balance only, not period figures:** like a flextime correction, the payout is
+  not part of a day's `flexDeltaHc` nor of Worked / Target / Overtime or
+  `totals.flexDeltaHc` (no screen shows a period "flextime change" today). The
+  Insights flextime line and end balance use `flextimeSeries` / `flextimeBalance`,
+  which both include it, so the existing agreement tests stay green.
+- **A row per month, rows sorted:** a row applies until the next row; 0 h stops
+  the payout. Simple to explain, and enough for "the amount can change over time".

@@ -153,9 +153,22 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 ## Balances
 
 - **Flextime** (`flextime.ts`): `startBalanceHc` + every day's `flexDeltaHc` from
-  `startDate` up to the given date + flextime adjustments dated in that span.
-  `flextimeSeries` gives the end-of-day balance per day (dates before the start
-  date show the start balance).
+  `startDate` up to the given date + flextime adjustments dated in that span -
+  the **monthly payouts** booked in that span. `flextimeSeries` gives the
+  end-of-day balance per day (dates before the start date show the start balance);
+  both use the same payout list, so the top-bar chip, Settings and Insights agree.
+- **Monthly payout** (`flextimePayout.ts`, `settings.flextime.payouts`): an
+  overtime arrangement takes a fixed number of hours off the flextime account at
+  the end of every month and pays them out (SAP books it as "Umbuchung: GLZ-Saldo
+  10,00-" on the last day of the month). Rows `{ fromMonth: 'YYYY-MM', hcPerMonth }`:
+  a row applies from its month until the next row's month; 0 h stops the payout;
+  empty list = no payout (default). The payout of a month is taken off at its last
+  calendar day (also on a weekend), only on or after the flextime start date, so
+  today's balance contains a month's payout only once that month end is reached.
+  Invalid rows of a damaged file are ignored (`cleanPayouts`). Like a correction,
+  the payout is **not** part of any day's `flexDeltaHc` or of the period figures
+  (Worked / Target / Overtime, `totals.flexDeltaHc`): those describe the days
+  worked; only the balance includes it.
 - **Vacation** (`vacation.ts`), per calendar year: entitlement + carry-over into the
   year + vacation adjustments dated in the year - taken (days up to today) - planned
   (days after today).
@@ -173,6 +186,7 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 | `rules/absenceFigures.ts` | `absenceByKind`, `sumAbsence`, `addAbsence` (rule 11) |
 | `rules/range.ts` | `computeRange` (one result per calendar day) |
 | `rules/flextime.ts` | `flextimeBalance`, `flextimeSeries` |
+| `rules/flextimePayout.ts` | monthly payout: `payoutsBetween`, `payoutOfMonth`, `cleanPayouts`, `MAX_PAYOUT_HC` (+ test) |
 | `rules/vacation.ts` | `vacationSummary` |
 
 Holidays are read from `holidays.json` only. The store must call

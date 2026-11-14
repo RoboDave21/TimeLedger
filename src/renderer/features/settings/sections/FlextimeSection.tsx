@@ -1,4 +1,7 @@
-/** Settings > Flextime: start balance and start date, today's balance, and HR corrections. */
+/**
+ * Settings > Flextime: start balance and start date, today's balance, the
+ * monthly payout and HR corrections.
+ */
 import { HoursValue } from '@renderer/common'
 import { updateFlextimeSettings, useFlextimeBalance, useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
@@ -6,6 +9,7 @@ import { DateInput, Field, HoursInput } from '@renderer/ui'
 import { AdjustmentList } from '../parts/AdjustmentList'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
 import styles from '../parts/settings.module.css'
+import { PayoutList } from './flextime/PayoutList'
 
 /** Largest start balance that can be entered: 999 hours either way. */
 const MAX_BALANCE_HC = 99900
@@ -45,6 +49,12 @@ export function FlextimeSection() {
           <HoursValue hc={balance} showPlus toneBySign unit />
         </span>
       </div>
+      <SettingsGroup
+        title={t('settings.flextime.payouts')}
+        hint={t('settings.flextime.payoutsHint')}
+      >
+        <PayoutList />
+      </SettingsGroup>
       <SettingsGroup
         title={t('settings.flextime.corrections')}
         hint={t('settings.flextime.correctionsHint')}

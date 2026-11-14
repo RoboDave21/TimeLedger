@@ -57,6 +57,7 @@ function withDefaults(data: Partial<AppData>): AppData {
   const merged = { ...defaults, ...data }
   const settings = { ...defaults.settings, ...data.settings }
   settings.timeRules = { ...defaults.settings.timeRules, ...settings.timeRules }
+  settings.flextime = { ...defaults.settings.flextime, ...settings.flextime }
   return { ...merged, settings }
 }
 

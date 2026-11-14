@@ -10,15 +10,19 @@ import {
   parseSapStatement,
   sapStatementErrorCode,
   type DayCheck,
+  type MissingPayout,
   type PeriodCheck
 } from '@shared/importers'
-import type { IsoDate, SapStatement, StatementTransfer, TimeInterval } from '@shared/types'
+import type { Hc, IsoDate, SapStatement, StatementTransfer, TimeInterval } from '@shared/types'
 import { goTo } from '@renderer/app/navStore'
 import {
+  cancelSapPayout,
   ensureHolidayYears,
   errorMessage,
   getData,
   pickSapStatement,
+  removeDoubledCorrection,
+  takeSapStartValue,
   takeSapTimes,
   takeSapTransfer,
   takeSapValue,
@@ -26,7 +30,7 @@ import {
   useAppStore
 } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
-import { toast } from '@renderer/ui'
+import { confirm, toast } from '@renderer/ui'
 import { setSap, useImportUi } from './state/importUi'
 
 export interface SapCommands {
@@ -37,6 +41,9 @@ export interface SapCommands {
   takeAllTimes: (days: { date: IsoDate; intervals: TimeInterval[] }[]) => void
   takeValue: (day: DayCheck) => void
   takeTransfer: (transfer: StatementTransfer) => void
+  cancelPayout: (missing: MissingPayout) => void
+  removeCorrection: (id: string, date: IsoDate) => void
+  takeStartValue: (periodFrom: IsoDate, sapHc: Hc) => Promise<void>
   openDay: (date: IsoDate) => void
 }
 
@@ -112,6 +119,38 @@ export function useSapCommands(): SapCommands {
           day: fmt.dateShort(transfer.from)
         })
       ),
+
+    cancelPayout: (missing) => {
+      const month = fmt.monthYear(
+        Number(missing.date.slice(0, 4)),
+        Number(missing.date.slice(5, 7))
+      )
+      run(
+        () => cancelSapPayout(missing, t('sapCheck.transfers.cancelNote', { month })) !== '',
+        t('sapCheck.done.cancelPayout', { month, hours: fmt.signedHours(missing.hc) })
+      )
+    },
+
+    removeCorrection: (id, date) =>
+      run(
+        () => removeDoubledCorrection(id),
+        t('sapCheck.done.removeCorrection', { day: fmt.dateShort(date) })
+      ),
+
+    takeStartValue: async (periodFrom, sapHc) => {
+      const date = fmt.dayMonthYear(periodFrom)
+      const hours = fmt.signedHours(sapHc)
+      const ok = await confirm({
+        title: t('sapCheck.balances.confirmTitle'),
+        message: t('sapCheck.balances.confirmText', { date, hours }),
+        confirmLabel: t('sapCheck.balances.takeStart')
+      })
+      if (ok)
+        run(
+          () => takeSapStartValue(periodFrom, sapHc),
+          t('sapCheck.done.takeStartValue', { day: date, hours })
+        )
+    },
 
     openDay: (date) => goTo('timesheet', { date })
   }

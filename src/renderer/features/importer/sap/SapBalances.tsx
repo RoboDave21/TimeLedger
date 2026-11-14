@@ -1,13 +1,18 @@
 /**
  * Balances of a period, TimeLedger next to SAP: flextime before the period
  * and at its end, remaining vacation at the end (with how TimeLedger's value
- * is made up in a tooltip), and the difference (SAP - TimeLedger).
+ * is made up in a tooltip), and the difference (SAP - TimeLedger). When the
+ * balance before the period differs (or TimeLedger keeps none yet), "Take as
+ * start value" starts the flextime balance at the period start with SAP's
+ * value - after a confirm, one undo step.
  */
 import { Info } from 'lucide-react'
 import type { BalancePair, PeriodCheck } from '@shared/importers'
+import type { IsoDate } from '@shared/types'
 import { HoursValue } from '@renderer/common'
 import { useT } from '@renderer/i18n'
-import { Table, Td, Th, Tooltip, Tr } from '@renderer/ui'
+import { Button, Table, Td, Th, Tooltip, Tr } from '@renderer/ui'
+import { useSapCommands } from '../useSapCommands'
 import styles from './Sap.module.css'
 
 type BalanceKey = keyof PeriodCheck['balances']
@@ -21,8 +26,17 @@ function Value({ hc, missing }: { hc: number | null; missing: string }) {
   )
 }
 
-function BalanceRow({ name, pair }: { name: BalanceKey; pair: BalancePair }) {
+interface BalanceRowProps {
+  name: BalanceKey
+  pair: BalancePair
+  periodFrom: IsoDate
+}
+
+function BalanceRow({ name, pair, periodFrom }: BalanceRowProps) {
   const t = useT()
+  const commands = useSapCommands()
+  const sapStart = name === 'flexStart' ? pair.sapHc : null
+  const offerStart = sapStart !== null && (pair.differs || pair.appHc === null)
   const label = t(`sapCheck.balances.${name}`)
   const gap = pair.appHc !== null && pair.sapHc !== null ? pair.sapHc - pair.appHc : null
   return (
@@ -41,6 +55,19 @@ function BalanceRow({ name, pair }: { name: BalanceKey; pair: BalancePair }) {
               </span>
             </Tooltip>
           </span>
+        ) : offerStart ? (
+          <div className={styles.statusStack}>
+            <span>{label}</span>
+            <Tooltip content={t('sapCheck.balances.takeStartTip')}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void commands.takeStartValue(periodFrom, sapStart)}
+              >
+                {t('sapCheck.balances.takeStart')}
+              </Button>
+            </Tooltip>
+          </div>
         ) : (
           label
         )}
@@ -64,7 +91,13 @@ function BalanceRow({ name, pair }: { name: BalanceKey; pair: BalancePair }) {
   )
 }
 
-export function SapBalances({ balances }: { balances: PeriodCheck['balances'] }) {
+export interface SapBalancesProps {
+  balances: PeriodCheck['balances']
+  /** First day of the period: the start date "Take as start value" sets. */
+  periodFrom: IsoDate
+}
+
+export function SapBalances({ balances, periodFrom }: SapBalancesProps) {
   const t = useT()
   return (
     <section className={styles.block}>
@@ -86,7 +119,7 @@ export function SapBalances({ balances }: { balances: PeriodCheck['balances'] })
         </thead>
         <tbody>
           {ORDER.map((name) => (
-            <BalanceRow key={name} name={name} pair={balances[name]} />
+            <BalanceRow key={name} name={name} pair={balances[name]} periodFrom={periodFrom} />
           ))}
         </tbody>
       </Table>

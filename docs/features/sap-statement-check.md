@@ -97,7 +97,10 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   (Ist.o.pRZ when there are 4), flextime.
 - **Wochensumme** lines are a self-check: when the sums of target, credited time or
   flextime of the days read since the last week total differ from the printed
-  totals, a warning names the week.
+  totals, a warning names the week. SAP's flextime total also holds transfers dated
+  on a day without a day line (a payout on a Saturday month end), so transfers of
+  that week (Monday to Sunday of its last day) without a day line are added first;
+  the check therefore runs after the whole statement is read (`weekSums.ts`).
 - **Summenübersicht:** `GLZ-Saldo Vorperiode`, `GLZ-Saldo akt. Periode`,
   `Resturlaub` (assumed to be hours).
 - **Zeitumbuchungen:** two dates, a code, a text, an amount ("10,00-"). The transfer
@@ -149,8 +152,18 @@ Per period (`comparePeriod.ts`):
   carry-over of that year + vacation corrections dated from 1 Jan to the period end -
   vacation hours of the days from 1 Jan to the period end (`vacationRemainingAt`;
   planned days after the period do not count).
-- **Transfers:** each is matched one to one with a flextime correction of the same
-  date and amount.
+- **Transfers** (`payoutCheck.ts`): a transfer on a month end whose amount is minus
+  that month's **monthly payout** (Settings > Flextime) is covered by the setting
+  ("Durch die monatliche Auszahlung abgedeckt"). Every transfer is also matched one
+  to one with a flextime correction of the same date and amount; a covered transfer
+  with such a correction counts twice ("Doppelt gezählt"). A transfer that is not
+  covered (other amount, other date, no payout set) is shown as before.
+- **Missing payouts:** a month end inside the period where the setting deducts but
+  SAP has no covering transfer is listed ("SAP hat für Oktober keine Auszahlung
+  gebucht", with the hint that SAP may still book it later). A flextime correction
+  of +payout on that date cancels it ("Durch eine Gleitzeit-Korrektur aufgehoben").
+- The flextime balances compare as before: the app's balance includes the payout,
+  SAP's the transfer, so a covered transfer agrees.
 - **Core-time violations:** each with whether TimeLedger shows its core-time hint
   that day (and how many hours it finds uncovered).
 - Which days are checked: statement days from the first day stored in TimeLedger
@@ -164,7 +177,10 @@ Per period (`comparePeriod.ts`):
 | **Zeiten aus SAP übernehmen** | stampings differ, SAP has stampings, TimeLedger has no whole-day absence that day | replaces the day's clock intervals with SAP's (kinds from the labels; an unknown label becomes an office interval with the label as note). Project hours, absence, note and a taken-over value stay. Undo step "Take times from SAP" |
 | **Alle Zeiten aus SAP übernehmen (n Tage)** | at least two such days in a period | the same for all of them, one undo step |
 | **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP). Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
-| **Als Gleitzeit-Korrektur übernehmen** | a transfer TimeLedger does not have | a flextime correction (Settings > Gleitzeit) with the transfer's date, amount and text |
+| **Als Gleitzeit-Korrektur übernehmen** | a transfer TimeLedger does not have and the payout setting does not cover | a flextime correction (Settings > Gleitzeit) with the transfer's date, amount and text |
+| **Auszahlung für diesen Monat aufheben** | a month end where the payout setting deducts and SAP booked nothing | a flextime correction of +payout on that month end, note "Monatliche Auszahlung Oktober 2026 von SAP nicht gebucht" (in the app language). Only that month; the setting stays. Undo step "Cancel monthly payout (SAP check)" |
+| **Korrektur löschen** | a transfer covered by the payout setting that also has a correction of the same date and amount | deletes that correction. Undo step "Delete doubled flextime correction" |
+| **Als Startwert übernehmen** | balances block: the flextime balance before the period differs, or TimeLedger keeps none yet (before the flextime start) | after a confirm (it changes which days count): flextime start date = first day of the period, start balance = SAP's "GLZ-Saldo Vorperiode". Undo step "Take flextime start value from SAP" |
 
 Without a fix the row says why: a whole-day absence in TimeLedger, no stampings in
 SAP, a kind difference, a target difference, SAP's core-time deduction, or "open
@@ -187,9 +203,9 @@ the day".
 | What | Files |
 | ---- | ----- |
 | Result types | `src/shared/types/sapStatement.ts` |
-| Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods), `dayLine.ts` (one line of the day table, column positions), `sections.ts` (titles, totals, transfers, wage types), `tokens.ts` (numbers, dates, labels), `decode.ts`, `errors.ts`; test `parse.test.ts` with `statementFixture.ts` |
-| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `comparePeriod.ts`, `fixes.ts`, `checkTypes.ts`; test `compare.test.ts`; `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
+| Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions), `sections.ts` (titles, totals, transfers, wage types), `tokens.ts` (numbers, dates, labels), `decode.ts`, `errors.ts`; test `parse.test.ts` with `statementFixture.ts` |
+| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`; `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
 | Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`) |
 | Store actions | `src/renderer/data/actions/sapStatementActions.ts` |
 | Screen | `src/renderer/features/importer/sap/*`, `useSapCommands.ts`, `logic/sapText.ts`, `logic/sapModel.ts` (+ `logic/sapLogic.test.ts`), texts `i18n/*/sapCheck.ts` |
-| Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, one core-time violation), `statementWriter.ts` (writes the fixed-width text; round-trip test `demoSapStatement.test.ts`) |
+| Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, the month-end payout of the demo setting (10 h from last month on) covered by the setting, one core-time violation), `statementWriter.ts` (writes the fixed-width text, week totals including transfers without a day line; round-trip test `demoSapStatement.test.ts`) |

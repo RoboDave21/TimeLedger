@@ -7,6 +7,7 @@ import type { AppData, Hc, IsoDate, SapStatement, StatementPeriod } from '../../
 import { minutesToHc } from '../../util/hc'
 import type { BalancePair, DateSpan, DayCheck, DayDiff, PeriodCheck } from './checkTypes'
 import { compareDay, TOLERANCE_HC } from './compareDay'
+import { checkTransfers } from './payoutCheck'
 import { isCoreTimeViolation } from './sections'
 
 /**
@@ -42,18 +43,6 @@ function sumByDate<T>(items: T[], date: (x: T) => IsoDate, hc: (x: T) => Hc): Ma
   return map
 }
 
-/** Statement transfers matched one to one with flextime corrections of the same date and amount. */
-function matchTransfers(data: AppData, period: StatementPeriod): PeriodCheck['transfers'] {
-  const unused = [...data.adjustments.flextime]
-  return period.transfers.map((transfer) => {
-    const i = unused.findIndex(
-      (a) => a.date === transfer.from && Math.abs(a.hc - transfer.hc) <= TOLERANCE_HC
-    )
-    if (i >= 0) unused.splice(i, 1)
-    return { transfer, inApp: i >= 0 }
-  })
-}
-
 export function comparePeriod(
   data: AppData,
   period: StatementPeriod,
@@ -75,6 +64,7 @@ export function comparePeriod(
       vacation: pair(null, null)
     },
     transfers: [],
+    missingPayouts: [],
     coreViolations: []
   }
   if (first === null || stored.length === 0) return empty
@@ -136,7 +126,7 @@ export function comparePeriod(
       flexEnd: pair(flexAt(to), period.flexEndHc),
       vacation: pair(vacationRemainingAt(data, to, today), period.vacationRemainingHc)
     },
-    transfers: matchTransfers(data, period),
+    ...checkTransfers(data, period),
     coreViolations: violations.map((w) => {
       const gaps = computeDay(w.date, getDayEntry(data, w.date), ctx).coreGaps
       const gapMin = gaps.reduce((sum, g) => sum + (g.end - g.start), 0)

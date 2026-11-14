@@ -9,7 +9,7 @@ const TODAY = '2026-11-20'
 
 function sample() {
   const data = testData(TODAY, [2025, 2026, 2027])
-  data.settings.flextime = { startBalanceHc: 1000, startDate: '2026-01-01' }
+  data.settings.flextime = { startBalanceHc: 1000, startDate: '2026-01-01', payouts: [] }
   return withDays(data, [
     dayEntry('2025-12-30', [iv('07:00', '17:00')]), // before start: ignored
     dayEntry('2026-11-09', [iv('07:00', '16:30')]), // 570-30 = 540 min = 900 -> +50

@@ -52,6 +52,7 @@ describe('sapPeriodModel', () => {
     days,
     balances: { flexStart: agree, flexEnd: agree, vacation: agree },
     transfers: [],
+    missingPayouts: [],
     coreViolations: []
   })
 
@@ -75,9 +76,19 @@ describe('sapPeriodModel', () => {
     missing.transfers = [
       {
         transfer: { from: '2026-10-05', to: '2026-10-05', code: '0005', text: 'x', hc: -100 },
-        inApp: false
+        byPayout: false,
+        correctionId: null
       }
     ]
     expect(sapPeriodModel(missing, {}).allAgree).toBe(false)
+    missing.transfers[0]!.byPayout = true
+    expect(sapPeriodModel(missing, {}).allAgree).toBe(true)
+    missing.transfers[0]!.correctionId = 'a1'
+    expect(sapPeriodModel(missing, {}).allAgree).toBe(false)
+    missing.transfers = []
+    missing.missingPayouts = [{ date: '2026-10-31', hc: 1000, cancelId: null }]
+    expect(sapPeriodModel(missing, {}).allAgree).toBe(false)
+    missing.missingPayouts[0]!.cancelId = 'a2'
+    expect(sapPeriodModel(missing, {}).allAgree).toBe(true)
   })
 })

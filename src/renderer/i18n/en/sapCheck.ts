@@ -77,7 +77,10 @@ export const sapCheck = {
     takeTimes: 'Times of {day} taken from SAP',
     takeAllTimes: 'Times of {count} days taken from SAP',
     takeValue: '{day}: SAP value taken over',
-    takeTransfer: 'Flextime correction of {hours} h added on {day}'
+    takeTransfer: 'Flextime correction of {hours} h added on {day}',
+    cancelPayout: 'Payout of {month} cancelled with a correction of {hours} h',
+    removeCorrection: 'Flextime correction of {day} deleted',
+    takeStartValue: 'Flextime now starts on {day} with {hours} h'
   },
   noFix: {
     absenceConflict: 'TimeLedger has a whole-day absence here. Open the day to decide.',
@@ -127,7 +130,13 @@ export const sapCheck = {
       'TimeLedger: entitlement + carry-over + vacation corrections - vacation hours of the year up to the end of the period.',
     notInFile: 'not in the file',
     notTracked: 'before your flextime start',
-    agrees: 'agrees'
+    agrees: 'agrees',
+    takeStart: 'Take as start value',
+    takeStartTip:
+      'Sets the flextime start date to the first day of this period and the start balance to SAP’s balance before the period.',
+    confirmTitle: 'Take SAP’s balance as start value?',
+    confirmText:
+      'The flextime start date becomes {date} and the start balance {hours} h ("GLZ-Saldo Vorperiode" from SAP). Days before {date} then no longer count for your flextime balance. You can undo it.'
   },
   transfers: {
     title: 'Flextime transfers',
@@ -136,7 +145,16 @@ export const sapCheck = {
     hours: 'Hours',
     status: 'In TimeLedger',
     inApp: 'There as a flextime correction',
-    missing: 'Missing'
+    missing: 'Missing',
+    byPayout: 'Covered by the monthly payout',
+    double: 'Counted twice: monthly payout and flextime correction',
+    removeCorrection: 'Delete correction',
+    missingPayout: 'SAP has booked no payout for {month}',
+    missingPayoutHint:
+      'Your setting deducts {hours} h at this month end. SAP may still book it later - then delete the correction again.',
+    cancelPayout: 'Cancel payout for this month',
+    cancelled: 'Cancelled by a flextime correction',
+    cancelNote: 'Monthly payout {month} not booked by SAP'
   },
   coreTime: {
     title: 'Core-time violations',

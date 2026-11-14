@@ -76,7 +76,10 @@ export const sapCheck: Messages['sapCheck'] = {
     takeTimes: 'Zeiten vom {day} aus SAP übernommen',
     takeAllTimes: 'Zeiten von {count} Tagen aus SAP übernommen',
     takeValue: '{day}: SAP-Wert übernommen',
-    takeTransfer: 'Gleitzeit-Korrektur von {hours} h am {day} eingetragen'
+    takeTransfer: 'Gleitzeit-Korrektur von {hours} h am {day} eingetragen',
+    cancelPayout: 'Auszahlung für {month} mit einer Korrektur von {hours} h aufgehoben',
+    removeCorrection: 'Gleitzeit-Korrektur vom {day} gelöscht',
+    takeStartValue: 'Gleitzeit beginnt jetzt am {day} mit {hours} h'
   },
   noFix: {
     absenceConflict:
@@ -127,7 +130,13 @@ export const sapCheck: Messages['sapCheck'] = {
       'TimeLedger: Anspruch + Übertrag + Urlaubskorrekturen - Urlaubsstunden des Jahres bis zum Ende des Zeitraums.',
     notInFile: 'nicht in der Datei',
     notTracked: 'vor deinem Gleitzeit-Start',
-    agrees: 'stimmt'
+    agrees: 'stimmt',
+    takeStart: 'Als Startwert übernehmen',
+    takeStartTip:
+      'Setzt das Gleitzeit-Startdatum auf den ersten Tag dieses Zeitraums und den Startsaldo auf den Saldo von SAP vor dem Zeitraum.',
+    confirmTitle: 'SAP-Saldo als Startwert übernehmen?',
+    confirmText:
+      'Das Gleitzeit-Startdatum wird {date}, der Startsaldo {hours} h („GLZ-Saldo Vorperiode“ aus SAP). Tage vor dem {date} zählen dann nicht mehr für deinen Gleitzeitsaldo. Du kannst es rückgängig machen.'
   },
   transfers: {
     title: 'Gleitzeit-Umbuchungen',
@@ -136,7 +145,16 @@ export const sapCheck: Messages['sapCheck'] = {
     hours: 'Stunden',
     status: 'In TimeLedger',
     inApp: 'Als Gleitzeit-Korrektur vorhanden',
-    missing: 'Fehlt'
+    missing: 'Fehlt',
+    byPayout: 'Durch die monatliche Auszahlung abgedeckt',
+    double: 'Doppelt gezählt: monatliche Auszahlung und Gleitzeit-Korrektur',
+    removeCorrection: 'Korrektur löschen',
+    missingPayout: 'SAP hat für {month} keine Auszahlung gebucht',
+    missingPayoutHint:
+      'Deine Einstellung zieht an diesem Monatsende {hours} h ab. SAP kann die Auszahlung noch nachbuchen – dann lösch die Korrektur wieder.',
+    cancelPayout: 'Auszahlung für diesen Monat aufheben',
+    cancelled: 'Durch eine Gleitzeit-Korrektur aufgehoben',
+    cancelNote: 'Monatliche Auszahlung {month} von SAP nicht gebucht'
   },
   coreTime: {
     title: 'Kernzeitverletzungen',

@@ -18,6 +18,15 @@ export { computeRange } from './range'
 export { absenceByKind, sumAbsence, addAbsence, NO_ABSENCE } from './absenceFigures'
 export type { AbsenceByKind } from './absenceFigures'
 export { flextimeBalance, flextimeSeries } from './flextime'
+export {
+  cleanPayouts,
+  isPayoutMonth,
+  isValidPayout,
+  payoutOfMonth,
+  payoutsBetween,
+  MAX_PAYOUT_HC
+} from './flextimePayout'
+export type { PayoutEvent } from './flextimePayout'
 export { vacationSummary, vacationRemainingAt } from './vacation'
 export type { VacationSummary } from './vacation'
 export { planAbsenceRange, hasWorkEntries } from './absenceRange'

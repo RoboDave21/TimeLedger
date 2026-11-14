@@ -113,3 +113,26 @@ Decisions:
   value can make the day over-assigned - the tooltip says so.
 - The day panel hides the stamping lines (clocked, break, credited by the rules) on
   a day without clock times.
+
+## 2026-11-14 - SAP check: monthly payout, start value, week totals with weekend transfers
+
+- **Covered transfers:** a month-end transfer of minus that month's payout is
+  covered by the payout setting and shown calmly. If the owner had already taken it
+  over as a correction, the setting and the correction both count: the row says
+  "Doppelt gezählt" and offers to delete the correction (the setting wins, because
+  it keeps working for future months).
+- **Missing payout:** when the setting deducts at a month end and SAP booked
+  nothing, the fix adds a correction of +payout on that date for that month only
+  (the setting is not changed - normally the payout happens every month). The row
+  says SAP may still book it later; then the owner deletes the correction again.
+  A correction of +payout on that date marks the row as cancelled.
+- **"Als Startwert übernehmen"** is offered in the balances block when the balance
+  before the period differs or the app keeps none yet; it sets the flextime start
+  date to the period start and the start balance to SAP's "GLZ-Saldo Vorperiode",
+  after a confirm because days before then stop counting. This is how the owner
+  aligns his balance with SAP.
+- **Week totals:** SAP's "Wochensumme" flextime total includes transfers dated on a
+  day without a day line (a payout on a Saturday month end), which gave a false
+  "week total does not match" warning. Transfers come after the day table, so the
+  week totals are now checked after the whole statement is read, adding the week's
+  transfers that have no day line.

@@ -122,6 +122,22 @@ describe('parseSapStatement', () => {
     expect(codes).toContain('weekSumMismatch')
   })
 
+  it('counts a transfer on a day without a day line (Saturday month end) in the week total', () => {
+    // The October transfer moved from Thursday 29 (which then shows +1,00) to Saturday 31:
+    // SAP's week total still holds it, no day line does.
+    const weekend = STATEMENT_FIXTURE.replace(
+      ' 29.10.2026 29.10.2026  0005',
+      ' 31.10.2026 31.10.2026  0005'
+    ).replace('9,50   9,50   4,00-', '9,50   9,50   1,00 ')
+    const parsed = parseSapStatement(weekend)
+    expect(parsed.periods[0]!.transfers[0]!.from).toBe('2026-10-31')
+    expect(parsed.warnings.map((w) => w.code)).not.toContain('weekSumMismatch')
+    // Without that transfer the printed total really does not match.
+    const noTransfer = weekend.replace(/^ 31\.10\.2026 .*$/m, '')
+    const codes = parseSapStatement(noTransfer).warnings.map((w) => [w.code, w.date])
+    expect(codes).toContainEqual(['weekSumMismatch', '2026-10-30'])
+  })
+
   it('reads lines without the column header by the order of the numbers', () => {
     const lines = STATEMENT_FIXTURE.split('\n').filter((l) => !/Beguz/.test(l))
     const p = parseSapStatement(lines.join('\r\n'))

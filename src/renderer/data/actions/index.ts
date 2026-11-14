@@ -39,6 +39,7 @@ export {
   updateBookingSettings,
   updateTimeRules,
   updateFlextimeSettings,
+  setFlextimePayouts,
   updateVacationSettings,
   setTargetHcByWeekday
 } from './settingsActions'
@@ -73,4 +74,11 @@ export {
   pickLegacyExcel,
   pickSapStatement
 } from './systemActions'
-export { takeSapTimes, takeSapValue, takeSapTransfer } from './sapStatementActions'
+export {
+  takeSapTimes,
+  takeSapValue,
+  takeSapTransfer,
+  cancelSapPayout,
+  removeDoubledCorrection,
+  takeSapStartValue
+} from './sapStatementActions'
