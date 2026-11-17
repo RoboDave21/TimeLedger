@@ -72,6 +72,35 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   would make other entries meaningless (a whole-day absence on a day with clock
   times), name what is there and ask; never delete or reinterpret on the way.
 
+## App icon
+
+The icon is design **A9** (chosen 2026-11-17; the drawings that led to it are in
+`docs/design/`): a clock ("Time") whose arc runs on into the top list line and turns
+from white into the highlight colour, and below it an L ("Ledger"). Colours: tile
+`#0e6b60` (soft gradient `#137a6d` to `#0b5d53`, thin light rim), highlight `#7fe0cf`,
+white strokes.
+
+| File | What |
+| ---- | ---- |
+| `build/icon.svg` | The drawing, used for 48 px and larger |
+| `build/icon-16.svg` | Redrawn on the 16 px pixel grid (2 px strokes on whole pixels, no rim); also used for 32 px, for the browser preview's tab icon |
+| `build/icon-20.svg` | Redrawn on the 20 px pixel grid; also used for 40 px (Windows asks for 20 / 40 px at 125 % display scaling) |
+| `build/icon-24.svg` | Redrawn on the 24 px pixel grid (3 px strokes); also the sidebar's app icon |
+| `build/icon.ico` | Windows icon with 16, 20, 24, 32, 40, 48, 64, 128, 256 px (generated) |
+| `build/icon.png` | 512 px (generated); `build/icons/icon-<size>.png` each ico size (generated) |
+
+Where it is used: the exe, installer and shortcuts (`electron-builder.yml`), the
+window and taskbar (`src/main/window.ts`; the installed app takes it from its exe),
+the sidebar's top strip and the tab icon of `npm run dev:web`
+(`src/renderer/app/favicon.ts`).
+
+**Changing the icon:** edit the SVGs (keep the four in step), then run
+`npm run icons`. It renders every size with Electron (no extra package;
+`scripts/icons/`) and rewrites `build/icon.ico`, `build/icon.png` and `build/icons/`.
+Commit the SVGs and the generated files together. The small drawings are on purpose
+not just scaled down: at 16, 20 and 24 px every stroke sits on whole pixels, so the icon
+stays sharp in the taskbar and the window corner.
+
 ## Tokens (`ui/styles/tokens.css`)
 
 Feature CSS uses only these variables - never raw colours, font sizes or z-indexes.

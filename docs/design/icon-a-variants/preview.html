@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon A variants</title>
+<style>
+  :root { --ink: #1f2328; --muted: #5d6670; --line: #d8dde2; --light: #f3f3f3; --dark: #1c1c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 48px; background: #fff; color: var(--ink);
+         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
+  section { border-top: 1px solid var(--line); padding: 20px 0; }
+  h2 { font-size: 16px; margin: 0 0 2px; }
+  h2 small { font-weight: 400; color: var(--muted); }
+  .what { color: var(--muted); margin: 0 0 14px; max-width: 80ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .big img { width: 256px; height: 256px; display: block; max-width: 100%; height: auto; }
+  .strips { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 300px; }
+  .strip { display: flex; align-items: flex-end; gap: 22px; padding: 14px 18px; border-radius: 8px; }
+  .strip.light { background: var(--light); }
+  .strip.dark { background: var(--dark); color: #ccc; }
+  .strip figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .strip figcaption { font-size: 11px; color: var(--muted); }
+  .strip.dark figcaption { color: #9aa; }
+  .px { display: flex; gap: 22px; align-items: flex-end; padding: 14px 18px; border-radius: 8px; background: var(--dark); }
+  .px canvas { image-rendering: pixelated; display: block; }
+  .label { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .taskbar { display: flex; gap: 6px; align-items: center; height: 48px; padding: 0 12px; border-radius: 8px; background: #202020; }
+  .taskbar span { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 4px; }
+  .taskbar span.on { background: #ffffff14; }
+  .taskbar img { width: 24px; height: 24px; }
+  .taskbar i { width: 24px; height: 24px; border-radius: 5px; background: #3a3a3a; display: block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TimeLedger icon - T and L</h1>
+  <p class="lead">Sketches based on A9 that show a T ("Time") as well as the L ("Ledger"). Every variant at 256, 48, 32, 24 and 16 px on a light and a dark background, the real pixels at 16, 24 and 32 px (each pixel drawn four times as large), and a mock taskbar at 24 px. A9 is on top for comparison. Earlier variants stay in this folder as SVG files.</p>
+  <div id="variants"></div>
+</main>
+<script>
+  const VARIANTS = [
+    { file: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiPiA8ZGVmcz4gPGxpbmVhckdyYWRpZW50IGlkPSJ0aWxlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzN2E2ZCIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjVkNTMiLz4gPC9saW5lYXJHcmFkaWVudD4gPGxpbmVhckdyYWRpZW50IGlkPSJmbG93IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjMwIiB5MT0iMCIgeDI9IjQ2IiB5Mj0iMCI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3ZmUwY2YiLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCN0aWxlKSIvPiA8cmVjdCB4PSIwLjc1IiB5PSIwLjc1IiB3aWR0aD0iNjIuNSIgaGVpZ2h0PSI2Mi41IiByeD0iMTMuMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4gPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4gPHBhdGggZD0iTTI5IDUwYTE4IDE4IDAgMCAxIDAtMzZINTMiIHN0cm9rZT0idXJsKCNmbG93KSIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDxwYXRoIGQ9Ik0yOSAyM3Y5bC02IDQuNSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz4gPHBhdGggZD0iTTM5LjUgMjVWNTBINTMiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDwvZz4gPC9zdmc+', source: 'a9-lines-l-tall.svg', name: 'A9', tag: 'L under the top line (favourite so far)',
+      what: 'Clock as in A3. Below the top line, one tall L takes the place of the other two list lines.' },
+    { file: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiPiA8ZGVmcz4gPGxpbmVhckdyYWRpZW50IGlkPSJ0aWxlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzN2E2ZCIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjVkNTMiLz4gPC9saW5lYXJHcmFkaWVudD4gPGxpbmVhckdyYWRpZW50IGlkPSJmbG93IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjMwIiB5MT0iMCIgeDI9IjQ2IiB5Mj0iMCI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3ZmUwY2YiLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCN0aWxlKSIvPiA8cmVjdCB4PSIwLjc1IiB5PSIwLjc1IiB3aWR0aD0iNjIuNSIgaGVpZ2h0PSI2Mi41IiByeD0iMTMuMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4gPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4gPHBhdGggZD0iTTI5IDUwYTE4IDE4IDAgMCAxIDAtMzZINTMiIHN0cm9rZT0idXJsKCNmbG93KSIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDxwYXRoIGQ9Ik0yOSAyM3Y5bC02IDQuNSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz4gPHBhdGggZD0iTTM5LjUgMTRWNTBINTMiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDwvZz4gPC9zdmc+', source: 'a11-tl-joined.svg', name: 'A11', tag: 'T and L joined',
+      what: 'The upright stroke reaches up into the top line: top line + upright = T, upright + bottom line = L. One TL ligature sharing its stem.' },
+    { file: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiPiA8ZGVmcz4gPGxpbmVhckdyYWRpZW50IGlkPSJ0aWxlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzN2E2ZCIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjVkNTMiLz4gPC9saW5lYXJHcmFkaWVudD4gPGxpbmVhckdyYWRpZW50IGlkPSJmbG93IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjMwIiB5MT0iMCIgeDI9IjQ2IiB5Mj0iMCI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3ZmUwY2YiLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCN0aWxlKSIvPiA8cmVjdCB4PSIwLjc1IiB5PSIwLjc1IiB3aWR0aD0iNjIuNSIgaGVpZ2h0PSI2Mi41IiByeD0iMTMuMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4gPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4gPHBhdGggZD0iTTI5IDUwYTE4IDE4IDAgMCAxIDAtMzZINTMiIHN0cm9rZT0idXJsKCNmbG93KSIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDxwYXRoIGQ9Ik0yOSAyM3Y5bC02IDQuNSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz4gPHBhdGggZD0iTTM5LjUgMTRWMjYuNSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz4gPHBhdGggZD0iTTM5LjUgMzcuNVY1MEg1MyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz4gPC9nPiA8L3N2Zz4=', source: 'a12-tl-cut.svg', name: 'A12', tag: 'T over L',
+      what: 'The stem of A11 is cut at the height of the clock centre: a T at the top, an L at the bottom.' },
+    { file: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiPiA8ZGVmcz4gPGxpbmVhckdyYWRpZW50IGlkPSJ0aWxlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzN2E2ZCIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjVkNTMiLz4gPC9saW5lYXJHcmFkaWVudD4gPGxpbmVhckdyYWRpZW50IGlkPSJmbG93IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjMwIiB5MT0iMCIgeDI9IjQ2IiB5Mj0iMCI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3ZmUwY2YiLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCN0aWxlKSIvPiA8cmVjdCB4PSIwLjc1IiB5PSIwLjc1IiB3aWR0aD0iNjIuNSIgaGVpZ2h0PSI2Mi41IiByeD0iMTMuMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4gPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4gPHBhdGggZD0iTTI5IDUwYTE4IDE4IDAgMCAxIDAtMzZINTMiIHN0cm9rZT0idXJsKCNmbG93KSIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDxwYXRoIGQ9Ik0yOSAxNHYxOGwtNiA0LjUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1Ii8+IDxwYXRoIGQ9Ik0zOS41IDI1VjUwSDUzIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIvPiA8L2c+IDwvc3ZnPg==', source: 'a13-t-in-clock.svg', name: 'A13', tag: 'T in the clock, L in the list',
+      what: 'The minute hand reaches up to the top line, so the top of the clock and the hand form a T; the L of A9 stays on the right.' },
+    { file: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiPiA8ZGVmcz4gPGxpbmVhckdyYWRpZW50IGlkPSJ0aWxlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzN2E2ZCIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjVkNTMiLz4gPC9saW5lYXJHcmFkaWVudD4gPGxpbmVhckdyYWRpZW50IGlkPSJmbG93IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjMwIiB5MT0iMCIgeDI9IjQ2IiB5Mj0iMCI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3ZmUwY2YiLz4gPC9saW5lYXJHcmFkaWVudD4gPGxpbmVhckdyYWRpZW50IGlkPSJzdGVtIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjAiIHkxPSIyMCIgeDI9IjAiIHkyPSIzOCI+IDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdmZTBjZiIvPiA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCN0aWxlKSIvPiA8cmVjdCB4PSIwLjc1IiB5PSIwLjc1IiB3aWR0aD0iNjIuNSIgaGVpZ2h0PSI2Mi41IiByeD0iMTMuMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4xMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4gPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4gPHBhdGggZD0iTTI5IDUwYTE4IDE4IDAgMCAxIDAtMzZINTMiIHN0cm9rZT0idXJsKCNmbG93KSIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDxwYXRoIGQ9Ik0yOSAyM3Y5bC02IDQuNSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz4gPHBhdGggZD0iTTM5LjUgMTRWNTBINTMiIHN0cm9rZT0idXJsKCNzdGVtKSIgc3Ryb2tlLXdpZHRoPSI2Ii8+IDwvZz4gPC9zdmc+', source: 'a14-tl-colour.svg', name: 'A14', tag: 'T in colour',
+      what: 'A11, but the upper half of the shared stem is in the highlight colour like the end of the top line: a mint T fading into a white L.' },
+  ];
+  const SIZES = [48, 32, 24, 16];
+  const PX = [16, 24, 32];
+  const root = document.getElementById('variants');
+
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    Object.assign(n, attrs || {});
+    kids.forEach(k => n.append(k));
+    return n;
+  }
+  function strip(v, cls) {
+    const s = el('div', { className: 'strip ' + cls });
+    SIZES.forEach(size => {
+      const img = el('img', { src: v.file, width: size, height: size, alt: '' });
+      s.append(el('figure', {}, img, el('figcaption', { textContent: size + ' px' })));
+    });
+    return s;
+  }
+  function pixels(v) {
+    const s = el('div', { className: 'px' });
+    const img = new Image();
+    img.onload = () => PX.forEach(size => {
+      const c = el('canvas', { width: size, height: size });
+      c.style.width = c.style.height = size * 4 + 'px';
+      c.getContext('2d').drawImage(img, 0, 0, size, size);
+      s.append(el('figure', { style: 'margin:0' }, c,
+        el('figcaption', { textContent: size + ' px real pixels', style: 'font-size:11px;color:#9aa;margin-top:6px' })));
+    });
+    img.src = v.file;
+    return s;
+  }
+  function taskbar(v) {
+    const t = el('div', { className: 'taskbar' });
+    for (let i = 0; i < 5; i++) {
+      const slot = el('span', { className: i === 2 ? 'on' : '' });
+      slot.append(i === 2 ? el('img', { src: v.file, alt: '' }) : el('i'));
+      t.append(slot);
+    }
+    return t;
+  }
+  // Side by side: every variant at the small sizes, light and dark.
+  const cmp = el('section');
+  cmp.append(el('h2', { textContent: 'Side by side at small sizes' }));
+  cmp.append(el('p', { className: 'what', textContent: 'Left to right: A9, A11, A12, A13, A14 - each at 32, 24 and 16 px.' }));
+  ['light', 'dark'].forEach(cls => {
+    const s = el('div', { className: 'strip ' + cls, style: 'margin-bottom:10px;gap:28px;flex-wrap:wrap' });
+    VARIANTS.forEach(v => {
+      const g = el('div', { style: 'display:flex;gap:10px;align-items:flex-end' });
+      [32, 24, 16].forEach(size => g.append(el('img', { src: v.file, width: size, height: size, alt: '' })));
+      s.append(el('figure', {}, g, el('figcaption', { textContent: v.name })));
+    });
+    cmp.append(s);
+  });
+  root.append(cmp);
+
+  VARIANTS.forEach(v => {
+    const sec = el('section');
+    const h = el('h2', { textContent: v.name + ' ' });
+    h.append(el('small', { textContent: '- ' + v.tag }));
+    sec.append(h, el('p', { className: 'what', textContent: v.what }));
+    const row = el('div', { className: 'row' });
+    row.append(el('div', { className: 'big' }, el('img', { src: v.file, alt: v.name })));
+    row.append(el('div', { className: 'strips' }, strip(v, 'light'), strip(v, 'dark'), pixels(v), taskbar(v)));
+    sec.append(row);
+    root.append(sec);
+  });
+</script>
+</body>
+</html>

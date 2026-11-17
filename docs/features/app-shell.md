@@ -11,7 +11,7 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
   the theme switch, the language menu (System / English / Deutsch) and a button to
   collapse it to icons (remembered).
 - There is **no Windows title bar**. The top bar is the title bar: drag it (or the
-  sidebar's top strip with the TimeLedger mark) to move the window, double-click it to
+  sidebar's top strip with the app icon and name) to move the window, double-click it to
   maximise. Windows draws its own minimise / maximise / close buttons in the top-right
   corner, in the colours of the theme; snapping and snap layouts work as usual.
 - At the top is the **top bar**: the screen title, room for the screen's own

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- A14 "T in colour": A11, but the upper half of the shared stem is in the highlight
+       colour, like the end of the top line. The mint T ("Time") hangs from the top
+       line and fades into the white L ("Ledger"). -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#137a6d"/>
+      <stop offset="1" stop-color="#0b5d53"/>
+    </linearGradient>
+    <linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="46" y2="0">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#7fe0cf"/>
+    </linearGradient>
+    <linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="38">
+      <stop offset="0" stop-color="#7fe0cf"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M29 50a18 18 0 0 1 0-36H53" stroke="url(#flow)" stroke-width="6"/>
+    <path d="M29 23v9l-6 4.5" stroke="#fff" stroke-width="5"/>
+    <path d="M39.5 14V50H53" stroke="url(#stem)" stroke-width="6"/>
+  </g>
+</svg>

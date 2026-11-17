@@ -42,6 +42,13 @@ npm run dist
 Creates `release/TimeLedger-Setup-<version>.exe` (per-user installer) and
 `release/TimeLedger-Portable-<version>.exe` (no installation at all).
 
+The app icon is drawn as SVG in `build/`. After changing it, regenerate the icon
+files (see `docs/DESIGN.md`, "App icon"):
+
+```
+npm run icons
+```
+
 ## Documentation
 
 - `AGENTS.md` - entry point for AI assistants working on the code

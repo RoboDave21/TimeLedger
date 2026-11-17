@@ -2,6 +2,7 @@ import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
 import { NAVIGATE_CHANNEL } from '@shared/ipc'
 import { installCloseHandshake } from './closeHandshake'
+import { isDev } from './appPaths'
 import { initialTitleBarOverlay } from './titleBar'
 import { loadWindowState, saveWindowState } from './windowState'
 
@@ -32,6 +33,10 @@ export async function createMainWindow(userDataDir: string): Promise<BrowserWind
     autoHideMenuBar: true,
     // Taskbar / Alt+Tab name; the page's <title> is the same.
     title: 'TimeLedger',
+    // Window and taskbar icon. The installed app takes it from its exe (packaged by
+    // electron-builder from build/icon.ico); in development the exe is electron.exe,
+    // so point at the same file directly.
+    ...(isDev ? { icon: join(app.getAppPath(), 'build', 'icon.ico') } : {}),
     titleBarStyle: 'hidden',
     titleBarOverlay: initialTitleBarOverlay(),
     webPreferences: {

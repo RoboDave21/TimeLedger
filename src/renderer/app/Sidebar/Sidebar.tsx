@@ -4,13 +4,15 @@ import { useNav } from '../navStore'
 import { availableViews, type ViewDef } from '../views'
 import { SidebarFooter } from './SidebarFooter'
 import styles from './Sidebar.module.css'
+// The app icon, in its drawing for 24 px (see docs/DESIGN.md, "App icon").
+import appIcon from '../../../../build/icon-24.svg'
 
 export interface SidebarProps {
   collapsed: boolean
   onCollapsedChange: (collapsed: boolean) => void
 }
 
-/** Left navigation: app mark, the views from the registry, and the footer tools. */
+/** Left navigation: app icon, the views from the registry, and the footer tools. */
 export function Sidebar({ collapsed, onCollapsedChange }: SidebarProps) {
   const views = availableViews()
   const main = views.filter((v) => !v.devOnly)
@@ -22,9 +24,7 @@ export function Sidebar({ collapsed, onCollapsedChange }: SidebarProps) {
       aria-label={t('shell.mainNavigation')}
     >
       <div className={styles.brand}>
-        <span className={styles.mark} aria-hidden>
-          TL
-        </span>
+        <img className={styles.mark} src={appIcon} alt="" width={24} height={24} />
         {!collapsed && <span className={styles.name}>TimeLedger</span>}
       </div>
       <ul className={styles.list}>

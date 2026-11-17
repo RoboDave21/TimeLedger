@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- A1 "refined": concept A cleaned up. One stroke weight family, arc ends and
+       clock centre on the same three rows as the list lines (y 14 / 32 / 50). -->
+  <rect width="64" height="64" rx="14" fill="#0e6b60"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M29 14a18 18 0 0 0 0 36" stroke="#fff" stroke-width="5.5"/>
+    <path d="M29 22v10l-6 5" stroke="#fff" stroke-width="5"/>
+    <path d="M39.5 14H53" stroke="#7fe0cf" stroke-width="5.5"/>
+    <path d="M39.5 32H48" stroke="#fff" stroke-width="5.5"/>
+    <path d="M39.5 50H53" stroke="#fff" stroke-width="5.5"/>
+  </g>
+</svg>

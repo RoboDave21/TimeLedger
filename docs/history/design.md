@@ -155,3 +155,33 @@ changes what the user entered (a whole-day absence on a day with clock times).
 - **Sandbox switch** (`TIMELEDGER_SANDBOX`, dev only): the owner's development
   instance holds the single-instance lock and `.dev-data`; testing the real window
   needs a separate userData and data folder.
+
+## 2026-11-17 - App icon: "clock becomes list" with an L (A9)
+
+- **Chosen by the owner** from five concepts and three rounds of variants
+  (`docs/design/icon-concepts/`, `docs/design/icon-a-variants/`, comparison sheet
+  `preview.html` there): A3's flowing line (clock arc runs into the top list line,
+  white to highlight) with the other two list lines replaced by one L. The clock says
+  "Time", the L "Ledger". Rejected on the way: an L made from the clock hands (the
+  clock read as letters "CL"), a ledger margin rule (read as "Ct"), and a T joined to
+  the L (the closed shape made the clock look like an "a"; the T only showed from
+  32 px up).
+- **Pixel-tuned small sizes:** the drawing scaled to 16 and 24 px puts its strokes
+  on half pixels and blurs. `icon-16.svg` and `icon-24.svg` are the same shape in
+  pixel units with every stroke on whole pixels; 32 px uses the 16 px drawing doubled
+  (sharper than the large drawing at 32). A sandbox window on a 125 % display asked
+  Windows for 20 and 40 px, which a 16/24/32/48 ico does not have (it shrank 24/48 and
+  blurred), so there is an `icon-20.svg` too and the ico also holds 20 and 40 px.
+- **Rendering with Electron, no new dependency:** `npm run icons` opens a hidden
+  window (own temp userData) and draws each SVG on a canvas, so the PNGs match what
+  Chromium shows. The ICO is written by a 60-line encoder: 256 px as PNG, smaller
+  sizes as 32-bit bitmaps, which every Windows tool reads (NSIS included). The
+  generated files are committed, so building the installer needs no extra step.
+- **Window icon only in development:** the installed app's window takes the icon
+  from its exe; in development the exe is electron.exe, so `window.ts` points at
+  `build/icon.ico` directly.
+- **Sidebar:** the "TL" letter tile is replaced by the icon (24 px drawing, 1 px
+  margin so its centre still lines up with the nav icons when collapsed). It is the
+  same teal as the accent, so the strip stays calm in light and dark.
+- **Browser preview tab icon** is set from code (`app/favicon.ts`): a link in
+  `index.html` cannot reach `build/` from the dev server's root.

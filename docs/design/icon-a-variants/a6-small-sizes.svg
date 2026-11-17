@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- A6 for 16-32 px: the shape of A6 redrawn A2-style on a 4-unit grid (1 unit =
+       1 px at 16 px). 2 px strokes on whole pixel rows, one upright clock hand, no tile rim. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#137a6d"/>
+      <stop offset="1" stop-color="#0b5d53"/>
+    </linearGradient>
+    <linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="32" y1="0" x2="48" y2="0">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#7fe0cf"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 16a16 16 0 0 0-16 16v16H52" stroke="#fff" stroke-width="8"/>
+    <path d="M28 16H52" stroke="url(#flow)" stroke-width="8"/>
+    <path d="M28 32V26" stroke="#fff" stroke-width="6"/>
+    <path d="M40 32H50" stroke="#fff" stroke-width="8"/>
+  </g>
+</svg>

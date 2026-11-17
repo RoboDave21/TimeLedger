@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20">
+  <!-- TimeLedger app icon drawn for 20 px (also used for 40 px; Windows asks for
+       these at 125 % display scaling). Same shape as icon.svg, in pixel units:
+       2 px strokes on whole pixels, no rim.
+       See docs/DESIGN.md ("App icon"); rebuild the PNG/ICO files with npm run icons. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#137a6d"/>
+      <stop offset="1" stop-color="#0b5d53"/>
+    </linearGradient>
+    <linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="15" y2="0">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#7fe0cf"/>
+    </linearGradient>
+  </defs>
+  <rect width="20" height="20" rx="4.4" fill="url(#tile)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 15a5 5 0 0 1 0-10H16" stroke="url(#flow)" stroke-width="2"/>
+    <path d="M9 8v2l-1.5 1.1" stroke="#fff" stroke-width="1.5"/>
+    <path d="M13 8V15H16" stroke="#fff" stroke-width="2"/>
+  </g>
+</svg>

@@ -10,8 +10,9 @@ Keep this file up to date whenever files are added, moved or removed.
 | Data model (types)        | `src/shared/types/*.ts` (start at `index.ts`)                 | `docs/ARCHITECTURE.md`  |
 | Factory defaults          | `src/shared/defaults.ts`                                      | -                       |
 | Main <-> UI API contract  | `src/shared/ipc.ts`, `src/preload/index.ts`, `src/preload/api.d.ts` | `docs/ARCHITECTURE.md` |
-| UI entry                  | `src/renderer/index.html`, `src/renderer/main.tsx` (styles, early theme and language), `src/renderer/app/App.tsx` | `docs/features/app-shell.md` |
+| UI entry                  | `src/renderer/index.html`, `src/renderer/main.tsx` (styles, early theme and language, tab icon `app/favicon.ts`), `src/renderer/app/App.tsx` | `docs/features/app-shell.md` |
 | Demo data                 | `src/shared/demo/` (see below)                                | -                       |
+| App icon (SVG drawings, generated ICO/PNGs; rebuild: `npm run icons`) | `build/icon.svg`, `build/icon-16.svg`, `build/icon-20.svg`, `build/icon-24.svg`, `build/icon.ico`, `build/icon.png`, `build/icons/`; renderer `scripts/icons/build-icons.cjs` + ICO writer `scripts/icons/ico.cjs`; design drawings `docs/design/` | `docs/DESIGN.md` ("App icon") |
 | Build / tooling config    | `electron.vite.config.ts`, `vite.web.config.ts`, `vitest.config.ts`, `tsconfig*.json`, `electron-builder.yml` | `README.md` |
 
 ## Shared logic (src/shared)
@@ -160,7 +161,7 @@ Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
 | Layout, banners, toast/confirm hosts | `AppShell.tsx`, `AppShell.module.css` |
 | View registry, navigation state (`params`: `date`, `periodKind`, `section`, `projectId`, `from`, `restore`), back / forward history and view snapshots | `views.ts`, `navStore.ts` (+ test; features may import this one) |
 | Back / forward inputs: mouse side buttons, Alt+Left / Alt+Right, the window's app-command | `navInput.ts` (main side: `src/main/window.ts`, preload `onNavigate`) |
-| Sidebar | `Sidebar/Sidebar.tsx`, `Sidebar/SidebarFooter.tsx`, `Sidebar/LanguageMenu.tsx`, `Sidebar/useSidebarCollapsed.ts` |
+| Sidebar (top strip with the app icon) | `Sidebar/Sidebar.tsx`, `Sidebar/SidebarFooter.tsx`, `Sidebar/LanguageMenu.tsx`, `Sidebar/useSidebarCollapsed.ts` |
 | Top bar (also the window's title bar: drag area, room for the window controls) and status chips | `TopBar/TopBar.tsx`, `TopBar/StatusChips.tsx`, `TopBar/StatusChip.tsx`, `TopBar/useStatusFigures.ts` |
 | Global keyboard shortcuts | `shortcuts.ts` |
 | Crash isolation per view | `ViewErrorBoundary.tsx` |

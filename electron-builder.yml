@@ -10,6 +10,8 @@ files:
   - package.json
 asar: true
 win:
+  # App icon (exe, taskbar, shortcuts), relative to build/. Rebuild: npm run icons
+  icon: icon.ico
   target:
     - target: nsis
       arch: [x64]
@@ -19,6 +21,8 @@ nsis:
   oneClick: true
   perMachine: false
   allowElevation: false
+  installerIcon: icon.ico
+  uninstallerIcon: icon.ico
   createDesktopShortcut: true
   artifactName: ${productName}-Setup-${version}.${ext}
 portable:

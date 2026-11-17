@@ -31,18 +31,14 @@
 }
 
 .mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  /* The app icon at its pixel-tuned 24 px size; the 1px margin keeps the centre of
+     the former 26px letter tile, so it still lines up with the nav icons. */
+  display: block;
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.02em;
+  width: 24px;
+  height: 24px;
+  margin: 1px;
+  -webkit-user-drag: none;
 }
 
 .name {
