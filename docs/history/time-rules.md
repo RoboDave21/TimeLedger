@@ -157,9 +157,13 @@ absence of that kind gives way (`withoutReplacedAbsence`).
 
 HR explained the rule in writing: after 6 h the system deducts a 30 min break; a
 break the employee stamps counts towards these 30 min (it is not added to them);
-no break on Fridays. That is exactly rules 4-5. The owner had read it as "the
-automatic 30 min plus the stamped break" - that is wrong, and the two HR examples
-are now test cases in `dayComputation.test.ts`.
+no break on Fridays. That matches rules 4-5; two examples are test cases in
+`dayComputation.test.ts`. Open: a break stamped inside the window *after* 6 h are
+already worked (e.g. out 13:00-13:30 with 6 h reached at 12:30) counts towards the
+30 min in the app; the statement has no such day, so SAP's behaviour there is not
+confirmed (HR's wording can be read both ways). A break after the window (e.g.
+13:30-14:00) does not count, so the day then has 30 min deducted plus the stamped
+30 min - as the owner expected.
 
 The email does not mention the break window. Checked against the owner's real SAP
 statement (April-October, planning chat, nothing stored): on all 99 Monday-Thursday
