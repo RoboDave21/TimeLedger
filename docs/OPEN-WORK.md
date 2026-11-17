@@ -48,13 +48,11 @@ All change rounds of 2026-11-14 are committed (SAP statement findings, Timesheet
 polish 2, SAP Booking and navigation, window frame). The owner said to work through
 the queue without asking for confirmation in between; only his own choices wait.
 
-### 1. App icon (waits for the owner's choice)
+### 1. App icon - done 2026-11-17
 
-Five concepts are in `docs/design/icon-concepts/` (same green as the app, `#0e6b60`,
-highlight `#7fe0cf`): A clock becomes list, B time done (clock whose hand is a check
-mark), C monogram, D week bars, E timesheet. Recommendation given: B (clearest at
-16 px), then A. After he chooses, make two or three refined variants, then build the
-`.ico` and use it for window, taskbar and installer.
+The owner chose A9 (`docs/design/icon-a-variants/`); it is built into window,
+taskbar, installer, sidebar and preview tab (`docs/DESIGN.md` "App icon"). Not yet
+seen: the icon on the installer / exe (needs `npm run dist`, see "Later").
 
 ### 2. To check in the real window (owner)
 
