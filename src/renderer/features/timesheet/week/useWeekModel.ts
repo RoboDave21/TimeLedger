@@ -2,14 +2,15 @@
  * Everything one week segment shows, computed from a narrow store
  * subscription: the week reads only its own 7 entries and the week-level
  * allocations, so editing one day re-renders at most the weeks
- * that include that day. Days of the week outside the segment (they belong
- * to the neighbouring month) are computed for the column layout only.
+ * that include that day. A split week also shows the days of the
+ * neighbouring month (fully editable, but not part of this segment's sums);
+ * their "fill the rest" is capped by the rest of their own segment.
  */
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { addDays, type WeekSegment } from '@shared/calendar'
+import { addDays, otherSegmentOf, type WeekSegment } from '@shared/calendar'
 import { computeDay, type DayComputed } from '@shared/rules'
-import type { Allocation, DayEntry, IsoDate } from '@shared/types'
+import type { Allocation, DayEntry, Hc, IsoDate } from '@shared/types'
 import {
   entryOf,
   useAppStore,
@@ -19,6 +20,7 @@ import {
   useSettings,
   useToday
 } from '@renderer/data'
+import { partRestHc, restCapsHc } from '../logic/splitWeek'
 import { hasExtraWeekend, visibleDays } from '../logic/visibleDays'
 import { weekRowIds } from '../logic/weekRows'
 import { summarizeWeek, type WeekSummary } from '../logic/weekSummary'
@@ -31,15 +33,17 @@ export interface WeekModel {
   /** Segment start: the key of this week in the UI state and in weekAllocations. */
   start: IsoDate
   monday: IsoDate
-  /** All 7 computed days, Monday first (days outside the segment only for the layout). */
+  /** All 7 computed days, Monday first (days outside the segment belong to the neighbouring month). */
   days: DayComputed[]
   /** Stored entries of the 7 days. */
   entries: (DayEntry | undefined)[]
   /** Visible day columns (subset of days) and their entries. */
   visible: DayComputed[]
   visibleEntries: (DayEntry | undefined)[]
-  /** Parallel to `visible`: the column is a day of this segment (else an empty placeholder). */
+  /** Parallel to `visible`: the column is a day of this segment (else of the neighbouring month). */
   visibleInSegment: boolean[]
+  /** Parallel to `visible`: the rest of the segment the day belongs to (caps "fill the rest"). */
+  restCapHc: Hc[]
   /** A weekend column is shown only because it holds data (narrow column). */
   extraWeekend: boolean
   saturdayHasData: boolean
@@ -57,6 +61,10 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
   const dates = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(monday, i)), [monday])
   const all = useAppStore(useShallow((s) => dates.map((d) => entryOf(s.data.days, d))))
   const weekAllocations = useAppStore((s) => s.data.weekAllocations[start] ?? NO_ALLOCATIONS)
+  const other = useMemo(() => otherSegmentOf(segment), [segment])
+  const otherAllocations = useAppStore((s) =>
+    other ? (s.data.weekAllocations[other.range.from] ?? NO_ALLOCATIONS) : NO_ALLOCATIONS
+  )
   const ctx = useDayContext()
   const today = useToday()
   const showWeekends = useSettings().ui.showWeekends
@@ -68,10 +76,20 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
     const inSegment = (date: IsoDate) => date >= segment.range.from && date <= segment.range.to
     const entries = all
     const days = entries.map((e, i) => computeDay(dates[i], e, ctx))
-    const visibleDates = new Set(visibleDays(days, showWeekends, inSegment))
+    const visibleDates = new Set(visibleDays(days, showWeekends))
     const visible = days.filter((d) => visibleDates.has(d.date))
+    const visibleEntries = entries.filter((_, i) => visibleDates.has(days[i].date))
+    const visibleInSegment = visible.map((d) => inSegment(d.date))
     const segIdx = days.flatMap((d, i) => (inSegment(d.date) ? [i] : []))
     const segEntries = segIdx.map((i) => entries[i])
+    const summary = summarizeWeek(
+      segment,
+      segIdx.map((i) => days[i]),
+      segEntries,
+      weekAllocations,
+      booked
+    )
+    const otherRestHc = other ? partRestHc(other, days, entries, otherAllocations) : 0
     return {
       segment,
       start,
@@ -79,20 +97,16 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
       days,
       entries,
       visible,
-      visibleEntries: entries.filter((_, i) => visibleDates.has(days[i].date)),
-      visibleInSegment: visible.map((d) => inSegment(d.date)),
-      extraWeekend: hasExtraWeekend(days, showWeekends, inSegment),
+      visibleEntries,
+      visibleInSegment,
+      restCapHc: restCapsHc(visibleInSegment, summary.restHc, otherRestHc),
+      extraWeekend: hasExtraWeekend(days, showWeekends),
       saturdayHasData: days[5].hasData && inSegment(days[5].date),
       sundayHasData: days[6].hasData && inSegment(days[6].date),
-      summary: summarizeWeek(
-        segment,
-        segIdx.map((i) => days[i]),
-        segEntries,
-        weekAllocations,
-        booked
-      ),
+      summary,
       weekAllocations,
-      rowIds: weekRowIds(segEntries, added, projectsById, weekAllocations),
+      // Rows: projects with hours on any shown day (the other month's too).
+      rowIds: weekRowIds(visibleEntries, added, projectsById, weekAllocations),
       today
     }
   }, [
@@ -107,6 +121,8 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
     segment,
     start,
     monday,
-    weekAllocations
+    weekAllocations,
+    other,
+    otherAllocations
   ])
 }

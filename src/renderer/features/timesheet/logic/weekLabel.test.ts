@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { weekSegmentOf, weekSegmentsOfMonth } from '@shared/calendar'
 import {
   dayName,
-  otherHalf,
   monthTitle,
   monthWeeksLabel,
   segmentRangeLabel,
@@ -38,27 +37,5 @@ describe('week labels', () => {
   })
   it('gives days an accessible name', () => {
     expect(dayName('en', '2026-11-10')).toBe('Tuesday 10 November')
-  })
-})
-
-describe('otherHalf', () => {
-  it('points from the October part of week 40 to its September days', () => {
-    expect(otherHalf('en', weekSegmentOf('2026-10-01'))).toEqual({
-      from: '2026-09-28',
-      label: '28 – 30 Sep in September'
-    })
-  })
-
-  it('points from the September part to the October days', () => {
-    expect(otherHalf('en', weekSegmentOf('2026-09-28'))).toEqual({
-      from: '2026-10-01',
-      label: '1 – 2 Oct in October'
-    })
-  })
-
-  it('is null for a whole week and when the other part is only a weekend', () => {
-    expect(otherHalf('en', weekSegmentOf('2026-11-10'))).toBeNull()
-    // July 2026 ends on a Friday: the August part of week 31 is Sat + Sun.
-    expect(otherHalf('en', weekSegmentOf('2026-07-31'))).toBeNull()
   })
 })

@@ -1,42 +1,48 @@
 /**
- * The "more" menu of an expanded week segment: clear all project hours of the
- * segment - days and week-level (asks first), book this week.
+ * The "more" menu of an expanded week segment: clear all project hours of
+ * the segment - its days and its week-level hours (asks first; the question
+ * names the range) -, book this week. In a split week the shown days of the
+ * neighbouring month are not touched (they may already be booked there).
  */
 import { MoreHorizontal } from 'lucide-react'
-import type { WeekSegment } from '@shared/calendar'
+import { otherSegmentOf, parseIsoDate, type WeekSegment } from '@shared/calendar'
 import { goTo } from '@renderer/app/navStore'
-import { batch, clearAllocations, clearWeekAllocations } from '@renderer/data'
-import { useLanguage, useT } from '@renderer/i18n'
+import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { confirm, DropdownMenu, IconButton } from '@renderer/ui'
 import { weekTitle } from '../logic/weekLabel'
+import { clearWeek } from '../state/weekEdits'
 
 export interface WeekMenuProps {
   segment: WeekSegment
+  /** Range of the segment as the header shows it ("1 – 2 Oct"). */
+  range: string
 }
 
-export function WeekMenu({ segment }: WeekMenuProps) {
-  const { monday } = segment
+export function WeekMenu({ segment, range }: WeekMenuProps) {
   const t = useT()
-  const week = weekTitle(useLanguage(), monday)
-  const clearWeek = async (): Promise<void> => {
+  const fmt = useFormat()
+  const week = weekTitle(useLanguage(), segment.monday)
+  const askAndClear = async (): Promise<void> => {
+    const other = otherSegmentOf(segment)
+    const message = other
+      ? t('timesheet.week.clearMessageOther', {
+          month: fmt.monthName(parseIsoDate(other.range.from).month)
+        })
+      : t('timesheet.week.clearMessage')
     const ok = await confirm({
-      title: t('timesheet.week.clearTitle', { week }),
-      message: t('timesheet.week.clearMessage'),
+      title: t('timesheet.week.clearTitle', { week, range }),
+      message,
       confirmLabel: t('timesheet.week.clearConfirm'),
       tone: 'danger'
     })
-    if (!ok) return
-    batch('clearWeek', () => {
-      segment.dates.forEach((d) => clearAllocations(d))
-      clearWeekAllocations(segment.range.from)
-    })
+    if (ok) clearWeek(segment)
   }
 
   return (
     <DropdownMenu
       aria-label={t('timesheet.week.actionsLabel', { week })}
       items={[
-        { label: t('timesheet.week.clearAll'), tone: 'danger', onSelect: clearWeek },
+        { label: t('timesheet.week.clearAll'), tone: 'danger', onSelect: askAndClear },
         { type: 'separator' },
         {
           label: t('timesheet.week.book'),

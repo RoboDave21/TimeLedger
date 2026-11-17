@@ -2,7 +2,7 @@
  * Titles of weeks and months on the timesheet and accessible names of its
  * cells. The language is the first parameter ("Week 46" / "KW 46").
  */
-import { addDays, isoWeekOf, minDate, parseIsoDate, type WeekSegment } from '@shared/calendar'
+import { addDays, isoWeekOf, minDate, type WeekSegment } from '@shared/calendar'
 import type { IsoDate, Language } from '@shared/types'
 import { formatFor, translate } from '@renderer/i18n'
 
@@ -64,34 +64,4 @@ export function monthWeeksLabel(lang: Language, segments: readonly WeekSegment[]
 /** "Tuesday 10 November" / "Dienstag, 10. November" (for accessible names of cells). */
 export function dayName(lang: Language, date: IsoDate): string {
   return formatFor(lang).dayName(date)
-}
-
-/** The part of a split week that lies in the neighbouring month. */
-export interface OtherHalf {
-  /** First day of that part (the date to open, also its segment start). */
-  from: IsoDate
-  /** "28 – 30 Sep in September" */
-  label: string
-}
-
-/**
- * For a week segment cut by the month boundary: the other part of the week
- * (working days only), or null when the week is whole or the other part is
- * only a weekend.
- */
-export function otherHalf(lang: Language, segment: WeekSegment): OtherHalf | null {
-  const { monday } = segment
-  const sunday = addDays(monday, 6)
-  const [from, to] =
-    segment.range.from > monday
-      ? [monday, addDays(segment.range.from, -1)]
-      : segment.range.to < sunday
-        ? [addDays(segment.range.to, 1), sunday]
-        : [null, null]
-  if (!from || !to) return null
-  const lastWorkday = minDate(to, addDays(monday, 4))
-  if (lastWorkday < from) return null
-  const range = rangeLabel(lang, from, lastWorkday)
-  const month = formatFor(lang).monthName(parseIsoDate(from).month)
-  return { from, label: translate(lang, 'timesheet.week.otherHalf', { range, month }) }
 }

@@ -8,7 +8,14 @@
  * uncredited time (work outside the frame time, not credited).
  */
 import { useMemo } from 'react'
-import { endOfMonth, toIsoDate, weekSegmentsOfMonth, type WeekSegment } from '@shared/calendar'
+import {
+  addDays,
+  endOfMonth,
+  mondayOf,
+  toIsoDate,
+  weekSegmentsOfMonth,
+  type WeekSegment
+} from '@shared/calendar'
 import {
   collectUncredited,
   combineSegments,
@@ -34,7 +41,10 @@ export interface MonthModel {
   /** projectId -> CSS colour (stable per project); same identity while no colour changes. */
   colors: ReadonlyMap<string, string>
   weekStates: WeekState[]
-  /** Some Saturday or Sunday of the month holds data (narrow extra columns). */
+  /**
+   * Some Saturday or Sunday of the month's weeks holds data - the days of a
+   * neighbouring month shown in a split week included (narrow extra columns).
+   */
   weekendData: boolean
   /** Some week segment of the month was changed after booking in SAP (amber mark). */
   changedAfterBooking: boolean
@@ -47,8 +57,13 @@ export function useMonthModel(year: number, month: number): MonthModel {
   const showWeekends = useSettings().ui.showWeekends
   const from = toIsoDate(year, month, 1)
   const to = endOfMonth(from)
-  const range = useMemo(() => ({ from, to }), [from, to])
-  const computed = useRangeComputed(range)
+  // Whole weeks: a split week also shows days of the neighbouring months.
+  const range = useMemo(() => ({ from: mondayOf(from), to: addDays(mondayOf(to), 6) }), [from, to])
+  const weeksComputed = useRangeComputed(range)
+  const computed = useMemo(
+    () => weeksComputed.filter((d) => d.date >= from && d.date <= to),
+    [weeksComputed, from, to]
+  )
   const days = useAppStore((s) => s.data.days)
   const weekDoc = useAppStore((s) => s.data.weekAllocations)
   const booked = useBookedIndex()
@@ -85,11 +100,11 @@ export function useMonthModel(year: number, month: number): MonthModel {
         workedHc: s.workedHc,
         fullyBooked: s.booking === 'booked'
       }))
-    const weekendData = computed.some((d) => d.isWeekend && d.hasData)
+    const weekendData = weeksComputed.some((d) => d.isWeekend && d.hasData)
     const changedAfterBooking = list.some((s) => s.booking === 'changed')
     const uncredited = collectUncredited(computed, (d) => entryOf(days, d)?.intervals ?? [])
     return { summary, weekStates, weekendData, shown, changedAfterBooking, uncredited }
-  }, [computed, days, weekDoc, booked, segments, showWeekends])
+  }, [computed, weeksComputed, days, weekDoc, booked, segments, showWeekends])
   const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
 
   return {

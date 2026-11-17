@@ -94,9 +94,12 @@ appears in both, each time with only that month's days - a **week segment**
 (`weekSegmentsOfMonth` in `@shared/calendar`). Example: 1 Oct 2026 is a Thursday, so
 October starts with week 40 = 1 - 4 Oct, and September ends with week 40 = 28 - 30 Sep.
 A segment is identified by its first date (the **segment start**), which is also the
-key of its week-level hours, its expanded state and its added rows. The weekdays of
-the neighbouring month are empty placeholder cells (`week/OtherMonthCell.tsx`) so the
-columns stay aligned.
+key of its week-level hours, its expanded state and its added rows. All sums of a
+week card (Total, Whole week, rest, header figures, collapsed line) cover only the
+segment - matching the month panel and SAP booking per month. An **expanded** split
+week still shows the neighbouring month's days, set apart and fully editable (see
+"Split weeks" below), so the owner sees the whole week; those days then appear in
+both months.
 
 ### Month header and weeks
 
@@ -131,15 +134,18 @@ when the list is narrow).
   containing today if it is in this month, otherwise the earliest week with worked
   hours that is not fully booked. Expanded weeks are remembered for the session.
 - **Expanded week**
-  - Header line: "Week 40", the real range (click collapses); for a split week a quiet
-    link to the other part ("28 - 30 Sep in September" - switches to that month, opens
-    that part and highlights its first day); "this week"; the over badge when the
+  - Header line: "Week 40", the real range of this month's part (click collapses);
+    "this week"; the over badge when the
     segment is over-assigned; the amber "Changed after booking" (icon and short text);
-    and a menu (*Clear all allocations of this week* - asks first; *Book this week* -
+    and a menu (*Clear all allocations of this week* - asks first, naming the range:
+    "Clear all project hours of Week 40 (1 – 2 Oct)?"; in a split week it adds "Hours
+    on days in September stay - they count there." It clears this month's days and the
+    segment's week-level hours only; *Book this week* -
     opens Booking on that ISO week:
     `goTo('booking', { date: segment start, periodKind: 'week' })`). There is no
     "Like last week" any more (removed 2026-11-14: the owner never books like that).
-  - Columns: project label | one per day of the segment | **Whole week** | **Total**.
+  - Columns: project label | one per day of the week (a split week: the other month's
+    days too) | **Whole week** | **Total**.
   - **A calm table, no boxes:** thin hairlines between the day columns and between
     the rows, like a spreadsheet; an hour cell has no frame at rest (hover shows the
     field border, focus the focus ring). Read-only numbers end exactly where the text
@@ -149,8 +155,9 @@ when the list is narrow).
     the light theme) and form one bounded block. Everything display-only sits on the
     read-only tint `--color-surface-readonly` (a step darker than the surface in both
     themes): the header rows with the day figures (like a table header), the
-    **Total** column and the rest row. Weekdays of the neighbouring month are tinted
-    too (nothing to type there). Whole week is never tinted; a clear divider (input
+    **Total** column and the rest row. Days of the neighbouring month keep their
+    cells editable but carry fine diagonal lines (see "Split weeks"). Whole week is
+    never tinted; a clear divider (input
     border colour) separates it from Total, which holds sums only. Today and weekend /
     holiday columns keep their column tints across all rows, as before the redesign.
 
@@ -199,7 +206,12 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     stays put while the week is open, so rows do not jump while typing), then projects
     added with **Add project**. Label: colour dot, name, SAP code (muted, cut off when
     narrow; full text in the tooltip); row menu: *Fill the rest of every day*, *Fill the
-    rest as week hours*, *Clear row* (days and week-level).
+    rest as week hours*, *Clear row* (days and week-level). They act on this month's
+    days and the segment's week-level hours only: in a split week the other month's
+    days are never filled or cleared by them (that month may already be booked, and
+    the sums count only this month's part); a row that keeps hours there after *Clear
+    row* simply stays. Hours on a shown day of the other month also give a project its
+    row.
   - **Whole week** cell: the project's **week-level hours** - hours for the week segment
     as a whole, not tied to a day and never spread over the days (`setWeekAllocation`).
     It is an ordinary hour cell with the same look and behaviour as a day cell: the
@@ -209,14 +221,17 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     Space / double-click call `fillWeekRemaining`; it takes part in the keyboard grid; a
     small dot marks week-level hours booked in SAP.
   - **Total** (read-only, muted text on the read-only tint): the project's day hours
-    of the segment + its week-level hours.
+    of the segment + its week-level hours (never the other month's days).
   - **Rest row** "Rest, stays on cost center" (plain read-only text on a muted row):
     each day's own rest (worked minus the
     day's project hours) in muted neutral text, nothing under Whole week, and in Total
     the rest of the whole segment (week-level hours included). A day or segment with
     more on projects than worked shows the filled over badge instead.
   - **Fill the rest** of a day cell (R / Space / double-click) adds min(the day's rest,
-    the segment's rest), so it never pushes the week over its worked hours; the empty
+    the rest of the segment the day belongs to), so it never pushes a segment over its
+    worked hours. For a day of the neighbouring month that is the other month's
+    segment (its own week-level hours count, this month's do not) - exactly what the
+    same cell adds in its own month (`logic/splitWeek.ts`, `fillDayAmount`); the empty
     cell's "Rest" hint shows the same amount. When nothing can be added, a short quiet
     toast says why ("Nothing left to assign on this day", or "Nothing to fill - this
     week is already fully assigned" when the day has a rest but the week has none).
@@ -226,9 +241,27 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     all other projects grouped by category (category order, names A-Z). No "Pinned"
     group here. Typing filters across everything; "Create project" stays. The new row
     is focused on today, else on the first day with free hours.
-- **Split weeks:** a segment shows only its own days; the weekday columns of the
-  neighbouring month stay as empty, non-interactive placeholders so the columns line up
-  across weeks (see "Which weeks belong to a month").
+- **Split weeks** (owner's decision 2026-11-17): an expanded split week shows all its
+  weekdays - weekend days under the usual rule (Weekends switch, or the day holds
+  data). The days of the neighbouring month are **the same stored days** as in their
+  own month and **fully editable**: hour cells, click / right-click on the day head,
+  day panel, keyboard grid, fill the rest, badges, today tint, over badges, booked dots
+  (also amber "changed"). A change shows in both months. They are **set apart, calmly**:
+  - fine diagonal lines over the whole column (`--color-other-month-hatch`, on top of
+    the column's own tint - weekend, holiday, today, header) and muted text;
+  - the month's short name in the day head ("Mo 28. Sep" / "Wed 30 Sep"; in a narrow
+    column the weekday drops out first: "28. Sep");
+  - the day's tooltip starts with "Belongs to September - counts there".
+  They **do not count** in this card: Total, Whole week, the rest in Total, the header
+  figures in Total and the collapsed line are this month's part only. In a split week
+  the column names say so in their tooltips: Total "Sum of 1 - 2 Oct - the other
+  month's days count in their own month", Whole week "Hours for 1 - 2 Oct without a
+  specific day" (dotted underline like Whole week). The rest row shows each day's own
+  rest for every day. The collapsed line is unchanged (this month's part and range).
+  Bulk actions (row menu, week menu) leave the other month's days alone; only
+  single-cell edits and a cell's own fill reach them.
+  The earlier link to the other part ("28 - 30 Sep in September") was removed - the
+  days are visible now.
 
 ### Month panel "October by project" (right; below the weeks in narrow windows)
 
@@ -464,8 +497,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  └ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel (+ the Uncredited time line)
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
-│  ├ useWeekModel.ts         narrow store subscription (own 7 days + the week before, week-level rows); segment summary
-│  ├ WeekLine.tsx, WeekHeader.tsx ("this week", other-half link), WeekFigures.tsx (numbers of a collapsed line, names in tooltips), WeekLine.module.css
+│  ├ useWeekModel.ts         narrow store subscription (own 7 days, week-level rows of both parts of a split week); segment summary, rest caps per day
+│  ├ WeekLine.tsx, WeekHeader.tsx ("this week"), WeekFigures.tsx (numbers of a collapsed line, names in tooltips), WeekLine.module.css
 │  ├ ChangedMark.tsx         amber "changed after booking" (the only per-week booking state)
 │  ├ OvertimeValue.tsx       signed overtime, green plus / red minus (also month panel, day panel)
 │  ├ OverBadge.tsx           filled danger badge "0.5 over" (more assigned than worked)
@@ -474,10 +507,9 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ WeekGrid.tsx            rows, stable row order, keyboard layout registration (days + Whole week)
 │  ├ GridRow.tsx, columnClasses.ts, WeekGrid.module.css
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
-│  ├ DayHeadCell.tsx, dayMenu.ts   one day of the header rows (incl. the one rule mark); its right-click menu
-│  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures)
+│  ├ DayHeadCell.tsx (+ .module.css), dayMenu.ts   one day of the header rows (incl. the one rule mark; other month: "28. Sep", tooltip); its right-click menu
+│  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures; split week: tooltips naming this month's part)
 │  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; no frame at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx
-│  ├ OtherMonthCell.tsx      empty placeholder for a weekday of the neighbouring month
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
 ├ panel/                     day panel: DayPanel; DayChoiceSection ("What was this day?"), DayTimesSection,
 │                            PartDayAbsence (part-day line, missing-hours note), WholeDayAbsence (meaning,
@@ -486,7 +518,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │                            ResultLine (the calculation); DayNoteSection
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
-│  ├ weekEdits.ts            week-level hours, clear row
+│  ├ weekEdits.ts            week-level hours; fill every day, clear row, clear week (this month's days only)
 │  ├ dayChoice.ts            answers "What was this day?" (on a day with times: the waiting choice, confirm / cancel)
 │  ├ useMonthKeys.ts         PageUp / PageDown
 │  ├ gridFocus.ts            registry of week layouts + focus movement between cells
@@ -505,11 +537,12 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
    ├ dayKinds.ts             the six labels: names, tones, interval/absence options, day badges, absence lines
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
-   └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), other half of a split week, "October 2026", "Weeks 40 - 44"
+   ├ splitWeek.ts            split week: rest of the part a shown day belongs to (caps "fill the rest" of the other month's days)
+   └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), "October 2026", "Weeks 40 - 44"
 ```
 
 Shared logic used here (`@shared`): `weekSegmentsOfMonth`, `weekSegmentOf`,
-`segmentStartOf`, `monthOf`, `shiftMonth`, `monthKey` (`calendar/monthSegments.ts`);
+`otherSegmentOf` (the other part of a split week), `segmentStartOf`, `monthOf`, `shiftMonth`, `monthKey` (`calendar/monthSegments.ts`);
 `summarizeSegmentDays`, `combineSegments`, `monthMark`, `TimeFigures`
 (`stats/segmentSummary.ts`, `stats/allocationSummary.ts`, `stats/timeFigures.ts`);
 data actions `setWeekAllocation`, `fillWeekRemaining`, `clearWeekAllocations`,
@@ -534,8 +567,8 @@ for the picker's "Recent", computed only while the picker is open); `projectColo
 
 **Performance**
 
-- Each week subscribes only to its own 7 entries plus the 7 days before with a shallow
-  compare, so an edit re-renders at most the weeks that include that day. Weeks,
+- Each week subscribes only to its own 7 entries (and the week-level rows of both
+  parts of a split week) with a shallow compare, so an edit re-renders at most the weeks that include that day. Weeks,
   project rows and cells are memoised; a cell's props are primitives.
 - The colour map keeps its identity while no project's colour changes.
 - The month model and the year marks compute the month / year once per edit (cheap).
@@ -549,7 +582,8 @@ room (196 -> 144 px), then the days shrink to 52 px ("12.34" still fits). Total 
 down to 1024 px with weekends on; only with the day panel open on a small window does
 the week list scroll sideways - all cards together, so the columns stay aligned
 (sticky row labels). When the Weekends switch is off but a
-weekend of the month holds data, room for two narrow weekend columns is reserved
+weekend of the month's weeks holds data (a neighbouring month's weekend day shown in a
+split week included), room for two narrow weekend columns is reserved
 (`--ts-reserve`).
 
 ## How to change common things
@@ -587,8 +621,9 @@ weekend of the month holds data, room for two narrow weekend columns is reserved
   in sync with that template; "this week" drops out below the `@container ts-weeks`
   query in `WeekLine.module.css`).
 - **Look of the hour cells:** `.wrap .input` in `week/HoursCell.module.css`; hairlines
-  `.cell`, the Whole week / Total separation `.weekCol` and `.total`, other-month cells
-  `.otherMonth` in `week/WeekGrid.module.css`; the tinted header rows `.headRow` in
+  `.cell`, the Whole week / Total separation `.weekCol` and `.total`, the other
+  month's days of a split week `.otherMonth` in `week/WeekGrid.module.css` (their day
+  head title: `.titleFit` in `week/DayHeadCell.module.css`); the tinted header rows `.headRow` in
   `week/DayHeaderRow.module.css`; the rest row in `week/RestRow.module.css`.
 - **Change when the missing-hours note appears:** `missingHoursHc` in
   `logic/dayChoice.ts` (+ test).

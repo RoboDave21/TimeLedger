@@ -1,0 +1,126 @@
+/*
+ * Inside one day of the header rows (DayHeadCell): the weekday and date line
+ * (other month: with the month), the day's hours or name, its overtime, the
+ * mini bar, the small icons and the tooltip. The line tracks and the cell
+ * itself are in DayHeaderRow.module.css.
+ */
+.titleLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+/*
+ * A day of the neighbouring month adds the month ("Mo 28. Sep"). In a narrow
+ * column the parts that do not fit (icons, then the weekday) wrap onto a
+ * second line that is clipped, so the date and month always stay and nothing
+ * runs into the next day. Reversed direction with `order`: the month is
+ * placed first (at the right), then the day, the weekday, the icons.
+ * `clip`, not `hidden`: the line keeps its text baseline.
+ */
+.titleFit {
+  flex-flow: row-reverse wrap;
+  justify-content: flex-start;
+  row-gap: 0;
+  height: calc(var(--leading-tight) * 1em);
+  overflow: clip;
+}
+
+.titleFit > * {
+  order: 4;
+}
+
+.titleFit > .month {
+  order: 1;
+}
+
+.titleFit > .dayNum:not(.month) {
+  order: 2;
+}
+
+.titleFit > .weekday {
+  order: 3;
+}
+
+.weekday,
+.dayNum {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.dayNum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one prominent number of a day: its worked hours. */
+.value {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.dash {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+/* The mini split bar has no text: centred on the "On projects" line. */
+.bar {
+  align-self: center;
+  width: 100%;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+.warn {
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--color-warning-solid);
+}
+
+.noteIcon {
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--color-text-subtle);
+}
+
+/* The day's overtime, under the hours. */
+.overtime {
+  display: block;
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  text-align: right;
+}
+
+/* The one quiet rule mark of a day (break cup or clock), see logic/dayMark.ts. */
+.ruleMark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--color-text-subtle);
+}
+
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}

@@ -49,7 +49,9 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   clearly bounded white block. An input column is never tinted; a column of sums
   next to input columns gets a clear divider (input border colour). Timesheet:
   project rows x days and "Whole week" are the white block; the header figures,
-  "Total", the rest row and days of another month are tinted. Outside tables, single
+  "Total" and the rest row are tinted. Days of a neighbouring month shown in a split
+  week stay editable; fine diagonal lines (`--color-other-month-hatch`) and muted text
+  say "counts in its own month", which is not the read-only meaning. Outside tables, single
   inputs keep the normal field look (border at rest).
 - **Over-assignment is the one alarm.** More hours on projects than worked must never
   be booked. It is the only thing shown as a **filled danger badge** (light text on
@@ -76,7 +78,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 
 | Group | Variables |
 | ----- | --------- |
-| Surfaces | `--color-bg` (behind cards, sidebar), `--color-surface` (cards, inputs), `--color-surface-raised` (floating), `--color-surface-muted` (table header, quiet notes), `--color-surface-sunken` (wells, tracks), `--color-surface-readonly` (read-only cells next to editable ones; a step darker than the surface in both themes), `--color-hover`, `--color-pressed` (overlays for hover/press), `--color-backdrop` |
+| Surfaces | `--color-bg` (behind cards, sidebar), `--color-surface` (cards, inputs), `--color-surface-raised` (floating), `--color-surface-muted` (table header, quiet notes), `--color-surface-sunken` (wells, tracks), `--color-surface-readonly` (read-only cells next to editable ones; a step darker than the surface in both themes), `--color-other-month-hatch` (the fine diagonal lines over a neighbouring month's days in a split week on the Timesheet: editable, counted in their own month), `--color-hover`, `--color-pressed` (overlays for hover/press), `--color-backdrop` |
 | Lines | `--color-border` (hairlines), `--color-border-strong` (input borders), `--border-hairline` (shorthand) |
 | Text | `--color-text`, `--color-text-muted` (secondary), `--color-text-subtle` (captions, placeholders), `--color-text-disabled` |
 | Accent | `--color-accent` (+ `-hover`, `-pressed`), `--color-accent-contrast` (text on accent), `--color-accent-fg` (accent text/icons), `--color-accent-bg` (selected rows, active nav), `--color-accent-border`, `--color-focus` |

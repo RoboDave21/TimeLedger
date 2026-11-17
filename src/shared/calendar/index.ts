@@ -48,6 +48,7 @@ export { WEEKDAY_SHORT_BY_LANG, WEEKDAY_LONG_BY_LANG, UI_MONTHS, UI_MONTHS_SHORT
 export {
   weekSegmentsOfMonth,
   weekSegmentOf,
+  otherSegmentOf,
   segmentStartOf,
   isSegmentStart,
   monthOf,

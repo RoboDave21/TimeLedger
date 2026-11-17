@@ -69,6 +69,16 @@ export function weekSegmentOf(date: IsoDate): WeekSegment {
   return segmentIn(mondayOf(date), year, month)
 }
 
+/**
+ * The other part of a week cut by a month boundary: the segment of the same
+ * ISO week in the neighbouring month, or null for a whole week.
+ */
+export function otherSegmentOf(segment: WeekSegment): WeekSegment | null {
+  if (!segment.partial) return null
+  const { monday, range } = segment
+  return weekSegmentOf(range.from > monday ? monday : addDays(range.to, 1))
+}
+
 /** Start date of the segment that contains `date`. */
 export function segmentStartOf(date: IsoDate): IsoDate {
   return weekSegmentOf(date).range.from

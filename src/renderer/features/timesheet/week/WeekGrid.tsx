@@ -1,8 +1,9 @@
 /**
  * The grid of an expanded week segment: header rows (days and the week's
  * figures), one row per project, the rest row and the "Add project" button.
- * Columns: label | days | Whole week | Total. Weekdays of the neighbouring
- * month are empty placeholders. Registers its cell layout (days, then the
+ * Columns: label | days | Whole week | Total. A split week shows the days of
+ * the neighbouring month too, set apart (`otherMonth`): editable, but not
+ * part of this segment's sums. Registers its cell layout (days, then the
  * Whole week column) for the keyboard navigation, which moves into the next
  * expanded week at the edges.
  */
@@ -14,7 +15,7 @@ import { useBookedIndex, useProjectsById } from '@renderer/data'
 import { useLanguage, useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import { weekColumnKey, type GridWeek } from '../logic/gridNav'
-import { weekTitle } from '../logic/weekLabel'
+import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { stableOrder } from '../logic/weekRows'
 import { registerWeekLayout, unregisterWeekLayout } from '../state/gridFocus'
 import { useTimesheetUi } from '../state/timesheetUi'
@@ -32,16 +33,20 @@ export interface WeekGridProps {
 }
 
 export function WeekGrid({ model, colors }: WeekGridProps) {
-  const { segment, start, visible, visibleInSegment } = model
+  const { segment, start, monday, visible, visibleInSegment } = model
   const booked = useBookedIndex()
   const t = useT()
   const lang = useLanguage()
   const projectsById = useProjectsById()
+  // Day columns cover the whole ISO week; the Whole week column only this segment.
+  const sunday = addDays(monday, 6)
   const inWeek = (d: IsoDate | null | undefined): IsoDate | null =>
-    d && d >= segment.range.from && d <= segment.range.to ? d : null
+    d && d >= monday && d <= sunday ? d : null
+  const inSegment = (d: IsoDate | undefined): boolean =>
+    !!d && d >= segment.range.from && d <= segment.range.to
   const selected = useTimesheetUi((s) => inWeek(s.panelDate))
   const flash = useTimesheetUi((s) => (s.flash?.wholeWeek ? null : inWeek(s.flash?.date)))
-  const flashWeek = useTimesheetUi((s) => s.flash?.wholeWeek === true && !!inWeek(s.flash.date))
+  const flashWeek = useTimesheetUi((s) => s.flash?.wholeWeek === true && inSegment(s.flash.date))
 
   // Rows keep their place while the week stays open (no jumping while typing).
   const order = useRef<string[]>([])
@@ -50,9 +55,14 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
     [model.rowIds]
   )
 
+  // A split week: the range of this month's part, named by Whole week and Total.
+  const part = segment.partial
+    ? segmentRangeLabel(lang, segment, model.saturdayHasData, model.sundayHasData)
+    : null
+
   const colClasses = useMemo(
-    () => columnClasses(visible, model.today, selected, flash),
-    [visible, model.today, selected, flash]
+    () => columnClasses(visible, visibleInSegment, model.today, selected, flash),
+    [visible, visibleInSegment, model.today, selected, flash]
   )
   const template = [
     'var(--ts-label-w)',
@@ -63,20 +73,21 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
     'minmax(var(--ts-total-w), 1fr)'
   ].join(' ')
 
-  // Only the segment's own days take part in the keyboard navigation.
-  const ownDays = useMemo(
-    () => visible.filter((_, i) => visibleInSegment[i]),
-    [visible, visibleInSegment]
-  )
+  // All shown days take part in the keyboard navigation (the other month's too).
   useLayoutEffect(() => {
     const layout: GridWeek = {
       monday: start,
       rows,
-      days: [...ownDays.map((d) => d.date), weekColumnKey(start)]
+      days: [...visible.map((d) => d.date), weekColumnKey(start)]
     }
     registerWeekLayout(layout)
     return () => unregisterWeekLayout(start, layout)
-  }, [start, rows, ownDays])
+  }, [start, rows, visible])
+  // A new row is focused on a day of this month's part.
+  const ownDays = useMemo(
+    () => visible.filter((_, i) => visibleInSegment[i]),
+    [visible, visibleInSegment]
+  )
 
   return (
     <div
@@ -91,6 +102,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
         inSegment={visibleInSegment}
         colClasses={colClasses}
         colors={colors}
+        part={part}
         today={model.today}
         summary={model.summary}
       />
@@ -106,6 +118,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
           inSegment={visibleInSegment}
           weekAllocations={model.weekAllocations}
           segmentRestHc={model.summary.restHc}
+          restCapHc={model.restCapHc}
           colClasses={colClasses}
           booked={booked}
           first={i === 0}
@@ -114,7 +127,6 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
       <RestRow
         visible={visible}
         entries={model.visibleEntries}
-        inSegment={visibleInSegment}
         summary={model.summary}
         colClasses={colClasses}
         today={model.today}

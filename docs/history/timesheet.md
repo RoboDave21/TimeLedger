@@ -491,3 +491,47 @@ Owner feedback: "It must be intuitive and logical by itself."
   Insights and the SAP check keep their value), and 25 + 25 min gives 0.84 h that way
   while 50 min alone would be 0.83 h.
 
+
+## 2026-11-17 - Split weeks show the neighbouring month's days (placeholders reversed)
+
+Since 2026-11-13 a week cut by the month boundary showed only this month's days; the
+other month's weekdays were empty, tinted placeholders (an interim choice of the
+calendar-month change, kept because the segment is what is summed and booked). The
+owner found that odd: "When I expand a week I should see all its days, and it is fine
+for me if I then see some days in two months." His decisions:
+
+1. **Sums stay for this month's part only.** Total, Whole week (week-level hours stay
+   keyed by the segment), the rest in Total, the header figures and the collapsed line
+   are unchanged - they must agree with the month panel and with SAP booking per month.
+2. **The other month's days are fully editable.** They are the same stored days; a
+   change shows in both months.
+
+How it was done:
+
+- **Set apart without the read-only look.** The read-only tint means "nothing to type
+  here", which is no longer true. A flat tint would read as weekend / holiday, so the
+  column gets fine diagonal lines (`--color-other-month-hatch`, a background image on
+  top of the column's own tint) and muted text; the day head adds the month ("Mo 28.
+  Sep") and its tooltip starts with "Belongs to September - counts there". In a narrow
+  column the weekday drops out first ("28. Sep"); the date never overlaps the next day.
+- **Total and Whole week say what they cover** in a split week (tooltips "Sum of 1 - 2
+  Oct - ..."). No extra text line, no boxes.
+- **Fill the rest of an other-month day** is capped by the rest of the segment that
+  day belongs to (the other month's, with its week-level hours), not this one's. The
+  data action already worked that way (`fillDayAmount` looks up the day's own
+  segment); the hint "Rest 2.85" of the cell now uses the same number
+  (`logic/splitWeek.ts`), so the cell adds what it adds in its own month.
+- **Bulk actions stay with this month** (review of the planning chat): "Fill the rest
+  of every day", "Clear row" and the week menu's "Clear all allocations" act only on
+  the segment's days and its week-level hours. The other month may already be booked
+  in SAP and the owner works month by month, so an October action must never
+  silently change September hours, and "fill every day" must match the sums, which
+  count only this month's part. A row that keeps September hours after "Clear row"
+  simply stays ("counts there"). The week's clear question names the range ("Week 40
+  (1 – 2 Oct)") and, in a split week, says the other month's hours stay. Single cells
+  and a cell's own fill still reach the other month's days. (A first version cleared
+  every shown day so that "Clear row" would not look broken; reversed in review.)
+- **The link to the other part ("28 - 30 Sep in September") was removed:** the days
+  are visible now, and the line is calmer without it.
+- A neighbouring month's weekend day with data is shown like any weekend day with data,
+  so the reserve for narrow weekend columns now looks at the month's whole weeks.

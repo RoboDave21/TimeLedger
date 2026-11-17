@@ -63,16 +63,19 @@ export const timesheet: Messages['timesheet'] = {
     thisWeek: 'diese Woche',
     noTimes: 'noch keine Zeiten',
     gridLabel: '{week}, Stunden',
-    otherHalf: '{range} im {month}',
     wholeWeekTip: 'Stunden für die Woche ohne bestimmten Tag',
+    wholeWeekPartTip: 'Stunden für {range} ohne bestimmten Tag',
     wholeWeekLabel: 'Ganze Woche: {tip}',
+    totalPartTip: 'Summe {range} - die Tage des anderen Monats zählen in ihrem Monat',
     restOfWeek: 'Rest der Woche',
     actions: 'Wochenaktionen',
     actionsLabel: '{week}: Aktionen',
     clearAll: 'Alle Zuweisungen dieser Woche entfernen',
-    clearTitle: 'Alle Projektstunden der {week} entfernen?',
+    clearTitle: 'Alle Projektstunden der {week} ({range}) entfernen?',
     clearMessage:
       'Die Stunden, die in dieser Woche Projekten zugewiesen sind - an einzelnen Tagen und für die ganze Woche - werden entfernt. Zeiten und Abwesenheiten bleiben. Mit Strg+Z lässt sich das rückgängig machen.',
+    clearMessageOther:
+      'Die Stunden, die in dieser Woche Projekten zugewiesen sind - an einzelnen Tagen und für die ganze Woche - werden entfernt. Stunden an Tagen im {month} bleiben - sie zählen dort. Zeiten und Abwesenheiten bleiben. Mit Strg+Z lässt sich das rückgängig machen.',
     clearConfirm: 'Zuweisungen entfernen',
     book: 'Diese Woche buchen'
   },
@@ -109,7 +112,8 @@ export const timesheet: Messages['timesheet'] = {
     notePlaceholder: 'Notiz zu diesen Stunden'
   },
   dayHead: {
-    label: '{day}. {details}. Tagesdetails öffnen'
+    label: '{day}. {details}. Tagesdetails öffnen',
+    otherMonth: 'Gehört zum {month} - zählt dort'
   },
   dayMenu: {
     clearAbsence: 'Abwesenheit entfernen',

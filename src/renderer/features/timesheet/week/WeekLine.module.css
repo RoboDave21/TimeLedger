@@ -126,31 +126,6 @@ button.cells:focus-visible {
   margin-left: auto;
 }
 
-/* "28 - 30 Sep in September": a quiet link to the other part of a split week. */
-.link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  text-decoration: underline dotted var(--color-text-subtle);
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.link:hover {
-  color: var(--color-accent-fg);
-  text-decoration-style: solid;
-}
-
-.link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
 /* The figures: right-aligned, so the numbers line up from week to week. */
 .hours,
 .overtime,

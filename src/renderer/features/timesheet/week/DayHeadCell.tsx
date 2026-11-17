@@ -10,7 +10,10 @@
  * deducted time, a clock when time outside the frame was not credited or the
  * core time was not covered; its tooltip has one line per item. Hover shows the day's details; click opens the day panel (a working
  * day without times gets a first interval line right away); right-click opens
- * the day menu (office / home office, absences).
+ * the day menu (office / home office, absences). A day of the neighbouring
+ * month (split week) works the same; its title adds the month ("30 Sep") and
+ * its tooltip starts with where it counts ("Belongs to September - counts
+ * there").
  */
 import { useState } from 'react'
 import { Clock3, Coffee, StickyNote, TriangleAlert } from 'lucide-react'
@@ -33,6 +36,7 @@ import { DayKindBadges } from './DayKindBadges'
 import { dayMenu } from './dayMenu'
 import { OvertimeValue } from './OvertimeValue'
 import grid from './WeekGrid.module.css'
+import cell from './DayHeadCell.module.css'
 import styles from './DayHeaderRow.module.css'
 
 export interface DayHeadCellProps {
@@ -42,6 +46,8 @@ export interface DayHeadCellProps {
   colors: ReadonlyMap<string, string>
   today: IsoDate
   rules: TimeRules
+  /** The day belongs to the neighbouring month (not part of this week's sums here). */
+  otherMonth?: boolean
 }
 
 /** A past or current working day without any time data: shows a dash, click adds times. */
@@ -55,17 +61,21 @@ function needsTimes(d: DayComputed, entry: DayEntry | undefined, today: IsoDate)
   )
 }
 
-export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: DayHeadCellProps) {
+export function DayHeadCell(props: DayHeadCellProps) {
+  const { day: d, entry, colClass, colors, today, rules, otherMonth } = props
   const openMenu = useTimesheetMenu()
   const lang = useLanguage()
   const t = useT()
   const fmt = useFormat()
   // While the rule mark is hovered, its own tooltip replaces the day tooltip.
   const [onIcon, setOnIcon] = useState(false)
-  const { day } = parseIsoDate(d.date)
+  const { day, month } = parseIsoDate(d.date)
   const problems = dayProblems(lang, d)
   const empty = needsTimes(d, entry, today)
-  const lines = dayDetailLines(lang, d, entry, rules)
+  const belongs = otherMonth
+    ? [t('timesheet.dayHead.otherMonth', { month: fmt.monthName(month) })]
+    : []
+  const lines = [...belongs, ...dayDetailLines(lang, d, entry, rules)]
   const mark = dayMark(lang, d, rules, entry?.intervals ?? [])
   const MarkIcon = mark?.icon === 'break' ? Coffee : Clock3
   const overtime = dayOvertimeHc(d)
@@ -89,7 +99,7 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
     <div role="columnheader" className={cx(colClass, styles.headCell)} data-day={d.date}>
       <Tooltip
         content={
-          <span className={styles.tip}>
+          <span className={cell.tip}>
             {lines.map((l) => (
               <span key={l}>{l}</span>
             ))}
@@ -109,12 +119,12 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
             details: lines.join('. ')
           })}
         >
-          <span className={cx(styles.lineTitle, styles.titleLine)}>
-            {problems.length > 0 && <TriangleAlert size={13} className={styles.warn} aria-hidden />}
+          <span className={cx(styles.lineTitle, cell.titleLine, otherMonth && cell.titleFit)}>
+            {problems.length > 0 && <TriangleAlert size={13} className={cell.warn} aria-hidden />}
             {mark && (
               <Tooltip
                 content={
-                  <span className={styles.tip}>
+                  <span className={cell.tip}>
                     {mark.lines.map((l) => (
                       <span key={l}>{l}</span>
                     ))}
@@ -123,7 +133,7 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
                 describe={false}
               >
                 <span
-                  className={styles.ruleMark}
+                  className={cell.ruleMark}
                   data-mark={mark.icon}
                   onMouseEnter={() => setOnIcon(true)}
                   onMouseLeave={() => setOnIcon(false)}
@@ -132,22 +142,25 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
                 </span>
               </Tooltip>
             )}
-            {entry?.note && <StickyNote size={12} className={styles.noteIcon} aria-hidden />}
-            <span className={styles.weekday}>{fmt.weekdayShort(d.weekday)}</span>
-            <span className={styles.dayNum}>{lang === 'de' ? `${day}.` : day}</span>
+            {entry?.note && <StickyNote size={12} className={cell.noteIcon} aria-hidden />}
+            <span className={cell.weekday}>{fmt.weekdayShort(d.weekday)}</span>
+            <span className={cell.dayNum}>{lang === 'de' ? `${day}.` : day}</span>
+            {otherMonth && (
+              <span className={cx(cell.dayNum, cell.month)}>{fmt.monthShort(month)}</span>
+            )}
           </span>
-          <span className={cx(styles.lineValue, styles.value)}>
+          <span className={cx(styles.lineValue, cell.value)}>
             {d.workOnlyHc > 0 ? (
               <HoursValue hc={d.workOnlyHc} trimZeros dimZero={false} />
             ) : name ? (
-              <span className={styles.name}>{name}</span>
+              <span className={cell.name}>{name}</span>
             ) : wholeDay ? (
-              <span className={styles.name}>{absenceLabel(lang, wholeDay)}</span>
+              <span className={cell.name}>{absenceLabel(lang, wholeDay)}</span>
             ) : empty ? (
-              <span className={styles.dash}>–</span>
+              <span className={cell.dash}>–</span>
             ) : null}
           </span>
-          <span className={cx(styles.lineOvertime, styles.overtime)}>
+          <span className={cx(styles.lineOvertime, cell.overtime)}>
             {overtime !== null && <OvertimeValue hc={overtime} />}
           </span>
           <SplitBar
@@ -156,8 +169,8 @@ export function DayHeadCell({ day: d, entry, colClass, colors, today, rules }: D
             segments={segments}
             className={cx(
               styles.lineBar,
-              styles.bar,
-              d.workOnlyHc === 0 && d.allocatedHc === 0 && styles.hidden
+              cell.bar,
+              d.workOnlyHc === 0 && d.allocatedHc === 0 && cell.hidden
             )}
           />
           <span className={styles.lineBadges}>

@@ -9,7 +9,9 @@
  *   On projects   | mini split bar              |            | share on projects
  *   (badges)      | Home office, Vacation, ...  |            |
  * The row labels are right-aligned, beside the first number. Days of the
- * neighbouring month are empty placeholders.
+ * neighbouring month show like the others, with the month's short name and a
+ * tooltip saying where they count; in a split week the column names of Whole
+ * week and Total name this month's part ("1 – 4 Oct").
  */
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate } from '@shared/types'
@@ -18,7 +20,6 @@ import { useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import type { WeekSummary } from '../logic/weekSummary'
 import { DayHeadCell } from './DayHeadCell'
-import { OtherMonthCell } from './OtherMonthCell'
 import { WeekHeadFigures } from './WeekHeadFigures'
 import grid from './WeekGrid.module.css'
 import styles from './DayHeaderRow.module.css'
@@ -32,6 +33,8 @@ export interface DayHeaderRowProps {
   colors: ReadonlyMap<string, string>
   today: IsoDate
   summary: WeekSummary
+  /** A split week: the range of this month's part ("1 – 2 Oct"), else null. */
+  part: string | null
 }
 
 export function DayHeaderRow(p: DayHeaderRowProps) {
@@ -51,22 +54,19 @@ export function DayHeaderRow(p: DayHeaderRowProps) {
           <span className={styles.caption}>{t('timesheet.figures.onProjects')}</span>
         </span>
       </div>
-      {p.visible.map((d, i) =>
-        p.inSegment[i] ? (
-          <DayHeadCell
-            key={d.date}
-            day={d}
-            entry={p.visibleEntries[i]}
-            colClass={p.colClasses[i]}
-            colors={p.colors}
-            today={p.today}
-            rules={rules}
-          />
-        ) : (
-          <OtherMonthCell key={d.date} className={cx(p.colClasses[i], styles.headCell)} header />
-        )
-      )}
-      <WeekHeadFigures summary={p.summary} />
+      {p.visible.map((d, i) => (
+        <DayHeadCell
+          key={d.date}
+          day={d}
+          entry={p.visibleEntries[i]}
+          colClass={p.colClasses[i]}
+          colors={p.colors}
+          today={p.today}
+          rules={rules}
+          otherMonth={!p.inSegment[i]}
+        />
+      ))}
+      <WeekHeadFigures summary={p.summary} part={p.part} />
     </div>
   )
 }

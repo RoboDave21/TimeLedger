@@ -4,6 +4,7 @@ import {
   isSegmentStart,
   monthKey,
   monthOf,
+  otherSegmentOf,
   segmentStartOf,
   shiftMonth,
   weekSegmentOf,
@@ -78,6 +79,20 @@ describe('weekSegmentOf / segmentStartOf / isSegmentStart', () => {
     expect(isSegmentStart('2026-10-05')).toBe(true)
     expect(isSegmentStart('2026-10-06')).toBe(false)
     expect(isSegmentStart('2026-09-28')).toBe(true)
+  })
+})
+
+describe('otherSegmentOf', () => {
+  it('finds the part of a split week in the neighbouring month', () => {
+    expect(otherSegmentOf(weekSegmentOf('2026-10-02'))?.range).toEqual({
+      from: '2026-09-28',
+      to: '2026-09-30'
+    })
+    expect(otherSegmentOf(weekSegmentOf('2026-09-29'))?.range).toEqual({
+      from: '2026-10-01',
+      to: '2026-10-04'
+    })
+    expect(otherSegmentOf(weekSegmentOf('2026-10-07'))).toBeNull()
   })
 })
 

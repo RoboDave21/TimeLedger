@@ -61,16 +61,19 @@ export const timesheet = {
     thisWeek: 'this week',
     noTimes: 'no times yet',
     gridLabel: '{week} hours',
-    otherHalf: '{range} in {month}',
     wholeWeekTip: 'Hours for the week without a specific day',
+    wholeWeekPartTip: 'Hours for {range} without a specific day',
     wholeWeekLabel: 'Whole week: {tip}',
+    totalPartTip: "Sum of {range} - the other month's days count in their own month",
     restOfWeek: 'Rest of the week',
     actions: 'Week actions',
     actionsLabel: '{week} actions',
     clearAll: 'Clear all allocations of this week',
-    clearTitle: 'Clear all project hours of {week}?',
+    clearTitle: 'Clear all project hours of {week} ({range})?',
     clearMessage:
       'The hours assigned to projects in this week - on single days and for the week as a whole - are removed. Clock times and absences stay. You can undo this with Ctrl+Z.',
+    clearMessageOther:
+      'The hours assigned to projects in this week - on single days and for the week as a whole - are removed. Hours on days in {month} stay - they count there. Clock times and absences stay. You can undo this with Ctrl+Z.',
     clearConfirm: 'Clear allocations',
     book: 'Book this week'
   },
@@ -107,7 +110,8 @@ export const timesheet = {
     notePlaceholder: 'Note for these hours'
   },
   dayHead: {
-    label: '{day}. {details}. Open day details'
+    label: '{day}. {details}. Open day details',
+    otherMonth: 'Belongs to {month} - counts there'
   },
   dayMenu: {
     clearAbsence: 'Clear absence',

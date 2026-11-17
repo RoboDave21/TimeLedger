@@ -1,17 +1,16 @@
 /**
  * Header line of an expanded week: chevron, "Week 40", the segment's real
  * date range (the clickable part that collapses it); "this week" for the
- * current week; for a week split by the month boundary a quiet link to its
- * other part ("28 - 30 Sep in September"); the over-assignment badge when
+ * current week (a split week shows the other month's days in its grid, so it
+ * needs no link to its other part); the over-assignment badge when
  * the segment has more hours on projects than worked; the amber note when it
  * changed after booking; the week menu. The week's
  * figures (worked, overtime, share) stand in the grid's Total column.
  */
 import { ChevronRight } from 'lucide-react'
-import { goTo } from '@renderer/app/navStore'
 import { useLanguage, useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
-import { otherHalf, segmentRangeLabel, weekTitle } from '../logic/weekLabel'
+import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import { ChangedMark } from './ChangedMark'
 import { OverBadge } from './OverBadge'
 import type { WeekModel } from './useWeekModel'
@@ -30,7 +29,7 @@ export function WeekHeader({ model, current, onToggle }: WeekHeaderProps) {
   const lang = useLanguage()
   const t = useT()
   const title = weekTitle(lang, monday)
-  const half = otherHalf(lang, model.segment)
+  const range = segmentRangeLabel(lang, model.segment, model.saturdayHasData, model.sundayHasData)
   return (
     <div className={cx(styles.line, styles.open)}>
       <button
@@ -42,27 +41,16 @@ export function WeekHeader({ model, current, onToggle }: WeekHeaderProps) {
       >
         <ChevronRight size={16} className={styles.chevron} aria-hidden />
         <span className={styles.title}>{title}</span>
-        <span className={styles.range}>
-          {segmentRangeLabel(lang, model.segment, model.saturdayHasData, model.sundayHasData)}
-        </span>
+        <span className={styles.range}>{range}</span>
       </button>
       <span className={styles.headerMain}>
         {current && <span className={styles.thisWeek}>{t('timesheet.week.thisWeek')}</span>}
-        {half && (
-          <button
-            type="button"
-            className={styles.link}
-            onClick={() => goTo('timesheet', { date: half.from })}
-          >
-            {half.label}
-          </button>
-        )}
         {summary.overAssignedHc > 0 && (
           <OverBadge hc={summary.overAssignedHc} className={styles.headerBadge} />
         )}
         <ChangedMark status={summary.booking} withText />
         <span className={styles.actions}>
-          <WeekMenu segment={model.segment} />
+          <WeekMenu segment={model.segment} range={range} />
         </span>
       </span>
     </div>

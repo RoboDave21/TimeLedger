@@ -2,7 +2,10 @@
  * The header cells of the two right columns, on the lines of the header rows:
  * "Whole week" (an input column: only its name, with a tooltip) and "Total"
  * (read-only sums: its name, then the segment's Worked - large -, Overtime
- * and share on projects, each on the line of the matching day values).
+ * and share on projects, each on the line of the matching day values). In a
+ * split week both names get a tooltip saying they cover this month's part
+ * only ("Total of 1 – 2 Oct"); the shown days of the neighbouring month count
+ * in their own month.
  */
 import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
@@ -13,12 +16,22 @@ import { OvertimeValue } from './OvertimeValue'
 import grid from './WeekGrid.module.css'
 import styles from './DayHeaderRow.module.css'
 
-export function WeekHeadFigures({ summary }: { summary: WeekSummary }) {
+export interface WeekHeadFiguresProps {
+  summary: WeekSummary
+  /** A split week: the range of this month's part ("1 – 2 Oct"), else null. */
+  part: string | null
+}
+
+export function WeekHeadFigures({ summary, part }: WeekHeadFiguresProps) {
   const overtime = weekOvertimeHc(summary)
   const t = useT()
   const lang = useLanguage()
   const fmt = useFormat()
-  const tip = t('timesheet.week.wholeWeekTip')
+  const tip = part
+    ? t('timesheet.week.wholeWeekPartTip', { range: part })
+    : t('timesheet.week.wholeWeekTip')
+  const totalName = t('timesheet.figures.total')
+  const totalTip = part ? t('timesheet.week.totalPartTip', { range: part }) : null
   return (
     <>
       <div role="columnheader" className={cx(grid.weekCol, styles.colHead, styles.weekColHead)}>
@@ -33,7 +46,19 @@ export function WeekHeadFigures({ summary }: { summary: WeekSummary }) {
         </Tooltip>
       </div>
       <div role="columnheader" className={cx(grid.total, styles.colHead)}>
-        <span className={cx(styles.lineTitle, styles.colName)}>{t('timesheet.figures.total')}</span>
+        {totalTip ? (
+          <Tooltip content={totalTip} describe={false}>
+            <span
+              className={cx(styles.lineTitle, styles.colName)}
+              tabIndex={0}
+              aria-label={totalTip}
+            >
+              {totalName}
+            </span>
+          </Tooltip>
+        ) : (
+          <span className={cx(styles.lineTitle, styles.colName)}>{totalName}</span>
+        )}
         <span className={cx(styles.lineValue, styles.weekValue)}>
           {summary.workedHc > 0 && <HoursValue hc={summary.workedHc} trimZeros dimZero={false} />}
         </span>
