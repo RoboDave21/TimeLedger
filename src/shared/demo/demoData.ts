@@ -45,7 +45,8 @@ export function createDemoData(today: IsoDate): AppData {
   data.settings.flextime = {
     startBalanceHc: 1250,
     startDate: toIsoDate(yearOf(earliest), 1, 1),
-    payouts: [{ fromMonth: addMonths(startOfMonth(today), -1).slice(0, 7), hcPerMonth: 1000 }]
+    payouts: [{ fromMonth: addMonths(startOfMonth(today), -1).slice(0, 7), hcPerMonth: 1000 }],
+    payoutSkips: []
   }
 
   // Allocations: full for older days, partial / none for the most recent ones,

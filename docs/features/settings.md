@@ -54,7 +54,17 @@ the note stays a few seconds or until the next keystroke).
    another row cannot be chosen; 0 to 200 h; empty = no payout; one hint that it is
    deducted at every month end like the "Umbuchung" of the SAP time statement and
    differs per employee - `sections/flextime/PayoutList.tsx`,
-   `setFlextimePayouts`; rules in `docs/features/time-rules.md`), and the **corrections** list
+   `setFlextimePayouts`; rules in `docs/features/time-rules.md`; under the rows one
+   plain sentence per row of what happens, "Ab Oktober 2026 werden am Ende jedes
+   Monats 10,00 h vom Gleitzeitkonto abgezogen." / "Ab ... wird nichts mehr
+   abgezogen." - `sections/flextime/PayoutSummary.tsx`), only when there are payout
+   rows the group **Monate ohne Auszahlung** (`settings.flextime.payoutSkips`): one
+   row per skipped month ("Oktober 2026 · 10,00 h nicht abgezogen", or "Für diesen
+   Monat ist keine Auszahlung eingestellt"), × removes it ("doch ausgezahlt"); below,
+   month + year selects (default: last month) and **Monat hinzufügen** (disabled
+   when that month is already listed); the hint says the Timesheet's month panel
+   switches the same list - `sections/flextime/PayoutSkips.tsx`, `setPayoutSkipped`,
+   one undo step each), and the **corrections** list
    ("payouts or corrections made by HR"): date, hours with sign, note, remove; **Add
    correction** adds today with 0 h and puts the cursor into the hours.
 5. **Vacation** - the current vacation year's account as tiles, titled "Vacation
@@ -125,6 +135,7 @@ the note stays a few seconds or until the next keystroke).
 | `parts/SettingsSection.tsx`, `parts/settings.module.css`                                                                                                                                                                                                                                           | Section frame (title, intro, actions), groups, shared layout                            |
 | `parts/AdjustmentList.tsx`                                                                                                                                                                                                                                                                         | Flextime / vacation corrections                                                         |
 | `sections/flextime/PayoutList.tsx` | Monthly payout rows (Settings > Flextime) |
+| `sections/flextime/PayoutSummary.tsx`, `sections/flextime/PayoutSkips.tsx` | The rows in plain words; months without payout (Settings > Flextime) |
 | `sections/vacation/YearStartField.tsx` | "Vacation year starts on" (Settings > Vacation) |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |

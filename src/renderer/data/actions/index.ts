@@ -40,6 +40,7 @@ export {
   updateTimeRules,
   updateFlextimeSettings,
   setFlextimePayouts,
+  setPayoutSkipped,
   updateVacationSettings,
   setTargetHcByWeekday
 } from './settingsActions'

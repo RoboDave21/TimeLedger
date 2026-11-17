@@ -98,6 +98,8 @@ export const undo = {
   changeBooking: 'Change booking settings',
   changeTimeRules: 'Change time rules',
   changeFlextime: 'Change flextime settings',
+  skipPayout: 'No payout this month',
+  unskipPayout: 'Payout this month again',
   changeVacation: 'Change vacation settings',
   changeTargets: 'Change target hours'
 }

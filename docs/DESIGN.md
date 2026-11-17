@@ -190,7 +190,10 @@ screens follow the same rules - consistency matters more than variety.
   capped in width (56 px) so few buckets do not become slabs.
 - **Quiet frame:** thin horizontal hairline grid, no vertical grid, muted axis labels
   (`--text-xs`, tabular digits), value axis on round hour steps that include zero,
-  values formatted through `useFormat()`.
+  values formatted through `useFormat()`. Exception: a balance line (not bars) may
+  have an axis without zero when its values lie far from it (`rangeTicks`); when two
+  measures of very different size share the columns, they get two stacked panels with
+  their own axes rather than one squeezed axis ("Overtime and flextime").
 - **Never colour alone:** label bars directly where there is room (up to 14 bars), a
   legend names every colour, every chart has a hover tooltip with named values, and a
   visually hidden table with the same numbers for screen readers.

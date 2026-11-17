@@ -55,6 +55,8 @@ export interface FlextimeSettings {
   startDate: IsoDate
   /** Monthly payout rows (empty = no payout). Differs per employee. */
   payouts: FlextimePayout[]
+  /** Months ("YYYY-MM") whose month-end payout was not booked (paid out): no deduction then. */
+  payoutSkips: string[]
 }
 
 /** A day of the year without the year: month 1-12, day 1-31 (29 Feb not allowed). */

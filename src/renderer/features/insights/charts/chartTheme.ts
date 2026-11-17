@@ -8,7 +8,7 @@ import type { Category, Hc } from '@shared/types'
 import type { Format } from '@renderer/i18n'
 import type { InsightsBucket } from '../logic/buckets'
 import { NO_CATEGORY } from '../logic/categories'
-import { hourTicks } from './ticks'
+import { type AxisScale, hourTicks } from './ticks'
 
 export const CHART = {
   worked: 'var(--color-chart-worked)',
@@ -62,6 +62,9 @@ export const MAX_BAR_SIZE = 56
 /** Chart height in px (the frame stretches the width). */
 export const CHART_HEIGHT = 240
 
+/** Width of the value axis in px; stacked panels share it so their columns line up. */
+export const Y_AXIS_WIDTH = 44
+
 /** Shared props of the category (x) axis. */
 export const X_AXIS = {
   tickLine: false,
@@ -71,14 +74,18 @@ export const X_AXIS = {
   minTickGap: 4
 } as const
 
-/** Shared props of the value (y) axis: round hours, zero included, no trailing zeros. */
-export function yAxisProps(fmt: Format, values: readonly Hc[]) {
-  const { domain, ticks } = hourTicks(values)
+/**
+ * Shared props of the value (y) axis: round hours, zero included, no trailing
+ * zeros. A chart may pass its own scale (e.g. `rangeTicks`, or a domain with
+ * room for labels beyond the last tick).
+ */
+export function yAxisProps(fmt: Format, values: readonly Hc[], scale?: AxisScale) {
+  const { domain, ticks } = scale ?? hourTicks(values)
   return {
     tickLine: false,
     axisLine: false,
     tick: { fill: 'var(--color-chart-axis)' },
-    width: 44,
+    width: Y_AXIS_WIDTH,
     domain,
     ticks,
     interval: 0,

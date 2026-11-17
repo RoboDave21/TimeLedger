@@ -87,7 +87,7 @@ export function defaultSettings(today: string): Settings {
       breakWindowEnd: 13 * 60 + 30, // 13:30
       coreTimeByWeekday: defaultCoreTime()
     },
-    flextime: { startBalanceHc: 0, startDate: `${year}-01-01`, payouts: [] },
+    flextime: { startBalanceHc: 0, startDate: `${year}-01-01`, payouts: [], payoutSkips: [] },
     vacation: {
       entitlementHcPerYear: 19250,
       carryOverHcByYear: {},

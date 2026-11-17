@@ -5,7 +5,8 @@
  * over-assignment badge when more is on projects than worked, the share on
  * projects (neutral, no goal) and how much is booked. Below the four
  * figures, only when there is any, the quiet "Uncredited time" line that
- * opens the list of days.
+ * opens the list of days, and the month's flextime payout with its "not paid
+ * out this month" switch (only when a payout applies).
  * Can be collapsed (remembered in localStorage).
  */
 import { useState } from 'react'
@@ -21,6 +22,7 @@ import { openDayPanel } from '../state/timesheetUi'
 import { OverBadge } from '../week/OverBadge'
 import type { MonthModel } from './useMonthModel'
 import { MonthBookingFooter } from './MonthBookingFooter'
+import { MonthPayoutLine } from './MonthPayoutLine'
 import { MonthProjectList } from './MonthProjectList'
 import { MonthTimeBlock } from './MonthTimeBlock'
 import styles from './MonthPanel.module.css'
@@ -103,11 +105,14 @@ export function MonthPanel({ model }: MonthPanelProps) {
       <MonthTimeBlock
         time={summary}
         extra={
-          <UncreditedLink
-            summary={model.uncredited}
-            periodLabel={fmt.monthYear(year, month)}
-            onOpenDay={openDay}
-          />
+          <>
+            <UncreditedLink
+              summary={model.uncredited}
+              periodLabel={fmt.monthYear(year, month)}
+              onOpenDay={openDay}
+            />
+            <MonthPayoutLine month={`${year}-${String(month).padStart(2, '0')}`} />
+          </>
         }
       />
 

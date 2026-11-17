@@ -97,7 +97,7 @@ export const sapCheck: Messages['sapCheck'] = {
     takeKinds: 'Arten von {count} Tagen aus SAP übernommen',
     takeKindsOne: '{day}: Arten aus SAP übernommen',
     takeTransfer: 'Gleitzeit-Korrektur von {hours} h am {day} eingetragen',
-    cancelPayout: 'Auszahlung für {month} mit einer Korrektur von {hours} h aufgehoben',
+    cancelPayout: '{month}: keine Auszahlung in diesem Monat',
     removeCorrection: 'Gleitzeit-Korrektur vom {day} gelöscht',
     takeStartValue: 'Gleitzeit beginnt jetzt am {day} mit {hours} h',
     adjustCarryOver: 'Übertrag in das Urlaubsjahr {year} ist jetzt {hours} h'
@@ -184,10 +184,9 @@ export const sapCheck: Messages['sapCheck'] = {
     removeCorrection: 'Korrektur löschen',
     missingPayout: 'SAP hat für {month} keine Auszahlung gebucht',
     missingPayoutHint:
-      'Deine Einstellung zieht an diesem Monatsende {hours} h ab. SAP kann die Auszahlung noch nachbuchen – dann lösch die Korrektur wieder.',
+      'Deine Einstellung zieht an diesem Monatsende {hours} h ab. Bucht SAP die Auszahlung später nach, markier den Monat in der Stundenerfassung oder in den Einstellungen wieder als ausgezahlt.',
     cancelPayout: 'Auszahlung für diesen Monat aufheben',
-    cancelled: 'Durch eine Gleitzeit-Korrektur aufgehoben',
-    cancelNote: 'Monatliche Auszahlung {month} von SAP nicht gebucht'
+    cancelled: 'Durch eine Gleitzeit-Korrektur aufgehoben'
   },
   coreTime: {
     title: 'Kernzeitverletzungen',

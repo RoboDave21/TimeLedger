@@ -1,5 +1,5 @@
 import {
-  payoutCancelCorrection,
+  payoutSkipMonth,
   takeKindsEntry,
   takeTimesEntry,
   transferCorrection,
@@ -12,7 +12,7 @@ import { batch } from '../history'
 import { getData } from '../store'
 import { applyDayEntries, updateDay } from './dayActions'
 import { addAdjustment, removeAdjustment } from './ledgerActions'
-import { updateSettings } from './settingsActions'
+import { setPayoutSkipped, updateSettings } from './settingsActions'
 import { assertDate, assertHc } from './validate'
 
 /**
@@ -52,11 +52,9 @@ export function takeSapTransfer(transfer: StatementTransfer): string {
   return batch('sapTakeTransfer', () => addAdjustment('flextime', transferCorrection(transfer)))
 }
 
-/** Cancels the monthly payout of one month end SAP did not book: a correction of +hours that day. */
-export function cancelSapPayout(missing: MissingPayout, note: string): string {
-  return batch('sapCancelPayout', () =>
-    addAdjustment('flextime', payoutCancelCorrection(missing, note))
-  )
+/** Cancels the monthly payout of one month end SAP did not book: that month is skipped. */
+export function cancelSapPayout(missing: MissingPayout): boolean {
+  return setPayoutSkipped(payoutSkipMonth(missing), true, 'sapCancelPayout')
 }
 
 /** Deletes a flextime correction that the monthly payout already covers (it counted twice). */

@@ -111,7 +111,19 @@ export const settings: Messages['settings'] = {
     payoutHoursOf: 'Ausgezahlte Stunden pro Monat',
     payoutPerMonth: 'pro Monat',
     payoutAdd: 'Zeile hinzufügen',
-    payoutRemove: 'Zeile entfernen'
+    payoutRemove: 'Zeile entfernen',
+    payoutSummary: 'Ab {month} werden am Ende jedes Monats {hours} h vom Gleitzeitkonto abgezogen.',
+    payoutSummaryStop: 'Ab {month} wird nichts mehr abgezogen.',
+    skipsTitle: 'Monate ohne Auszahlung',
+    skipsHint:
+      'Am Ende dieser Monate wird nichts abgezogen. Einen Monat kannst du auch in der Stundenerfassung markieren, im Bereich mit den Zahlen des Monats.',
+    skipsEmpty: 'Keine.',
+    skipNotDeducted: '{hours} h nicht abgezogen',
+    skipNoPayout: 'Für diesen Monat ist keine Auszahlung eingestellt',
+    skipMonthOf: 'Monat ohne Auszahlung',
+    skipYearOf: 'Jahr des Monats ohne Auszahlung',
+    skipAdd: 'Monat hinzufügen',
+    skipRemove: '{month} entfernen: doch ausgezahlt'
   },
   vacation: {
     intro:

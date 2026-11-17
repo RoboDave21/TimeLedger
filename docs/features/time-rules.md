@@ -206,7 +206,14 @@ the time system deducts flextime for it; the app shows it quietly and counts not
   empty list = no payout (default). The payout of a month is taken off at its last
   calendar day (also on a weekend), only on or after the flextime start date, so
   today's balance contains a month's payout only once that month end is reached.
-  Invalid rows of a damaged file are ignored (`cleanPayouts`). Like a correction,
+  Invalid rows of a damaged file are ignored (`cleanPayouts`). **Months without
+  payout** (`settings.flextime.payoutSkips`, 'YYYY-MM' list, default `[]`; invalid
+  entries ignored by `cleanPayoutSkips`): a month in which nothing was paid out -
+  nothing is taken off at its end; the rows stay as they are (`payoutsBetween`
+  skips it, so the balance, the series and the SAP check all follow).
+  `monthPayout(flextime, month)` names one month end's payout (hours, skipped or
+  not; null when no row with hours covers it or it lies before the start date) for
+  the Timesheet month panel and Settings. Like a correction,
   the payout is **not** part of any day's `flexDeltaHc` or of the period figures
   (Worked / Target / Overtime, `totals.flexDeltaHc`): those describe the days
   worked; only the balance includes it.
@@ -244,7 +251,7 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 | `rules/absenceFigures.ts` | `absenceByKind`, `sumAbsence`, `addAbsence` (rule 11) |
 | `rules/range.ts` | `computeRange` (one result per calendar day) |
 | `rules/flextime.ts` | `flextimeBalance`, `flextimeSeries` |
-| `rules/flextimePayout.ts` | monthly payout: `payoutsBetween`, `payoutOfMonth`, `cleanPayouts`, `MAX_PAYOUT_HC` (+ test) |
+| `rules/flextimePayout.ts` | monthly payout: `payoutsBetween`, `payoutOfMonth`, `monthPayout`, `cleanPayouts`, `cleanPayoutSkips`, `withPayoutSkip`, `MAX_PAYOUT_HC` (+ test) |
 | `rules/vacation.ts` | `vacationSummary`, `vacationSummaryAt`, `vacationRemainingAt`, `MAX_VACATION_HC` |
 | `rules/vacationYear.ts` | vacation year: `vacationYearStart`, `isValidYearStart`, `vacationYearOf`, `vacationYearRange` (+ `vacationYear.test.ts`) |
 

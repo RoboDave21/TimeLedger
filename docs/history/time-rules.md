@@ -171,3 +171,29 @@ days without absences SAP's break deduction equals the window rule; counting eve
 gap as a break (no window) would be wrong on 8 days with an afternoon gap
 (e.g. 16:15-16:35 does not count). On all Fridays SAP deducted nothing. So the
 window stays.
+
+## 2026-11-17 - Months without payout
+
+The owner: from a date on, a fixed number of hours is taken off at the end of every
+month (the existing payout rows), but in a single month nothing may be paid out, and
+then that month must have no payout. Decisions:
+
+- **Exceptions, not rows:** `settings.flextime.payoutSkips`, a list of 'YYYY-MM'
+  months. The rows stay the automatic part; a skipped month simply has no deduction
+  at its end (`payoutsBetween` leaves it out, so the balance, Insights and the SAP
+  check follow). Default `[]` through the settings deep-merge, no format change;
+  invalid entries are ignored, a file without the list behaves as before.
+- **Switched where the owner looks:** the Timesheet's month panel shows "Payout at
+  month end −10 h" for every month whose rows deduct hours, with a small action "Not
+  paid out this month" / "Paid out after all" (one undo step each), and Settings >
+  Flextime lists the skipped months (remove, add with month + year) under a plain
+  sentence of what the rows do. Same data in both places. The month panel line is
+  below the four figures, beside "Uncredited time", because that is where the
+  month's flextime-related information already sits; it is not a fifth figure.
+- **A future month can be skipped too** (e.g. the running month, before its end);
+  the balance only changes once the month end is reached, as before.
+- **SAP check:** "Cancel payout for this month" now adds the month to the list
+  instead of writing a +hours flextime correction, so the month is visibly "not paid
+  out" in the Timesheet and can be undone there. A skipped month is not due, so it is
+  never reported as missing. Older +hours corrections in existing data are left alone
+  (no migration) and still count as cancelling that month.

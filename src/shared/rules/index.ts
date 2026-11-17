@@ -20,13 +20,16 @@ export type { AbsenceByKind } from './absenceFigures'
 export { flextimeBalance, flextimeSeries } from './flextime'
 export {
   cleanPayouts,
+  cleanPayoutSkips,
   isPayoutMonth,
   isValidPayout,
+  monthPayout,
+  withPayoutSkip,
   payoutOfMonth,
   payoutsBetween,
   MAX_PAYOUT_HC
 } from './flextimePayout'
-export type { PayoutEvent } from './flextimePayout'
+export type { MonthPayout, PayoutEvent } from './flextimePayout'
 export {
   vacationSummary,
   vacationSummaryAt,

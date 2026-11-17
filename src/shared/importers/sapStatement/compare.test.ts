@@ -40,7 +40,12 @@ function matchingDays(): DayEntry[] {
 
 function appData(change: (days: DayEntry[]) => DayEntry[] = (d) => d): AppData {
   const data = withDays(testData(TODAY, [2026]), change(matchingDays()))
-  data.settings.flextime = { startBalanceHc: 1000, startDate: '2026-10-01', payouts: [] }
+  data.settings.flextime = {
+    startBalanceHc: 1000,
+    startDate: '2026-10-01',
+    payouts: [],
+    payoutSkips: []
+  }
   data.settings.vacation.entitlementHcPerYear = 15850
   data.adjustments.flextime = [
     { id: 'a1', date: '2026-10-29', hc: -500, note: 'Umbuchung' },

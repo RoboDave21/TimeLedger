@@ -16,7 +16,7 @@ import { OvertimeValue } from '../week/OvertimeValue'
 import styles from './MonthPanel.module.css'
 
 /** A figure label with a tooltip, reachable by keyboard. */
-function TipLabel({ tip, label }: { tip: ReactElement | string; label: string }) {
+export function TipLabel({ tip, label }: { tip: ReactElement | string; label: string }) {
   return (
     <Tooltip content={tip} describe={false}>
       <span className={styles.tipLabel} tabIndex={0}>

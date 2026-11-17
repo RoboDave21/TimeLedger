@@ -1,6 +1,7 @@
 /**
  * Settings > Flextime: start balance and start date, today's balance, the
- * monthly payout and HR corrections.
+ * monthly payout (rows, what they do in words, months without payout) and HR
+ * corrections.
  */
 import { HoursValue } from '@renderer/common'
 import { updateFlextimeSettings, useFlextimeBalance, useSettings } from '@renderer/data'
@@ -10,6 +11,8 @@ import { AdjustmentList } from '../parts/AdjustmentList'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
 import styles from '../parts/settings.module.css'
 import { PayoutList } from './flextime/PayoutList'
+import { PayoutSkips } from './flextime/PayoutSkips'
+import { PayoutSummary } from './flextime/PayoutSummary'
 
 /** Largest start balance that can be entered: 999 hours either way. */
 const MAX_BALANCE_HC = 99900
@@ -54,7 +57,16 @@ export function FlextimeSection() {
         hint={t('settings.flextime.payoutsHint')}
       >
         <PayoutList />
+        <PayoutSummary />
       </SettingsGroup>
+      {flextime.payouts.length > 0 && (
+        <SettingsGroup
+          title={t('settings.flextime.skipsTitle')}
+          hint={t('settings.flextime.skipsHint')}
+        >
+          <PayoutSkips />
+        </SettingsGroup>
+      )}
       <SettingsGroup
         title={t('settings.flextime.corrections')}
         hint={t('settings.flextime.correctionsHint')}

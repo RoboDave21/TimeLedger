@@ -34,7 +34,13 @@ export const timesheet = {
     bookMonth: 'Book {month}',
     nothingToBook: 'Nothing to book - no hours on projects in this month',
     targetTip:
-      'Scheduled hours. Vacation, flextime off, sick leave, doctor’s visits and public holidays are already deducted.'
+      'Scheduled hours. Vacation, flextime off, sick leave, doctor’s visits and public holidays are already deducted.',
+    payout: 'Payout at month end',
+    payoutTip:
+      'Your setting takes {hours} h off the flextime account at the end of every month (Settings > Flextime). If nothing was paid out this month, mark it here.',
+    payoutSkippedTip: 'Marked as not paid out: nothing is taken off at the end of this month.',
+    payoutSkip: 'Not paid out this month',
+    payoutUnskip: 'Paid out after all'
   },
   figures: {
     target: 'Target',

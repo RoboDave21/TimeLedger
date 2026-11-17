@@ -108,7 +108,20 @@ export const settings = {
     payoutHoursOf: 'Hours paid out per month',
     payoutPerMonth: 'per month',
     payoutAdd: 'Add row',
-    payoutRemove: 'Remove row'
+    payoutRemove: 'Remove row',
+    payoutSummary:
+      'From {month}, {hours} h are taken off the flextime account at the end of every month.',
+    payoutSummaryStop: 'From {month}, nothing is taken off.',
+    skipsTitle: 'Months without payout',
+    skipsHint:
+      'Nothing is taken off at the end of these months. You can also mark a month in the Timesheet, in the panel with the month’s figures.',
+    skipsEmpty: 'None.',
+    skipNotDeducted: '{hours} h not taken off',
+    skipNoPayout: 'No payout set for this month',
+    skipMonthOf: 'Month without payout',
+    skipYearOf: 'Year of the month without payout',
+    skipAdd: 'Add month',
+    skipRemove: 'Remove {month}: paid out after all'
   },
   vacation: {
     intro:

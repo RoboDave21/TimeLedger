@@ -278,7 +278,17 @@ equals the days shown. On top, in this order:
 4. **Overtime** - green plus / red minus.
 
 Days with time data only, see the four figures above. Below them, only when the month
-has any, one quiet clickable line **Uncredited time 0.84 h ›** (`UncreditedLink` from
+has any, one quiet clickable line **Uncredited time 0.84 h ›** (see below), and, only
+when the payout setting takes hours off at the end of this month (Settings > Flextime
+> Monthly payout), the line **Payout at month end −10 h** with a small text action
+**Not paid out this month** below it (`month/MonthPayoutLine.tsx`). A click adds the
+month to the months without payout (`setPayoutSkipped`, one undo step "No payout this
+month"): the line then shows the struck −10 h and 0 h, the action reads **Paid out
+after all** and undoes it. Tooltip on the label: the setting in words, or "Marked as
+not paid out". German: "Auszahlung am Monatsende", "Diesen Monat nicht ausgezahlt",
+"Doch ausgezahlt". Settings > Flextime lists the same months.
+
+The uncredited-time line (`UncreditedLink` from
 `@renderer/common`; muted text, dotted label, hover background; tooltip "Worked outside
 the frame time 06:45-19:00, not credited. Click to see the days."). It opens the list
 of days (`UncreditedDialog`): title "Uncredited time · November 2026", one sentence on
@@ -494,7 +504,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ useMonthModel.ts        week segments of the month, month summary (combineSegments), colours, week states
 │  ├ MonthPanel.tsx, MonthProjectList.tsx   "October by project"
 │  ├ MonthBookingFooter.tsx  "121 h of 162.7 h booked" / changed after booking, Book October
-│  └ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel (+ the Uncredited time line)
+│  ├ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel (+ the Uncredited time line)
+│  └ MonthPayoutLine.tsx     the month's flextime payout and its "not paid out this month" switch
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
 │  ├ useWeekModel.ts         narrow store subscription (own 7 days, week-level rows of both parts of a split week); segment summary, rest caps per day

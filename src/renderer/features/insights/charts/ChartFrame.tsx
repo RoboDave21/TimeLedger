@@ -2,7 +2,9 @@
  * Wrapper of every recharts chart on the screen: a fixed-height responsive
  * plot (hidden from screen readers) plus its text alternative, a visually
  * hidden table with the same numbers. Axis text, grid and label styling come
- * from Charts.module.css so all charts look alike.
+ * from Charts.module.css so all charts look alike. Several charts (panels
+ * stacked over the same columns) are drawn one below the other, each with
+ * its own height.
  */
 import type { ReactElement } from 'react'
 import { ResponsiveContainer } from 'recharts'
@@ -18,18 +20,23 @@ export interface ChartTable {
 export interface ChartFrameProps {
   table: ChartTable
   height?: number
-  /** One recharts chart element. */
-  children: ReactElement
+  /** One recharts chart element, or several stacked panels. */
+  children: ReactElement | ReactElement[]
+  /** Height of each panel when `children` is a list (instead of `height`). */
+  heights?: number[]
 }
 
-export function ChartFrame({ table, height = CHART_HEIGHT, children }: ChartFrameProps) {
+export function ChartFrame({ table, height = CHART_HEIGHT, heights, children }: ChartFrameProps) {
+  const charts = Array.isArray(children) ? children : [children]
   return (
     <div className={styles.frame}>
-      <div className={styles.plot} style={{ height }} aria-hidden>
-        <ResponsiveContainer width="100%" height="100%" debounce={50}>
-          {children}
-        </ResponsiveContainer>
-      </div>
+      {charts.map((chart, i) => (
+        <div key={i} className={styles.plot} style={{ height: heights?.[i] ?? height }} aria-hidden>
+          <ResponsiveContainer width="100%" height="100%" debounce={50}>
+            {chart}
+          </ResponsiveContainer>
+        </div>
+      ))}
       <table className="sr-only">
         <caption>{table.caption}</caption>
         <thead>

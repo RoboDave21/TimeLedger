@@ -201,8 +201,12 @@ Per period (`comparePeriod.ts`):
   covered (other amount, other date, no payout set) is shown as before.
 - **Missing payouts:** a month end inside the period where the setting deducts but
   SAP has no covering transfer is listed ("SAP hat für Oktober keine Auszahlung
-  gebucht", with the hint that SAP may still book it later). A flextime correction
-  of +payout on that date cancels it ("Durch eine Gleitzeit-Korrektur aufgehoben").
+  gebucht", with the hint that if SAP books it later the month can be marked as paid
+  out again in the Timesheet or in Settings). A month in **Monate ohne Auszahlung**
+  (`settings.flextime.payoutSkips`) is not due, so it is never listed (and a transfer
+  on its month end is not covered by the setting). An older flextime correction of
+  +payout on that date still cancels it ("Durch eine Gleitzeit-Korrektur
+  aufgehoben"); such corrections are left as they are.
 - The flextime balances compare as before: the app's balance includes the payout,
   SAP's the transfer, so a covered transfer agrees.
 - **Core-time violations:** each with whether TimeLedger shows its core-time hint
@@ -228,7 +232,7 @@ Per period (`comparePeriod.ts`):
 | **Arten aus SAP übernehmen** | the group of kind-only days (point 4) | changes only the kind of the intervals with the same start and end to SAP's on all those days; times, notes, project hours, absence and a taken-over value stay. One undo step "Take kinds from SAP", toast "Arten von 3 Tagen aus SAP übernommen" |
 | **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP). Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
 | **Als Gleitzeit-Korrektur übernehmen** | a transfer TimeLedger does not have and the payout setting does not cover | a flextime correction (Settings > Gleitzeit) with the transfer's date, amount and text |
-| **Auszahlung für diesen Monat aufheben** | a month end where the payout setting deducts and SAP booked nothing | a flextime correction of +payout on that month end, note "Monatliche Auszahlung Oktober 2026 von SAP nicht gebucht" (in the app language). Only that month; the setting stays. Undo step "Cancel monthly payout (SAP check)" |
+| **Auszahlung für diesen Monat aufheben** | a month end where the payout setting deducts and SAP booked nothing | adds that month to the months without payout (`payoutSkips`, `payoutSkipMonth`); the row then disappears. Only that month; the rows stay. Toast "Oktober 2026: keine Auszahlung in diesem Monat". Undo step "Cancel monthly payout (SAP check)" |
 | **Korrektur löschen** | a transfer covered by the payout setting that also has a correction of the same date and amount | deletes that correction. Undo step "Delete doubled flextime correction" |
 | **Als Startwert übernehmen** | balances block: the flextime balance before the period differs, or TimeLedger keeps none yet (before the flextime start) | after a confirm (it changes which days count): flextime start date = first day of the period, start balance = SAP's "GLZ-Saldo Vorperiode". Undo step "Take flextime start value from SAP" |
 | **Übertrag anpassen** | balances block: "Resturlaub am Ende" differs (`PeriodCheck.vacationFix`, `carryOverFix`) | after a confirm that names the vacation year, the old and new carry-over, SAP's value and the vacation year start (with "if SAP starts it on another day, change that first"): carry-over of the vacation year containing the period end += SAP - TimeLedger, so the remaining vacation at the period end equals SAP's. 0 removes the entry. Undo step "Adjust vacation carry-over (SAP check)", toast "Carry-over into the vacation year … is now … h". Not offered when SAP has no value (the row says "not in the file") or the values agree; when the needed carry-over would be beyond ±999 h, a quiet line says so and points to the entitlement and the vacation year start |

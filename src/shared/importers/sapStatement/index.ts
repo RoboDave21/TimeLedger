@@ -12,7 +12,7 @@ export {
   takeKindsEntry,
   takeAllKinds,
   transferCorrection,
-  payoutCancelCorrection,
+  payoutSkipMonth,
   carryOverFix
 } from './fixes'
 export { checkTransfers } from './payoutCheck'

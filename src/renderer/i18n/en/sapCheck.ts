@@ -98,7 +98,7 @@ export const sapCheck = {
     takeKinds: 'Kinds of {count} days taken from SAP',
     takeKindsOne: '{day}: kinds taken from SAP',
     takeTransfer: 'Flextime correction of {hours} h added on {day}',
-    cancelPayout: 'Payout of {month} cancelled with a correction of {hours} h',
+    cancelPayout: '{month}: no payout this month',
     removeCorrection: 'Flextime correction of {day} deleted',
     takeStartValue: 'Flextime now starts on {day} with {hours} h',
     adjustCarryOver: 'Carry-over into the vacation year {year} is now {hours} h'
@@ -184,10 +184,9 @@ export const sapCheck = {
     removeCorrection: 'Delete correction',
     missingPayout: 'SAP has booked no payout for {month}',
     missingPayoutHint:
-      'Your setting deducts {hours} h at this month end. SAP may still book it later - then delete the correction again.',
+      'Your setting deducts {hours} h at this month end. If SAP books it later, mark the month as paid out again in the Timesheet or in Settings.',
     cancelPayout: 'Cancel payout for this month',
-    cancelled: 'Cancelled by a flextime correction',
-    cancelNote: 'Monthly payout {month} not booked by SAP'
+    cancelled: 'Cancelled by a flextime correction'
   },
   coreTime: {
     title: 'Core-time violations',

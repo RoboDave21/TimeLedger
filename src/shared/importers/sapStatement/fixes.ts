@@ -79,14 +79,12 @@ export function transferCorrection(t: StatementTransfer): { date: IsoDate; hc: H
 
 /**
  * "Cancel the payout for this month": SAP booked no payout at a month end the
- * setting deducts, so a correction of +hours on that date undoes it for that
- * month only. The note is written by the screen (in the user's language).
+ * setting deducts, so that month ("YYYY-MM") goes into the skipped months
+ * (`payoutSkips`) and nothing is taken off at its end. Older data may still
+ * cancel a month with a +hours correction (`MissingPayout.cancelId`).
  */
-export function payoutCancelCorrection(
-  missing: MissingPayout,
-  note: string
-): { date: IsoDate; hc: Hc; note: string } {
-  return { date: missing.date, hc: missing.hc, note }
+export function payoutSkipMonth(missing: MissingPayout): string {
+  return missing.date.slice(0, 7)
 }
 
 /**

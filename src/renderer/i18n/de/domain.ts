@@ -98,6 +98,8 @@ export const undo: Messages['undo'] = {
   changeBooking: 'Buchungseinstellungen ändern',
   changeTimeRules: 'Zeitregeln ändern',
   changeFlextime: 'Gleitzeiteinstellungen ändern',
+  skipPayout: 'Keine Auszahlung in diesem Monat',
+  unskipPayout: 'Auszahlung in diesem Monat wieder abziehen',
   changeVacation: 'Urlaubseinstellungen ändern',
   changeTargets: 'Sollstunden ändern'
 }

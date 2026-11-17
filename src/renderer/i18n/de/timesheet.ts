@@ -36,7 +36,13 @@ export const timesheet: Messages['timesheet'] = {
     bookMonth: '{month} buchen',
     nothingToBook: 'Nichts zu buchen - in diesem Monat sind keine Stunden auf Projekten',
     targetTip:
-      'Geplante Stunden. Urlaub, Zeitausgleich, Krankenstand, Arztbesuche und Feiertage sind bereits abgezogen.'
+      'Geplante Stunden. Urlaub, Zeitausgleich, Krankenstand, Arztbesuche und Feiertage sind bereits abgezogen.',
+    payout: 'Auszahlung am Monatsende',
+    payoutTip:
+      'Deine Einstellung zieht am Ende jedes Monats {hours} h vom Gleitzeitkonto ab (Einstellungen > Gleitzeit). Wurde in diesem Monat nichts ausgezahlt, markier das hier.',
+    payoutSkippedTip: 'Als nicht ausgezahlt markiert: Am Ende dieses Monats wird nichts abgezogen.',
+    payoutSkip: 'Diesen Monat nicht ausgezahlt',
+    payoutUnskip: 'Doch ausgezahlt'
   },
   figures: {
     target: 'Soll',

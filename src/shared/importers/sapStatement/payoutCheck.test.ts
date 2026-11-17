@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { testData } from '../../demo'
 import type { AppData, StatementPeriod, StatementTransfer } from '../../types'
-import { payoutCancelCorrection } from './fixes'
+import { payoutSkipMonth } from './fixes'
 import { checkTransfers } from './payoutCheck'
 
 const TODAY = '2026-12-05'
@@ -32,7 +32,8 @@ function data(hcPerMonth = 1000): AppData {
   d.settings.flextime = {
     startBalanceHc: 0,
     startDate: '2026-01-01',
-    payouts: hcPerMonth > 0 ? [{ fromMonth: '2026-01', hcPerMonth }] : []
+    payouts: hcPerMonth > 0 ? [{ fromMonth: '2026-01', hcPerMonth }] : [],
+    payoutSkips: []
   }
   return d
 }
@@ -62,15 +63,29 @@ describe('flextime transfers against the monthly payout', () => {
     expect(none.missingPayouts).toEqual([])
   })
 
-  it('names a month end without a payout and finds the correction that cancels it', () => {
+  it('names a month end without a payout; the fix skips that month, which is then not reported', () => {
     const d = data()
     const r = checkTransfers(d, period([transfer('2026-10-31', -1000)]))
     expect(r.missingPayouts).toEqual([{ date: '2026-11-30', hc: 1000, cancelId: null }])
-    const fix = payoutCancelCorrection(r.missingPayouts[0]!, 'not booked')
-    expect(fix).toEqual({ date: '2026-11-30', hc: 1000, note: 'not booked' })
-    d.adjustments.flextime = [{ id: 'c1', ...fix }]
+    expect(payoutSkipMonth(r.missingPayouts[0]!)).toBe('2026-11')
+    d.settings.flextime.payoutSkips = ['2026-11']
     const after = checkTransfers(d, period([transfer('2026-10-31', -1000)]))
-    expect(after.missingPayouts).toEqual([{ date: '2026-11-30', hc: 1000, cancelId: 'c1' }])
+    expect(after.missingPayouts).toEqual([])
+    expect(after.transfers[0]!.byPayout).toBe(true)
+  })
+
+  it('an older +hours correction still counts as cancelling the payout', () => {
+    const d = data()
+    d.adjustments.flextime = [{ id: 'c1', date: '2026-11-30', hc: 1000, note: 'not booked' }]
+    const r = checkTransfers(d, period([transfer('2026-10-31', -1000)]))
+    expect(r.missingPayouts).toEqual([{ date: '2026-11-30', hc: 1000, cancelId: 'c1' }])
+  })
+
+  it('a transfer in a skipped month is not covered by the payout', () => {
+    const d = data()
+    d.settings.flextime.payoutSkips = ['2026-10']
+    const r = checkTransfers(d, period([transfer('2026-10-31', -1000)]))
+    expect(r.transfers[0]!.byPayout).toBe(false)
   })
 
   it('a covered transfer that was also taken over as a correction counts twice', () => {

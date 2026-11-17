@@ -143,10 +143,7 @@ export function useSapCommands(): SapCommands {
         Number(missing.date.slice(0, 4)),
         Number(missing.date.slice(5, 7))
       )
-      run(
-        () => cancelSapPayout(missing, t('sapCheck.transfers.cancelNote', { month })) !== '',
-        t('sapCheck.done.cancelPayout', { month, hours: fmt.signedHours(missing.hc) })
-      )
+      run(() => cancelSapPayout(missing), t('sapCheck.done.cancelPayout', { month }))
     },
 
     removeCorrection: (id, date) =>

@@ -1,4 +1,4 @@
-import { MAX_PAYOUT_HC, isPayoutMonth, isValidYearStart } from '@shared/rules'
+import { MAX_PAYOUT_HC, isPayoutMonth, isValidYearStart, withPayoutSkip } from '@shared/rules'
 import type {
   BookingSettings,
   FlextimePayout,
@@ -71,6 +71,28 @@ export function setFlextimePayouts(payouts: FlextimePayout[]): boolean {
     .map((p) => ({ fromMonth: p.fromMonth, hcPerMonth: p.hcPerMonth }))
     .sort((a, b) => (a.fromMonth < b.fromMonth ? -1 : 1))
   return updateFlextimeSettings({ payouts: sorted })
+}
+
+/**
+ * Marks one month ("YYYY-MM") as not paid out (`skipped`: nothing is taken off
+ * at its end) or as paid out again. One undo step.
+ */
+export function setPayoutSkipped(
+  month: string,
+  skipped: boolean,
+  label: UndoLabel = skipped ? 'skipPayout' : 'unskipPayout'
+): boolean {
+  if (!isPayoutMonth(month)) throw new Error(`Invalid month: ${month}`)
+  return updateSettings(
+    (s) => ({
+      ...s,
+      flextime: {
+        ...s.flextime,
+        payoutSkips: withPayoutSkip(s.flextime.payoutSkips, month, skipped)
+      }
+    }),
+    label
+  )
 }
 
 export function updateVacationSettings(patch: Partial<VacationSettings>): boolean {

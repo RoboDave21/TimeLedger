@@ -102,3 +102,30 @@ list as the Timesheet's month panel (same component, same numbers from
 before calling HR, not a figure he reads every day. A row opens the day in the
 Timesheet (no day panel from here: the Timesheet's panel state is not reachable from
 another feature).
+
+## 2026-11-17 - Overtime and flextime: two panels, two scales
+
+The owner found the overtime bars tiny: the one value axis went up to the flextime
+balance (~200 h in his data), so 6 h of overtime in a week was a thin line. The block
+is now two stacked panels over the same columns (same buckets, margins and axis
+width, so the columns line up): the balance line on top (about 50 % of the height),
+the overtime bars below with the x axis. Decisions:
+
+- **Bars:** their own axis, round hours via `hourTicks`, always with zero, at most 4
+  steps (the panel is low). When there are labelled negative bars, the domain gets a
+  few pixels' room below the lowest tick so the label under the bar never sits on the
+  x-axis text.
+- **Balance axis without zero when far from it** (`rangeTicks`): zero stays when the
+  values cross it or lie no farther from it than their spread (at least 10 h) - so at
+  most about half the panel is empty. A 150-190 h balance gets a 150-190 h axis
+  instead of being squeezed into the top fifth. The axis always spans at least 10 h,
+  so a balance moving by 1 h is not drawn as a cliff (the demo month, 6.4-7.5 h, keeps
+  0-8 h). Only a line may do this; bars still start at zero (docs/DESIGN.md).
+- **One tooltip:** both panels share a `syncId`, so hovering either marks the same
+  column in both; the tooltip with both values (balance first, as the panel order)
+  is drawn by the top panel only, the bottom panel shows just the column highlight.
+- **`charts/barLabel.ts` removed:** with the bars in their own panel no line point can
+  sit on a label; the label is now a plain above / below rule (`overtimeBarLabel.tsx`).
+- **Easy to adjust:** panel heights (136 / 132 px, total 268 px vs 240 before) and the
+  label room are constants at the top of `blocks/OvertimeFlextime.tsx`; the 10 h
+  minimum span is `rangeTicks`' third parameter.

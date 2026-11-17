@@ -78,3 +78,23 @@
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+.skipGrid {
+  grid-template-columns: 9rem minmax(0, 1fr) var(--control-h-sm);
+}
+
+/* A plain-words sentence under a list (what the payout rows do). */
+.summary {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Month + year selects and a button in one row, below a list (widths as in the payout rows). */
+.addRow {
+  display: grid;
+  grid-template-columns: 9rem 5.5rem auto;
+  justify-content: start;
+  gap: var(--space-2);
+  align-items: center;
+}
