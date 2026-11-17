@@ -152,3 +152,18 @@ round hours to minutes). Both forms may exist on one day; their hours add up and
 missing-hours note counts the intervals, so nothing is counted twice. When SAP's
 times or kinds are taken over and they hold the kind as clock time, a part-day
 absence of that kind gives way (`withoutReplacedAbsence`).
+
+## 2026-11-17 - Break rule confirmed by HR and by the SAP statement
+
+HR explained the rule in writing: after 6 h the system deducts a 30 min break; a
+break the employee stamps counts towards these 30 min (it is not added to them);
+no break on Fridays. That is exactly rules 4-5. The owner had read it as "the
+automatic 30 min plus the stamped break" - that is wrong, and the two HR examples
+are now test cases in `dayComputation.test.ts`.
+
+The email does not mention the break window. Checked against the owner's real SAP
+statement (April-October, planning chat, nothing stored): on all 99 Monday-Thursday
+days without absences SAP's break deduction equals the window rule; counting every
+gap as a break (no window) would be wrong on 8 days with an afternoon gap
+(e.g. 16:15-16:35 does not count). On all Fridays SAP deducted nothing. So the
+window stays.

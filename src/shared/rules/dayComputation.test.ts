@@ -26,6 +26,15 @@ describe('mandatory rule vectors (default settings)', () => {
       [iv('07:06', '11:47'), iv('12:07', '16:20'), iv('16:42', '19:14')],
       1103
     ],
+    // HR's explanation (2026-11): the stamped break counts towards the 30 min, it
+    // is not added to them - 6 h by 13:00, out 13:00-13:30 = 30 min break in total.
+    [
+      'HR example: stamped 30 min = the whole break',
+      THU,
+      [iv('07:00', '13:00'), iv('13:30', '16:00')],
+      850
+    ],
+    ['HR example: no stamped break, 6 h 30 min', THU, [iv('07:00', '13:30')], 600],
     ['Friday without break rule', FRI, [iv('07:47', '15:07')], 733],
     ['Friday frame cut', FRI, [iv('06:44', '12:02')], 528],
     [
@@ -39,7 +48,12 @@ describe('mandatory rule vectors (default settings)', () => {
       ],
       805
     ],
-    ['flextime not credited', MON, [iv('08:30', '09:14', 'flextime'), iv('09:14', '17:42', 'homeoffice')], 797],
+    [
+      'flextime not credited',
+      MON,
+      [iv('08:30', '09:14', 'flextime'), iv('09:14', '17:42', 'homeoffice')],
+      797
+    ],
     ['rounding half up', MON, [iv('07:33', '11:40'), iv('12:11', '16:32')], 847],
     ['only time beyond 6 h deductible', MON, [iv('07:00', '13:10')], 600],
     ['under 6 h, nothing deducted', MON, [iv('07:00', '12:00')], 500]
