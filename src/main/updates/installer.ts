@@ -36,8 +36,14 @@ async function get(): Promise<AppUpdater | null> {
     set({ status: 'off', version: '' })
     return null
   }
-  const { autoUpdater } = await import('electron-updater')
-  const u = autoUpdater
+  // Node's ESM loader cannot see electron-updater's `autoUpdater` (a getter on
+  // module.exports), so the named export is missing in the built app; the
+  // default export (module.exports) has it. Release 0.2.0 failed on this.
+  const mod = (await import('electron-updater')) as typeof import('electron-updater') & {
+    default?: typeof import('electron-updater')
+  }
+  const u = mod.default?.autoUpdater ?? mod.autoUpdater
+  if (!u) throw new Error('electron-updater has no autoUpdater')
   u.logger = { info: logUpdate, warn: logUpdate, error: logUpdate, debug: () => undefined }
   u.autoDownload = true
   u.autoInstallOnAppQuit = true
@@ -58,9 +64,10 @@ async function get(): Promise<AppUpdater | null> {
 
 /** One check (one at a time; a ready installer waits for its restart). */
 export async function checkInstaller(): Promise<UpdateLayerState> {
-  const u = await get()
-  if (!u || state.status === 'downloading' || state.status === 'ready') return state
+  if (state.status === 'downloading' || state.status === 'ready') return state
   try {
+    const u = await get()
+    if (!u) return state
     await u.checkForUpdates()
   } catch (err) {
     set({ status: 'error', version: '' })

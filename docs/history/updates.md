@@ -64,3 +64,14 @@ local test feed.
 `package.json` says 0.1.0. Proposal: the first release is **0.2.0** (an installer, since
 there is no release yet). Everything after it counts up the last number for a small
 change and the middle one for a bigger round; the build decides installer or not.
+
+## 2026-11-23 - electron-updater through its default export
+
+Release 0.2.0 could not check for updates: the built main process loads
+`electron-updater` with a native `import()`, and Node's ESM loader does not see
+its `autoUpdater` (a getter on `module.exports`), so the named export was
+`undefined` ("Cannot set properties of undefined (setting 'logger')"). It is now
+taken from the default export (module.exports). The installer check and the
+screen-files check also run independently now, so a failing installer check no
+longer stops the small update. 0.2.0 cannot update itself: it has to be replaced
+once by installing a newer installer by hand.

@@ -94,8 +94,13 @@ async function checkScreenFiles(): Promise<void> {
 export function checkForUpdates(): Promise<UpdateState> {
   if (checking) return checking
   checking = (async () => {
+    // Each layer on its own: a failing installer check must not stop the screen files.
     try {
       await checkInstaller()
+    } catch (err) {
+      logUpdate(err)
+    }
+    try {
       await checkScreenFiles()
     } catch (err) {
       logUpdate(err)
