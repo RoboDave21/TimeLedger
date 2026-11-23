@@ -173,11 +173,15 @@ answers:
   active.
 - The lists are UTF-16 on purpose (umlauts) - the import must read UTF-16 and UTF-8.
 
-Packages, in order:
-(b) AF sub-positions in the data model and screens (+ conversion, + archived search);
-(c) Import / Prüfen split and the project list import;
-(d) SAP bookings import (month or week + year asked, spread by worked hours, PSP
-    matched to project and sub-position, SAP replaces differing hours).
+Packages (b) AF sub-positions, (c) Import / Prüfen + project list import and
+(d) SAP bookings import are **committed (2026-11-23), not yet released**. The next
+release brings data format 2: the owner's 4 AF projects with full receivers are
+converted into project + sub-position on first start (backup first). Checked with
+his real files read-only: the lists give 954 new / 30 existing / 3 skipped; the SAP
+files parse to the right totals and periods. After the release he should: rename
+the converted sub-positions, set his default sub-positions in Settings, import the
+lists, then GFOS / SAP statements / SAP bookings for 2023-2026.
+Not tested by anyone: the real Electron file dialogs of both new imports.
 
 ## Later (the owner said "later")
 
