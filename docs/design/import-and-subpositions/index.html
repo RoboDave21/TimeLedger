@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Skizzen: Import, Prüfen, Unterpositionen</title>
+<link rel="stylesheet" href="sketch.css">
+<link rel="stylesheet" href="sketch-parts.css">
+</head>
+<body>
+<!-- Icons (simple line drawings, like the app's) -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v11M8 10l4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM10 14h7M14 11l3 3-3 3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-hour" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 10 7 10 18M17 3c0 5-10 7-10 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5l-2 2M4 13a8 8 0 0 0 14 5l2-2M4 4v4h4M20 20v-4h-4"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+</svg>
+
+<div class="page">
+<h1>Skizzen: Import und Prüfen getrennt, Projektliste, SAP-Buchungen, Unterpositionen</h1>
+<p class="intro">Statische Skizzen zum Anschauen - noch nichts davon ist gebaut. Alle Namen und Nummern sind
+erfunden. <span class="tag">NEU</span> und die gestrichelten Rahmen sind nur Markierungen für diese Skizze,
+nicht Teil der App.</p>
+
+<!-- ================= 1. Import / Prüfen ================= -->
+<section class="sketch">
+  <h2>1 &nbsp;Import und Prüfen getrennt</h2>
+  <p class="caption"><b>Import:</b> Hier holst du Daten in TimeLedger (Stempelzeiten, SAP-Buchungen, Projektliste, alte Excel). &nbsp;
+  <b>Prüfen:</b> Hier vergleichst du am Monatsende den SAP-Zeitnachweis mit TimeLedger.</p>
+
+  <div class="frame" id="s1-import">
+    <aside class="side" data-on="import" data-new="check"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Import</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs">
+          <span class="tab on">Zeiten aus GFOS</span>
+          <span class="tab mark">SAP-Buchungen</span>
+          <span class="tab mark">Projektliste</span>
+          <span class="tab">Alte Excel-Arbeitsmappe</span>
+        </div>
+        <div class="card"><div class="card-b paste">
+          <svg class="i big"><use href="#i-paste"/></svg>
+          <div class="paste-t">Zeiten aus GFOS einfügen</div>
+          <div class="muted">Markiere in GFOS die Buchungstabelle und kopiere sie. Füge sie dann hier ein:</div>
+          <div class="row" style="justify-content:center;margin-top:12px">
+            <span>Drück <span class="kbd">Strg</span> <span class="kbd">V</span></span><span class="muted">oder</span>
+            <span class="btn primary"><svg class="i sm"><use href="#i-paste"/></svg>Aus der Zwischenablage einfügen</span>
+          </div>
+          <div class="small" style="margin-top:12px;font-weight:500">Stattdessen in ein Textfeld einfügen</div>
+        </div></div>
+        <p class="small muted" style="margin-top:18px">Du willst eine Sicherung wiederherstellen? Das geht unter Einstellungen &gt; Daten. &nbsp; <b>Einstellungen &gt; Daten öffnen</b></p>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:18px"></div>
+
+  <div class="frame" id="s1-check">
+    <aside class="side" data-on="check" data-new="check"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Prüfen</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="card"><div class="card-b entry">
+          <svg class="i big"><use href="#i-checklist"/></svg>
+          <div>
+            <div class="entry-t">SAP-Zeitnachweis prüfen</div>
+            <div class="muted entry-x">Wähle den Zeitnachweis, den SAP am Monatsende schickt. TimeLedger zeigt Tag für Tag,
+            wo SAP mehr oder weniger angerechnet hat, und vergleicht Gleitzeit und Urlaub. Geändert wird nur, was du anklickst.</div>
+            <div class="row" style="margin-top:12px">
+              <span class="btn primary">Textdatei auswählen…</span>
+              <span class="btn ghost">Stattdessen Text einfügen</span>
+            </div>
+          </div>
+        </div></div>
+        <div style="height:150px"></div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="why">
+    <li>Zwei Einträge in der Seitenleiste: <b>Import</b> (füllt TimeLedger) und <b>Prüfen</b> (vergleicht, ändert nur auf Klick). So sieht man schon links, was man gerade tut.</li>
+    <li>Im Import bleiben die bekannten Reiter; dazu kommen <b>SAP-Buchungen</b> und <b>Projektliste</b>. „Prüfen“ hat (noch) keine Reiter - nur den SAP-Zeitnachweis, wie er heute aussieht.</li>
+  </ul>
+
+  <div class="thumbs">
+    <div>
+      <div class="thumb" id="s1-alt-wrap">
+        <div class="frame" id="s1-alt">
+          <aside class="side" data-on="import" data-hide="check"></aside>
+          <div class="main">
+            <div class="top"><span class="title">Import</span><span class="sp"></span><span class="chips"></span></div>
+            <div class="content">
+              <div class="tabs grouped">
+                <span class="grp">Daten übernehmen</span>
+                <span class="tab on">Zeiten aus GFOS</span>
+                <span class="tab">SAP-Buchungen</span>
+                <span class="tab">Projektliste</span>
+                <span class="tab">Alte Excel-Arbeitsmappe</span>
+                <span class="vsep"></span>
+                <span class="grp">Prüfen</span>
+                <span class="tab">SAP-Zeitnachweis</span>
+              </div>
+              <div class="card"><div class="card-b paste">
+                <svg class="i big"><use href="#i-paste"/></svg>
+                <div class="paste-t">Zeiten aus GFOS einfügen</div>
+                <div class="muted">Markiere in GFOS die Buchungstabelle und kopiere sie. Füge sie dann hier ein:</div>
+                <div class="row" style="justify-content:center;margin-top:12px"><span class="btn primary">Aus der Zwischenablage einfügen</span></div>
+              </div></div>
+              <div style="height:240px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="thumb-cap"><b>Alternative:</b> ein Bildschirm „Import“, die Reiter in zwei beschrifteten Gruppen. Spart einen
+      Eintrag links, aber Prüfen wirkt wie ein weiterer Import.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. Projektliste ================= -->
+<section class="sketch">
+  <h2>2 &nbsp;Projektliste importieren</h2>
+  <p class="caption">Hier holst du alle AG- und AF-Projekte aus den Listen-Dateien in TimeLedger - neue kommen archiviert dazu, deine bestehenden bleiben, wie sie sind.</p>
+
+  <div class="frame" id="s2-projectlist">
+    <aside class="side" data-on="import"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Import</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs">
+          <span class="tab">Zeiten aus GFOS</span><span class="tab">SAP-Buchungen</span>
+          <span class="tab on">Projektliste</span><span class="tab">Alte Excel-Arbeitsmappe</span>
+        </div>
+
+        <div class="step-label">Vorher: Dateien wählen</div>
+        <div class="card"><div class="card-b entry">
+          <svg class="i big"><use href="#i-file"/></svg>
+          <div>
+            <div class="entry-t">Projektliste importieren</div>
+            <div class="muted entry-x">Wähle die Textdateien mit deinen Projekten, z. B. die AG- und die AF-Liste - auch mehrere auf einmal.</div>
+            <div class="row" style="margin-top:12px">
+              <span class="btn primary">Dateien auswählen…</span>
+              <span class="btn ghost">Stattdessen Text einfügen</span>
+            </div>
+          </div>
+        </div></div>
+
+        <div class="step-label" style="margin-top:22px">Danach: Vorschau</div>
+        <div class="head2"><h3>AG-Projekte.txt, AF-Projekte.txt</h3><span class="sp"></span><span class="btn ghost">Andere Dateien auswählen</span></div>
+        <div class="card kv">
+          <div class="k">In den Dateien</div>
+          <div><span class="num">995</span> Projekte erkannt
+            <div class="sub">AG-Projekte.txt: 759 · AF-Projekte.txt: 236</div></div>
+
+          <div class="k">Neu</div>
+          <div><b class="num">978</b> Projekte - werden <b>archiviert</b> angelegt
+            <div class="sub">Du findest sie in Projekte über die Suche. Sobald ein Projekt Stunden bekommt, ist es wieder aktiv.</div>
+            <div class="row" style="margin-top:10px">
+              <span class="small muted">Kategorie für AG</span><span class="input sm select" style="width:150px">Angebote</span>
+              <span class="small muted" style="margin-left:14px">für AF</span><span class="input sm select" style="width:150px">Ausführung</span>
+            </div>
+            <div class="sub" style="margin-top:8px">AF-Projekte bekommen deine Unterpositionen: Anlagendesign, Layoutplanung.</div>
+          </div>
+
+          <div class="k">Schon vorhanden</div>
+          <div><b class="num">14</b> Projekte - bleiben, wie sie sind (Name, Empfänger, Kategorie)
+            <div class="sub">davon 3 mit oder ohne „M“ am Anfang gefunden</div>
+            <div class="disc" style="margin-top:6px"><svg class="i sm" style="transform:rotate(90deg)"><use href="#i-chev"/></svg>Zuordnung zeigen</div>
+            <table class="mini">
+              <tr><td class="mono">AG309901.012</td><td class="muted">aus der Liste ist dein</td><td class="mono">MAG309901.012</td><td>Pumpstation Süd</td></tr>
+              <tr><td class="mono">AG309907.003</td><td class="muted">aus der Liste ist dein</td><td class="mono">MAG309907.003</td><td>Kesselhaus Mitte</td></tr>
+              <tr><td class="mono">MAG309915.021</td><td class="muted">aus der Liste ist dein</td><td class="mono">AG309915.021</td><td>Netzanbindung Ost</td></tr>
+            </table>
+          </div>
+
+          <div class="k">Kleine Schreibfehler</div>
+          <div><span class="num">41</span> Zeilen mit Leerzeichen statt „_“ oder doppelten Leerzeichen - richtig gelesen
+            <div class="disc" style="margin-top:4px"><svg class="i sm"><use href="#i-chev"/></svg>Zeilen zeigen</div></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-h">4 Zeilen, die du dir ansehen solltest</div>
+          <table>
+            <tr><th style="width:70px">Zeile</th><th style="width:360px">In der Datei</th><th>Was passiert</th></tr>
+            <tr><td class="num muted">112</td><td class="mono">AG3099XX_007_Leitungsbau West</td>
+              <td><span class="badge">übersprungen</span> &nbsp;keine Projektnummer</td></tr>
+            <tr><td class="num muted">287</td><td class="mono">AG309930_015_Kläranlage Ost - Kopie</td>
+              <td><span class="badge">nicht doppelt angelegt</span> &nbsp;gleiche Nummer wie Zeile 284</td></tr>
+            <tr><td class="num muted">350</td><td class="mono">AG309941_002_Schachtbau Nord</td>
+              <td><span class="badge">beide angelegt</span> &nbsp;gleiche Nummer wie Zeile 344 „Schachtbau“, anderer Name</td></tr>
+            <tr><td class="num muted">512</td><td class="mono">AG3099_08_Speicher Süd</td>
+              <td><span class="badge">übersprungen</span> &nbsp;Nummer unvollständig</td></tr>
+          </table>
+        </div>
+
+        <div class="footer">
+          <span class="muted">Neue Projekte werden archiviert angelegt. Projekte, die du schon hast, bleiben, wie sie sind.</span>
+          <span class="sp"></span><span class="btn primary">978 Projekte übernehmen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Aufbau wie bei der alten Excel-Arbeitsmappe: erst Datei, dann eine Vorschau mit einer Zeile pro Thema, dann ein Knopf.</li>
+    <li>Nur die Zeilen, bei denen etwas Unerwartetes passiert, stehen in der Tabelle; reine Tippfehler (Leerzeichen statt „_“) liest die App selbst richtig und zählt sie nur.</li>
+  </ul>
+</section>
+
+<!-- ================= 3. SAP-Buchungen ================= -->
+<section class="sketch">
+  <h2>3 &nbsp;SAP-Buchungen importieren</h2>
+  <p class="caption">Hier übernimmst du, was du in einem Monat (oder einer Woche) in SAP gebucht hast - TimeLedger verteilt die Stunden auf die Wochen.</p>
+
+  <div class="frame" id="s3-sapbookings">
+    <aside class="side" data-on="import"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Import</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs">
+          <span class="tab">Zeiten aus GFOS</span><span class="tab on">SAP-Buchungen</span>
+          <span class="tab">Projektliste</span><span class="tab">Alte Excel-Arbeitsmappe</span>
+        </div>
+        <div class="head2"><h3>Buchungen_Okt_2026.TXT</h3><span class="muted small">7 Zeilen · 142,50 h</span><span class="sp"></span><span class="btn ghost">Andere Datei auswählen</span></div>
+
+        <div class="card kv">
+          <div class="k">Gebucht für</div>
+          <div><div class="row">
+              <span class="seg"><span class="on">Monat</span><span>Kalenderwoche</span></span>
+              <span class="input sm select" style="width:130px">Oktober</span>
+              <span class="input sm select" style="width:90px">2026</span>
+              <span class="small muted">aus dem Dateinamen erkannt - bitte prüfen</span>
+            </div>
+            <div class="sub">Bei „Kalenderwoche“: KW und Jahr; die Stunden kommen dann ganz in diese Woche.</div></div>
+
+          <div class="k">Ohne Projekt</div>
+          <div>
+            <table class="unknown">
+              <tr><td class="mono">AF309977.3.00.07</td><td class="n num">10,00 h</td>
+                <td><span class="seg"><span class="on">Projekt anlegen</span><span>Überspringen</span></span></td>
+                <td><span class="input sm" style="width:220px">Kühlturm Ost</span></td>
+                <td class="small muted">mit Unterposition Anlagendesign</td></tr>
+              <tr><td class="mono">AG309940.001</td><td class="n num">7,50 h</td>
+                <td><span class="seg"><span>Projekt anlegen</span><span class="on">Überspringen</span></span></td>
+                <td colspan="2" class="small muted">diese 7,50 h kommen nicht in TimeLedger</td></tr>
+            </table>
+          </div>
+
+          <div class="k">Schon eingetragen</div>
+          <div><div class="row">Im Oktober stehen schon <b class="num">16,50 h</b> auf Projekten.
+              <span class="seg" style="margin-left:8px"><span class="on">Behalten</span><span>Durch SAP ersetzen</span></span></div></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-h">So kommen die Stunden in die Wochen
+            <span class="small muted" style="font-weight:400">verteilt nach deinen Ist-Stunden · jede Zeile ergibt genau die SAP-Summe · als „Ganze Woche“</span></div>
+          <table class="spread">
+            <tr><th>Projekt</th>
+              <th class="n">KW 40<div class="thd">1. – 2. Okt</div></th>
+              <th class="n">KW 41<div class="thd">5. – 9. Okt</div></th>
+              <th class="n">KW 42<div class="thd">12. – 16. Okt</div></th>
+              <th class="n">KW 43<div class="thd">19. – 23. Okt</div></th>
+              <th class="n">KW 44<div class="thd">26. – 31. Okt</div></th>
+              <th class="n divl">SAP</th></tr>
+            <tr><td><div class="pl"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord <span class="sub-pos">· Anlagendesign</span><span class="mono subtle">AF309955.3.00.07</span></div></td>
+              <td class="n">4,71</td><td class="n">11,77</td><td class="n">8,84</td><td class="n">11,63</td><td class="n">11,05</td><td class="n ro divl">48,00</td></tr>
+            <tr><td><div class="pl"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord <span class="sub-pos">· Layoutplanung</span><span class="mono subtle">AF309955.3.00.05.02</span></div></td>
+              <td class="n">1,23</td><td class="n">3,06</td><td class="n">2,30</td><td class="n">3,03</td><td class="n">2,88</td><td class="n ro divl">12,50</td></tr>
+            <tr><td><div class="pl"><span class="dot" style="background:var(--p-green)"></span>Halle 7 Erweiterung <span class="sub-pos">· Anlagendesign</span><span class="mono subtle">AF309962.3.00.07</span></div></td>
+              <td class="n">3,55</td><td class="n">8,89</td><td class="n">6,68</td><td class="n">8,78</td><td class="n">8,35</td><td class="n ro divl">36,25</td></tr>
+            <tr><td><div class="pl"><span class="dot" style="background:var(--p-orange)"></span>Pumpstation Süd<span class="mono subtle">AG309901.012</span><span class="xs subtle">bei dir MAG309901.012</span></div></td>
+              <td class="n">1,84</td><td class="n">4,60</td><td class="n">3,45</td><td class="n">4,54</td><td class="n">4,32</td><td class="n ro divl">18,75</td></tr>
+            <tr><td><div class="pl"><span class="dot" style="background:var(--p-orange)"></span>Filteranlage West<span class="mono subtle">AG309918.004</span><span class="badge">archiviert, wird aktiv</span></div></td>
+              <td class="n">0,93</td><td class="n">2,33</td><td class="n">1,75</td><td class="n">2,30</td><td class="n">2,19</td><td class="n ro divl">9,50</td></tr>
+            <tr><td><div class="pl"><span class="dot" style="background:var(--p-violet)"></span>Kühlturm Ost <span class="sub-pos">· Anlagendesign</span><span class="mono subtle">AF309977.3.00.07</span><span class="badge accent">neu</span></div></td>
+              <td class="n">0,98</td><td class="n">2,45</td><td class="n">1,84</td><td class="n">2,42</td><td class="n">2,31</td><td class="n ro divl">10,00</td></tr>
+            <tr class="existing"><td><div class="pl"><span class="dot" style="background:var(--p-grey)"></span>Meetings<span class="mono subtle">4711</span><span class="xs subtle">schon eingetragen, bleibt</span></div></td>
+              <td class="n">1,00</td><td class="n">4,00</td><td class="n">6,50</td><td class="n">3,00</td><td class="n">2,00</td><td class="n ro divl">16,50</td></tr>
+            <tr class="sum first"><td class="lbl">Auf Projekten</td>
+              <td class="n">14,24</td><td class="n">37,10</td><td class="n"><span class="overcell">31,36 <span class="over"><svg class="i sm"><use href="#i-alert"/></svg>0,36 über</span></span></td><td class="n">35,70</td><td class="n">33,10</td><td class="n divl"><b>151,50</b></td></tr>
+            <tr class="sum"><td class="lbl">Ist</td>
+              <td class="n">16,50</td><td class="n">41,25</td><td class="n">31,00</td><td class="n">40,75</td><td class="n">38,75</td><td class="n divl">168,25</td></tr>
+            <tr class="sum rest"><td class="lbl">Rest, bleibt auf Kostenstelle</td>
+              <td class="n">2,26</td><td class="n">4,15</td><td class="n">–</td><td class="n">5,05</td><td class="n">5,65</td><td class="n divl">16,75</td></tr>
+          </table>
+        </div>
+        <p class="small muted" style="margin:8px 2px 0">KW 42 hätte mehr auf Projekten als gearbeitet - wegen der schon eingetragenen Meetings. Nach dem Übernehmen in der Stundenerfassung ausgleichen, oder oben „Durch SAP ersetzen“ wählen.</p>
+
+        <div class="footer">
+          <span class="check on"></span><span>Als in SAP gebucht markieren <span class="muted">- sie stehen ja schon in SAP</span></span>
+          <span class="sp"></span><span class="btn primary">135,00 h übernehmen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Monat oder KW fragt die App jedes Mal - vorausgefüllt, wenn sie es im Dateinamen oder Buchungstext erkennt.</li>
+    <li>Ein Wochenanteil bekommt so viel, wie du in ihm gearbeitet hast (Ist): KW 40 hat nur 2 Tage, also wenig. Gerundet wird so, dass keine Hundertstel verloren gehen - jede Zeile ergibt genau die SAP-Summe.</li>
+    <li>Rot (gefüllt) wie in der Stundenerfassung nur, wenn eine Woche mehr auf Projekten hätte als gearbeitet.</li>
+  </ul>
+</section>
+
+<!-- ================= 4. Unterpositionen ================= -->
+<section class="sketch">
+  <h2>4a &nbsp;Unterpositionen: Einstellungen</h2>
+  <p class="caption">Hier legst du einmal fest, welche Unterpositionen jedes neue AF-Projekt bekommt.</p>
+
+  <div class="frame" id="s4a-settings">
+    <aside class="side" data-on="settings"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Einstellungen</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content settings">
+        <nav class="snav">
+          <span><svg class="i"><use href="#i-user"/></svg>Profil</span>
+          <span><svg class="i"><use href="#i-cal"/></svg>Arbeitszeit</span>
+          <span><svg class="i"><use href="#i-clock"/></svg>Zeitregeln</span>
+          <span><svg class="i"><use href="#i-hour"/></svg>Gleitzeit</span>
+          <span><svg class="i"><use href="#i-sun"/></svg>Urlaub</span>
+          <span><svg class="i"><use href="#i-flag"/></svg>Feiertage</span>
+          <span><svg class="i"><use href="#i-book"/></svg>SAP-Buchungsformat</span>
+          <span class="on mark"><svg class="i"><use href="#i-layers"/></svg>Unterpositionen</span>
+          <span><svg class="i"><use href="#i-palette"/></svg>Darstellung</span>
+          <span><svg class="i"><use href="#i-db"/></svg>Daten</span>
+          <span><svg class="i"><use href="#i-refresh"/></svg>Updates</span>
+        </nav>
+        <div class="sbody">
+          <h3 class="sh">Unterpositionen</h3>
+          <p class="muted sx">In SAP buchst du AF-Projekte nicht auf das Projekt selbst, sondern auf Unterpositionen.
+          Diese Unterpositionen bekommt jedes neue AF-Projekt. In Projekte kannst du einem Projekt weitere hinzufügen.</p>
+
+          <div class="field"><div class="fl">Gilt für Projekte, deren Empfänger beginnt mit</div>
+            <span class="input" style="width:90px">AF</span></div>
+
+          <div class="fl" style="margin-top:18px">Deine Unterpositionen</div>
+          <div class="sublist">
+            <div class="slh"><span>Name</span><span>Endung</span><span>So sieht der Empfänger aus</span><span></span></div>
+            <div class="slr"><span class="input">Anlagendesign</span><span class="input mono">.3.00.07</span><span class="mono muted">AF309955<b>.3.00.07</b></span><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+            <div class="slr"><span class="input">Layoutplanung</span><span class="input mono">.3.00.05.02</span><span class="mono muted">AF309955<b>.3.00.05.02</b></span><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+          </div>
+          <span class="btn sm" style="margin-top:8px"><svg class="i sm"><use href="#i-plus"/></svg>Unterposition hinzufügen</span>
+          <div class="hint">Die Endung steht in SAP hinter der Projektnummer und beginnt mit einem Punkt. Sie ist bei all deinen AF-Projekten gleich.</div>
+
+          <div class="quiet-line"><svg class="i sm"><use href="#i-layers"/></svg>4 deiner AF-Projekte haben noch keine Unterpositionen.
+            <span class="btn sm">Ihnen diese Unterpositionen geben</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:36px">4b &nbsp;Unterpositionen: Projekte</h2>
+  <p class="caption">Hier siehst du jedes AF-Projekt mit seinen Unterpositionen und deren Stunden; AG-Projekte bleiben eine Zeile.</p>
+  <div class="frame" id="s4b-projects">
+    <aside class="side" data-on="projects"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Projekte</span>
+        <span class="input sm ph" style="width:190px"><svg class="i sm" style="margin-right:6px"><use href="#i-search"/></svg>Name, Empfänger</span>
+        <span class="seg"><span class="on">Aktiv</span><span>Archiviert</span><span>Alle</span></span>
+        <span class="btn sm"><svg class="i sm"><use href="#i-filter"/></svg></span>
+        <span class="btn sm primary"><svg class="i sm"><use href="#i-plus"/></svg>Neues Projekt</span>
+        <span class="sp"></span><span class="chips"></span></div>
+      <div class="content" style="padding-top:12px">
+        <table class="plist">
+          <tr><th>Name ↑</th><th>Empfänger</th><th class="n">Stunden</th><th>Zuletzt</th></tr>
+          <tr class="grp"><td colspan="4"><svg class="i sm"><use href="#i-down"/></svg><span class="dot" style="background:var(--p-grey)"></span><b>Kostenstelle</b> <span class="muted small">2 Projekte</span></td></tr>
+          <tr><td><div class="pl"><span class="dot" style="background:var(--p-grey)"></span>Meetings</div></td><td class="mono">4711</td><td class="n">27,00</td><td>12. Nov 2026</td></tr>
+          <tr><td><div class="pl"><span class="dot" style="background:var(--p-grey)"></span>Schulung</div></td><td class="mono">4711</td><td class="n">7,50</td><td>10. Nov 2026</td></tr>
+          <tr class="grp"><td colspan="4"><svg class="i sm"><use href="#i-down"/></svg><span class="dot" style="background:var(--p-teal)"></span><b>Ausführung</b> <span class="muted small">3 Projekte</span></td></tr>
+          <tr class="haspos"><td><div class="pl"><span class="dot" style="background:var(--p-green)"></span>Halle 7 Erweiterung</div></td><td class="mono">AF309962</td><td class="n">51,75</td><td>13. Nov 2026</td></tr>
+          <tr class="subrow"><td><div class="pl">Anlagendesign</div></td><td class="mono"><span class="subtle">AF309962</span>.3.00.07</td><td class="n">51,75</td><td>13. Nov 2026</td></tr>
+          <tr class="subrow"><td><div class="pl">Layoutplanung</div></td><td class="mono"><span class="subtle">AF309962</span>.3.00.05.02</td><td class="n subtle">–</td><td class="subtle">nie</td></tr>
+          <tr class="haspos"><td><div class="pl"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord</div></td><td class="mono">AF309955</td><td class="n">78,00</td><td>12. Nov 2026</td></tr>
+          <tr class="subrow"><td><div class="pl">Anlagendesign</div></td><td class="mono"><span class="subtle">AF309955</span>.3.00.07</td><td class="n">61,00</td><td>12. Nov 2026</td></tr>
+          <tr class="subrow"><td><div class="pl">Layoutplanung</div></td><td class="mono"><span class="subtle">AF309955</span>.3.00.05.02</td><td class="n">17,00</td><td>11. Nov 2026</td></tr>
+          <tr class="subrow"><td><div class="pl">Inbetriebnahme</div></td><td class="mono"><span class="subtle">AF309955</span>.3.00.09</td><td class="n subtle">–</td><td class="subtle">nie</td></tr>
+          <tr class="haspos"><td><div class="pl"><span class="dot" style="background:var(--p-violet)"></span>Kühlturm Ost</div></td><td class="mono">AF309977</td><td class="n">10,00</td><td>30. Okt 2026</td></tr>
+          <tr class="subrow"><td><div class="pl">Anlagendesign</div></td><td class="mono"><span class="subtle">AF309977</span>.3.00.07</td><td class="n">10,00</td><td>30. Okt 2026</td></tr>
+          <tr class="subrow"><td><div class="pl">Layoutplanung</div></td><td class="mono"><span class="subtle">AF309977</span>.3.00.05.02</td><td class="n subtle">–</td><td class="subtle">nie</td></tr>
+          <tr class="grp"><td colspan="4"><svg class="i sm"><use href="#i-down"/></svg><span class="dot" style="background:var(--p-orange)"></span><b>Angebote</b> <span class="muted small">2 Projekte</span></td></tr>
+          <tr><td><div class="pl"><span class="dot" style="background:var(--p-orange)"></span>Filteranlage West</div></td><td class="mono">AG309918.004</td><td class="n">9,50</td><td>30. Okt 2026</td></tr>
+          <tr><td><div class="pl"><span class="dot" style="background:var(--p-orange)"></span>Pumpstation Süd</div></td><td class="mono">MAG309901.012</td><td class="n">22,75</td><td>13. Nov 2026</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:36px">4c &nbsp;Unterpositionen: Projekt bearbeiten</h2>
+  <p class="caption">Hier gibst du einem einzelnen AF-Projekt eine weitere Unterposition oder benennst eine um.</p>
+  <div class="frame" id="s4c-dialog">
+    <aside class="side" data-on="projects"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Projekte</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content" style="height:640px"></div>
+    </div>
+    <div class="backdrop"></div>
+    <div class="modal">
+      <div class="mh">Projekt bearbeiten<span class="sp"></span><svg class="i"><use href="#i-x"/></svg></div>
+      <div class="mb">
+        <div class="fl">Name</div><span class="input focus" style="width:100%">Kühlwasser Nord</span>
+        <div class="two">
+          <div><div class="fl">Empfänger</div><span class="input mono" style="width:100%">AF309955</span>
+            <div class="hint">PSP-Element des Projekts, ohne Unterposition.</div></div>
+          <div><div class="fl">Kategorie</div><span class="input select" style="width:100%">Ausführung</span></div>
+        </div>
+        <div class="fl">Farbe</div>
+        <div class="row"><span class="cbtn"><span class="dot" style="background:var(--p-teal);width:14px;height:14px"></span></span><span class="muted">Wie Kategorie</span></div>
+
+        <div class="fl" style="margin-top:16px">Unterpositionen</div>
+        <div class="sublist dlg">
+          <div class="slr"><span class="input">Anlagendesign</span><span class="input mono">.3.00.07</span><span class="small muted num">61,00 h</span><span class="ib dis" title="Hat Stunden"><svg class="i"><use href="#i-x"/></svg></span></div>
+          <div class="slr"><span class="input">Layoutplanung</span><span class="input mono">.3.00.05.02</span><span class="small muted num">17,00 h</span><span class="ib dis"><svg class="i"><use href="#i-x"/></svg></span></div>
+          <div class="slr"><span class="input">Inbetriebnahme</span><span class="input mono">.3.00.09</span><span class="small subtle">nur hier</span><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+        </div>
+        <span class="btn sm" style="margin-top:8px"><svg class="i sm"><use href="#i-plus"/></svg>Unterposition hinzufügen</span>
+        <div class="hint">Gebucht wird auf Empfänger + Endung, z. B. <span class="mono">AF309955.3.00.07</span>. Eine Unterposition mit Stunden kann nicht entfernt werden.</div>
+      </div>
+      <div class="mf"><span class="btn">Abbrechen</span><span class="btn primary">Speichern</span></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:36px">4d &nbsp;Unterpositionen: Stundenerfassung</h2>
+  <p class="caption">Hier verteilst du deine Stunden - bei AF-Projekten gleich auf die richtige Unterposition.</p>
+  <div class="frame" id="s4d-timesheet">
+    <aside class="side" data-on="timesheet"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Stundenerfassung</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="weekcard">
+          <div class="wh"><svg class="i sm"><use href="#i-down"/></svg><b>KW 46</b><span class="muted">9. – 13. Nov</span><span class="sp"></span><svg class="i"><use href="#i-dots"/></svg></div>
+          <table class="grid">
+            <tr class="hd"><td class="lab"></td><td>Mo 9.</td><td>Di 10.</td><td>Mi 11.</td><td>Do 12.</td><td>Fr 13.</td><td class="ww">Ganze<br>Woche</td><td class="tot">Summe</td></tr>
+            <tr class="hd fig"><td class="lab">Ist</td><td class="big">9,42</td><td class="big">9,28</td><td class="big">8,92</td><td class="big">8,7</td><td class="big">5,15</td><td class="ww"></td><td class="tot big">41,47</td></tr>
+            <tr class="hd fig"><td class="lab">Überstunden</td><td class="pos">+0,92</td><td class="pos">+0,78</td><td class="pos">+0,42</td><td class="pos">+0,2</td><td class="pos">+0,65</td><td class="ww"></td><td class="tot pos">+2,97</td></tr>
+            <tr class="hd fig last"><td class="lab">Auf Projekten</td>
+              <td><span class="mb2"><i style="width:96%"></i></span></td><td><span class="mb2"><i style="width:97%"></i></span></td><td><span class="mb2"><i style="width:84%"></i></span></td><td><span class="mb2"><i style="width:98%"></i></span></td><td><span class="mb2"><i style="width:97%"></i></span></td><td class="ww"></td><td class="tot">94 %</td></tr>
+            <tr class="pr"><td class="lab"><div class="pl"><span class="dot" style="background:var(--p-green)"></span>Halle 7 Erweiterung <span class="sub-pos">· Anlagendesign</span></div></td><td>3</td><td></td><td>4</td><td>4,5</td><td>4</td><td class="ww"></td><td class="tot">15,5</td></tr>
+            <tr class="pr"><td class="lab"><div class="pl"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord <span class="sub-pos">· Anlagendesign</span></div></td><td>5,5</td><td>4,5</td><td></td><td>3</td><td></td><td class="ww"></td><td class="tot">13</td></tr>
+            <tr class="pr"><td class="lab"><div class="pl"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord <span class="sub-pos">· Layoutplanung</span></div></td><td></td><td>2</td><td>2,5</td><td></td><td></td><td class="ww"></td><td class="tot">4,5</td></tr>
+            <tr class="pr"><td class="lab"><div class="pl"><span class="dot" style="background:var(--p-orange)"></span>Pumpstation Süd</div></td><td></td><td>2</td><td></td><td>1</td><td>1</td><td class="ww"></td><td class="tot">4</td></tr>
+            <tr class="pr"><td class="lab"><div class="pl"><span class="dot" style="background:var(--p-grey)"></span>Meetings</div></td><td>0,5</td><td>0,5</td><td>1</td><td></td><td></td><td class="ww"></td><td class="tot">2</td></tr>
+            <tr class="rest"><td class="lab">Rest, bleibt auf Kostenstelle</td><td>0,42</td><td>0,28</td><td>1,42</td><td>0,2</td><td>0,15</td><td class="ww"></td><td class="tot">2,47</td></tr>
+          </table>
+          <div class="addrow"><span class="btn sm ghost on"><svg class="i sm"><use href="#i-plus"/></svg>Projekt hinzufügen</span></div>
+          <div style="height:330px"></div>
+
+          <div class="picker">
+            <div class="ps"><svg class="i sm"><use href="#i-search"/></svg><span class="subtle">Name oder Empfänger suchen…</span></div>
+            <div class="pg">Zuletzt verwendet</div>
+            <div class="pi"><span class="dot" style="background:var(--p-green)"></span>Halle 7 Erweiterung <span class="sub-pos">· Layoutplanung</span><span class="sp"></span><span class="mono subtle">AF309962.3.00.05.02</span></div>
+            <div class="pi"><span class="dot" style="background:var(--p-violet)"></span>Kühlturm Ost <span class="sub-pos">· Anlagendesign</span><span class="sp"></span><span class="mono subtle">AF309977.3.00.07</span></div>
+            <div class="pi"><span class="dot" style="background:var(--p-grey)"></span>Schulung<span class="sp"></span><span class="mono subtle">4711</span></div>
+            <div class="pg">Ausführung</div>
+            <div class="pp"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord<span class="sp"></span><span class="mono subtle">AF309955</span></div>
+            <div class="pi in hl">Inbetriebnahme<span class="sp"></span><span class="mono subtle">.3.00.09</span></div>
+            <div class="pp"><span class="dot" style="background:var(--p-violet)"></span>Kühlturm Ost<span class="sp"></span><span class="mono subtle">AF309977</span></div>
+            <div class="pi in">Layoutplanung<span class="sp"></span><span class="mono subtle">.3.00.05.02</span></div>
+            <div class="pg">Angebote</div>
+            <div class="pi"><span class="dot" style="background:var(--p-orange)"></span>Filteranlage West<span class="sp"></span><span class="mono subtle">AG309918.004</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Eine Zeile pro Unterposition. Der Name der Unterposition steht klein und grau hinter dem Projektnamen - ein AG-Projekt sieht aus wie heute.</li>
+    <li>In „Projekt hinzufügen“ stehen die Unterpositionen eingerückt unter ihrem AF-Projekt; gewählt wird immer eine Unterposition. Suchen geht auch nach ihr („kühl lay“). Was in der Woche schon eine Zeile hat, fehlt in der Liste (wie heute). Ein AF-Projekt mit nur einer Unterposition ist eine einzige Zeile.</li>
+    <li>Die Monatsübersicht rechts (hier weggelassen) zählt weiter pro Projekt.</li>
+  </ul>
+
+  <h2 style="margin-top:36px">4e &nbsp;Unterpositionen: SAP-Buchung</h2>
+  <p class="caption">Hier kopierst du die Zeilen für SAP - der Empfänger ist bei AF-Projekten gleich die volle Unterposition.</p>
+  <div class="frame" id="s4e-booking">
+    <aside class="side" data-on="booking"></aside>
+    <div class="main">
+      <div class="top"><span class="title">SAP-Buchung</span><span class="seg"><span class="on">Monat</span><span>Woche</span><span>Tag</span><span>Freier Zeitraum</span></span>
+        <span class="muted" style="margin-left:10px">‹ &nbsp; <b style="color:var(--color-text)">November 2026</b> &nbsp; ›</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="head2"><h3 style="font-size:20px">November 2026</h3><span class="badge">Nicht gebucht</span></div>
+        <div class="card">
+          <table class="btable">
+            <tr><th style="width:24px"></th><th>Name</th><th>SendStelle</th><th>SLstArt</th><th><span class="mark">Empfänger-PSP-Element</span></th><th class="n">Menge</th><th>ME</th><th>PersNr</th><th>Text</th></tr>
+            <tr><td class="subtle">›</td><td>Meetings</td><td>4711</td><td>4711</td><td>4711</td><td class="n">2</td><td>h</td><td>1234</td><td>Doe: November 2026 - Meetings</td></tr>
+            <tr><td class="subtle">›</td><td>Halle 7 Erweiterung <span class="sub-pos">· Anlagendesign</span></td><td>4711</td><td>4711</td><td>AF309962.3.00.07</td><td class="n">15,5</td><td>h</td><td>1234</td><td>Doe: November 2026</td></tr>
+            <tr><td class="subtle">›</td><td>Kühlwasser Nord <span class="sub-pos">· Anlagendesign</span></td><td>4711</td><td>4711</td><td>AF309955.3.00.07</td><td class="n">13</td><td>h</td><td>1234</td><td>Doe: November 2026</td></tr>
+            <tr><td class="subtle">›</td><td>Kühlwasser Nord <span class="sub-pos">· Layoutplanung</span></td><td>4711</td><td>4711</td><td>AF309955.3.00.05.02</td><td class="n">4,5</td><td>h</td><td>1234</td><td>Doe: November 2026</td></tr>
+            <tr><td class="subtle">›</td><td>Pumpstation Süd</td><td>4711</td><td>4711</td><td>MAG309901.012</td><td class="n">4</td><td>h</td><td>1234</td><td>Doe: November 2026</td></tr>
+            <tr class="total"><td></td><td><b>Summe</b></td><td></td><td></td><td></td><td class="n"><b>39</b></td><td></td><td></td><td></td></tr>
+          </table>
+          <div class="bfoot"><span class="sp"></span><span class="btn">Als gebucht markieren</span><span class="btn primary"><svg class="i sm"><use href="#i-copy"/></svg>Für SAP kopieren</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Eine SAP-Zeile pro Unterposition; der Empfänger ist Projektnummer + Endung. Sonst ändert sich an der SAP-Buchung nichts.</li>
+  </ul>
+</section>
+</div>
+
+<script src="sketch.js"></script>
+</body>
+</html>
