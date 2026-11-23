@@ -70,6 +70,27 @@ seen: the icon on the installer / exe (needs `npm run dist`, see "Later").
   off by 0,01 h. Computing it from minutes would change the month panel, Insights and
   SAP check figures (SAP also sums per day). Left as it is unless the owner minds.
 
+### 4. Updates and releases (started 2026-11-23)
+
+Settings > Updates and automatic updates from GitHub, built like the owner's Drafting
+Tool (`C:\Users\David Grbic\coding\Programs\drafting-tool`: `electron/updater.js`,
+`.github/workflows/release.yml`, `docs/testing-desktop.md`). The owner sets up the
+GitHub side step by step with the planning chat (private releases repository, two
+keys as repository secrets); keys are never printed, logged or committed.
+
+### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
+
+The owner will send, for 2023-2026: GFOS hours copied with Ctrl+A / Ctrl+V into a
+text file, a Markdown file and an Excel file (so we see what GFOS really gives out,
+we have no access to it); SAP credited / recorded hours (2026 we have already); and the
+hours he booked to projects. Goal: anyone who never used the old Excel workbook can
+start TimeLedger from these sources. He will also send two text files with all offer
+("Angebot") and execution ("Ausführung") projects to include in TimeLedger.
+**Company data:** these files go to `private/` (git-ignored) only. Real project names
+and PSP elements must never land in tracked files, tests or demo data - "include in
+TimeLedger" means an import into the user's data folder (e.g. a project-list import),
+not a list in the code. Wait for the files before planning.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
