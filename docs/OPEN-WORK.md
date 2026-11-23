@@ -95,6 +95,22 @@ and PSP elements must never land in tracked files, tests or demo data - "include
 TimeLedger" means an import into the user's data folder (e.g. a project-list import),
 not a list in the code. Wait for the files before planning.
 
+First samples (2026-11-23, `private/stunden_GFOS_SAP/`, one month each):
+- **GFOS:** `.txt` and `.md` are byte-identical (tab-separated lines: date, ..., line
+  no., from, to, name, weekday, note such as "Homeoffice"); the `.xlsx` loses leading
+  zeros and turns times into dates - use the text. The existing GFOS paste parser
+  already reads the `.txt` completely (only a stray "ui-button" line is skipped).
+  GFOS has **stampings only**: days without stampings (vacation, sick, flextime day)
+  carry no absence kind - that has to come from the SAP time statements.
+- **SAP booked hours** (`.TXT`; the `.XLS` is the same tab text with another
+  extension): one line per PSP element with **the month's total hours** (unit `H`,
+  older `STD`, German decimal comma), personnel number, a free booking text and an
+  EUR amount (not needed). No days or weeks, no project names - names come from the
+  owner's project lists, matched by PSP element. The month is only in the file name
+  and the free text, so an import must let the user confirm the month.
+- Asked the owner: can GFOS show a whole year at once; can SAP give the bookings per
+  day (a CATS time sheet report) instead of month totals; are the project lists coming.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
