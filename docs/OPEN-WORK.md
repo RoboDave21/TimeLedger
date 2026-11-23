@@ -5,7 +5,7 @@ for and what is still open, in the order to do it. **Implementing sub-chats do n
 need it** - it is for the chat that plans, briefs and reviews. Keep it current: remove
 an item when it is committed, add what the owner asks for.
 
-Last updated: 2026-11-14 (evening).
+Last updated: 2026-11-23.
 
 ## How the work is organised
 
@@ -70,13 +70,17 @@ seen: the icon on the installer / exe (needs `npm run dist`, see "Later").
   off by 0,01 h. Computing it from minutes would change the month panel, Insights and
   SAP check figures (SAP also sums per day). Left as it is unless the owner minds.
 
-### 4. Updates and releases (started 2026-11-23)
+### 4. Updates and releases - working since 2026-11-23
 
-Settings > Updates and automatic updates from GitHub, built like the owner's Drafting
-Tool (`C:\Users\David Grbic\coding\Programs\drafting-tool`: `electron/updater.js`,
-`.github/workflows/release.yml`, `docs/testing-desktop.md`). The owner sets up the
-GitHub side step by step with the planning chat (private releases repository, two
-keys as repository secrets); keys are never printed, logged or committed.
+Built like the owner's Drafting Tool; how to release: `docs/RELEASING.md`. GitHub is
+set up (private `RoboDave21/timeledger-releases`, secrets `TIMELEDGER_RELEASES_WRITE`
+/ `TIMELEDGER_RELEASES_READ`; the push key now has the workflow permission). The owner
+runs the installed app (0.2.3) with his data in `Documents\TimeLedger`; the desktop
+test shortcut keeps its own copy in `.dev-data`. Verified in the installed app: the
+check and an automatic **installer** update (0.2.2 -> 0.2.3). **Not yet seen in the
+installed app: a small screen-files-only update** - watch the next release that only
+changes the UI (`update.log` in `%APPDATA%\TimeLedger`). A release only when the owner
+says so.
 
 ### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
 
