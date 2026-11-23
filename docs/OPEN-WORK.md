@@ -157,13 +157,27 @@ Owner's decisions (2026-11-23):
   lost in rounding:** every project's week parts must add up exactly to its SAP
   total (largest-remainder rounding in Hc). Week bookings: the hours go to that week.
 
-Next packages, in order:
-(a) sketches for the owner: the split Import screen ("fill the ledger" vs "check")
-    and AF sub-positions (Settings defaults, Projects, picking one when assigning);
-(b) AF sub-positions in the data model and screens;
-(c) project list import (UTF-16, odd lines shown, MAG matching, archived);
+Sketches approved (2026-11-23, `docs/design/import-and-subpositions/`) with these
+answers:
+- Sidebar: "Import" (GFOS, SAP-Buchungen, Projektliste, altes Excel) and a new
+  "Prüfen" (SAP time statement) - the name "Prüfen" is fine.
+- MAG vs AG: the spelling in the **newest SAP bookings file** wins (SAP accepts it).
+- List lines without a real number (`0xx`, `XXX`): skipped.
+- Hours already on projects in the imported month/week that differ from SAP: **SAP
+  wins** - default "Durch SAP ersetzen" (owner: "then the app should take the hours
+  from SAP").
+- Imported SAP hours are marked "booked in SAP" (ticked by default).
+- Existing AF projects that hold the full receiver with its ending (4 in his data):
+  convert automatically into project + sub-position, keeping all hours.
+- "Projekt hinzufügen" search also finds archived projects; picking one makes it
+  active.
+- The lists are UTF-16 on purpose (umlauts) - the import must read UTF-16 and UTF-8.
+
+Packages, in order:
+(b) AF sub-positions in the data model and screens (+ conversion, + archived search);
+(c) Import / Prüfen split and the project list import;
 (d) SAP bookings import (month or week + year asked, spread by worked hours, PSP
-    matched to project and sub-position).
+    matched to project and sub-position, SAP replaces differing hours).
 
 ## Later (the owner said "later")
 
