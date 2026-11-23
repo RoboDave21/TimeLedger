@@ -34,7 +34,7 @@ logged or committed.
    icons in `build/` without the SVG drawings) and compares it with `installer-hash.txt`
    of the release marked "latest". Different, missing, or no release yet = installer.
    The same = screen files only; they need that release's program version.
-4. Installer only: writes the read-only key (secret `RELEASES_READ_TOKEN`) into
+4. Installer only: writes the read-only key (secret `TIMELEDGER_RELEASES_READ`) into
    `out/update-key.json` of this build.
 5. A **draft** release in `RoboDave21/timeledger-releases`.
 6. Installer only: `electron-builder --win nsis --publish always` (NSIS only - a
@@ -73,7 +73,7 @@ A 504 or a download error from GitHub during the run is GitHub's: run it again
      an expired read key means installed copies can no longer check (a new installer
      with a new key is then needed, installed by hand).
 3. In `RoboDave21/TimeLedger` > Settings > Secrets and variables > Actions, two
-   repository secrets: `RELEASES_WRITE_TOKEN` (the write key) and `RELEASES_READ_TOKEN`
+   repository secrets: `TIMELEDGER_RELEASES_WRITE` (the write key) and `TIMELEDGER_RELEASES_READ`
    (the read key).
 4. Pushing a change of `.github/workflows/` needs a Git login whose token has the
    **workflow** permission (a classic token with `workflow`, or a fine-grained one with

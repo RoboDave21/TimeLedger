@@ -43,19 +43,19 @@ jobs:
       - name: Installer or screen files only
         id: kind
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/releaseKind.mts release-out
 
       - name: The read-only update key, written into this build only
         if: steps.kind.outputs.installer == 'true'
         env:
-          KEY: ${{ secrets.RELEASES_READ_TOKEN }}
-        run: node -e "if (!process.env.KEY) { console.log('RELEASES_READ_TOKEN is missing'); process.exit(1); } require('fs').writeFileSync('out/update-key.json', JSON.stringify({ key: process.env.KEY }) + '\n');"
+          KEY: ${{ secrets.TIMELEDGER_RELEASES_READ }}
+        run: node -e "if (!process.env.KEY) { console.log('TIMELEDGER_RELEASES_READ is missing'); process.exit(1); } require('fs').writeFileSync('out/update-key.json', JSON.stringify({ key: process.env.KEY }) + '\n');"
 
       # One draft first (parallel uploads would each try to create the release), published when complete.
       - name: A draft release in RoboDave21/timeledger-releases
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
           if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then what="Installer and screen files"; else what="Screen files (small update, needs TimeLedger ${{ steps.kind.outputs.needsApp }})"; fi
           gh release create "$GITHUB_REF_NAME" -R "$RELEASES" --draft --title "TimeLedger ${GITHUB_REF_NAME#v}" --notes "$what of TimeLedger ${GITHUB_REF_NAME#v}."
@@ -63,21 +63,21 @@ jobs:
       - name: Build the installer and upload it into the draft
         if: steps.kind.outputs.installer == 'true'
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
           npx electron-builder --win nsis --publish always
           gh release upload "$GITHUB_REF_NAME" -R "$RELEASES" release-out/installer-hash.txt
 
       - name: Pack the screen files and upload them into the draft
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/packScreen.mts out/renderer release-out/screen "${GITHUB_REF_NAME#v}" "${{ steps.kind.outputs.needsApp }}"
           gh release upload "$GITHUB_REF_NAME" -R "$RELEASES" release-out/screen/*
 
       - name: Publish the release (installed copies see it from now on)
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+          GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
           if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then want=6; latest=--latest; else want=2; latest=--latest=false; fi
           n=$(gh release view "$GITHUB_REF_NAME" -R "$RELEASES" --json assets --jq '.assets | length')
