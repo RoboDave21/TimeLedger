@@ -1,0 +1,85 @@
+/** English texts of the project list import (Import > Project list). */
+export const projectList = {
+  title: 'Import a project list',
+  intro:
+    'Choose the text files with your projects, e.g. the offer (AG) and the execution (AF) list - several at once is fine.',
+  format: 'One project per line: AG123456_010_Name or AF123456_Name.',
+  choose: 'Choose files...',
+  reading: 'Reading the files...',
+  pasteInstead: 'Paste text instead',
+  hidePaste: 'Hide text field',
+  pasteLabel: 'Project list as text',
+  pastePlaceholder: 'Paste the lines of your project list here',
+  showPreview: 'Show preview',
+  readFailed: 'The files could not be read: {error}',
+  pasted: 'Pasted text',
+  chooseOther: 'Choose other files',
+  cancel: 'Cancel',
+  rows: {
+    files: 'In the files',
+    new: 'New',
+    existing: 'Already there',
+    tidied: 'Small typos'
+  },
+  recognised: '{count} projects recognised',
+  recognisedOne: '1 project recognised',
+  perFile: '{file}: {count}',
+  newValue: '{count} projects - created as archived',
+  newValueOne: '1 project - created as archived',
+  newNone: 'none - you already have every project in the list',
+  newHint:
+    'You find them in Projects with the search, and under "Add project" in the Timesheet: picking one makes it active again.',
+  categoryFirst: 'Category for {kind}',
+  categoryNext: 'for {kind}',
+  subPositions: '{prefix} projects get your sub-positions: {names}',
+  noSubPositions:
+    'You have no default sub-positions yet (Settings > Sub-positions): {prefix} projects are created without them.',
+  existingValue: '{count} projects - stay as they are (name, receiver, category)',
+  existingValueOne: '1 project - stays as it is (name, receiver, category)',
+  viaM: 'of them {count} found with or without an "M" at the start',
+  viaMOne: 'of them 1 found with or without an "M" at the start',
+  showMatches: 'Show matches',
+  hideMatches: 'Hide matches',
+  fromListIs: 'in the list is your',
+  tidiedValue: '{count} lines with a space instead of "_" or double spaces - read correctly',
+  tidiedValueOne: '1 line with a space instead of "_" or double spaces - read correctly',
+  showLines: 'Show lines',
+  hideLines: 'Hide lines',
+  andMore: '... and {count} more',
+  problemsTitle: '{count} lines you should look at',
+  problemsTitleOne: '1 line you should look at',
+  columns: { file: 'File', line: 'Line', text: 'In the file', outcome: 'What happens' },
+  showAllProblems: 'Show all {count}',
+  outcomes: {
+    skipped: 'skipped',
+    unrecognised: 'not recognised',
+    notTwice: 'not created twice',
+    nameInNotes: 'name goes into the notes'
+  },
+  reasons: {
+    placeholder: 'no project number',
+    incomplete: 'number incomplete',
+    tooLong: 'number too long',
+    noName: 'no name',
+    unrecognised: 'does not start with an AG or AF number',
+    sameNumber: 'same number as {place}',
+    sameNumberExists: 'same number as {place} - you already have this project',
+    sameNumberOtherName: 'same number as {place} "{name}", another name'
+  },
+  placeLine: 'line {line}',
+  placeFileLine: '{file}, line {line}',
+  nothingRecognised:
+    'No project line recognised. A line looks like this: AG123456_010_Name or AF123456_Name.',
+  footerNote: 'New projects are created as archived. Projects you already have stay as they are.',
+  apply: 'Take over {count} projects',
+  applyOne: 'Take over 1 project',
+  applyNone: 'Nothing to take over',
+  applied: '{count} projects taken over',
+  appliedOne: '1 project taken over',
+  doneBanner:
+    '{count} projects taken over, archived. In Projects, find them with the search or the filter "Archived".',
+  doneBannerOne:
+    '1 project taken over, archived. In Projects, find it with the search or the filter "Archived".',
+  openProjects: 'Open Projects',
+  otherNamesNote: 'Also in the project list as: {names}'
+}

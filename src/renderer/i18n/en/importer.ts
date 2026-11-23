@@ -1,10 +1,10 @@
-/** English texts of the Import screen (GFOS paste and the old Excel workbook). */
+/** English texts of the Import screen (GFOS paste and the old Excel workbook; the project list: projectList.ts). */
 export const importer = {
   sourcesLabel: 'What to import',
   sources: {
     gfos: 'Clock times from GFOS',
-    excel: 'Old Excel workbook',
-    sap: 'Check SAP time statement'
+    projectList: 'Project list',
+    excel: 'Old Excel workbook'
   },
   backupHint: 'Looking for a backup to restore? That is in Settings > Data.',
   backupLink: 'Open Settings > Data',

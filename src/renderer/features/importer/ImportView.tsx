@@ -1,25 +1,42 @@
 /**
- * The Import screen: clock times pasted from GFOS (used every week, the
- * default), the old Excel workbook (used once) and the check of the monthly
- * SAP time statement. Each source previews what would be written before
- * anything changes. Docs: docs/features/gfos-import.md,
- * docs/features/legacy-import.md, docs/features/sap-statement-check.md.
+ * The Import screen: everything that fills the ledger. Clock times pasted
+ * from GFOS (used every week, the default), the project list (offer and
+ * execution projects from text files) and the old Excel workbook (used once).
+ * Each source previews what would be written before anything changes. The
+ * check of the SAP time statement has its own screen (CheckView).
+ * Docs: docs/features/gfos-import.md, docs/features/project-list-import.md,
+ * docs/features/legacy-import.md.
  */
-import { goTo } from '@renderer/app/navStore'
+import { useEffect } from 'react'
+import { goTo, useNav, useNavSnapshot } from '@renderer/app/navStore'
 import { useT } from '@renderer/i18n'
 import { Button, Tabs } from '@renderer/ui'
 import { ExcelFlow } from './excel/ExcelFlow'
 import { GfosFlow } from './gfos/GfosFlow'
 import { AppliedBanner } from './parts/AppliedBanner'
-import { SapFlow } from './sap/SapFlow'
+import { ProjectListFlow } from './projectList/ProjectListFlow'
 import { setSource, useImportUi, type ImportSource } from './state/importUi'
 import styles from './ImportView.module.css'
 
-const SOURCES: ImportSource[] = ['gfos', 'excel', 'sap']
+const SOURCES: ImportSource[] = ['gfos', 'projectList', 'excel']
+
+function isSource(value: string | undefined): value is ImportSource {
+  return (SOURCES as readonly string[]).includes(value ?? '')
+}
 
 export function ImportView() {
   const t = useT()
   const source = useImportUi((s) => s.source)
+  const params = useNav((s) => s.params)
+
+  // Back / Forward return to the tab the screen showed when it was left.
+  useNavSnapshot('import', () => ({ section: useImportUi.getState().source }))
+
+  // A link from another screen ("Import a project list") opens a given tab.
+  useEffect(() => {
+    if (isSource(params.section)) setSource(params.section)
+  }, [params])
+
   return (
     <div className={styles.view}>
       <Tabs
@@ -36,7 +53,13 @@ export function ImportView() {
         className={styles.panel}
       >
         <AppliedBanner source={source} />
-        {source === 'gfos' ? <GfosFlow /> : source === 'excel' ? <ExcelFlow /> : <SapFlow />}
+        {source === 'gfos' ? (
+          <GfosFlow />
+        ) : source === 'projectList' ? (
+          <ProjectListFlow />
+        ) : (
+          <ExcelFlow />
+        )}
       </div>
       <p className={styles.backupHint}>
         {t('importer.backupHint')}

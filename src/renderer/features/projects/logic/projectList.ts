@@ -113,9 +113,25 @@ export function countByStatus(projects: Project[]): Record<StatusFilter, number>
   return { active: projects.length - archived, archived, all: projects.length }
 }
 
-/** Ids of the rows that are visible (groups not collapsed), in screen order: for arrow keys. */
-export function visibleRowIds(groups: ProjectGroup[], collapsed: ReadonlySet<string>): string[] {
+/**
+ * A group draws at most this many rows until "Show all" is clicked, so a
+ * list with ~1000 (mostly archived) projects stays quick. Searching narrows
+ * the list anyway.
+ */
+export const GROUP_ROW_LIMIT = 50
+
+/** The rows a group draws: all of them once `showAll` holds its key, else the first ones. */
+export function shownRows(group: ProjectGroup, showAll: ReadonlySet<string>): ProjectRow[] {
+  return showAll.has(group.categoryId ?? '') ? group.rows : group.rows.slice(0, GROUP_ROW_LIMIT)
+}
+
+/** Ids of the rows that are visible (groups not collapsed, rows drawn), in screen order: for arrow keys. */
+export function visibleRowIds(
+  groups: ProjectGroup[],
+  collapsed: ReadonlySet<string>,
+  showAll: ReadonlySet<string> = new Set()
+): string[] {
   return groups.flatMap((g) =>
-    collapsed.has(g.categoryId ?? '') ? [] : g.rows.map((r) => r.project.id)
+    collapsed.has(g.categoryId ?? '') ? [] : shownRows(g, showAll).map((r) => r.project.id)
   )
 }

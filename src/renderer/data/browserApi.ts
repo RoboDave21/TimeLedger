@@ -5,7 +5,7 @@ import { backupErrorMessage, parseSapStatement } from '@shared/importers'
 import { migrateDataToSubPositions } from '@shared/projects'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
 import { DATA_FORMAT_VERSION, type AppData, type UpdateState } from '@shared/types'
-import { downloadText, pickTextFile } from './browserFiles'
+import { downloadText, pickTextFile, pickTextFiles } from './browserFiles'
 
 /**
  * Stand-in for the main process in the browser preview (`npm run dev:web`).
@@ -163,6 +163,8 @@ export function createBrowserApi(): TimeLedgerApi {
       fileName: 'Zeitnachweisliste-Beispiel.txt',
       statement: parseSapStatement(demoSapStatementText(todayIso()))
     }),
+    // The browser's own file picker; decoded like main does.
+    pickTextFiles: () => pickTextFiles('.txt,text/plain'),
     // No window controls of our own in the browser.
     setWindowControlsColors: async () => undefined,
     // No window close to wait for; persistence also listens to beforeunload.

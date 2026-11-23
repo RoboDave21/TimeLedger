@@ -1,0 +1,47 @@
+/**
+ * UI state of the project list import (not saved): the read lists, the
+ * categories picked for new projects, and what was taken over last. Kept
+ * while switching screens during a session.
+ */
+import { create } from 'zustand'
+import type { ListKind, ParsedProjectList } from '@shared/importers'
+
+export type ProjectListState =
+  | { status: 'idle' }
+  | { status: 'reading' }
+  | { status: 'error'; message: string }
+  | {
+      status: 'ready'
+      lists: ParsedProjectList[]
+      /** Categories the user picked; a kind without one uses the suggestion. */
+      categories: Partial<Record<ListKind, string>>
+    }
+
+/** The projects taken over last (for the note; hidden once they are gone again by undo). */
+export interface ProjectListDone {
+  ids: string[]
+}
+
+interface ProjectListUiState {
+  list: ProjectListState
+  done: ProjectListDone | null
+}
+
+export const useProjectListUi = create<ProjectListUiState>()(() => ({
+  list: { status: 'idle' },
+  done: null
+}))
+
+export function setProjectList(list: ProjectListState): void {
+  useProjectListUi.setState({ list })
+}
+
+export function setProjectListCategory(kind: ListKind, categoryId: string): void {
+  const { list } = useProjectListUi.getState()
+  if (list.status !== 'ready') return
+  setProjectList({ ...list, categories: { ...list.categories, [kind]: categoryId } })
+}
+
+export function setProjectListDone(done: ProjectListDone | null): void {
+  useProjectListUi.setState({ done })
+}

@@ -1,4 +1,4 @@
-import type { NavigateDirection, WindowControlsColors } from '@shared/ipc'
+import type { NavigateDirection, PickedTextFile, WindowControlsColors } from '@shared/ipc'
 import type { AppData, LegacyImportResult, SapStatementFile } from '@shared/types'
 import { flushNow } from '../persistence'
 import { useAppStore } from '../store'
@@ -65,6 +65,11 @@ export function pickLegacyExcel(): Promise<LegacyImportResult | null> {
 /** File dialog + parse of the SAP time statement (browser preview: the fictitious example). */
 export function pickSapStatement(): Promise<SapStatementFile | null> {
   return storeApi().pickSapStatement()
+}
+
+/** Open dialog for text files such as project lists, decoded. null = cancelled. */
+export function pickTextFiles(): Promise<PickedTextFile[] | null> {
+  return storeApi().pickTextFiles()
 }
 
 /** Mouse back / forward buttons on the desktop window. Returns the unsubscribe function. */

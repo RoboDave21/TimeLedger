@@ -73,6 +73,7 @@ export {
   isEmptyLegacyPlan,
   defaultLegacyImportOptions
 } from './legacyImportActions'
+export { importProjectLists } from './projectListActions'
 export { initStore, replaceAllData, reloadFromDisk, refreshToday } from './dataActions'
 export {
   openDataFolder,
@@ -85,6 +86,7 @@ export {
   saveTextFile,
   pickLegacyExcel,
   pickSapStatement,
+  pickTextFiles,
   onWindowNavigate,
   setWindowControlsColors
 } from './systemActions'

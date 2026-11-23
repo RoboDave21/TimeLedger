@@ -65,7 +65,7 @@ export function ProjectsView() {
             <Button variant="primary" icon={Plus} onClick={newProject}>
               {t('projects.newProject')}
             </Button>
-            <Button icon={Import} onClick={() => goTo('import')}>
+            <Button icon={Import} onClick={() => goTo('import', { section: 'projectList' })}>
               {t('projects.toImport')}
             </Button>
           </div>

@@ -6,7 +6,7 @@ import { availableViews } from './views'
 
 /**
  * Global keyboard shortcuts, all in one place:
- *   Ctrl+1..6           switch views (from the registry in views.ts)
+ *   Ctrl+1..7           switch views (from the registry in views.ts)
  *   Ctrl+Z              undo
  *   Ctrl+Y, Ctrl+Shift+Z redo
  * Undo/redo are left to the text field when the focus is in a field with its

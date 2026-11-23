@@ -1,5 +1,5 @@
 /**
- * The SAP time statement check (third tab of Import): the entry until a
+ * The SAP time statement check (the Check screen): the entry until a
  * statement is read, then the results. See docs/features/sap-statement-check.md.
  */
 import { useImportUi } from '../state/importUi'

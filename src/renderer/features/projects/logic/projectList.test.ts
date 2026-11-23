@@ -9,6 +9,8 @@ import {
   matchesSearch,
   nextSort,
   visibleRowIds,
+  GROUP_ROW_LIMIT,
+  shownRows,
   type ProjectListInput
 } from './projectList'
 
@@ -94,5 +96,16 @@ describe('helpers', () => {
     const groups = buildProjectGroups(base)
     expect(visibleRowIds(groups, new Set([C.offer]))).toEqual(['b', 'x'])
     expect(visibleRowIds(groups, new Set(['']))).toEqual(['b', 'a', 'z'])
+  })
+
+  it('draws the first rows of a long group until "Show all"', () => {
+    const many = Array.from({ length: GROUP_ROW_LIMIT + 5 }, (_, i) =>
+      testProject(`p${String(i).padStart(3, '0')}`, { name: `P${i}`, categoryId: C.offer })
+    )
+    const [group] = buildProjectGroups({ ...base, projects: many, status: 'all' })
+    expect(shownRows(group!, new Set())).toHaveLength(GROUP_ROW_LIMIT)
+    expect(shownRows(group!, new Set([C.offer]))).toHaveLength(GROUP_ROW_LIMIT + 5)
+    expect(visibleRowIds([group!], new Set())).toHaveLength(GROUP_ROW_LIMIT)
+    expect(visibleRowIds([group!], new Set(), new Set([C.offer]))).toHaveLength(GROUP_ROW_LIMIT + 5)
   })
 })

@@ -7,7 +7,7 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
 
 - At startup the app loads all data (`initStore()`), shows a short loading state,
   or a full-page error with "Try again" if loading fails.
-- On the left is the **sidebar** with the six screens, undo/redo, the save status,
+- On the left is the **sidebar** with the seven screens (Timesheet, Booking, Insights, Projects, Import, Check, Settings), undo/redo, the save status,
   the theme switch, the language menu (System / English / Deutsch) and a button to
   collapse it to icons (remembered).
 - There is **no Windows title bar**. The top bar is the title bar: drag it (or the
@@ -72,7 +72,7 @@ they may import (everything else there imports the features).
   `NAVIGATE_CHANNEL` to `onNavigate` (preload) -> `onWindowNavigate` (data layer). When
   one press arrives both ways, the second one (same direction, other source, within
   400 ms) is ignored.
-- **What is a history entry:** only a change of screen - the sidebar, Ctrl+1..6, or a
+- **What is a history entry:** only a change of screen - the sidebar, Ctrl+1..7, or a
   link to another screen. Moving around *inside* a screen makes no entry: stepping
   periods (Booking, Insights), PageUp/PageDown or picking a month in the Timesheet,
   choosing a Settings section, a link to the same screen (the Timesheet's own date
@@ -84,7 +84,8 @@ they may import (everything else there imports the features).
   stored in the entry. Back / Forward navigate with those params (`params.restore`
   is the view's own opaque state). Today: Booking (period, switch, text, expanded
   rows, scroll position), Timesheet (month), Insights (period), Settings (section,
-  via `params.section`). The other screens get no params and simply show their
+  via `params.section`), Import (the tab, also via `params.section`; a link can open
+  a tab: `goTo('import', { section: 'projectList' })`). The other screens get no params and simply show their
   in-memory state; one-shot requests such as `projectId` (open a dialog) are never
   replayed.
 - **"Back to ..." link:** a link that should offer the way back passes
@@ -92,7 +93,8 @@ they may import (everything else there imports the features).
   quiet link in its top bar - "Back to Booking" / "Zurück zur SAP-Buchung", "Back to
   the SAP check" / "Zurück zum SAP-Abgleich", "Back to Insights" / "Zurück zur
   Auswertung" (`features/timesheet/BackLink.tsx`). It does Back when the previous entry
-  is that screen (so it looks as it was left), otherwise opens it (`goBackTo`). The
+  is that screen (so it looks as it was left), otherwise opens it (`goBackTo`).
+  `sapCheck` leads to the Check screen. The
   link stays while the user moves inside the Timesheet and disappears once they go
   elsewhere through the sidebar or a shortcut (a `goTo` without params drops it);
   Forward brings it back with its entry. Links that pass `from`: Booking's source rows,
@@ -163,7 +165,7 @@ actually too small (Projects does this for New project).
 
 | Keys | Action |
 | ---- | ------ |
-| Ctrl+1 ... Ctrl+6 | Timesheet, Booking, Insights, Projects, Import, Settings (from `VIEWS[].shortcut`) |
+| Ctrl+1 ... Ctrl+7 | Timesheet, Booking, Insights, Projects, Import, Check, Settings (from `VIEWS[].shortcut`) |
 | Ctrl+Z | Undo |
 | Ctrl+Y, Ctrl+Shift+Z | Redo |
 | Alt+Left / Alt+Right, mouse back / forward | Back / forward between screens (`navInput.ts`, see Navigation) |

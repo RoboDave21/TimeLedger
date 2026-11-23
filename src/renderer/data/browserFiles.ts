@@ -1,7 +1,9 @@
 /**
  * File helpers for the browser preview: download a text file and let the user
- * pick a file to read. Used only by browserApi.ts.
+ * pick files to read. Used only by browserApi.ts.
  */
+import { decodeTextBytes } from '@shared/importers'
+import type { PickedTextFile } from '@shared/ipc'
 
 export function downloadText(fileName: string, content: string, mimeType: string): void {
   const url = URL.createObjectURL(new Blob([content], { type: mimeType }))
@@ -24,6 +26,31 @@ export function pickTextFile(accept: string): Promise<string | null> {
       const file = input.files?.[0]
       if (!file) resolve(null)
       else void file.text().then(resolve, () => resolve(null))
+    })
+    input.addEventListener('cancel', () => resolve(null))
+    input.click()
+  })
+}
+
+/**
+ * Opens a file picker for several files and resolves them decoded like the
+ * desktop app does (UTF-16 / UTF-8 / Windows-1252), or null when cancelled.
+ */
+export function pickTextFiles(accept: string): Promise<PickedTextFile[] | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = accept
+    input.multiple = true
+    input.addEventListener('change', () => {
+      const files = [...(input.files ?? [])]
+      if (files.length === 0) return resolve(null)
+      Promise.all(
+        files.map(async (file) => ({
+          fileName: file.name,
+          text: decodeTextBytes(new Uint8Array(await file.arrayBuffer()))
+        }))
+      ).then(resolve, () => resolve(null))
     })
     input.addEventListener('cancel', () => resolve(null))
     input.click()

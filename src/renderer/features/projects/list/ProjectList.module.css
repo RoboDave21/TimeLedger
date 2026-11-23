@@ -241,3 +241,15 @@
 .row:focus-within .actions {
   opacity: 1;
 }
+
+/* "Showing 50 of 756. Show all" at the end of a long group. */
+.moreCell {
+  padding: var(--space-1-5) var(--space-2);
+  border-bottom: var(--border-hairline);
+}
+
+.moreText {
+  margin-right: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}

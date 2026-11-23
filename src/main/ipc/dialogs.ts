@@ -11,6 +11,15 @@ export async function askSavePath(options: SaveDialogOptions): Promise<string | 
   return result.canceled || !result.filePath ? null : result.filePath
 }
 
+/** Open dialog that may return several files (`multiSelections`). */
+export async function askOpenPaths(options: OpenDialogOptions): Promise<string[] | null> {
+  const win = getMainWindow()
+  const result = win
+    ? await dialog.showOpenDialog(win, options)
+    : await dialog.showOpenDialog(options)
+  return result.canceled || result.filePaths.length === 0 ? null : result.filePaths
+}
+
 export async function askOpenPath(options: OpenDialogOptions): Promise<string | null> {
   const win = getMainWindow()
   const result = win

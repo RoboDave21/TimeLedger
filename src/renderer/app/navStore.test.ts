@@ -77,6 +77,6 @@ describe('navigation history', () => {
     resetNavForTests()
     goTo('timesheet', { date: '2026-10-05', from: 'sapCheck' })
     goBackTo('sapCheck')
-    expect(state().view).toBe('import')
+    expect(state().view).toBe('check')
   })
 })

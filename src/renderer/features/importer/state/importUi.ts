@@ -1,15 +1,17 @@
 /**
- * UI state of the Import screen (not saved): which source is shown, the GFOS
- * paste and its ticked days, the Excel workbook result and its options, the
- * checked SAP time statement (parsed only - never its raw text), and the
- * "written" note after an apply. Kept while switching screens during a
- * session, so a paste is not lost.
+ * UI state of the Import and Check screens (not saved): which Import tab is
+ * shown, the GFOS paste and its ticked days, the Excel workbook result and its
+ * options, the checked SAP time statement (parsed only - never its raw text),
+ * and the "written" note after an apply. The project list has its own store
+ * (projectListUi.ts). Kept while switching screens during a session, so a
+ * paste is not lost.
  */
 import { create } from 'zustand'
 import type { DayDiff, LegacyImportOptions } from '@shared/importers'
 import type { AppData, IsoDate, LegacyImportResult, SapStatement } from '@shared/types'
 
-export type ImportSource = 'gfos' | 'excel' | 'sap'
+/** The tabs of the Import screen (the SAP check is its own screen, Check). */
+export type ImportSource = 'gfos' | 'projectList' | 'excel'
 
 /**
  * What was written last (shown as a note with "Open in Timesheet" while the

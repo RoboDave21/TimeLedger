@@ -1,0 +1,132 @@
+/* Project list import: what the shared entry / summary styles (Excel.module.css) do not have. */
+
+.format {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.entryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.textField {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- New: category pickers ---- */
+
+.newExtra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-5);
+  row-gap: var(--space-2);
+}
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pickerLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* ---- Matches and tidied lines ---- */
+
+.matchList,
+.lineList {
+  display: grid;
+  margin: 0;
+  padding: 0 0 0 var(--space-2);
+  list-style: none;
+  row-gap: var(--space-1);
+}
+
+.matchList {
+  grid-template-columns: max-content max-content max-content minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
+
+.lineList {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
+
+/* Each item spreads its parts over the list's columns, so the columns line up. */
+.match,
+.lineItem {
+  display: contents;
+}
+
+.lineNo {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Lines to look at ---- */
+
+.problems {
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.problemsTitle {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.fileCell {
+  white-space: nowrap;
+}
+
+.outcome {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.showAll {
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-hairline);
+}
+
+@media (max-width: 899px) {
+  .matchList {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}

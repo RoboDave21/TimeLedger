@@ -105,3 +105,14 @@ the same for all his AF projects. Approved sketches: `docs/design/import-and-sub
   (owner's decision; for all projects).
 - Everything per project (Insights charts, table, CSV, month panel) adds the
   sub-positions up; only the Insights side panel lists the split.
+
+## 2026-11-23 - Long category groups draw 50 rows first
+
+The project list import adds ~1000 archived projects. With "All", the Projects
+screen drew ~1500 rows (projects plus AF sub-position rows), which took ~0.7 s in the
+production build (every row has three icon buttons with tooltips). A group now draws
+its first 50 rows and a "Show all n" row; a new search or filter shortens it again.
+Measured with a fictitious list: "All" ~0.1 s. Virtual scrolling was not used - the
+table, its sticky header and keyboard handling stay as they are, and searching (the
+usual way to find an archived project) narrows the list anyway. The "Add project"
+search with ~1250 matches stays under 0.1 s per keystroke and was left unchanged.

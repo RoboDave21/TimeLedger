@@ -6,6 +6,7 @@ import { fileHandlers } from './fileHandlers'
 import { legacyHandlers } from './legacyHandlers'
 import { sapStatementHandlers } from './sapStatementHandlers'
 import { systemHandlers } from './systemHandlers'
+import { textFileHandlers } from './textFileHandlers'
 import type { HandlerMap } from './types'
 import { updateHandlers } from './updateHandlers'
 import { windowHandlers } from './windowHandlers'
@@ -21,6 +22,7 @@ export function registerIpcHandlers(ctx: MainContext): void {
     ...fileHandlers(ctx),
     ...legacyHandlers(),
     ...sapStatementHandlers(),
+    ...textFileHandlers(),
     ...windowHandlers(),
     ...updateHandlers()
   }

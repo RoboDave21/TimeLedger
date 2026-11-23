@@ -116,6 +116,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Insights | Auswertung |
 | Projects | Projekte |
 | Import | Import |
+| Check | Prüfen |
 | Settings | Einstellungen |
 | Today | Heute |
 | Week 46 | KW 46 |
@@ -247,7 +248,11 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Flextime start | Gleitzeit-Start |
 | Marker (URL, GLZ, FEI) | Markierung |
 | SAP time statement ("Zeitnachweisliste") | SAP-Zeitnachweis |
-| Check SAP time statement (Import tab) | SAP-Zeitnachweis prüfen |
+| Check (screen with the SAP time statement check) | Prüfen |
+| Check SAP time statement (title on Check) | SAP-Zeitnachweis prüfen |
+| Project list (Import tab) | Projektliste |
+| Take over 978 projects | 978 Projekte übernehmen |
+| Small typos (read correctly) | Kleine Schreibfehler (richtig gelesen) |
 | Evaluation period | Auswertungszeitraum |
 | Credited time (SAP "Ist.Z.") | Angerechnete Zeit ("SAP hat 0,25 h weniger angerechnet") |
 | Flextime change (of a day) | Gleitzeit-Änderung |

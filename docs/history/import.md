@@ -220,3 +220,35 @@ Decisions:
   is covered by tests only.
 - The comparison test data moved from `compare.test.ts` to `compareTestData.ts` so
   the new `absenceFix.test.ts` can share it (`compare.test.ts` was over 400 lines).
+
+## 2026-11-23 - Import and Check split, project list import
+
+The owner wanted "fill the ledger" apart from "check" (sketches s1, s2 in
+`docs/design/import-and-subpositions/`). Decisions:
+- **Check is its own screen** ("Prüfen", sidebar after Import, Ctrl+6; Settings moved
+  to Ctrl+7). The SAP check works exactly as before; its code stays in
+  `features/importer/` (shared state, commands and styles), the screen is just
+  `CheckView.tsx`. The day links' "Back to the SAP check" now leads to Check.
+- **No "SAP bookings" tab yet.** It comes with package (d); a tab with "coming soon"
+  would be a dead end for the owner. Import tabs: GFOS, Project list, Old Excel workbook.
+- The Import screen remembers its tab for Back / Forward (`params.section`, like
+  Settings), so a link can open a tab; Projects' empty state "Go to Import" opens the
+  project list.
+- **Project list, duplicates:** one project per number (with and without "M"). Same
+  name -> just listed. Another name -> the project keeps the first name, the other
+  names go into its notes (the sketch said "both created", the brief proposed notes:
+  two projects with one receiver would book the same PSP element twice and show the
+  duplicate hint in Projects). A trailing "- Kopie" / "- Copy" counts as the same name.
+- **Existing projects are never changed**, not even their notes, also when the list
+  has another name for them.
+- **Placeholders vs. wrong length:** `0xx` / `XXX` say "no project number", too few
+  digits "number incomplete", too many "number too long" - the owner sees what to fix
+  in his list. An offer line with only one number is "incomplete".
+- **Categories:** preselected per kind from where most of the owner's AG / AF projects
+  already are, else the built-in Offers / Execution category. Only kinds that get new
+  projects show a picker.
+- **Files are decoded in main** (`pickTextFiles`, several at once) with the shared
+  `decodeTextBytes`: UTF-16 LE/BE with BOM, UTF-16 without BOM by its zero bytes,
+  UTF-8, Windows-1252. The preview never sees bytes.
+- Taking over is planned again on the current data at click time (like the Excel
+  import), so the preview and the result cannot differ.

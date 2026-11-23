@@ -4,6 +4,7 @@
  * opens the project, Delete deletes (or explains why not), Shift+F10 or the
  * context-menu key opens the row menu. Left/Right on a group heading collapses
  * or expands it. A project's sub-positions follow its row (SubPositionRows).
+ * A long group draws its first rows and "Show all" (MoreRowsRow).
  */
 import {
   Fragment,
@@ -21,11 +22,12 @@ import { useTargetUsage } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { useContextMenu, type MenuEntry } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
-import { visibleRowIds, type ProjectGroup } from '../logic/projectList'
-import { toggleGroup, useProjectsUi } from '../state/projectsUi'
+import { shownRows, visibleRowIds, type ProjectGroup } from '../logic/projectList'
+import { showAllRows, toggleGroup, useProjectsUi } from '../state/projectsUi'
 import type { ProjectCommands } from '../useProjectCommands'
 import { GroupHeader } from './GroupHeader'
 import { ListHeader } from './ListHeader'
+import { MoreRowsRow } from './MoreRowsRow'
 import { ProjectRow } from './ProjectRow'
 import { SubPositionRows } from './SubPositionRows'
 import styles from './ProjectList.module.css'
@@ -41,9 +43,10 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
   const t = useT()
   const colors = useProjectColors()
   const collapsed = useProjectsUi((s) => s.collapsed)
+  const showAll = useProjectsUi((s) => s.showAll)
   const ctx = useContextMenu()
   const targetUsage = useTargetUsage()
-  const ids = useMemo(() => visibleRowIds(groups, collapsed), [groups, collapsed])
+  const ids = useMemo(() => visibleRowIds(groups, collapsed, showAll), [groups, collapsed, showAll])
   const [focusId, setFocusId] = useState<string | null>(null)
   const tabbableId = focusId && ids.includes(focusId) ? focusId : ids[0]
   // The code column gets room for the longest receiver shown, sub-positions too (see .colCode).
@@ -137,11 +140,12 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
         {groups.map((g) => {
           const key = g.categoryId ?? ''
           const open = !collapsed.has(key)
+          const rows = shownRows(g, showAll)
           return (
             <tbody key={key}>
               <GroupHeader group={g} open={open} onToggle={() => toggleGroup(key)} />
               {open &&
-                g.rows.map((row) => (
+                rows.map((row) => (
                   <Fragment key={row.project.id}>
                     <ProjectRow
                       row={row}
@@ -161,6 +165,13 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
                     />
                   </Fragment>
                 ))}
+              {open && rows.length < g.rows.length && (
+                <MoreRowsRow
+                  shown={rows.length}
+                  total={g.rows.length}
+                  onShowAll={() => showAllRows(key)}
+                />
+              )}
             </tbody>
           )
         })}

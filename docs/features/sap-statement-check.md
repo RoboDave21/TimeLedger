@@ -2,8 +2,8 @@
 
 At the end of the month SAP sends a time statement ("Zeitnachweisliste", a
 fixed-width text file): the stampings of every day and what SAP credited. The
-Import screen (third tab **Check SAP time statement** / **SAP-Zeitnachweis
-prüfen**) reads it and says, day by day, where SAP credited more or less than
+**Check** screen (German **Prüfen**, sidebar after Import, Ctrl+6; entry card
+**Check SAP time statement** / **SAP-Zeitnachweis prüfen**) reads it and says, day by day, where SAP credited more or less than
 TimeLedger, which clock times differ, and how the balances compare. Nothing is
 written unless the user clicks a fix; every fix is one undo step.
 

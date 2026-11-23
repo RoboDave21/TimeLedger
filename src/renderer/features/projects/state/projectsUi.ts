@@ -1,5 +1,6 @@
 /**
- * View state of the Projects screen (search, filter, sort, collapsed groups).
+ * View state of the Projects screen (search, filter, sort, collapsed groups,
+ * groups that show all their rows).
  * Kept in a small store so it survives switching screens during a session;
  * it is not saved to disk.
  */
@@ -12,25 +13,33 @@ interface ProjectsUiState {
   sort: SortState
   /** Category ids of collapsed groups ('' = projects without a known category). */
   collapsed: ReadonlySet<string>
+  /** Category ids of groups that draw all their rows (see GROUP_ROW_LIMIT). */
+  showAll: ReadonlySet<string>
 }
 
 export const useProjectsUi = create<ProjectsUiState>()(() => ({
   query: '',
   status: 'active',
   sort: DEFAULT_SORT,
-  collapsed: new Set<string>()
+  collapsed: new Set<string>(),
+  showAll: new Set<string>()
 }))
 
+/** A new search or filter draws long groups shortened again ("Show all" is per list). */
 export function setQuery(query: string): void {
-  useProjectsUi.setState({ query })
+  useProjectsUi.setState({ query, showAll: new Set<string>() })
 }
 
 export function setStatus(status: StatusFilter): void {
-  useProjectsUi.setState({ status })
+  useProjectsUi.setState({ status, showAll: new Set<string>() })
 }
 
 export function setSort(sort: SortState): void {
   useProjectsUi.setState({ sort })
+}
+
+export function showAllRows(key: string): void {
+  useProjectsUi.setState({ showAll: new Set([...useProjectsUi.getState().showAll, key]) })
 }
 
 export function toggleGroup(key: string): void {

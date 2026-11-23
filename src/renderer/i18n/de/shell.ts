@@ -8,6 +8,7 @@ export const shell: Messages['shell'] = {
     insights: 'Auswertung',
     projects: 'Projekte',
     import: 'Import',
+    check: 'Prüfen',
     settings: 'Einstellungen',
     gallery: 'UI-Galerie'
   },

@@ -1,4 +1,4 @@
-/** Public exports of the importers (GFOS paste, old Excel workbook planning). */
+/** Public exports of the importers (GFOS paste, old Excel workbook planning, project lists, SAP statement). */
 export { parseGfosPaste, kindFromNote, intervalNoteFields, compareIntervals } from './gfosPaste'
 export type { GfosParsedDay, GfosParseResult, GfosSkippedLine, GfosSkipReason } from './gfosPaste'
 export { diffGfosImport, applyGfosDay } from './gfosDiff'
@@ -12,3 +12,5 @@ export { planLegacyProjects } from './legacyProjects'
 export type { LegacyProjectPlan, IdSource } from './legacyProjects'
 export { applyLegacyPlan } from './legacyApply'
 export * from './sapStatement'
+export { decodeTextBytes } from './decodeText'
+export * from './projectList'

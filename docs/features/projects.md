@@ -59,8 +59,14 @@ archive, restore and delete projects, and manage categories. Code:
   rows (collapsed groups are skipped), Enter opens, Delete deletes. The row action
   buttons are not Tab stops (reached through the context menu instead) so fifty
   projects do not mean a hundred and fifty Tab presses.
+- **Long groups:** a category group draws its first 50 rows, then a row "Showing 50
+  of 758. Show all 758" ("50 von 758 angezeigt. Alle 758 zeigen"); the button draws
+  the whole group. A new search or filter shortens long groups again. This keeps
+  "Archived" / "All" quick with ~1000 archived projects from a project list import
+  (~0.1 s instead of ~0.7 s for 1500 rows); the arrow keys move through the drawn rows
+  (`GROUP_ROW_LIMIT`, `shownRows` in `logic/projectList.ts`, `list/MoreRowsRow.tsx`).
 - **Empty state** (no projects at all): one sentence, **New project** and **Go to
-  Import**. When the search or filter hides everything: "No matching projects" with
+  Import** (opens Import > Project list). When the search or filter hides everything: "No matching projects" with
   **Show all projects** (clears the search, filter All).
 - **Pinning is not shown anywhere** (the owner asked for fewer concepts). The data field
   `Project.pinned` stays; the project dialog no longer offers it and the only picker

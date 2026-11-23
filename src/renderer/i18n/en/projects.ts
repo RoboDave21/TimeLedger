@@ -21,6 +21,8 @@ export const projects = {
   sortedDesc: 'sorted descending',
   countOne: '1 project',
   countMany: '{count} projects',
+  moreRows: 'Showing {shown} of {total}.',
+  showAllRows: 'Show all {total}',
   noCategory: 'Without category',
   collapseGroup: 'Collapse {category}',
   expandGroup: 'Expand {category}',

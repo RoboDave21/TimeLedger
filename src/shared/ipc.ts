@@ -33,6 +33,12 @@ export interface SystemInfo {
   corruptFiles?: string[]
 }
 
+/** A text file picked by the user, already decoded (UTF-16 / UTF-8 / Windows-1252). */
+export interface PickedTextFile {
+  fileName: string
+  text: string
+}
+
 export interface TimeLedgerApi {
   /** Reads every data file. Missing files are returned as defaults. */
   loadAll(): Promise<AppData>
@@ -66,6 +72,12 @@ export interface TimeLedgerApi {
    * Returns only the parsed result (no name, no personnel number); stores nothing.
    */
   pickSapStatement(): Promise<SapStatementFile | null>
+
+  /**
+   * Open dialog for one or more text files (e.g. project lists), read and
+   * decoded. null = cancelled. Nothing is stored.
+   */
+  pickTextFiles(): Promise<PickedTextFile[] | null>
 
   /**
    * Colours of the window's minimise / maximise / close buttons, which Windows
@@ -178,6 +190,7 @@ export const API_METHODS: ApiInvokeMethod[] = [
   'saveTextFile',
   'pickLegacyExcel',
   'pickSapStatement',
+  'pickTextFiles',
   'setWindowControlsColors',
   'getUpdateState',
   'checkForUpdates',

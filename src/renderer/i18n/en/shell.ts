@@ -6,6 +6,7 @@ export const shell = {
     insights: 'Insights',
     projects: 'Projects',
     import: 'Import',
+    check: 'Check',
     settings: 'Settings',
     gallery: 'UI gallery'
   },

@@ -7,6 +7,7 @@ import { common } from './common'
 import { day } from './day'
 import { importer } from './importer'
 import { insights } from './insights'
+import { projectList } from './projectList'
 import { projects } from './projects'
 import { sapCheck } from './sapCheck'
 import { settings } from './settings'
@@ -37,6 +38,7 @@ export const en = {
   booking,
   insights,
   importer,
+  projectList,
   sapCheck,
   updates
 }

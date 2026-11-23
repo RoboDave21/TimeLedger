@@ -23,6 +23,8 @@ export const projects: Messages['projects'] = {
   sortedDesc: 'absteigend sortiert',
   countOne: '1 Projekt',
   countMany: '{count} Projekte',
+  moreRows: '{shown} von {total} angezeigt.',
+  showAllRows: 'Alle {total} zeigen',
   noCategory: 'Ohne Kategorie',
   collapseGroup: '{category} zuklappen',
   expandGroup: '{category} aufklappen',

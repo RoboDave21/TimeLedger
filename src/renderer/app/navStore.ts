@@ -10,14 +10,14 @@ import type { IsoDate } from '@shared/types'
  * the same date is requested twice (use it as an effect dependency).
  *
  * History rule (docs/features/app-shell.md): an entry is made only when the
- * screen changes (sidebar, Ctrl+1..6, a link to another screen). Moving
+ * screen changes (sidebar, Ctrl+1..7, a link to another screen). Moving
  * around inside a screen (stepping periods, PageDown, choosing a section, a
  * link to the same screen) makes no entry; instead the entry remembers how
  * the screen was left, so Back returns to exactly that.
  */
 
 export type ViewId =
-  'timesheet' | 'booking' | 'insights' | 'projects' | 'import' | 'settings' | 'gallery'
+  'timesheet' | 'booking' | 'insights' | 'projects' | 'import' | 'check' | 'settings' | 'gallery'
 
 /** Places that open the Timesheet through a link and get a "Back to ..." link there. */
 export type BackOrigin = 'booking' | 'sapCheck' | 'insights'
@@ -25,7 +25,7 @@ export type BackOrigin = 'booking' | 'sapCheck' | 'insights'
 /** The screen each back-link origin returns to. */
 export const BACK_ORIGIN_VIEW: Record<BackOrigin, ViewId> = {
   booking: 'booking',
-  sapCheck: 'import',
+  sapCheck: 'check',
   insights: 'insights'
 }
 
@@ -36,7 +36,7 @@ export interface NavParams {
   wholeWeek?: boolean
   /** Booking: the kind of period to open around `date` (default: its month). */
   periodKind?: 'day' | 'week' | 'month'
-  /** Settings: the section to show, e.g. 'booking'. */
+  /** Settings: the section to show, e.g. 'booking'. Import: the tab to show, e.g. 'projectList'. */
   section?: string
   /** Projects: open this project's edit dialog (from Insights). */
   projectId?: string

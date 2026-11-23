@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import {
   CalendarDays,
   ChartColumn,
+  ClipboardCheck,
   Component,
   FolderKanban,
   Import,
@@ -13,6 +14,7 @@ import { isBrowserPreview } from '@renderer/data'
 import type { MessageKey } from '@renderer/i18n'
 import { BookingView } from '@renderer/features/booking/BookingView'
 import { GalleryView } from '@renderer/features/gallery/GalleryView'
+import { CheckView } from '@renderer/features/importer/CheckView'
 import { ImportView } from '@renderer/features/importer/ImportView'
 import { InsightsView } from '@renderer/features/insights/InsightsView'
 import { ProjectsView } from '@renderer/features/projects/ProjectsView'
@@ -22,7 +24,7 @@ import type { ViewId } from './navStore'
 
 /**
  * The view registry: the ONE place where screens are registered. The sidebar,
- * the top bar title and the Ctrl+1..6 shortcuts are all built from this list.
+ * the top bar title and the Ctrl+1..7 shortcuts are all built from this list.
  * To add a screen: create features/<name>/<Name>View.tsx and add a line here
  * (and its id to ViewId in navStore.ts). See docs/features/app-shell.md.
  */
@@ -78,11 +80,18 @@ export const VIEWS: ViewDef[] = [
     shortcut: 'Ctrl+5'
   },
   {
+    id: 'check',
+    labelKey: 'shell.views.check',
+    icon: ClipboardCheck,
+    component: CheckView,
+    shortcut: 'Ctrl+6'
+  },
+  {
     id: 'settings',
     labelKey: 'shell.views.settings',
     icon: Settings,
     component: SettingsView,
-    shortcut: 'Ctrl+6'
+    shortcut: 'Ctrl+7'
   },
   {
     id: 'gallery',

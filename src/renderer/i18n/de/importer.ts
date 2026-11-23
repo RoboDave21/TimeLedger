@@ -5,8 +5,8 @@ export const importer: Messages['importer'] = {
   sourcesLabel: 'Was importieren',
   sources: {
     gfos: 'Zeiten aus GFOS',
-    excel: 'Alte Excel-Arbeitsmappe',
-    sap: 'SAP-Zeitnachweis prüfen'
+    projectList: 'Projektliste',
+    excel: 'Alte Excel-Arbeitsmappe'
   },
   backupHint: 'Du willst eine Sicherung wiederherstellen? Das geht unter Einstellungen > Daten.',
   backupLink: 'Einstellungen > Daten öffnen',
