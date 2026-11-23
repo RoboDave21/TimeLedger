@@ -111,6 +111,24 @@ First samples (2026-11-23, `private/stunden_GFOS_SAP/`, one month each):
 - Asked the owner: can GFOS show a whole year at once; can SAP give the bookings per
   day (a CATS time sheet report) instead of month totals; are the project lists coming.
 
+Owner's answers (2026-11-23):
+- Text files for both (GFOS `.txt`, SAP `.TXT`).
+- He books only per month, so month totals are all there is: **spread them over the
+  month's weeks** ("gleichmäßig auf die Wochen"). Others book per week: the import
+  must ask **month + year or calendar week + year** every time.
+- Project lists for AG (offer) and AF (execution) projects will come. AF elements have
+  sub-positions in SAP that show the department (formerly design / "Konstruktion", now
+  plant design / "Anlagendesign"): the endings stay the same, only the first 6 digits
+  before the first dot change. He meant to attach a screenshot - it did not arrive.
+- **Import screen split** wanted: "fill the ledger" (GFOS stampings, SAP bookings,
+  project lists, old Excel) is a different thing from "check" (SAP time statement:
+  compare SAP with GFOS / TimeLedger, too much / too little, vacation, sick).
+- Started: SAP check fix "take a whole-day absence from SAP" (one click and bulk).
+
+Next packages, in order: (a) sketch of the split Import screen for the owner;
+(b) SAP bookings import (month or week, spread over weeks, PSP matched to projects);
+(c) project list import once the lists and the screenshot are here.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
