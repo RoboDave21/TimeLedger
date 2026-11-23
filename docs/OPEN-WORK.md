@@ -179,6 +179,14 @@ Packages (b) AF sub-positions, (c) Import / Prüfen + project list import and
 (d) SAP bookings import are **released in 0.3.0 (2026-11-23)** and installed by the
 owner. The format-2 conversion ran on his data: the 4 full AF receivers became 3
 projects with 4 sub-positions, backup `before-format-2_2026-11-23_170617` exists.
+**0.3.1 (2026-11-23, installer release)**: Settings > Sub-positions reworked after the
+owner's complaint (one prefix field, hidden M rule): one block per **project kind**,
+each with several receiver beginnings (chips, e.g. AF, MAF; EN, MEN) and its own
+default sub-positions; the 0.3.0 shape is converted on load (prefix -> prefix + M
+prefix). His settings had no sub-position entry yet, so he starts with "AF, MAF" and
+no defaults. Not yet confirmed that 0.3.1 arrived. Open point (not asked for yet):
+the SAP bookings import puts a *new* project with sub-positions into the category
+"Ausführung" - wrong for an EN project; offered to the owner.
 Checked with
 his real files read-only: the lists give 954 new / 30 existing / 3 skipped; the SAP
 files parse to the right totals and periods. After the release he should: rename
