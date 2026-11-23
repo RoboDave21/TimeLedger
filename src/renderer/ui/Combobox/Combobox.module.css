@@ -70,6 +70,16 @@
   background: var(--color-accent-bg);
 }
 
+/* A heading row inside a group (isHeading): like an option, but not pickable. */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 30px;
+  padding: var(--space-1) var(--space-2);
+  cursor: default;
+}
+
 .disabled {
   opacity: 0.5;
   cursor: default;

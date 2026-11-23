@@ -186,6 +186,8 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Public holidays | Feiertage |
 | SAP booking format | SAP-Buchungsformat |
 | Copy for SAP | Für SAP kopieren |
+| Sub-position (of a PSP element) | Unterposition |
+| Ending (of a sub-position, ".3.00.07") | Endung |
 | Period | Zeitraum |
 | Month / Week / Day / Custom range | Monat / Woche / Tag / Freier Zeitraum |
 | To book now | Jetzt zu buchen |

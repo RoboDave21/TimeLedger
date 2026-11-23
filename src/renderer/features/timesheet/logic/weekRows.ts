@@ -1,6 +1,7 @@
 /**
  * Which project rows an expanded week shows and which projects the "Add
- * project" picker offers as "Recent":
+ * project" picker offers as "Recent". A row is a target: a project, or one of
+ * its sub-positions (row id = `targetKey` from @shared/projects):
  *  - rows: every project with hours this week - day or week-level - (most
  *    hours first), then
  *    projects added from the picker that have no hours yet;
@@ -9,9 +10,10 @@
  *  - recent: the five projects used most recently up to the week that are
  *    not rows yet (pickerRecentIds).
  */
+import { findSubPosition, splitTargetKey, targetKey } from '@shared/projects'
 import type { Allocation, DayEntry, Project } from '@shared/types'
 
-/** Hours per project over the entries and week-level rows (duplicates summed, zeros dropped). */
+/** Hours per target key over the entries and week-level rows (duplicates summed, zeros dropped). */
 export function hoursByProject(
   entries: readonly (DayEntry | undefined)[],
   weekAllocations: readonly Allocation[] = []
@@ -20,13 +22,15 @@ export function hoursByProject(
   const lists = [...entries.map((e) => e?.allocations ?? []), weekAllocations]
   for (const list of lists) {
     for (const a of list) {
-      if (a.hc > 0) out.set(a.projectId, (out.get(a.projectId) ?? 0) + a.hc)
+      if (a.hc <= 0) continue
+      const key = targetKey(a)
+      out.set(key, (out.get(key) ?? 0) + a.hc)
     }
   }
   return out
 }
 
-/** Row ids: projects with hours (most first, ties by name), then added ones. */
+/** Row ids: targets with hours (most first, ties by name), then added ones. */
 export function weekRowIds(
   entries: readonly (DayEntry | undefined)[],
   addedIds: readonly string[],
@@ -34,14 +38,21 @@ export function weekRowIds(
   weekAllocations: readonly Allocation[] = []
 ): string[] {
   const hours = hoursByProject(entries, weekAllocations)
-  const name = (id: string) => projectsById.get(id)?.name ?? '￿'
+  const name = (key: string): string => {
+    const { projectId, subPositionId } = splitTargetKey(key)
+    const project = projectsById.get(projectId)
+    const sub = findSubPosition(project, subPositionId)
+    return project ? `${project.name} ${sub?.name ?? ''}` : '￿'
+  }
   const allocated = [...hours.keys()].sort(
     (a, b) =>
       (hours.get(b) ?? 0) - (hours.get(a) ?? 0) ||
       name(a).localeCompare(name(b), undefined, { sensitivity: 'base' }) ||
       a.localeCompare(b)
   )
-  const added = addedIds.filter((id) => !hours.has(id) && projectsById.has(id))
+  const added = addedIds.filter(
+    (id) => !hours.has(id) && projectsById.has(splitTargetKey(id).projectId)
+  )
   return [...allocated, ...added]
 }
 

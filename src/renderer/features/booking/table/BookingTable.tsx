@@ -5,6 +5,7 @@
  * expand to the days behind their hours.
  */
 import { Copy } from 'lucide-react'
+import { targetKey } from '@shared/projects'
 import { useBookingColumnLabels } from '@renderer/common'
 import { useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
@@ -57,11 +58,11 @@ export function BookingTable({ model, title }: { model: BookingModel; title: str
       <tbody>
         {lines.map((line) => (
           <BookingRow
-            key={line.projectId}
+            key={targetKey(line)}
             line={line}
             items={items}
             columns={columns}
-            expanded={expanded.includes(line.projectId)}
+            expanded={expanded.includes(targetKey(line))}
           />
         ))}
         {hoursIndex > 0 && (

@@ -11,6 +11,7 @@ export const settings: Messages['settings'] = {
     vacation: 'Urlaub',
     holidays: 'Feiertage',
     booking: 'SAP-Buchungsformat',
+    subPositions: 'Unterpositionen',
     appearance: 'Darstellung',
     data: 'Daten',
     updates: 'Updates'

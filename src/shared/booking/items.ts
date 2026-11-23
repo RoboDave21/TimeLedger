@@ -1,16 +1,18 @@
 import { eachDay } from '../calendar/dates'
+import { splitTargetKey } from '../projects/targets'
 import { getDayEntry, getWeekAllocations } from '../rules/context'
 import type { AppData, BookedItem, DateRange, Hc, IsoDate } from '../types'
 import {
-  allocatedByProject,
+  allocatedByTarget,
   bookedOnDate,
-  sumByProject,
+  sumByTarget,
   type BookedIndex,
   type BookedScope
 } from './booked'
 
 /**
- * The per-(date, project, scope) hours behind a booking: every day
+ * The per-(date, target, scope) hours behind a booking (a target is a project
+ * or one of its sub-positions): every day
  * allocation of the period, plus the week-level allocations of every segment
  * whose start date lies in the period (dated on that start, scope 'week').
  * With `onlyUnbooked` the already booked hours of the same scope are
@@ -20,6 +22,8 @@ import {
 export interface BookingWarning {
   kind: 'missingCode' | 'bookedMoreThanAllocated' | 'unknownProject'
   projectId: string
+  /** Set when the hours belong to a sub-position. */
+  subPositionId?: string
   date?: IsoDate
   hc?: Hc
   /** Set for week-level hours ('week'); absent for day allocations. */
@@ -48,23 +52,24 @@ export function collectBookingItems(
   ): void => {
     for (const hc of booked.values()) out.alreadyBookedHc += hc
     const extra = scope === 'week' ? { scope: 'week' as const } : {}
-    const projectIds = new Set([...allocated.keys(), ...(onlyUnbooked ? booked.keys() : [])])
-    for (const projectId of projectIds) {
-      let hc = allocated.get(projectId) ?? 0
+    const keys = new Set([...allocated.keys(), ...(onlyUnbooked ? booked.keys() : [])])
+    for (const key of keys) {
+      const target = splitTargetKey(key)
+      let hc = allocated.get(key) ?? 0
       if (onlyUnbooked) {
-        hc -= booked.get(projectId) ?? 0
+        hc -= booked.get(key) ?? 0
         if (hc < 0) {
-          out.warnings.push({ kind: 'bookedMoreThanAllocated', projectId, date, hc: -hc, ...extra })
+          out.warnings.push({ kind: 'bookedMoreThanAllocated', ...target, date, hc: -hc, ...extra })
         }
       }
-      if (hc > 0) out.items.push({ date, projectId, hc, ...extra })
+      if (hc > 0) out.items.push({ date, ...target, hc, ...extra })
     }
   }
   for (const date of eachDay(range)) {
-    add(date, 'day', allocatedByProject(getDayEntry(data, date)), bookedOnDate(index, date))
+    add(date, 'day', allocatedByTarget(getDayEntry(data, date)), bookedOnDate(index, date))
     const week = getWeekAllocations(data, date)
     const weekBooked = bookedOnDate(index, date, 'week')
-    if (week.length > 0 || weekBooked.size > 0) add(date, 'week', sumByProject(week), weekBooked)
+    if (week.length > 0 || weekBooked.size > 0) add(date, 'week', sumByTarget(week), weekBooked)
   }
   return out
 }

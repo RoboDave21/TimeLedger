@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { Plus } from 'lucide-react'
-import type { Project } from '@shared/types'
+import type { PickerItem } from './projectGroups'
 import {
   Button,
   Combobox,
@@ -33,7 +33,7 @@ export function ProjectPicker({
   const model = useProjectPickerModel(opts)
   const t = useT()
   return (
-    <Combobox<Project>
+    <Combobox<PickerItem>
       {...model}
       open={open}
       onOpenChange={onOpenChange}
@@ -53,5 +53,5 @@ export function ProjectPicker({
 /** The same list without a popover, for use inside a Drawer or Modal. */
 export function ProjectPickerPanel(opts: ProjectPickerOptions) {
   const model = useProjectPickerModel(opts)
-  return <ComboboxPanel<Project> {...model} />
+  return <ComboboxPanel<PickerItem> {...model} />
 }

@@ -25,6 +25,11 @@ export interface ComboboxPanelProps<T> {
   renderItem: (item: T, state: { active: boolean }) => ReactNode
   onSelect: (item: T) => void
   isDisabled?: (item: T) => boolean
+  /**
+   * A heading row inside a group (e.g. a project above its sub-positions):
+   * shown as it is rendered, never highlighted or picked.
+   */
+  isHeading?: (item: T) => boolean
   /** Extra last row, e.g. "Create project 'xyz'". Keyboard reachable. Return null to hide. */
   footerAction?: (query: string, resultCount: number) => ComboboxFooterAction | null
   placeholder?: string
@@ -42,7 +47,7 @@ export interface ComboboxPanelProps<T> {
  */
 export function ComboboxPanel<T>(props: ComboboxPanelProps<T>) {
   const t = useT()
-  const { getGroups, getKey, renderItem, onSelect, isDisabled, footerAction } = props
+  const { getGroups, getKey, renderItem, onSelect, isDisabled, isHeading, footerAction } = props
   const [query, setQuery] = useState('')
   const [activeState, setActive] = useState(0)
   const listId = useId()
@@ -54,7 +59,9 @@ export function ComboboxPanel<T>(props: ComboboxPanelProps<T>) {
   const footer = footerAction?.(query, flat.length) ?? null
   const count = flat.length + (footer ? 1 : 0)
   const enabled = (i: number): boolean =>
-    i === flat.length ? footer !== null : i >= 0 && i < flat.length && !isDisabled?.(flat[i]!)
+    i === flat.length
+      ? footer !== null
+      : i >= 0 && i < flat.length && !isDisabled?.(flat[i]!) && !isHeading?.(flat[i]!)
   const firstEnabled = (): number => {
     for (let i = 0; i < count; i++) if (enabled(i)) return i
     return -1
@@ -139,6 +146,13 @@ export function ComboboxPanel<T>(props: ComboboxPanelProps<T>) {
             )}
             {g.items.map((item) => {
               const i = index++
+              if (isHeading?.(item)) {
+                return (
+                  <div key={getKey(item)} className={styles.heading} aria-hidden>
+                    {renderItem(item, { active: false })}
+                  </div>
+                )
+              }
               const disabled = !enabled(i)
               return (
                 <div

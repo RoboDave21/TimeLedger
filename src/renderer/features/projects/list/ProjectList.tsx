@@ -3,12 +3,21 @@
  * category, the rows. Keyboard: Up/Down/Home/End move between rows, Enter
  * opens the project, Delete deletes (or explains why not), Shift+F10 or the
  * context-menu key opens the row menu. Left/Right on a group heading collapses
- * or expands it.
+ * or expands it. A project's sub-positions follow its row (SubPositionRows).
  */
-import { useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
+import {
+  Fragment,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent
+} from 'react'
 import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
+import { fullReceiver } from '@shared/projects'
 import type { Project } from '@shared/types'
 import { useProjectColors } from '@renderer/common'
+import { useTargetUsage } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { useContextMenu, type MenuEntry } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
@@ -18,6 +27,7 @@ import type { ProjectCommands } from '../useProjectCommands'
 import { GroupHeader } from './GroupHeader'
 import { ListHeader } from './ListHeader'
 import { ProjectRow } from './ProjectRow'
+import { SubPositionRows } from './SubPositionRows'
 import styles from './ProjectList.module.css'
 
 export interface ProjectListProps {
@@ -32,12 +42,22 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
   const colors = useProjectColors()
   const collapsed = useProjectsUi((s) => s.collapsed)
   const ctx = useContextMenu()
+  const targetUsage = useTargetUsage()
   const ids = useMemo(() => visibleRowIds(groups, collapsed), [groups, collapsed])
   const [focusId, setFocusId] = useState<string | null>(null)
   const tabbableId = focusId && ids.includes(focusId) ? focusId : ids[0]
-  // The code column gets room for the longest code shown (see .colCode).
+  // The code column gets room for the longest receiver shown, sub-positions too (see .colCode).
   const codeChars = useMemo(
-    () => Math.max(0, ...groups.flatMap((g) => g.rows.map((r) => r.project.code.length))),
+    () =>
+      Math.max(
+        0,
+        ...groups.flatMap((g) =>
+          g.rows.flatMap((r) => [
+            r.project.code.length,
+            ...(r.project.subPositions ?? []).map((s) => fullReceiver(r.project, s).length)
+          ])
+        )
+      ),
     [groups]
   )
   const byId = useMemo(
@@ -122,18 +142,24 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
               <GroupHeader group={g} open={open} onToggle={() => toggleGroup(key)} />
               {open &&
                 g.rows.map((row) => (
-                  <ProjectRow
-                    key={row.project.id}
-                    row={row}
-                    hint={hints.get(row.project.id)}
-                    color={colors.get(row.project.id)}
-                    tabbable={row.project.id === tabbableId}
-                    onFocus={() => setFocusId(row.project.id)}
-                    onOpen={() => onOpen(row.project)}
-                    onToggleArchive={() => toggleArchive(row.project)}
-                    onDelete={() => void commands.remove(row.project)}
-                    onContextMenu={(e) => ctx.open(e, menuItems(row.project))}
-                  />
+                  <Fragment key={row.project.id}>
+                    <ProjectRow
+                      row={row}
+                      hint={hints.get(row.project.id)}
+                      color={colors.get(row.project.id)}
+                      tabbable={row.project.id === tabbableId}
+                      onFocus={() => setFocusId(row.project.id)}
+                      onOpen={() => onOpen(row.project)}
+                      onToggleArchive={() => toggleArchive(row.project)}
+                      onDelete={() => void commands.remove(row.project)}
+                      onContextMenu={(e) => ctx.open(e, menuItems(row.project))}
+                    />
+                    <SubPositionRows
+                      project={row.project}
+                      usage={targetUsage}
+                      onOpen={() => onOpen(row.project)}
+                    />
+                  </Fragment>
                 ))}
             </tbody>
           )

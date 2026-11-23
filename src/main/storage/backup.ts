@@ -13,14 +13,23 @@ export const BACKUP_DIR = 'backups'
 export const AUTO_BACKUP_MIN_AGE_MS = 20 * 60 * 60 * 1000
 export const BACKUPS_TO_KEEP = 14
 
-/** Copies all *.json files of the data folder into a new backup folder; returns its path. */
-export async function createBackup(dataDir: string, now: Date = new Date()): Promise<string> {
+/**
+ * Copies all *.json files of the data folder into a new backup folder; returns its path.
+ * A `prefix` before the timestamp (e.g. "before-format-2_") keeps the folder out of
+ * the automatic pruning, which only knows names starting with a timestamp.
+ */
+export async function createBackup(
+  dataDir: string,
+  now: Date = new Date(),
+  prefix = ''
+): Promise<string> {
   const root = join(dataDir, BACKUP_DIR)
   await mkdir(root, { recursive: true })
   const existing = new Set(await listFiles(root))
   // Two backups in the same second get a suffix instead of overwriting each other.
-  let name = fileTimestamp(now)
-  for (let i = 2; existing.has(name); i++) name = `${fileTimestamp(now)}-${i}`
+  const base = `${prefix}${fileTimestamp(now)}`
+  let name = base
+  for (let i = 2; existing.has(name); i++) name = `${base}-${i}`
   const target = join(root, name)
   await mkdir(target)
   for (const file of await listFiles(dataDir)) {

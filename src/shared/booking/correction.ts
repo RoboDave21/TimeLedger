@@ -1,3 +1,4 @@
+import { resolveTarget, subPositionPart, targetKey } from '../projects/targets'
 import type { AppData, BookedItem, BookingLine, BookingRecord, Hc, IsoDate } from '../types'
 import { newId } from '../util/id'
 import { bookedHc, bookedIndex, bookedKey, type BookedIndex } from './booked'
@@ -16,6 +17,8 @@ import { periodLabel, type BookingPeriod } from './period'
 export interface BookingDifference {
   date: IsoDate
   projectId: string
+  /** Set for hours of a sub-position. */
+  subPositionId?: string
   /** 'week' for week-level hours (dated on their segment start), absent for day hours. */
   scope?: 'week'
   /** Hours booked in SAP for this date, project and scope. */
@@ -26,7 +29,7 @@ export interface BookingDifference {
   diffHc: Hc
 }
 
-/** Every (date, project, scope) in the range with more booked than assigned now, by date. */
+/** Every (date, target, scope) in the range with more booked than assigned now, by date. */
 export function bookingDifferences(
   data: AppData,
   range: { from: IsoDate; to: IsoDate },
@@ -36,10 +39,11 @@ export function bookingDifferences(
   const out: BookingDifference[] = []
   for (const w of warnings) {
     if (w.kind !== 'bookedMoreThanAllocated' || w.date === undefined || !w.hc) continue
-    const booked = bookedHc(index, w.date, w.projectId, w.scope ?? 'day')
+    const booked = bookedHc(index, w.date, targetKey(w), w.scope ?? 'day')
     out.push({
       date: w.date,
       projectId: w.projectId,
+      ...subPositionPart(w),
       ...(w.scope ? { scope: w.scope } : {}),
       bookedHc: booked,
       currentHc: booked - w.hc,
@@ -51,7 +55,7 @@ export function bookingDifferences(
 
 /**
  * The record that accepts the current values: one negative item per
- * difference and one negative line per (known) project, labelled with the
+ * difference and one negative line per (known) target, labelled with the
  * period. Returns null when there is nothing to correct.
  */
 export function createCorrectionRecord(
@@ -65,20 +69,24 @@ export function createCorrectionRecord(
   const items: BookedItem[] = differences.map((d) => ({
     date: d.date,
     projectId: d.projectId,
+    ...subPositionPart(d),
     hc: -d.diffHc,
     ...(d.scope ? { scope: d.scope } : {})
   }))
-  const perProject = new Map<string, Hc>()
+  const perTarget = new Map<string, Hc>()
   for (const d of differences) {
-    perProject.set(d.projectId, (perProject.get(d.projectId) ?? 0) - d.diffHc)
+    const key = targetKey(d)
+    perTarget.set(key, (perTarget.get(key) ?? 0) - d.diffHc)
   }
   const projects = new Map(data.projects.projects.map((p) => [p.id, p]))
   const categories = new Map(data.projects.categories.map((c) => [c.id, c]))
   const lines: BookingLine[] = []
-  for (const [projectId, hc] of perProject) {
-    const project = projects.get(projectId)
-    if (!project) continue
-    lines.push(bookingLine(data.settings, label, project, categories.get(project.categoryId), hc))
+  for (const [key, hc] of perTarget) {
+    const target = resolveTarget(projects, key)
+    if (!target) continue
+    const { project, subPosition } = target
+    const category = categories.get(project.categoryId)
+    lines.push(bookingLine(data.settings, label, project, category, hc, subPosition))
   }
   return {
     id: newId('bkg'),
@@ -98,7 +106,7 @@ export function isCorrectionRecord(record: BookingRecord): boolean {
 
 /**
  * Correcting records that depend on `recordId`: created after it and touching
- * one of its (date, project, scope) items. Taking a booking back must take
+ * one of its (date, target, scope) items. Taking a booking back must take
  * these back too, otherwise their negative hours would make more than the
  * assigned hours count as "not booked yet".
  */
@@ -108,7 +116,7 @@ export function dependentCorrections(
 ): string[] {
   const record = records.find((r) => r.id === recordId)
   if (!record || isCorrectionRecord(record)) return []
-  const keyOf = (i: BookedItem): string => bookedKey(i.date, i.projectId, i.scope ?? 'day')
+  const keyOf = (i: BookedItem): string => bookedKey(i.date, targetKey(i), i.scope ?? 'day')
   const keys = new Set(record.items.map(keyOf))
   return records
     .filter(

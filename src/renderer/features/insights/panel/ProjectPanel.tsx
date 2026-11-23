@@ -1,6 +1,7 @@
 /**
  * Side panel of one project in the period: its total, share and days with
- * hours, its hours per month from its first month with hours (always
+ * hours, for a project with sub-positions its hours per sub-position, its
+ * hours per month from its first month with hours (always
  * months, also when the charts show weeks), and a button that opens the
  * project in the Projects screen.
  */
@@ -15,6 +16,7 @@ import { categoryColor, projectChartColor } from '../charts/chartTheme'
 import { projectSeries } from '../logic/buckets'
 import type { InsightsModel } from '../logic/insightsModel'
 import { openProjectPanel } from '../state/insightsUi'
+import { SubPositionSplit } from './SubPositionSplit'
 import styles from './ProjectPanel.module.css'
 
 export interface ProjectPanelProps {
@@ -89,6 +91,7 @@ export function ProjectPanel({ model, projectId, categoriesById }: ProjectPanelP
           <dd className="num">{row.days}</dd>
         </div>
       </dl>
+      <SubPositionSplit project={row.project} range={model.range} totalHc={row.hc} color={color} />
       <h4 className={styles.heading}>{t('insights.panel.hoursPerMonth')}</h4>
       <BarList
         label={t('insights.panel.hoursPerMonth')}

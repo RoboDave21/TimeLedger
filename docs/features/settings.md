@@ -107,11 +107,24 @@ the note stays a few seconds or until the next keystroke).
    " - <project>" suffix), 8.5 h and this month (`logic/sapPreview.ts`).
    Other screens can open this section directly: `goTo('settings', { section: 'booking' })`
    (the Booking screen's **Change format**); `SettingsView` reacts to `params.section`.
-8. **Appearance** - theme (System / Light / Dark), language (System (Deutsch) / English /
+8. **Sub-positions** ("Unterpositionen", `sections/SubPositionsSection.tsx`) - a short
+   intro, **Applies to projects whose receiver starts with** (default "AF"; a leading
+   "M" also counts), **Your sub-positions**: one row per default sub-position with
+   name, ending (a missing dot is added) and **How the receiver looks** (one of the
+   user's own AF numbers, else "AF123456", muted, + the ending stressed), move up /
+   down and remove. Every field saves on Enter or leaving it (one undo step; an empty
+   name or an ending used twice is refused with "Not saved. ..."). **Add sub-position**
+   opens an empty row that is stored once name and ending are filled (Enter or leaving
+   the row; Escape drops it). Below, a hint on endings. When matching projects have no
+   sub-positions yet, a quiet line "4 of your AF projects have no sub-positions yet"
+   with **Give them these sub-positions** (one undo step, a toast with Undo). New
+   users start with an empty list. Details: `docs/features/projects.md`
+   "Sub-positions".
+9. **Appearance** - theme (System / Light / Dark), language (System (Deutsch) / English /
    Deutsch; "Applies to the whole app. The SAP booking text has its own setting"),
    show weekends. The same settings as the sidebar buttons and the timesheet
    switch.
-9. **Data** - the data folder path, **Open folder**, **Move data folder...** (a confirm
+10. **Data** - the data folder path, **Open folder**, **Move data folder...** (a confirm
    explains first: an existing TimeLedger folder at the target is adopted, otherwise the
    files are copied; the old folder is never deleted), **Create backup now**, **Export
    everything to a file...**, **Import from a backup file...** (a dialog shows whose
@@ -125,7 +138,7 @@ the note stays a few seconds or until the next keystroke).
    data, no folder)", the folder buttons and "Create backup now" are disabled, each
    group with a one-line explanation; export downloads a file, import opens a file
    picker.
-10. **Updates** - the version running (and the screen files when a small update runs),
+11. **Updates** - the version running (and the screen files when a small update runs),
    the state in plain words with the time of the last check, **Check now**, one button
    for a ready update (**Restart** / **Install and restart**; saves first, does nothing
    when saving fails), **Check for updates automatically at start** (the program's own
@@ -144,6 +157,7 @@ the note stays a few seconds or until the next keystroke).
 | `sections/flextime/PayoutList.tsx` | Monthly payout rows (Settings > Flextime) |
 | `sections/flextime/PayoutSummary.tsx`, `sections/flextime/PayoutSkips.tsx` | The rows in plain words; months without payout (Settings > Flextime) |
 | `sections/vacation/YearStartField.tsx` | "Vacation year starts on" (Settings > Vacation) |
+| `sections/SubPositionsSection.tsx`, `sections/subPositions/DefaultSubPositionList.tsx`, `sections/subPositions/ReceiverExample.tsx`, `sections/subPositions/SubPositions.module.css` | Settings > Sub-positions: prefix, default list, "projects without sub-positions" line |
 | `sections/UpdatesSection.tsx`, `sections/updates/UpdatesPreview.tsx`, `sections/updates/updates.module.css`, `logic/updateText.ts` (+ test) | Settings > Updates, its greyed browser version, the state and last-check texts |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
@@ -152,4 +166,4 @@ the note stays a few seconds or until the next keystroke).
 | `logic/vacationYears.ts` (+ test)                                                                                                                                                                                                                                                                  | Years listed for carry-over, hours in days                                              |
 | `logic/backupSummary.ts`, `logic/sapPreview.ts` (test: `settingsLogic.test.ts`)                                                                                                                                                                                                                    | Import summary, copied-line preview, column toggling                                    |
 
-Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`; Updates: `i18n/en/updates.ts`, `i18n/de/updates.ts`.
+Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`; Sub-positions: `i18n/en/subPositions.ts`, `i18n/de/subPositions.ts`; Updates: `i18n/en/updates.ts`, `i18n/de/updates.ts`.

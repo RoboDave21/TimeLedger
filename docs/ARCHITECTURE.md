@@ -26,7 +26,9 @@ Defined in `src/shared/types/` (start with `index.ts`). In short:
 - `DayEntry` - one calendar day: clock intervals, optional absence, optional manual
   override, note, and `allocations` (hours per project).
 - `Project` / `Category` - what hours are booked to. A project's `code` is the SAP
-  receiver (PSP element or cost center).
+  receiver (PSP element or cost center). A project may have `subPositions` (AF
+  projects: name + number ending); hours and bookings then refer to `projectId` +
+  `subPositionId` (a "target", `@shared/projects`), and the full receiver is derived.
 - `Settings` - profile, weekly target hours, time rules, flextime/vacation setup,
   booking format, UI options.
 - `Holiday`, `Adjustment` (manual balance corrections), `BookingRecord` (what was

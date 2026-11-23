@@ -5,6 +5,7 @@
  * entry so TimeLedger and SAP agree again.
  */
 import { weekSegmentOf } from '@shared/calendar'
+import { targetKey, targetName } from '@shared/projects'
 import type { BookingPeriod } from '@shared/booking'
 import { goTo } from '@renderer/app/navStore'
 import { HoursValue } from '@renderer/common'
@@ -49,8 +50,8 @@ export function DifferencesBanner({
           {model.differences.map((d) => {
             const date = fmt.dateShort(d.date)
             return (
-              <tr key={`${d.date}|${d.projectId}|${d.scope ?? 'day'}`}>
-                <td>{projects.get(d.projectId)?.name ?? t('common.unknownProject')}</td>
+              <tr key={`${d.date}|${targetKey(d)}|${d.scope ?? 'day'}`}>
+                <td>{targetName(projects, d) ?? t('common.unknownProject')}</td>
                 <td>
                   <button
                     type="button"

@@ -9,6 +9,7 @@
  */
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { addDays } from '@shared/calendar'
+import { resolveTarget, projectIdOfKey } from '@shared/projects'
 import type { IsoDate } from '@shared/types'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useBookedIndex, useProjectsById } from '@renderer/data'
@@ -111,8 +112,8 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
           key={id}
           segment={segment}
           projectId={id}
-          project={projectsById.get(id)}
-          color={colors.get(id) ?? PROJECT_OTHER_COLOR}
+          target={resolveTarget(projectsById, id)}
+          color={colors.get(projectIdOfKey(id)) ?? PROJECT_OTHER_COLOR}
           visible={visible}
           visibleEntries={model.visibleEntries}
           inSegment={visibleInSegment}

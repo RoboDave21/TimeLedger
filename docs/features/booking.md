@@ -117,6 +117,12 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   booked again; correcting records made for it later are taken back with it (the
   confirmation says so). One undo step, toast with Undo.
 
+Sub-positions (`docs/features/projects.md`): an AF project's hours come as one line
+per sub-position - Name "Project · Sub-position" (the sub-position muted), receiver
+the full receiver ("AF100001.3.00.07"); expanding, marking as booked, the "changed
+after booking" check and "Copy for SAP" all work per line. Hours still on such a
+project itself keep their own line with the project number.
+
 ## Structure
 
 | Part | Files |

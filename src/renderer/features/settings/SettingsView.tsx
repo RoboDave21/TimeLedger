@@ -11,6 +11,7 @@ import { DataSection } from './sections/DataSection'
 import { FlextimeSection } from './sections/FlextimeSection'
 import { HolidaysSection } from './sections/HolidaysSection'
 import { ProfileSection } from './sections/ProfileSection'
+import { SubPositionsSection } from './sections/SubPositionsSection'
 import { TimeRulesSection } from './sections/TimeRulesSection'
 import { UpdatesSection } from './sections/UpdatesSection'
 import { VacationSection } from './sections/VacationSection'
@@ -32,6 +33,7 @@ const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   vacation: VacationSection,
   holidays: HolidaysSection,
   booking: BookingSection,
+  subPositions: SubPositionsSection,
   appearance: AppearanceSection,
   data: DataSection,
   updates: UpdatesSection

@@ -1,15 +1,19 @@
 /**
  * Below the project rows: one quiet "Add project" button that opens the
- * project search. The list starts with "Recent" (the five projects used most
- * recently up to this week, not rows yet), then all other projects by
- * category; typing filters everything, "Create project" opens
- * ProjectFormDialog. A new row is UI state until it gets hours; the focus
- * jumps into its most useful cell (today, else the first day with free hours).
+ * project search. The list starts with "Recent" (the five projects or
+ * sub-positions used most recently up to this week, not rows yet), then all
+ * other projects by category - a project with sub-positions as a heading with
+ * its sub-positions below, one of which is picked. Typing filters everything
+ * and also finds archived projects (picking one makes it active); "Create
+ * project" opens ProjectFormDialog. A new row is UI state until it gets
+ * hours; the focus jumps into its most useful cell (today, else the first day
+ * with free hours). A new project with sub-positions adds its first one.
  */
 import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
+import { targetKey } from '@shared/projects'
 import type { DayComputed } from '@shared/rules'
-import { recentProjectIds } from '@shared/stats'
+import { recentTargetKeys } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
 import { ProjectFormDialog, ProjectPicker } from '@renderer/common'
 import { getData } from '@renderer/data'
@@ -22,6 +26,13 @@ import styles from './AddProjectButton.module.css'
 
 /** How far back "Recent" looks (days before the end of the week). */
 const RECENT_LOOKBACK_DAYS = 365
+
+/** A project's row key: its first sub-position when it has some, else the project. */
+function firstTargetOf(projectId: string): string {
+  const project = getData().projects.projects.find((x) => x.id === projectId)
+  const sub = project?.subPositions?.[0]
+  return sub ? targetKey({ projectId, subPositionId: sub.id }) : projectId
+}
 
 export interface AddProjectButtonProps {
   /** Segment start: key of the week's added rows. */
@@ -43,7 +54,7 @@ export function AddProjectButton(p: AddProjectButtonProps) {
   // Computed only while the picker is open, so typing in the week stays cheap.
   const recentIds = useMemo(() => {
     if (!open) return NO_IDS
-    const recent = recentProjectIds(getData(), p.recentBefore, RECENT_LOOKBACK_DAYS)
+    const recent = recentTargetKeys(getData(), p.recentBefore, RECENT_LOOKBACK_DAYS)
     return pickerRecentIds(recent, p.shownIds)
   }, [open, p.recentBefore, p.shownIds])
 
@@ -74,7 +85,7 @@ export function AddProjectButton(p: AddProjectButtonProps) {
         <ProjectFormDialog
           initialName={createName}
           onClose={() => setCreateName(null)}
-          onSaved={add}
+          onSaved={(id) => add(firstTargetOf(id))}
         />
       )}
     </div>

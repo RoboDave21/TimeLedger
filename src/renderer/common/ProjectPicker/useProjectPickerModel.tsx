@@ -1,21 +1,32 @@
 import { Plus } from 'lucide-react'
-import type { Project } from '@shared/types'
-import { useCategories, useCategoriesById, useProjects } from '@renderer/data'
+import { fullReceiver } from '@shared/projects'
+import { setProjectStatus, useCategories, useCategoriesById, useProjects } from '@renderer/data'
 import { useLanguage, useT } from '@renderer/i18n'
 import type { ComboboxFooterAction, ComboboxGroup } from '@renderer/ui'
+import { cx } from '@renderer/ui'
 import { useProjectColors } from '../ProjectColor/projectColor'
 import { CategoryDot } from '../ProjectLabel/CategoryDot'
-import { buildProjectGroups } from './projectGroups'
+import { buildProjectGroups, type PickerItem } from './projectGroups'
 import styles from './ProjectPicker.module.css'
 
 /** Options shared by ProjectPicker (popover) and ProjectPickerPanel (inline). */
 export interface ProjectPickerOptions {
-  onSelect: (projectId: string) => void
-  /** Ids for the "Recent" group, e.g. from useRecentProjectIds(date, 30). */
+  /**
+   * Called with the picked target key: a project id, or project id +
+   * sub-position id (`targetKey` in @shared/projects). A project with
+   * sub-positions is always picked by one of them.
+   */
+  onSelect: (key: string) => void
+  /** Target keys for the "Recent" group, e.g. from recentTargetKeys. */
   recentIds?: string[]
-  /** Projects to hide (e.g. already in the day's rows). */
+  /** Target keys to hide (e.g. already in the week's rows). */
   excludeIds?: string[]
   includeArchived?: boolean
+  /**
+   * A search also finds archived projects (default on); picking one makes it
+   * active again (one undo step).
+   */
+  searchArchived?: boolean
   /** Leave out the "Pinned" group (default: shown). */
   hidePinned?: boolean
   /** When set and nothing matches, offers "Create project "<query>"". */
@@ -23,7 +34,7 @@ export interface ProjectPickerOptions {
   placeholder?: string
 }
 
-/** Builds the Combobox props (groups, rows, footer) for picking a project. */
+/** Builds the Combobox props (groups, rows, footer) for picking a project or sub-position. */
 export function useProjectPickerModel(opts: ProjectPickerOptions) {
   const projects = useProjects()
   const categories = useCategories()
@@ -33,7 +44,7 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
   const language = useLanguage()
   const t = useT()
 
-  const getGroups = (query: string): ComboboxGroup<Project>[] =>
+  const getGroups = (query: string): ComboboxGroup<PickerItem>[] =>
     buildProjectGroups({
       projects,
       categories,
@@ -41,20 +52,40 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
       recentIds: opts.recentIds,
       excludeIds: opts.excludeIds,
       includeArchived: opts.includeArchived,
+      searchArchived: opts.searchArchived ?? true,
       hidePinned: opts.hidePinned,
       language
     })
 
-  const renderItem = (p: Project) => (
-    <span className={styles.row}>
-      <CategoryDot category={categoriesById.get(p.categoryId)} color={colors.get(p.id)} />
-      <span className={p.status === 'archived' ? styles.nameArchived : styles.name}>{p.name}</span>
-      {p.status === 'archived' && (
-        <span className={styles.archived}>{t('ui.projects.archived')}</span>
-      )}
-      <span className={styles.code}>{p.code}</span>
-    </span>
-  )
+  const renderItem = (item: PickerItem) => {
+    const p = item.project
+    const archived = p.status === 'archived'
+    const dot = <CategoryDot category={categoriesById.get(p.categoryId)} color={colors.get(p.id)} />
+    const archivedMark = archived && (
+      <span className={styles.archived}>{t('ui.projects.archived')}</span>
+    )
+    if (item.kind === 'sub' && !item.alone) {
+      return (
+        <span className={cx(styles.row, styles.subRow)}>
+          <span className={styles.name}>{item.sub.name}</span>
+          <span className={styles.code}>{item.sub.ending}</span>
+        </span>
+      )
+    }
+    return (
+      <span className={cx(styles.row, item.kind === 'heading' && styles.heading)}>
+        {dot}
+        <span className={archived ? styles.nameArchived : styles.name}>
+          {p.name}
+          {item.kind === 'sub' && <span className={styles.subName}> · {item.sub.name}</span>}
+        </span>
+        {archivedMark}
+        <span className={styles.code}>
+          {item.kind === 'sub' ? fullReceiver(p, item.sub) : p.code}
+        </span>
+      </span>
+    )
+  }
 
   const footerAction = onCreate
     ? (query: string, count: number): ComboboxFooterAction | null => {
@@ -68,11 +99,19 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
       }
     : undefined
 
+  const onSelect = (item: PickerItem): void => {
+    if (item.kind === 'heading') return
+    // An archived project found by the search becomes active again when picked.
+    if (item.project.status === 'archived') setProjectStatus(item.project.id, 'active')
+    opts.onSelect(item.key)
+  }
+
   return {
     getGroups,
-    getKey: (p: Project) => p.id,
+    getKey: (item: PickerItem) => item.key,
     renderItem,
-    onSelect: (p: Project) => opts.onSelect(p.id),
+    onSelect,
+    isHeading: (item: PickerItem) => item.kind === 'heading',
     footerAction,
     placeholder: opts.placeholder ?? t('ui.projects.search'),
     emptyText: t('ui.projects.noMatch'),

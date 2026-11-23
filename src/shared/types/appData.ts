@@ -26,5 +26,10 @@ export interface AppData extends DocTypes {
   days: Record<string, YearDays>
 }
 
-/** Version of the on-disk data format. Bump + migrate when a breaking change is made. */
-export const DATA_FORMAT_VERSION = 1
+/**
+ * Version of the on-disk data format. Bump + migrate when a breaking change is made.
+ *  1: first format
+ *  2: sub-positions (projects whose receiver held an AF number + ending became
+ *     project + sub-position; see src/main/storage/migrate.ts)
+ */
+export const DATA_FORMAT_VERSION = 2

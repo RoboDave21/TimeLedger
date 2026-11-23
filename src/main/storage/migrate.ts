@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { DATA_FORMAT_VERSION } from '@shared/types'
 import { readJson, writeJsonAtomic } from './jsonFile'
+import { migrateToSubPositions } from './migrateSubPositions'
 import { isPlainObject } from './normalize'
 
 /**
@@ -16,8 +17,9 @@ export const META_FILE = 'meta.json'
 
 /** Migration from version `key` to `key + 1`. Receives the data folder. */
 const MIGRATIONS: Record<number, (dataDir: string) => Promise<void>> = {
-  // Version 1 is the first format: nothing to migrate yet.
-  // 1: async (dataDir) => { ... rewrite files to version 2 ... },
+  // 1 -> 2: projects holding an AF number + ending become project + sub-position
+  // (a backup of the folder is made first, see migrateSubPositions.ts).
+  1: (dataDir) => migrateToSubPositions(dataDir)
 }
 
 export class NewerDataFormatError extends Error {

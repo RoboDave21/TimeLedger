@@ -32,3 +32,24 @@
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
+
+/* A project with sub-positions: a heading above them (not pickable). */
+.heading .name,
+.heading .nameArchived {
+  font-weight: var(--weight-medium);
+}
+
+.heading .code {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+/* A sub-position below its project heading: indented past the colour dot. */
+.subRow {
+  padding-left: calc(8px + var(--space-2));
+}
+
+/* "Project · Sub-position" (Recent): the sub-position is the quieter part. */
+.subName {
+  color: var(--color-text-muted);
+}

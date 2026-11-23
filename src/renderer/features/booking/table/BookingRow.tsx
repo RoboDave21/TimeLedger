@@ -1,11 +1,13 @@
 /**
- * One line of the booking table (one project) and, when expanded, the days
- * and whole-week entries its hours come from. A click on a day opens the
+ * One line of the booking table (one project, or one sub-position: "Project ·
+ * Sub-position" with the full receiver) and, when expanded, the days and
+ * whole-week entries its hours come from. A click on a day opens the
  * Timesheet at that date.
  */
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { bookingCell } from '@shared/booking'
 import { weekSegmentOf } from '@shared/calendar'
+import { targetKey } from '@shared/projects'
 import type { BookedItem, BookingColumn, BookingLine } from '@shared/types'
 import { goTo } from '@renderer/app/navStore'
 import { useSettings } from '@renderer/data'
@@ -25,7 +27,8 @@ export interface BookingRowProps {
 export function BookingRow({ line, items, columns, expanded }: BookingRowProps) {
   const t = useT()
   const booking = useSettings().booking
-  const toggle = (): void => toggleLine(line.projectId)
+  const key = targetKey(line)
+  const toggle = (): void => toggleLine(key)
   return (
     <>
       <Tr onClick={toggle} className={styles.row}>
@@ -53,6 +56,11 @@ export function BookingRow({ line, items, columns, expanded }: BookingRowProps) 
             >
               {column === 'receiver' && value === '' ? (
                 <Badge tone="warning">{t('booking.table.missing')}</Badge>
+              ) : column === 'name' && line.subPositionName ? (
+                <>
+                  {line.name}
+                  <span className={styles.subName}> · {line.subPositionName}</span>
+                </>
               ) : (
                 value
               )}
@@ -61,7 +69,7 @@ export function BookingRow({ line, items, columns, expanded }: BookingRowProps) 
         })}
       </Tr>
       {expanded &&
-        sourcesOf(items, line.projectId).map((item) => (
+        sourcesOf(items, key).map((item) => (
           <SourceRow key={`${item.date}|${item.scope ?? 'day'}`} item={item} columns={columns} />
         ))}
     </>

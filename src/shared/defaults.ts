@@ -109,6 +109,7 @@ export function defaultSettings(today: string): Settings {
       ],
       includeHeaderRow: false
     },
+    subPositions: { prefix: 'AF', defaults: [] },
     ui: { theme: 'system', language: 'system', showWeekends: false }
   }
 }

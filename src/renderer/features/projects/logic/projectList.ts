@@ -3,6 +3,7 @@
  * and search text, sort (name, hours or last used) and group by category in
  * category order. Components only render the result.
  */
+import { fullReceiver } from '@shared/projects'
 import type { ProjectUsage } from '@shared/stats'
 import type { Category, Hc, IsoDate, Project } from '@shared/types'
 
@@ -31,10 +32,14 @@ export interface ProjectGroup {
   rows: ProjectRow[]
 }
 
-/** Search rule of all pickers: every typed word appears in name or code (any order, any case). */
+/**
+ * Search rule of all pickers: every typed word appears in name or code (any
+ * order, any case); a project's sub-positions (name, full receiver) count too.
+ */
 export function matchesSearch(project: Project, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const haystack = `${project.name} ${project.code}`.toLowerCase()
+  const subs = (project.subPositions ?? []).map((s) => `${s.name} ${fullReceiver(project, s)}`)
+  const haystack = [project.name, project.code, ...subs].join(' ').toLowerCase()
   return words.every((w) => haystack.includes(w))
 }
 

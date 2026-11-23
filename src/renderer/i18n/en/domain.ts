@@ -81,6 +81,8 @@ export const undo = {
   addProject: 'Add project',
   editProject: 'Edit project',
   deleteProject: 'Delete project',
+  changeSubPositions: 'Change sub-positions',
+  giveSubPositions: 'Give projects the sub-positions',
   addCategory: 'Add category',
   editCategory: 'Edit category',
   deleteCategory: 'Delete category',
@@ -120,5 +122,9 @@ export const bookingColumns = {
 
 /** Messages of input errors the user can cause (programming errors stay English). */
 export const errors = {
-  intervalEndBeforeStart: 'An interval must not end before it starts.'
+  intervalEndBeforeStart: 'An interval must not end before it starts.',
+  subPositionNameMissing: 'A sub-position needs a name.',
+  subPositionEndingMissing: 'The sub-position "{name}" needs a number ending.',
+  subPositionEndingTwice: 'The ending {ending} is used twice.',
+  subPositionInUse: '"{name}" has hours or bookings and cannot be removed.'
 }

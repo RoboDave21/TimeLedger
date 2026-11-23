@@ -1,0 +1,32 @@
+/* Sub-position rows under their project in the project list (SubPositionRows). */
+
+/* The project and its sub-positions read as one block: lines only around it. */
+tr:has(+ .sub) > td {
+  border-bottom-color: transparent;
+}
+
+.sub > td {
+  height: var(--control-h-sm);
+}
+
+.name {
+  padding-left: calc(var(--space-2) + 8px);
+  color: var(--color-text-muted);
+}
+
+.own {
+  font-style: italic;
+}
+
+.receiver {
+  display: flex;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.ending {
+  flex: none;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}

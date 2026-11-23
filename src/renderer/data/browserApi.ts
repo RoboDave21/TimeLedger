@@ -2,6 +2,7 @@ import { todayIso } from '@shared/calendar'
 import { defaultAppData } from '@shared/defaults'
 import { createDemoData, demoLegacyImport, demoSapStatementText } from '@shared/demo'
 import { backupErrorMessage, parseSapStatement } from '@shared/importers'
+import { migrateDataToSubPositions } from '@shared/projects'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
 import { DATA_FORMAT_VERSION, type AppData, type UpdateState } from '@shared/types'
 import { downloadText, pickTextFile } from './browserFiles'
@@ -30,6 +31,12 @@ function loadOrSeed(): AppData {
       // Spread over the defaults: documents added later (weekAllocations) get their default.
       if (stored?.formatVersion === DATA_FORMAT_VERSION && stored.data?.settings)
         return withDefaults(stored.data)
+      // Older preview data is converted like a data folder (format 1 -> 2: sub-positions).
+      if (stored?.formatVersion === 1 && stored.data?.settings) {
+        const data = migrateDataToSubPositions(withDefaults(stored.data))
+        persist(data)
+        return data
+      }
     } catch {
       // Unreadable preview data: fall through and seed again.
     }
@@ -81,7 +88,8 @@ function parseBackup(text: string): AppData {
   if (file.formatVersion > DATA_FORMAT_VERSION) {
     throw new Error(backupErrorMessage('newerVersion'))
   }
-  return withDefaults(file.data)
+  const data = withDefaults(file.data)
+  return file.formatVersion < 2 ? migrateDataToSubPositions(data) : data
 }
 
 /** The browser has no updates (Settings > Updates shows the category greyed). */

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { projectUsage, recentProjectIds, type ProjectUsage } from '@shared/stats'
+import { projectUsage, recentProjectIds, targetUsage, type ProjectUsage } from '@shared/stats'
 import type { Category, IsoDate, Project } from '@shared/types'
 import { useAppStore } from '../store'
 import { activeProjectsSorted, byId, sortedCategories } from './selectors'
@@ -43,6 +43,13 @@ export function useProjectUsage(): Map<string, ProjectUsage> {
   const data = useAppStore((s) => s.data)
   const { days, weekAllocations } = data
   return useMemo(() => projectUsage(data), [days, weekAllocations])
+}
+
+/** The same per target key: a project's own hours and each sub-position apart. */
+export function useTargetUsage(): Map<string, ProjectUsage> {
+  const data = useAppStore((s) => s.data)
+  const { days, weekAllocations } = data
+  return useMemo(() => targetUsage(data), [days, weekAllocations])
 }
 
 /** Active projects used in the `lookbackDays` before `before`, most recent first. */

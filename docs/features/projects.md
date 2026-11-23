@@ -66,6 +66,47 @@ archive, restore and delete projects, and manage categories. Code:
   `Project.pinned` stays; the project dialog no longer offers it and the only picker
   (timesheet "Add project") already hides the Pinned group.
 
+## Sub-positions
+
+Execution projects ("AF100001") are booked in SAP not on the project itself but on
+**sub-positions** of its PSP structure: the project number + an ending
+("AF100001.3.00.07" = plant design). The ending is the same for all of a user's AF
+projects. Offer projects ("AG100100.010") and everything else are booked on their own
+receiver, as before.
+
+- **Data:** `Project.subPositions: { id, name, ending }[]` (omitted = none). Hours,
+  booked items and booking lines refer to `projectId` + optional `subPositionId`
+  (a *target*; `targetKey` in `@shared/projects` writes it as one string,
+  "prj-x/sub-y"). The full receiver is always derived (`fullReceiver`: project code +
+  ending), never stored. Wherever a project is shown with its hours (charts, top
+  projects, table, CSV, month panel, project usage), its sub-positions add up into it.
+- **Which projects get them:** Settings > Sub-positions sets a receiver prefix (default
+  "AF"; a leading "M" before it also counts, "MAF...") and the user's **default
+  sub-positions** (name + ending; empty for new users). Every new project whose
+  receiver matches - created in the project dialog (it starts with the defaults,
+  editable before saving) or later by an import through `addProject` - gets a copy
+  (`withDefaultSubPositions`). A project's own sub-positions never follow later changes
+  of the defaults.
+- **The list:** under a project with sub-positions one quiet indented row per
+  sub-position: name, full receiver (project number muted, ending stressed), its hours
+  and last use (`targetUsage`). Hours still on the project itself (from before it had
+  sub-positions) get a row "Without sub-position". The project row shows the sum. A
+  click on such a row opens the project dialog; the rows are no Tab stops. The search
+  also matches sub-position names and full receivers.
+- **The dialog:** for a project whose receiver matches the prefix, or that already has
+  sub-positions, the dialog is wider (receiver and category side by side; receiver
+  hint "The project's PSP element, without a sub-position") and shows
+  **Sub-positions**: per row name, ending (a missing dot is added), its hours or "only
+  here" when the ending is not one of the defaults, and remove. A sub-position that
+  hours or bookings refer to cannot be removed (the X is off, a tooltip says why;
+  `updateProject` refuses too). "Add sub-position" adds an empty row. Saving checks:
+  every row needs a name and an ending, no ending twice. Saving is one undo step.
+- **Deleting a sub-position** is only possible while nothing refers to it
+  (`isSubPositionReferenced`), like deleting a project.
+
+Old data (format 1) stored such projects with the full receiver as code; the
+conversion to format 2 is described in `docs/features/data-storage.md`.
+
 ## Project colour
 
 The project dialog (new and edit) has one small field **Colour** (German "Farbe"):
@@ -120,5 +161,6 @@ button); **Done** closes. Per category, in category order:
 | `state/projectsUi.ts`                                                                         | Session state: search, filter, sort, collapsed groups                             |
 | `logic/projectList.ts` (+ test)                                                               | Filter, sort, group, visible row order                                            |
 | `logic/duplicateHints.ts` (+ test)                                                            | Same receiver / same name hints                                                   |
+| `list/SubPositionRows.tsx` (+ `.module.css`)                                                  | The sub-position rows under a project (and "Without sub-position")                |
 
 Texts: `i18n/en/projects.ts`, `i18n/de/projects.ts`.

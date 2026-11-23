@@ -1,11 +1,18 @@
 import { addDays } from '../calendar/dates'
+import { splitTargetKey, targetKey } from '../projects/targets'
 import type { Allocation, Hc, IsoDate } from '../types'
-import { ARCHIVED_POOL, DEMO_PROJECT_IDS, MAIN_PROJECT_POOL, SIDE_PROJECT_POOL } from './demoProjects'
+import {
+  ARCHIVED_POOL,
+  DEMO_PROJECT_IDS,
+  MAIN_PROJECT_POOL,
+  SIDE_PROJECT_POOL
+} from './demoProjects'
 import type { Rng } from './rng'
 
 /**
  * Fictitious project allocations for a demo day. Pieces are 0.5 h steps; the
- * main project takes the rest so the day is fully covered.
+ * main project takes the rest so the day is fully covered. The pools hold
+ * target keys (a project, or a project's sub-position).
  */
 
 const STEP = 50
@@ -25,11 +32,11 @@ export function demoAllocations(
   let rest = partial ? floorStep(workedHc * 0.5) : workedHc
   if (rest <= 0) return []
   const out: Allocation[] = []
-  const add = (projectId: string, hc: Hc): void => {
+  const add = (key: string, hc: Hc): void => {
     if (hc <= 0) return
-    const existing = out.find((a) => a.projectId === projectId)
+    const existing = out.find((a) => targetKey(a) === key)
     if (existing) existing.hc += hc
-    else out.push({ projectId, hc })
+    else out.push({ ...splitTargetKey(key), hc })
     rest -= hc
   }
 

@@ -1,5 +1,6 @@
 /**
- * A project row of an expanded week segment: colour dot, name and SAP code
+ * A project row of an expanded week segment: colour dot, name ("Project ·
+ * Sub-position" for a sub-position, the sub-position muted) and receiver
  * (with a row menu), one hour cell per visible day, the "Whole week" cell -
  * the project's week-level hours, an ordinary hour cell that is not tied to a
  * day and never spread over the days - and the read-only "Total" (day hours
@@ -14,7 +15,8 @@ import { MoreHorizontal } from 'lucide-react'
 import { bookedHc, type BookedIndex } from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
-import type { Allocation, DayEntry, Hc, Project } from '@shared/types'
+import { fullReceiver, type ResolvedTarget } from '@shared/projects'
+import type { Allocation, DayEntry, Hc } from '@shared/types'
 import { batch, fillWeekRemaining } from '@renderer/data'
 import { CategoryDot, HoursValue } from '@renderer/common'
 import { useLanguage, useT } from '@renderer/i18n'
@@ -29,8 +31,9 @@ import styles from './ProjectRow.module.css'
 
 export interface ProjectRowProps {
   segment: WeekSegment
+  /** The row's target key (project, or project + sub-position). */
   projectId: string
-  project: Project | undefined
+  target: ResolvedTarget | undefined
   color: string
   visible: DayComputed[]
   visibleEntries: (DayEntry | undefined)[]
@@ -47,26 +50,28 @@ export interface ProjectRowProps {
 }
 
 function ProjectRowImpl(p: ProjectRowProps) {
-  const { segment, projectId: id, project, visible } = p
+  const { segment, projectId: id, target, visible } = p
+  const project = target?.project
+  const sub = target?.subPosition
   const start = segment.range.from
   const t = useT()
   const lang = useLanguage()
-  const name = project?.name ?? t('common.unknownProject')
+  const projectName = project?.name ?? t('common.unknownProject')
+  const name = sub ? `${projectName} · ${sub.name}` : projectName
+  const receiver = project ? fullReceiver(project, sub) : ''
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
 
   const label = (
     <>
-      <span
-        className={styles.name}
-        title={project ? `${project.name} ${project.code}`.trim() : name}
-      >
+      <span className={styles.name} title={`${name} ${receiver}`.trim()}>
         <CategoryDot color={p.color} />
         <span className={cx(styles.projectName, project?.status === 'archived' && styles.archived)}>
-          {name}
+          {projectName}
         </span>
-        {project?.code && <span className={styles.code}>{project.code}</span>}
+        {sub && <span className={styles.subName}>· {sub.name}</span>}
+        {receiver && <span className={styles.code}>{receiver}</span>}
       </span>
       <span className={styles.actions}>
         <DropdownMenu

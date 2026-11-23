@@ -12,6 +12,7 @@ import { insights } from './insights'
 import { projects } from './projects'
 import { sapCheck } from './sapCheck'
 import { settings } from './settings'
+import { subPositions } from './subPositions'
 import { bookingColumns, categories, days, errors, holidays, undo } from './domain'
 import { shell } from './shell'
 import { timesheet } from './timesheet'
@@ -34,6 +35,7 @@ export const de: Messages = {
   uncredited,
   projects,
   settings,
+  subPositions,
   booking,
   insights,
   importer,

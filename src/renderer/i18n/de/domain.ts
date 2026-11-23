@@ -81,6 +81,8 @@ export const undo: Messages['undo'] = {
   addProject: 'Projekt hinzufügen',
   editProject: 'Projekt bearbeiten',
   deleteProject: 'Projekt löschen',
+  changeSubPositions: 'Unterpositionen ändern',
+  giveSubPositions: 'Projekten die Unterpositionen geben',
   addCategory: 'Kategorie hinzufügen',
   editCategory: 'Kategorie bearbeiten',
   deleteCategory: 'Kategorie löschen',
@@ -119,5 +121,9 @@ export const bookingColumns: Messages['bookingColumns'] = {
 }
 
 export const errors: Messages['errors'] = {
-  intervalEndBeforeStart: 'Ein Zeitraum darf nicht enden, bevor er beginnt.'
+  intervalEndBeforeStart: 'Ein Zeitraum darf nicht enden, bevor er beginnt.',
+  subPositionNameMissing: 'Eine Unterposition braucht einen Namen.',
+  subPositionEndingMissing: 'Die Unterposition „{name}“ braucht eine Endung.',
+  subPositionEndingTwice: 'Die Endung {ending} kommt zweimal vor.',
+  subPositionInUse: '„{name}“ hat Stunden oder Buchungen und kann nicht entfernt werden.'
 }

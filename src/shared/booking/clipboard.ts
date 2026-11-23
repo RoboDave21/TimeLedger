@@ -35,6 +35,11 @@ function clean(value: string): string {
   return value.replace(/[\t\r\n]+/g, ' ')
 }
 
+/** The name of a line: the project's, with " · <sub-position>" for a sub-position line. */
+export function bookingLineName(line: BookingLine): string {
+  return line.subPositionName ? `${line.name} · ${line.subPositionName}` : line.name
+}
+
 export function bookingCell(
   line: BookingLine,
   column: BookingColumn,
@@ -43,6 +48,7 @@ export function bookingCell(
   if (column === 'hours') {
     return formatHc(line.hc, { separator: booking.decimalSeparator, trimZeros: true })
   }
+  if (column === 'name') return clean(bookingLineName(line))
   return clean(line[column])
 }
 

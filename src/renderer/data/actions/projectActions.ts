@@ -1,10 +1,16 @@
-import type { AppData, Project, ProjectStatus } from '@shared/types'
+import { withDefaultSubPositions } from '@shared/projects'
+import type { AppData, Project, ProjectStatus, SubPosition } from '@shared/types'
 import { newId } from '@shared/util'
+import { UserError } from '../errors'
 import { commit } from '../history'
 import { getData } from '../store'
+import { cleanSubPositions, isSubPositionReferenced } from './subPositionActions'
 import { assertNonEmpty, optionalText, sameJson } from './validate'
 
-/** Actions for projects (the things hours are booked to). Categories: categoryActions.ts. */
+/**
+ * Actions for projects (the things hours are booked to). Categories:
+ * categoryActions.ts; the default sub-positions: subPositionActions.ts.
+ */
 
 export interface NewProjectInput {
   name: string
@@ -16,6 +22,11 @@ export interface NewProjectInput {
   status?: ProjectStatus
   pinned?: boolean
   notes?: string
+  /**
+   * Sub-positions as typed in the project dialog. Omit to apply the defaults
+   * from Settings (a project whose receiver matches the prefix gets a copy).
+   */
+  subPositions?: SubPosition[]
 }
 
 /** `color: null` removes the own colour (the project follows its category again). */
@@ -41,8 +52,10 @@ function withProjects(data: AppData, projects: Project[]): AppData {
 /** Creates a project and returns its new id. */
 export function addProject(input: NewProjectInput): string {
   const name = assertNonEmpty(input.name, 'Project name')
-  assertCategory(getData(), input.categoryId)
-  const project: Project = {
+  const data = getData()
+  assertCategory(data, input.categoryId)
+  const subs = input.subPositions && cleanSubPositions(input.subPositions)
+  let project: Project = {
     id: newId('prj'),
     name,
     code: (input.code ?? '').trim(),
@@ -55,16 +68,26 @@ export function addProject(input: NewProjectInput): string {
   if (color) project.color = color
   const notes = optionalText(input.notes)
   if (notes) project.notes = notes
+  if (subs === undefined) project = withDefaultSubPositions(project, data.settings.subPositions)
+  else if (subs.length > 0) project.subPositions = subs
   commit('addProject', (data) => withProjects(data, [...data.projects.projects, project]))
   return project.id
 }
 
-/** Changes fields of a project. Returns false when the project is unknown or nothing changed. */
+/**
+ * Changes fields of a project. Returns false when the project is unknown or
+ * nothing changed. `subPositions` replaces the list; a sub-position that hours
+ * or bookings refer to cannot be removed (UserError).
+ */
 export function updateProject(id: string, patch: ProjectPatch): boolean {
   if (patch.name !== undefined)
     patch = { ...patch, name: assertNonEmpty(patch.name, 'Project name') }
   if (patch.code !== undefined) patch = { ...patch, code: patch.code.trim() }
   if (patch.categoryId !== undefined) assertCategory(getData(), patch.categoryId)
+  if (patch.subPositions !== undefined) {
+    patch = { ...patch, subPositions: cleanSubPositions(patch.subPositions) }
+    assertKeepsUsedSubPositions(getData(), id, patch.subPositions ?? [])
+  }
   return commit('editProject', (data) => {
     const list = data.projects.projects
     const index = list.findIndex((p) => p.id === id)
@@ -77,12 +100,23 @@ export function updateProject(id: string, patch: ProjectPatch): boolean {
       else delete updated.color
     }
     if ('notes' in patch && !optionalText(patch.notes)) delete updated.notes
+    if (updated.subPositions?.length === 0) delete updated.subPositions
     if (sameJson(updated, list[index])) return data
     return withProjects(
       data,
       list.map((p, i) => (i === index ? updated : p))
     )
   })
+}
+
+function assertKeepsUsedSubPositions(data: AppData, id: string, next: SubPosition[]): void {
+  const project = data.projects.projects.find((p) => p.id === id)
+  for (const sub of project?.subPositions ?? []) {
+    if (next.some((s) => s.id === sub.id)) continue
+    if (isSubPositionReferenced(data, id, sub.id)) {
+      throw new UserError('errors.subPositionInUse', { name: sub.name })
+    }
+  }
 }
 
 export function setProjectStatus(id: string, status: ProjectStatus): boolean {

@@ -1,10 +1,10 @@
 import { endOfMonth } from '../calendar/dates'
 import type { AppData, IsoDate } from '../types'
 import {
-  allocatedByProject,
+  allocatedByTarget,
   bookedIndex,
   bookedOnDate,
-  sumByProject,
+  sumByTarget,
   type BookedIndex
 } from './booked'
 import { periodForMonth, type BookingPeriod } from './period'
@@ -20,7 +20,7 @@ function hasUnbooked(
   allocated: ReadonlyMap<string, number>,
   booked: ReadonlyMap<string, number>
 ): boolean {
-  for (const [projectId, hc] of allocated) if (hc > (booked.get(projectId) ?? 0)) return true
+  for (const [key, hc] of allocated) if (hc > (booked.get(key) ?? 0)) return true
   return false
 }
 
@@ -35,12 +35,12 @@ export function latestUnbookedDate(
   for (const days of Object.values(data.days)) {
     for (const [date, entry] of Object.entries(days)) {
       if (date <= latest || date > until) continue
-      if (hasUnbooked(allocatedByProject(entry), bookedOnDate(index, date))) latest = date
+      if (hasUnbooked(allocatedByTarget(entry), bookedOnDate(index, date))) latest = date
     }
   }
   for (const [start, list] of Object.entries(data.weekAllocations)) {
     if (start <= latest || start > until) continue
-    if (hasUnbooked(sumByProject(list), bookedOnDate(index, start, 'week'))) latest = start
+    if (hasUnbooked(sumByTarget(list), bookedOnDate(index, start, 'week'))) latest = start
   }
   return latest === '' ? null : latest
 }

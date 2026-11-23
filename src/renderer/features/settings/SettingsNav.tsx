@@ -10,6 +10,7 @@ import {
   Clock,
   Database,
   Hourglass,
+  Layers,
   Palmtree,
   Receipt,
   RefreshCw,
@@ -36,6 +37,7 @@ const ICONS: Record<SettingsSectionId, LucideIcon> = {
   vacation: Palmtree,
   holidays: CalendarHeart,
   booking: Receipt,
+  subPositions: Layers,
   appearance: SunMoon,
   data: Database,
   updates: RefreshCw

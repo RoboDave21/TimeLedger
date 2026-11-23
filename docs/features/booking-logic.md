@@ -42,7 +42,12 @@ profile is empty.
 
 ## Already booked (`booked.ts`, `segmentStatus.ts`)
 
-Each `BookingRecord` stores per-(date, project) `items`. Items of week-level hours
+Everything here is per **target**: a project, or one of its sub-positions
+(`docs/features/projects.md` "Sub-positions"). Items, lines and warnings carry
+`projectId` + optional `subPositionId`; maps are keyed by `targetKey` ("prj-x" or
+"prj-x/sub-y"), so two sub-positions of one project are booked and compared apart.
+
+Each `BookingRecord` stores per-(date, target) `items`. Items of week-level hours
 carry `scope: 'week'` and are tracked apart from a day allocation of the same project
 on the same date; items without a scope (also every record written before week-level
 hours existed) are day allocations. `bookedIndex` sums the items of all records per
@@ -73,10 +78,12 @@ if all match, `partial` if some are booked, else `none` (`combineBookingStatuses
    negative difference produces a `bookedMoreThanAllocated` warning (with date, hours
    and `scope: 'week'` for week-level hours) and contributes nothing - SAP
    corrections are left to the user.
-3. Items are summed per project into one `BookingLine` per project with hours > 0,
-   sorted by category `sortIndex`, then project name.
+3. Items are summed per target into one `BookingLine` per target with hours > 0,
+   sorted by category `sortIndex`, project name, then the project's own line before
+   its sub-positions in their order.
 4. Warnings: `missingCode` (empty receiver; the line is still included) and
-   `unknownProject` (allocation to a deleted project; left out of lines and items).
+   `unknownProject` (allocation to a deleted project or to a sub-position the project
+   no longer has; left out of lines and items).
 5. Period totals (`periodTotals.ts`: `workedHc`, `allocatedHc`, `unassignedHc`,
    `unassignedDates`; plus `alreadyBookedHc`) do not depend on `onlyUnbooked`.
    Worked is the owner's Worked (without doctor's visits). Allocated includes the
@@ -86,8 +93,10 @@ if all match, `partial` if some are booked, else `none` (`combineBookingStatuses
    `unassignedDates` lists the days with their own rest in segments that still have
    a rest.
 
-Line fields: name = project name, sending cost center and activity type from the
-profile, receiver = project code, unit `h`, personnel number from the profile, text
+Line fields: name = project name (+ `subPositionName` for a sub-position; the table
+and "Copy for SAP" show "Project · Sub-position", `bookingLineName`), sending cost
+center and activity type from the profile, receiver = project code, for a
+sub-position the full receiver (code + ending, `fullReceiver`), unit `h`, personnel number from the profile, text
 as above. `createBookingRecord` snapshots lines and items with the period label.
 
 ## Corrections after booking (`correction.ts`)
@@ -116,7 +125,7 @@ allocation.
 
 ## Booking lines (`line.ts`)
 
-`bookingLine(settings, periodLabel, project, category, hc)` builds one table row; used
+`bookingLine(settings, periodLabel, project, category, hc, sub?)` builds one table row; used
 by `buildBooking` and by correcting records.
 
 ## Clipboard format (`clipboard.ts`)

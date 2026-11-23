@@ -204,7 +204,13 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     **Flextime off**, **Clear absence**, **Open details** (`week/dayMenu.ts`).
   - Project rows: one per project with hours this week, most hours first (the order
     stays put while the week is open, so rows do not jump while typing), then projects
-    added with **Add project**. Label: colour dot, name, SAP code (muted, cut off when
+    added with **Add project**. A project with **sub-positions** (`docs/features/projects.md`
+    "Sub-positions") has one row per sub-position that has hours: label "Project ·
+    Sub-position" (the sub-position muted; when the column is narrow the project name
+    is cut first, the sub-position keeps up to half the room), its receiver is the full
+    receiver ("AF100001.3.00.07"). Each row is a *target* (row id = `targetKey`:
+    project id, or project id + "/" + sub-position id); every hour cell, note, fill
+    and booked dot works per target. Label: colour dot, name, SAP code (muted, cut off when
     narrow; full text in the tooltip); row menu: *Fill the rest of every day*, *Fill the
     rest as week hours*, *Clear row* (days and week-level). They act on this month's
     days and the segment's week-level hours only: in a split week the other month's
@@ -236,11 +242,19 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     toast says why ("Nothing left to assign on this day", or "Nothing to fill - this
     week is already fully assigned" when the day has a rest but the week has none).
   - **Add project** below the rows: one quiet button that opens the project search.
-    The list starts with **Recent** - the five projects used most recently up to the
-    end of this week (most recent first, active only, not rows of the week yet) - then
-    all other projects grouped by category (category order, names A-Z). No "Pinned"
-    group here. Typing filters across everything; "Create project" stays. The new row
-    is focused on today, else on the first day with free hours.
+    The list starts with **Recent** - the five projects or sub-positions used most
+    recently up to the end of this week (most recent first, active only, not rows of
+    the week yet; a sub-position shows as "Project · Sub-position" with its full
+    receiver) - then all other projects grouped by category (category order, names
+    A-Z). A project with sub-positions is a **heading** (name and receiver, not
+    pickable) with its sub-positions indented below (name and ending); you always pick
+    a sub-position, and sub-positions that are rows already are left out (the heading
+    too when none is left). A project without sub-positions is picked as before. No
+    "Pinned" group here. Typing filters across everything (a sub-position also by its
+    name and full receiver) and **also finds archived projects** (marked "archived");
+    picking one makes it active again (one undo step, owner's decision 2026-11-23).
+    "Create project" stays; a new project with sub-positions adds a row for its first
+    one. The new row is focused on today, else on the first day with free hours.
 - **Split weeks** (owner's decision 2026-11-17): an expanded split week shows all its
   weekdays - weekend days under the usual rule (Weekends switch, or the day holds
   data). The days of the neighbouring month are **the same stored days** as in their

@@ -41,8 +41,9 @@ describe('createDemoData', () => {
   it('has fictitious profile and projects', () => {
     const d = createDemoData(TODAY)
     expect(d.settings.profile.lastName).toBe('Doe')
-    expect(d.projects.projects).toHaveLength(14)
-    expect(d.projects.projects.filter((p) => p.status === 'archived')).toHaveLength(2)
+    expect(d.projects.projects).toHaveLength(17)
+    expect(d.projects.projects.filter((p) => p.status === 'archived')).toHaveLength(3)
+    expect(d.projects.projects.filter((p) => p.subPositions?.length)).toHaveLength(3)
     expect(d.projects.projects.filter((p) => p.pinned)).toHaveLength(3)
     expect(Object.keys(d.holidays).sort()).toEqual(['2025', '2026', '2027'])
     expect(d.settings.flextime.startBalanceHc).toBe(1250)

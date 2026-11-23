@@ -12,6 +12,7 @@ export const SETTINGS_SECTIONS = [
   'vacation',
   'holidays',
   'booking',
+  'subPositions',
   'appearance',
   'data',
   'updates'

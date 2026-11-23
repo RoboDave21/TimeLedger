@@ -84,3 +84,24 @@ palette and its button moved from the Projects feature to `@renderer/common`
 (`ColourPicker`), because the project dialog lives there. The Projects list now
 shows each project's dot, so the chosen colours can be seen without opening the
 dialog.
+
+## 2026-11-23 - Sub-positions for AF projects
+
+The owner books execution ("AF") projects in SAP on sub-positions of the PSP
+structure (".3.00.07" plant design, ".3.00.05.02" layout planning); the endings are
+the same for all his AF projects. Approved sketches: `docs/design/import-and-subpositions/`
+(s4a-s4e). Decisions:
+- Which projects get sub-positions is a receiver prefix in Settings ("AF", with or
+  without a leading "M"), not a category: his categories are his own. Default list
+  empty for new users; every new matching project gets a copy (later changes of the
+  defaults do not touch existing projects - a quiet line in Settings offers to give
+  the defaults to matching projects that have none).
+- A project with sub-positions is always booked on one of them: the picker shows the
+  project as a heading that cannot be picked. Hours already on the project itself
+  stay where they are ("Without sub-position" in Projects, their own line with the
+  project number in SAP Booking) - moving them would be a guess.
+- A sub-position with hours or bookings cannot be removed (like deleting a project).
+- The Add project search also finds archived projects and picking one makes it active
+  (owner's decision; for all projects).
+- Everything per project (Insights charts, table, CSV, month panel) adds the
+  sub-positions up; only the Insights side panel lists the split.

@@ -3,6 +3,7 @@
  * are copied, and the days (and whole-week entries) behind each line.
  */
 import { BOOKING_COLUMNS } from '@shared/booking'
+import { targetKey } from '@shared/projects'
 import type { BookedItem, BookingColumn, BookingLine, BookingSettings, Hc } from '@shared/types'
 import { formatHc } from '@shared/util'
 
@@ -23,10 +24,13 @@ export function visibleColumns(booking: BookingSettings): BookingColumn[] {
   return BOOKING_COLUMNS.filter((c) => booking.copyColumns.includes(c))
 }
 
-/** The items behind one line, by date; week-level items after the day item of the same date. */
-export function sourcesOf(items: readonly BookedItem[], projectId: string): BookedItem[] {
+/**
+ * The items behind one line (its target key: project, or project +
+ * sub-position), by date; week-level items after the day item of the same date.
+ */
+export function sourcesOf(items: readonly BookedItem[], key: string): BookedItem[] {
   return items
-    .filter((i) => i.projectId === projectId)
+    .filter((i) => targetKey(i) === key)
     .sort((a, b) =>
       a.date < b.date ? -1 : a.date > b.date ? 1 : (a.scope ? 1 : 0) - (b.scope ? 1 : 0)
     )

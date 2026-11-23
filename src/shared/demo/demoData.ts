@@ -9,7 +9,7 @@ import type { AppData, DayEntry, IsoDate } from '../types'
 import { demoAllocations } from './demoAllocations'
 import { demoDays } from './demoDays'
 import { addDemoWeekAllocations } from './demoWeekAllocations'
-import { demoProjects } from './demoProjects'
+import { DEMO_SUB_POSITION_DEFAULTS, demoProjects } from './demoProjects'
 import { createRng } from './rng'
 
 /**
@@ -37,6 +37,7 @@ export function createDemoData(today: IsoDate): AppData {
   }
   data.settings.vacation.carryOverHcByYear = { [String(year)]: 1500 }
   data.projects.projects = demoProjects()
+  data.settings.subPositions = { prefix: 'AF', defaults: DEMO_SUB_POSITION_DEFAULTS }
   for (const y of [year - 1, year, year + 1]) data.holidays[String(y)] = austrianHolidays(y)
 
   const plan = demoDays(today, holidayMap(data.holidays), rng)

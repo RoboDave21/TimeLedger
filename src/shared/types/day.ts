@@ -41,9 +41,16 @@ export interface Absence {
   hc?: Hc
 }
 
-/** Hours of one day assigned to one project. */
+/**
+ * Hours of one day (or one week segment, see WeekAllocationsDoc) assigned to
+ * one project - or to one of its sub-positions. A project + sub-position pair
+ * is a "target" (see `targetKey` in @shared/projects); at most one row per
+ * target.
+ */
 export interface Allocation {
   projectId: string
+  /** Set when the hours belong to a sub-position of the project (Project.subPositions). */
+  subPositionId?: string
   hc: Hc
   note?: string
 }

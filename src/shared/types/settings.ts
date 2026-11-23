@@ -106,6 +106,26 @@ export interface BookingSettings {
   includeHeaderRow: boolean
 }
 
+/** One of the user's default sub-positions (name + number ending). */
+export interface SubPositionTemplate {
+  id: string
+  name: string
+  /** ".3.00.07" */
+  ending: string
+}
+
+/**
+ * Which projects get sub-positions automatically and which ones. Every new
+ * project whose receiver starts with `prefix` (a leading "M" before it also
+ * counts: "MAF...") gets a copy of `defaults`. See docs/features/projects.md.
+ */
+export interface SubPositionSettings {
+  /** Receiver start, e.g. "AF". Empty = no project gets sub-positions automatically. */
+  prefix: string
+  /** In this order; empty for new users. */
+  defaults: SubPositionTemplate[]
+}
+
 /** A language the user interface is available in. */
 export type Language = 'en' | 'de'
 
@@ -129,5 +149,6 @@ export interface Settings {
   flextime: FlextimeSettings
   vacation: VacationSettings
   booking: BookingSettings
+  subPositions: SubPositionSettings
   ui: UiSettings
 }

@@ -1,25 +1,29 @@
-import type { BookingLine, Category, Hc, Project, Settings } from '../types'
+import { fullReceiver } from '../projects/targets'
+import type { BookingLine, Category, Hc, Project, Settings, SubPosition } from '../types'
 import { bookingText } from './text'
 
 /**
- * One row of the SAP booking table for a project: name, the profile's
- * sending cost center / activity type / personnel number, the project code as
- * receiver, the hours and the booking text.
+ * One row of the SAP booking table for a project or one of its sub-positions:
+ * name, the profile's sending cost center / activity type / personnel number,
+ * the receiver (project code, + the sub-position's ending), the hours and the
+ * booking text.
  */
 export function bookingLine(
   settings: Settings,
   periodLabel: string,
   project: Project,
   category: Category | undefined,
-  hc: Hc
+  hc: Hc,
+  sub?: SubPosition
 ): BookingLine {
   const { profile } = settings
   return {
     projectId: project.id,
+    ...(sub ? { subPositionId: sub.id, subPositionName: sub.name } : {}),
     name: project.name,
     sendingCostCenter: profile.costCenter,
     activityType: profile.activityType,
-    receiver: project.code.trim(),
+    receiver: fullReceiver(project, sub),
     hc,
     unit: 'h',
     personnelNo: profile.personnelNo,

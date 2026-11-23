@@ -90,10 +90,15 @@ export function DayHeadCell(props: DayHeadCellProps) {
   const choice = dayChoiceOf(entry)
   const wholeDay = choice !== 'worked' && d.workOnlyHc === 0 && !name ? choice : null
   const badges = dayBadges(entry).filter((k) => !wholeDay || k !== ABSENCE_KIND[wholeDay])
-  const segments = (entry?.allocations ?? []).map((a) => ({
-    key: a.projectId,
-    value: a.hc,
-    color: colors.get(a.projectId) ?? PROJECT_OTHER_COLOR
+  // One segment per project: its sub-positions add up into it.
+  const perProject = new Map<string, number>()
+  for (const a of entry?.allocations ?? []) {
+    perProject.set(a.projectId, (perProject.get(a.projectId) ?? 0) + a.hc)
+  }
+  const segments = [...perProject].map(([projectId, hc]) => ({
+    key: projectId,
+    value: hc,
+    color: colors.get(projectId) ?? PROJECT_OTHER_COLOR
   }))
   return (
     <div role="columnheader" className={cx(colClass, styles.headCell)} data-day={d.date}>

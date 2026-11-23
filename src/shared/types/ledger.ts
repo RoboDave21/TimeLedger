@@ -63,6 +63,8 @@ export interface AdjustmentsDoc {
 export interface BookedItem {
   date: IsoDate
   projectId: string
+  /** Set for hours of a sub-position (booked on the full receiver). */
+  subPositionId?: string
   hc: Hc
   scope?: 'week'
 }
@@ -70,7 +72,12 @@ export interface BookedItem {
 /** One row of the SAP booking table, already formatted for display/copy. */
 export interface BookingLine {
   projectId: string
+  /** Set for a line of a sub-position; `receiver` is then the full receiver. */
+  subPositionId?: string
+  /** The project's name. */
   name: string
+  /** The sub-position's name at the time (shown after the project name). */
+  subPositionName?: string
   sendingCostCenter: string
   activityType: string
   receiver: string
@@ -82,7 +89,7 @@ export interface BookingLine {
 
 /**
  * A booking the user marked as "entered in SAP". The sum of all records' items
- * for a (date, project) pair is what counts as already booked.
+ * for a (date, target) pair is what counts as already booked.
  */
 export interface BookingRecord {
   id: string

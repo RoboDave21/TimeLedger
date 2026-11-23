@@ -90,7 +90,12 @@ hours per category id (week-level hours in the bucket of their segment start).
 - `recentProjectIds(data, before, lookbackDays)` - active projects allocated (day or
   week-level) in
   `[before - lookbackDays, before)`, most recently used first; ties by hours in the
-  window, then id. Used to suggest projects when adding allocation rows.
+  window, then id.
+- Per project, sub-positions add up into their project. `targetUsage(data, range?)`
+  and `recentTargetKeys(...)` are the same per target key (a project's own hours and
+  each sub-position apart): the Projects list's sub-position rows, the project
+  dialog's hours, the Insights side panel's split and the "Recent" group of Add
+  project.
 
 ## Uncredited time (`uncreditedTime.ts`)
 

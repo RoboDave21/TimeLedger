@@ -66,9 +66,13 @@ export function bookingModel(
   const table = options.onlyUnbooked
     ? unbooked
     : buildBooking(data, period, { onlyUnbooked: false }, today)
-  const missingReceiver = table.warnings
-    .filter((w) => w.kind === 'missingCode')
-    .map((w) => ({ projectId: w.projectId, hc: w.hc ?? 0 }))
+  // One note per project, also when several of its sub-positions have hours.
+  const missing = new Map<string, Hc>()
+  for (const w of table.warnings) {
+    if (w.kind === 'missingCode')
+      missing.set(w.projectId, (missing.get(w.projectId) ?? 0) + (w.hc ?? 0))
+  }
+  const missingReceiver = [...missing].map(([projectId, hc]) => ({ projectId, hc }))
   let empty: EmptyKind = null
   if (table.lines.length === 0) empty = table.allocatedHc > 0 ? 'allBooked' : 'noHours'
   const differences = bookingDifferences(data, period.range, index)

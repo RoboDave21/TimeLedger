@@ -36,7 +36,7 @@ const projects = [
 ]
 
 const labels = (groups: ReturnType<typeof buildProjectGroups>) =>
-  groups.map((g) => `${g.label}: ${g.items.map((p) => p.id).join(',')}`)
+  groups.map((g) => `${g.label}: ${g.items.map((i) => i.key).join(',')}`)
 
 describe('buildProjectGroups', () => {
   it('orders Pinned, Recent, categories by sort index, then Other; each project once', () => {
@@ -57,7 +57,15 @@ describe('buildProjectGroups', () => {
 
   it('hides archived projects unless asked', () => {
     const all = buildProjectGroups({ projects, categories, query: '', includeArchived: true })
-    expect(all.flatMap((g) => g.items.map((p) => p.id))).toContain('o')
+    expect(all.flatMap((g) => g.items.map((i) => i.key))).toContain('o')
+  })
+
+  it('finds archived projects by a search when searchArchived is on', () => {
+    const none = buildProjectGroups({ projects, categories, query: '', searchArchived: true })
+    expect(labels(none)).not.toContain('Development: a,o')
+    const found = buildProjectGroups({ projects, categories, query: 'old', searchArchived: true })
+    expect(labels(found)).toEqual(['Development: o'])
+    expect(buildProjectGroups({ projects, categories, query: 'old' })).toEqual([])
   })
 
   it('searches name and code; every word must match', () => {
@@ -71,5 +79,59 @@ describe('buildProjectGroups', () => {
   it('leaves out excluded ids', () => {
     const groups = buildProjectGroups({ projects, categories, query: '', excludeIds: ['a', 'b'] })
     expect(labels(groups)).toEqual(['Cost centers: t', 'Other: x'])
+  })
+})
+
+describe('buildProjectGroups with sub-positions', () => {
+  const af = proj('f', 'Cooling North', 'dev', {
+    code: 'AF100001',
+    subPositions: [
+      { id: 's1', name: 'Plant design', ending: '.3.00.07' },
+      { id: 's2', name: 'Layout planning', ending: '.3.00.05.02' }
+    ]
+  })
+  const list = [...projects, af]
+
+  it('lists a project with sub-positions as a heading with its sub-positions below', () => {
+    const groups = buildProjectGroups({ projects: list, categories, query: '', hidePinned: true })
+    expect(labels(groups)).toContain('Development: a,b,dev:f,f/s1,f/s2')
+    const heading = groups.flatMap((g) => g.items).find((i) => i.key === 'dev:f')
+    expect(heading?.kind).toBe('heading')
+  })
+
+  it('shows a recent sub-position alone and leaves it out below its project', () => {
+    const groups = buildProjectGroups({
+      projects: list,
+      categories,
+      query: '',
+      recentIds: ['f/s2', 'f'],
+      hidePinned: true
+    })
+    expect(labels(groups)).toEqual([
+      'Recent: f/s2',
+      'Cost centers: t',
+      'Development: a,b,dev:f,f/s1',
+      'Other: x'
+    ])
+  })
+
+  it('leaves out sub-positions that are rows already, and the heading with the last one', () => {
+    const groups = buildProjectGroups({
+      projects: list,
+      categories,
+      query: '',
+      excludeIds: ['f/s1', 'f/s2'],
+      hidePinned: true
+    })
+    expect(labels(groups)).toContain('Development: a,b')
+  })
+
+  it('finds sub-positions by name and full receiver', () => {
+    const byName = buildProjectGroups({ projects: list, categories, query: 'layout' })
+    expect(labels(byName)).toEqual(['Development: dev:f,f/s2'])
+    const byReceiver = buildProjectGroups({ projects: list, categories, query: 'AF100001.3.00.07' })
+    expect(labels(byReceiver)).toEqual(['Development: dev:f,f/s1'])
+    const byProject = buildProjectGroups({ projects: list, categories, query: 'cooling' })
+    expect(labels(byProject)).toEqual(['Development: dev:f,f/s1,f/s2'])
   })
 })

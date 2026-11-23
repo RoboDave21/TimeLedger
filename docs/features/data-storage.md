@@ -27,8 +27,9 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
   bookings.json      { records: [...] }
   weekAllocations.json { "2026-11-09": [ { projectId, hc, note? } ], ... }
   days-2026.json     { "2026-11-13": DayEntry, ... }   one file per calendar year
-  meta.json          { formatVersion: 1 }
+  meta.json          { formatVersion: 2 }
   backups/2026-11-13_081500/*.json
+  backups/before-format-2_2026-11-23_154648/*.json   (copy made before the format-2 conversion; never pruned)
 ```
 
 - A missing document is replaced by its default (`src/shared/defaults.ts`).
@@ -103,12 +104,39 @@ The renderer flushes pending saves before and reloads from disk afterwards
 
 ## Format version and migrations
 
-`meta.json` holds the format version (`DATA_FORMAT_VERSION`, currently 1). It is
+`meta.json` holds the format version (`DATA_FORMAT_VERSION`, currently 2). It is
 written with the first save. On load:
 
 - newer version than the app understands -> clear error ("Please update TimeLedger"),
   nothing is read or written;
-- older version -> the steps in `src/main/storage/migrate.ts` run (none yet).
+- older version -> the steps in `src/main/storage/migrate.ts` run.
+
+### Format 1 -> 2: sub-positions (2026-11-23)
+
+Before sub-positions existed (`docs/features/projects.md` "Sub-positions"), a project
+booked on a sub-position held the full receiver as its code ("AF100001.3.00.07"). The
+step (`migrateSubPositions.ts`, rules in `convertSubPositionCodes` in
+`@shared/projects`):
+
+1. finds projects whose receiver is "AF<digits>" + an ending ("MAF..." too) - when
+   there are none, nothing is written and no backup is made;
+2. copies the whole folder to `backups/before-format-2_<timestamp>/` (a name the
+   automatic pruning never deletes);
+3. groups them by their number (with or without the M). The group's project is a
+   project holding just the number, if there is one, else the first converted project
+   in the list - it keeps its id, name, colour, category; its code becomes the
+   number. The others are merged into it and removed (pinned / active if any was;
+   their notes appended; the earliest creation date). Each ending becomes a
+   sub-position (projects with the same full receiver share one), named like the
+   default sub-position with that ending, else like the old project;
+4. moves every day hour, week hour, booked item and booking line of those projects to
+   project + sub-position (rows that now meet on the same day are merged: hours
+   summed, notes joined) and writes only the changed files, `projects.json` last. A run
+   that stops half-way repeats at the next start with the same result (sub-position
+   ids are derived from the old project ids).
+
+The same conversion runs on an imported backup file of format 1 (`backupFile.ts`)
+and on the browser preview's stored data of format 1 (`browserApi.ts`).
 
 To change a stored type: bump `DATA_FORMAT_VERSION`, add a migration step, note it in
 `docs/history/data-storage.md`.

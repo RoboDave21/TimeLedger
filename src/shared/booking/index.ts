@@ -20,8 +20,8 @@ export {
   bookedIndex,
   bookedHc,
   bookedOnDate,
-  sumByProject,
-  allocatedByProject,
+  sumByTarget,
+  allocatedByTarget,
   compareBooked,
   dayBookingStatus,
   weekLevelBookingStatus
@@ -41,6 +41,7 @@ export {
   BOOKING_COLUMNS,
   BOOKING_COLUMN_LABELS,
   bookingCell,
+  bookingLineName,
   bookingToTsv,
   bookingColumnToText
 } from './clipboard'

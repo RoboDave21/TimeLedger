@@ -1,4 +1,5 @@
 import { backupErrorMessage } from '@shared/importers'
+import { migrateDataToSubPositions } from '@shared/projects'
 import { DATA_FORMAT_VERSION, type AppData, type IsoDate } from '@shared/types'
 import { isPlainObject, normalizeAppData, type RawAppData } from './normalize'
 
@@ -39,10 +40,11 @@ export function parseBackupFile(value: unknown, today: IsoDate): AppData {
   if (version > DATA_FORMAT_VERSION) {
     throw new Error(backupErrorMessage('newerVersion'))
   }
-  // Version 1 is the only format so far; older formats would be migrated here.
   const raw = value.data as RawAppData
   if (raw.days !== undefined && !isPlainObject(raw.days)) {
     throw new Error(backupErrorMessage('damaged'))
   }
-  return normalizeAppData(raw, today)
+  const data = normalizeAppData(raw, today)
+  // Format 1 -> 2: the same conversion as the data folder (migrate.ts).
+  return version < 2 ? migrateDataToSubPositions(data) : data
 }

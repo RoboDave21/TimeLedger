@@ -16,6 +16,60 @@
   gap: var(--space-2);
 }
 
+/* Receiver and category side by side when the dialog is wider (sub-positions shown). */
+.single {
+  display: contents;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.subs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.subRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem 4.5rem var(--control-h-sm);
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.ending {
+  font-family: var(--font-mono);
+}
+
+.subInfo {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.subLocked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  color: var(--color-text-subtle);
+  opacity: 0.5;
+}
+
+.subHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .colourText {
   color: var(--color-text-muted);
   font-size: var(--text-sm);

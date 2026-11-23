@@ -29,6 +29,7 @@ export {
   useCategoriesById,
   useActiveProjects,
   useProjectUsage,
+  useTargetUsage,
   useRecentProjectIds
 } from './useProjectHooks'
 export {

@@ -5,6 +5,8 @@
  * again" and "Take back this booking".
  */
 import { ChevronDown, ChevronRight, ClipboardCopy, Undo2 } from 'lucide-react'
+import { bookingLineName } from '@shared/booking'
+import { targetKey } from '@shared/projects'
 import { HoursValue } from '@renderer/common'
 import { useFormat, useT } from '@renderer/i18n'
 import { Badge, Button, IconButton } from '@renderer/ui'
@@ -80,8 +82,8 @@ export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded
         <table id={linesId} className={styles.lines}>
           <tbody>
             {record.lines.map((line) => (
-              <tr key={line.projectId}>
-                <td>{line.name}</td>
+              <tr key={targetKey(line)}>
+                <td>{bookingLineName(line)}</td>
                 <td className={styles.muted}>{line.receiver}</td>
                 <td className={styles.num}>
                   <HoursValue hc={line.hc} trimZeros />

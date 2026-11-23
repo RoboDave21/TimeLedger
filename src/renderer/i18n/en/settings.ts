@@ -9,6 +9,7 @@ export const settings = {
     vacation: 'Vacation',
     holidays: 'Public holidays',
     booking: 'SAP booking format',
+    subPositions: 'Sub-positions',
     appearance: 'Appearance',
     data: 'Data',
     updates: 'Updates'

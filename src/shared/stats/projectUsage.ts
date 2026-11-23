@@ -1,10 +1,16 @@
 import { addDays, inRange } from '../calendar/dates'
+import { targetKey } from '../projects/targets'
 import type { Allocation, AppData, DateRange, Hc, IsoDate } from '../types'
 
 /**
  * How often and how recently projects were used (for pickers and project
  * lists). Week-level allocations count as used on their segment start date.
+ * Per project, sub-positions add up into their project; the target variants
+ * keep them apart (key: `targetKey`, see @shared/projects).
  */
+
+type KeyOf = (a: Allocation) => string
+const byProject: KeyOf = (a) => a.projectId
 
 export interface ProjectUsage {
   totalHc: Hc
@@ -28,16 +34,26 @@ function* allAllocations(data: AppData): Generator<[IsoDate, readonly Allocation
  * segment start lies inside it).
  */
 export function projectUsage(data: AppData, range?: DateRange): Map<string, ProjectUsage> {
+  return usageBy(data, byProject, range)
+}
+
+/** Usage per target key: a project's own hours and each sub-position's apart. */
+export function targetUsage(data: AppData, range?: DateRange): Map<string, ProjectUsage> {
+  return usageBy(data, targetKey, range)
+}
+
+function usageBy(data: AppData, keyOf: KeyOf, range?: DateRange): Map<string, ProjectUsage> {
   const out = new Map<string, ProjectUsage>()
   const seen = new Set<string>()
   for (const [date, allocations] of allAllocations(data)) {
     if (range && !inRange(date, range)) continue
     for (const a of allocations) {
       if (a.hc <= 0) continue
-      const u = out.get(a.projectId)
-      const key = `${date}|${a.projectId}`
+      const id = keyOf(a)
+      const u = out.get(id)
+      const key = `${date}|${id}`
       if (!u) {
-        out.set(a.projectId, { totalHc: a.hc, firstDate: date, lastDate: date, dayCount: 1 })
+        out.set(id, { totalHc: a.hc, firstDate: date, lastDate: date, dayCount: 1 })
       } else {
         u.totalHc += a.hc
         if (date < u.firstDate) u.firstDate = date
@@ -55,6 +71,15 @@ export function projectUsage(data: AppData, range?: DateRange): Map<string, Proj
  * used first; ties broken by hours in that window (desc), then id.
  */
 export function recentProjectIds(data: AppData, before: IsoDate, lookbackDays: number): string[] {
+  return recentBy(data, before, lookbackDays, byProject)
+}
+
+/** The same per target key (a sub-position counts apart from its siblings). */
+export function recentTargetKeys(data: AppData, before: IsoDate, lookbackDays: number): string[] {
+  return recentBy(data, before, lookbackDays, targetKey)
+}
+
+function recentBy(data: AppData, before: IsoDate, lookbackDays: number, keyOf: KeyOf): string[] {
   const from = addDays(before, -lookbackDays)
   const active = new Set(
     data.projects.projects.filter((p) => p.status === 'active').map((p) => p.id)
@@ -65,9 +90,10 @@ export function recentProjectIds(data: AppData, before: IsoDate, lookbackDays: n
     if (date < from || date >= before) return
     for (const a of allocations) {
       if (a.hc <= 0 || !active.has(a.projectId)) continue
-      total.set(a.projectId, (total.get(a.projectId) ?? 0) + a.hc)
-      const prev = last.get(a.projectId)
-      if (!prev || date > prev) last.set(a.projectId, date)
+      const key = keyOf(a)
+      total.set(key, (total.get(key) ?? 0) + a.hc)
+      const prev = last.get(key)
+      if (!prev || date > prev) last.set(key, date)
     }
   }
   for (const [yearKey, days] of Object.entries(data.days)) {

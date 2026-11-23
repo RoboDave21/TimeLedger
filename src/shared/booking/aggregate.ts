@@ -1,4 +1,13 @@
-import type { AppData, BookedItem, BookingLine, BookingRecord, Hc, IsoDate } from '../types'
+import { resolveTarget, splitTargetKey, targetKey } from '../projects/targets'
+import type {
+  AppData,
+  BookedItem,
+  BookingLine,
+  BookingRecord,
+  Hc,
+  IsoDate,
+  Project
+} from '../types'
 import { newId } from '../util/id'
 import { bookedIndex } from './booked'
 import { collectBookingItems, type BookingWarning } from './items'
@@ -8,7 +17,7 @@ import { bookingLine } from './line'
 
 /**
  * Builds the SAP booking table for a period: allocations (day and week-level)
- * summed per project, optionally minus what was already booked, plus warnings
+ * summed per target (a project, or one of its sub-positions: one line each), optionally minus what was already booked, plus warnings
  * and totals. See docs/features/booking-logic.md.
  */
 
@@ -17,9 +26,12 @@ export type { BookingWarning } from './items'
 export interface BookingPreview {
   period: BookingPeriod
   periodLabel: string
-  /** one per project with hc > 0, sorted by category sortIndex then project name */
+  /**
+   * one per target with hc > 0, sorted by category sortIndex, project name,
+   * then the project's own line before its sub-positions in their order
+   */
   lines: BookingLine[]
-  /** per (date, project, scope) detail behind the lines */
+  /** per (date, target, scope) detail behind the lines */
   items: BookedItem[]
   /** sum of lines */
   totalHc: Hc
@@ -50,33 +62,33 @@ export function buildBooking(
     index
   )
 
-  // Sum items per project; unknown projects are reported and left out.
-  const perProject = new Map<string, Hc>()
+  // Sum items per target; unknown projects / sub-positions are reported and left out.
+  const perTarget = new Map<string, Hc>()
   const knownItems: BookedItem[] = []
   const unknown = new Map<string, Hc>()
   for (const item of items) {
-    if (projects.has(item.projectId)) {
-      knownItems.push(item)
-      perProject.set(item.projectId, (perProject.get(item.projectId) ?? 0) + item.hc)
-    } else {
-      unknown.set(item.projectId, (unknown.get(item.projectId) ?? 0) + item.hc)
-    }
+    const key = targetKey(item)
+    const map = resolveTarget(projects, key)?.known ? perTarget : unknown
+    if (map === perTarget) knownItems.push(item)
+    map.set(key, (map.get(key) ?? 0) + item.hc)
   }
-  for (const [projectId, hc] of unknown) warnings.push({ kind: 'unknownProject', projectId, hc })
+  for (const [key, hc] of unknown) {
+    warnings.push({ kind: 'unknownProject', ...splitTargetKey(key), hc })
+  }
 
   const categories = new Map(data.projects.categories.map((c) => [c.id, c]))
   const lines: BookingLine[] = []
-  for (const [projectId, hc] of perProject) {
-    const project = projects.get(projectId)
-    if (!project) continue
-    if (project.code.trim() === '') warnings.push({ kind: 'missingCode', projectId, hc })
-    lines.push(bookingLine(data.settings, label, project, categories.get(project.categoryId), hc))
+  for (const [key, hc] of perTarget) {
+    const target = resolveTarget(projects, key)
+    if (!target) continue
+    const { project, subPosition } = target
+    if (project.code.trim() === '') {
+      warnings.push({ kind: 'missingCode', ...splitTargetKey(key), hc })
+    }
+    const category = categories.get(project.categoryId)
+    lines.push(bookingLine(data.settings, label, project, category, hc, subPosition))
   }
-  const sortKey = (projectId: string): number => {
-    const p = projects.get(projectId)
-    return (p && categories.get(p.categoryId)?.sortIndex) ?? Number.MAX_SAFE_INTEGER
-  }
-  lines.sort((a, b) => sortKey(a.projectId) - sortKey(b.projectId) || a.name.localeCompare(b.name))
+  lines.sort(lineOrder(data, projects))
 
   const totals = periodTotals(data, period.range, today)
 
@@ -90,6 +102,27 @@ export function buildBooking(
     alreadyBookedHc,
     warnings
   }
+}
+
+/** Category order, project name, then the project's own line and its sub-positions in order. */
+function lineOrder(
+  data: AppData,
+  projects: ReadonlyMap<string, Project>
+): (a: BookingLine, b: BookingLine) => number {
+  const categories = new Map(data.projects.categories.map((c) => [c.id, c]))
+  const sortKey = (projectId: string): number => {
+    const p = projects.get(projectId)
+    return (p && categories.get(p.categoryId)?.sortIndex) ?? Number.MAX_SAFE_INTEGER
+  }
+  const subIndex = (l: BookingLine): number =>
+    l.subPositionId
+      ? (projects.get(l.projectId)?.subPositions ?? []).findIndex((s) => s.id === l.subPositionId)
+      : -1
+  return (a, b) =>
+    sortKey(a.projectId) - sortKey(b.projectId) ||
+    a.name.localeCompare(b.name) ||
+    a.projectId.localeCompare(b.projectId) ||
+    subIndex(a) - subIndex(b)
 }
 
 /** Snapshot of a preview as "entered in SAP". */

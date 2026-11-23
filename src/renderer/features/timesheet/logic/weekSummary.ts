@@ -8,6 +8,7 @@
 import type { BookedIndex } from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
+import { targetKey } from '@shared/projects'
 import { summarizeSegmentDays, type SegmentSummary } from '@shared/stats'
 import type { Allocation, DayEntry, Hc } from '@shared/types'
 import { ABSENCE_KIND, type DayKind } from './dayKinds'
@@ -66,26 +67,29 @@ function intervalOffKind(d: DayComputed): OffKind | null {
   return null
 }
 
-/** Hours of one project in a list of allocations (duplicate rows summed). */
-export function projectHcIn(list: readonly Allocation[] | undefined, projectId: string): Hc {
+/**
+ * Hours of one row in a list of allocations (duplicate rows summed). `key` is
+ * a target key: a project id, or project id + sub-position id.
+ */
+export function projectHcIn(list: readonly Allocation[] | undefined, key: string): Hc {
   let hc = 0
-  for (const a of list ?? []) if (a.projectId === projectId) hc += a.hc
+  for (const a of list ?? []) if (targetKey(a) === key) hc += a.hc
   return hc
 }
 
-/** Hours of one project on one day (duplicate rows summed). */
-export function projectHcOn(entry: DayEntry | undefined, projectId: string): Hc {
-  return projectHcIn(entry?.allocations, projectId)
+/** Hours of one row (target key) on one day (duplicate rows summed). */
+export function projectHcOn(entry: DayEntry | undefined, key: string): Hc {
+  return projectHcIn(entry?.allocations, key)
 }
 
-/** Note of a project's row on a day, if any. */
-export function projectNoteOn(entry: DayEntry | undefined, projectId: string): string | undefined {
-  return entry?.allocations.find((a) => a.projectId === projectId && a.note)?.note
+/** Note of a row's (target key) hours on a day, if any. */
+export function projectNoteOn(entry: DayEntry | undefined, key: string): string | undefined {
+  return entry?.allocations.find((a) => targetKey(a) === key && a.note)?.note
 }
 
-/** Total hours of a project over the given entries (e.g. the visible days of the week). */
-export function projectWeekHc(entries: readonly (DayEntry | undefined)[], projectId: string): Hc {
+/** Total hours of a row (target key) over the given entries (e.g. the visible days of the week). */
+export function projectWeekHc(entries: readonly (DayEntry | undefined)[], key: string): Hc {
   let hc = 0
-  for (const e of entries) hc += projectHcOn(e, projectId)
+  for (const e of entries) hc += projectHcOn(e, key)
   return hc
 }

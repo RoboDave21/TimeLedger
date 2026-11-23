@@ -68,3 +68,32 @@ also turns a non-object into `{}`). Backups (folder copy and single-file export)
 the browser preview pick it up automatically through `DOC_NAMES`; the preview spreads
 stored data over the defaults so older localStorage data gets `{}` too. The key is
 the segment start date (a Monday or the 1st of a month); actions reject other dates.
+
+## 2026-11-23 - Format 2: sub-positions, converted automatically with a backup
+
+AF projects are booked on sub-positions of their PSP element ("AF100001.3.00.07").
+New model: `Project.subPositions: { id, name, ending }[]`, and `subPositionId` next to
+`projectId` on allocations (day and week), booked items and booking lines. The full
+receiver is derived (code + ending), never stored, so renaming the project number or
+an ending cannot leave stale copies. A project + sub-position pair is a "target";
+code that needs one key per row uses `targetKey` ("prj-x/sub-y"), so the timesheet
+rows, booked index and booking lines needed no second id everywhere.
+
+The owner had projects that held the full receiver as code (4 in his data) and chose
+"convert automatically". The fields are additive, but the conversion must run once
+and an older app must not read the new data (it would book the project number
+without the ending), so `DATA_FORMAT_VERSION` went to 2 with a migration step
+(`migrateSubPositions.ts`; rules in `docs/features/data-storage.md`). Decisions:
+- A copy of the folder goes to `backups/before-format-2_<timestamp>` first - a name
+  `listBackups` / pruning ignore, so it is never deleted automatically. No backup
+  when there is nothing to convert.
+- Grouping ignores a leading "M" (MAF = AF, as MAG = AG). The project that stays is
+  one holding just the number if it exists, else the first converted project in
+  projects.json order (the order he created them) - its id, name, colour and
+  category stay; the others are merged in (notes appended, pinned / active if any).
+- Sub-position ids are derived from the old project ids (`sub-<id>`), so a migration
+  interrupted half-way gives the same result when it runs again; projects.json is
+  written last for that reason.
+- The same pure conversion (`convertSubPositionCodes`) runs on imported backup files
+  of format 1 and on the browser preview's stored data, instead of throwing old
+  preview data away.

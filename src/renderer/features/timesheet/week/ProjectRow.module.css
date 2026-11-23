@@ -23,6 +23,19 @@
   color: var(--color-text-muted);
 }
 
+/*
+ * "Project · Sub-position": the sub-position reads as the quieter part. It is
+ * what tells two rows of one project apart, so the project name yields first.
+ */
+.subName {
+  flex: 0 0 auto;
+  max-width: 50%;
+  margin-left: calc(var(--space-1) - var(--space-1-5));
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+}
+
 /* The SAP code yields before the name does. */
 .code {
   flex: 0 100 auto;
