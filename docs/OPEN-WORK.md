@@ -75,9 +75,11 @@ seen: the icon on the installer / exe (needs `npm run dist`, see "Later").
 Built like the owner's Drafting Tool; how to release: `docs/RELEASING.md`. GitHub is
 set up (private `RoboDave21/timeledger-releases`, secrets `TIMELEDGER_RELEASES_WRITE`
 / `TIMELEDGER_RELEASES_READ`; the push key now has the workflow permission). The owner
-runs the installed app (0.2.3) with his data in `Documents\TimeLedger`; the desktop
-test shortcut keeps its own copy in `.dev-data`. Verified in the installed app: the
-check and an automatic **installer** update (0.2.2 -> 0.2.3). **Not yet seen in the
+runs the installed app (0.3.0). Its data folder is the default
+`%APPDATA%\TimeLedger\data` (no `config.json` pointer); `Documents\TimeLedger` is an
+older, unused copy. The desktop test shortcut keeps its own copy in `.dev-data`.
+Verified in the installed app: the check and automatic **installer** updates
+(0.2.2 -> 0.2.3, 0.2.3 -> 0.3.0). **Not yet seen in the
 installed app: a small screen-files-only update** - watch the next release that only
 changes the UI (`update.log` in `%APPDATA%\TimeLedger`). A release only when the owner
 says so.
@@ -174,9 +176,10 @@ answers:
 - The lists are UTF-16 on purpose (umlauts) - the import must read UTF-16 and UTF-8.
 
 Packages (b) AF sub-positions, (c) Import / Prüfen + project list import and
-(d) SAP bookings import are **committed (2026-11-23), not yet released**. The next
-release brings data format 2: the owner's 4 AF projects with full receivers are
-converted into project + sub-position on first start (backup first). Checked with
+(d) SAP bookings import are **released in 0.3.0 (2026-11-23)** and installed by the
+owner. The format-2 conversion ran on his data: the 4 full AF receivers became 3
+projects with 4 sub-positions, backup `before-format-2_2026-11-23_170617` exists.
+Checked with
 his real files read-only: the lists give 954 new / 30 existing / 3 skipped; the SAP
 files parse to the right totals and periods. After the release he should: rename
 the converted sub-positions, set his default sub-positions in Settings, import the
