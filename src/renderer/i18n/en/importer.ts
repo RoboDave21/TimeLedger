@@ -3,6 +3,7 @@ export const importer = {
   sourcesLabel: 'What to import',
   sources: {
     gfos: 'Clock times from GFOS',
+    sapBookings: 'SAP bookings',
     projectList: 'Project list',
     excel: 'Old Excel workbook'
   },

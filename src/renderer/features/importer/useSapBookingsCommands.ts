@@ -1,0 +1,81 @@
+/**
+ * What the SAP bookings buttons do: choose files (several at once, each for
+ * its own period), read pasted text instead, take everything over (one undo
+ * step, confirmed by a toast with "Undo"), cancel. Doc:
+ * docs/features/sap-bookings-import.md.
+ */
+import { parseSapBookings, periodRange, type SapBookingsInput } from '@shared/importers'
+import { errorMessage, getData, importSapBookings, pickTextFiles, undo } from '@renderer/data'
+import { useFormat, useT } from '@renderer/i18n'
+import { toast } from '@renderer/ui'
+import {
+  newSapBookingsFile,
+  setSapBookings,
+  setSapBookingsDone,
+  useSapBookingsUi
+} from './state/sapBookingsUi'
+
+export interface SapBookingsCommands {
+  pickFiles: () => Promise<void>
+  readText: (text: string) => void
+  apply: (input: SapBookingsInput, markBooked: boolean) => void
+  cancel: () => void
+}
+
+export function useSapBookingsCommands(): SapBookingsCommands {
+  const t = useT()
+  const fmt = useFormat()
+  const ready = (files: { fileName: string; text: string }[]) => {
+    setSapBookings({
+      status: 'ready',
+      files: files.map((f) => newSapBookingsFile(parseSapBookings(f.text, f.fileName))),
+      unknown: {},
+      markBooked: true
+    })
+    setSapBookingsDone(null)
+  }
+
+  return {
+    pickFiles: async () => {
+      const before = useSapBookingsUi.getState().state
+      setSapBookings({ status: 'reading' })
+      try {
+        const files = await pickTextFiles()
+        if (!files) {
+          setSapBookings(before.status === 'reading' ? { status: 'idle' } : before)
+          return
+        }
+        ready(files)
+      } catch (err) {
+        setSapBookings({
+          status: 'error',
+          message: t('sapBookings.readFailed', { error: errorMessage(err) })
+        })
+      }
+    },
+
+    readText: (text) => ready([{ fileName: '', text }]),
+
+    apply: (input, markBooked) => {
+      let hc: number
+      try {
+        hc = importSapBookings(input, markBooked)
+      } catch (err) {
+        toast.error(errorMessage(err))
+        return
+      }
+      const firstDate = input.files
+        .map((f) => (f.period ? periodRange(f.period).from : ''))
+        .filter((d) => d !== '')
+        .sort()[0]
+      setSapBookings({ status: 'idle' })
+      setSapBookingsDone({ hc, firstDate, weekAllocations: getData().weekAllocations })
+      toast.success(t('sapBookings.applied', { hours: fmt.hours(hc) }), {
+        // The note hides by itself after undo.
+        action: { label: t('importer.undo'), onClick: () => void undo() }
+      })
+    },
+
+    cancel: () => setSapBookings({ status: 'idle' })
+  }
+}

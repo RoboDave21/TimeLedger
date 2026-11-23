@@ -251,6 +251,12 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Check (screen with the SAP time statement check) | Prüfen |
 | Check SAP time statement (title on Check) | SAP-Zeitnachweis prüfen |
 | Project list (Import tab) | Projektliste |
+| SAP bookings (Import tab) | SAP-Buchungen |
+| Booked for (month / calendar week) | Gebucht für (Monat / Kalenderwoche) |
+| Without project / Create project / Skip | Ohne Projekt / Projekt anlegen / Überspringen |
+| Already entered / Replace with SAP / Keep | Schon eingetragen / Durch SAP ersetzen / Behalten |
+| Mark as booked in SAP | Als in SAP gebucht markieren |
+| Take over 135.00 h | 135,00 h übernehmen |
 | Take over 978 projects | 978 Projekte übernehmen |
 | Small typos (read correctly) | Kleine Schreibfehler (richtig gelesen) |
 | Evaluation period | Auswertungszeitraum |

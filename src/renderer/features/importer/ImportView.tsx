@@ -1,10 +1,12 @@
 /**
  * The Import screen: everything that fills the ledger. Clock times pasted
- * from GFOS (used every week, the default), the project list (offer and
- * execution projects from text files) and the old Excel workbook (used once).
+ * from GFOS (used every week, the default), the hours booked in SAP (month or
+ * week totals spread over the weeks), the project list (offer and execution
+ * projects from text files) and the old Excel workbook (used once).
  * Each source previews what would be written before anything changes. The
  * check of the SAP time statement has its own screen (CheckView).
- * Docs: docs/features/gfos-import.md, docs/features/project-list-import.md,
+ * Docs: docs/features/gfos-import.md, docs/features/sap-bookings-import.md,
+ * docs/features/project-list-import.md,
  * docs/features/legacy-import.md.
  */
 import { useEffect } from 'react'
@@ -15,10 +17,11 @@ import { ExcelFlow } from './excel/ExcelFlow'
 import { GfosFlow } from './gfos/GfosFlow'
 import { AppliedBanner } from './parts/AppliedBanner'
 import { ProjectListFlow } from './projectList/ProjectListFlow'
+import { SapBookingsFlow } from './sapBookings/SapBookingsFlow'
 import { setSource, useImportUi, type ImportSource } from './state/importUi'
 import styles from './ImportView.module.css'
 
-const SOURCES: ImportSource[] = ['gfos', 'projectList', 'excel']
+const SOURCES: ImportSource[] = ['gfos', 'sapBookings', 'projectList', 'excel']
 
 function isSource(value: string | undefined): value is ImportSource {
   return (SOURCES as readonly string[]).includes(value ?? '')
@@ -55,6 +58,8 @@ export function ImportView() {
         <AppliedBanner source={source} />
         {source === 'gfos' ? (
           <GfosFlow />
+        ) : source === 'sapBookings' ? (
+          <SapBookingsFlow />
         ) : source === 'projectList' ? (
           <ProjectListFlow />
         ) : (

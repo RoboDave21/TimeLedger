@@ -57,6 +57,7 @@ export const undo: Messages['undo'] = {
   importClockTimes: 'Zeiten importieren',
   importWorkbook: 'Excel-Arbeitsmappe importieren',
   importProjectList: 'Projektliste importieren',
+  importSapBookings: 'SAP-Buchungen importieren',
   sapTakeTimes: 'Zeiten aus SAP übernehmen',
   sapTakeAllTimes: 'Alle Zeiten aus SAP übernehmen',
   sapTakeValue: 'SAP-Wert übernehmen',

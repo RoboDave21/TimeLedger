@@ -164,7 +164,7 @@ export function createBrowserApi(): TimeLedgerApi {
       statement: parseSapStatement(demoSapStatementText(todayIso()))
     }),
     // The browser's own file picker; decoded like main does.
-    pickTextFiles: () => pickTextFiles('.txt,text/plain'),
+    pickTextFiles: () => pickTextFiles('.txt,.xls,text/plain'),
     // No window controls of our own in the browser.
     setWindowControlsColors: async () => undefined,
     // No window close to wait for; persistence also listens to beforeunload.

@@ -1,0 +1,85 @@
+/**
+ * UI state of the SAP bookings import (not saved): the read files with the
+ * period and the keep / replace choice of each, the choices for receivers
+ * without a project, "mark as booked", and what was taken over last. Kept
+ * while switching screens during a session.
+ */
+import { create } from 'zustand'
+import type {
+  ParsedSapBookings,
+  SapExistingMode,
+  SapPeriod,
+  SapUnknownChoice
+} from '@shared/importers'
+import type { AppData, Hc, IsoDate } from '@shared/types'
+
+export interface SapBookingsFile {
+  parsed: ParsedSapBookings
+  /** Prefilled from the suggestion; null until chosen when there is none. */
+  period: SapPeriod | null
+  mode: SapExistingMode
+  /** Kind and year picked while no period is chosen yet. */
+  draft?: { kind: SapPeriod['kind']; year: number }
+}
+
+export type SapBookingsState =
+  | { status: 'idle' }
+  | { status: 'reading' }
+  | { status: 'error'; message: string }
+  | {
+      status: 'ready'
+      files: SapBookingsFile[]
+      unknown: Record<string, SapUnknownChoice>
+      markBooked: boolean
+    }
+
+/** What was taken over last (the note hides once it is undone). */
+export interface SapBookingsDone {
+  hc: Hc
+  /** First day of the earliest period (where "Open in Timesheet" goes). */
+  firstDate: IsoDate
+  /** The week-level hours right after the take-over. */
+  weekAllocations: AppData['weekAllocations']
+}
+
+interface SapBookingsUiState {
+  state: SapBookingsState
+  done: SapBookingsDone | null
+}
+
+export const useSapBookingsUi = create<SapBookingsUiState>()(() => ({
+  state: { status: 'idle' },
+  done: null
+}))
+
+export function setSapBookings(state: SapBookingsState): void {
+  useSapBookingsUi.setState({ state })
+}
+
+export function setSapBookingsDone(done: SapBookingsDone | null): void {
+  useSapBookingsUi.setState({ done })
+}
+
+/** Changes one file (by its place) of the read files. */
+export function updateSapBookingsFile(index: number, patch: Partial<SapBookingsFile>): void {
+  const { state } = useSapBookingsUi.getState()
+  if (state.status !== 'ready') return
+  const files = state.files.map((f, i) => (i === index ? { ...f, ...patch } : f))
+  setSapBookings({ ...state, files })
+}
+
+export function setSapUnknownChoice(key: string, choice: SapUnknownChoice): void {
+  const { state } = useSapBookingsUi.getState()
+  if (state.status !== 'ready') return
+  setSapBookings({ ...state, unknown: { ...state.unknown, [key]: choice } })
+}
+
+export function setSapMarkBooked(markBooked: boolean): void {
+  const { state } = useSapBookingsUi.getState()
+  if (state.status === 'ready') setSapBookings({ ...state, markBooked })
+}
+
+/** A read file starts with its suggested period and "Replace with SAP". */
+export function newSapBookingsFile(parsed: ParsedSapBookings): SapBookingsFile {
+  return { parsed, period: parsed.guess?.period ?? null, mode: 'replace' }
+}

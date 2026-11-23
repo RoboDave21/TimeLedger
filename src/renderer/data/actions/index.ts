@@ -74,6 +74,7 @@ export {
   defaultLegacyImportOptions
 } from './legacyImportActions'
 export { importProjectLists } from './projectListActions'
+export { importSapBookings } from './sapBookingsActions'
 export { initStore, replaceAllData, reloadFromDisk, refreshToday } from './dataActions'
 export {
   openDataFolder,

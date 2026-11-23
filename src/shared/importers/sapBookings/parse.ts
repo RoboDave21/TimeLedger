@@ -1,0 +1,105 @@
+import type { Hc } from '../../types'
+import { guessPeriod } from './period'
+import type { ParsedSapBookings, SapBookingLine, SapUnreadLine } from './types'
+
+/**
+ * Reads the SAP list export of booked hours: tab-separated text, one line
+ * per receiver - line number, two org numbers, receiver (PSP element or cost
+ * center), hours (German format, right-aligned with spaces), unit ("H",
+ * older files "STD"), personnel number, the free booking text, an EUR
+ * amount, "EUR", a number. The columns are found from the unit: the hours
+ * stand right before it and the receiver before them, so an extra or a
+ * missing column in front does not matter. Blank lines are ignored; other
+ * lines that do not fit are listed. Pure (the bytes are decoded before).
+ */
+export function parseSapBookings(text: string, file: string): ParsedSapBookings {
+  const lines: SapBookingLine[] = []
+  const unread: SapUnreadLine[] = []
+  const personnelNos: string[] = []
+  const rows = text.replace(/^﻿/, '').split(/\r\n|\r|\n/)
+  rows.forEach((raw, index) => {
+    if (raw.trim() === '') return
+    const parsed = parseLine(raw, index + 1)
+    if (!parsed) {
+      unread.push({ line: index + 1, text: raw.trim() })
+      return
+    }
+    lines.push(parsed)
+    if (parsed.personnelNo !== '' && !personnelNos.includes(parsed.personnelNo))
+      personnelNos.push(parsed.personnelNo)
+  })
+  return {
+    file,
+    lines,
+    unread,
+    totalHc: lines.reduce((s, l) => s + l.hc, 0),
+    personnelNos,
+    guess: guessPeriod(
+      file,
+      lines.map((l) => l.text)
+    )
+  }
+}
+
+const UNITS = new Set(['H', 'STD'])
+
+function parseLine(raw: string, line: number): SapBookingLine | null {
+  const cells = raw.split('\t').map((c) => c.trim())
+  for (let u = 2; u < cells.length; u++) {
+    if (!UNITS.has(cells[u].toUpperCase())) continue
+    const hc = parseSapHours(cells[u - 1])
+    const code = cells[u - 2].replace(/\s+/g, '').toUpperCase()
+    if (hc === null || !isReceiver(code)) continue
+    return {
+      line,
+      code,
+      hc,
+      unit: cells[u].toUpperCase(),
+      personnelNo: (cells[u + 1] ?? '').replace(/^0+(?=\d)/, ''),
+      text: cells[u + 2] ?? ''
+    }
+  }
+  return null
+}
+
+/** A PSP element or a cost center: letters, digits and dots, at least one digit. */
+function isReceiver(code: string): boolean {
+  return /^[A-Z0-9][A-Z0-9.\-/]*$/.test(code) && /\d/.test(code)
+}
+
+/**
+ * Hours as SAP writes them, German format: "30", "42,500", "1.234,5", with a
+ * minus in front or behind ("2,5-") for a correction. A dot is a thousands
+ * separator when it is followed by exactly three digits and no comma comes
+ * (otherwise "42.5" is read as a decimal point). More than two decimals are
+ * rounded half up (away from zero). null when it is not a number.
+ */
+export function parseSapHours(text: string): Hc | null {
+  let s = text.replace(/\s+/g, '').replace(/−/g, '-')
+  let negative = false
+  if (s.startsWith('-')) {
+    negative = true
+    s = s.slice(1)
+  } else if (s.endsWith('-')) {
+    negative = true
+    s = s.slice(0, -1)
+  }
+  let whole: string
+  let frac: string
+  if (/^\d{1,3}(\.\d{3})*(,\d*)?$/.test(s) || /^\d*(,\d*)?$/.test(s)) {
+    const [w, f = ''] = s.split(',')
+    whole = w.replace(/\./g, '')
+    frac = f
+  } else if (/^\d+\.\d{1,2}$/.test(s) || /^\d+\.\d{4,}$/.test(s)) {
+    ;[whole, frac] = s.split('.')
+  } else {
+    return null
+  }
+  if (whole === '' && frac === '') return null
+  const padded = (frac + '000').slice(0, 3)
+  // Half up decided by the third decimal alone (further digits cannot change it).
+  const hc =
+    Number(whole || '0') * 100 + Number(padded.slice(0, 2)) + (Number(padded[2]) >= 5 ? 1 : 0)
+  if (!Number.isSafeInteger(hc)) return null
+  return negative && hc !== 0 ? -hc : hc
+}

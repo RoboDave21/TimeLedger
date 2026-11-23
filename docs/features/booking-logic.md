@@ -47,7 +47,9 @@ Everything here is per **target**: a project, or one of its sub-positions
 `projectId` + optional `subPositionId`; maps are keyed by `targetKey` ("prj-x" or
 "prj-x/sub-y"), so two sub-positions of one project are booked and compared apart.
 
-Each `BookingRecord` stores per-(date, target) `items`. Items of week-level hours
+Each `BookingRecord` stores per-(date, target) `items`. Besides "Mark as booked" on
+the SAP Booking screen, the SAP bookings import writes records (week-level items, and
+a correcting record when it replaces hours; `docs/features/sap-bookings-import.md`). Items of week-level hours
 carry `scope: 'week'` and are tracked apart from a day allocation of the same project
 on the same date; items without a scope (also every record written before week-level
 hours existed) are day allocations. `bookedIndex` sums the items of all records per

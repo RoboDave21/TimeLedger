@@ -8,7 +8,8 @@ import type { HandlerMap } from './types'
 const MAX_BYTES = 20 * 1024 * 1024
 
 /**
- * Open dialog for one or more text files (project lists): read and decoded
+ * Open dialog for one or more text files (project lists, SAP bookings - SAP
+ * saves its list export as text also under ".XLS"): read and decoded
  * here (UTF-16 with byte order mark, UTF-8, Windows-1252), returned as text.
  * Nothing is stored; the renderer previews and applies.
  */
@@ -18,7 +19,7 @@ export function textFileHandlers(): Pick<HandlerMap, 'pickTextFiles'> {
       const paths = await askOpenPaths({
         properties: ['openFile', 'multiSelections'],
         filters: [
-          { name: 'Text', extensions: ['txt'] },
+          { name: 'Text', extensions: ['txt', 'xls'] },
           { name: '*', extensions: ['*'] }
         ]
       })

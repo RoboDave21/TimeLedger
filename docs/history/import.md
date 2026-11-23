@@ -252,3 +252,38 @@ The owner wanted "fill the ledger" apart from "check" (sketches s1, s2 in
   UTF-8, Windows-1252. The preview never sees bytes.
 - Taking over is planned again on the current data at click time (like the Excel
   import), so the preview and the result cannot differ.
+
+## 2026-11-23 - SAP bookings import (Import > SAP-Buchungen)
+
+- **Period always asked, prefilled.** SAP's list has no dates; the file name and the
+  free booking text are only hints ("please check"). Nothing recognised = nothing can
+  be taken over until chosen. Month <-> week switching uses the Thursday rule, like
+  the booking labels.
+- **"The period"** for Replace: a month = its days and the week parts starting in it
+  (the other month's part of a split week stays - it belongs to that month); a week
+  = Monday-Sunday and its one or two parts. Two files sharing a day block the
+  take-over instead of silently replacing each other.
+- **Replace is the default** (owner: SAP wins) and removes the hours of all projects
+  in the period, also projects SAP does not mention - otherwise the week would hold
+  more than SAP booked. Keep adds on top and shows the over-assignment it causes.
+- **Spread by worked hours, largest remainder per row** (ties to the earlier part).
+  Each row is exact to its SAP total; column sums may differ from an exact
+  proportion by a few hundredths, which is fine (no hour is lost). Zero-Ist period:
+  target hours, else days - said in the table header.
+- **Negative hours** (correction lines) are netted per receiver; a receiver that adds
+  up to 0 or less is listed, not entered (stored hours are never negative).
+- **Receiver spelling:** the newest file wins (owner), but a project with hours after
+  the file's period keeps its spelling - those hours were booked with it. Otherwise
+  importing an old file after a new one would turn `AG` back into `MAG`.
+- **Projects sharing a receiver** (cost-center items): the booking text decides (the
+  SAP Booking screen appends the project name for such categories), else the first
+  active project.
+- **Unknown receivers default to "Create project"** (no hour gets lost unless the
+  user skips), named by the receiver until a name is typed; grouped per project
+  number, so two endings of one new AF project create one project.
+- **Booked marking** writes one record per file; with Replace a separate correcting
+  record takes back what was booked before in the period (instead of editing old
+  records): booked = SAP exactly, and taking back the old record takes the
+  correction back too (`dependentCorrections`).
+- **The file dialog's "Text" filter also shows `.xls`**: SAP saves the same text with
+  that extension (also visible when picking project lists - harmless).
