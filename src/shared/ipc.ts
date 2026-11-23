@@ -110,10 +110,15 @@ export interface TimeLedgerApi {
   onNavigate(handler: (direction: NavigateDirection) => void): () => void
 }
 
-/** Top bar colour behind the window controls and the colour of their symbols ("#rrggbb"). */
+/**
+ * Top bar colour behind the window controls and the colour of their symbols
+ * ("#rrggbb"), plus the theme preference: Windows picks the hover shade of
+ * minimise / maximise (dark or light) from it, not from the colours.
+ */
 export interface WindowControlsColors {
   color: string
   symbolColor: string
+  theme: 'system' | 'light' | 'dark'
 }
 
 /** Direction of a back / forward request from the window. */

@@ -36,7 +36,7 @@ export function resolveTheme(pref: ThemePreference): 'light' | 'dark' {
 
 export function applyTheme(pref: ThemePreference): void {
   document.documentElement.dataset.theme = resolveTheme(pref)
-  syncWindowControls()
+  syncWindowControls(pref)
   try {
     localStorage.setItem(STORAGE_KEY, pref)
   } catch {
@@ -44,13 +44,16 @@ export function applyTheme(pref: ThemePreference): void {
   }
 }
 
-/** Window controls: top bar background and text colour of the theme just applied. */
-function syncWindowControls(): void {
+/**
+ * Window controls: top bar background and text colour of the theme just applied,
+ * plus the preference itself (Windows' hover shade of minimise / maximise follows it).
+ */
+function syncWindowControls(theme: ThemePreference): void {
   const style = getComputedStyle(document.documentElement)
   const color = style.getPropertyValue('--color-surface').trim()
   const symbolColor = style.getPropertyValue('--color-text').trim()
   // Best effort: a failure only leaves the buttons in the previous colours.
-  setWindowControlsColors({ color, symbolColor }).catch(() => undefined)
+  setWindowControlsColors({ color, symbolColor, theme }).catch(() => undefined)
 }
 
 /** Keeps the document theme in sync with `pref` (null = not loaded yet, keep the cached one). */

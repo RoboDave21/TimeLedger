@@ -156,6 +156,21 @@ changes what the user entered (a whole-day absence on a day with clock times).
   instance holds the single-instance lock and `.dev-data`; testing the real window
   needs a separate userData and data folder.
 
+## 2026-11-23 - Window buttons: hover visible in Light when Windows is Dark
+
+- **Cause:** Electron 45 (`shell/browser/ui/views/win_caption_button.cc`) tints a
+  hovered minimise / maximise with black or white at ~13 % (0x1A x 1.3). Black or
+  white comes from Chromium's colour provider (`kColorCaptionButtonForegroundActive`,
+  from the frame colour, which follows `nativeTheme`), not from `color` /
+  `symbolColor`. Windows was Dark, the app Light: white tint on the white bar, so no
+  visible hover. Close is a fixed red, so it always showed. Reproduced in a sandbox
+  window (screen captures with the cursor on each button): Light invisible, Dark fine.
+- **Fix inside the native overlay:** the renderer sends the theme preference with the
+  colours and main sets `nativeTheme.themeSource` to it. Drawn buttons were not needed
+  (they would lose the snap layouts flyout). The preference, not the resolved theme,
+  so "System" keeps following Windows. Side effect, wanted: tooltips and native menus
+  match the app's theme.
+
 ## 2026-11-17 - App icon: "clock becomes list" with an L (A9)
 
 - **Chosen by the owner** from five concepts and three rounds of variants

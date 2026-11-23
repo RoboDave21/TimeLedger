@@ -128,6 +128,13 @@ grid with its own sticky headers) and handle padding yourself.
   `--color-text` (symbols) and calls `setWindowControlsColors` (data layer -> IPC ->
   `win.setTitleBarOverlay`). Before the UI has sent them, the window starts with the
   light or dark values matching Windows' setting. The browser preview ignores the call.
+- **Hover shade follows the theme choice:** hovering minimise / maximise darkens them
+  slightly in Light and lightens them in Dark (close turns red). Electron picks that
+  shade from its own light/dark setting, not from our colours, so the same call also
+  sets `nativeTheme.themeSource` to the theme preference (System / Light / Dark).
+  This only touches native parts (button hover, tooltips, menus); the page sets its
+  own `color-scheme`. Switching back to "System" may resolve the old theme for a
+  moment; the `prefers-color-scheme` change that follows corrects it.
 - **Drag area:** the top bar has `-webkit-app-region: drag`; its buttons, links,
   inputs, focusable elements, every child of the view slot and the status chips are
   `no-drag`. The sidebar's top strip (`.brand`, as high as the top bar) drags too.
