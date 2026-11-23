@@ -4,6 +4,7 @@
     "composite": false,
     "lib": ["ES2023"],
     "types": ["node"],
+    "allowImportingTsExtensions": true,
     "paths": {
       "@shared/*": ["./src/shared/*"]
     }
@@ -15,6 +16,7 @@
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",
-    "src/renderer/i18n/hardcodedText.test.ts"
+    "src/renderer/i18n/hardcodedText.test.ts",
+    "scripts/release/*.mts"
   ]
 }

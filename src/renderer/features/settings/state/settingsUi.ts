@@ -13,7 +13,8 @@ export const SETTINGS_SECTIONS = [
   'holidays',
   'booking',
   'appearance',
-  'data'
+  'data',
+  'updates'
 ] as const
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]

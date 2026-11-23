@@ -12,7 +12,8 @@ export const settings: Messages['settings'] = {
     holidays: 'Feiertage',
     booking: 'SAP-Buchungsformat',
     appearance: 'Darstellung',
-    data: 'Daten'
+    data: 'Daten',
+    updates: 'Updates'
   },
   profile: {
     intro: 'Wer bucht. Diese Werte stehen in jeder Zeile der SAP-Buchungstabelle.',

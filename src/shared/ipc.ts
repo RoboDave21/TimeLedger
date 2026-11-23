@@ -4,6 +4,8 @@ import type {
   DocTypes,
   LegacyImportResult,
   SapStatementFile,
+  UpdatePrefsPatch,
+  UpdateState,
   YearDays
 } from './types'
 
@@ -14,7 +16,8 @@ import type {
  * To add a method: 1) add it here and to API_METHODS, 2) implement it in
  * src/main/ipc/ (register.ts will not compile until you do), 3) add it to the
  * browser fallback src/renderer/data/browserApi.ts. The preload forwards every
- * API_METHODS entry automatically; events (onBeforeClose, onNavigate) are wired by hand.
+ * API_METHODS entry automatically; events (onBeforeClose, onNavigate,
+ * onUpdateState) and the one-way reportScreenReady are wired by hand.
  */
 
 export interface SystemInfo {
@@ -70,6 +73,28 @@ export interface TimeLedgerApi {
    */
   setWindowControlsColors(colors: WindowControlsColors): Promise<void>
 
+  /** Updates (docs/features/updates.md): what Settings > Updates shows. */
+  getUpdateState(): Promise<UpdateState>
+  /** Looks for a newer version now (both layers); resolves when the check has ended. */
+  checkForUpdates(): Promise<UpdateState>
+  /** "Check for updates automatically at start" (the program's own settings file). */
+  setUpdatePrefs(patch: UpdatePrefsPatch): Promise<UpdateState>
+  /**
+   * The one button for a ready update: main closes the window (saving like any
+   * close) and then installs or starts again. false = nothing is ready. The
+   * renderer saves first and calls this only when saving worked.
+   */
+  restartForUpdate(): Promise<boolean>
+
+  /**
+   * One-way, not a request: the screen files started (the app has loaded its
+   * data or shown the load error), so main knows these files work.
+   */
+  reportScreenReady(): void
+
+  /** Event: the update state changed. Returns a function that removes the handler. */
+  onUpdateState(handler: (state: UpdateState) => void): () => void
+
   /**
    * Event, not a request: `handler` runs when the window is about to close so the
    * renderer can flush unsaved changes. Main waits for it (at most 3 s).
@@ -94,8 +119,8 @@ export interface WindowControlsColors {
 /** Direction of a back / forward request from the window. */
 export type NavigateDirection = 'back' | 'forward'
 
-/** API members that are events (subscriptions) rather than request/response calls. */
-export type ApiEventMethod = 'onBeforeClose' | 'onNavigate'
+/** API members wired by hand in the preload (events and one-way messages), not invoke calls. */
+export type ApiEventMethod = 'onBeforeClose' | 'onNavigate' | 'onUpdateState' | 'reportScreenReady'
 
 /** API members that are request/response calls via ipcRenderer.invoke. */
 export type ApiInvokeMethod = Exclude<keyof TimeLedgerApi, ApiEventMethod>
@@ -106,6 +131,10 @@ export const BEFORE_CLOSE_CHANNEL = 'timeledger:event:before-close'
 export const BEFORE_CLOSE_DONE_CHANNEL = 'timeledger:event:before-close-done'
 /** Main -> renderer: the mouse back / forward button was pressed ('back' | 'forward'). */
 export const NAVIGATE_CHANNEL = 'timeledger:event:navigate'
+/** Renderer -> main: the screen files started (see reportScreenReady). */
+export const SCREEN_READY_CHANNEL = 'timeledger:event:screen-ready'
+/** Main -> renderer: the update state changed (an UpdateState). */
+export const UPDATE_STATE_CHANNEL = 'timeledger:event:update-state'
 
 const DOC_NAME_SET: Record<DocName, true> = {
   settings: true,
@@ -144,5 +173,9 @@ export const API_METHODS: ApiInvokeMethod[] = [
   'saveTextFile',
   'pickLegacyExcel',
   'pickSapStatement',
-  'setWindowControlsColors'
+  'setWindowControlsColors',
+  'getUpdateState',
+  'checkForUpdates',
+  'setUpdatePrefs',
+  'restartForUpdate'
 ]

@@ -83,7 +83,16 @@ data (`src/shared/demo/`), kept in localStorage so edits survive a reload (open 
 page with `?reset` for fresh demo data). Use it to look at screens quickly and for automated UI
 checks. Real data is only available in the Electron app.
 
-## Packaging
+## Packaging and updates
 
 `npm run dist` uses electron-builder (`electron-builder.yml`) to create a per-user
 installer and a portable exe in `release/`. Neither needs administrator rights.
+
+Releases are built by GitHub Actions from a version tag (`docs/RELEASING.md`) into the
+private repository `RoboDave21/timeledger-releases`. An installed copy updates in two
+layers (`docs/features/updates.md`): the whole program through electron-updater, only
+when main / preload / packages changed, and in every release a small package of the
+screen files (`out/renderer`), unpacked into `<userData>/screen/<version>/`. The window
+then loads the newest working package instead of the bundled `out/renderer`
+(`src/main/updates/screenLoader.ts`), but only one built for exactly this program
+version; the bundled copy is the last fallback. Updates never touch the data folder.

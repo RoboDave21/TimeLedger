@@ -1,0 +1,80 @@
+# Releasing TimeLedger
+
+How a new version reaches the installed copies (behaviour: `docs/features/updates.md`).
+
+**A release happens only when the owner says so.** Never publish a version that was not
+tried; the newest published release must always be a good one. Keys are never printed,
+logged or committed.
+
+## Steps
+
+1. Raise `"version"` in `package.json` (and the two `version` fields at the top of
+   `package-lock.json`, e.g. with `npm version 0.2.1 --no-git-tag-version`).
+2. `npm run typecheck`, `npm test`, `npm run build`; commit and push to `main`.
+3. Tag and push the tag:
+
+   ```
+   git tag v0.2.1
+   git push origin v0.2.1
+   ```
+
+4. Watch the build: `gh run watch` (or the Actions tab on GitHub). Every installed copy
+   finds the release at its next start.
+
+## What the build does
+
+`.github/workflows/release.yml` on a Windows machine, started by the pushed tag `v*`:
+
+1. The tag must equal `v` + `version` in `package.json`, else it stops.
+2. `npm ci`, `npm run typecheck`, `npm test`, `npm run build`.
+3. **Installer or small update** (`scripts/release/releaseKind.mts`): it computes the
+   fingerprint of the program part (`src/main/updates/installerHash.ts`: `out/main`,
+   `out/preload`, the runtime packages in `package-lock.json` plus Electron's version,
+   `package.json` without version / scripts / dev tools, `electron-builder.yml`, the
+   icons in `build/` without the SVG drawings) and compares it with `installer-hash.txt`
+   of the release marked "latest". Different, missing, or no release yet = installer.
+   The same = screen files only; they need that release's program version.
+4. Installer only: writes the read-only key (secret `RELEASES_READ_TOKEN`) into
+   `out/update-key.json` of this build.
+5. A **draft** release in `RoboDave21/timeledger-releases`.
+6. Installer only: `electron-builder --win nsis --publish always` (NSIS only - a
+   portable exe cannot update itself) uploads `TimeLedger-Setup-<version>.exe`, its
+   `.blockmap` and `latest.yml`; then `installer-hash.txt`.
+7. Always: `scripts/release/packScreen.mts` packs `out/renderer` into
+   `TimeLedger-Screen-<version>.zip` + `screen.json` and uploads them.
+8. Counts the files (6 with an installer, 2 without) and publishes: an installer
+   release as "latest", a small one with `--latest=false`.
+
+A local `npm run dist` keeps building with `--publish never` (nothing is uploaded) and
+without a key, so that copy never looks for updates.
+
+## When a run fails
+
+It publishes nothing; a draft may remain. Then:
+
+1. Read the failed step (`gh run view --log-failed`), fix the cause, commit and push.
+2. Delete the draft: `gh release delete v0.2.1 -R RoboDave21/timeledger-releases --yes`.
+3. Delete the tag locally and on GitHub: `git tag -d v0.2.1`, `git push origin :v0.2.1`.
+4. Tag again (step 3 above).
+
+A 504 or a download error from GitHub during the run is GitHub's: run it again
+(`gh run rerun <id>`; delete a leftover draft first).
+
+## Set up once (the owner, on GitHub)
+
+1. Create the **private** repository `RoboDave21/timeledger-releases` (empty; a README is fine).
+2. Two fine-grained personal access tokens (GitHub > Settings > Developer settings >
+   Fine-grained tokens), each with "Only select repositories" =
+   `RoboDave21/timeledger-releases`:
+   - **write key**: Repository permissions > Contents: **Read and write** (Metadata:
+     read-only comes with it);
+   - **read key**: Contents: **Read-only**. This one ends up inside every installed
+     copy, so it must not be able to do more. Choose a long expiry and note the date:
+     an expired read key means installed copies can no longer check (a new installer
+     with a new key is then needed, installed by hand).
+3. In `RoboDave21/TimeLedger` > Settings > Secrets and variables > Actions, two
+   repository secrets: `RELEASES_WRITE_TOKEN` (the write key) and `RELEASES_READ_TOKEN`
+   (the read key).
+4. Pushing a change of `.github/workflows/` needs a Git login whose token has the
+   **workflow** permission (a classic token with `workflow`, or a fine-grained one with
+   Repository permissions > Workflows: Read and write on `RoboDave21/TimeLedger`).

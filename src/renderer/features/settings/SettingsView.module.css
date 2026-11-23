@@ -51,3 +51,8 @@
   min-width: 0;
   padding-bottom: var(--space-10);
 }
+
+/* The dot of a ready update, at the right end of "Updates". */
+.navDot {
+  margin-left: auto;
+}

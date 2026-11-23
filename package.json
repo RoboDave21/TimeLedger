@@ -20,6 +20,7 @@
     "dist:dir": "npm run build && electron-builder --win --dir --publish never"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "exceljs": "^4.4.0",
     "lucide-react": "^1.72.0",
     "react": "^19.3.1",

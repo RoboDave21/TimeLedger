@@ -1,6 +1,7 @@
 /**
  * The section list of the Settings screen: a vertical tab list (Up/Down,
  * Home/End move and select, the chosen section is remembered for the session).
+ * "Updates" carries a dot while an update waits for its restart.
  */
 import { useRef, type KeyboardEvent } from 'react'
 import {
@@ -11,10 +12,12 @@ import {
   Hourglass,
   Palmtree,
   Receipt,
+  RefreshCw,
   SunMoon,
   UserRound,
   type LucideIcon
 } from 'lucide-react'
+import { UpdateDot } from '@renderer/common'
 import { useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import {
@@ -34,7 +37,8 @@ const ICONS: Record<SettingsSectionId, LucideIcon> = {
   holidays: CalendarHeart,
   booking: Receipt,
   appearance: SunMoon,
-  data: Database
+  data: Database,
+  updates: RefreshCw
 }
 
 export function SettingsNav() {
@@ -89,6 +93,7 @@ export function SettingsNav() {
           >
             <Icon size={16} aria-hidden />
             <span>{t(`settings.sections.${id}`)}</span>
+            {id === 'updates' && <UpdateDot className={styles.navDot} />}
           </button>
         )
       })}

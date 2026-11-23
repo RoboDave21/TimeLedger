@@ -13,7 +13,8 @@ Keep this file up to date whenever files are added, moved or removed.
 | UI entry                  | `src/renderer/index.html`, `src/renderer/main.tsx` (styles, early theme and language, tab icon `app/favicon.ts`), `src/renderer/app/App.tsx` | `docs/features/app-shell.md` |
 | Demo data                 | `src/shared/demo/` (see below)                                | -                       |
 | App icon (SVG drawings, generated ICO/PNGs; rebuild: `npm run icons`) | `build/icon.svg`, `build/icon-16.svg`, `build/icon-20.svg`, `build/icon-24.svg`, `build/icon.ico`, `build/icon.png`, `build/icons/`; renderer `scripts/icons/build-icons.cjs` + ICO writer `scripts/icons/ico.cjs`; design drawings `docs/design/` | `docs/DESIGN.md` ("App icon") |
-| Build / tooling config    | `electron.vite.config.ts`, `vite.web.config.ts`, `vitest.config.ts`, `tsconfig*.json`, `electron-builder.yml` | `README.md` |
+| Build / tooling config    | `electron.vite.config.ts`, `vite.web.config.ts`, `vitest.config.ts`, `tsconfig*.json`, `electron-builder.yml` (incl. the publish target of releases) | `README.md` |
+| Release build (tag `v*`): workflow, installer-or-small-update decision, screen package | `.github/workflows/release.yml`, `scripts/release/releaseKind.mts`, `scripts/release/packScreen.mts` (run directly by Node) | `docs/RELEASING.md` |
 
 ## Shared logic (src/shared)
 
@@ -43,6 +44,7 @@ Pure TypeScript, tests next to the code (`*.test.ts`). Each folder has an `index
 | GFOS paste import | `importers/gfosPaste.ts`, `importers/gfosDiff.ts` | `docs/features/gfos-import.md` | `docs/history/import.md` |
 | Old Excel workbook: plan, project matching, apply, error codes | `importers/legacyPlan.ts` (+ test), `importers/legacyProjects.ts`, `importers/legacyApply.ts`, `importers/legacyError.ts`; result type `types/legacyImport.ts` | `docs/features/legacy-import.md` | `docs/history/import.md` |
 | SAP time statement check: parser (sections, day lines with column positions, totals / transfers / wage types, tokens, decoding, error codes), comparison per day / period (kind-only days, frame cut), transfers against the monthly payout, fixes | `importers/sapStatement/` `parse.ts`, `weekSums.ts` (week total self-check), `dayLine.ts`, `sections.ts`, `tokens.ts`, `decode.ts`, `errors.ts`, `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a day gets, incl. "take kinds"), `frameCut.ts` (cut time from "Ist.o.pRZ" vs uncredited time), `comparePeriod.ts`, `payoutCheck.ts`, `fixes.ts` (incl. `carryOverFix`, `takeKindsEntry`, `withoutReplacedAbsence`), `checkTypes.ts` (+ `parse.test.ts`, `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts`, fixture `statementFixture.ts`); result type `types/sapStatement.ts`; remaining vacation at a date `rules/vacation.ts` (`vacationRemainingAt`) | `docs/features/sap-statement-check.md` | `docs/history/import.md` |
+| Updates: version compare, release file names and the installer rule (`releaseFiles.ts`, no imports: the release scripts run it), screen package rules (manifest, which releases, which packages start / stay), the state in one answer (`summarizeUpdates`) | `updates/version.ts`, `updates/releaseFiles.ts`, `updates/screenPackage.ts`, `updates/summary.ts` (+ `updates.test.ts`); types `types/updates.ts` | `docs/features/updates.md` | `docs/history/updates.md` |
 | Backup file import error codes (main and browser preview -> translated text) | `importers/backupError.ts` (+ test) | `docs/features/settings.md` | `docs/history/settings.md` |
 | Demo data | `demo/demoData.ts`, `demo/demoDays.ts`, `demo/demoLegacyImport.ts` (fictitious workbook result for the browser preview), `demo/demoSapStatement.ts` (fictitious SAP time statement of last month with deliberate differences; + test), `demo/demoSapDay.ts` (one day of it as SAP prints it), `demo/statementWriter.ts` (writes a statement as fixed-width text), `demo/demoAllocations.ts`, `demo/demoWeekAllocations.ts`, `demo/demoProjects.ts`, `demo/rng.ts` | - | - |
 | Test builders | `demo/fixtures.ts` | - | - |
@@ -66,6 +68,9 @@ Storage is pure Node (tests next to the code, temp folders); only the files mark
 | Move data folder | `storage/moveData.ts` |
 | IPC handlers (E) | `ipc/register.ts`, `ipc/dataHandlers.ts`, `ipc/systemHandlers.ts`, `ipc/windowHandlers.ts`, `ipc/fileHandlers.ts`, `ipc/legacyHandlers.ts`, `ipc/sapStatementHandlers.ts` (SAP time statement: dialog, read, parse), `ipc/dialogs.ts`, `ipc/validate.ts`, `ipc/types.ts` |
 | Old Excel workbook reader (exceljs; layout constants, cell values, projects, days, GFOS notes, holidays/profile) | `legacy/layout.ts`, `legacy/cellValue.ts`, `legacy/readProjects.ts`, `legacy/readDays.ts`, `legacy/readGfosNotes.ts`, `legacy/readExtras.ts`, `legacy/readWorkbook.ts` (+ test, `legacy/testWorkbook.ts`); doc `docs/features/legacy-import.md` |
+| Updates (docs `docs/features/updates.md`, history `docs/history/updates.md`): state, check, restart / install (E) | `updates/updater.ts`, `updates/installer.ts` (electron-updater), `updates/updateConfig.ts` (repository, key, test feed `TL_UPDATE_API`, 20 s), `updates/netFetch.ts`, `ipc/updateHandlers.ts` |
+| Updates: which screen files start, the ready timer and fallback (E) | `updates/screenLoader.ts` |
+| Updates, pure Node: unpacked packages and `state.json`, one screen check with a passed-in download, the zip (also used by the release script), the installer fingerprint, `app-settings.json`, `update.log` | `updates/screenStore.ts`, `updates/screenCheck.ts`, `updates/zip.ts`, `updates/installerHash.ts`, `updates/appSettings.ts`, `updates/updateLog.ts` (+ `zip.test.ts`, `screenCheck.test.ts`, `updateFiles.test.ts`) |
 | Test helper (temp folders) | `storage/testDir.ts` |
 
 ## Renderer data layer (src/renderer/data)
@@ -89,6 +94,7 @@ Everything screens need is exported from `src/renderer/data/index.ts`. Doc:
 | Holidays, corrections, SAP booking records | `actions/ledgerActions.ts` |
 | Load/replace data, `today` | `actions/dataActions.ts` |
 | Folder, backups, clipboard, files, window back / forward events (`onWindowNavigate`) | `actions/systemActions.ts` |
+| Updates: the state from main, Check now, automatic check, restart (saves first), "screen files started" | `updates.ts` |
 | Input checks | `actions/validate.ts` |
 | Hooks for screens | `derived/useStoreState.ts`, `derived/useDayHooks.ts`, `derived/useLedgerHooks.ts`, `derived/useProjectHooks.ts` |
 | Pure versions of the hooks | `derived/selectors.ts` |
@@ -102,7 +108,7 @@ Doc: `docs/features/languages.md` (how to add a text, glossary), history:
 
 | Area | Files |
 | ---- | ----- |
-| Dictionaries (English = source of truth, German typed against it) | `en/*.ts`, `de/*.ts` (areas: common, shell, ui, domain (days, holidays, categories, undo, errors), timesheet, day, uncredited, projects, settings, booking, insights, importer, sapCheck) |
+| Dictionaries (English = source of truth, German typed against it) | `en/*.ts`, `de/*.ts` (areas: common, shell, ui, domain (days, holidays, categories, undo, errors), timesheet, day, uncredited, projects, settings, booking, insights, importer, sapCheck, updates) |
 | Key types, `translate`, `currentT` | `types.ts`, `translate.ts` |
 | Current language, `<html lang>`, cached preference | `languageStore.ts` |
 | Hooks for components | `useT.ts`, `useFormat.ts` |
@@ -150,6 +156,7 @@ Components that know hours and projects; exported from `common/index.ts`. Doc:
 | Uncredited time: quiet clickable line, list of days in minutes with the total in both notations (copy as text), its texts | `UncreditedTime/UncreditedLink.tsx`, `UncreditedTime/UncreditedDialog.tsx`, `UncreditedTime/uncreditedText.ts` (+ test; `totalText`), `UncreditedTime/UncreditedTime.module.css` |
 | Top-bar slot for views | `TopBarActions/TopBarActions.tsx` |
 | Name of a vacation year ("2026" or "1 Sep 2026 – 31 Aug 2027") | `vacationYearLabel.ts` (`useVacationYearLabel`) |
+| Updates: the dot of a ready update, the one restart action (toast when saving fails) | `Updates/UpdateDot.tsx` (+ `.module.css`), `Updates/useUpdateRestart.ts` |
 
 ## App shell (src/renderer/app)
 
@@ -165,6 +172,7 @@ Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
 | Top bar (also the window's title bar: drag area, room for the window controls) and status chips | `TopBar/TopBar.tsx`, `TopBar/StatusChips.tsx`, `TopBar/StatusChip.tsx`, `TopBar/useStatusFigures.ts` |
 | Global keyboard shortcuts | `shortcuts.ts` |
 | Crash isolation per view | `ViewErrorBoundary.tsx` |
+| "Version x is ready" question (once per version) | `UpdatePrompt.tsx` |
 
 ## Features
 
@@ -177,5 +185,5 @@ Paths relative to `src/renderer/`.
 | Insights | `features/insights/InsightsView.tsx`, `InsightsTopBar.tsx`, `useInsightsModel.ts`, `state/insightsUi.ts`, `parts/*` (page header, figures row incl. the uncredited-time line, block frame, `periodTitle.ts`), `charts/*` (chart colours / axes / bucket labels `chartTheme.ts`, round-hour ticks incl. a balance axis `rangeTicks`, frame with hidden data table and stacked panels, tooltip, legend, target marker, HTML bar list), `blocks/*` (Hours over time, By category, Top projects, Overtime and flextime (two panels) + its bar label `overtimeBarLabel.tsx`, Weekdays), `table/*` (project table, toolbar with CSV export, sortable header), `panel/*` (project side panel) | `features/insights/logic/*.ts` (+ tests: period, model incl. month-panel agreement, buckets, categories, table filter / sort, CSV; `charts/ticks.test.ts`) | `docs/features/insights.md` | `docs/history/insights.md` |
 | Projects | `features/projects/ProjectsView.tsx`, `ProjectsTopBar.tsx`, `useProjectCommands.ts`, `list/*` (table, headings, rows, marks, receiver with tooltip when cut), `categories/*` (categories dialog; its colour button is `ColourPicker` in `common/`), `state/projectsUi.ts` | `features/projects/logic/*.ts` (+ tests: list filter / sort / group, duplicate hints) | `docs/features/projects.md` | `docs/history/projects.md` |
 | Import | `features/importer/ImportView.tsx` (source tabs, backup hint), `useImportCommands.ts`, `state/importUi.ts`, `parts/AppliedBanner.tsx`, `gfos/*` (paste zone, pasted-text bar, preview, day table, interval list, skipped lines, nothing recognised), `excel/*` (entry, preview, summary rows, projects line, warnings), `useSapCommands.ts` + `sap/*` (SAP time statement check: entry, results, period card, differing days, kind-only group `SapKindOnly.tsx`, balances with the uncredited-time row `SapFrameCutRow.tsx`, transfers, core-time violations, unreadable lines) | `features/importer/logic/*.ts` (+ `importLogic.test.ts`: GFOS rows / selection, Excel summary and warning texts, whether the "written" note still applies: `appliedNote.ts`; `sapLogic.test.ts`: SAP check sentences `sapText.ts`, rows and counts `sapModel.ts`) | `docs/features/gfos-import.md`, `docs/features/legacy-import.md`, `docs/features/sap-statement-check.md` | `docs/history/import.md` |
-| Settings | `features/settings/SettingsView.tsx`, `SettingsNav.tsx`, `state/settingsUi.ts`, `parts/*` (section frame, shared CSS, corrections list, quiet warning line), `sections/*Section.tsx` (one per section) with `sections/timeRules/*`, `sections/flextime/*` (monthly payout rows, the rows in words `PayoutSummary.tsx`, months without payout `PayoutSkips.tsx`), `sections/vacation/*` (vacation year start), `sections/holidays/*`, `sections/booking/*`, `sections/data/*` | `features/settings/logic/*.ts` (+ tests: time-rule checks, worked example, core time editing `coreTimeEdit.ts`, vacation years, backup summary, SAP preview) | `docs/features/settings.md` | `docs/history/settings.md` |
+| Settings | `features/settings/SettingsView.tsx`, `SettingsNav.tsx`, `state/settingsUi.ts`, `parts/*` (section frame, shared CSS, corrections list, quiet warning line), `sections/*Section.tsx` (one per section) with `sections/timeRules/*`, `sections/flextime/*` (monthly payout rows, the rows in words `PayoutSummary.tsx`, months without payout `PayoutSkips.tsx`), `sections/vacation/*` (vacation year start), `sections/holidays/*`, `sections/booking/*`, `sections/data/*`, `sections/UpdatesSection.tsx` + `sections/updates/*` (browser preview, CSS) | `features/settings/logic/*.ts` (+ tests: time-rule checks, worked example, core time editing `coreTimeEdit.ts`, vacation years, backup summary, SAP preview, update texts `updateText.ts`) | `docs/features/settings.md` | `docs/history/settings.md` |
 | UI gallery (dev only) | `features/gallery/GalleryView.tsx`, `GallerySection.tsx`, `sections/*Section.tsx` | - | `docs/DESIGN.md` | `docs/history/design.md` |

@@ -2,7 +2,9 @@
 node_modules/
 out/
 dist/
-release/
+/release/
+# Release build scratch (installer fingerprint, screen package)
+/release-out/
 coverage/
 *.tsbuildinfo
 

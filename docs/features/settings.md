@@ -125,6 +125,13 @@ the note stays a few seconds or until the next keystroke).
    data, no folder)", the folder buttons and "Create backup now" are disabled, each
    group with a one-line explanation; export downloads a file, import opens a file
    picker.
+10. **Updates** - the version running (and the screen files when a small update runs),
+   the state in plain words with the time of the last check, **Check now**, one button
+   for a ready update (**Restart** / **Install and restart**; saves first, does nothing
+   when saving fails), **Check for updates automatically at start** (the program's own
+   `app-settings.json`, not the user's data, so no undo step). A dot on "Updates" and on
+   Settings in the sidebar while an update waits. In the browser preview the rows are
+   greyed with the reason. Details: `docs/features/updates.md`.
 
 ## Files
 
@@ -137,6 +144,7 @@ the note stays a few seconds or until the next keystroke).
 | `sections/flextime/PayoutList.tsx` | Monthly payout rows (Settings > Flextime) |
 | `sections/flextime/PayoutSummary.tsx`, `sections/flextime/PayoutSkips.tsx` | The rows in plain words; months without payout (Settings > Flextime) |
 | `sections/vacation/YearStartField.tsx` | "Vacation year starts on" (Settings > Vacation) |
+| `sections/UpdatesSection.tsx`, `sections/updates/UpdatesPreview.tsx`, `sections/updates/updates.module.css`, `logic/updateText.ts` (+ test) | Settings > Updates, its greyed browser version, the state and last-check texts |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
 | `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, core time fields (`CoreTimeFields.tsx` + `.module.css`), worked example |
@@ -144,4 +152,4 @@ the note stays a few seconds or until the next keystroke).
 | `logic/vacationYears.ts` (+ test)                                                                                                                                                                                                                                                                  | Years listed for carry-over, hours in days                                              |
 | `logic/backupSummary.ts`, `logic/sapPreview.ts` (test: `settingsLogic.test.ts`)                                                                                                                                                                                                                    | Import summary, copied-line preview, column toggling                                    |
 
-Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`.
+Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`; Updates: `i18n/en/updates.ts`, `i18n/de/updates.ts`.

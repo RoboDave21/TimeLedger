@@ -1,0 +1,85 @@
+# Publishes a release of TimeLedger to the private releases repository (docs/RELEASING.md).
+# Starts when a version tag is pushed: git tag v0.2.0 && git push origin v0.2.0 (only when the owner says so).
+# The tag must match "version" in package.json.
+# Every release: the small package of the screen files (TimeLedger-Screen-<version>.zip and screen.json).
+# Only when the program part changed since the newest installer (scripts/release/releaseKind.mts): also the
+# installer, latest.yml and installer-hash.txt, and the release is marked "latest" (electron-updater looks
+# only at that one).
+name: Release TimeLedger
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASES: RoboDave21/timeledger-releases
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: The tag matches the version in package.json
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; fi
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Installer or screen files only
+        id: kind
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/releaseKind.mts release-out
+
+      - name: The read-only update key, written into this build only
+        if: steps.kind.outputs.installer == 'true'
+        env:
+          KEY: ${{ secrets.RELEASES_READ_TOKEN }}
+        run: node -e "if (!process.env.KEY) { console.log('RELEASES_READ_TOKEN is missing'); process.exit(1); } require('fs').writeFileSync('out/update-key.json', JSON.stringify({ key: process.env.KEY }) + '\n');"
+
+      # One draft first (parallel uploads would each try to create the release), published when complete.
+      - name: A draft release in RoboDave21/timeledger-releases
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: |
+          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then what="Installer and screen files"; else what="Screen files (small update, needs TimeLedger ${{ steps.kind.outputs.needsApp }})"; fi
+          gh release create "$GITHUB_REF_NAME" -R "$RELEASES" --draft --title "TimeLedger ${GITHUB_REF_NAME#v}" --notes "$what of TimeLedger ${GITHUB_REF_NAME#v}."
+
+      - name: Build the installer and upload it into the draft
+        if: steps.kind.outputs.installer == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: |
+          npx electron-builder --win nsis --publish always
+          gh release upload "$GITHUB_REF_NAME" -R "$RELEASES" release-out/installer-hash.txt
+
+      - name: Pack the screen files and upload them into the draft
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/packScreen.mts out/renderer release-out/screen "${GITHUB_REF_NAME#v}" "${{ steps.kind.outputs.needsApp }}"
+          gh release upload "$GITHUB_REF_NAME" -R "$RELEASES" release-out/screen/*
+
+      - name: Publish the release (installed copies see it from now on)
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: |
+          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then want=6; latest=--latest; else want=2; latest=--latest=false; fi
+          n=$(gh release view "$GITHUB_REF_NAME" -R "$RELEASES" --json assets --jq '.assets | length')
+          if [ "$n" != "$want" ]; then echo "Expected $want files in the release, found $n"; exit 1; fi
+          gh release edit "$GITHUB_REF_NAME" -R "$RELEASES" --draft=false $latest

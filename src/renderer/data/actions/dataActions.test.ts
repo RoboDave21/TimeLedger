@@ -34,6 +34,12 @@ function fakeApi(overrides: Partial<TimeLedgerApi> = {}): TimeLedgerApi & { save
     setWindowControlsColors: async () => undefined,
     onBeforeClose: () => () => undefined,
     onNavigate: () => () => undefined,
+    getUpdateState: notUsed,
+    checkForUpdates: notUsed,
+    setUpdatePrefs: notUsed,
+    restartForUpdate: notUsed,
+    reportScreenReady: () => undefined,
+    onUpdateState: () => () => undefined,
     ...overrides
   }
 }

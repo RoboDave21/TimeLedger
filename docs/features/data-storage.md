@@ -58,7 +58,10 @@ In development the app uses its own userData folder (`%APPDATA%/TimeLedger-dev`)
 the dev pointer file, window state and single-instance lock never mix with the
 installed app.
 
-Other files in `<userData>`: `window-state.json` (size, position, maximized).
+Other files in `<userData>`: `window-state.json` (size, position, maximized), and
+for updates `app-settings.json` (automatic check, last check), `update.log` and
+`screen/` (unpacked screen packages) - never in the data folder, never in a backup
+(`docs/features/updates.md`).
 
 ### Sandbox switch (development only)
 

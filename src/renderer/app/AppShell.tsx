@@ -9,6 +9,7 @@ import { useGlobalShortcuts } from './shortcuts'
 import { Sidebar } from './Sidebar/Sidebar'
 import { useSidebarCollapsed } from './Sidebar/useSidebarCollapsed'
 import { TopBar } from './TopBar/TopBar'
+import { UpdatePrompt } from './UpdatePrompt'
 import { ViewErrorBoundary } from './ViewErrorBoundary'
 import { getView } from './views'
 import styles from './AppShell.module.css'
@@ -49,6 +50,7 @@ export function AppShell() {
       </TopBarSlotContext.Provider>
       <ToastViewport />
       <ConfirmHost />
+      <UpdatePrompt />
     </div>
   )
 }

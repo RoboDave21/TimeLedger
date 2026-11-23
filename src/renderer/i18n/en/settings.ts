@@ -10,7 +10,8 @@ export const settings = {
     holidays: 'Public holidays',
     booking: 'SAP booking format',
     appearance: 'Appearance',
-    data: 'Data'
+    data: 'Data',
+    updates: 'Updates'
   },
   profile: {
     intro: 'Who is booking. These values appear in every line of the SAP booking table.',

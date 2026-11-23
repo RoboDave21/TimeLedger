@@ -3,7 +3,7 @@ import { defaultAppData } from '@shared/defaults'
 import { createDemoData, demoLegacyImport, demoSapStatementText } from '@shared/demo'
 import { backupErrorMessage, parseSapStatement } from '@shared/importers'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
-import { DATA_FORMAT_VERSION, type AppData } from '@shared/types'
+import { DATA_FORMAT_VERSION, type AppData, type UpdateState } from '@shared/types'
 import { downloadText, pickTextFile } from './browserFiles'
 
 /**
@@ -84,6 +84,21 @@ function parseBackup(text: string): AppData {
   return withDefaults(file.data)
 }
 
+/** The browser has no updates (Settings > Updates shows the category greyed). */
+function noUpdates(): UpdateState {
+  const off = { status: 'off' as const, version: '' }
+  return {
+    enabled: false,
+    app: off,
+    screen: off,
+    appVersion: 'preview',
+    screenVersion: '',
+    checking: false,
+    lastCheck: 0,
+    autoCheck: true
+  }
+}
+
 export function createBrowserApi(): TimeLedgerApi {
   let disk = loadOrSeed()
   const info: SystemInfo = {
@@ -145,6 +160,13 @@ export function createBrowserApi(): TimeLedgerApi {
     // No window close to wait for; persistence also listens to beforeunload.
     onBeforeClose: () => () => undefined,
     // No window: the mouse buttons are caught in the page itself (app/navInput.ts).
-    onNavigate: () => () => undefined
+    onNavigate: () => () => undefined,
+    // No updates in the browser: a new version comes with the next page load.
+    getUpdateState: async () => noUpdates(),
+    checkForUpdates: async () => noUpdates(),
+    setUpdatePrefs: async () => noUpdates(),
+    restartForUpdate: async () => false,
+    reportScreenReady: () => undefined,
+    onUpdateState: () => () => undefined
   }
 }

@@ -173,6 +173,11 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Clear (a cell, a day) | Leeren |
 | Ctrl (key cap) | Strg |
 | Profile | Profil |
+| Update(s), Settings > Updates | Update(s) |
+| Check now / Check for updates | Jetzt suchen / nach Updates suchen |
+| Restart / Install and restart / Later | Neu starten / Installieren und neu starten / Später |
+| Up to date | Aktuell |
+| Screen files (the small update) | Oberfläche |
 | Personnel number | Personalnummer |
 | Cost center (own; "sending cost center" in SAP) | Kostenstelle (in SAP: Sendende Kostenstelle) |
 | Activity type | Leistungsart |

@@ -12,6 +12,7 @@ import { FlextimeSection } from './sections/FlextimeSection'
 import { HolidaysSection } from './sections/HolidaysSection'
 import { ProfileSection } from './sections/ProfileSection'
 import { TimeRulesSection } from './sections/TimeRulesSection'
+import { UpdatesSection } from './sections/UpdatesSection'
 import { VacationSection } from './sections/VacationSection'
 import { WorkingTimeSection } from './sections/WorkingTimeSection'
 import { SettingsNav } from './SettingsNav'
@@ -32,7 +33,8 @@ const SECTION_COMPONENTS: Record<SettingsSectionId, ComponentType> = {
   holidays: HolidaysSection,
   booking: BookingSection,
   appearance: AppearanceSection,
-  data: DataSection
+  data: DataSection,
+  updates: UpdatesSection
 }
 
 function isSection(value: string | undefined): value is SettingsSectionId {

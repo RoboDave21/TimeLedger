@@ -1,3 +1,4 @@
+import { UpdateDot } from '@renderer/common'
 import { useT } from '@renderer/i18n'
 import { Tooltip, cx } from '@renderer/ui'
 import { useNav } from '../navStore'
@@ -12,7 +13,10 @@ export interface SidebarProps {
   onCollapsedChange: (collapsed: boolean) => void
 }
 
-/** Left navigation: app icon, the views from the registry, and the footer tools. */
+/**
+ * Left navigation: app icon, the views from the registry, and the footer tools.
+ * Settings carries a dot while an update waits for its restart.
+ */
 export function Sidebar({ collapsed, onCollapsedChange }: SidebarProps) {
   const views = availableViews()
   const main = views.filter((v) => !v.devOnly)
@@ -67,6 +71,9 @@ function NavItem({ view, collapsed }: { view: ViewDef; collapsed: boolean }) {
         >
           <Icon size={18} aria-hidden />
           {!collapsed && <span className={styles.label}>{label}</span>}
+          {view.id === 'settings' && (
+            <UpdateDot className={collapsed ? styles.dotCollapsed : styles.dot} />
+          )}
         </button>
       </Tooltip>
     </li>

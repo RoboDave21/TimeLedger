@@ -5,14 +5,17 @@ import {
   BEFORE_CLOSE_DONE_CHANNEL,
   channelFor,
   NAVIGATE_CHANNEL,
+  SCREEN_READY_CHANNEL,
+  UPDATE_STATE_CHANNEL,
   type NavigateDirection,
   type TimeLedgerApi
 } from '@shared/ipc'
+import type { UpdateState } from '@shared/types'
 
 /**
  * Preload script: exposes the TimeLedgerApi (src/shared/ipc.ts) to the UI as
  * `window.timeledger`. Request/response methods simply forward to the main
- * process; the before-close event is wired by hand below.
+ * process; the events and the one-way "screen ready" are wired by hand below.
  */
 
 const invokeMethods = Object.fromEntries(
@@ -51,6 +54,29 @@ function onNavigate(handler: (direction: NavigateDirection) => void): () => void
   }
 }
 
-const api = { ...invokeMethods, onBeforeClose, onNavigate } as unknown as TimeLedgerApi
+// Updates: the state as main sends it, and "these screen files started".
+const updateHandlers = new Set<(state: UpdateState) => void>()
+ipcRenderer.on(UPDATE_STATE_CHANNEL, (_event, state: UpdateState) => {
+  for (const handler of updateHandlers) handler(state)
+})
+
+function onUpdateState(handler: (state: UpdateState) => void): () => void {
+  updateHandlers.add(handler)
+  return () => {
+    updateHandlers.delete(handler)
+  }
+}
+
+function reportScreenReady(): void {
+  ipcRenderer.send(SCREEN_READY_CHANNEL)
+}
+
+const api = {
+  ...invokeMethods,
+  onBeforeClose,
+  onNavigate,
+  onUpdateState,
+  reportScreenReady
+} as unknown as TimeLedgerApi
 
 contextBridge.exposeInMainWorld('timeledger', api)

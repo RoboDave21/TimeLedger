@@ -11,3 +11,11 @@ export { undo, redo, batch, useHistoryStore, MAX_HISTORY, type UndoLabel } from 
 export { flushNow, SAVE_DELAY_MS } from './persistence'
 export { isBrowserPreview } from './api'
 export { errorMessage, UserError } from './errors'
+export {
+  checkForUpdatesNow,
+  reportScreenReady,
+  restartForUpdate,
+  setAutoUpdateCheck,
+  useUpdateState,
+  watchUpdates
+} from './updates'

@@ -40,7 +40,9 @@ npm run dist
 ```
 
 Creates `release/TimeLedger-Setup-<version>.exe` (per-user installer) and
-`release/TimeLedger-Portable-<version>.exe` (no installation at all).
+`release/TimeLedger-Portable-<version>.exe` (no installation at all). Nothing is
+uploaded and such a copy never looks for updates. Releases with automatic updates:
+`docs/RELEASING.md`.
 
 The app icon is drawn as SVG in `build/`. After changing it, regenerate the icon
 files (see `docs/DESIGN.md`, "App icon"):

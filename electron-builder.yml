@@ -1,5 +1,8 @@
 # Packaging config. Builds a per-user Windows installer (no admin rights needed)
-# and a portable .exe. Run: npm run dist   -> output in ./release
+# and a portable .exe. Run: npm run dist   -> output in ./release (never uploaded).
+# The release build (.github/workflows/release.yml) builds the installer only
+# (--win nsis: a portable exe cannot update itself) and uploads it into the
+# draft release of the private repository below (docs/RELEASING.md).
 appId: com.robodave.timeledger
 productName: TimeLedger
 directories:
@@ -27,3 +30,11 @@ nsis:
   artifactName: ${productName}-Setup-${version}.${ext}
 portable:
   artifactName: ${productName}-Portable-${version}.${ext}
+# Where the release build uploads the installer and where electron-updater looks
+# (src/main/updates/installer.ts sets the same feed with the read-only key).
+publish:
+  - provider: github
+    owner: RoboDave21
+    repo: timeledger-releases
+    releaseType: draft
+    private: true

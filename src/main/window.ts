@@ -4,13 +4,16 @@ import { NAVIGATE_CHANNEL } from '@shared/ipc'
 import { installCloseHandshake } from './closeHandshake'
 import { isDev } from './appPaths'
 import { initialTitleBarOverlay } from './titleBar'
+import { loadScreenFiles } from './updates/screenLoader'
+import type { ScreenStore } from './updates/screenStore'
+import { updatesEnabled } from './updates/updateConfig'
 import { loadWindowState, saveWindowState } from './windowState'
 
 /**
  * Creates the application window: no native title bar (the top bar plus the
  * native window controls, see titleBar.ts), remembered size/position, security
- * settings, external links in the browser, save-on-close, and the mouse
- * back / forward buttons.
+ * settings, external links in the browser, save-on-close, the mouse
+ * back / forward buttons, and which screen files load (updates/screenLoader.ts).
  */
 
 let mainWindow: BrowserWindow | null = null
@@ -20,7 +23,10 @@ export function getMainWindow(): BrowserWindow | null {
   return mainWindow && !mainWindow.isDestroyed() ? mainWindow : null
 }
 
-export async function createMainWindow(userDataDir: string): Promise<BrowserWindow> {
+export async function createMainWindow(
+  userDataDir: string,
+  screens: ScreenStore
+): Promise<BrowserWindow> {
   const state = await loadWindowState(userDataDir)
   const win = new BrowserWindow({
     width: state.width,
@@ -74,7 +80,8 @@ export async function createMainWindow(userDataDir: string): Promise<BrowserWind
   if (!app.isPackaged && process.env['ELECTRON_RENDERER_URL']) {
     void win.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
-    void win.loadFile(join(__dirname, '../renderer/index.html'))
+    // The newest working screen package, else the copy inside the program.
+    loadScreenFiles(win, screens, updatesEnabled())
   }
   return win
 }

@@ -17,6 +17,7 @@ import { shell } from './shell'
 import { timesheet } from './timesheet'
 import { ui } from './ui'
 import { uncredited } from './uncredited'
+import { updates } from './updates'
 
 export const de: Messages = {
   common,
@@ -36,5 +37,6 @@ export const de: Messages = {
   booking,
   insights,
   importer,
-  sapCheck
+  sapCheck,
+  updates
 }

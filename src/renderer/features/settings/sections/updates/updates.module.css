@@ -1,0 +1,18 @@
+/* Settings > Updates: the state line, and the greyed rows of the browser preview. */
+
+.state {
+  font-weight: var(--weight-medium);
+}
+
+.stateError {
+  font-weight: var(--weight-medium);
+  color: var(--color-danger-fg);
+}
+
+/* The browser preview: the same rows, visibly not available. */
+.greyed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  opacity: 0.6;
+}

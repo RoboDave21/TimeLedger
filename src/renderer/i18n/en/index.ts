@@ -15,6 +15,7 @@ import { shell } from './shell'
 import { timesheet } from './timesheet'
 import { ui } from './ui'
 import { uncredited } from './uncredited'
+import { updates } from './updates'
 
 export const en = {
   common,
@@ -34,5 +35,6 @@ export const en = {
   booking,
   insights,
   importer,
-  sapCheck
+  sapCheck,
+  updates
 }
