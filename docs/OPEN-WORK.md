@@ -125,9 +125,45 @@ Owner's answers (2026-11-23):
   compare SAP with GFOS / TimeLedger, too much / too little, vacation, sick).
 - Started: SAP check fix "take a whole-day absence from SAP" (one click and bulk).
 
-Next packages, in order: (a) sketch of the split Import screen for the owner;
-(b) SAP bookings import (month or week, spread over weeks, PSP matched to projects);
-(c) project list import once the lists and the screenshot are here.
+Project lists arrived (2026-11-23): `private/projektlisten/` (AG and AF lists, UTF-16
+LE text with BOM, CRLF; and the SAP structure screenshot of an AF project). Format
+(described with made-up values - never copy real lines into tracked files):
+- AG list: `AG<6 digits>_<3 digits>_<name>` -> PSP `AG<6 digits>.<3 digits>`; about
+  760 lines in blocks per year, blank lines between. Odd lines: a space instead of
+  the underscore (most of them), double spaces, a number written as `0xx` / `XXX`
+  (no PSP possible), 8 numbers used twice (same or different names), "- Kopie".
+- AF list: `AF<6 digits>_<name>`, about 236 lines, all clean.
+- AF structure in SAP: `<AF>.3` costs, `<AF>.3.00` overall, `.3.00.05` design
+  ("Konstruktion") with `.01`-`.04` below, `.3.00.07` plant design ("Anlagendesign")
+  and more. The owner books on such sub-positions; the ending is the same for all his
+  AF projects.
+- Owner's existing projects use AG, **MAG**, EN, MEN and AF codes. **MAG = the same
+  offer as AG**: old projects got an "M" in front at a changeover, new ones run
+  without. Match numbers with and without the leading M; keep the code SAP uses now
+  (the one in the bookings / the existing project).
+
+Owner's decisions (2026-11-23):
+- **Sub-positions for AF projects:** an AF project gets sub-positions; when assigning
+  hours he picks the sub-position. Settings get an entry where each user names his
+  **default sub-positions** with their number endings; every new AF project gets
+  them, and in Projects he can add more per project. AG projects only have the top
+  level (e.g. `AG302027.040`). This changes the data model (assignments refer to a
+  sub-position) - sketch first.
+- **Import all ~1000 projects, mostly archived:** active only what he already has or
+  what gets booked; the rest archived but findable by search.
+- **Spreading a month's SAP hours over its weeks:** in proportion to each week
+  part's **worked hours (Ist)** in that month, so every project's share stays about
+  the same percentage in every week (a short week gets less). **No hours may get
+  lost in rounding:** every project's week parts must add up exactly to its SAP
+  total (largest-remainder rounding in Hc). Week bookings: the hours go to that week.
+
+Next packages, in order:
+(a) sketches for the owner: the split Import screen ("fill the ledger" vs "check")
+    and AF sub-positions (Settings defaults, Projects, picking one when assigning);
+(b) AF sub-positions in the data model and screens;
+(c) project list import (UTF-16, odd lines shown, MAG matching, archived);
+(d) SAP bookings import (month or week + year asked, spread by worked hours, PSP
+    matched to project and sub-position).
 
 ## Later (the owner said "later")
 
