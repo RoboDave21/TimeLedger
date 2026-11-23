@@ -1,4 +1,5 @@
 import { CATEGORY_IDS, defaultCategories } from '../../defaults'
+import { kindForReceiver } from '../../projects/subPositionKinds'
 import { subPositionsFromTemplates, targetKey } from '../../projects/targets'
 import type { AppData, Category, Project, ProjectsDoc, SubPosition } from '../../types'
 import { newId } from '../../util/id'
@@ -8,7 +9,7 @@ import type { SapProjectChanges, SapTarget } from './types'
 
 /**
  * The project side of taking over SAP bookings: new projects (active, with
- * the default sub-positions + the endings booked for execution projects),
+ * their kind's default sub-positions + the endings booked, see match.ts),
  * new sub-positions of existing projects, receivers changed to the SAP
  * spelling, archived projects made active. Returns the new projects document
  * and a function that turns a plan target into a target key.
@@ -18,7 +19,6 @@ export function applyProjectChanges(
   changes: SapProjectChanges,
   createdAt: string
 ): { projects: ProjectsDoc; keyOf: (target: SapTarget) => string } {
-  const { defaults } = data.settings.subPositions
   const doc = data.projects
   const codeTo = new Map(changes.codeChanges.map((c) => [c.projectId, c.to]))
   const activate = new Set(changes.activations)
@@ -52,7 +52,8 @@ export function applyProjectChanges(
       createdAt
     }
     if (u.withSubPositions) {
-      const subs = subPositionsFromTemplates(defaults)
+      const kind = kindForReceiver(u.code, data.settings.subPositions)
+      const subs = subPositionsFromTemplates(kind?.defaults ?? [])
       for (const receiver of u.receivers) {
         const ending = receiver.slice(receiver.indexOf('.'))
         if (!subs.some((s) => s.ending === ending))

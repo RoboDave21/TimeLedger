@@ -1,4 +1,4 @@
-/** Public exports of the project logic: sub-positions as booking targets, the format-2 conversion. */
+/** Public exports of the project logic: sub-positions as booking targets, kinds of projects with sub-positions, the format-2 conversion. */
 export {
   targetKey,
   splitTargetKey,
@@ -10,11 +10,18 @@ export {
   resolveTarget,
   targetName,
   normalizeEnding,
-  matchesSubPositionPrefix,
-  subPositionsFromTemplates,
-  withDefaultSubPositions,
-  projectsWithoutSubPositions
+  subPositionsFromTemplates
 } from './targets'
 export type { TargetRef, ResolvedTarget } from './targets'
+export {
+  cleanPrefix,
+  kindForReceiver,
+  kindWithPrefix,
+  allDefaultTemplates,
+  withDefaultSubPositions,
+  projectsWithoutSubPositions,
+  defaultSubPositionSettings,
+  normalizeSubPositionSettings
+} from './subPositionKinds'
 export { convertSubPositionCodes, migrateDataToSubPositions } from './convert'
 export type { SubPositionDocs, SubPositionConversion, ConvertedProject } from './convert'

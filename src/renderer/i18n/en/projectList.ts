@@ -31,9 +31,9 @@ export const projectList = {
     'You find them in Projects with the search, and under "Add project" in the Timesheet: picking one makes it active again.',
   categoryFirst: 'Category for {kind}',
   categoryNext: 'for {kind}',
-  subPositions: '{prefix} projects get your sub-positions: {names}',
+  subPositions: '{kind} get these sub-positions: {names}',
   noSubPositions:
-    'You have no default sub-positions yet (Settings > Sub-positions): {prefix} projects are created without them.',
+    '{kind} have no sub-positions in Settings > Sub-positions yet: they are created without.',
   existingValue: '{count} projects - stay as they are (name, receiver, category)',
   existingValueOne: '1 project - stays as it is (name, receiver, category)',
   viaM: 'of them {count} found with or without an "M" at the start',

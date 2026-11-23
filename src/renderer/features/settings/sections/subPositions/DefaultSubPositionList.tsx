@@ -1,5 +1,5 @@
 /**
- * The user's default sub-positions: one row per sub-position (name, number
+ * The default sub-positions of one kind of project: one row per sub-position (name, number
  * ending, how the full receiver looks, move up / down, remove). Every field
  * saves on Enter or leaving it (one undo step). "Add sub-position" opens an
  * empty row that is stored once both fields are filled.
@@ -20,12 +20,18 @@ import { ReceiverExample } from './ReceiverExample'
 import styles from './SubPositions.module.css'
 
 export interface DefaultSubPositionListProps {
+  /** The kind of project these defaults belong to. */
+  kindId: string
   defaults: SubPositionTemplate[]
   /** A project number for the example column ("AF123456"). */
   sampleCode: string
 }
 
-export function DefaultSubPositionList({ defaults, sampleCode }: DefaultSubPositionListProps) {
+export function DefaultSubPositionList({
+  kindId,
+  defaults,
+  sampleCode
+}: DefaultSubPositionListProps) {
   const t = useT()
   const [draft, setDraft] = useState<{ name: string; ending: string } | null>(null)
 
@@ -38,7 +44,7 @@ export function DefaultSubPositionList({ defaults, sampleCode }: DefaultSubPosit
 
   const tryAdd = (): void => {
     if (!draft || !draft.name.trim() || !endingFree(draft.ending)) return
-    addDefaultSubPosition(draft.name, draft.ending)
+    addDefaultSubPosition(kindId, draft.name, draft.ending)
     setDraft(null)
   }
   // Leaving the empty row (focus outside it) stores it when both fields are filled.
@@ -66,7 +72,7 @@ export function DefaultSubPositionList({ defaults, sampleCode }: DefaultSubPosit
           <div>
             <CommitTextInput
               value={d.name}
-              onCommit={(name) => updateDefaultSubPosition(d.id, { name })}
+              onCommit={(name) => updateDefaultSubPosition(kindId, d.id, { name })}
               allowEmpty={false}
               refusedReason={t('errors.subPositionNameMissing')}
               aria-label={t('subPositions.settings.name')}
@@ -77,7 +83,7 @@ export function DefaultSubPositionList({ defaults, sampleCode }: DefaultSubPosit
               className={styles.ending}
               value={d.ending}
               validate={(text) => endingFree(text, d.id)}
-              onCommit={(ending) => updateDefaultSubPosition(d.id, { ending })}
+              onCommit={(ending) => updateDefaultSubPosition(kindId, d.id, { ending })}
               allowEmpty={false}
               refusedReason={t('subPositions.settings.endingRefused')}
               aria-label={t('subPositions.settings.endingOf', { name: d.name })}
@@ -91,20 +97,20 @@ export function DefaultSubPositionList({ defaults, sampleCode }: DefaultSubPosit
               icon={ArrowUp}
               label={t('subPositions.settings.moveUp')}
               disabled={i === 0}
-              onClick={() => moveDefaultSubPosition(d.id, -1)}
+              onClick={() => moveDefaultSubPosition(kindId, d.id, -1)}
             />
             <IconButton
               size="sm"
               icon={ArrowDown}
               label={t('subPositions.settings.moveDown')}
               disabled={i === defaults.length - 1}
-              onClick={() => moveDefaultSubPosition(d.id, 1)}
+              onClick={() => moveDefaultSubPosition(kindId, d.id, 1)}
             />
             <IconButton
               size="sm"
               icon={X}
               label={t('subPositions.settings.remove', { name: d.name })}
-              onClick={() => removeDefaultSubPosition(d.id)}
+              onClick={() => removeDefaultSubPosition(kindId, d.id)}
             />
           </span>
         </div>

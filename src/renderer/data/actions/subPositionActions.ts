@@ -3,17 +3,15 @@ import {
   projectsWithoutSubPositions,
   subPositionsFromTemplates
 } from '@shared/projects'
-import type { AppData, SubPosition, SubPositionSettings, SubPositionTemplate } from '@shared/types'
-import { newId } from '@shared/util'
+import type { AppData, SubPosition } from '@shared/types'
 import { UserError } from '../errors'
 import { commit } from '../history'
 import { getData } from '../store'
-import { updateSettings } from './settingsActions'
 
 /**
- * Sub-positions (docs/features/projects.md "Sub-positions"): the default list
- * in Settings, giving projects the defaults, and the checks shared with the
- * project actions. Every change is one undo step.
+ * Sub-positions (docs/features/projects.md "Sub-positions"): giving projects
+ * the defaults and the checks shared with the project actions. The kinds in
+ * Settings are changed in subPositionKindActions.ts.
  */
 
 /**
@@ -46,66 +44,27 @@ export function isSubPositionReferenced(data: AppData, projectId: string, subId:
   return data.bookings.records.some((r) => r.items.some(hit) || r.lines.some(hit))
 }
 
-/** Gives every matching project without sub-positions a copy of the defaults. Returns how many. */
-export function giveDefaultSubPositions(): number {
+/**
+ * Gives every project of the kind that has no sub-positions yet a copy of the
+ * kind's defaults (one undo step). Returns how many.
+ */
+export function giveDefaultSubPositions(kindId: string): number {
   const data = getData()
   const settings = data.settings.subPositions
+  const kind = settings.kinds.find((k) => k.id === kindId)
+  if (!kind || kind.defaults.length === 0) return 0
   const ids = new Set(
-    projectsWithoutSubPositions(data.projects.projects, settings).map((p) => p.id)
+    projectsWithoutSubPositions(data.projects.projects, settings, kindId).map((p) => p.id)
   )
-  if (ids.size === 0 || settings.defaults.length === 0) return 0
+  if (ids.size === 0) return 0
   commit('giveSubPositions', (d) => ({
     ...d,
     projects: {
       ...d.projects,
       projects: d.projects.projects.map((p) =>
-        ids.has(p.id) ? { ...p, subPositions: subPositionsFromTemplates(settings.defaults) } : p
+        ids.has(p.id) ? { ...p, subPositions: subPositionsFromTemplates(kind.defaults) } : p
       )
     }
   }))
   return ids.size
-}
-
-function updateSubSettings(fn: (s: SubPositionSettings) => SubPositionSettings): boolean {
-  return updateSettings((s) => ({ ...s, subPositions: fn(s.subPositions) }), 'changeSubPositions')
-}
-
-/** Which receivers get the defaults ("AF"). */
-export function setSubPositionPrefix(prefix: string): boolean {
-  return updateSubSettings((s) => ({ ...s, prefix: prefix.trim() }))
-}
-
-/** Adds a default sub-position at the end; returns its id. */
-export function addDefaultSubPosition(name: string, ending: string): string {
-  const id = newId('sub')
-  const current = getData().settings.subPositions.defaults
-  const defaults = cleanSubPositions([...current, { id, name, ending }])
-  updateSubSettings((s) => ({ ...s, defaults }))
-  return id
-}
-
-/** Renames a default sub-position or changes its ending. */
-export function updateDefaultSubPosition(
-  id: string,
-  patch: Partial<Pick<SubPositionTemplate, 'name' | 'ending'>>
-): boolean {
-  const current = getData().settings.subPositions.defaults
-  const defaults = cleanSubPositions(current.map((t) => (t.id === id ? { ...t, ...patch } : t)))
-  return updateSubSettings((s) => ({ ...s, defaults }))
-}
-
-export function removeDefaultSubPosition(id: string): boolean {
-  return updateSubSettings((s) => ({ ...s, defaults: s.defaults.filter((t) => t.id !== id) }))
-}
-
-/** Moves a default sub-position one place up (-1) or down (+1). */
-export function moveDefaultSubPosition(id: string, step: -1 | 1): boolean {
-  return updateSubSettings((s) => {
-    const list = [...s.defaults]
-    const i = list.findIndex((t) => t.id === id)
-    const j = i + step
-    if (i < 0 || j < 0 || j >= list.length) return s
-    ;[list[i], list[j]] = [list[j], list[i]]
-    return { ...s, defaults: list }
-  })
 }

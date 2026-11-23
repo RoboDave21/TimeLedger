@@ -1,4 +1,4 @@
-import type { Project, SubPosition, SubPositionSettings, SubPositionTemplate } from '../types'
+import type { Project, SubPosition, SubPositionTemplate } from '../types'
 import { newId } from '../util/id'
 
 /**
@@ -101,41 +101,9 @@ export function normalizeEnding(text: string): string {
   return value.startsWith('.') ? value : `.${value}`
 }
 
-/**
- * True when the receiver starts with the prefix ("AF"), also with an "M"
- * before it ("MAF..." - old projects got an M at a changeover). Case is
- * ignored; an empty prefix matches nothing.
- */
-export function matchesSubPositionPrefix(code: string, prefix: string): boolean {
-  const p = prefix.trim().toUpperCase()
-  if (p === '') return false
-  const c = code.trim().toUpperCase()
-  return c.startsWith(p) || (c.startsWith('M') && c.slice(1).startsWith(p))
-}
-
 /** Fresh sub-positions (own ids) from the default list. */
 export function subPositionsFromTemplates(
   templates: readonly SubPositionTemplate[]
 ): SubPosition[] {
   return templates.map((t) => ({ id: newId('sub'), name: t.name, ending: t.ending }))
-}
-
-/**
- * A project without sub-positions whose receiver matches the prefix gets a
- * copy of the default sub-positions; any other project comes back unchanged.
- */
-export function withDefaultSubPositions(project: Project, settings: SubPositionSettings): Project {
-  if (hasSubPositions(project) || settings.defaults.length === 0) return project
-  if (!matchesSubPositionPrefix(project.code, settings.prefix)) return project
-  return { ...project, subPositions: subPositionsFromTemplates(settings.defaults) }
-}
-
-/** Projects that match the prefix but have no sub-positions yet (Settings offers the defaults). */
-export function projectsWithoutSubPositions(
-  projects: readonly Project[],
-  settings: SubPositionSettings
-): Project[] {
-  return projects.filter(
-    (p) => !hasSubPositions(p) && matchesSubPositionPrefix(p.code, settings.prefix)
-  )
 }

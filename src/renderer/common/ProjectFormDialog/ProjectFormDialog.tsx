@@ -1,9 +1,10 @@
 /**
  * Dialog to create a project or edit one (name, SAP code, category, colour:
  * "Like category" by default, or one of the palette colours, and - for a
- * project whose receiver matches the sub-position prefix ("AF") or that has
- * sub-positions - its sub-positions; a new such project starts with the
- * default sub-positions from Settings). The
+ * project whose receiver belongs to a kind with sub-positions ("AF...") or
+ * that has sub-positions - its sub-positions; a new such project starts with
+ * its kind's default sub-positions from Settings, following the receiver
+ * typed until the rows are edited). The
  * stored `pinned` flag is left as it is (the owner asked for fewer concepts).
  * Used by the timesheet ("Create project" in the picker) and the Projects screen.
  * Mount it only while open (`{open && <ProjectFormDialog ... />}`) so the
@@ -11,8 +12,9 @@
  */
 import { useMemo, useState, type FormEvent } from 'react'
 import {
+  allDefaultTemplates,
   hasSubPositions,
-  matchesSubPositionPrefix,
+  kindForReceiver,
   subPositionsFromTemplates,
   targetKey
 } from '@shared/projects'
@@ -27,7 +29,7 @@ import {
   useSettings,
   useTargetUsage
 } from '@renderer/data'
-import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
+import { categoryDisplayName, subPositionKindName, useLanguage, useT } from '@renderer/i18n'
 import { Button, Field, Modal, Select, TextInput } from '@renderer/ui'
 import { ColourPicker } from '../ColourPicker/ColourPicker'
 import { SubPositionEditor } from './SubPositionEditor'
@@ -64,10 +66,19 @@ export function ProjectFormDialog({
   )
   /** Own colour; null = like the category. */
   const [color, setColor] = useState<string | null>(project?.color ?? null)
-  const [subs, setSubs] = useState<SubPosition[]>(() =>
-    project ? (project.subPositions ?? []) : subPositionsFromTemplates(subSettings.defaults)
-  )
-  const showSubs = hasSubPositions(project) || matchesSubPositionPrefix(code, subSettings.prefix)
+  const [subs, setSubs] = useState<SubPosition[]>(project?.subPositions ?? [])
+  // A new project's rows follow the kind of the receiver typed, until they are edited.
+  const [subsKindId, setSubsKindId] = useState<string | undefined>(undefined)
+  const [subsEdited, setSubsEdited] = useState(false)
+  const kind = kindForReceiver(code, subSettings)
+  const showSubs = hasSubPositions(project) || kind !== undefined
+  const changeCode = (value: string): void => {
+    setCode(value)
+    const next = kindForReceiver(value, subSettings)
+    if (project || subsEdited || next?.id === subsKindId) return
+    setSubsKindId(next?.id)
+    setSubs(subPositionsFromTemplates(next?.defaults ?? []))
+  }
   // Stored sub-positions that hours or bookings refer to (they cannot be removed).
   const used = useMemo(() => {
     const ids = new Set<string>()
@@ -135,7 +146,7 @@ export function ProjectFormDialog({
             label={t('ui.projects.code')}
             hint={showSubs ? t('subPositions.dialog.codeHint') : t('ui.projects.codeHint')}
           >
-            <TextInput value={code} onChange={(e) => setCode(e.target.value)} />
+            <TextInput value={code} onChange={(e) => changeCode(e.target.value)} />
           </Field>
           <Field label={t('ui.projects.category')}>
             <Select
@@ -165,9 +176,13 @@ export function ProjectFormDialog({
           <Field label={t('subPositions.dialog.title')}>
             <SubPositionEditor
               rows={subs}
-              onChange={setSubs}
+              onChange={(rows) => {
+                setSubs(rows)
+                setSubsEdited(true)
+              }}
               code={code}
-              defaults={subSettings.defaults}
+              defaults={kind ? kind.defaults : allDefaultTemplates(subSettings)}
+              kindName={kind && subPositionKindName(kind, language)}
               hoursOf={(id) =>
                 project
                   ? (usage.get(targetKey({ projectId: project.id, subPositionId: id }))?.totalHc ??

@@ -85,6 +85,8 @@ export const undo = {
   deleteProject: 'Delete project',
   changeSubPositions: 'Change sub-positions',
   giveSubPositions: 'Give projects the sub-positions',
+  addSubPositionKind: 'Add project kind',
+  removeSubPositionKind: 'Remove project kind',
   addCategory: 'Add category',
   editCategory: 'Edit category',
   deleteCategory: 'Delete category',
@@ -128,5 +130,7 @@ export const errors = {
   subPositionNameMissing: 'A sub-position needs a name.',
   subPositionEndingMissing: 'The sub-position "{name}" needs a number ending.',
   subPositionEndingTwice: 'The ending {ending} is used twice.',
-  subPositionInUse: '"{name}" has hours or bookings and cannot be removed.'
+  subPositionInUse: '"{name}" has hours or bookings and cannot be removed.',
+  subPositionPrefixMissing: 'Enter how the receiver begins, e.g. AF.',
+  subPositionPrefixTaken: '{prefix} is already listed for the {kind} projects.'
 }

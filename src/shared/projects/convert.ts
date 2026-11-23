@@ -10,6 +10,7 @@ import type {
   YearDays
 } from '../types'
 import { targetKey, type TargetRef } from './targets'
+import { allDefaultTemplates, normalizeSubPositionSettings } from './subPositionKinds'
 
 /**
  * Data format 1 -> 2: before sub-positions existed, a project booked on a
@@ -213,6 +214,7 @@ export function convertSubPositionCodes(
  * by file in main (src/main/storage/migrateSubPositions.ts).
  */
 export function migrateDataToSubPositions(data: AppData): AppData {
-  const { docs } = convertSubPositionCodes(data, data.settings.subPositions?.defaults ?? [])
+  const templates = allDefaultTemplates(normalizeSubPositionSettings(data.settings.subPositions))
+  const { docs } = convertSubPositionCodes(data, templates)
   return { ...data, ...docs }
 }

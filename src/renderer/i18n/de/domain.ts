@@ -85,6 +85,8 @@ export const undo: Messages['undo'] = {
   deleteProject: 'Projekt löschen',
   changeSubPositions: 'Unterpositionen ändern',
   giveSubPositions: 'Projekten die Unterpositionen geben',
+  addSubPositionKind: 'Projektart hinzufügen',
+  removeSubPositionKind: 'Projektart entfernen',
   addCategory: 'Kategorie hinzufügen',
   editCategory: 'Kategorie bearbeiten',
   deleteCategory: 'Kategorie löschen',
@@ -127,5 +129,7 @@ export const errors: Messages['errors'] = {
   subPositionNameMissing: 'Eine Unterposition braucht einen Namen.',
   subPositionEndingMissing: 'Die Unterposition „{name}“ braucht eine Endung.',
   subPositionEndingTwice: 'Die Endung {ending} kommt zweimal vor.',
-  subPositionInUse: '„{name}“ hat Stunden oder Buchungen und kann nicht entfernt werden.'
+  subPositionInUse: '„{name}“ hat Stunden oder Buchungen und kann nicht entfernt werden.',
+  subPositionPrefixMissing: 'Gib ein, womit der Empfänger beginnt, z. B. AF.',
+  subPositionPrefixTaken: '{prefix} steht schon bei den {kind}-Projekten.'
 }

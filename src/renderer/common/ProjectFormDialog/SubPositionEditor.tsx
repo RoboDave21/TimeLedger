@@ -19,8 +19,10 @@ export interface SubPositionEditorProps {
   onChange: (rows: SubPosition[]) => void
   /** The receiver typed above (for the example). */
   code: string
-  /** The default sub-positions from Settings ("only here" = an ending not among them). */
+  /** The kind's default sub-positions from Settings ("only here" = an ending not among them). */
   defaults: readonly SubPositionTemplate[]
+  /** Name of the project's kind ("AF projects"); undefined when the receiver fits no kind. */
+  kindName?: string
   /** Hours of each stored sub-position (by id). */
   hoursOf: (id: string) => Hc
   /** True when hours or bookings refer to the stored sub-position. */
@@ -78,7 +80,13 @@ export function SubPositionEditor(p: SubPositionEditorProps) {
             />
             <span
               className={styles.subInfo}
-              title={hc === 0 && info ? t('subPositions.dialog.onlyHereTip') : undefined}
+              title={
+                hc === 0 && info
+                  ? p.kindName
+                    ? t('subPositions.dialog.onlyHereTip', { kind: p.kindName })
+                    : t('subPositions.dialog.onlyHereTipAny')
+                  : undefined
+              }
             >
               {info}
             </span>

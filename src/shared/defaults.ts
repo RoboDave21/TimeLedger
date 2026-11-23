@@ -8,6 +8,7 @@ import type {
   ProjectsDoc,
   Settings
 } from './types'
+import { defaultSubPositionSettings } from './projects/subPositionKinds'
 
 /**
  * Factory defaults for a fresh installation. No personal or company data here -
@@ -109,7 +110,7 @@ export function defaultSettings(today: string): Settings {
       ],
       includeHeaderRow: false
     },
-    subPositions: { prefix: 'AF', defaults: [] },
+    subPositions: defaultSubPositionSettings(),
     ui: { theme: 'system', language: 'system', showWeekends: false }
   }
 }

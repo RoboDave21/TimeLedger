@@ -69,11 +69,12 @@ does not matter. More than two decimals are rounded half up. Fictitious samples:
 - Lines of the same receiver are **netted** (corrections included). A total of 0 or
   less cannot be entered (stored hours are never negative): listed under "Good to
   know".
-- **Execution receivers** (start with the sub-position prefix of Settings >
-  Sub-positions, default "AF", also with "M"): the project by its number before the
+- **Receivers with sub-positions** (they belong to a kind of Settings >
+  Sub-positions, by default "AF" / "MAF"): the project by its number before the
   first dot (with or without "M"), the sub-position by the **ending**. A missing
-  sub-position is created - named like the default sub-position with that ending,
-  else the ending itself. A project that still holds the full receiver matches as a
+  sub-position is created - named like the kind's default sub-position with that
+  ending (else any kind's), else the ending itself. A new project gets its kind's
+  defaults plus the endings booked. A project that still holds the full receiver matches as a
   whole.
 - **Other receivers** (offers, EN, cost centers): by the whole code, with or without
   a leading "M". When **several projects share a receiver** (meetings and training

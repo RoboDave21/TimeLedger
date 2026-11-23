@@ -66,9 +66,11 @@ he already has are never changed. Decisions: `docs/history/import.md`.
   sub-positions holds only its project number as receiver, so it matches too. The
   existing project keeps its name, receiver, status, colour and category.
 - **New:** a project with the list's receiver and name, **archived**, in the category
-  picked for its kind. Projects whose receiver matches the sub-position prefix
-  (Settings > Sub-positions, default "AF") get a copy of the default sub-positions
-  (`withDefaultSubPositions`, as every new project does).
+  picked for its kind. Projects whose receiver belongs to a kind of Settings >
+  Sub-positions (by default "AF", "MAF") get a copy of that kind's default
+  sub-positions (`withDefaultSubPositions`, as every new project does). The New line
+  says it per kind: "AF projects get these sub-positions: Plant design, Layout" (or
+  that the kind has none yet).
 - **Category preselection** (`suggestedCategory`): the category most of the user's
   projects of that kind are in (by number, with or without "M"); otherwise the
   built-in Offers / Execution category (also when renamed); otherwise one named like

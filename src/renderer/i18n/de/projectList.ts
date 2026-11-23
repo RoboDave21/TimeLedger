@@ -33,9 +33,9 @@ export const projectList: Messages['projectList'] = {
     'Du findest sie in Projekte über die Suche und beim „Projekt hinzufügen“ in der Stundenerfassung: Wählst du eins aus, ist es wieder aktiv.',
   categoryFirst: 'Kategorie für {kind}',
   categoryNext: 'für {kind}',
-  subPositions: '{prefix}-Projekte bekommen deine Unterpositionen: {names}',
+  subPositions: '{kind} bekommen diese Unterpositionen: {names}',
   noSubPositions:
-    'Du hast noch keine Standard-Unterpositionen (Einstellungen > Unterpositionen): {prefix}-Projekte werden ohne angelegt.',
+    'Für {kind} sind noch keine Unterpositionen eingetragen (Einstellungen > Unterpositionen) - sie werden ohne angelegt.',
   existingValue: '{count} Projekte - bleiben, wie sie sind (Name, Empfänger, Kategorie)',
   existingValueOne: '1 Projekt - bleibt, wie es ist (Name, Empfänger, Kategorie)',
   viaM: 'davon {count} mit oder ohne „M“ am Anfang gefunden',

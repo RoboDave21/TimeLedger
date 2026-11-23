@@ -1,4 +1,5 @@
 import { defaultAppData } from '@shared/defaults'
+import { normalizeSubPositionSettings } from '@shared/projects'
 import type { AppData, DocTypes, IsoDate, YearDays } from '@shared/types'
 
 /**
@@ -44,8 +45,13 @@ export function normalizeAppData(raw: RawAppData, today: IsoDate): AppData {
   for (const [year, value] of Object.entries(raw.days ?? {})) {
     if (/^\d{4}$/.test(year) && isPlainObject(value)) days[year] = value as YearDays
   }
+  const settings = deepMerge(defaults.settings, raw.settings)
+  // Replaced as a whole: the 0.3.0 shape { prefix, defaults } becomes kinds.
+  settings.subPositions = normalizeSubPositionSettings(
+    isPlainObject(raw.settings) ? raw.settings.subPositions : undefined
+  )
   return {
-    settings: deepMerge(defaults.settings, raw.settings),
+    settings,
     projects: shallowFill(defaults.projects, raw.projects),
     holidays: isPlainObject(raw.holidays)
       ? (raw.holidays as AppData['holidays'])

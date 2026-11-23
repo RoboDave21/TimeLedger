@@ -108,18 +108,37 @@ the note stays a few seconds or until the next keystroke).
    Other screens can open this section directly: `goTo('settings', { section: 'booking' })`
    (the Booking screen's **Change format**); `SettingsView` reacts to `params.section`.
 8. **Sub-positions** ("Unterpositionen", `sections/SubPositionsSection.tsx`) - a short
-   intro, **Applies to projects whose receiver starts with** (default "AF"; a leading
-   "M" also counts), **Your sub-positions**: one row per default sub-position with
-   name, ending (a missing dot is added) and **How the receiver looks** (one of the
-   user's own AF numbers, else "AF123456", muted, + the ending stressed), move up /
-   down and remove. Every field saves on Enter or leaving it (one undo step; an empty
-   name or an ending used twice is refused with "Not saved. ..."). **Add sub-position**
-   opens an empty row that is stored once name and ending are filled (Enter or leaving
-   the row; Escape drops it). Below, a hint on endings. When matching projects have no
-   sub-positions yet, a quiet line "4 of your AF projects have no sub-positions yet"
-   with **Give them these sub-positions** (one undo step, a toast with Undo). New
-   users start with an empty list. Details: `docs/features/projects.md`
-   "Sub-positions".
+   intro (some projects are booked on sub-positions = project number + ending; here
+   you set which projects and which sub-positions; Projects can give a single project
+   more), then **one block per kind of project**
+   (`sections/subPositions/SubPositionKindBlock.tsx`). Its heading is derived from the
+   first beginning: "AF projects" / "AF-Projekte" ("New project kind" while it has
+   none), with a remove button (one undo step, a toast "AF projects removed." with
+   Undo; projects keep their sub-positions). Inside:
+   - **Receiver begins with** (`PrefixChips.tsx`): one small chip per beginning
+     ("AF ×", "MAF ×"; × removes it, one undo step) and a small field "+ Beginning"
+     that adds one on Enter or leaving it (stored upper case). Empty, or already in
+     any kind, is refused: "Not saved. MAF is already listed for the AF projects."
+     The first block has the hint that old spellings with an M in front count only
+     when listed too.
+   - **Sub-positions**: one row per default sub-position of the kind with name,
+     ending (a missing dot is added) and **How the receiver looks** (one of the
+     user's own numbers of this kind, else first beginning + "123456", muted, + the
+     ending stressed), move up / down and remove. Every field saves on Enter or
+     leaving it (one undo step; an empty name or an ending used twice in the kind is
+     refused with "Not saved. ..."). **Add sub-position** opens an empty row that is
+     stored once name and ending are filled (Enter or leaving the row; Escape drops
+     it).
+   - When projects of the kind have no sub-positions yet, a quiet line "4 of your AF
+     projects have no sub-positions yet" with **Give them these sub-positions** (one
+     undo step, a toast with Undo; `GiveDefaultsLine.tsx`).
+
+   Below the blocks **Add project kind** (`AddKind.tsx`) opens one small field
+   "Receiver begins with" for the first beginning; Enter or leaving creates the kind
+   (one undo step), Escape or leaving it empty closes it. Then a hint on endings.
+   Without any kind a line says no project gets sub-positions automatically. New
+   users start with one kind "AF", "MAF" without sub-positions. Details:
+   `docs/features/projects.md` "Sub-positions".
 9. **Appearance** - theme (System / Light / Dark), language (System (Deutsch) / English /
    Deutsch; "Applies to the whole app. The SAP booking text has its own setting"),
    show weekends. The same settings as the sidebar buttons and the timesheet
@@ -157,7 +176,7 @@ the note stays a few seconds or until the next keystroke).
 | `sections/flextime/PayoutList.tsx` | Monthly payout rows (Settings > Flextime) |
 | `sections/flextime/PayoutSummary.tsx`, `sections/flextime/PayoutSkips.tsx` | The rows in plain words; months without payout (Settings > Flextime) |
 | `sections/vacation/YearStartField.tsx` | "Vacation year starts on" (Settings > Vacation) |
-| `sections/SubPositionsSection.tsx`, `sections/subPositions/DefaultSubPositionList.tsx`, `sections/subPositions/ReceiverExample.tsx`, `sections/subPositions/SubPositions.module.css` | Settings > Sub-positions: prefix, default list, "projects without sub-positions" line |
+| `sections/SubPositionsSection.tsx`, `sections/subPositions/SubPositionKindBlock.tsx`, `PrefixChips.tsx`, `DefaultSubPositionList.tsx`, `ReceiverExample.tsx`, `GiveDefaultsLine.tsx`, `AddKind.tsx`, `SubPositions.module.css` | Settings > Sub-positions: one block per kind of project (beginnings, default list, "projects without sub-positions" line), "Add project kind" |
 | `sections/UpdatesSection.tsx`, `sections/updates/UpdatesPreview.tsx`, `sections/updates/updates.module.css`, `logic/updateText.ts` (+ test) | Settings > Updates, its greyed browser version, the state and last-check texts |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |

@@ -3,9 +3,9 @@
  * the lines to look at with what happens to them, and the new projects per
  * kind. Pure; the components translate. Doc: docs/features/project-list-import.md.
  */
-import { matchesSubPositionPrefix } from '@shared/projects'
+import { kindForReceiver } from '@shared/projects'
 import type { ListKind, ProjectListPlan } from '@shared/importers'
-import type { SubPositionSettings } from '@shared/types'
+import type { SubPositionKind, SubPositionSettings } from '@shared/types'
 
 export type ProblemOutcome = 'skipped' | 'unrecognised' | 'notTwice' | 'nameInNotes'
 
@@ -62,8 +62,21 @@ export function newKinds(plan: ProjectListPlan): ListKind[] {
   return (['offer', 'execution'] as const).filter((k) => kinds.has(k))
 }
 
-/** How many new projects match the sub-position prefix (and so get the defaults). */
-export function newWithSubPositions(plan: ProjectListPlan, settings: SubPositionSettings): number {
-  return plan.newProjects.filter((n) => matchesSubPositionPrefix(n.item.code, settings.prefix))
-    .length
+/**
+ * The kinds with sub-positions the new projects belong to (in Settings
+ * order), each with how many new projects get its default sub-positions.
+ */
+export function newBySubPositionKind(
+  plan: ProjectListPlan,
+  settings: SubPositionSettings
+): { kind: SubPositionKind; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const n of plan.newProjects) {
+    const kind = kindForReceiver(n.item.code, settings)
+    if (kind) counts.set(kind.id, (counts.get(kind.id) ?? 0) + 1)
+  }
+  return settings.kinds.flatMap((kind) => {
+    const count = counts.get(kind.id) ?? 0
+    return count > 0 ? [{ kind, count }] : []
+  })
 }

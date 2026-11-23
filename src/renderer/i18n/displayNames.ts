@@ -6,7 +6,7 @@
  */
 import { builtInHolidayKey } from '@shared/calendar'
 import { CATEGORY_IDS, defaultCategories } from '@shared/defaults'
-import type { Category, Holiday, Language } from '@shared/types'
+import type { Category, Holiday, Language, SubPositionKind } from '@shared/types'
 import { translate } from './translate'
 
 /** The holiday's name in `lang` ("Ostermontag") or its stored name when user-made. */
@@ -27,4 +27,16 @@ export function categoryDisplayName(category: Category, lang: Language): string 
   const key = KEY_BY_ID.get(category.id)
   if (!key || DEFAULT_NAMES.get(category.id) !== category.name) return category.name
   return translate(lang, `categories.${key}`)
+}
+
+/**
+ * The heading of a kind of projects with sub-positions, from its first
+ * receiver beginning ("AF projects" / "AF-Projekte"); "New project kind"
+ * while it has none. The beginning itself is user data and stays as it is.
+ */
+export function subPositionKindName(kind: SubPositionKind, lang: Language): string {
+  const prefix = kind.prefixes[0]
+  return prefix
+    ? translate(lang, 'subPositions.settings.kindName', { prefix })
+    : translate(lang, 'subPositions.settings.kindNameEmpty')
 }

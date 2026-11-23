@@ -1,5 +1,5 @@
-import { matchesSubPositionPrefix } from '../../projects/targets'
-import type { AppData, IsoDate } from '../../types'
+import { allDefaultTemplates, kindForReceiver } from '../../projects/subPositionKinds'
+import type { AppData, IsoDate, SubPositionSettings } from '../../types'
 import {
   lastHoursByProject,
   newestSpelling,
@@ -11,10 +11,10 @@ import type { SapProjectChanges, SapTarget, SapUnknownChoice, SapUnknownProject 
 
 /**
  * Which project (and sub-position) each SAP receiver belongs to:
- * - an execution receiver ("AF100100.3.00.07", prefix from Settings >
- *   Sub-positions) by its project number (with or without a leading "M") and
+ * - a receiver of a kind with sub-positions ("AF100100.3.00.07", kinds from
+ *   Settings > Sub-positions) by its project number (with or without a leading "M") and
  *   the sub-position by its ending; a missing sub-position is created (named
- *   like the default with that ending, else the ending);
+ *   like the kind's default with that ending, else any kind's, else the ending);
  * - any other receiver (offer, cost center) by the whole code, with or
  *   without a leading "M";
  * - the spelling of the newest file wins: a project stored as "MAG..." gets
@@ -46,9 +46,9 @@ interface Split {
   ending: string
 }
 
-function split(code: string, prefix: string): Split {
+function split(code: string, settings: SubPositionSettings): Split {
   const dot = code.indexOf('.')
-  if (dot < 0 || !matchesSubPositionPrefix(code, prefix)) return { number: code, ending: '' }
+  if (dot < 0 || !kindForReceiver(code, settings)) return { number: code, ending: '' }
   return { number: code.slice(0, dot), ending: code.slice(dot) }
 }
 
@@ -57,11 +57,16 @@ export function matchReceivers(
   seen: readonly SapReceiverSeen[],
   choices: Readonly<Record<string, SapUnknownChoice>>
 ): SapMatching {
-  const { prefix, defaults } = data.settings.subPositions
+  const settings = data.settings.subPositions
+  const anyKind = allDefaultTemplates(settings)
   const byKey = projectsByKey(data.projects.projects)
   const newest = newestSpelling(seen)
   const lastHours = lastHoursByProject(data)
-  const defaultName = (ending: string) => defaults.find((d) => d.ending === ending)?.name ?? ending
+  /** Name of a new sub-position: the receiver kind's default with that ending, else any kind's. */
+  const defaultName = (ending: string, receiver: string) =>
+    (kindForReceiver(receiver, settings)?.defaults ?? []).find((d) => d.ending === ending)?.name ??
+    anyKind.find((d) => d.ending === ending)?.name ??
+    ending
 
   const targets = new Map<string, SapTarget>()
   const unknown = new Map<string, SapUnknownProject>()
@@ -76,7 +81,7 @@ export function matchReceivers(
 
   for (const [key, { code, periodEnd }] of newest) {
     const mark = key.indexOf(PROJECT_MARK)
-    const parts = mark < 0 ? split(code, prefix) : { number: code, ending: '' }
+    const parts = mark < 0 ? split(code, settings) : { number: code, ending: '' }
     let project =
       mark < 0
         ? byKey.get(receiverKey(parts.number))
@@ -104,10 +109,14 @@ export function matchReceivers(
     }
     if (ending) {
       target.ending = ending
-      target.subPositionName = sub?.name ?? defaultName(ending)
+      target.subPositionName = sub?.name ?? defaultName(ending, code)
       if (sub) target.subPositionId = sub.id
       else
-        changes.newSubPositions.push({ projectId: project.id, ending, name: defaultName(ending) })
+        changes.newSubPositions.push({
+          projectId: project.id,
+          ending,
+          name: defaultName(ending, code)
+        })
     }
     targets.set(key, target)
     const number = ending ? parts.number : code
@@ -137,7 +146,7 @@ export function matchReceivers(
     changes.newProjects.push(u)
     for (const receiver of u.receivers) {
       const key = receiverKey(receiver)
-      const parts = split(receiver, prefix)
+      const parts = split(receiver, settings)
       targets.set(key, {
         key,
         receiver,
@@ -147,7 +156,7 @@ export function matchReceivers(
         newSubPosition: parts.ending !== '',
         activates: false,
         ...(parts.ending
-          ? { ending: parts.ending, subPositionName: defaultName(parts.ending) }
+          ? { ending: parts.ending, subPositionName: defaultName(parts.ending, receiver) }
           : {})
       })
     }
@@ -161,7 +170,7 @@ function addUnknown(
   code: string,
   parts: Split,
   choices: Readonly<Record<string, SapUnknownChoice>>,
-  defaultName: (ending: string) => string
+  defaultName: (ending: string, receiver: string) => string
 ): void {
   const projectKey = parts.ending ? receiverKey(parts.number) : key
   let u = unknown.get(projectKey)
@@ -178,5 +187,5 @@ function addUnknown(
     unknown.set(projectKey, u)
   }
   u.receivers.push(code)
-  if (parts.ending) u.subPositionNames.push(defaultName(parts.ending))
+  if (parts.ending) u.subPositionNames.push(defaultName(parts.ending, code))
 }

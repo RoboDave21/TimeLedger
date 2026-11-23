@@ -37,7 +37,9 @@ export function createDemoData(today: IsoDate): AppData {
   }
   data.settings.vacation.carryOverHcByYear = { [String(year)]: 1500 }
   data.projects.projects = demoProjects()
-  data.settings.subPositions = { prefix: 'AF', defaults: DEMO_SUB_POSITION_DEFAULTS }
+  data.settings.subPositions = {
+    kinds: [{ id: 'kind-1', prefixes: ['AF', 'MAF'], defaults: DEMO_SUB_POSITION_DEFAULTS }]
+  }
   for (const y of [year - 1, year, year + 1]) data.holidays[String(y)] = austrianHolidays(y)
 
   const plan = demoDays(today, holidayMap(data.holidays), rng)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseProjectList, planProjectListImport } from '@shared/importers'
 import { testProject } from '@shared/demo/fixtures'
-import { newKinds, newWithSubPositions, problemRows } from './projectListModel'
+import { newBySubPositionKind, newKinds, problemRows } from './projectListModel'
 
 /** Fictitious lists only. */
 
@@ -32,11 +32,19 @@ describe('problemRows', () => {
   })
 })
 
-describe('newKinds and newWithSubPositions', () => {
-  it('names the kinds that get new projects and counts the AF ones', () => {
-    const p = plan([['l', 'AF200200_A\nAF300300_B\nAG100100_010_C']], ['AG100100.010'])
+describe('newKinds and newBySubPositionKind', () => {
+  it('names the kinds that get new projects and counts them per kind with sub-positions', () => {
+    const p = plan([['l', 'AF200200_A\nAF300300_B\nMAF400400_D\nAG100100_010_C']], ['AG100100.010'])
     expect(newKinds(p)).toEqual(['execution'])
-    expect(newWithSubPositions(p, { prefix: 'AF', defaults: [] })).toBe(2)
-    expect(newWithSubPositions(p, { prefix: '', defaults: [] })).toBe(0)
+    const af = { id: 'k-af', prefixes: ['AF'], defaults: [] }
+    const maf = { id: 'k-maf', prefixes: ['MAF'], defaults: [] }
+    const counts = (kinds: (typeof af)[]) =>
+      newBySubPositionKind(p, { kinds }).map((x) => [x.kind.id, x.count])
+    expect(counts([af, maf])).toEqual([
+      ['k-af', 2],
+      ['k-maf', 1]
+    ])
+    expect(counts([af])).toEqual([['k-af', 2]])
+    expect(counts([])).toEqual([])
   })
 })

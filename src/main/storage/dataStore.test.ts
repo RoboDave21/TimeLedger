@@ -103,6 +103,17 @@ describe('dataStore', () => {
     expect(settings.vacation).toEqual({ ...vacation, yearStart: { month: 1, day: 1 } })
   })
 
+  it('converts the 0.3.0 sub-position settings into one kind on load', async () => {
+    const dir = await tempDir()
+    const defaults = [{ id: 'tpl-1', name: 'Plant design', ending: '.3.00.07' }]
+    const subPositions = { prefix: 'AF', defaults }
+    await writeFile(join(dir, 'settings.json'), JSON.stringify({ subPositions }))
+    const { settings } = await loadAll(dir, TODAY)
+    expect(settings.subPositions).toEqual({
+      kinds: [{ id: 'kind-1', prefixes: ['AF', 'MAF'], defaults }]
+    })
+  })
+
   it('deepMerge keeps stored arrays whole and unknown keys', () => {
     expect(deepMerge({ a: [1, 2, 3], b: { c: 1, d: 2 } }, { a: [9], b: { c: 5, x: 1 } })).toEqual({
       a: [9],

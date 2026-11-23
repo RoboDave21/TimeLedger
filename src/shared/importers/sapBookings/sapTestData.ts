@@ -37,10 +37,15 @@ export function workDays(data: AppData, from: IsoDate, to: IsoDate, hours = 8): 
 export function sapData(): AppData {
   const data = testData(TODAY, [2026])
   data.settings.subPositions = {
-    prefix: 'AF',
-    defaults: [
-      { id: 'tpl-1', name: 'Plant design', ending: '.3.00.07' },
-      { id: 'tpl-2', name: 'Layout planning', ending: '.3.00.05.02' }
+    kinds: [
+      {
+        id: 'kind-af',
+        prefixes: ['AF', 'MAF'],
+        defaults: [
+          { id: 'tpl-1', name: 'Plant design', ending: '.3.00.07' },
+          { id: 'tpl-2', name: 'Layout planning', ending: '.3.00.05.02' }
+        ]
+      }
     ]
   }
   data.projects.projects = [

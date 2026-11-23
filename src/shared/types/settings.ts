@@ -115,15 +115,29 @@ export interface SubPositionTemplate {
 }
 
 /**
- * Which projects get sub-positions automatically and which ones. Every new
- * project whose receiver starts with `prefix` (a leading "M" before it also
- * counts: "MAF...") gets a copy of `defaults`. See docs/features/projects.md.
+ * A kind of project that is booked on sub-positions ("AF projects"): which
+ * receivers belong to it and the sub-positions every new such project gets.
+ */
+export interface SubPositionKind {
+  id: string
+  /**
+   * Receiver beginnings, upper case ("AF", "MAF"). A receiver belongs to the
+   * kind when it starts with one of them (case ignored); when beginnings of
+   * several kinds fit, the longest wins. Each beginning is in one kind only.
+   * Empty = the kind matches no project (yet).
+   */
+  prefixes: string[]
+  /** In this order; may be empty. */
+  defaults: SubPositionTemplate[]
+}
+
+/**
+ * Which projects get sub-positions automatically and which ones, per kind of
+ * project. Stored files of 0.3.0 have `{ prefix, defaults }` instead; they are
+ * converted on load (normalizeSubPositionSettings). See docs/features/projects.md.
  */
 export interface SubPositionSettings {
-  /** Receiver start, e.g. "AF". Empty = no project gets sub-positions automatically. */
-  prefix: string
-  /** In this order; empty for new users. */
-  defaults: SubPositionTemplate[]
+  kinds: SubPositionKind[]
 }
 
 /** A language the user interface is available in. */

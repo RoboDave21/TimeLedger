@@ -115,10 +115,15 @@ describe('applyProjectListPlan', () => {
   it('adds archived projects in the chosen categories, AF ones with the default sub-positions', () => {
     const data = dataWith(testProject('prj-a', { code: 'AG100100.010', name: 'Mine' }))
     data.settings.subPositions = {
-      prefix: 'AF',
-      defaults: [
-        { id: 'tpl-1', name: 'Plant design', ending: '.3.00.07' },
-        { id: 'tpl-2', name: 'Layout', ending: '.3.00.08' }
+      kinds: [
+        {
+          id: 'kind-af',
+          prefixes: ['AF', 'MAF'],
+          defaults: [
+            { id: 'tpl-1', name: 'Plant design', ending: '.3.00.07' },
+            { id: 'tpl-2', name: 'Layout', ending: '.3.00.08' }
+          ]
+        }
       ]
     }
     const p = plan(data, ['list.txt', 'AG100100_010_A\nAG100100_020_B\nAF200200_C\nAF200200_D'])

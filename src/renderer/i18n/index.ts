@@ -16,5 +16,5 @@ export {
   useApplyLanguage,
   systemLanguage
 } from './languageStore'
-export { holidayDisplayName, categoryDisplayName } from './displayNames'
+export { holidayDisplayName, categoryDisplayName, subPositionKindName } from './displayNames'
 export type { Language, MessageKey, MessageParams, Messages, Translate } from './types'

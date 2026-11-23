@@ -1,6 +1,11 @@
 import { join } from 'node:path'
-import { convertSubPositionCodes, type SubPositionDocs } from '@shared/projects'
-import type { SubPositionTemplate, YearDays } from '@shared/types'
+import {
+  allDefaultTemplates,
+  convertSubPositionCodes,
+  normalizeSubPositionSettings,
+  type SubPositionDocs
+} from '@shared/projects'
+import type { YearDays } from '@shared/types'
 import { createBackup } from './backup'
 import { daysFile, docFile, listDayYears } from './dataStore'
 import { readJson, writeJsonAtomic } from './jsonFile'
@@ -30,8 +35,9 @@ export async function migrateToSubPositions(
   if (!isPlainObject(projectsRaw) || !Array.isArray(projectsRaw.projects)) return
 
   const settings = await readJson(docFile(dataDir, 'settings'))
+  // Either settings shape (0.3.0 { prefix, defaults } or kinds): only the names count here.
   const subSettings = isPlainObject(settings) ? settings.subPositions : undefined
-  const templates = list<SubPositionTemplate>(subSettings, 'defaults')
+  const templates = allDefaultTemplates(normalizeSubPositionSettings(subSettings))
 
   const days: Record<string, YearDays> = {}
   for (const year of await listDayYears(dataDir)) {

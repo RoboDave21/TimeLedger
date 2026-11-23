@@ -2,7 +2,7 @@ import { todayIso } from '@shared/calendar'
 import { defaultAppData } from '@shared/defaults'
 import { createDemoData, demoLegacyImport, demoSapStatementText } from '@shared/demo'
 import { backupErrorMessage, parseSapStatement } from '@shared/importers'
-import { migrateDataToSubPositions } from '@shared/projects'
+import { migrateDataToSubPositions, normalizeSubPositionSettings } from '@shared/projects'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
 import { DATA_FORMAT_VERSION, type AppData, type UpdateState } from '@shared/types'
 import { downloadText, pickTextFile, pickTextFiles } from './browserFiles'
@@ -65,6 +65,7 @@ function withDefaults(data: Partial<AppData>): AppData {
   const settings = { ...defaults.settings, ...data.settings }
   settings.timeRules = { ...defaults.settings.timeRules, ...settings.timeRules }
   settings.flextime = { ...defaults.settings.flextime, ...settings.flextime }
+  settings.subPositions = normalizeSubPositionSettings(data.settings?.subPositions)
   return { ...merged, settings }
 }
 

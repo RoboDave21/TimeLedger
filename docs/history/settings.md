@@ -112,3 +112,37 @@ as "2026" when it is the calendar year and as a date range ("1 Sep 2026 – 31 A
 2027") otherwise, so users with the default see what they saw before. Changing the
 start while carry-over values are stored asks first and says to check them
 (see `docs/history/time-rules.md`).
+
+## 2026-11-23 - Sub-positions per kind of project
+
+The owner found the single field "Applies to projects whose receiver starts with" with
+its hidden "M" rule unintuitive, and EN development projects may need sub-positions
+too. Settings > Sub-positions now has one block per **kind of project**: several
+receiver beginnings as chips ("AF", "MAF"), its own default sub-positions, its own
+"give them these" line, removable with Undo; "Add project kind" below.
+
+- **No hidden M rule:** what is listed is what matches. The old rule (prefix, or "M" +
+  prefix) is kept for existing users by converting it into two listed beginnings.
+- **Longest beginning wins** when kinds overlap ("AF1" before "AF"); the same
+  beginning in two kinds is refused ("Not saved. MAF is already listed for the AF
+  projects."), so there is never a tie.
+- **No name field:** the heading is the first beginning + "projects" ("AF projects" /
+  "AF-Projekte"), "New project kind" while a kind has no beginning. One field less, and
+  the heading always says what the block matches.
+- **Beginnings are stored upper case** (SAP numbers are upper case; matching ignores
+  case anyway).
+- **"Add project kind" asks for the first beginning** in one small field instead of
+  adding an empty block at once, so no nameless empty blocks are left behind.
+- **Load-time conversion, no data-format bump:** settings are deep-merged over the
+  defaults, which would keep the stale `prefix` / `defaults` keys next to the default
+  `kinds`, so `normalizeAppData` (and the browser preview) replace
+  `settings.subPositions` with `normalizeSubPositionSettings(stored value)`: 0.3.0's
+  `{ prefix: "AF", defaults }` -> one kind `["AF", "MAF"]` with the same defaults
+  (identical matching); a missing prefix counts as "AF" (the old default); an empty
+  prefix -> no kind, or a kind without beginnings that keeps the defaults. The next
+  save writes the new shape. A format bump would add a backup and a migration step for
+  a change that only touches one settings key and loses nothing; an older app that
+  reads the new file just falls back to "AF" without defaults.
+- **Format-2 conversion** (old data with "AF...ending" receivers) still names
+  sub-positions after the defaults: it now takes the defaults of all kinds (each
+  ending once), reading either settings shape.

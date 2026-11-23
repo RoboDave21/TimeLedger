@@ -34,13 +34,18 @@ export type { NewProjectInput, ProjectPatch } from './projectActions'
 export {
   cleanSubPositions,
   isSubPositionReferenced,
-  giveDefaultSubPositions,
-  setSubPositionPrefix,
+  giveDefaultSubPositions
+} from './subPositionActions'
+export {
+  addSubPositionKind,
+  removeSubPositionKind,
+  addSubPositionPrefix,
+  removeSubPositionPrefix,
   addDefaultSubPosition,
   updateDefaultSubPosition,
   removeDefaultSubPosition,
   moveDefaultSubPosition
-} from './subPositionActions'
+} from './subPositionKindActions'
 export { addCategory, updateCategory, deleteCategory, moveCategory } from './categoryActions'
 export type { NewCategoryInput, CategoryPatch } from './categoryActions'
 export {
