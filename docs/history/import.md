@@ -192,3 +192,31 @@ in hours when the stampings now hold it as clock time, so the day never counts i
 twice. GFOS paste import is unchanged: no GFOS label for part-day vacation or sick
 leave is known, and the keyword fallback searches the whole line, where "Urlaub" or
 "Krank" could appear in a note - so they still read as office.
+
+## 2026-11-23 - "Abwesenheit aus SAP übernehmen"
+
+People starting from GFOS data get vacation, sick and flextime days as empty days
+(GFOS only has clock times); SAP's statement knows what they were. The check now
+offers "Take absence from SAP" (and "Take all absences" from two days on).
+Decisions:
+- **Only on days without clock times.** A day with intervals keeps the existing
+  "SAP has no clock times" row and "open the day", so recorded work is never
+  replaced by one click.
+- **SAP wins over another absence.** A different whole-day absence or a part-day
+  absence (hours) in TimeLedger is replaced: SAP is the booked truth, and the
+  existing kind-difference row already shows both sides before the click.
+- **Unknown labels -> "other absence", carefully.** Before, an unknown whole-day
+  label (e.g. "Dienstreis") was never compared and an empty TimeLedger day could
+  only be opened. Now it becomes other paid absence, but only when TimeLedger has
+  no absence at all and SAP credits exactly its target - so an unpaid or partly
+  credited label is never turned into a paid absence. Holidays are not taken (the
+  holiday list is the place for those).
+- **A taken-over worked value is dropped**, project hours and the note stay (the
+  brief asked to keep them; a whole-day absence with a worked override would credit
+  work on top of the absence and never agree with SAP).
+- The store action skips a day that has clock times by now, as a second guard.
+- The demo statement mirrors the demo data, so it shows no such day; the row was
+  checked in the preview by removing the demo's flextime day first. The bulk button
+  is covered by tests only.
+- The comparison test data moved from `compare.test.ts` to `compareTestData.ts` so
+  the new `absenceFix.test.ts` can share it (`compare.test.ts` was over 400 lines).

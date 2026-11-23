@@ -11,6 +11,8 @@ export {
   takeAllTimes,
   takeKindsEntry,
   takeAllKinds,
+  takeAbsenceEntry,
+  takeAllAbsences,
   transferCorrection,
   payoutSkipMonth,
   carryOverFix

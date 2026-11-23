@@ -80,6 +80,7 @@ export {
 export {
   takeSapTimes,
   takeSapKinds,
+  takeSapAbsences,
   takeSapValue,
   takeSapTransfer,
   cancelSapPayout,

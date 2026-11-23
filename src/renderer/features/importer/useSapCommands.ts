@@ -17,7 +17,14 @@ import {
 } from '@shared/importers'
 import { toIsoDate } from '@shared/calendar'
 import { vacationYearStart } from '@shared/rules'
-import type { Hc, IsoDate, SapStatement, StatementTransfer, TimeInterval } from '@shared/types'
+import type {
+  AbsenceType,
+  Hc,
+  IsoDate,
+  SapStatement,
+  StatementTransfer,
+  TimeInterval
+} from '@shared/types'
 import { useVacationYearLabel } from '@renderer/common'
 import { goTo } from '@renderer/app/navStore'
 import {
@@ -28,6 +35,7 @@ import {
   pickSapStatement,
   removeDoubledCorrection,
   takeSapCarryOver,
+  takeSapAbsences,
   takeSapKinds,
   takeSapStartValue,
   takeSapTimes,
@@ -38,6 +46,7 @@ import {
 } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { confirm, toast } from '@renderer/ui'
+import { absenceKindName } from './logic/sapText'
 import { setSap, useImportUi } from './state/importUi'
 
 export interface SapCommands {
@@ -48,6 +57,7 @@ export interface SapCommands {
   takeAllTimes: (days: { date: IsoDate; intervals: TimeInterval[] }[]) => void
   takeValue: (day: DayCheck) => void
   takeKinds: (days: { date: IsoDate; changes: KindChange[] }[]) => void
+  takeAbsences: (days: { date: IsoDate; type: AbsenceType }[]) => void
   takeTransfer: (transfer: StatementTransfer) => void
   cancelPayout: (missing: MissingPayout) => void
   removeCorrection: (id: string, date: IsoDate) => void
@@ -127,6 +137,17 @@ export function useSapCommands(): SapCommands {
         days.length === 1
           ? t('sapCheck.done.takeKindsOne', { day: fmt.dateShort(days[0]!.date) })
           : t('sapCheck.done.takeKinds', { count: days.length })
+      ),
+
+    takeAbsences: (days) =>
+      run(
+        () => takeSapAbsences(days),
+        days.length === 1
+          ? t('sapCheck.done.takeAbsence', {
+              day: fmt.dateShort(days[0]!.date),
+              kind: t(`sapCheck.kinds.${absenceKindName(days[0]!.type)}`)
+            })
+          : t('sapCheck.done.takeAllAbsences', { count: days.length })
       ),
 
     takeTransfer: (transfer) =>

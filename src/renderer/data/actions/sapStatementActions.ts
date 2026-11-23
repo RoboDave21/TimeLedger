@@ -1,5 +1,6 @@
 import {
   payoutSkipMonth,
+  takeAbsenceEntry,
   takeKindsEntry,
   takeTimesEntry,
   transferCorrection,
@@ -7,7 +8,7 @@ import {
   type MissingPayout
 } from '@shared/importers'
 import { getDayEntry } from '@shared/rules'
-import type { Hc, IsoDate, StatementTransfer, TimeInterval } from '@shared/types'
+import type { AbsenceType, Hc, IsoDate, StatementTransfer, TimeInterval } from '@shared/types'
 import { batch } from '../history'
 import { getData } from '../store'
 import { applyDayEntries, updateDay } from './dayActions'
@@ -39,6 +40,24 @@ export function takeSapKinds(days: { date: IsoDate; changes: KindChange[] }[]): 
     return entry ? [takeKindsEntry(entry, d.changes)] : []
   })
   return entries.length > 0 && applyDayEntries(entries, 'sapTakeKinds')
+}
+
+const ABSENCE_TYPES: readonly AbsenceType[] = ['vacation', 'sick', 'flextime', 'otherPaid']
+
+/**
+ * Makes one or more days a whole-day absence as SAP shows it; project hours
+ * and the note stay. Days that have clock times by now are skipped (nothing
+ * is overwritten silently). One undo step.
+ */
+export function takeSapAbsences(days: { date: IsoDate; type: AbsenceType }[]): boolean {
+  const data = getData()
+  const entries = days.flatMap((d) => {
+    if (!ABSENCE_TYPES.includes(d.type)) throw new Error(`Unknown absence type: ${d.type}`)
+    const entry = getDayEntry(data, d.date)
+    return (entry?.intervals.length ?? 0) > 0 ? [] : [takeAbsenceEntry(d.date, entry, d.type)]
+  })
+  const label = days.length === 1 ? 'sapTakeAbsence' : 'sapTakeAllAbsences'
+  return entries.length > 0 && applyDayEntries(entries, label)
 }
 
 /** Stores the worked hours that make the app credit what SAP credits (workedOverrideHc). */

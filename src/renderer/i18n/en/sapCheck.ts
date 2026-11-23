@@ -48,7 +48,8 @@ export const sapCheck = {
       '{count} days with data in TimeLedger lie outside the days the statement lists and were not checked ({range}).',
     notListedOne:
       '1 day with data in TimeLedger lies outside the days the statement lists and was not checked ({range}).',
-    takeAllTimes: 'Take all times from SAP ({count} days)'
+    takeAllTimes: 'Take all times from SAP ({count} days)',
+    takeAllAbsences: 'Take all absences from SAP ({count} days)'
   },
   columns: {
     day: 'Day',
@@ -83,13 +84,16 @@ export const sapCheck = {
   fix: {
     takeTimes: 'Take times from SAP',
     takeValue: 'Take SAP value',
+    takeAbsence: 'Take absence from SAP',
     takeTransfer: 'Take as flextime correction'
   },
   fixTip: {
     takeTimes:
       'Replaces the clock times of this day with the ones from SAP. Project hours stay. You can undo it.',
     takeValue:
-      'TimeLedger then credits {hours} h worked on this day, as SAP does (shown in the day as "Taken from the time system"). Project hours stay; if they are more than that, the day shows as over-assigned. You can undo it.'
+      'TimeLedger then credits {hours} h worked on this day, as SAP does (shown in the day as "Taken from the time system"). Project hours stay; if they are more than that, the day shows as over-assigned. You can undo it.',
+    takeAbsence:
+      'Enters this day as {kind} for the whole day, as SAP shows it. Project hours and the note stay. You can undo it.'
   },
   done: {
     takeTimes: 'Times of {day} taken from SAP',
@@ -97,6 +101,8 @@ export const sapCheck = {
     takeValue: '{day}: SAP value taken over',
     takeKinds: 'Kinds of {count} days taken from SAP',
     takeKindsOne: '{day}: kinds taken from SAP',
+    takeAbsence: '{day}: {kind} taken from SAP',
+    takeAllAbsences: 'Absences of {count} days taken from SAP',
     takeTransfer: 'Flextime correction of {hours} h added on {day}',
     cancelPayout: '{month}: no payout this month',
     removeCorrection: 'Flextime correction of {day} deleted',

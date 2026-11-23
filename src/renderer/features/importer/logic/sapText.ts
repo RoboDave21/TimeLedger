@@ -5,7 +5,7 @@
  * See docs/features/sap-statement-check.md.
  */
 import type { DayCheck, DayDiff, DayKindName, Span } from '@shared/importers'
-import type { IntervalKind, Language } from '@shared/types'
+import type { AbsenceType, IntervalKind, Language } from '@shared/types'
 import { formatFor, translatorFor } from '@renderer/i18n'
 
 const INTERVAL_KIND_KEY = {
@@ -16,6 +16,13 @@ const INTERVAL_KIND_KEY = {
   vacation: 'days.vacation',
   sick: 'days.sick'
 } as const
+
+/** The SAP check's name of a TimeLedger absence type ("other paid" = "other absence"). */
+export function absenceKindName(
+  type: AbsenceType
+): Exclude<DayKindName, 'work' | 'holiday' | 'none'> {
+  return type === 'otherPaid' ? 'other' : type
+}
 
 function spanText(lang: Language, s: Span): string {
   const f = formatFor(lang)

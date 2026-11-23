@@ -10,7 +10,7 @@ import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Badge, Button, Table, Td, Th, Tooltip, Tr, cx } from '@renderer/ui'
 import type { SapRow } from '../logic/sapModel'
-import { daySentences, diffText } from '../logic/sapText'
+import { absenceKindName, daySentences, diffText } from '../logic/sapText'
 import { useSapCommands } from '../useSapCommands'
 import styles from './Sap.module.css'
 
@@ -31,17 +31,25 @@ function FixAction({ day }: { day: DayCheck }) {
           label: t('sapCheck.fix.takeTimes'),
           onClick: () => commands.takeTimes(day)
         }
-      : fix.kind === 'takeValue'
+      : fix.kind === 'takeAbsence'
         ? {
-            tip: t('sapCheck.fixTip.takeValue', { hours: fmt.hours(fix.workedHc) }),
-            label: t('sapCheck.fix.takeValue'),
-            onClick: () => commands.takeValue(day)
+            tip: t('sapCheck.fixTip.takeAbsence', {
+              kind: t(`sapCheck.kinds.${absenceKindName(fix.type)}`)
+            }),
+            label: t('sapCheck.fix.takeAbsence'),
+            onClick: () => commands.takeAbsences([{ date: day.date, type: fix.type }])
           }
-        : {
-            tip: t('sapCheck.kindOnly.takeTip'),
-            label: t('sapCheck.kindOnly.take'),
-            onClick: () => commands.takeKinds([{ date: day.date, changes: fix.changes }])
-          }
+        : fix.kind === 'takeValue'
+          ? {
+              tip: t('sapCheck.fixTip.takeValue', { hours: fmt.hours(fix.workedHc) }),
+              label: t('sapCheck.fix.takeValue'),
+              onClick: () => commands.takeValue(day)
+            }
+          : {
+              tip: t('sapCheck.kindOnly.takeTip'),
+              label: t('sapCheck.kindOnly.take'),
+              onClick: () => commands.takeKinds([{ date: day.date, changes: fix.changes }])
+            }
   return (
     <Tooltip content={tip}>
       <Button size="sm" variant="secondary" onClick={onClick}>

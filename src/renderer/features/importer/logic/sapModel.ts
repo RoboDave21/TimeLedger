@@ -3,11 +3,12 @@
  * plus days that differed when the statement was loaded and agree now -
  * shown as fixed, so undo brings them back as differences), the counts of
  * the summary line, whether everything agrees, and the days "Take all
- * times" would write. Days that differ (or differed) only in the kind of an
+ * times" and "Take all absences" would write. Days that differ (or differed) only in the kind of an
  * interval (office / home office, same times and credited time) are not rows:
  * they form one quiet group with "Take kinds from SAP".
  */
 import {
+  takeAllAbsences,
   takeAllKinds,
   takeAllTimes,
   type DayCheck,
@@ -38,6 +39,8 @@ export interface SapPeriodModel {
   takeAll: ReturnType<typeof takeAllTimes>
   /** What "Take kinds from SAP" writes (the kind-only days not fixed yet). */
   takeKinds: ReturnType<typeof takeAllKinds>
+  /** What "Take all absences from SAP" writes (days with the "take absence" fix). */
+  takeAbsences: ReturnType<typeof takeAllAbsences>
 }
 
 /** The differences a row shows: the current ones, or the ones when loaded on a fixed row. */
@@ -96,6 +99,7 @@ export function sapPeriodModel(
     counts: { checked, agree: checked - differ - openKinds, differ, kindOnly: openKinds, fixed },
     allAgree,
     takeAll: takeAllTimes(check),
-    takeKinds: takeAllKinds(check)
+    takeKinds: takeAllKinds(check),
+    takeAbsences: takeAllAbsences(check)
   }
 }

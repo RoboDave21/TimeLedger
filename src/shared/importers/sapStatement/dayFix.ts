@@ -1,11 +1,13 @@
 import type { Hc, StatementDay, TimeInterval } from '../../types'
 import type { DayDiff, DayFix, DayKindName, KindChange, NoFixReason } from './checkTypes'
+import { absenceFix } from './absenceFix'
 import type { DayInput } from './compareDay'
 
 /**
  * Which fix a differing day of the SAP check gets, or why none: take the
- * kinds (only the kind differs), take the times (stampings differ), take
- * SAP's value (only the credited time differs), or a reason for the screen.
+ * absence (SAP shows a whole-day absence, see absenceFix.ts), take the kinds
+ * (only the kind differs), take the times (stampings differ), take SAP's
+ * value (only the credited time differs), or a reason for the screen.
  */
 
 /** The kinds of day that are a whole-day absence. */
@@ -42,6 +44,8 @@ export function chooseFix(
   const has = (...kinds: DayDiff['kind'][]): boolean => diffs.some((d) => kinds.includes(d.kind))
   const timesDiffer = has('extraInSap', 'extraInApp', 'times', 'intervalKind', 'missingTimes')
   if (!sap || has('notInSap', 'emptyInApp')) return { fix: null, noFix: 'openDay' }
+  const absence = absenceFix(input)
+  if (absence) return { fix: absence }
   // A holiday on one side only does not block taking the times (the holiday list may differ).
   if (diffs.some((d) => d.kind === 'dayKind' && d.app !== 'holiday'))
     return { fix: null, noFix: 'dayKind' }

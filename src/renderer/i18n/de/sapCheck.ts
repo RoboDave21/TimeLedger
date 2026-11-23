@@ -47,7 +47,8 @@ export const sapCheck: Messages['sapCheck'] = {
       '{count} Tage mit Daten in TimeLedger liegen außerhalb der Tage im Zeitnachweis und wurden nicht geprüft ({range}).',
     notListedOne:
       '1 Tag mit Daten in TimeLedger liegt außerhalb der Tage im Zeitnachweis und wurde nicht geprüft ({range}).',
-    takeAllTimes: 'Alle Zeiten aus SAP übernehmen ({count} Tage)'
+    takeAllTimes: 'Alle Zeiten aus SAP übernehmen ({count} Tage)',
+    takeAllAbsences: 'Alle Abwesenheiten aus SAP übernehmen ({count} Tage)'
   },
   columns: {
     day: 'Tag',
@@ -82,13 +83,16 @@ export const sapCheck: Messages['sapCheck'] = {
   fix: {
     takeTimes: 'Zeiten aus SAP übernehmen',
     takeValue: 'SAP-Wert übernehmen',
+    takeAbsence: 'Abwesenheit aus SAP übernehmen',
     takeTransfer: 'Als Gleitzeit-Korrektur übernehmen'
   },
   fixTip: {
     takeTimes:
       'Ersetzt die Zeiten dieses Tages durch die aus SAP. Projektstunden bleiben. Lässt sich rückgängig machen.',
     takeValue:
-      'TimeLedger rechnet dann an diesem Tag {hours} h Ist an, wie SAP (im Tag als „Vom Zeitsystem übernommen“). Projektstunden bleiben; sind es mehr, zeigt der Tag „zu viel“. Lässt sich rückgängig machen.'
+      'TimeLedger rechnet dann an diesem Tag {hours} h Ist an, wie SAP (im Tag als „Vom Zeitsystem übernommen“). Projektstunden bleiben; sind es mehr, zeigt der Tag „zu viel“. Lässt sich rückgängig machen.',
+    takeAbsence:
+      'Trägt diesen Tag ganztägig als {kind} ein, wie SAP ihn zeigt. Projektstunden und Notiz bleiben. Lässt sich rückgängig machen.'
   },
   done: {
     takeTimes: 'Zeiten vom {day} aus SAP übernommen',
@@ -96,6 +100,8 @@ export const sapCheck: Messages['sapCheck'] = {
     takeValue: '{day}: SAP-Wert übernommen',
     takeKinds: 'Arten von {count} Tagen aus SAP übernommen',
     takeKindsOne: '{day}: Arten aus SAP übernommen',
+    takeAbsence: '{day}: {kind} aus SAP übernommen',
+    takeAllAbsences: 'Abwesenheiten von {count} Tagen aus SAP übernommen',
     takeTransfer: 'Gleitzeit-Korrektur von {hours} h am {day} eingetragen',
     cancelPayout: '{month}: keine Auszahlung in diesem Monat',
     removeCorrection: 'Gleitzeit-Korrektur vom {day} gelöscht',

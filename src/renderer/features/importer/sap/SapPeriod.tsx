@@ -106,8 +106,19 @@ export function SapPeriod({ check, initial }: SapPeriodProps) {
       {t('sapCheck.period.takeAllTimes', { count: model.takeAll.length })}
     </Button>
   )
+  const takeAbsences = model.takeAbsences.length >= 2 && (
+    <Button size="sm" variant="secondary" onClick={() => commands.takeAbsences(model.takeAbsences)}>
+      {t('sapCheck.period.takeAllAbsences', { count: model.takeAbsences.length })}
+    </Button>
+  )
+  const actions = (takeAll || takeAbsences) && (
+    <>
+      {takeAbsences}
+      {takeAll}
+    </>
+  )
   return (
-    <Card title={title} actions={takeAll || undefined}>
+    <Card title={title} actions={actions || undefined}>
       <div className={styles.period}>
         <p className={styles.summary}>
           {summaryParts(t, model).map((part, i) => (

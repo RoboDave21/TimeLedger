@@ -1,4 +1,5 @@
 import type {
+  AbsenceType,
   ClockMinutes,
   Hc,
   IntervalKind,
@@ -64,6 +65,8 @@ export type DayFix =
   | { kind: 'takeValue'; workedHc: Hc }
   /** Only the kind differs (same times, same credited time): change only the kinds. */
   | { kind: 'takeKinds'; changes: KindChange[] }
+  /** SAP shows a whole-day absence, TimeLedger none or another one (and no clock times). */
+  | { kind: 'takeAbsence'; type: AbsenceType }
 
 /** Why a differing day has no fix (the screen explains it). */
 export type NoFixReason =

@@ -1,6 +1,14 @@
 import { vacationRemainingAt } from '../../rules/vacation'
 import { vacationYearOf, vacationYearRange, vacationYearStart } from '../../rules/vacationYear'
-import type { AppData, DayEntry, Hc, IsoDate, StatementTransfer, TimeInterval } from '../../types'
+import type {
+  AbsenceType,
+  AppData,
+  DayEntry,
+  Hc,
+  IsoDate,
+  StatementTransfer,
+  TimeInterval
+} from '../../types'
 import type { CarryOverFix, KindChange, MissingPayout, PeriodCheck } from './checkTypes'
 
 /**
@@ -68,6 +76,32 @@ export function takeAllKinds(check: PeriodCheck): { date: IsoDate; changes: Kind
   for (const day of check.days) {
     if (day.differs && day.fix?.kind === 'takeKinds')
       out.push({ date: day.date, changes: day.fix.changes })
+  }
+  return out
+}
+
+/**
+ * "Take absence from SAP": the day becomes a whole-day absence of that type
+ * (as the Timesheet's absence switch stores it). Project hours and the note
+ * stay; a taken-over worked value goes (a whole-day absence has no work).
+ * Only offered on days without clock times (`absenceFix`).
+ */
+export function takeAbsenceEntry(
+  date: IsoDate,
+  entry: DayEntry | undefined,
+  type: AbsenceType
+): DayEntry {
+  const base = entry ?? { date, intervals: [], allocations: [] }
+  const { workedOverrideHc: _settled, ...rest } = base
+  return { ...rest, absence: { type } }
+}
+
+/** Every "take absence" fix of a period, for "Take all absences". */
+export function takeAllAbsences(check: PeriodCheck): { date: IsoDate; type: AbsenceType }[] {
+  const out: { date: IsoDate; type: AbsenceType }[] = []
+  for (const day of check.days) {
+    if (day.differs && day.fix?.kind === 'takeAbsence')
+      out.push({ date: day.date, type: day.fix.type })
   }
   return out
 }
