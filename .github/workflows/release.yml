@@ -50,7 +50,9 @@ jobs:
         if: steps.kind.outputs.installer == 'true'
         env:
           KEY: ${{ secrets.TIMELEDGER_RELEASES_READ }}
-        run: node -e "if (!process.env.KEY) { console.log('TIMELEDGER_RELEASES_READ is missing'); process.exit(1); } require('fs').writeFileSync('out/update-key.json', JSON.stringify({ key: process.env.KEY }) + '\n');"
+        # a block, not a plain line: the "key: " inside would be read as YAML
+        run: |
+          node -e "if (!process.env.KEY) { console.log('TIMELEDGER_RELEASES_READ is missing'); process.exit(1); } require('fs').writeFileSync('out/update-key.json', JSON.stringify({ key: process.env.KEY }) + '\n');"
 
       # One draft first (parallel uploads would each try to create the release), published when complete.
       - name: A draft release in RoboDave21/timeledger-releases
