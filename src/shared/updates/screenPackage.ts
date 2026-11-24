@@ -4,14 +4,20 @@
  * rules decide which releases are worth downloading, whether a manifest fits,
  * which unpacked packages may start and which are kept on disk.
  */
-import { SCREEN_MANIFEST, screenFileName } from './releaseFiles'
+import { fitsProgram, type ProgramId } from './program'
+import { cleanHash, SCREEN_MANIFEST, screenFileName } from './releaseFiles'
 import { compareVersions, isVersion, versionOfTag } from './version'
 
 export interface ScreenManifest {
   /** The version of these screen files (= the release). */
   version: string
-  /** The program version (installer) they were built with; they run only on exactly that one. */
+  /** The program version (installer) they were built with (= the release since 0.4). */
   needsApp: string
+  /**
+   * The fingerprint of the program part they were built with ('' in packages
+   * before 0.4). They run only on a program with this fingerprint (`fitsProgram`).
+   */
+  needsHash: string
   /** The zip's file name (`screenFileName(version)`). */
   file: string
   /** The zip's size in bytes. */
@@ -30,9 +36,13 @@ export function parseManifest(raw: unknown): ScreenManifest | null {
   if (typeof m.file !== 'string' || typeof m.sha512 !== 'string') return null
   if (typeof m.size !== 'number' || !Number.isInteger(m.size) || m.size <= 0) return null
   if (!/^[0-9a-f]{128}$/.test(m.sha512)) return null
+  // Absent = an old package (exact program version); present but broken = refused.
+  const needsHash = m.needsHash === undefined ? '' : cleanHash(m.needsHash)
+  if (m.needsHash !== undefined && !needsHash) return null
   return {
     version: m.version,
     needsApp: m.needsApp,
+    needsHash,
     file: m.file,
     size: m.size,
     sha512: m.sha512,
@@ -46,12 +56,12 @@ export type ManifestProblem = 'mismatch' | 'needsOtherApp' | 'missingZip' | 'wro
 export function manifestProblem(
   m: ScreenManifest,
   releaseVersion: string,
-  appVersion: string,
+  program: ProgramId,
   zip: { size: number } | undefined
 ): ManifestProblem | null {
   if (m.version !== releaseVersion || m.file !== screenFileName(releaseVersion)) return 'mismatch'
   // A package must never run against a program part (main, preload) it was not built with.
-  if (m.needsApp !== appVersion) return 'needsOtherApp'
+  if (!fitsProgram(m, program)) return 'needsOtherApp'
   if (!zip) return 'missingZip'
   if (zip.size !== m.size) return 'wrongSize'
   return null
@@ -110,24 +120,25 @@ export function newerScreenReleases(
 export interface ScreenFolder {
   version: string
   needsApp: string
+  needsHash: string
 }
 
 /**
- * The packages to try at start, newest first: not broken, built for exactly this
- * program version and newer than the screen files inside it. (The copy inside
+ * The packages to try at start, newest first: not broken, built for this
+ * program (`fitsProgram`) and newer than the screen files inside it. (The copy inside
  * the program always comes last; the caller adds it.)
  */
 export function screenCandidates(
   folders: readonly ScreenFolder[],
   bad: readonly string[],
-  appVersion: string
+  program: ProgramId
 ): string[] {
   return folders
     .filter(
       (f) =>
         !bad.includes(f.version) &&
-        f.needsApp === appVersion &&
-        compareVersions(f.version, appVersion) > 0
+        fitsProgram(f, program) &&
+        compareVersions(f.version, program.version) > 0
     )
     .map((f) => f.version)
     .sort((a, b) => compareVersions(b, a))
@@ -140,10 +151,10 @@ export function screenCandidates(
 export function screenFoldersToKeep(
   folders: readonly ScreenFolder[],
   bad: readonly string[],
-  appVersion: string,
+  program: ProgramId,
   running: string
 ): string[] {
-  return screenCandidates(folders, bad, appVersion)
+  return screenCandidates(folders, bad, program)
     .filter((v) => compareVersions(v, running) <= 0)
     .slice(0, 2)
 }

@@ -2,6 +2,45 @@
 
 Why updates work the way they do. Newest entries at the top.
 
+## 2026-11-24 - Every release has the installer; the installed program decides by fingerprint
+
+The owner wanted every release on GitHub to carry the installer (installing from GitHub
+always gives the newest version, no update right after installing) while installed
+copies keep the small, fast screen update for UI-only changes. Before, a UI-only
+release had only the screen package and was not marked "latest", so the newest
+installer was often older than the newest version.
+
+Now every release holds the installer, `installer-hash.txt` and the screen package and
+is marked "latest". The decision moved from the release build to the installed program:
+
+- **The program knows its own fingerprint.** The release build writes it into
+  `out/installer-hash.txt` (inside `app.asar`, next to `update-key.json`). That file is
+  outside what the fingerprint hashes (`out/main`, `out/preload`, ...), so writing it
+  does not change it; checked: two runs give the same fingerprint.
+- **The installer layer asks the fingerprint first**: the release marked "latest" has the
+  same one = no installer download. Otherwise electron-updater exactly as before. It
+  looks only at the newest release, which is right: an installer brings the newest
+  screen files itself, and a copy whose program part matches the newest release can get
+  everything else from screen packages. Unknown, unreadable or no connection = the old
+  way (an installer too many is harmless; a missing one is not).
+- **Screen packages need a fingerprint, not a version** (`needsHash`, `fitsProgram`): the
+  same program part runs the same screen files whatever the version number says. A
+  package or copy without a fingerprint falls back to the exact-version rule.
+- **`needsApp` stays and is the release's own version.** Copies before 0.4 require the
+  field (their parser refuses a manifest without it) and compare it with their own
+  version; the release's own version is never theirs, so they refuse the package and
+  install the installer once. Checked with the 0.3.1 code: it reads the new
+  `screen.json` and answers "needs another program version". Considered: dropping
+  `needsApp` (old copies would log "unreadable manifest" for every release) and setting
+  it to the first version with the same fingerprint (would let old copies take packages,
+  but they install the installer anyway, so it buys nothing and adds a rule).
+- **The release build still compares with the previous release**, only for the build log
+  and the release notes ("the program part is the same as in v0.4.0"). A failing
+  comparison no longer stops a release.
+- `scripts/release/releaseKind.mts` became `fingerprint.mts` (no decision left);
+  `checkAssets.mts` checks the file names instead of counting; the local test feed is now
+  a script in the repository (`testFeed.mts`) and also answers `/releases/latest`.
+
 ## 2026-11-23 - Built like the Drafting Tool's updates
 
 The owner wanted the Drafting Tool's update system "exactly the same". Ported: two

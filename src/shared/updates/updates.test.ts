@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { UpdateState } from '../types'
 import {
   compareVersions,
-  decideReleaseKind,
   manifestProblem,
   newerScreenReleases,
   parseManifest,
@@ -14,6 +13,11 @@ import {
 } from './index'
 
 const SHA = 'a'.repeat(128)
+const HASH_A = 'a'.repeat(64)
+const HASH_B = 'b'.repeat(64)
+/** A program that knows its fingerprint, and one that does not (a local build). */
+const appA = { version: '0.2.0', hash: HASH_A }
+const unknown = (version: string) => ({ version, hash: '' })
 
 describe('versions', () => {
   it('compares x.y.z numerically', () => {
@@ -30,14 +34,31 @@ describe('versions', () => {
 describe('screen manifest', () => {
   const good = {
     version: '0.2.1',
+    needsApp: '0.2.1',
+    needsHash: HASH_A,
+    file: screenFileName('0.2.1'),
+    size: 100,
+    sha512: SHA,
+    files: 3
+  }
+  /** A package from before 0.4: no fingerprint, built for exactly 0.2.0. */
+  const oldRaw = {
+    version: '0.2.1',
     needsApp: '0.2.0',
     file: screenFileName('0.2.1'),
     size: 100,
     sha512: SHA,
     files: 3
   }
+  const old = { ...oldRaw, needsHash: '' }
   it('reads a complete manifest', () => {
     expect(parseManifest(good)).toEqual(good)
+  })
+  it('reads an old manifest without a fingerprint', () => {
+    expect(parseManifest(oldRaw)).toEqual(old)
+  })
+  it('refuses a broken fingerprint', () => {
+    expect(parseManifest({ ...good, needsHash: 'short' })).toBeNull()
   })
   it('refuses missing or wrong fields', () => {
     expect(parseManifest(null)).toBeNull()
@@ -45,13 +66,25 @@ describe('screen manifest', () => {
     expect(parseManifest({ ...good, size: -1 })).toBeNull()
     expect(parseManifest({ ...good, sha512: 'short' })).toBeNull()
   })
-  it('fits only its own release and exactly the running program', () => {
-    expect(manifestProblem(good, '0.2.1', '0.2.0', { size: 100 })).toBeNull()
-    expect(manifestProblem(good, '0.2.2', '0.2.0', { size: 100 })).toBe('mismatch')
-    expect(manifestProblem(good, '0.2.1', '0.2.1', { size: 100 })).toBe('needsOtherApp')
-    expect(manifestProblem(good, '0.2.1', '0.1.9', { size: 100 })).toBe('needsOtherApp')
-    expect(manifestProblem(good, '0.2.1', '0.2.0', undefined)).toBe('missingZip')
-    expect(manifestProblem(good, '0.2.1', '0.2.0', { size: 99 })).toBe('wrongSize')
+  it('fits its own release and a program with the same fingerprint, whatever its version', () => {
+    expect(manifestProblem(good, '0.2.1', appA, { size: 100 })).toBeNull()
+    expect(manifestProblem(good, '0.2.1', { ...appA, version: '0.1.0' }, { size: 100 })).toBeNull()
+    expect(manifestProblem(good, '0.2.2', appA, { size: 100 })).toBe('mismatch')
+    expect(manifestProblem(good, '0.2.1', { ...appA, hash: HASH_B }, { size: 100 })).toBe(
+      'needsOtherApp'
+    )
+    expect(manifestProblem(good, '0.2.1', appA, undefined)).toBe('missingZip')
+    expect(manifestProblem(good, '0.2.1', appA, { size: 99 })).toBe('wrongSize')
+  })
+  it('needs exactly the program version when a fingerprint is missing on either side', () => {
+    // A program without its own fingerprint (a local build): the release's own version only.
+    expect(manifestProblem(good, '0.2.1', unknown('0.2.0'), { size: 100 })).toBe('needsOtherApp')
+    expect(manifestProblem(good, '0.2.1', unknown('0.2.1'), { size: 100 })).toBeNull()
+    // An old package on a new program.
+    expect(manifestProblem(old, '0.2.1', appA, { size: 100 })).toBeNull()
+    expect(manifestProblem(old, '0.2.1', { ...appA, version: '0.2.1' }, { size: 100 })).toBe(
+      'needsOtherApp'
+    )
   })
 })
 
@@ -88,18 +121,26 @@ describe('which releases to look at', () => {
 
 describe('which screen files start', () => {
   const folders = [
-    { version: '0.2.1', needsApp: '0.2.0' },
-    { version: '0.2.3', needsApp: '0.2.0' },
-    { version: '0.2.2', needsApp: '0.2.0' },
-    { version: '0.3.1', needsApp: '0.3.0' },
-    { version: '0.2.0', needsApp: '0.2.0' }
+    { version: '0.2.1', needsApp: '0.2.0', needsHash: '' },
+    { version: '0.2.3', needsApp: '0.2.3', needsHash: HASH_A },
+    { version: '0.2.2', needsApp: '0.2.2', needsHash: HASH_A },
+    { version: '0.2.4', needsApp: '0.2.4', needsHash: HASH_B },
+    { version: '0.3.1', needsApp: '0.3.0', needsHash: '' },
+    { version: '0.2.0', needsApp: '0.2.0', needsHash: HASH_A }
   ]
-  it('tries the newest working package built for exactly this program', () => {
-    expect(screenCandidates(folders, ['0.2.3'], '0.2.0')).toEqual(['0.2.2', '0.2.1'])
+  it('tries the newest working package built for this program part', () => {
+    expect(screenCandidates(folders, ['0.2.3'], appA)).toEqual(['0.2.2', '0.2.1'])
+    expect(screenCandidates(folders, [], { version: '0.2.0', hash: HASH_B })).toEqual([
+      '0.2.4',
+      '0.2.1'
+    ])
+  })
+  it('takes only packages for exactly this version when the program has no fingerprint', () => {
+    expect(screenCandidates(folders, [], unknown('0.2.0'))).toEqual(['0.2.1'])
   })
   it('keeps the running package and the one before it', () => {
-    expect(screenFoldersToKeep(folders, [], '0.2.0', '0.2.2')).toEqual(['0.2.2', '0.2.1'])
-    expect(screenFoldersToKeep(folders, [], '0.2.0', '0.2.0')).toEqual([])
+    expect(screenFoldersToKeep(folders, [], appA, '0.2.2')).toEqual(['0.2.2', '0.2.1'])
+    expect(screenFoldersToKeep(folders, [], appA, '0.2.0')).toEqual([])
   })
 })
 
@@ -135,29 +176,5 @@ describe('the update state in one answer', () => {
     const idle = { status: 'idle' as const, version: '' }
     expect(summarizeUpdates({ ...base, app: idle, screen: idle }).kind).toBe('notChecked')
     expect(updateIsReady(null)).toBe(false)
-  })
-})
-
-describe('installer or screen files only', () => {
-  const hash = 'b'.repeat(64)
-  it('needs the installer for the first release', () => {
-    expect(decideReleaseKind({ version: '0.2.0', hash, latest: null })).toMatchObject({
-      installer: true,
-      needsApp: '0.2.0'
-    })
-  })
-  it('needs the installer when the program part changed or is unknown', () => {
-    const other = 'c'.repeat(64)
-    expect(
-      decideReleaseKind({ version: '0.2.1', hash, latest: { tag: 'v0.2.0', hash: other } })
-    ).toMatchObject({ installer: true, needsApp: '0.2.1' })
-    expect(
-      decideReleaseKind({ version: '0.2.1', hash, latest: { tag: 'v0.2.0', hash: null } })
-    ).toMatchObject({ installer: true })
-  })
-  it('sends only the screen files when the program part is the same', () => {
-    expect(
-      decideReleaseKind({ version: '0.2.1', hash, latest: { tag: 'v0.2.0', hash: hash + '\n' } })
-    ).toMatchObject({ installer: false, needsApp: '0.2.0' })
   })
 })

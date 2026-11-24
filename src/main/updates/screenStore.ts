@@ -20,6 +20,7 @@ import {
   compareVersions,
   isVersion,
   parseManifest,
+  type ProgramId,
   SCREEN_MANIFEST,
   screenCandidates,
   screenFoldersToKeep,
@@ -42,14 +43,15 @@ interface StoreState {
 
 export interface ScreenStoreOptions {
   root: string
-  appVersion: string
+  /** The running program (version and fingerprint, '' = unknown). */
+  program: ProgramId
   bundledDir: string
   log: (message: unknown) => void
 }
 
 export type ScreenStore = ReturnType<typeof createScreenStore>
 
-export function createScreenStore({ root, appVersion, bundledDir, log }: ScreenStoreOptions) {
+export function createScreenStore({ root, program, bundledDir, log }: ScreenStoreOptions) {
   const stateFile = join(root, 'state.json')
 
   const readState = (): StoreState => {
@@ -93,7 +95,7 @@ export function createScreenStore({ root, appVersion, bundledDir, log }: ScreenS
       try {
         const m = parseManifest(JSON.parse(readFileSync(join(dir, SCREEN_MANIFEST), 'utf8')))
         return m && m.version === name && existsSync(join(dir, 'index.html'))
-          ? [{ version: name, needsApp: m.needsApp }]
+          ? [{ version: name, needsApp: m.needsApp, needsHash: m.needsHash }]
           : []
       } catch {
         return []
@@ -101,7 +103,7 @@ export function createScreenStore({ root, appVersion, bundledDir, log }: ScreenS
     })
   }
 
-  const bundled: ScreenCandidate = { version: appVersion, dir: bundledDir, bundled: true }
+  const bundled: ScreenCandidate = { version: program.version, dir: bundledDir, bundled: true }
 
   return {
     bad: (): string[] => readState().bad,
@@ -109,16 +111,22 @@ export function createScreenStore({ root, appVersion, bundledDir, log }: ScreenS
     /** The copy inside the program. */
     bundled: (): ScreenCandidate => bundled,
 
-    /** The newest version on disk or `base` (what a check compares against). */
+    /**
+     * The newest package on disk that fits this program, or `base` (what a check
+     * compares against; a package of another program part does not count).
+     */
     newestVersion(base: string): string {
-      return folders().reduce((v, f) => (compareVersions(f.version, v) > 0 ? f.version : v), base)
+      return screenCandidates(folders(), [], program).reduce(
+        (v, f) => (compareVersions(f, v) > 0 ? f : v),
+        base
+      )
     },
 
     /** The screen files to try at this start, newest first; the copy inside the program last. */
     candidates(): ScreenCandidate[] {
       const s = readState()
       if (s.trying) markBad(s.trying, 'the last start with them never reported ready')
-      const list = screenCandidates(folders(), readState().bad, appVersion).map((version) => ({
+      const list = screenCandidates(folders(), readState().bad, program).map((version) => ({
         version,
         dir: join(root, version),
         bundled: false
@@ -143,7 +151,7 @@ export function createScreenStore({ root, appVersion, bundledDir, log }: ScreenS
     ready(c: ScreenCandidate, downloading = ''): void {
       const s = readState()
       if (s.trying) writeState({ ...s, trying: '' })
-      const keep = screenFoldersToKeep(folders(), s.bad, appVersion, c.version)
+      const keep = screenFoldersToKeep(folders(), s.bad, program, c.version)
       try {
         for (const name of readdirSync(root)) {
           if (name === 'state.json' || keep.includes(name)) continue

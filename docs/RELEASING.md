@@ -23,30 +23,41 @@ logged or committed.
 
 ## What the build does
 
-`.github/workflows/release.yml` on a Windows machine, started by the pushed tag `v*`:
+`.github/workflows/release.yml` on a Windows machine, started by the pushed tag `v*`.
+**Every release is the same:** the installer, the fingerprint and the screen package,
+marked "latest". Each installed copy decides by itself what it downloads
+(`docs/features/updates.md`).
 
 1. The tag must equal `v` + `version` in `package.json`, else it stops.
 2. `npm ci`, `npm run typecheck`, `npm test`, `npm run build`.
-3. **Installer or small update** (`scripts/release/releaseKind.mts`): it computes the
+3. **The program fingerprint** (`scripts/release/fingerprint.mts`): computes the
    fingerprint of the program part (`src/main/updates/installerHash.ts`: `out/main`,
    `out/preload`, the runtime packages in `package-lock.json` plus Electron's version,
    `package.json` without version / scripts / dev tools, `electron-builder.yml`, the
-   icons in `build/` without the SVG drawings) and compares it with `installer-hash.txt`
-   of the release marked "latest". Different, missing, or no release yet = installer.
-   The same = screen files only; they need that release's program version.
-4. Installer only: writes the read-only key (secret `TIMELEDGER_RELEASES_READ`) into
+   icons in `build/` without the SVG drawings) and writes it into this build
+   (`out/installer-hash.txt`, inside `app.asar`; it is not part of what is hashed) and
+   into `release-out/installer-hash.txt`. For the log and the release notes only, it
+   compares it with `installer-hash.txt` of the previous release (the one marked
+   "latest"): "the program part is the same as in v0.4.0" or "... differs from v0.4.0".
+   A failing comparison does not stop the build.
+4. Writes the read-only key (secret `TIMELEDGER_RELEASES_READ`) into
    `out/update-key.json` of this build.
-5. A **draft** release in `RoboDave21/timeledger-releases`.
-6. Installer only: `electron-builder --win nsis --publish always` (NSIS only - a
-   portable exe cannot update itself) uploads `TimeLedger-Setup-<version>.exe`, its
-   `.blockmap` and `latest.yml`; then `installer-hash.txt`.
-7. Always: `scripts/release/packScreen.mts` packs `out/renderer` into
-   `TimeLedger-Screen-<version>.zip` + `screen.json` and uploads them.
-8. Counts the files (6 with an installer, 2 without) and publishes: an installer
-   release as "latest", a small one with `--latest=false`.
+5. A **draft** release in `RoboDave21/timeledger-releases` with the notes from step 3.
+6. `electron-builder --win nsis --publish always` (NSIS only - a portable exe cannot
+   update itself) uploads `TimeLedger-Setup-<version>.exe`, its `.blockmap` and
+   `latest.yml`; then `installer-hash.txt`.
+7. `scripts/release/packScreen.mts` packs `out/renderer` into
+   `TimeLedger-Screen-<version>.zip` + `screen.json` (with `needsApp` = this version and
+   `needsHash` = the fingerprint) and uploads them.
+8. `scripts/release/checkAssets.mts` checks that the draft holds exactly these 6 files,
+   then publishes the release as "latest".
 
-A local `npm run dist` keeps building with `--publish never` (nothing is uploaded) and
-without a key, so that copy never looks for updates.
+So a fresh install from GitHub is always the newest version. What an installed copy
+downloads: the program part the same as its own -> only the screen package (under
+1 MB); different -> the installer (about 100 MB).
+
+A local `npm run dist` keeps building with `--publish never` (nothing is uploaded),
+without a key and without `out/installer-hash.txt`, so that copy never looks for updates.
 
 ## When a run fails
 

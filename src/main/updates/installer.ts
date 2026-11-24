@@ -1,15 +1,29 @@
 import { app } from 'electron'
 import type { AppUpdater } from 'electron-updater'
 import type { UpdateLayerState } from '@shared/types'
-import { OWNER, REPO, updateKey } from './updateConfig'
+import { decideInstaller } from './installerCheck'
+import type { FetchBuffer } from './screenCheck'
+import {
+  OWNER,
+  ownProgramHash,
+  REPO,
+  REPO_API,
+  TEST_FEED,
+  updateKey,
+  updatesEnabled
+} from './updateConfig'
 import { logUpdate } from './updateLog'
 
 /**
- * The installer layer (the whole program) through electron-updater: only
- * releases that change the program carry an installer, and those are marked
- * "latest" on GitHub, which is all electron-updater looks at. It downloads
- * quietly; "Later" means it installs by itself the next time the app closes.
- * Only in the installed program with a key; otherwise this layer is 'off'.
+ * The installer layer (the whole program) through electron-updater. Every
+ * release carries an installer and is marked "latest" on GitHub, which is all
+ * electron-updater looks at. First the program's own fingerprint is compared
+ * with the one of that release (installerCheck.ts): the same = no installer
+ * download ("up to date"; only the screen files can be newer). Otherwise
+ * electron-updater downloads quietly; "Later" means it installs by itself the
+ * next time the app closes. electron-updater runs only in the installed program
+ * with a key; otherwise this layer ends as 'off' (or 'none' when the fingerprint
+ * says so, e.g. with the local test feed).
  */
 
 let updater: AppUpdater | null = null
@@ -62,12 +76,30 @@ async function get(): Promise<AppUpdater | null> {
   return u
 }
 
-/** One check (one at a time; a ready installer waits for its restart). */
-export async function checkInstaller(): Promise<UpdateLayerState> {
+/**
+ * One check (one at a time; a ready installer waits for its restart). `fetch`
+ * reads the release (with the key, never to the test feed).
+ */
+export async function checkInstaller(fetch: FetchBuffer): Promise<UpdateLayerState> {
   if (state.status === 'downloading' || state.status === 'ready') return state
+  if (!updatesEnabled()) {
+    set({ status: 'off', version: '' })
+    return state
+  }
   try {
+    set({ status: 'checking', version: '' })
+    const decision = await decideInstaller({ repoApi: REPO_API, ownHash: ownProgramHash(), fetch })
+    logUpdate(`installer: ${decision.why}`)
+    if (!decision.useInstaller) {
+      set({ status: 'none', version: '' })
+      return state
+    }
     const u = await get()
-    if (!u) return state
+    if (!u) {
+      if (TEST_FEED)
+        logUpdate('installer: not an installed copy (test feed), electron-updater does not run')
+      return state
+    }
     await u.checkForUpdates()
   } catch (err) {
     set({ status: 'error', version: '' })

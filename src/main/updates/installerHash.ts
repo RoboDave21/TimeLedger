@@ -1,13 +1,14 @@
 /**
- * The fingerprint of the program part (docs/RELEASING.md, "Installer or small
- * update"): one SHA-256 over everything a screen package must match exactly -
+ * The fingerprint of the program part (docs/RELEASING.md, "The program
+ * fingerprint"): one SHA-256 over everything a screen package must match exactly -
  * the built main process and preload (`out/main`, `out/preload`), the runtime
  * dependencies as installed (package-lock.json without the dev-only packages,
  * plus Electron's version), package.json without its version, scripts and dev
  * tools, the packaging config and the icons in build/ (not the SVG drawings,
- * which only the screen files use). The release build compares it with the one
- * stored in the newest installer release. Only plain Node imports on purpose:
- * scripts/release/releaseKind.mts runs this file directly.
+ * which only the screen files use). The release build writes it into the build
+ * (`out/installer-hash.txt`, not hashed itself) and into every release; the
+ * installed program compares its own with the newest release's. Only plain Node
+ * imports on purpose: scripts/release/fingerprint.mts runs this file directly.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'

@@ -6,8 +6,17 @@ import { checkInstaller, installerState, installNow, onInstallerState } from './
 import { fetchBuffer } from './netFetch'
 import { checkScreen } from './screenCheck'
 import { createScreenStore, type ScreenCandidate, type ScreenStore } from './screenStore'
-import { REPO_API, TEST_FEED, updateKey, updatesEnabled } from './updateConfig'
+import type { FetchBuffer } from './screenCheck'
+import {
+  ownProgram,
+  ownProgramHash,
+  REPO_API,
+  TEST_FEED,
+  updateKey,
+  updatesEnabled
+} from './updateConfig'
 import { initUpdateLog, logUpdate } from './updateLog'
+import { shortHash } from '@shared/updates'
 
 /**
  * Updates, both layers (docs/features/updates.md): the state Settings > Updates
@@ -35,7 +44,7 @@ export function initUpdates(userDataDir: string): ScreenStore {
   settings = openAppSettings(userDataDir)
   store = createScreenStore({
     root: join(userDataDir, 'screen'),
-    appVersion: app.getVersion(),
+    program: ownProgram(),
     // out/main/index.js -> out/renderer (inside app.asar in the installed program)
     bundledDir: join(__dirname, '..', 'renderer'),
     log: logUpdate
@@ -74,17 +83,20 @@ export function screenFilesReady(c: ScreenCandidate): void {
   changed()
 }
 
+/** Downloads for both layers. The key never goes to the local test feed. */
+const download: FetchBuffer = (url, accept) =>
+  fetchBuffer(url, accept, TEST_FEED ? '' : updateKey())
+
 async function checkScreenFiles(): Promise<void> {
   if (!store || !running) return
   if (!updatesEnabled()) return setScreen({ status: 'off', version: '' })
   if (screen.status === 'downloading' || screen.status === 'ready') return
   await checkScreen({
     repoApi: REPO_API,
-    appVersion: app.getVersion(),
+    program: ownProgram(),
     running: running.version,
     store,
-    // The key never goes to the local test feed.
-    fetch: (url, accept) => fetchBuffer(url, accept, TEST_FEED ? '' : updateKey()),
+    fetch: download,
     log: logUpdate,
     onState: setScreen
   })
@@ -96,7 +108,7 @@ export function checkForUpdates(): Promise<UpdateState> {
   checking = (async () => {
     // Each layer on its own: a failing installer check must not stop the screen files.
     try {
-      await checkInstaller()
+      await checkInstaller(download)
     } catch (err) {
       logUpdate(err)
     }
@@ -127,7 +139,7 @@ export function startUpdates(): void {
   const auto = settings?.get().autoCheck !== false
   const files = running ? running.version + (running.bundled ? ' (inside the program)' : '') : '?'
   logUpdate(
-    `start: program ${app.getVersion()}, screen files ${files}` +
+    `start: program ${app.getVersion()} (fingerprint ${shortHash(ownProgramHash())}), screen files ${files}` +
       (updatesEnabled() ? '' : ', updates not set up in this copy') +
       (auto ? '' : ', automatic check off')
   )

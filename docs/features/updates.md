@@ -19,6 +19,9 @@ Updates. How a release is made: `docs/RELEASING.md`. Decisions:
   a small dot, and Settings > Updates has the button.
 - An update **never touches your data folder**. Its files live next to the program's
   own settings (`<userData>`), never in the data folder and never in a backup.
+- **Every release on GitHub holds the full installer**, so installing from GitHub always
+  gives the newest version. An installed copy still downloads only what it needs: the
+  small screen package when the program part is unchanged, the installer otherwise.
 - A copy built on this PC (`npm run dev`, `npm run dist`, the desktop test shortcut)
   never looks for updates: Settings > Updates says "Updates are not set up in this copy".
 
@@ -26,21 +29,32 @@ Updates. How a release is made: `docs/RELEASING.md`. Decisions:
 
 | Layer | What it is | Size | When it comes |
 | ----- | ---------- | ---- | ------------- |
-| The program (installer) | Electron, the main process, the preload, the packages | about 100 MB | only in releases that change the program; those releases are marked "latest" on GitHub |
-| The screen files (small update) | the built UI (`out/renderer`) as a zip with `screen.json` (version, size, SHA-512, the program version it needs) | under 1 MB | in every release |
+| The program (installer) | Electron, the main process, the preload, the packages | about 100 MB | in every release (marked "latest"); downloaded only when its program part differs from the installed one |
+| The screen files (small update) | the built UI (`out/renderer`) as a zip with `screen.json` (version, size, SHA-512, the program it needs: fingerprint and version) | under 1 MB | in every release |
 
 Both come from the **private** GitHub repository `RoboDave21/timeledger-releases`,
 read with a read-only key. Only the GitHub Actions release build writes that key into
 the program (`out/update-key.json` inside `app.asar`); it is never in Git and never
 logged. Without the key nothing is checked.
 
-- **The program** goes through `electron-updater` (`updates/installer.ts`): it looks
-  only at the release marked "latest", downloads quietly
+- **The program fingerprint.** The release build writes the fingerprint of the program
+  part (main, preload, runtime packages, Electron, packaging config, icons;
+  `docs/RELEASING.md`) into the program (`out/installer-hash.txt`) and as
+  `installer-hash.txt` into every release. A copy without it (every local build, copies
+  before 0.4) counts as "unknown" and behaves as before 0.4.
+- **The program** (`updates/installer.ts`, `updates/installerCheck.ts`): first reads
+  `installer-hash.txt` of the release marked "latest". The same as its own = no
+  installer download, this layer says "up to date". Different, missing, unreadable, no
+  connection, or the own fingerprint unknown = `electron-updater` as before: it looks
+  only at the release marked "latest", downloads quietly when its version is newer
   (`disableDifferentialDownload`, the partial download fails on private releases),
   installs quietly on "Install and restart" or by itself at the next close.
 - **The screen files** (`updates/screenCheck.ts`): the newest release that has a
-  package newer than the files in use, built for **exactly** this program version
-  and not known as broken. Downloaded, checked (size, SHA-512, every file's CRC-32, only
+  package newer than the files in use, built for this program part and not known as
+  broken. "Built for this program part" (`@shared/updates` `fitsProgram`): the package's
+  `needsHash` equals the program's own fingerprint (the version does not matter); when
+  either side has none (a package or a copy from before 0.4), its `needsApp` must be
+  exactly this program version. Downloaded, checked (size, SHA-512, every file's CRC-32, only
   plain file names, `index.html` present), unpacked into
   `<userData>/screen/<version>/` (first into `<version>.partial`, so a half-written
   package never counts).
@@ -49,8 +63,8 @@ logged. Without the key nothing is checked.
 
 `updates/screenStore.ts` + `updates/screenLoader.ts`, at every start:
 
-1. The packages on disk, newest first, that are built for this program version and
-   newer than the files inside it; the copy inside the program always last.
+1. The packages on disk, newest first, that are built for this program part (as above)
+   and newer than the files inside it; the copy inside the program always last.
 2. Each one is tried in turn. A package whose page does not load, stops, has an
    uncaught error or does not **report ready within 20 s** is written into
    `<userData>/screen/state.json` (`bad`) and never used again; the next one loads.
@@ -87,21 +101,51 @@ with "Only in the desktop app". Words: `@shared/updates` `summarizeUpdates`,
 | `screen/<version>/` | an unpacked screen package (+ its `screen.json`) |
 | `screen/state.json` | `{ bad: [...], trying }` |
 
+## Two examples
+
+- Installed fresh from 0.4.0 (fingerprint A). 0.4.1 changes only the UI (also A): the
+  installer layer finds the same fingerprint and downloads nothing; the screen layer
+  downloads the 0.4.1 package (under 1 MB). "Restart" uses it.
+- A copy on fingerprint A; 0.4.1 changed the program part (B), 0.4.2 only the UI (B):
+  the newest release 0.4.2 has B, so electron-updater downloads installer 0.4.2; the
+  screen packages need B and are skipped. After the install the copy is on 0.4.2 / B.
+
+## Copies before 0.4 (0.3.0, 0.3.1)
+
+They still follow the old rules: electron-updater on the release marked "latest", and
+screen packages only with `needsApp` equal to their version. Every new release is
+marked latest and its `needsApp` is its own version, so they install the next release's
+installer once and refuse its screen package ("needs another program version") - that
+installer brings the new rules. Their parser ignores the new `needsHash` field.
+
 ## Testing without publishing (local test feed)
 
 Only in an unpacked build: `TL_UPDATE_API=http://127.0.0.1:<port>` replaces
-api.github.com (`updates/updateConfig.ts`); the key is never sent there. A small Node
-server answers `/repos/RoboDave21/timeledger-releases/releases` with one release per
-folder (each holding the output of `node scripts/release/packScreen.mts out/renderer
-<folder> <version> <program version>`) and serves each asset by a redirect, as GitHub
-does. Always together with the sandbox switch (`docs/features/data-storage.md`):
+api.github.com (`updates/updateConfig.ts`); the key is never sent there.
+`scripts/release/testFeed.mts` is that server: it answers the release list and
+`/releases/latest` (the highest version) from one folder per release and serves each
+file by a redirect, as GitHub does. Steps (PowerShell, after `npm run build`):
+
+```
+node scripts/release/fingerprint.mts "$env:TEMP\tl-rel" --local
+node scripts/release/packScreen.mts out/renderer "$env:TEMP\tl-feed\0.3.2" 0.3.2 (Get-Content out/installer-hash.txt)
+Copy-Item out/installer-hash.txt "$env:TEMP\tl-feed\0.3.2"
+node scripts/release/testFeed.mts "$env:TEMP\tl-feed"
+```
+
+The first line gives this unpacked build its own fingerprint (`out/installer-hash.txt`;
+`npm run build` leaves it there, so delete it afterwards). Then, in a second window,
+always together with the sandbox switch (`docs/features/data-storage.md`):
 
 ```
 $env:TIMELEDGER_SANDBOX = "$env:TEMP\tl-update-test"; $env:TL_UPDATE_API = "http://127.0.0.1:47811"; npx electron .
 ```
 
-Broken packages worth trying: a changed SHA-512 in `screen.json` (refused, "Could not
-check"), an `index.html` that never reports ready (falls back after 20 s), a script
-that throws at once (falls back at once), a `needsApp` of another version (ignored).
-The installer layer cannot be tried this way (it needs an installed program and a real
-release).
+Worth trying: a release folder whose `installer-hash.txt` and `needsHash` are another
+fingerprint (installer layer: "differs", then "not an installed copy (test feed)";
+its package is skipped), no `out/installer-hash.txt` (fingerprint unknown: installer
+layer goes to electron-updater, packages need exactly this version), a changed SHA-512
+in `screen.json` (refused, "Could not check"), an `index.html` that never reports
+ready (falls back after 20 s), a script that throws at once (falls back at once). The
+download and install of a real installer cannot be tried this way (it needs an
+installed program and a real release).

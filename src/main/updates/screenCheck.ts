@@ -1,7 +1,8 @@
 /**
  * One look for newer screen files: the release list, then for the newest
- * fitting release its screen.json and zip, checked (version, program version,
- * size, SHA-512, every file's CRC) and unpacked for the next start. The
+ * fitting release its screen.json and zip, checked (version, the program it
+ * needs - fingerprint, else exact version -, size, SHA-512, every file's CRC)
+ * and unpacked for the next start. The
  * download function is passed in, so this runs in tests without Electron.
  */
 import type { UpdateLayerState } from '@shared/types'
@@ -9,6 +10,7 @@ import {
   manifestProblem,
   newerScreenReleases,
   parseManifest,
+  type ProgramId,
   type ReleaseAsset
 } from '@shared/updates'
 import type { ScreenStore } from './screenStore'
@@ -20,7 +22,8 @@ export type FetchBuffer = (url: string, accept: string) => Promise<Buffer>
 export interface ScreenCheckOptions {
   /** e.g. "https://api.github.com/repos/<owner>/<repo>" */
   repoApi: string
-  appVersion: string
+  /** The running program (version and fingerprint, '' = unknown). */
+  program: ProgramId
   /** The screen files running now (a package's version, or the program's own). */
   running: string
   store: ScreenStore
@@ -34,7 +37,7 @@ const FILE_ACCEPT = 'application/octet-stream'
 
 const PROBLEM_TEXT = {
   mismatch: 'the manifest does not match its release',
-  needsOtherApp: 'needs another program version (installer update)',
+  needsOtherApp: 'built for another program part (comes with that installer)',
   missingZip: 'the package is missing',
   wrongSize: 'the package has the wrong size'
 } as const
@@ -60,7 +63,7 @@ export async function checkScreen(o: ScreenCheckOptions): Promise<UpdateLayerSta
         continue
       }
       const zip: ReleaseAsset | undefined = rel.assets.find((a) => a.name === manifest.file)
-      const problem = manifestProblem(manifest, rel.version, o.appVersion, zip)
+      const problem = manifestProblem(manifest, rel.version, o.program, zip)
       if (problem || !zip) {
         o.log(`screen files ${rel.version}: ${PROBLEM_TEXT[problem ?? 'missingZip']}`)
         continue

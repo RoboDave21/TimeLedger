@@ -1,13 +1,18 @@
 /** Pure update rules (docs/features/updates.md); the main process does the downloads. */
 export { compareVersions, isVersion, versionOfTag } from './version'
 export {
-  decideReleaseKind,
+  cleanHash,
+  compareProgram,
   INSTALLER_HASH_FILE,
+  installerFileName,
+  releaseAssetNames,
+  releaseAssetProblems,
   SCREEN_MANIFEST,
   screenFileName,
-  type ReleaseKind,
-  type ReleaseKindInput
+  shortHash,
+  type ProgramCompare
 } from './releaseFiles'
+export { fitsProgram, type ProgramId, type ProgramNeeds } from './program'
 export {
   manifestProblem,
   newerScreenReleases,

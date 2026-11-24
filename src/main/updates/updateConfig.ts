@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { cleanHash, INSTALLER_HASH_FILE, type ProgramId } from '@shared/updates'
 
 /**
  * Where updates come from (docs/features/updates.md). Both layers come from the
@@ -46,4 +47,28 @@ export function updateKey(): string {
 /** Updates are set up in this copy: a key, or the local test feed. */
 export function updatesEnabled(): boolean {
   return !!updateKey() || !!TEST_FEED
+}
+
+let cachedHash: string | null = null
+
+/**
+ * This program's own fingerprint, written by the release build into
+ * `out/installer-hash.txt` (inside app.asar). '' = unknown (every local build,
+ * unless `node scripts/release/fingerprint.mts release-out --local` wrote one for
+ * the test feed): then the installer layer asks electron-updater as before 0.4
+ * and screen packages need exactly this program version.
+ */
+export function ownProgramHash(): string {
+  if (cachedHash !== null) return cachedHash
+  try {
+    cachedHash = cleanHash(readFileSync(join(__dirname, '..', INSTALLER_HASH_FILE), 'utf8'))
+  } catch {
+    cachedHash = ''
+  }
+  return cachedHash
+}
+
+/** The running program as the screen packages see it. */
+export function ownProgram(): ProgramId {
+  return { version: app.getVersion(), hash: ownProgramHash() }
 }

@@ -1,7 +1,8 @@
 /**
- * Names of the files in a release, and the release build's one decision: does
- * this release need the installer, or only the small package of the screen files?
- * (docs/RELEASING.md). No imports on purpose: the release scripts in
+ * Names of the files in a release, and the one comparison both the release
+ * build and the installed program make: is the program part (the fingerprint
+ * in `installer-hash.txt`) the same? (docs/RELEASING.md,
+ * docs/features/updates.md). No imports on purpose: the release scripts in
  * scripts/release/ run this file directly with Node.
  */
 
@@ -13,51 +14,75 @@ export function screenFileName(version: string): string {
   return `TimeLedger-Screen-${version}.zip`
 }
 
-/** The fingerprint of the program part, stored in every installer release. */
+/**
+ * The fingerprint of the program part: a release asset, and the same file
+ * inside the installed program (`out/installer-hash.txt`, written by the
+ * release build; it is not part of what the fingerprint hashes).
+ */
 export const INSTALLER_HASH_FILE = 'installer-hash.txt'
 
-export interface ReleaseKindInput {
-  /** The version being released (package.json). */
-  version: string
-  /** The fingerprint of this build's program part (scripts/release/installerHash). */
-  hash: string
-  /** The release marked "latest" (the newest installer), with its fingerprint (null = none stored). */
-  latest: { tag: string; hash: string | null } | null
+/** The installer's files, as electron-builder uploads them. */
+export function installerFileName(version: string): string {
+  return `TimeLedger-Setup-${version}.exe`
 }
 
-export interface ReleaseKind {
-  installer: boolean
-  /** The program version the screen package of this release needs (runs only there). */
-  needsApp: string
-  /** One line for the build log. */
+/** Every file a published release holds, in no particular order. */
+export function releaseAssetNames(version: string): string[] {
+  return [
+    installerFileName(version),
+    `${installerFileName(version)}.blockmap`,
+    'latest.yml',
+    INSTALLER_HASH_FILE,
+    screenFileName(version),
+    SCREEN_MANIFEST
+  ]
+}
+
+/** What is missing from or too much in a release (empty lists = complete). */
+export function releaseAssetProblems(
+  version: string,
+  names: readonly string[]
+): { missing: string[]; extra: string[] } {
+  const want = releaseAssetNames(version)
+  return {
+    missing: want.filter((n) => !names.includes(n)),
+    extra: names.filter((n) => !want.includes(n))
+  }
+}
+
+/** A fingerprint as read from a file or a download: 64 hex characters, else ''. */
+export function cleanHash(raw: unknown): string {
+  const s = typeof raw === 'string' ? raw.trim() : ''
+  return /^[0-9a-f]{64}$/.test(s) ? s : ''
+}
+
+/** The first characters of a fingerprint, for log lines. */
+export function shortHash(hash: string): string {
+  return hash ? hash.slice(0, 12) : 'unknown'
+}
+
+export interface ProgramCompare {
+  /** True only when both fingerprints are known and equal. */
+  same: boolean
+  /** One line for a log. */
   why: string
 }
 
 /**
- * The installer is needed when the program part (main, preload, runtime
- * dependencies, packaging config, icons) differs from the one of the newest
- * installer release. Otherwise the screen files are enough, and they need that
- * installer's version. Unknown = installer (the safe side).
+ * Is `own` (a program part's fingerprint, '' = unknown) the same as the one
+ * stored in `other` (a release; hash null = none stored or unreadable; null =
+ * no release)? Anything unknown counts as different: the safe side is always
+ * the installer.
  */
-export function decideReleaseKind({ version, hash, latest }: ReleaseKindInput): ReleaseKind {
-  if (!latest) return { installer: true, needsApp: version, why: 'no installer release yet' }
-  const latestVersion = latest.tag.replace(/^v/, '')
-  const clean = (latest.hash ?? '').trim()
-  if (!/^[0-9a-f]{64}$/.test(clean))
-    return {
-      installer: true,
-      needsApp: version,
-      why: `${latest.tag} has no readable ${INSTALLER_HASH_FILE}`
-    }
-  if (clean !== hash)
-    return {
-      installer: true,
-      needsApp: version,
-      why: `the program part changed since ${latest.tag}`
-    }
-  return {
-    installer: false,
-    needsApp: latestVersion,
-    why: `the program part is the same as in ${latest.tag}`
-  }
+export function compareProgram(
+  own: string,
+  other: { tag: string; hash: string | null } | null
+): ProgramCompare {
+  if (!cleanHash(own)) return { same: false, why: 'the own fingerprint is unknown' }
+  if (!other) return { same: false, why: 'there is no release yet' }
+  const theirs = cleanHash(other.hash)
+  if (!theirs) return { same: false, why: `${other.tag} has no readable ${INSTALLER_HASH_FILE}` }
+  return theirs === cleanHash(own)
+    ? { same: true, why: `the program part is the same as in ${other.tag}` }
+    : { same: false, why: `the program part differs from ${other.tag}` }
 }

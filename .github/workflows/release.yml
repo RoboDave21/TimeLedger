@@ -1,10 +1,10 @@
 # Publishes a release of TimeLedger to the private releases repository (docs/RELEASING.md).
 # Starts when a version tag is pushed: git tag v0.2.0 && git push origin v0.2.0 (only when the owner says so).
 # The tag must match "version" in package.json.
-# Every release: the small package of the screen files (TimeLedger-Screen-<version>.zip and screen.json).
-# Only when the program part changed since the newest installer (scripts/release/releaseKind.mts): also the
-# installer, latest.yml and installer-hash.txt, and the release is marked "latest" (electron-updater looks
-# only at that one).
+# Every release holds the installer (TimeLedger-Setup-<version>.exe, its blockmap, latest.yml),
+# installer-hash.txt (the program part's fingerprint, scripts/release/fingerprint.mts) and the small
+# package of the screen files (TimeLedger-Screen-<version>.zip and screen.json), and is marked "latest".
+# The installed program decides by the fingerprint whether it needs the installer or only the screen files.
 name: Release TimeLedger
 
 on:
@@ -40,14 +40,16 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      - name: Installer or screen files only
-        id: kind
+      # Writes out/installer-hash.txt into this build and says (information only) whether the
+      # program part changed since the previous release.
+      - name: The program part's fingerprint
+        id: program
         env:
           GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
-        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/releaseKind.mts release-out
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/fingerprint.mts release-out
 
       - name: The read-only update key, written into this build only
-        if: steps.kind.outputs.installer == 'true'
         env:
           KEY: ${{ secrets.TIMELEDGER_RELEASES_READ }}
         # a block, not a plain line: the "key: " inside would be read as YAML
@@ -59,11 +61,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
-          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then what="Installer and screen files"; else what="Screen files (small update, needs TimeLedger ${{ steps.kind.outputs.needsApp }})"; fi
-          gh release create "$GITHUB_REF_NAME" -R "$RELEASES" --draft --title "TimeLedger ${GITHUB_REF_NAME#v}" --notes "$what of TimeLedger ${GITHUB_REF_NAME#v}."
+          gh release create "$GITHUB_REF_NAME" -R "$RELEASES" --draft --title "TimeLedger ${GITHUB_REF_NAME#v}" --notes-file release-out/notes.md
 
       - name: Build the installer and upload it into the draft
-        if: steps.kind.outputs.installer == 'true'
         env:
           GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
@@ -74,14 +74,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
-          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/packScreen.mts out/renderer release-out/screen "${GITHUB_REF_NAME#v}" "${{ steps.kind.outputs.needsApp }}"
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/packScreen.mts out/renderer release-out/screen "${GITHUB_REF_NAME#v}" "${{ steps.program.outputs.hash }}"
           gh release upload "$GITHUB_REF_NAME" -R "$RELEASES" release-out/screen/*
 
-      - name: Publish the release (installed copies see it from now on)
+      - name: Publish the release as "latest" (installed copies see it from now on)
         env:
           GH_TOKEN: ${{ secrets.TIMELEDGER_RELEASES_WRITE }}
         run: |
-          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then want=6; latest=--latest; else want=2; latest=--latest=false; fi
-          n=$(gh release view "$GITHUB_REF_NAME" -R "$RELEASES" --json assets --jq '.assets | length')
-          if [ "$n" != "$want" ]; then echo "Expected $want files in the release, found $n"; exit 1; fi
-          gh release edit "$GITHUB_REF_NAME" -R "$RELEASES" --draft=false $latest
+          gh release view "$GITHUB_REF_NAME" -R "$RELEASES" --json assets --jq '.assets[].name' > release-out/assets.txt
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/checkAssets.mts "${GITHUB_REF_NAME#v}" release-out/assets.txt
+          gh release edit "$GITHUB_REF_NAME" -R "$RELEASES" --draft=false --latest
