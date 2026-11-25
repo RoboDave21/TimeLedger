@@ -410,3 +410,45 @@ Choices that are not obvious:
 - `sapHistory/collect.ts` got `collectStatements` (parsed statements, as main sends
   them); `collectFiles` now parses and calls it, so `npm run analyze:sap` prints the
   same.
+
+## 2026-11-25 - Import of old years: the screen (P3b)
+
+- **Folder and many files are read in main**, one file after the other, with the
+  Check's reader (`readSapStatementFile`). A file that cannot be read or holds no
+  evaluation period does not stop the batch; it is only named in the preview (a
+  folder may hold other text files). The folder pick reads the `.txt` files directly
+  in it, not subfolders (the owner keeps one folder of statements). At most 400 files
+  (some 110 for nine years); a folder with more names the rest as left out.
+- **Drop limit per place** (`FileDropRule.max`): the import of old years takes 400,
+  the other places keep 20. The "too many" line now names the limit where several
+  files fit ("höchstens 20 Dateien") - it said "only one file" before, which was wrong
+  for those places.
+- **Check -> Import with the files.** The sketch shows a hint with "Zum Import"; the
+  button also takes the dropped files along (they are read there), so the owner does
+  not drop them twice.
+- **The percentage is rounded down** to whole percent (design rule: whole numbers),
+  so a single differing day never shows "100 %". The sketch had "99,3 %".
+- **The "Schon in TimeLedger" column is left out when no day is** in TimeLedger (a
+  column of dashes says nothing, and the table then fits 1024 px without scrolling).
+  "ab Okt" / "bis Okt" sit in the strip's empty places for the same reason.
+- **Strip forms:** a month with provisional days is drawn as such even when its other
+  days are filled (the skip is what needs attention); a month partly in TimeLedger
+  ("mixed") got its own half-filled form; the legend lists only the forms that occur.
+- **Month rows show the flextime step in the "Monate" column** instead of an extra
+  column "Gleitzeit am Monatswechsel" (eight columns do not fit 1024 px).
+- **Done state while in effect, preview after undo.** The done state is shown while
+  the written days (without days: SAP's balances) are current or in the undo history,
+  like the other import notes; after undo the preview of the same files shows again.
+- **Nothing to change -> no button.** "Nothing" is checked on the plan (no day to fill,
+  no flextime plan, no vacation change, no holiday change, SAP's balances already
+  stored), so importing the same files again offers nothing. When only SAP's balances
+  or settings would change, the button says "Übernehmen".
+- **Stored notes in the language shown** when taking over (like the other notes the
+  app writes), from `logic/sapImportText.ts`; a holiday SAP adds keeps SAP's short
+  label: "Feiertag laut SAP (Betr)".
+- **Browser example** (`demo/demoSapHistory.ts`): 27 fictitious months before the demo
+  data's own flextime period, written with the statement writer and read back by the
+  parser (the writer learned "Vorläufige Einzelergebnisse"). Payouts 5 h then 10 h,
+  one month without payout, a missing month, a reset to 40 h, one month printed twice,
+  one month only printed early, long evenings SAP credited past 19:00, short-time work,
+  12 h extra vacation in one September.

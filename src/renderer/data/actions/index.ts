@@ -80,6 +80,7 @@ export {
 } from './legacyImportActions'
 export { importProjectLists } from './projectListActions'
 export { importSapBookings } from './sapBookingsActions'
+export { importSapStatements, type SapStatementsImported } from './sapImportActions'
 export { initStore, replaceAllData, reloadFromDisk, refreshToday } from './dataActions'
 export {
   openDataFolder,
@@ -92,9 +93,12 @@ export {
   saveTextFile,
   pickLegacyExcel,
   pickSapStatement,
+  pickSapStatements,
+  pickSapStatementFolder,
   pickTextFiles,
   openDroppedLegacyExcel,
   openDroppedSapStatement,
+  openDroppedSapStatements,
   openDroppedTextFiles,
   onWindowNavigate,
   setWindowControlsColors

@@ -66,8 +66,22 @@ const dots = (date: IsoDate): string => `${date.slice(8)}.${date.slice(5, 7)}.${
 const clock = (min: number): string =>
   `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
 
+const PAD = ' '.repeat(35)
+const COLUMNS =
+  '      Tag Text        Beguz Enduz  erf.  Sollz Ist.Z. Ist.o.pRZ  Glz   pfl.   frei   pfl.   frei   pfl.   frei  TAZP KuStd.'
+const RULE = '      ' + '-'.repeat(111)
+
+/** "Vorläufige Einzelergebnisse": the planned days of a statement printed before the month end. */
+const PROVISIONAL = [
+  '',
+  `${PAD}Vorläufige Einzelergebnisse`,
+  `${PAD}===========================`,
+  COLUMNS,
+  RULE
+]
+
 function header(h: StatementHeader, p: StatementPeriod, page: number): string[] {
-  const pad = ' '.repeat(35)
+  const pad = PAD
   return [
     `${pad}Zeitnachweisliste`,
     `${pad}=================`,
@@ -81,8 +95,8 @@ function header(h: StatementHeader, p: StatementPeriod, page: number): string[] 
     '',
     `${pad}Einzelergebnisse`,
     `${pad}================                     Mehrarbeit    Üstd. 50 %   Üstd. 100 %`,
-    '      Tag Text        Beguz Enduz  erf.  Sollz Ist.Z. Ist.o.pRZ  Glz   pfl.   frei   pfl.   frei   pfl.   frei  TAZP KuStd.',
-    '      ' + '-'.repeat(111)
+    COLUMNS,
+    RULE
   ]
 }
 
@@ -170,6 +184,12 @@ export function writeSapStatement(statement: SapStatement, h: StatementHeader): 
     out.push(...header(h, p, i + 1))
     let week: StatementDay[] = []
     p.days.forEach((d, k) => {
+      // Planned days follow the final ones under their own title (week totals not checked).
+      if (d.provisional && !p.days[k - 1]?.provisional) {
+        if (week.length > 0) out.push(weekSum(week, p.transfers))
+        week = []
+        out.push(...PROVISIONAL)
+      }
       out.push(...dayLines(d))
       week.push(d)
       const next = p.days[k + 1]

@@ -16,7 +16,7 @@ function interval(start: number, end: number, home: boolean): TimeInterval {
 }
 
 /** Mon-Thu: two intervals around lunch, sometimes a third evening homeoffice slot. */
-function longDay(rng: Rng): TimeInterval[] {
+export function longDay(rng: Rng): TimeInterval[] {
   const home = rng.chance(0.25)
   const start = 7 * 60 + rng.int(0, 50)
   if (rng.chance(0.08)) {
@@ -40,7 +40,7 @@ function longDay(rng: Rng): TimeInterval[] {
 }
 
 /** Friday: one interval of roughly 4.5-5.5 h. */
-function shortDay(rng: Rng): TimeInterval[] {
+export function shortDay(rng: Rng): TimeInterval[] {
   const start = 7 * 60 + rng.int(0, 45)
   return [interval(start, start + 270 + rng.int(0, 60), rng.chance(0.3))]
 }
@@ -63,7 +63,7 @@ const DOCTOR_DAY: TimeInterval[] = [
  * A day on a business trip: passive travel time (on the train) there and
  * back, work at the site in between.
  */
-const BUSINESS_TRIP_DAY: TimeInterval[] = [
+export const BUSINESS_TRIP_DAY: TimeInterval[] = [
   { start: 6 * 60 + 50, end: 7 * 60 + 55, kind: 'passiveTravel' },
   { start: 8 * 60, end: 12 * 60, kind: 'businessTrip', note: 'Site visit Plant Alpha' },
   { start: 12 * 60 + 30, end: 16 * 60 + 45, kind: 'businessTrip' },

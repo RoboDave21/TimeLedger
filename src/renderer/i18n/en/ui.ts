@@ -20,7 +20,8 @@ export const ui = {
     dropFile: 'Drop file here',
     dropFiles: 'Drop files here',
     wrongType: 'This file does not fit here - expected: {types}.',
-    tooMany: 'Only one file at a time here.'
+    tooMany: 'Only one file at a time here.',
+    tooManyMax: 'At most {count} files at a time here.'
   },
   keys: { ctrl: 'Ctrl', shift: 'Shift' },
   save: {

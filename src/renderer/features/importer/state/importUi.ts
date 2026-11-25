@@ -11,7 +11,7 @@ import type { DayDiff, LegacyImportOptions } from '@shared/importers'
 import type { AppData, IsoDate, LegacyImportResult, SapStatement } from '@shared/types'
 
 /** The tabs of the Import screen (the SAP check is its own screen, Check). */
-export type ImportSource = 'gfos' | 'sapBookings' | 'projectList' | 'excel'
+export type ImportSource = 'gfos' | 'sapStatements' | 'sapBookings' | 'projectList' | 'excel'
 
 /**
  * What was written last (shown as a note with "Open in Timesheet" while the

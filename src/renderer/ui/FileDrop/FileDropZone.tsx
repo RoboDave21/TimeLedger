@@ -4,10 +4,12 @@
  * (stronger when the file is right over it). A dropped file of another type,
  * or too many files, gets a quiet line below the card and nothing happens;
  * fitting files go to `onFiles`. Rules as plain data: @shared/util fileDrop.
+ * A place may add a way on to the "too many" line (`tooManyExtra`, given the
+ * refused files), e.g. Check pointing to the import of many statements.
  */
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react'
 import { FileDown, Info } from 'lucide-react'
-import { dropProblem, isFileDrag, type DropProblem } from '@shared/util'
+import { dropProblem, isFileDrag, MAX_DROPPED_FILES, type DropProblem } from '@shared/util'
 import { useT } from '@renderer/i18n'
 import { cx } from '../internal/cx'
 import { useFileDragActive } from './fileDragState'
@@ -18,6 +20,10 @@ export interface FileDropZoneProps {
   extensions: readonly string[]
   /** Several files at once. */
   multiple?: boolean
+  /** Most files one drop may hold when `multiple` (default: the shared limit of 20). */
+  max?: number
+  /** Added after the "too many files" line, with the refused files (a hint and a button). */
+  tooManyExtra?: (files: File[]) => ReactNode
   /** While busy (reading a file) the area takes nothing. */
   disabled?: boolean
   onFiles: (files: File[]) => void
@@ -28,6 +34,8 @@ export interface FileDropZoneProps {
 export function FileDropZone({
   extensions,
   multiple = false,
+  max,
+  tooManyExtra,
   disabled = false,
   onFiles,
   className,
@@ -38,6 +46,7 @@ export function FileDropZone({
   const active = dragging && !disabled
   const [over, setOver] = useState(false)
   const [problem, setProblem] = useState<DropProblem | null>(null)
+  const [refused, setRefused] = useState<File[]>([])
 
   // A new drag hides the last message; a drag that ended leaves no highlight.
   useEffect(() => {
@@ -64,10 +73,11 @@ export function FileDropZone({
     setOver(false)
     const files = [...event.dataTransfer.files]
     const found = dropProblem(
-      { extensions, multiple },
+      { extensions, multiple, max },
       files.map((f) => f.name)
     )
     setProblem(found)
+    setRefused(found ? files : [])
     if (!found) onFiles(files)
   }
 
@@ -92,7 +102,14 @@ export function FileDropZone({
       {problem && (
         <p className={styles.problem} role="status">
           <Info className={styles.problemIcon} aria-hidden />
-          {problem === 'tooMany' ? t('ui.fileDrop.tooMany') : t('ui.fileDrop.wrongType', { types })}
+          <span className={styles.problemText}>
+            {problem === 'wrongType'
+              ? t('ui.fileDrop.wrongType', { types })
+              : multiple
+                ? t('ui.fileDrop.tooManyMax', { count: max ?? MAX_DROPPED_FILES })
+                : t('ui.fileDrop.tooMany')}
+            {problem === 'tooMany' && tooManyExtra && <> {tooManyExtra(refused)}</>}
+          </span>
         </p>
       )}
     </div>

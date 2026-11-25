@@ -43,6 +43,13 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
   statements (`docs/features/sap-old-years-import.md`), keyed by month. Added after
   format version 2 shipped like `weekAllocations.json`: a folder without the file loads
   it as `{}`, damaged entries are dropped on load (`cleanSapBalances`), no version bump.
+  It is written only by Import > SAP-Zeitnachweise, in the same undo step as the
+  days and settings (undo takes it back too). Like every document it is saved through
+  `DOC_NAMES`, copied by the folder backups (`*.json`), part of the single-file backup
+  (export / import; an older backup without it loads as `{}`, checked in
+  `backupFile.test.ts`), replaced by "replace all data" and the demo reset (the demo
+  has none: `{}`), and the browser preview's stored data gets `{}` from the defaults
+  when it has none (`browserData.ts` `withDefaults`).
 - `settings.json` is **deep-merged** over the defaults: settings added in a later
   version get their default value. Arrays (e.g. `targetHcByWeekday`) are replaced as
   a whole, never merged element by element.

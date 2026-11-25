@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FILE_DROP_RULES } from '../importers/droppedFiles'
+import { FILE_DROP_RULES, MAX_SAP_STATEMENT_FILES } from '../importers/droppedFiles'
 import { MAX_DROPPED_FILES, dropProblem, fileExtension, isFileDrag } from './fileDrop'
 
 describe('fileExtension', () => {
@@ -35,6 +35,14 @@ describe('dropProblem', () => {
     const many = Array.from({ length: MAX_DROPPED_FILES + 1 }, (_, i) => `${i}.txt`)
     expect(dropProblem(textFiles, many)).toBe('tooMany')
     expect(dropProblem(textFiles, many.slice(1))).toBeNull()
+  })
+
+  it('takes a whole stack of statements for the import of old years', () => {
+    const { sapStatements } = FILE_DROP_RULES
+    const stack = Array.from({ length: MAX_SAP_STATEMENT_FILES }, (_, i) => `${i}.txt`)
+    expect(dropProblem(sapStatements, stack)).toBeNull()
+    expect(dropProblem(sapStatements, [...stack, 'one-more.txt'])).toBe('tooMany')
+    expect(dropProblem(sapStatements, ['2019-03.txt', 'Stunden.xlsx'])).toBe('wrongType')
   })
 })
 

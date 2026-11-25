@@ -3,6 +3,7 @@ import { legacyErrorMessage, sapStatementErrorMessage, type FileDropKind } from 
 import { DROP_CHANNELS } from '@shared/ipc'
 import { readLegacyExcelFile } from './legacyHandlers'
 import { readSapStatementFile } from './sapStatementHandlers'
+import { readSapStatementFiles } from './sapStatementsHandlers'
 import { readTextFiles } from './textFileHandlers'
 import { expectDroppedPaths } from './validate'
 
@@ -16,6 +17,9 @@ export function registerDropHandlers(): void {
     readSapStatementFile(
       checked(paths, 'sapStatement', sapStatementErrorMessage('unreadableFile'))[0]!
     )
+  )
+  ipcMain.handle(DROP_CHANNELS.sapStatements, (_event, paths: unknown) =>
+    readSapStatementFiles(checked(paths, 'sapStatements'))
   )
   ipcMain.handle(DROP_CHANNELS.textFiles, (_event, paths: unknown) =>
     readTextFiles(checked(paths, 'textFiles'))

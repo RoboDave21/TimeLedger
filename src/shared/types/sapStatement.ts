@@ -140,3 +140,13 @@ export interface SapStatementFile {
 
 /** Error codes of reading a statement file (sent across IPC, translated by the screen). */
 export type SapStatementReadErrorCode = 'unreadableFile'
+
+/**
+ * Many statements read at once (Import > SAP time statements): the parsed
+ * files, and the names of files that could not be read or hold no evaluation
+ * period (another text file in the folder). Never any file content.
+ */
+export interface SapStatementBatch {
+  files: SapStatementFile[]
+  unreadable: string[]
+}

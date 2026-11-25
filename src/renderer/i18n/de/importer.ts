@@ -5,6 +5,7 @@ export const importer: Messages['importer'] = {
   sourcesLabel: 'Was importieren',
   sources: {
     gfos: 'Zeiten aus GFOS',
+    sapStatements: 'SAP-Zeitnachweise',
     sapBookings: 'SAP-Buchungen',
     projectList: 'Projektliste',
     excel: 'Alte Excel-Arbeitsmappe'

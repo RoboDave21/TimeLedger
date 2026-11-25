@@ -22,7 +22,8 @@ export const ui: Messages['ui'] = {
     dropFile: 'Datei hier ablegen',
     dropFiles: 'Dateien hier ablegen',
     wrongType: 'Diese Datei passt hier nicht - erwartet: {types}.',
-    tooMany: 'Hier bitte nur eine Datei ablegen.'
+    tooMany: 'Hier bitte nur eine Datei ablegen.',
+    tooManyMax: 'Hier bitte höchstens {count} Dateien auf einmal ablegen.'
   },
   keys: { ctrl: 'Strg', shift: 'Umschalt' },
   save: {

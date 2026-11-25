@@ -7,9 +7,84 @@ times, whole days absent, public holidays, the flextime chain and the vacation
 account. Days that are already in TimeLedger are never changed, only compared.
 
 This document describes the **logic** (`src/shared/importers/sapImport/`, pure
-TypeScript, package P3a). The screen (Import > SAP-Zeitnachweise, sketches in
-`docs/design/old-years-import/`), storing and the undo step are added by P3b; the view
-"Prüfen > Gleitzeit und Urlaub" by P4.
+TypeScript, package P3a) and **the screen** (Import > SAP-Zeitnachweise, its storing
+and undo step, package P3b; sketches in `docs/design/old-years-import/`, section 1).
+The view "Prüfen > Gleitzeit und Urlaub" follows with P4.
+
+## The screen (Import > SAP-Zeitnachweise)
+
+The tab sits right after "Zeiten aus GFOS" (both are times: GFOS for the last 12
+months, the statements for the years before). It reads like the other import tabs:
+files, then a preview, then one button.
+
+1. **Entry card** "Alte Jahre aus SAP-Zeitnachweisen füllen": a short text,
+   **Dateien auswählen…** (several `.txt` in the dialog), **Ganzen Ordner auswählen…**
+   (every `.txt` file directly in that folder, not in subfolders) and dropping files
+   on the card (up to 400 at once, `FILE_DROP_RULES.sapStatements`). Below the card a
+   quiet line points to Prüfen for last month's statement. Files are read and parsed
+   **in the main process** like the Check's single statement (`readSapStatementFile`);
+   only the parsed statements cross to the screen, never the text, nothing is logged or
+   stored. A file that cannot be read or holds no evaluation period (another text file
+   in the folder) is only named ("... keine Zeitnachweise und bleiben weg: notes.txt");
+   if no file is a statement, the card says so. In the browser preview
+   (`npm run dev:web`) both buttons load fictitious statements of three old years
+   (`demo/demoSapHistory.ts`).
+2. **Preview** (planned on the current data with `planSapImport`, re-planned on every
+   change):
+   - the head "27 Zeitnachweise · Okt 2023 – Dez 2025" with **Andere Dateien
+     auswählen**, and one lead sentence: days to fill, days already in TimeLedger that
+     stay, and on how many percent of the days SAP calculates like the rules (whole
+     percent, rounded down, so a differing day never shows 100 %);
+   - the **year table** (read-only, tinted cells): year, the 12-month strip, days with
+     times, whole days absent, already in TimeLedger (left out when no day is),
+     skipped ("Februar fehlt · 4 vorläufige Tage"), and "Wie deine Regeln rechnen"
+     ("alle gleich" / "2 Tage anders **zeigen**" - the list of those days with the short
+     reason and the difference; for days already in TimeLedger "verglichen: 2 Tage
+     anders **in Prüfen ansehen**"); a total row ("98 % gleich · 5 Tage anders").
+     The **strip** has one square per month (12 places; months outside the statements
+     stay empty so the years line up; "ab Okt" / "bis Okt" names the edges): solid =
+     will be filled, half = partly in TimeLedger, outline = already in TimeLedger,
+     diagonal = with provisional days (skipped), dashed = no statement. Each square has
+     a tooltip ("Oktober 2023: wird gefüllt"); the legend below the table names the
+     forms that occur;
+   - a click on a year opens its **months**: the flextime step at the month boundary in
+     words ("Auszahlung 10 h · Zurücksetzen auf 40 h -43,91 h", "Februar 2025 fehlt
+     +7,52 h", "Nachberechnung laut SAP +7,02 h", "Keine Auszahlung"), in September
+     "Urlaubsanspruch 192,50 h" (+ "12,00 h laut SAP"), and a missing month as one row
+     "Kein Zeitnachweis - die Tage bleiben leer. Was SAP im Februar gerechnet hat, kommt
+     als eine Korrektur „Februar 2025 fehlt“ in den März.";
+   - **Was sonst passiert**: kinds of days (labels, whole days, holidays added /
+     removed), flextime (new start against the old one, the payout amounts and months
+     without payout written to Settings, corrections by reason, the junction
+     correction), vacation (the year start change said plainly - "beginnt künftig am
+     1. Sep statt am 1. Jän" -, carry-overs, extra credits "laut SAP", years with less,
+     protected years with differences), skipped (provisional, warnings, unknown labels
+     with their SAP text, days without a label, missing months, months in two files,
+     files that are no statements);
+   - the footer "Ein Schritt - mit Strg+Z rückgängig. Tage, die schon in TimeLedger
+     stehen, werden nie überschrieben." and **"<n> Tage übernehmen"**. When nothing
+     would change (e.g. the same files again) the lead says so and there is no button;
+     when no day is left to fill but other things change (SAP's monthly balances,
+     settings), the button is "Übernehmen".
+3. **Take over** (`importSapStatements`, `data/actions/sapImportActions.ts`): planned
+   again on the current data and applied with `applySapImport` as **one undo step**
+   "SAP-Zeitnachweise übernehmen" - days, holidays, flextime settings (start, payout
+   rows, months without payout), corrections, vacation (year start, carry-overs,
+   corrections) and `sapBalances.json`. A toast "532 Tage aus SAP-Zeitnachweisen
+   übernommen" with Rückgängig; the preview turns into a short done state with
+   "Oktober 2023 in der Stundenerfassung öffnen", "Prüfen öffnen" and "Weitere Dateien
+   auswählen". After undo the done state hides and the preview shows again (redo
+   brings it back): it is shown while the written days (or, without days, SAP's
+   balances) are current or in the undo history (`sapImportInEffect`).
+4. **Prüfen** takes one statement. Several files dropped there get, after the "only
+   one file" line, "Mehrere Monate oder alte Jahre? Unter Import › SAP-Zeitnachweise
+   übernimmst du ganze Jahre auf einmal." and **Zum Import**, which opens the tab and
+   reads the dropped files there (when they fit: `.txt`, at most 400).
+
+Stored texts (correction notes "Zurücksetzen auf 40 h", "Februar 2025 fehlt",
+"Nachberechnung laut SAP", "Angleich an bisherigen Startwert", vacation "laut SAP",
+holiday "Feiertag laut SAP (Betr)") come from the dictionaries in the language shown
+when taking over (`logic/sapImportText.ts` `sapImportTexts`).
 
 ## In plain language
 
@@ -143,3 +218,9 @@ vacation year; totals; the settings changes).
 | Apply | `apply.ts` |
 | Types | `types.ts` |
 | Tests (fictitious statements 2019-2020) | `plan.test.ts`, `flextime.test.ts`, `apply.test.ts`, `preview.test.ts`, `payoutRows.test.ts`, data `sapImportTestData.ts` |
+| Reading many files / a folder in main; drop channel | `main/ipc/sapStatementsHandlers.ts` (+ test), `main/ipc/dropHandlers.ts`, preload `openDroppedSapStatements` |
+| Store action (one undo step) | `renderer/data/actions/sapImportActions.ts` |
+| Screen | `renderer/features/importer/sapImport/*` (flow, entry, preview, table, year rows, month strip, "what else", done), state `state/sapImportUi.ts`, commands `useSapImportCommands.ts`, Check hint `sap/ManyStatementsHint.tsx` |
+| Screen logic (+ `sapImportLogic.test.ts`) | `logic/sapImportModel.ts` (strip, agreement, changes anything, in effect), `logic/sapImportText.ts` (cells, month step, stored notes), `logic/sapImportOther.ts` + `sapImportOtherParts.ts` ("Was sonst passiert") |
+| Texts | `renderer/i18n/*/sapImport.ts` |
+| Browser preview example (27 fictitious months 2023-2025) | `shared/demo/demoSapHistory.ts`, `demoHistoryDays.ts` (+ test) |

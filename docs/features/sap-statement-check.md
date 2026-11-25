@@ -317,8 +317,10 @@ the day".
 ## Drag and drop
 
 The same for every place that opens a file: Check (SAP time statement, one `.txt`),
-Import > SAP-Buchungen and Import > Projektliste (one or more `.txt` / `.xls`, at most
-20), Import > Alte Excel-Arbeitsmappe (one `.xlsx` / `.xlsm`). GFOS is pasted, not a
+Import > SAP-Zeitnachweise (many statements of old years, `.txt`, at most 400:
+`docs/features/sap-old-years-import.md`), Import > SAP-Buchungen and Import >
+Projektliste (one or more `.txt` / `.xls`, at most 20), Import > Alte
+Excel-Arbeitsmappe (one `.xlsx` / `.xlsm`). GFOS is pasted, not a
 file, so it takes no drop.
 
 - The entry card is the drop area (`FileDropZone`, `ui/FileDrop/`). While a file is
@@ -327,7 +329,11 @@ file, so it takes no drop.
   the frame gets stronger. While a file is being read the card takes nothing.
 - A file of another type ("Diese Datei passt hier nicht - erwartet: .txt.") or more
   files than the place takes ("Hier bitte nur eine Datei ablegen.") gives one quiet
-  line below the card; nothing is read. The next drag hides the line.
+  line below the card; nothing is read. The next drag hides the line. A place that
+  takes several files names its limit ("Hier bitte höchstens 20 Dateien auf einmal
+  ablegen."). On Check, several dropped files get "Mehrere Monate oder alte Jahre?
+  Unter Import › SAP-Zeitnachweise übernimmst du ganze Jahre auf einmal." and **Zum
+  Import**, which opens that tab with the dropped files.
 - A file dropped anywhere else (or on a screen without a drop area) does nothing: the
   window refuses it (`fileDragState.ts`, and main refuses any navigation away from the
   app, `window.ts`).

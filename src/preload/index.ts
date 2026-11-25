@@ -90,6 +90,8 @@ const api = {
     ipcRenderer.invoke(DROP_CHANNELS.legacyExcel, droppedPaths([file])),
   openDroppedSapStatement: (file: DroppedFile) =>
     ipcRenderer.invoke(DROP_CHANNELS.sapStatement, droppedPaths([file])),
+  openDroppedSapStatements: (files: DroppedFile[]) =>
+    ipcRenderer.invoke(DROP_CHANNELS.sapStatements, droppedPaths(files)),
   openDroppedTextFiles: (files: DroppedFile[]) =>
     ipcRenderer.invoke(DROP_CHANNELS.textFiles, droppedPaths(files))
 } as unknown as TimeLedgerApi

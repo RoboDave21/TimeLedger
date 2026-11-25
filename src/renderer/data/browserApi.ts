@@ -1,15 +1,21 @@
 import { todayIso } from '@shared/calendar'
-import { defaultAppData } from '@shared/defaults'
-import { createDemoData, demoLegacyImport, demoSapStatementText } from '@shared/demo'
-import { backupErrorMessage, parseSapStatement } from '@shared/importers'
-import { migrateDataToSubPositions, normalizeSubPositionSettings } from '@shared/projects'
+import {
+  createDemoData,
+  demoLegacyImport,
+  demoSapHistoryFiles,
+  demoSapStatementText
+} from '@shared/demo'
+import { parseSapStatement } from '@shared/importers'
+import { migrateDataToSubPositions } from '@shared/projects'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
-import { DATA_FORMAT_VERSION, type AppData, type UpdateState } from '@shared/types'
+import { DATA_FORMAT_VERSION, type AppData } from '@shared/types'
+import { noUpdates, parseBackup, withDefaults } from './browserData'
 import {
   downloadText,
   pickTextFile,
   pickTextFiles,
   readDroppedStatement,
+  readDroppedStatements,
   readDroppedTextFiles
 } from './browserFiles'
 
@@ -61,57 +67,9 @@ function persist(data: AppData): void {
   }
 }
 
-/**
- * Documents and time-rule settings added in later versions get their default
- * (the desktop app deep-merges all settings in main, see storage/normalize.ts).
- */
-function withDefaults(data: Partial<AppData>): AppData {
-  const defaults = defaultAppData(todayIso())
-  const merged = { ...defaults, ...data }
-  const settings = { ...defaults.settings, ...data.settings }
-  settings.timeRules = { ...defaults.settings.timeRules, ...settings.timeRules }
-  settings.flextime = { ...defaults.settings.flextime, ...settings.flextime }
-  settings.subPositions = normalizeSubPositionSettings(data.settings?.subPositions)
-  return { ...merged, settings }
-}
-
 /** Deep copy so the store never shares objects with the fake "disk". */
 function copy<T>(value: T): T {
   return structuredClone(value)
-}
-
-/** Minimal check of a backup file; the desktop app validates more thoroughly in main. */
-function parseBackup(text: string): AppData {
-  let file: { app?: unknown; formatVersion?: unknown; data?: Partial<AppData> } | null
-  try {
-    file = JSON.parse(text.replace(/^\uFEFF/, '')) as typeof file
-  } catch {
-    throw new Error(backupErrorMessage('notABackup'))
-  }
-  if (file?.app !== 'TimeLedger' || typeof file.data !== 'object' || file.data === null) {
-    throw new Error(backupErrorMessage('notABackup'))
-  }
-  if (typeof file.formatVersion !== 'number') throw new Error(backupErrorMessage('damaged'))
-  if (file.formatVersion > DATA_FORMAT_VERSION) {
-    throw new Error(backupErrorMessage('newerVersion'))
-  }
-  const data = withDefaults(file.data)
-  return file.formatVersion < 2 ? migrateDataToSubPositions(data) : data
-}
-
-/** The browser has no updates (Settings > Updates shows the category greyed). */
-function noUpdates(): UpdateState {
-  const off = { status: 'off' as const, version: '' }
-  return {
-    enabled: false,
-    app: off,
-    screen: off,
-    appVersion: 'preview',
-    screenVersion: '',
-    checking: false,
-    lastCheck: 0,
-    autoCheck: true
-  }
 }
 
 export function createBrowserApi(): TimeLedgerApi {
@@ -170,6 +128,12 @@ export function createBrowserApi(): TimeLedgerApi {
       fileName: 'Zeitnachweisliste-Beispiel.txt',
       statement: parseSapStatement(demoSapStatementText(todayIso()))
     }),
+    // Old years: no dialog either - fictitious statements of three old years, parsed like main does.
+    pickSapStatements: async () => ({ files: demoSapHistoryFiles(todayIso()), unreadable: [] }),
+    pickSapStatementFolder: async () => ({
+      files: demoSapHistoryFiles(todayIso()),
+      unreadable: []
+    }),
     // The browser's own file picker; decoded like main does.
     pickTextFiles: () => pickTextFiles('.txt,.xls,text/plain'),
     // Dropped files: read here and parsed like main does. The browser cannot read a
@@ -179,6 +143,7 @@ export function createBrowserApi(): TimeLedgerApi {
       fileName: file.name
     }),
     openDroppedSapStatement: (file) => readDroppedStatement(file),
+    openDroppedSapStatements: (files) => readDroppedStatements(files),
     openDroppedTextFiles: (files) => readDroppedTextFiles(files),
     // No window controls of our own in the browser.
     setWindowControlsColors: async () => undefined,

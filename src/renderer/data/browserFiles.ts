@@ -9,7 +9,7 @@ import {
   sapStatementErrorMessage
 } from '@shared/importers'
 import type { DroppedFile, PickedTextFile } from '@shared/ipc'
-import type { SapStatementFile } from '@shared/types'
+import type { SapStatementBatch, SapStatementFile } from '@shared/types'
 
 export function downloadText(fileName: string, content: string, mimeType: string): void {
   const url = URL.createObjectURL(new Blob([content], { type: mimeType }))
@@ -91,4 +91,19 @@ export async function readDroppedStatement(file: DroppedFile): Promise<SapStatem
     throw new Error(sapStatementErrorMessage('unreadableFile'))
   }
   return { fileName: file.name, statement: parseSapStatement(decodeStatementBytes(bytes)) }
+}
+
+/** Dropped statements of old years: a file that cannot be read or holds no period is only named (as main does). */
+export async function readDroppedStatements(files: DroppedFile[]): Promise<SapStatementBatch> {
+  const batch: SapStatementBatch = { files: [], unreadable: [] }
+  for (const file of files) {
+    try {
+      const read = await readDroppedStatement(file)
+      if (read.statement.periods.length > 0) batch.files.push(read)
+      else batch.unreadable.push(file.name)
+    } catch {
+      batch.unreadable.push(file.name)
+    }
+  }
+  return batch
 }

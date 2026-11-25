@@ -2,7 +2,8 @@
  * Entry of the SAP check: what it does, the privacy promise, "Choose text
  * file..." (in the browser preview "Load example"), a text field to paste
  * the statement instead, and the card takes a dropped .txt file. The pasted text stays in this component only
- * and is gone once checked.
+ * and is gone once checked. Several files dropped here point to Import > SAP
+ * time statements ("To Import" takes them along).
  */
 import { useState } from 'react'
 import { FileSearch } from 'lucide-react'
@@ -12,6 +13,7 @@ import { FILE_DROP_RULES } from '@shared/importers'
 import { Banner, Button, FileDropZone, TextArea } from '@renderer/ui'
 import { useImportUi } from '../state/importUi'
 import { useSapCommands } from '../useSapCommands'
+import { ManyStatementsHint } from './ManyStatementsHint'
 import styles from './Sap.module.css'
 
 export function SapEntry() {
@@ -29,6 +31,7 @@ export function SapEntry() {
         {...FILE_DROP_RULES.sapStatement}
         disabled={reading}
         onFiles={(files) => void commands.pickFile(files[0])}
+        tooManyExtra={(files) => <ManyStatementsHint files={files} />}
       >
         <section className={styles.entry} aria-labelledby="sap-entry-title">
           <FileSearch className={styles.entryIcon} aria-hidden />

@@ -6,11 +6,19 @@
  */
 import type { FileDropRule } from '../util/fileDrop'
 
-/** The places that open a file: SAP time statement, text lists (project lists, SAP bookings), old Excel workbook. */
-export type FileDropKind = 'sapStatement' | 'textFiles' | 'legacyExcel'
+/**
+ * The places that open a file: SAP time statement (Check), many SAP time
+ * statements (Import > SAP time statements), text lists (project lists, SAP
+ * bookings), old Excel workbook.
+ */
+export type FileDropKind = 'sapStatement' | 'sapStatements' | 'textFiles' | 'legacyExcel'
+
+/** Old years come as one statement per month: some 110 files for nine years; room for more. */
+export const MAX_SAP_STATEMENT_FILES = 400
 
 export const FILE_DROP_RULES: Record<FileDropKind, FileDropRule> = {
   sapStatement: { extensions: ['txt'], multiple: false },
+  sapStatements: { extensions: ['txt'], multiple: true, max: MAX_SAP_STATEMENT_FILES },
   textFiles: { extensions: ['txt', 'xls'], multiple: true },
   legacyExcel: { extensions: ['xlsx', 'xlsm'], multiple: false }
 }

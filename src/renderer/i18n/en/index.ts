@@ -11,6 +11,7 @@ import { projectList } from './projectList'
 import { projects } from './projects'
 import { sapBookings } from './sapBookings'
 import { sapCheck } from './sapCheck'
+import { sapImport } from './sapImport'
 import { settings } from './settings'
 import { subPositions } from './subPositions'
 import { bookingColumns, categories, days, errors, holidays, undo } from './domain'
@@ -44,5 +45,6 @@ export const en = {
   projectList,
   sapBookings,
   sapCheck,
+  sapImport,
   updates
 }

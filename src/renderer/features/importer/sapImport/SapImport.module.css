@@ -1,0 +1,331 @@
+/*
+ * Import > SAP time statements: entry card, preview head and lead sentence,
+ * the read-only year table with its month strip, "What else happens", the
+ * footer and the done state. Entry and summary rows share excel/Excel.module.css.
+ */
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.checkLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- Preview head ---- */
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.headTitle {
+  margin: 0 auto 0 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.lead {
+  margin: 0;
+}
+
+/* ---- Year table (read-only: tinted cells) ---- */
+
+.card {
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-hairline);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.table th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  background: var(--color-surface-muted);
+  vertical-align: bottom;
+}
+
+.table td {
+  background: var(--color-surface-readonly);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+/* Count columns: the header wraps onto two lines ("Ganze Tage / abwesend"), the numbers stay narrow. */
+.table th.num {
+  width: 5.5rem;
+  white-space: normal;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Text columns wrap at narrow widths, but not into slivers. */
+.textCol {
+  min-width: 8rem;
+}
+
+.yearCell {
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  color: var(--color-accent-fg);
+}
+
+.toggle:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.chevron {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--color-text-subtle);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent-fg);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.subtle {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.monthRow td {
+  font-size: var(--text-sm);
+}
+
+.monthName {
+  padding-left: calc(var(--space-3) + var(--icon-sm) + var(--space-1)) !important;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.missingText {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.totalRow td {
+  font-weight: var(--weight-semibold);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.diffList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 0 0 calc(var(--icon-sm) + var(--space-1));
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.diffDay {
+  display: inline-block;
+  min-width: 7.5rem;
+  color: var(--color-text-muted);
+}
+
+/* ---- Month strip ---- */
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+/* Twelve fixed places; "from Oct" / "to Oct" sits in the empty places when there is room. */
+.cells {
+  display: inline-grid;
+  grid-template-columns: repeat(12, 13px);
+  align-items: center;
+  gap: 3px;
+}
+
+.edgeBefore {
+  justify-self: end;
+  padding-right: var(--space-1);
+}
+
+.edgeAfter {
+  justify-self: start;
+  padding-left: var(--space-1);
+}
+
+.cell {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+}
+
+.filled {
+  background: var(--color-text-muted);
+}
+
+.existing {
+  border: 1.5px solid var(--color-text-muted);
+}
+
+.mixed {
+  border: 1.5px solid var(--color-text-muted);
+  background: linear-gradient(90deg, var(--color-text-muted) 50%, transparent 50%);
+}
+
+.provisional {
+  border: 1.5px solid var(--color-text-muted);
+  background: linear-gradient(
+    135deg,
+    var(--color-text-muted) 45%,
+    var(--color-surface) 45% 60%,
+    transparent 60%
+  );
+}
+
+.missing {
+  border: 1.5px dashed var(--color-text-subtle);
+}
+
+.edge {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+/* ---- Footer and done state ---- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.footerNote {
+  margin: 0 auto 0 0;
+  color: var(--color-text-muted);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.doneTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.doneIcon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--color-success-fg);
+}

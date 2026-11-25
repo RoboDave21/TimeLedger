@@ -25,6 +25,7 @@ export interface PickedTextFile {
 /** Renderer -> main (invoke): read dropped files by their paths (string[]). */
 export const DROP_CHANNELS: Record<FileDropKind, string> = {
   sapStatement: 'timeledger:drop:sap-statement',
+  sapStatements: 'timeledger:drop:sap-statements',
   textFiles: 'timeledger:drop:text-files',
   legacyExcel: 'timeledger:drop:legacy-excel'
 }

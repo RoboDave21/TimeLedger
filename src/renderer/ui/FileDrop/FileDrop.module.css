@@ -49,6 +49,10 @@
   font-size: var(--text-sm);
 }
 
+.problemText {
+  min-width: 0;
+}
+
 .problemIcon {
   flex: none;
   width: var(--space-4);

@@ -11,6 +11,8 @@ export interface FileDropRule {
   extensions: readonly string[]
   /** Several files at once (as the open dialog allows). */
   multiple: boolean
+  /** Most files one drop may hold when `multiple` (default MAX_DROPPED_FILES). */
+  max?: number
 }
 
 /** More files than this in one drop is not a sensible import. */
@@ -29,7 +31,7 @@ export function fileExtension(name: string): string {
 /** null when the dropped names fit the rule, else what is wrong (nothing is read then). */
 export function dropProblem(rule: FileDropRule, names: readonly string[]): DropProblem | null {
   if (names.length === 0) return 'wrongType'
-  if (names.length > (rule.multiple ? MAX_DROPPED_FILES : 1)) return 'tooMany'
+  if (names.length > (rule.multiple ? (rule.max ?? MAX_DROPPED_FILES) : 1)) return 'tooMany'
   const fits = names.every((n) => rule.extensions.includes(fileExtension(n)))
   return fits ? null : 'wrongType'
 }

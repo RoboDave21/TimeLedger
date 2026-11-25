@@ -3,6 +3,7 @@ import type {
   DocName,
   DocTypes,
   LegacyImportResult,
+  SapStatementBatch,
   SapStatementFile,
   UpdatePrefsPatch,
   UpdateState,
@@ -71,6 +72,13 @@ export interface TimeLedgerApi {
    * Returns only the parsed result (no name, no personnel number); stores nothing.
    */
   pickSapStatement(): Promise<SapStatementFile | null>
+  /**
+   * Import of old years: open dialog for many statements (several files), or
+   * for a folder (its `.txt` files, not subfolders). Read and parsed in main
+   * like pickSapStatement; only the parsed results cross. null = cancelled.
+   */
+  pickSapStatements(): Promise<SapStatementBatch | null>
+  pickSapStatementFolder(): Promise<SapStatementBatch | null>
 
   /**
    * Open dialog for one or more text files (e.g. project lists), read and
@@ -85,6 +93,7 @@ export interface TimeLedgerApi {
    */
   openDroppedLegacyExcel(file: DroppedFile): Promise<LegacyImportResult>
   openDroppedSapStatement(file: DroppedFile): Promise<SapStatementFile>
+  openDroppedSapStatements(files: DroppedFile[]): Promise<SapStatementBatch>
   openDroppedTextFiles(files: DroppedFile[]): Promise<PickedTextFile[]>
 
   /**
@@ -152,6 +161,7 @@ export type ApiEventMethod =
   | 'reportScreenReady'
   | 'openDroppedLegacyExcel'
   | 'openDroppedSapStatement'
+  | 'openDroppedSapStatements'
   | 'openDroppedTextFiles'
 
 /** API members that are request/response calls via ipcRenderer.invoke. */
@@ -206,6 +216,8 @@ export const API_METHODS: ApiInvokeMethod[] = [
   'saveTextFile',
   'pickLegacyExcel',
   'pickSapStatement',
+  'pickSapStatements',
+  'pickSapStatementFolder',
   'pickTextFiles',
   'setWindowControlsColors',
   'getUpdateState',

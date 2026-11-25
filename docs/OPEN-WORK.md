@@ -239,7 +239,8 @@ Status: P1 done 2026-11-25 (new kinds; whole-day training stored as `absence.typ
 short-time work as `'shortTime'`). P2 done 2026-11-25 (SAP mark + reasons,
 `src/shared/rules/creditReason.ts`; core-time hint stored as `workedOverrideCoreTimeHc`). P3a done 2026-11-25 (`src/shared/importers/sapImport/`,
 `planSapImport` / `applySapImport`, new file `sapBalances.json`; days from the old flextime start on
-are never filled - so a month added later is only compared).
+are never filled - so a month added later is only compared). P3b done 2026-11-25
+(tab Import > SAP-Zeitnachweise; not yet tried with real files in the real window).
 
 ### 7. SAP bookings of old years (owner asked 2026-11-25) - package P5, after P3b
 

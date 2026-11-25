@@ -4,7 +4,12 @@ import type {
   PickedTextFile,
   WindowControlsColors
 } from '@shared/ipc'
-import type { AppData, LegacyImportResult, SapStatementFile } from '@shared/types'
+import type {
+  AppData,
+  LegacyImportResult,
+  SapStatementBatch,
+  SapStatementFile
+} from '@shared/types'
 import { flushNow } from '../persistence'
 import { useAppStore } from '../store'
 import { reloadFromDisk, storeApi } from './dataActions'
@@ -70,6 +75,23 @@ export function pickLegacyExcel(): Promise<LegacyImportResult | null> {
 /** File dialog + parse of the SAP time statement (browser preview: the fictitious example). */
 export function pickSapStatement(): Promise<SapStatementFile | null> {
   return storeApi().pickSapStatement()
+}
+
+/**
+ * Import of old years: many statements chosen in the dialog, or every `.txt`
+ * file of a folder, parsed in main (browser preview: the fictitious example).
+ */
+export function pickSapStatements(): Promise<SapStatementBatch | null> {
+  return storeApi().pickSapStatements()
+}
+
+export function pickSapStatementFolder(): Promise<SapStatementBatch | null> {
+  return storeApi().pickSapStatementFolder()
+}
+
+/** Dropped statements of old years, read and parsed like pickSapStatements. */
+export function openDroppedSapStatements(files: DroppedFile[]): Promise<SapStatementBatch> {
+  return storeApi().openDroppedSapStatements(files)
 }
 
 /** Open dialog for text files such as project lists, decoded. null = cancelled. */
