@@ -80,8 +80,14 @@ runs the installed app (0.3.0). Its data folder is the default
 older, unused copy. The desktop test shortcut keeps its own copy in `.dev-data`.
 Verified in the installed app: the check and automatic **installer** updates
 (0.2.2 -> 0.2.3, 0.2.3 -> 0.3.0). **0.4.0 released 2026-11-25** (first with the
-new rule; also old years from SAP statements, drop files) - not yet confirmed in
-the installed app (0.3.1 never confirmed either): **every
+new rule; also old years from SAP statements, drop files) - **confirmed at home**:
+installer update 0.3.1 -> 0.4.0, then `start: program 0.4.0 (fingerprint ...)` and
+`installer: the program part is the same ...: no installer download`. **Work PC:**
+the check works, but the company network resets the installer download
+(`net::ERR_CONNECTION_RESET` within half a second, every try; a browser download
+arrived damaged - NSIS integrity error). Not a TimeLedger bug; the owner asks IT.
+Do not build ways around the company's filter. Whether the small screen-files zip
+gets through there is unknown. **Every
 release carries the installer and is "latest"**; the app compares its program
 fingerprint (`out/installer-hash.txt`) with the newest release's and downloads the
 installer only when it differs, otherwise only screen files (`needsHash`). 0.3.x
