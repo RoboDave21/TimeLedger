@@ -13,7 +13,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { AbsenceByKind } from '@shared/rules'
 import type { Hc } from '@shared/types'
 import { goTo } from '@renderer/app/navStore'
-import { HoursValue, UncreditedLink } from '@renderer/common'
+import { HoursValue, SapDiffLink, UncreditedLink } from '@renderer/common'
 import { useFormat, useT, type MessageKey } from '@renderer/i18n'
 import { Tooltip } from '@renderer/ui'
 import type { InsightsModel } from '../logic/insightsModel'
@@ -191,6 +191,12 @@ export function Figures({ model, period }: { model: InsightsModel; period: Insig
         <UncreditedLink
           layout="inline"
           summary={model.uncredited}
+          periodLabel={periodTitle(fmt, period)}
+          onOpenDay={(date) => goTo('timesheet', { date, from: 'insights' })}
+        />
+        <SapDiffLink
+          layout="inline"
+          summary={model.sapDiffs}
           periodLabel={periodTitle(fmt, period)}
           onOpenDay={(date) => goTo('timesheet', { date, from: 'insights' })}
         />

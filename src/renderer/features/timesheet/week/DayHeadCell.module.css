@@ -15,7 +15,8 @@
 }
 
 /*
- * A day of the neighbouring month adds the month ("Mo 28. Sep"). In a narrow
+ * A day of the neighbouring month adds the month ("Mo 28. Sep"), a day with
+ * SAP's value the wider "SAP" mark. In a narrow
  * column the parts that do not fit (icons, then the weekday) wrap onto a
  * second line that is clipped, so the date and month always stay and nothing
  * runs into the next day. Reversed direction with `order`: the month is

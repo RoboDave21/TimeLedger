@@ -255,3 +255,38 @@ business trip, like home office today.
 - **Day menu:** "switch all work intervals" offers Office, Home office, Business
   trip, Training; passive travel time stays as it is when switching (it says how he
   travelled, not where he worked).
+
+## 2026-11-25 - Days with SAP's value say why SAP credited differently
+
+Decision (owner, old-years sketches section 2, variant A): for the past SAP's
+credited value is binding, but every day that keeps it where it differs from the
+rules is marked and names the reason in plain words, and can be reset.
+
+- **One reason search for everything.** The rule variants of the SAP history
+  analysis (`sapHistory/dayRules.ts`) moved to `rules/creditReason.ts` and now work
+  on a day's intervals (a statement day's stampings become intervals first, as
+  before). The analysis, the SAP check and the Timesheet use the same code, so the
+  command and the app can never name different reasons. The analysis only counts the
+  reason's kind; its test results are unchanged.
+- **Figures, not a label.** The search returns what the sentence needs (the frame
+  edge and the minutes cut there by SAP and by the rules; both break deductions; the
+  core-time hours), so "nicht / weniger / mehr gestrichen" and "30 min statt 15 min"
+  come from the same result.
+- **A moved frame edge by halving**, not by trying every minute: credited time never
+  falls when the frame grows (the break rule only takes off up to the time beyond
+  6 h), so the first matching edge is found in about ten computations instead of up
+  to 480. Needed because the month panel and Insights explain every such day of a
+  period on each edit. Same existence result as the old loop; when two neighbouring
+  minutes both lie within 0,01 h, the closer one is taken (exactly 20 min, not 21).
+- **"No gap counts as a break" is tried last.** A short break that SAP ignored
+  (30 min deducted where the rules deduct 15) was not among the analysis variants.
+  Tried before the moved edges it took a day of the analysis tests that a moved frame
+  end explains, so it comes after them; this keeps the analysis results and only
+  turns former "other" days into "break".
+- **Only core time is stored.** It cannot be computed from the rules (SAP's
+  core-time violation is only in the statement), so "SAP-Wert übernehmen" keeps it on
+  the day (`workedOverrideCoreTimeHc`) when it is the reason. Everything else is
+  computed live from the current rules, so a changed rule changes the sentence and
+  nothing stale is kept.
+- **Old Excel values are not marked**: they mean "the old workbook had this value",
+  with no statement behind it to explain.

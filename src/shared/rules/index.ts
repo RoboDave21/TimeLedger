@@ -47,3 +47,5 @@ export {
 export type { VacationSummary } from './vacation'
 export { planAbsenceRange, hasWorkEntries } from './absenceRange'
 export type { AbsenceRangePlan } from './absenceRange'
+export { findCreditReason, creditedOf, creditedWith, REASON_TOLERANCE_HC } from './creditReason'
+export type { CreditReason, CreditReasonInput } from './creditReason'

@@ -8,7 +8,9 @@
  * "Vacation", ...). Small icons: a warning for broken clock times, a note,
  * and one quiet rule mark (logic/dayMark.ts): a cup when the break rule
  * deducted time, a clock when time outside the frame was not credited or the
- * core time was not covered; its tooltip has one line per item. Hover shows the day's details; click opens the day panel (a working
+ * core time was not covered; its tooltip has one line per item. A day that
+ * keeps SAP's value where it differs from the rules shows the quiet "SAP"
+ * mark instead (logic/sapMark.ts: rules, SAP, reason). Hover shows the day's details; click opens the day panel (a working
  * day without times gets a first interval line right away); right-click opens
  * the day menu (office / home office, absences). A day of the neighbouring
  * month (split week) works the same; its title adds the month ("30 Sep") and
@@ -20,8 +22,8 @@ import { Clock3, Coffee, StickyNote, TriangleAlert } from 'lucide-react'
 import { parseIsoDate } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate, TimeRules } from '@shared/types'
-import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
-import { setIntervals } from '@renderer/data'
+import { HoursValue, PROJECT_OTHER_COLOR, SapMark } from '@renderer/common'
+import { setIntervals, useSapDifference } from '@renderer/data'
 import { holidayDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, SplitBar, Tooltip } from '@renderer/ui'
 import { ABSENCE_KIND, absenceLabel, dayBadges } from '../logic/dayKinds'
@@ -29,6 +31,7 @@ import { dayChoiceOf } from '../logic/dayChoice'
 import { dayDetailLines, dayOvertimeHc, dayProblems } from '../logic/dayTexts'
 import { newInterval } from '../logic/intervals'
 import { dayMark } from '../logic/dayMark'
+import { sapMarkLines } from '../logic/sapMark'
 import { dayName } from '../logic/weekLabel'
 import { openDayPanel } from '../state/timesheetUi'
 import { useTimesheetMenu } from '../state/TimesheetMenuProvider'
@@ -75,8 +78,11 @@ export function DayHeadCell(props: DayHeadCellProps) {
   const belongs = otherMonth
     ? [t('timesheet.dayHead.otherMonth', { month: fmt.monthName(month) })]
     : []
-  const lines = [...belongs, ...dayDetailLines(lang, d, entry, rules)]
-  const mark = dayMark(lang, d, rules, entry?.intervals ?? [])
+  const sapDiff = useSapDifference(d)
+  const lines = [...belongs, ...dayDetailLines(lang, d, entry, rules, sapDiff)]
+  // One mark per day: SAP's value counts, so its mark replaces the rule mark.
+  const ruleMark = dayMark(lang, d, rules, entry?.intervals ?? [])
+  const mark = sapDiff ? { icon: 'sap' as const, lines: sapMarkLines(lang, sapDiff) } : ruleMark
   const MarkIcon = mark?.icon === 'break' ? Coffee : Clock3
   const overtime = dayOvertimeHc(d)
   const open = (): void => {
@@ -124,7 +130,13 @@ export function DayHeadCell(props: DayHeadCellProps) {
             details: lines.join('. ')
           })}
         >
-          <span className={cx(styles.lineTitle, cell.titleLine, otherMonth && cell.titleFit)}>
+          <span
+            className={cx(
+              styles.lineTitle,
+              cell.titleLine,
+              (otherMonth || sapDiff) && cell.titleFit
+            )}
+          >
             {problems.length > 0 && <TriangleAlert size={13} className={cell.warn} aria-hidden />}
             {mark && (
               <Tooltip
@@ -143,7 +155,7 @@ export function DayHeadCell(props: DayHeadCellProps) {
                   onMouseEnter={() => setOnIcon(true)}
                   onMouseLeave={() => setOnIcon(false)}
                 >
-                  <MarkIcon size={12} aria-hidden />
+                  {mark.icon === 'sap' ? <SapMark /> : <MarkIcon size={12} aria-hidden />}
                 </span>
               </Tooltip>
             )}

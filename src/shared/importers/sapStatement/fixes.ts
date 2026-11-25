@@ -92,7 +92,12 @@ export function takeAbsenceEntry(
   type: AbsenceType
 ): DayEntry {
   const base = entry ?? { date, intervals: [], allocations: [] }
-  const { workedOverrideHc: _settled, workedOverrideSource: _source, ...rest } = base
+  const {
+    workedOverrideHc: _settled,
+    workedOverrideSource: _source,
+    workedOverrideCoreTimeHc: _coreTime,
+    ...rest
+  } = base
   return { ...rest, absence: { type } }
 }
 

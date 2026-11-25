@@ -1,3 +1,4 @@
+import type { CreditReason } from '../../rules/creditReason'
 import type {
   AbsenceType,
   ClockMinutes,
@@ -52,13 +53,16 @@ export type DayDiff =
   /** SAP shows figures for a day the app has nothing for. */
   | { kind: 'emptyInApp' }
   | { kind: 'dayKind'; sap: DayKindName; app: DayKindName; sapLabel?: string }
-  | { kind: 'credited'; appHc: Hc; sapHc: Hc }
+  /**
+   * The credited time differs. `reason`: why SAP credited differently, found by
+   * the rule variants (`rules/creditReason.ts`); only on a day whose clock
+   * times agree and that has no taken-over value.
+   */
+  | { kind: 'credited'; appHc: Hc; sapHc: Hc; reason?: CreditReason }
   | { kind: 'flextime'; appHc: Hc; sapHc: Hc; transferHc: Hc }
   | { kind: 'target'; appHc: Hc; sapHc: Hc }
   /** SAP reduced the flextime by its core-time violation of that day. */
   | { kind: 'coreTime'; hc: Hc }
-  /** Next to `credited`: the frame time cuts a different amount (explains the gap). */
-  | { kind: 'frameCut'; appHc: Hc; sapHc: Hc }
 
 /** The new kind of one interval (same start and end in SAP and TimeLedger). */
 export interface KindChange {
@@ -71,7 +75,12 @@ export interface KindChange {
 export type DayFix =
   | { kind: 'takeTimes'; intervals: TimeInterval[] }
   /** Stores workedOverrideHc so the app credits what SAP credits. */
-  | { kind: 'takeValue'; workedHc: Hc }
+  | {
+      kind: 'takeValue'
+      workedHc: Hc
+      /** SAP's core-time violation, kept with the value when it explains the gap. */
+      coreTimeHc?: Hc
+    }
   /** Only the kind differs (same times, same credited time): change only the kinds. */
   | { kind: 'takeKinds'; changes: KindChange[] }
   /** SAP shows a whole-day absence, TimeLedger none or another one (and no clock times). */

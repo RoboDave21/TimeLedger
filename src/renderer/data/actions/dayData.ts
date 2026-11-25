@@ -28,7 +28,7 @@ export function sortIntervals(intervals: TimeInterval[]): TimeInterval[] {
 
 /**
  * Removes undefined optional fields so stored JSON stays clean and comparisons
- * work; a taken-over value's source goes with the value.
+ * work; a taken-over value's source (and core-time hint) goes with the value.
  */
 export function cleanDay(entry: DayEntry): DayEntry {
   const out: DayEntry = {
@@ -42,6 +42,8 @@ export function cleanDay(entry: DayEntry): DayEntry {
     // The source only means something next to a value.
     if (entry.workedOverrideSource !== undefined)
       out.workedOverrideSource = entry.workedOverrideSource
+    if (entry.workedOverrideCoreTimeHc !== undefined)
+      out.workedOverrideCoreTimeHc = entry.workedOverrideCoreTimeHc
   }
   if (entry.note !== undefined && entry.note !== '') out.note = entry.note
   return out

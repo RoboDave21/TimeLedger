@@ -42,6 +42,15 @@ describe('who sets the source', () => {
     expect(entry()?.workedOverrideSource).toBeUndefined()
   })
 
+  it('keeps SAP’s core-time violation with the value; reset and cleaning remove it', () => {
+    takeSapValue(DAY, 782, 18)
+    expect(entry()).toMatchObject({ workedOverrideHc: 782, workedOverrideCoreTimeHc: 18 })
+    setWorkedOverride(DAY, undefined)
+    expect(entry()).toBeUndefined()
+    const lonely: DayEntry = { ...dayEntry(DAY, []), workedOverrideCoreTimeHc: 18 }
+    expect(cleanDay(lonely).workedOverrideCoreTimeHc).toBeUndefined()
+  })
+
   it('a value set by hand has no known source', () => {
     takeSapValue(DAY, 800)
     setWorkedOverride(DAY, 700)

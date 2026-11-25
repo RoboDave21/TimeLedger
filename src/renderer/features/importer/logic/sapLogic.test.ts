@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DayCheck, PeriodCheck } from '@shared/importers'
 import { sapPeriodModel } from './sapModel'
-import { daySentences, diffText, kindOnlyText } from './sapText'
+import { daySentences, diffSentences, diffText, kindOnlyText } from './sapText'
 
 describe('SAP check sentences', () => {
   it('says how much SAP credited, in both languages', () => {
@@ -31,12 +31,32 @@ describe('SAP check sentences', () => {
     )
   })
 
-  it('explains a credited gap with the frame cut of both sides', () => {
-    const diff = { kind: 'frameCut', appHc: 13, sapHc: 24 } as const
-    expect(diffText('de', diff)).toBe(
-      'Außerhalb der Rahmenzeit streicht SAP 0,24 h, TimeLedger 0,13 h'
+  it('names the reason of a credited gap as a second, quieter sentence', () => {
+    const reason = { kind: 'frameEnd', edge: 1140, sapCutMin: 0, rulesCutMin: 24 } as const
+    const diff = { kind: 'credited', appHc: 1153, sapHc: 1193, reason } as const
+    expect(diffSentences('de', diff)).toEqual([
+      { text: 'SAP hat 0,40 h mehr angerechnet' },
+      {
+        text: 'Grund: SAP hat nach 19:00 nicht gestrichen - deine Regeln streichen 24 min',
+        reason: true
+      }
+    ])
+    const brk = { kind: 'break', sapMin: 30, rulesMin: 15 } as const
+    expect(diffSentences('en', { ...diff, sapHc: 1128, reason: brk })[1]!.text).toBe(
+      'Reason: SAP deducted a 30 min break, the rules only 15 min'
     )
-    expect(diffText('en', diff)).toBe('Outside the frame time SAP cuts 0.24 h, TimeLedger 0.13 h')
+  })
+
+  it('does not name SAP core time twice when it is the reason', () => {
+    const reason = { kind: 'coreTime', hc: 18 } as const
+    const day = {
+      diffs: [{ kind: 'credited', appHc: 800, sapHc: 782, reason }],
+      coreViolationHc: 18
+    } as unknown as DayCheck
+    expect(daySentences('de', day)).toEqual([
+      'SAP hat 0,18 h weniger angerechnet',
+      'Grund: SAP hat 0,18 h wegen einer Kernzeitverletzung abgezogen'
+    ])
   })
 
   it('says in one line which kinds differ on a kind-only day', () => {

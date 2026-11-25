@@ -12,6 +12,7 @@ export {
   useDayContext,
   useDayEntry,
   useDayComputed,
+  useSapDifference,
   useRangeComputed,
   useWeekComputed
 } from './useDayHooks'

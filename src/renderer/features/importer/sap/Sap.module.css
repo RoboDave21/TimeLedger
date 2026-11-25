@@ -178,6 +178,20 @@
   text-decoration-color: var(--color-text-subtle);
 }
 
+/* "Reason: SAP did not cut after 19:00 - ...": the quieter second sentence. */
+.reason {
+  color: var(--color-text-muted);
+}
+
+/* "[SAP] SAP value applies, can be reset in the day" next to "Agrees now". */
+.sapValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .rowActions {
   display: flex;
   align-items: center;

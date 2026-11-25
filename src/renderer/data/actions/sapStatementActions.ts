@@ -58,12 +58,22 @@ export function takeSapAbsences(days: { date: IsoDate; type: AbsenceType }[]): b
   return entries.length > 0 && applyDayEntries(entries, label)
 }
 
-/** Stores the worked hours that make the app credit what SAP credits (workedOverrideHc). */
-export function takeSapValue(date: IsoDate, workedHc: Hc): boolean {
+/**
+ * Stores the worked hours that make the app credit what SAP credits
+ * (workedOverrideHc), and SAP's core-time violation when it explains the gap
+ * (the day then names it as the reason).
+ */
+export function takeSapValue(date: IsoDate, workedHc: Hc, coreTimeHc?: Hc): boolean {
   assertHc(workedHc, 'Worked hours')
+  if (coreTimeHc !== undefined) assertHc(coreTimeHc, 'Core-time violation')
   return updateDay(
     date,
-    (e) => ({ ...e, workedOverrideHc: workedHc, workedOverrideSource: 'sapStatement' }),
+    (e) => ({
+      ...e,
+      workedOverrideHc: workedHc,
+      workedOverrideSource: 'sapStatement',
+      workedOverrideCoreTimeHc: coreTimeHc
+    }),
     'sapTakeValue'
   )
 }

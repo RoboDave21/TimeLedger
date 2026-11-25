@@ -136,8 +136,7 @@ export const sapCheck = {
     transferNote: '(not counting the transfer of {hours} h on this day)',
     target: 'Target: {sap} h in SAP, {app} h in TimeLedger',
     coreTime: 'SAP deducted {hours} h for a core-time violation',
-    coreViolation: 'SAP lists a core-time violation of {hours} h on this day',
-    frameCut: 'Outside the frame time SAP cuts {sap} h, TimeLedger {app} h'
+    coreViolation: 'SAP lists a core-time violation of {hours} h on this day'
   },
   kinds: {
     work: 'working day',

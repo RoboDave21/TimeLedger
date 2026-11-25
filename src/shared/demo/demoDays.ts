@@ -1,6 +1,7 @@
 import { addDays, eachDay, weekdayIndex } from '../calendar/dates'
 import { mondayOf } from '../calendar/isoWeek'
 import type { DayEntry, Holiday, IsoDate, TimeInterval } from '../types'
+import { SAP_VALUE_DAYS, SPECIAL_DAYS } from './demoSpecialDays'
 import type { Rng } from './rng'
 
 /**
@@ -69,41 +70,6 @@ const BUSINESS_TRIP_DAY: TimeInterval[] = [
   { start: 16 * 60 + 50, end: 18 * 60 + 10, kind: 'passiveTravel' }
 ]
 
-/**
- * Days that show the "Uncredited time" collection and the core-time hint:
- * work before 06:45 / after 19:00, and a long lunch that leaves 13:30-13:52
- * of the core time open. Offsets in days before today (the next Mon-Thu that
- * is still free is used).
- */
-const SPECIAL_DAYS: { offset: number; intervals: TimeInterval[] }[] = [
-  {
-    offset: -5,
-    intervals: [interval(8 * 60 + 15, 12 * 60, false), interval(12 * 60 + 30, 19 * 60 + 25, false)]
-  },
-  {
-    offset: -8,
-    intervals: [
-      interval(7 * 60 + 40, 11 * 60 + 45, false),
-      interval(13 * 60 + 52, 16 * 60 + 40, false)
-    ]
-  },
-  {
-    offset: -12,
-    intervals: [
-      interval(6 * 60 + 20, 11 * 60 + 45, false),
-      interval(12 * 60 + 15, 16 * 60 + 10, false)
-    ]
-  },
-  {
-    offset: -26,
-    intervals: [
-      interval(6 * 60 + 35, 11 * 60 + 30, false),
-      interval(12 * 60, 16 * 60, false),
-      interval(17 * 60 + 30, 19 * 60 + 40, true)
-    ]
-  }
-]
-
 const NOTES = [
   'Site visit Plant Alpha',
   'Workshop with supplier',
@@ -143,6 +109,15 @@ export function demoDays(today: IsoDate, holidays: Map<IsoDate, Holiday>, rng: R
     taken.add(date)
     special.set(date, s.intervals)
   }
+  const sapValues = new Map<IsoDate, number>()
+  for (const s of SAP_VALUE_DAYS) {
+    let date = firstWorkdayFrom(addDays(today, s.offset), true)
+    while (taken.has(date)) date = firstWorkdayFrom(addDays(date, 1), true)
+    if (date > yesterday) continue
+    taken.add(date)
+    special.set(date, s.intervals)
+    sapValues.set(date, s.sapHc)
+  }
 
   const entries: DayEntry[] = []
   const workDates: IsoDate[] = []
@@ -169,6 +144,11 @@ export function demoDays(today: IsoDate, holidays: Map<IsoDate, Holiday>, rng: R
         date,
         intervals: intervals.map((iv) => ({ ...iv })),
         allocations: []
+      }
+      const sapHc = sapValues.get(date)
+      if (sapHc !== undefined) {
+        entry.workedOverrideHc = sapHc
+        entry.workedOverrideSource = 'sapStatement'
       }
       if (date === doctorDay) entry.note = 'Doctor appointment in the morning'
       else if (rng.chance(0.06)) entry.note = NOTES[noteIndex++ % NOTES.length]

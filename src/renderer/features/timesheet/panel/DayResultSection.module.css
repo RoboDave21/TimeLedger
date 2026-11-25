@@ -53,6 +53,33 @@
   white-space: nowrap;
 }
 
+/* A value from SAP: the small mark before its name, the reason below the line. */
+.sapLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.below {
+  grid-column: 1 / -1;
+  margin-top: 1px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.dot {
+  margin: 0 var(--space-1);
+  color: var(--color-text-subtle);
+}
+
+/* "reset" inside the sentence: a text action, no button padding. */
+.resetInline {
+  height: auto;
+  padding: 0;
+  font-size: inherit;
+  vertical-align: baseline;
+}
+
 /* Project hours and rest: their own little group below the notes. */
 .projects {
   margin-top: var(--space-3);

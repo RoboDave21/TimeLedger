@@ -264,6 +264,8 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 | `SaveIndicator` | save status | `compact` |
 | `ProfileGapNote` | quiet note "Missing in your profile: Last name. These values appear in every SAP line." (nothing when complete) | `onOpenProfile` (adds an "Open profile" button), `className` |
 | `UncreditedLink` | quiet clickable line "Uncredited time 0.84 h ›" (work outside the frame time, not credited); nothing when the period has none; opens `UncreditedDialog` (list of days, total, copy as text). Information, never a warning colour | `summary` (`UncreditedSummary`), `periodLabel`, `onOpenDay(date)`, `layout` line/inline |
+| `SapDiffLink` | quiet clickable line "Credited differently by SAP +0.15 h ›" (days that keep SAP's value where it differs from the rules), right below `UncreditedLink` and built the same; nothing when the period has none; opens `SapDiffDialog` (list of days with the reason in short words, rules, SAP, difference, total, copy as text). Information, never a warning colour | `summary` (`SapDifferenceSummary`), `periodLabel`, `onOpenDay(date)`, `layout` line/inline |
+| `SapMark` | the small quiet "SAP" mark: a day keeps SAP's value where SAP credited differently. Outlined (input border colour), muted text, tiny capitals, no semantic colour. Takes the place of the day's rule mark (cup / clock) in the Timesheet - at most one mark per day; also before "Aus SAP-Zeitnachweis übernommen" in the day panel and in the Check screen. Always next to words that say it (tooltip or text) | `decorative` (default: hidden from screen readers), `className` |
 | `TopBarActions` | put view controls into the top bar | children |
 
 ## Writing a screen - checklist

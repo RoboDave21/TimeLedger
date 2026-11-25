@@ -3,7 +3,8 @@
  * from the data: the totals (the same `combineSegments` the Timesheet's
  * month panel uses), counts of days, the flextime balance, the chart buckets,
  * hours per category, weekday averages, one row per project with hours and
- * the uncredited time (work outside the frame time, not credited).
+ * the uncredited time (work outside the frame time, not credited) and the
+ * days that keep SAP's value where SAP credited differently.
  * Only the counted range (the period up to today) is used.
  */
 import { eachDay, isWeekend } from '@shared/calendar'
@@ -14,10 +15,12 @@ import {
   sharePct,
   summarizeRange,
   summarizeRangeSegments,
+  sapDifferencesOf,
   uncreditedOf,
   weekdayAverages,
   type BucketKind,
   type PeriodSummary,
+  type SapDifferenceSummary,
   type UncreditedSummary,
   type WeekdayAverage
 } from '@shared/stats'
@@ -67,6 +70,8 @@ export interface InsightsModel {
   projects: ProjectRow[]
   /** Work outside the frame time that was not credited, per day (same as the Timesheet). */
   uncredited: UncreditedSummary
+  /** Days that keep SAP's value where SAP credited differently from the rules. */
+  sapDiffs: SapDifferenceSummary
 }
 
 /**
@@ -137,6 +142,7 @@ export function buildInsights(
     categories: categoryHours(total.byProject, projectsById, categories, total.workedHc),
     weekdays: weekdayAverages(days, data.settings.targetHcByWeekday),
     projects,
-    uncredited: uncreditedOf(data, days)
+    uncredited: uncreditedOf(data, days),
+    sapDiffs: sapDifferencesOf(data, days, today)
   }
 }

@@ -71,7 +71,8 @@ export function demoSapPeriod(
       coreDay = { date, hc: minutesToHc(min) }
     }
   }
-  const plain = plainDays(days)
+  // Days that already keep SAP's value are left alone.
+  const plain = plainDays(days).filter((d) => !computed.get(d.date)?.isOverridden)
   const transfers: StatementPeriod['transfers'] = []
   // SAP cuts 0,25 h more outside the frame time (on a day TimeLedger cuts too, if there is one).
   const less = plain.find((d) => (computed.get(d.date)?.uncreditedMin ?? 0) > 0) ?? plain[2]

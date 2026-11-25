@@ -208,6 +208,15 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     when time outside the frame was not credited ("0.42 h outside the frame time not
     credited") and/or the core time was not covered ("Core time not covered:
     13:30-13:52"). Its tooltip has one line per item, so a day with several stays calm.
+    A day that keeps **SAP's value where SAP credited differently** from the rules
+    (`docs/features/time-rules.md`, "Days with SAP's value") shows instead a small
+    quiet **"SAP" mark** (`SapMark`: outlined, muted, tiny capitals - information, not
+    a warning colour); it replaces the cup / clock that day, because SAP's value is what
+    counts. Its tooltip: "Nach deinen Regeln 8,97 h", "Aus SAP-Zeitnachweis 8,72 h" and
+    the reason ("SAP hat 30 min Pause abgezogen, die Regeln nur 15 min: −0,25 h";
+    `logic/sapMark.ts`); the day tooltip names the reason too. In a column too narrow
+    for the mark (1024 px with the day panel open) the mark is left out and the date
+    stays (like the month of a split week's other day).
     A settled day (a taken-over worked value) shows no uncredited line. The core-time
     hint is information only: no issue, not counted anywhere, not in week or month
     figures. Hover on the day: clock times, what the rules did, worked
@@ -307,7 +316,13 @@ equals the days shown. On top, in this order:
 4. **Overtime** - green plus / red minus.
 
 Days with time data only, see the four figures above. Below them, only when the month
-has any, one quiet clickable line **Uncredited time 0.84 h ›** (see below), and, only
+has any, one quiet clickable line **Uncredited time 0.84 h ›** (see below), right below
+it, only when the month has days that keep SAP's value where it differs from the rules,
+**Credited differently by SAP +0.15 h ›** ("Von SAP anders angerechnet"; sum of SAP -
+rules; `SapDiffLink` from `@renderer/common`, built like the uncredited line). It opens the
+list "Von SAP anders angerechnet · März 2019" (`SapDiffDialog`): one sentence what it is,
+one row per day (date = open the day, clocked times, what SAP did differently in short
+words, your rules, SAP, difference), the total, **Copy as text**, Close. And, only
 when the payout setting takes hours off at the end of this month (Settings > Flextime
 > Monthly payout), the line **Payout at month end −10 h** with a small text action
 **Not paid out this month** below it (`month/MonthPayoutLine.tsx`). A click adds the
@@ -425,7 +440,11 @@ badges. From top to bottom:
    SAP-Zeitnachweis übernommen"), "Taken from the old Excel workbook" ("Aus der alten
    Excel-Datei übernommen"), or, for values stored before the source was kept,
    "Taken-over value" ("Übernommener Wert"); with a quiet
-   **reset** (back to the rule result, undoable); "Worked" then has no "credited by
+   **reset** (back to the rule result, undoable). A value from the SAP time statement
+   that differs from the rules (`panel/TakenLine.tsx`) reads "Nach deinen Regeln
+   11,53 h", then "[SAP] Aus SAP-Zeitnachweis übernommen 11,93 h" with the reason
+   directly below ("SAP hat nach 19:00 nicht gestrichen: +0,40 h · zurücksetzen");
+   values from the old Excel workbook keep the plain look; "Worked" then has no "credited by
    the rules" remark. There is no field to type such a value any more (removed
    2026-11-14; the SAP time statement check sets it); the value stays in the data and
    in every calculation. The clock-like notation "8:22" is not used for a duration
@@ -539,7 +558,7 @@ credited time (worth noticing) and a quiet tone otherwise:
 | no break rule that weekday | "No break rule on Fridays" (quiet) |
 | day too short for the rule | "Under 6 h - no break deducted" (quiet) |
 | work outside the frame time | "Uncredited time: 15 min before 06:45", "Uncredited time: 13 min after 19:00" (from the day's `frameCutPieces`, the same pieces the month list shows) |
-| ... and a taken-over worked value | "Settled: the value was taken from the SAP time statement - not counted as uncredited time" (or "... from the old Excel workbook", or "... was taken over" when the source is unknown; quiet) |
+| ... and a taken-over worked value | "Settled: the value was taken from the SAP time statement - not counted as uncredited time" (or "... from the old Excel workbook", or "... was taken over" when the source is unknown; quiet). A value from the SAP time statement that differs from the rules shows only this line, not the uncredited-time line - the reason under SAP's value says what SAP cut |
 | core time not covered | "Core time not covered: 13:30-13:52" (quiet, last) |
 
 ## How it is built
@@ -575,6 +594,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │                            PartDayAbsence (part-day line, missing-hours note), WholeDayAbsence (meaning,
 │                            old-data conflict), AbsenceRange (several days), SwitchNotice (the notice
 │                            "... will be deleted" before a whole-day absence); DayResultSection +
+│                            TakenLine (a taken-over value; SAP's with mark and reason) +
 │                            ResultLine (the calculation); DayNoteSection
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
@@ -589,6 +609,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ weekSummary.ts          segment summary + kinds of an off week ("Vacation, Holiday"), project hours of a day / week-level row
    ├ ruleNotes.ts            break, uncredited-time and core-time sentences ("No break clocked - ...")
    ├ dayMark.ts              the one quiet mark of a day head: cup (break only) or clock, tooltip lines
+   ├ sapMark.ts              tooltip of the "SAP" mark (rules, SAP, reason) - replaces the rule mark
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
    ├ intervals.ts            new-interval defaults, interval problems, copy source

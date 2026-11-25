@@ -553,3 +553,17 @@ How it was done:
   is an `<hr>` inside the select (Chromium shows it as a separator). The field stays
   112 px wide so the note keeps room; a cut name ("Passive Reisez…") has the full
   name as tooltip.
+
+## 2026-11-25 - The "SAP" mark replaces the rule mark
+
+A day that keeps SAP's value where SAP credited differently shows a small quiet
+"SAP" mark (outlined, muted, tiny capitals) where the cup / clock rule mark would
+be, never both: at most one mark per day, and SAP's value is what counts that day.
+The rule sentences stay in the day tooltip and the day panel. Not a warning colour:
+SAP's value is binding for the past, nothing is wrong. In the narrowest columns (1024
+px with the day panel open) the wider mark does not fit next to "Mi 18."; the title
+line then drops it like the month of a split week's other day (`titleFit`), rather
+than running into the next day; the day tooltip still names SAP. The day panel keeps
+the calculation and adds "Nach deinen Regeln" + "[SAP] Aus SAP-Zeitnachweis
+übernommen" with the reason and "zurücksetzen" directly below (variant A of the
+sketch; variant B with two columns was not chosen).

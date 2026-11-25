@@ -117,6 +117,7 @@ export function setWholeDayAbsence(date: IsoDate, type: AbsenceType): boolean {
       allocations: type === 'training' ? e.allocations : [],
       workedOverrideHc: undefined,
       workedOverrideSource: undefined,
+      workedOverrideCoreTimeHc: undefined,
       absence
     }),
     'wholeDayAbsence'
@@ -134,7 +135,12 @@ export function setWorkedOverride(date: IsoDate, hc: Hc | undefined): boolean {
   return updateDay(
     date,
     // A value set here has no known source; resetting removes the source too.
-    (e) => ({ ...e, workedOverrideHc: hc, workedOverrideSource: undefined }),
+    (e) => ({
+      ...e,
+      workedOverrideHc: hc,
+      workedOverrideSource: undefined,
+      workedOverrideCoreTimeHc: undefined
+    }),
     hc === undefined ? 'clearOverride' : 'setWorkedHours'
   )
 }

@@ -194,7 +194,8 @@ the time system. The owner may contest it with HR, so the app collects it:
   by **"SAP-Wert übernehmen"** in the SAP time statement check
   (`docs/features/sap-statement-check.md`): `workedOverrideHc = SAP's credited time
   ("Ist.Z.") - absenceCreditHc`, so Worked + credited absences equal what SAP
-  credited. It stays in every calculation.
+  credited. It stays in every calculation. Where it differs from the rules the day
+  is marked and names the reason ("Days with SAP's value" below).
 - **Per period:** `collectUncredited(days, intervalsOf)` / `uncreditedOf(data, days)` in
   `@shared/stats` (`uncreditedTime.ts`): the days with uncredited time by date, each
   with its clocked work intervals, the cut pieces (touching pieces joined), the minutes
@@ -283,7 +284,9 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 | `rules/coreTime.ts` | `coreTimeGaps` (core time not covered; rule 13) |
 | `rules/dayComputation.ts` | `computeDay`, `DayComputed`, rules 6-13 |
 | `rules/newKinds.test.ts` | business trip / passive travel / training intervals, whole days of training and short-time work, their counts |
-| `stats/uncreditedTime.ts` | uncredited time of a period (`collectUncredited`, `uncreditedOf`) |
+| `stats/uncreditedTime.ts` | uncredited time of a period (`collectUncredited`, `uncreditedOf`, `clockedWork`) |
+| `rules/creditReason.ts` | why SAP credited a day differently (`findCreditReason`, `creditedWith`, `CreditReason`); also used by the SAP check and `npm run analyze:sap` |
+| `stats/sapDifferences.ts` | days with SAP's value that differs from the rules (`sapDifferenceOf`, `collectSapDifferences`, `sapDifferencesOf`; + test) |
 | `rules/absenceFigures.ts` | `absenceByKind`, `sumAbsence`, `addAbsence` (rule 11) |
 | `rules/range.ts` | `computeRange` (one result per calendar day) |
 | `rules/flextime.ts` | `flextimeBalance`, `flextimeSeries` |
@@ -294,3 +297,47 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 Holidays are read from `holidays.json` only. The store must call
 `ensureHolidayYear` (`src/shared/calendar/holidayLookup.ts`) for every year it shows,
 so that new years get the built-in Austrian calendar.
+
+## Days with SAP's value ("Von SAP anders angerechnet")
+
+For the past, SAP's credited value is binding: a day keeps a taken-over worked
+value (`workedOverrideHc` with `workedOverrideSource: 'sapStatement'`, set by "SAP-Wert
+übernehmen" in the SAP check and later by the import of old statements). When that
+value differs from what the rules credit (more than 0,01 h), the day says why, in
+plain words, and can be reset to the rules (day panel). One explanation is used
+everywhere (Timesheet mark and day panel, month panel, Insights, Check, the history
+analysis command):
+
+- **The reason search** (`rules/creditReason.ts`, `findCreditReason`): the day's
+  intervals are credited again with one rule changed at a time; the first variant
+  that credits exactly SAP's value (worked + credited absences, 0,01 h tolerance)
+  names the reason. Order: core time (SAP's core-time violation of that day equals the
+  gap) - no cut after the frame end - no cut before the frame start - break (no break
+  rule; the full missing break without the 6 h limit; every gap counted as a break) -
+  the frame end moved (later up to 4 h; earlier up to 2 h, only on a day stamped
+  beyond the end or within 30 minutes of it) - the same for the frame start - break
+  once more (no gap counted as a break: a short break ignored, the whole minimum
+  deducted) - else "unknown". Credited time never falls when the frame grows, so a
+  moved edge is found by halving the range (a few computations, not hundreds).
+- **Result in figures** (`CreditReason`): `frameEnd` / `frameStart` with the rule's
+  time and the minutes cut there by SAP and by the rules; `break` with SAP's and the
+  rules' deduction in minutes; `coreTime` with the hours; `frameCut` (only in the SAP
+  check: no variant fits, but the statement's "Ist.o.pRZ" shows SAP cut another amount
+  outside the frame time, edge unknown); `unknown`.
+- **Core time can only be known from the statement.** When "SAP-Wert übernehmen" runs
+  and the check found SAP's core-time violation to be the reason, the day also stores
+  `workedOverrideCoreTimeHc` (only together with the value; reset, a whole-day
+  absence and "Clear day" remove it). Every other reason is computed live from the
+  current rules, so changing a rule changes the sentence.
+- **Per day / period** (`stats/sapDifferences.ts`): `sapDifferenceOf(day, entry, ctx)`
+  (rules' value `ruleWorkedHc`, SAP's value `workedHc`, the difference SAP - rules,
+  the reason; null for any other day), `collectSapDifferences` / `sapDifferencesOf`
+  (the days of a period by date, the total of the differences). Values from the old
+  Excel workbook or of unknown source are never included.
+- The sentences (German / English in `i18n/*/sapDiff.ts`, built by
+  `common/SapDifference/sapDiffText.ts`): "SAP hat nach 19:00 nicht gestrichen: +0,40 h"
+  (or "… mehr / weniger gestrichen"), "SAP hat vor 06:45 nicht gestrichen: +0,08 h",
+  "SAP hat 30 min Pause abgezogen, die Regeln nur 15 min: −0,25 h", "SAP hat 0,18 h
+  wegen einer Kernzeitverletzung abgezogen", "SAP hat 0,25 h mehr angerechnet - der
+  Grund ist nicht erkennbar". Times from the user's settings.
+- Such a day still counts as settled for uncredited time (`uncreditedMin` 0).

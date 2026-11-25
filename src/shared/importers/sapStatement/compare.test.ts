@@ -4,7 +4,7 @@ import type { DayEntry } from '../../types'
 import { compareStatement, differingDays } from './comparePeriod'
 import { TODAY, appData, check, day, replaceDay } from './compareTestData'
 import { takeAllKinds, takeAllTimes, takeKindsEntry } from './fixes'
-import { sapFrameCutHc } from './frameCut'
+import { frameCutReason, sapFrameCutHc } from './frameCut'
 import { parseSapStatement } from './parse'
 import { STATEMENT_FIXTURE } from './statementFixture'
 
@@ -43,7 +43,10 @@ describe('compareStatement - differences', () => {
       '8,50   7,92   7,92   0,58-'
     )
     const d = day(check(appData(), text), '2026-11-02')
-    expect(d.diffs).toEqual([{ kind: 'credited', appHc: 817, sapHc: 792 }])
+    // No rule variant explains 0,25 h less on this day.
+    expect(d.diffs).toEqual([
+      { kind: 'credited', appHc: 817, sapHc: 792, reason: { kind: 'unknown' } }
+    ])
     expect(d.figure).toEqual({ kind: 'credited', appHc: 817, sapHc: 792 })
     expect(d.fix).toEqual({ kind: 'takeValue', workedHc: 792 })
   })
@@ -342,12 +345,16 @@ describe('compareStatement - time cut by the frame time ("Ist.o.pRZ")', () => {
     expect(nov!.frameCut).toEqual({ appHc: 8, sapHc: 9, differs: false })
   })
 
-  it('explains a credited gap with SAP cutting more', () => {
+  it('explains a credited gap with SAP cutting more (the reason names it)', () => {
     const text = STATEMENT_FIXTURE.replace('4,50   6,58   6,67   2,08', '4,50   6,33   6,67   1,83')
     const d = day(check(appData(), text), '2026-11-06')
     expect(d.diffs).toEqual([
-      { kind: 'credited', appHc: 658, sapHc: 633 },
-      { kind: 'frameCut', appHc: 8, sapHc: 34 }
+      {
+        kind: 'credited',
+        appHc: 658,
+        sapHc: 633,
+        reason: { kind: 'frameStart', edge: 405, sapCutMin: 20, rulesCutMin: 5 }
+      }
     ])
     expect(d.fix?.kind).toBe('takeValue')
     expect(check(appData(), text)[1]!.frameCut).toEqual({ appHc: 8, sapHc: 34, differs: true })
@@ -362,5 +369,15 @@ describe('compareStatement - time cut by the frame time ("Ist.o.pRZ")', () => {
     for (const p of noColumn.periods) for (const d of p.days) d.workedUncutHc = null
     const nov = compareStatement(appData(), noColumn, TODAY)[1]!
     expect(nov.frameCut).toEqual({ appHc: 8, sapHc: null, differs: false })
+  })
+})
+
+describe('frameCutReason - SAP’s own cut when no rule variant fits', () => {
+  it('names SAP’s cut only when it accounts for the credited gap in its direction', () => {
+    const cut = { appHc: 0, sapHc: 25 }
+    expect(frameCutReason(cut, -25)).toEqual({ kind: 'frameCut', sapHc: 25, rulesHc: 0 })
+    expect(frameCutReason(cut, 25)).toBeNull()
+    expect(frameCutReason({ appHc: 0, sapHc: null }, -25)).toBeNull()
+    expect(frameCutReason(null, -25)).toBeNull()
   })
 })

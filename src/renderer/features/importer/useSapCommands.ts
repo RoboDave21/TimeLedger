@@ -126,9 +126,9 @@ export function useSapCommands(): SapCommands {
 
     takeValue: (day) => {
       if (day.fix?.kind !== 'takeValue') return
-      const workedHc = day.fix.workedHc
+      const { workedHc, coreTimeHc } = day.fix
       run(
-        () => takeSapValue(day.date, workedHc),
+        () => takeSapValue(day.date, workedHc, coreTimeHc),
         t('sapCheck.done.takeValue', { day: fmt.dateShort(day.date) })
       )
     },

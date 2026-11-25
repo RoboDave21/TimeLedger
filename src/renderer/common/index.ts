@@ -32,3 +32,14 @@ export type { UncreditedDialogProps } from './UncreditedTime/UncreditedDialog'
 export { useVacationYearLabel } from './vacationYearLabel'
 export { UpdateDot } from './Updates/UpdateDot'
 export { useUpdateRestart } from './Updates/useUpdateRestart'
+export { SapMark } from './SapDifference/SapMark'
+export type { SapMarkProps } from './SapDifference/SapMark'
+export { SapDiffLink } from './SapDifference/SapDiffLink'
+export type { SapDiffLinkProps } from './SapDifference/SapDiffLink'
+export { SapDiffDialog } from './SapDifference/SapDiffDialog'
+export {
+  sapReasonCheck,
+  sapReasonSentence,
+  sapReasonShort,
+  sapReasonWithDelta
+} from './SapDifference/sapDiffText'

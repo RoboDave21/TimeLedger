@@ -37,7 +37,8 @@ export interface UncreditedSummary {
 
 export const NO_UNCREDITED: UncreditedSummary = { days: [], totalHc: 0, totalMin: 0 }
 
-function clockedWork(intervals: readonly TimeInterval[]): ClockRange[] {
+/** Clocked work intervals of a day (credited kinds, closed), sorted. */
+export function clockedWork(intervals: readonly TimeInterval[]): ClockRange[] {
   return intervals
     .flatMap((iv) =>
       iv.end !== null && iv.end > iv.start && isCreditedKind(iv.kind)

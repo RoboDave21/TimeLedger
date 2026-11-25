@@ -99,6 +99,13 @@ export interface DayEntry {
    * this field existed).
    */
   workedOverrideSource?: WorkedOverrideSource
+  /**
+   * SAP's core-time violation of this day in hours, kept with a value taken
+   * from the SAP time statement when it explains why SAP credited less (the
+   * reason cannot be found from the rules alone). Only stored together with
+   * workedOverrideHc.
+   */
+  workedOverrideCoreTimeHc?: Hc
   /** Free comment for the day ("Bemerkung"). */
   note?: string
   allocations: Allocation[]

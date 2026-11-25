@@ -4,7 +4,9 @@
  * tooltip in the week grid. The language is the first parameter.
  */
 import type { DayComputed, DayIssue } from '@shared/rules'
+import type { SapDifferenceDay } from '@shared/stats'
 import type { DayEntry, Hc, IntervalKind, Language, TimeRules } from '@shared/types'
+import { sapReasonWithDelta } from '@renderer/common/SapDifference/sapDiffText'
 import { formatFor, holidayDisplayName, translate, type MessageKey } from '@renderer/i18n'
 import { absenceLabel, dayKindLabel, INTERVAL_KIND } from './dayKinds'
 import { dayRuleNotes } from './ruleNotes'
@@ -49,13 +51,15 @@ const NAMED_KINDS: ReadonlySet<IntervalKind> = new Set([
 
 /**
  * Lines of the tooltip on a day header: clock times, what the rules did
- * (frame time, break), absence, target and the overtime of the day.
+ * (frame time, break), SAP's value and why SAP credited differently (when
+ * given), absence, target and the overtime of the day.
  */
 export function dayDetailLines(
   lang: Language,
   day: DayComputed,
   entry: DayEntry | undefined,
-  rules: TimeRules
+  rules: TimeRules,
+  sapDiff?: SapDifferenceDay | null
 ): string[] {
   const f = formatFor(lang)
   const t = (key: MessageKey, params?: Record<string, string | number>) =>
@@ -79,6 +83,7 @@ export function dayDetailLines(
   for (const note of dayRuleNotes(lang, day, rules, intervals)) lines.push(note.text)
   const explained = workedExplanation(lang, day)
   if (explained) lines.push(explained)
+  if (sapDiff) lines.push(sapReasonWithDelta(lang, sapDiff.reason, sapDiff.diffHc))
   if (day.holiday) lines.push(holidayDisplayName(day.holiday, lang))
   if (day.absenceType) lines.push(absenceLabel(lang, day.absenceType))
   if (day.doctorHc > 0) lines.push(t('day.texts.doctor', { hours: hours(day.doctorHc) }))

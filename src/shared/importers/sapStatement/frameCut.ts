@@ -1,7 +1,8 @@
 import type { DayComputed } from '../../rules/dayComputation'
 import type { Hc, IntervalKind, StatementDay } from '../../types'
 import { minutesToHc } from '../../util/hc'
-import type { BalancePair, DayCheck, DayDiff } from './checkTypes'
+import type { CreditReason } from '../../rules/creditReason'
+import type { BalancePair, DayCheck } from './checkTypes'
 
 /**
  * Time cut off by the frame time ("Gestrichene Zeit"), SAP against
@@ -45,15 +46,15 @@ export function dayFrameCut(sap: StatementDay | null, day: DayComputed): DayChec
 }
 
 /**
- * The explanation on a day whose credited time differs: added when the cut
+ * The reason of a credited gap when no rule variant explains it: SAP's cut
  * differs and accounts for the gap in the right direction (SAP cuts more and
  * credits less, or the other way round).
  */
-export function frameCutDiff(cut: DayCheck['frameCut'], creditedGap: Hc): DayDiff | null {
+export function frameCutReason(cut: DayCheck['frameCut'], creditedGap: Hc): CreditReason | null {
   if (!cut || cut.sapHc === null) return null
   const cutGap = cut.sapHc - cut.appHc
   if (Math.abs(cutGap) <= TOLERANCE_HC || Math.sign(cutGap) !== -Math.sign(creditedGap)) return null
-  return { kind: 'frameCut', appHc: cut.appHc, sapHc: cut.sapHc }
+  return { kind: 'frameCut', sapHc: cut.sapHc, rulesHc: cut.appHc }
 }
 
 /**

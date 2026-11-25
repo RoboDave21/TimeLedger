@@ -22,7 +22,7 @@ describe('demo SAP statement', () => {
     const differing = check!.days.filter((d) => d.differs)
     const found = differing.map((d) => `${d.diffs.map((x) => x.kind).join('+')}:${d.fix?.kind}`)
     expect(found.sort()).toEqual([
-      'credited+frameCut:takeValue',
+      'credited:takeValue',
       'extraInSap+credited:takeTimes',
       'intervalKind:takeKinds',
       'intervalKind:takeKinds'

@@ -359,3 +359,19 @@ planning chat; the files never enter the repo), described here with made-up valu
   frame edge inwards ("SAP cut more") counts only on days stamped beyond the edge or
   within 30 minutes of it, otherwise every day SAP credits less would look like a
   frame cut.
+
+## 2026-11-25 - SAP check: the reason instead of the frame-cut sentence
+
+A credited difference on a day whose clock times agree now gets one quieter second
+sentence "Grund: …" from the shared reason search (`rules/creditReason.ts`), the same
+words as the Timesheet ("Grund: SAP hat nach 19:00 nicht gestrichen - deine Regeln
+streichen 24 min"). It replaces the former "Außerhalb der Rahmenzeit streicht SAP …,
+TimeLedger …" so a row has one clear explanation. That sentence was knowledge from
+SAP's own column ("Ist.o.pRZ"), which the rule variants do not have; so when no
+variant fits, SAP's cut is still the reason when it accounts for the gap ("SAP hat
+außerhalb der Rahmenzeit 0,25 h gestrichen, die Regeln 0,00 h"), only the edge is not
+known. That reason is not stored with a taken value (only the core-time hours are,
+see `docs/history/time-rules.md`), so such a day later says "der Grund ist nicht
+erkennbar" in the Timesheet. Days whose clock times differ get no reason: their
+times explain the gap. The hint "Mehrere Monate oder alte Jahre? …" for several
+dropped statements waits for the import tab (P3).

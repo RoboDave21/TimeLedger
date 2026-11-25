@@ -172,6 +172,9 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Taken from the SAP time statement (`workedOverrideSource` `sapStatement`) | Aus SAP-Zeitnachweis übernommen |
 | Taken from the old Excel workbook (`legacyExcel`) | Aus der alten Excel-Datei übernommen |
 | Taken-over value (source unknown) | Übernommener Wert |
+| Credited differently by SAP (days with SAP's value that differs from the rules) | Von SAP anders angerechnet |
+| By your rules (the rules' value next to SAP's) | Nach deinen Regeln |
+| SAP did not cut after 19:00 / cut more / cut less | SAP hat nach 19:00 nicht / mehr / weniger gestrichen |
 | Drop file here / Drop files here | Datei hier ablegen / Dateien hier ablegen |
 | reset | zurücksetzen |
 | Add interval | Zeitraum hinzufügen |

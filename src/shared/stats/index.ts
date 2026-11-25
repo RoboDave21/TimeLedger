@@ -20,3 +20,10 @@ export { weekdayAverages } from './weekdayAverages'
 export type { WeekdayAverage } from './weekdayAverages'
 export { collectUncredited, uncreditedOf, NO_UNCREDITED } from './uncreditedTime'
 export type { UncreditedDay, UncreditedSummary } from './uncreditedTime'
+export {
+  collectSapDifferences,
+  sapDifferenceOf,
+  sapDifferencesOf,
+  NO_SAP_DIFFERENCES
+} from './sapDifferences'
+export type { SapDifferenceDay, SapDifferenceSummary } from './sapDifferences'

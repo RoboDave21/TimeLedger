@@ -6,7 +6,7 @@
  * the day tooltip and the small mark of the day header. The language is the
  * first parameter. See docs/features/time-rules.md (rules 3-5, core time).
  */
-import type { DayComputed } from '@shared/rules'
+import { REASON_TOLERANCE_HC, type DayComputed } from '@shared/rules'
 import type { Language, TimeInterval, TimeRules } from '@shared/types'
 import { formatClockRanges } from '@shared/util'
 import { formatFor, translate, type MessageKey, type MessageParams } from '@renderer/i18n'
@@ -82,15 +82,31 @@ export function breakNote(
   }
 }
 
+/** A value from the SAP time statement that differs from the rules (it carries the SAP mark). */
+function sapDiffers(day: DayComputed): boolean {
+  return (
+    day.overrideSource === 'sapStatement' &&
+    Math.abs(day.workedHc - day.ruleWorkedHc) > REASON_TOLERANCE_HC
+  )
+}
+
 /**
  * Uncredited time: credited work outside the frame time, split into before
  * the frame start and after the frame end ("Uncredited time: 13 min after
  * 19:00"). Uses the pieces of the day rules - the same ones the period list
  * of uncredited time shows. A day with worked hours from the time system also
- * says that it counts as settled. Empty when nothing was cut.
+ * says that it counts as settled. Empty when nothing was cut. A day that keeps
+ * SAP's value where it differs from the rules says only "settled": what the
+ * rules cut would contradict the reason under SAP's value ("SAP did not cut
+ * after 19:00").
  */
 export function frameCutNotes(lang: Language, day: DayComputed, rules: TimeRules): RuleNote[] {
   if (day.frameCutMin === 0) return []
+  const settled = {
+    text: translate(lang, `day.rules.settled.${takenFrom(day)}`),
+    tone: 'quiet' as const
+  }
+  if (sapDiffers(day)) return [settled]
   const f = formatFor(lang)
   let before = 0
   let after = 0
@@ -107,8 +123,7 @@ export function frameCutNotes(lang: Language, day: DayComputed, rules: TimeRules
     const params = { minutes: f.minutes(after), time: f.clock(rules.frameEnd) }
     notes.push({ text: translate(lang, 'day.rules.after', params), tone: 'info' })
   }
-  if (day.isOverridden)
-    notes.push({ text: translate(lang, `day.rules.settled.${takenFrom(day)}`), tone: 'quiet' })
+  if (day.isOverridden) notes.push(settled)
   return notes
 }
 

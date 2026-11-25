@@ -1,9 +1,11 @@
+import type { DayContext } from '../../rules/context'
+import { findCreditReason, type CreditReason } from '../../rules/creditReason'
 import type { DayComputed } from '../../rules/dayComputation'
 import type { DayEntry, Hc, IsoDate, StatementDay, TimeInterval } from '../../types'
 import type { DayCheck, DayDiff, DayKindName, Span } from './checkTypes'
 import { compareStampings } from './compareStampings'
 import { ABSENCES, chooseFix } from './dayFix'
-import { dayFrameCut, frameCutDiff } from './frameCut'
+import { dayFrameCut, frameCutReason } from './frameCut'
 
 /**
  * One day: SAP time statement against the app. Compared are the stampings,
@@ -12,7 +14,9 @@ import { dayFrameCut, frameCutDiff } from './frameCut'
  * the target ("Sollz" vs the weekday schedule) and the kind of day. On a
  * public holiday SAP credits the target (8,50 / 8,50) while the app sets the
  * target to 0, so SAP's target is taken off its credit before comparing.
- * Rounding differences up to 0,01 h are ignored.
+ * Rounding differences up to 0,01 h are ignored. A credited difference on a
+ * day whose clock times agree names its reason (`rules/creditReason.ts`;
+ * when no rule variant fits, SAP's own frame cut where it explains the gap).
  */
 
 export const TOLERANCE_HC = 1
@@ -26,6 +30,8 @@ export interface DayInput {
   transferHc: Hc
   /** Hours of SAP's core-time violation on this day (0 = none). */
   coreViolationHc: Hc
+  /** For the reason of a credited difference. */
+  ctx: DayContext
 }
 
 const differ = (a: Hc, b: Hc): boolean => Math.abs(a - b) > TOLERANCE_HC
@@ -83,6 +89,30 @@ function intervalDiffs(sap: StatementDay, intervals: readonly TimeInterval[]): D
   return compareStampings(sap.stampings, intervals)
 }
 
+/**
+ * Why SAP credited differently: only when the clock times agree (otherwise
+ * they explain it) and the day has no taken-over value.
+ */
+function creditReason(input: DayInput, diffs: DayDiff[], sapHc: Hc): CreditReason | null {
+  const { sap, entry, day } = input
+  const timesDiffer = diffs.some((d) =>
+    ['extraInSap', 'extraInApp', 'times', 'intervalKind', 'missingTimes', 'notInSap'].includes(
+      d.kind
+    )
+  )
+  if (!sap || !entry || timesDiffer || day.isOverridden || sap.stampings.length === 0) return null
+  const found = findCreditReason({
+    date: input.date,
+    entry,
+    ctx: input.ctx,
+    sapHc,
+    coreViolationHc: input.coreViolationHc
+  })
+  if (found.kind !== 'unknown') return found
+  const gap = sapHc - (day.workedHc + day.absenceCreditHc)
+  return frameCutReason(dayFrameCut(sap, day), gap) ?? found
+}
+
 export function compareDay(input: DayInput): DayCheck {
   const { sap, entry, day, transferHc, coreViolationHc } = input
   const intervals = entry?.intervals ?? []
@@ -120,9 +150,13 @@ export function compareDay(input: DayInput): DayCheck {
       const holidayCredit = sapKind === 'holiday' ? (sap.targetHc ?? 0) : 0
       sapCredited = sap.creditedHc - holidayCredit
       if (differ(sapCredited, appCredited)) {
-        diffs.push({ kind: 'credited', appHc: appCredited, sapHc: sapCredited })
-        const cut = frameCutDiff(frameCut, sapCredited - appCredited)
-        if (cut) diffs.push(cut)
+        const reason = creditReason(input, diffs, sapCredited)
+        diffs.push({
+          kind: 'credited',
+          appHc: appCredited,
+          sapHc: sapCredited,
+          ...(reason ? { reason } : {})
+        })
       }
     }
     if (sap.flexHc !== null) {

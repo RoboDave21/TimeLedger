@@ -5,7 +5,8 @@
  * over-assignment badge when more is on projects than worked, the share on
  * projects (neutral, no goal) and how much is booked. Below the four
  * figures, only when there is any, the quiet "Uncredited time" line that
- * opens the list of days, and the month's flextime payout with its "not paid
+ * opens the list of days, right below it "Credited differently by SAP" (days
+ * that keep SAP's value), and the month's flextime payout with its "not paid
  * out this month" switch (only when a payout applies).
  * Can be collapsed (remembered in localStorage).
  */
@@ -13,7 +14,7 @@ import { useState } from 'react'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { parseIsoDate } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
-import { HoursValue, PROJECT_OTHER_COLOR, UncreditedLink } from '@renderer/common'
+import { HoursValue, PROJECT_OTHER_COLOR, SapDiffLink, UncreditedLink } from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { IconButton, SplitBar } from '@renderer/ui'
@@ -108,6 +109,11 @@ export function MonthPanel({ model }: MonthPanelProps) {
           <>
             <UncreditedLink
               summary={model.uncredited}
+              periodLabel={fmt.monthYear(year, month)}
+              onOpenDay={openDay}
+            />
+            <SapDiffLink
+              summary={model.sapDiffs}
               periodLabel={fmt.monthYear(year, month)}
               onOpenDay={openDay}
             />

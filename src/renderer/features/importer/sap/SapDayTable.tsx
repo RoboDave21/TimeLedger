@@ -2,15 +2,17 @@
  * The differing days of a period: the day (a link into the Timesheet), what
  * differs in plain words with the fitting fix below it, and the figure of
  * the row in TimeLedger and SAP with the difference (SAP - TimeLedger). A
- * fixed day stays as a quiet "Agrees now" row; undo makes it a difference
- * again.
+ * fixed day stays as a quiet "Agrees now" row (with "SAP value applies, can
+ * be reset in the day" when SAP's value was taken); undo makes it a
+ * difference again. A credited difference names its reason below it.
  */
 import type { DayCheck } from '@shared/importers'
-import { HoursValue } from '@renderer/common'
+import { HoursValue, SapMark } from '@renderer/common'
+import { useDayEntry } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Badge, Button, Table, Td, Th, Tooltip, Tr, cx } from '@renderer/ui'
 import type { SapRow } from '../logic/sapModel'
-import { absenceKindName, daySentences, diffText } from '../logic/sapText'
+import { absenceKindName, sentencesOf } from '../logic/sapText'
 import { useSapCommands } from '../useSapCommands'
 import styles from './Sap.module.css'
 
@@ -65,6 +67,10 @@ function Row({ row }: { row: SapRow }) {
   const lang = useLanguage()
   const commands = useSapCommands()
   const { day, fixed } = row
+  const sapValue = useDayEntry(day.date)?.workedOverrideSource === 'sapStatement'
+  const sentences = fixed
+    ? sentencesOf(lang, row.wasDiffs, 0)
+    : sentencesOf(lang, day.diffs, day.coreViolationHc)
   const { figure } = day
   const gap = figure.sapHc === null ? null : figure.sapHc - figure.appHc
   return (
@@ -83,15 +89,23 @@ function Row({ row }: { row: SapRow }) {
       </Td>
       <Td>
         <ul className={styles.sentences}>
-          {(fixed ? row.wasDiffs.map((d) => diffText(lang, d)) : daySentences(lang, day)).map(
-            (s) => (
-              <li key={s}>{s}</li>
-            )
-          )}
+          {sentences.map((s) => (
+            <li key={s.text} className={cx(s.reason && styles.reason)}>
+              {s.text}
+            </li>
+          ))}
         </ul>
         <div className={styles.rowActions}>
           {fixed ? (
-            <Badge tone="success">{t('sapCheck.agreesNow')}</Badge>
+            <>
+              <Badge tone="success">{t('sapCheck.agreesNow')}</Badge>
+              {sapValue && (
+                <span className={styles.sapValue}>
+                  <SapMark />
+                  {t('sapDiff.check.taken')}
+                </span>
+              )}
+            </>
           ) : (
             <FixAction day={day} />
           )}

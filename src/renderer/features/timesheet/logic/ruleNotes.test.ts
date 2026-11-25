@@ -102,6 +102,21 @@ describe('frameCutNotes', () => {
     ])
   })
 
+  it('a SAP value that differs from the rules keeps only "settled" (the reason says what SAP cut)', () => {
+    const intervals = [iv('07:30', '12:00'), iv('12:30', '19:24')]
+    const sap = { workedOverrideSource: 'sapStatement' as const }
+    const differs = computeDay(
+      TUE,
+      dayEntry(TUE, intervals, { workedOverrideHc: 1140, ...sap }),
+      ctx
+    )
+    expect(frameCutNotes('en', differs, rules).map((n) => n.text)).toEqual([
+      'Settled: the value was taken from the SAP time statement - not counted as uncredited time'
+    ])
+    const same = computeDay(TUE, dayEntry(TUE, intervals, { workedOverrideHc: 1100, ...sap }), ctx)
+    expect(frameCutNotes('en', same, rules)).toHaveLength(2)
+  })
+
   it('is empty when nothing was cut, and dayRuleNotes adds the break', () => {
     const intervals = [iv('07:00', '11:30'), iv('12:05', '16:00')]
     const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)

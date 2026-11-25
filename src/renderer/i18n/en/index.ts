@@ -17,6 +17,7 @@ import { bookingColumns, categories, days, errors, holidays, undo } from './doma
 import { shell } from './shell'
 import { timesheet } from './timesheet'
 import { ui } from './ui'
+import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
 import { updates } from './updates'
 
@@ -33,6 +34,7 @@ export const en = {
   timesheet,
   day,
   uncredited,
+  sapDiff,
   projects,
   settings,
   subPositions,

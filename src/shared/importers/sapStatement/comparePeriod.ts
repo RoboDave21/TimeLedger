@@ -111,7 +111,8 @@ export function comparePeriod(
       entry,
       day: computeDay(date, entry, ctx),
       transferHc: transfers.get(date) ?? 0,
-      coreViolationHc: coreByDate.get(date) ?? 0
+      coreViolationHc: coreByDate.get(date) ?? 0,
+      ctx
     })
   })
 

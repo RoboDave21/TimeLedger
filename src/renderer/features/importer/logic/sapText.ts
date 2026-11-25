@@ -6,6 +6,7 @@
  */
 import type { DayCheck, DayDiff, DayKindName, Span } from '@shared/importers'
 import type { AbsenceType, IntervalKind, Language } from '@shared/types'
+import { sapReasonCheck } from '@renderer/common/SapDifference/sapDiffText'
 import { formatFor, translatorFor } from '@renderer/i18n'
 
 const INTERVAL_KIND_KEY = {
@@ -95,8 +96,6 @@ export function diffText(lang: Language, diff: DayDiff): string {
       return t('sapCheck.diffs.target', { sap: f.hours(diff.sapHc), app: f.hours(diff.appHc) })
     case 'coreTime':
       return t('sapCheck.diffs.coreTime', { hours: f.hours(diff.hc) })
-    case 'frameCut':
-      return t('sapCheck.diffs.frameCut', { sap: f.hours(diff.sapHc), app: f.hours(diff.appHc) })
   }
 }
 
@@ -118,12 +117,44 @@ export function kindOnlyText(lang: Language, diffs: readonly DayDiff[]): string 
     .join(', ')
 }
 
-/** Every sentence of a day, plus SAP's core-time note when it is not already a difference. */
-export function daySentences(lang: Language, day: DayCheck): string[] {
-  const out = day.diffs.map((d) => diffText(lang, d))
-  if (day.coreViolationHc > 0 && !day.diffs.some((d) => d.kind === 'coreTime')) {
-    const hours = formatFor(lang).hours(day.coreViolationHc)
-    out.push(translatorFor(lang)('sapCheck.diffs.coreViolation', { hours }))
+/** One sentence of a row; `reason` = the quieter second sentence naming why. */
+export interface Sentence {
+  text: string
+  reason?: boolean
+}
+
+/**
+ * The sentences of one difference: a credited difference with a known reason
+ * gets it as a second sentence ("Reason: SAP did not cut after 19:00 - your
+ * rules cut 24 min", the same reason as in the Timesheet).
+ */
+export function diffSentences(lang: Language, diff: DayDiff): Sentence[] {
+  const main = { text: diffText(lang, diff) }
+  if (diff.kind !== 'credited' || !diff.reason) return [main]
+  return [main, { text: sapReasonCheck(lang, diff.reason, diff.sapHc - diff.appHc), reason: true }]
+}
+
+/** SAP's core time already named: as a difference or as the reason of the credited gap. */
+const namesCoreTime = (diffs: readonly DayDiff[]): boolean =>
+  diffs.some(
+    (d) => d.kind === 'coreTime' || (d.kind === 'credited' && d.reason?.kind === 'coreTime')
+  )
+
+/** The sentences of a list of differences, plus SAP's core-time note when not already named. */
+export function sentencesOf(
+  lang: Language,
+  diffs: readonly DayDiff[],
+  coreViolationHc: number
+): Sentence[] {
+  const out = diffs.flatMap((d) => diffSentences(lang, d))
+  if (coreViolationHc > 0 && !namesCoreTime(diffs)) {
+    const hours = formatFor(lang).hours(coreViolationHc)
+    out.push({ text: translatorFor(lang)('sapCheck.diffs.coreViolation', { hours }) })
   }
   return out
+}
+
+/** Every sentence of a day as text. */
+export function daySentences(lang: Language, day: DayCheck): string[] {
+  return sentencesOf(lang, day.diffs, day.coreViolationHc).map((s) => s.text)
 }

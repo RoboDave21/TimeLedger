@@ -3,6 +3,7 @@ import { dayBookingStatus, bookedIndex } from '../booking/booked'
 import { segmentBookingStatus } from '../booking/segmentStatus'
 import { addDays } from '../calendar/dates'
 import { weekSegmentOf } from '../calendar/monthSegments'
+import { sapDifferencesOf } from '../stats/sapDifferences'
 import { summarizeSegment } from '../stats/segmentSummary'
 import { computeRange } from '../rules/range'
 import { flextimeBalance } from '../rules/flextime'
@@ -61,7 +62,8 @@ describe('createDemoData', () => {
       expect(x.issues).not.toContain('overAllocated')
       if (x.absenceType === undefined) {
         expect(x.workedHc).toBeGreaterThan(350)
-        expect(x.workedHc).toBeLessThan(1100)
+        // The longest: a day that keeps SAP's value of 11.40 h (SAP did not cut after 19:00).
+        expect(x.workedHc).toBeLessThan(1200)
       }
     }
     expect(days.filter((x) => x.absenceType === 'vacation').length).toBeGreaterThanOrEqual(4)
@@ -129,5 +131,17 @@ describe('createDemoData', () => {
     expect(Object.keys(d.days).sort()).toEqual(['2026', '2027'])
     expect(d.bookings.records[0]?.periodLabel).toBe('Dezember 2026')
     expect(d.settings.flextime.startDate).toBe('2026-01-01')
+  })
+})
+
+describe('demo days that keep SAP’s value', () => {
+  it('has one day SAP did not cut after 19:00 and one with another break', () => {
+    const d = createDemoData(TODAY)
+    const days = computeRange(d, { from: addDays(TODAY, -40), to: TODAY }, TODAY)
+    const found = sapDifferencesOf(d, days, TODAY).days.map((x) => [x.reason.kind, x.diffHc])
+    expect(found).toEqual([
+      ['frameEnd', 40],
+      ['break', -25]
+    ])
   })
 })

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { computeDay, type DayComputed, type DayContext } from '@shared/rules'
+import { sapDifferenceOf, type SapDifferenceDay } from '@shared/stats'
 import type { DateRange, DayEntry, IsoDate } from '@shared/types'
 import { useAppStore } from '../store'
 import { dayContextOf, entryOf, rangeComputed, weekRangeFrom } from './selectors'
@@ -27,6 +28,17 @@ export function useDayComputed(date: IsoDate): DayComputed {
   const entry = useDayEntry(date)
   const ctx = useDayContext()
   return useMemo(() => computeDay(date, entry, ctx), [date, entry, ctx])
+}
+
+/**
+ * The day's value taken from the SAP time statement where it differs from the
+ * rules, with the reason (null on every other day). The reason search runs
+ * only on such days.
+ */
+export function useSapDifference(day: DayComputed): SapDifferenceDay | null {
+  const entry = useDayEntry(day.date)
+  const ctx = useDayContext()
+  return useMemo(() => sapDifferenceOf(day, entry, ctx), [day, entry, ctx])
 }
 
 /** Every day of a range computed (days without an entry included). */

@@ -13,7 +13,9 @@
  *
  * Clocked time and deductions are durations ("11 h 10 min"), the sums
  * decimal hours. Zero deductions are left out. Worked hours taken from the
- * time system show as a line with "reset" (no field to type them). Then the
+ * time system show as a line with "reset" (no field to type them); one from
+ * SAP that differs from the rules carries the "SAP" mark and its reason
+ * (`TakenLine`). Then the
  * flextime balance change where it differs, the plain sentences on what the
  * rules did, and the project hours with the rest (or the over badge).
  */
@@ -21,15 +23,16 @@ import { Fragment } from 'react'
 import { Info } from 'lucide-react'
 import type { DayComputed } from '@shared/rules'
 import type { IsoDate, TimeInterval } from '@shared/types'
-import { setWorkedOverride, useSettings } from '@renderer/data'
+import { useSapDifference, useSettings } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
-import { Button, cx } from '@renderer/ui'
+import { cx } from '@renderer/ui'
 import { calculationLines, hasClockedLine, type CalcLine } from '../logic/dayResult'
 import { dayRuleNotes } from '../logic/ruleNotes'
 import { OverBadge } from '../week/OverBadge'
 import { OvertimeValue } from '../week/OvertimeValue'
 import { Minus, ResultLine } from './ResultLine'
+import { TakenLine } from './TakenLine'
 import styles from './DayResultSection.module.css'
 import panel from './DayPanel.module.css'
 
@@ -50,6 +53,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
   const notes = dayRuleNotes(lang, day, rules, intervals)
   const calc = calculationLines(day, intervals)
   const minus = t('timesheet.figures.minus')
+  const sapDiff = useSapDifference(day)
 
   const calcLine = (line: CalcLine) => {
     switch (line.kind) {
@@ -71,28 +75,12 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         )
       case 'rules':
         return (
-          <ResultLine label={t('day.result.credited')} tone="sum">
+          <ResultLine label={sapDiff ? t('sapDiff.rules') : t('day.result.credited')} tone="sum">
             <HoursValue hc={day.ruleWorkedHc} unit dimZero={false} />
           </ResultLine>
         )
       case 'taken':
-        return (
-          <ResultLine label={t(`day.result.taken.${line.from}`)}>
-            <span className={styles.override}>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setWorkedOverride(date, undefined)}
-                aria-label={t('day.result.resetOverrideLabel', {
-                  hours: fmt.hours(day.ruleWorkedHc)
-                })}
-              >
-                {t('day.result.resetOverride')}
-              </Button>
-              <HoursValue hc={day.workedHc} unit dimZero={false} />
-            </span>
-          </ResultLine>
-        )
+        return <TakenLine date={date} day={day} from={line.from} sapDiff={sapDiff} />
     }
   }
 

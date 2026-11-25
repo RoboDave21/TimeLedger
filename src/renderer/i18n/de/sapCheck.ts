@@ -136,8 +136,7 @@ export const sapCheck: Messages['sapCheck'] = {
     transferNote: '(ohne die Umbuchung von {hours} h an diesem Tag)',
     target: 'Soll: {sap} h in SAP, {app} h in TimeLedger',
     coreTime: 'SAP hat {hours} h wegen einer Kernzeitverletzung abgezogen',
-    coreViolation: 'SAP führt an diesem Tag eine Kernzeitverletzung von {hours} h',
-    frameCut: 'Außerhalb der Rahmenzeit streicht SAP {sap} h, TimeLedger {app} h'
+    coreViolation: 'SAP führt an diesem Tag eine Kernzeitverletzung von {hours} h'
   },
   kinds: {
     work: 'Arbeitstag',

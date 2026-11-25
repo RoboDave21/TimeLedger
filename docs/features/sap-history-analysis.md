@@ -66,7 +66,8 @@ numbered in file-name order ("File 3").
    5. cut after the frame end: the frame end moved later (up to 4 h) or - only on a
       day stamped beyond the end or within 30 minutes of it - earlier (up to 2 h);
    6. the same for the frame start;
-   7. otherwise "other" (with how many of them carry a business-trip / travel /
+   7. break deduction once more: no gap counted as a break (a short break ignored);
+   8. otherwise "other" (with how many of them carry a business-trip / travel /
       training label).
    Per reason: days and hours where SAP credited more and where it credited less.
    Then three checks of the owner's questions:
@@ -116,7 +117,7 @@ Fictitious sample (from the test files):
 | ---- | ----- |
 | Command (reads the folder, prints) | `scripts/analyze/sapHistory.mts` |
 | Files -> periods, later print, coverage | `src/shared/importers/sapHistory/collect.ts` |
-| One day: rules, reason | `dayRules.ts` |
+| One day: rules, reason (the reason search itself is shared with the app: `src/shared/rules/creditReason.ts`, see `time-rules.md` "Days with SAP's value") | `dayRules.ts` |
 | Per year / month | `ruleStats.ts` |
 | Flextime chain, vacation, short-time work, labels | `balances.ts` |
 | Settings, the whole run | `analyze.ts` |

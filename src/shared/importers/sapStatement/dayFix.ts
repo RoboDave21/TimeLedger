@@ -66,6 +66,9 @@ export function chooseFix(
     if (sap.stampings.length === 0) return { fix: null, noFix: 'noStampings' }
     const workedHc = sapCredited - day.absenceCreditHc
     if (workedHc < 0) return { fix: null, noFix: 'negative' }
+    const reason = diffs.find((d) => d.kind === 'credited')?.reason
+    if (reason?.kind === 'coreTime')
+      return { fix: { kind: 'takeValue', workedHc, coreTimeHc: reason.hc } }
     return { fix: { kind: 'takeValue', workedHc } }
   }
   if (has('coreTime')) return { fix: null, noFix: 'coreTime' }
