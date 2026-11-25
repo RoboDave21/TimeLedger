@@ -1,8 +1,9 @@
 /**
  * Answers "What was this day?" for a day (day panel, day right-click menu):
  * - Worked: removes a whole-day absence (a part-day absence stays).
- * - Vacation / Sick / Flextime off: sets the whole-day absence at once on a
- *   day without clock times and project hours. Where those are entered it
+ * - Vacation / Sick / Flextime off / Short-time work / Training: sets the
+ *   whole-day absence at once on a day without clock times and project hours
+ *   (training: without clock times; its project hours stay). Where those are entered it
  *   never switches silently: the choice waits (`pendingAbsence`) and the day
  *   panel shows a short notice in place - what will be deleted, "Delete
  *   times" and "Cancel" (panel/SwitchNotice.tsx). No dialog. Confirming is
@@ -25,7 +26,7 @@ export function chooseDay(date: IsoDate, choice: DayChoice): void {
     setAbsence(date, undefined)
     return
   }
-  if (!hasWorkEntries(entry)) {
+  if (!hasWorkEntries(entry, choice)) {
     setAbsence(date, { type: choice })
     return
   }

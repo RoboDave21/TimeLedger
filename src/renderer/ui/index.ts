@@ -32,7 +32,11 @@ export type { CheckboxProps } from './Checkbox/Checkbox'
 export { Switch } from './Switch/Switch'
 export type { SwitchProps } from './Switch/Switch'
 export { SegmentedControl } from './SegmentedControl/SegmentedControl'
-export type { SegmentedControlProps, SegmentOption } from './SegmentedControl/SegmentedControl'
+export type {
+  SegmentedControlProps,
+  SegmentMore,
+  SegmentOption
+} from './SegmentedControl/SegmentedControl'
 export { Tabs } from './Tabs/Tabs'
 export type { TabsProps, TabItem } from './Tabs/Tabs'
 export { Field } from './Field/Field'

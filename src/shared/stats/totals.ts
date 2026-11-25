@@ -37,6 +37,12 @@ export interface RangeSummary {
   /** days with worked hours > 0 */
   workedDays: number
   homeOfficeDays: number
+  /** days with a business trip or passive travel interval */
+  businessTripDays: number
+  /** days with a training interval or a whole day of training */
+  trainingDays: number
+  /** working days of short-time work (whole day) */
+  shortTimeDays: number
   bookedHc: Hc
   /** descending by hours */
   byProject: { projectId: string; hc: Hc }[]
@@ -63,6 +69,9 @@ export function summarizeRange(data: AppData, range: DateRange, today: IsoDate):
     holidayCount: 0,
     workedDays: 0,
     homeOfficeDays: 0,
+    businessTripDays: 0,
+    trainingDays: 0,
+    shortTimeDays: 0,
     bookedHc: 0,
     byProject: [],
     byCategory: []
@@ -75,11 +84,14 @@ export function summarizeRange(data: AppData, range: DateRange, today: IsoDate):
     if (d.holiday && d.scheduleHc > 0) s.holidayCount++
     if (d.workOnlyHc > 0) s.workedDays++
     if (d.homeOffice) s.homeOfficeDays++
+    if (d.businessTrip) s.businessTripDays++
+    if (d.training) s.trainingDays++
     if (d.targetHc > 0) {
       // A vacation / sick interval makes it a vacation / sick day, like a partial absence.
       if (d.absenceType === 'vacation' || d.absenceByKind.vacation > 0) s.vacationDays++
       if (d.absenceType === 'sick' || d.absenceByKind.sick > 0) s.sickDays++
       if (d.absenceType === 'flextime') s.flextimeDays++
+      if (d.absenceType === 'shortTime') s.shortTimeDays++
     }
   }
 

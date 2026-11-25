@@ -14,7 +14,7 @@ import { getData } from '../store'
 import { applyDayEntries, updateDay } from './dayActions'
 import { addAdjustment, removeAdjustment } from './ledgerActions'
 import { setPayoutSkipped, updateSettings } from './settingsActions'
-import { assertDate, assertHc } from './validate'
+import { ABSENCE_TYPES, assertDate, assertHc } from './validate'
 
 /**
  * The fixes of the SAP time statement check (Import screen). Each click is
@@ -41,8 +41,6 @@ export function takeSapKinds(days: { date: IsoDate; changes: KindChange[] }[]): 
   })
   return entries.length > 0 && applyDayEntries(entries, 'sapTakeKinds')
 }
-
-const ABSENCE_TYPES: readonly AbsenceType[] = ['vacation', 'sick', 'flextime', 'otherPaid']
 
 /**
  * Makes one or more days a whole-day absence as SAP shows it; project hours

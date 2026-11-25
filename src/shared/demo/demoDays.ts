@@ -59,6 +59,17 @@ const DOCTOR_DAY: TimeInterval[] = [
 ]
 
 /**
+ * A day on a business trip: passive travel time (on the train) there and
+ * back, work at the site in between.
+ */
+const BUSINESS_TRIP_DAY: TimeInterval[] = [
+  { start: 6 * 60 + 50, end: 7 * 60 + 55, kind: 'passiveTravel' },
+  { start: 8 * 60, end: 12 * 60, kind: 'businessTrip', note: 'Site visit Plant Alpha' },
+  { start: 12 * 60 + 30, end: 16 * 60 + 45, kind: 'businessTrip' },
+  { start: 16 * 60 + 50, end: 18 * 60 + 10, kind: 'passiveTravel' }
+]
+
+/**
  * Days that show the "Uncredited time" collection and the core-time hint:
  * work before 06:45 / after 19:00, and a long lunch that leaves 13:30-13:52
  * of the core time open. Offsets in days before today (the next Mon-Thu that
@@ -115,6 +126,15 @@ export function demoDays(today: IsoDate, holidays: Map<IsoDate, Holiday>, rng: R
   const sickDay = firstWorkdayFrom(addDays(today, -20), false)
   const doctorDay = firstWorkdayFrom(addDays(today, -45), true)
   const taken = new Set([flextimeDay, sickDay, doctorDay])
+  // A business trip and a whole day of training a little over two weeks ago.
+  const freeFrom = (d: IsoDate): IsoDate => {
+    let x = firstWorkdayFrom(d, true)
+    while (taken.has(x)) x = firstWorkdayFrom(addDays(x, 1), true)
+    taken.add(x)
+    return x
+  }
+  const businessTripDay = freeFrom(addDays(today, -16))
+  const trainingDay = freeFrom(addDays(today, -18))
   const special = new Map<IsoDate, TimeInterval[]>()
   for (const s of SPECIAL_DAYS) {
     let date = firstWorkdayFrom(addDays(today, s.offset), true)
@@ -135,11 +155,16 @@ export function demoDays(today: IsoDate, holidays: Map<IsoDate, Holiday>, rng: R
       entries.push({ date, intervals: [], absence: { type: 'flextime' }, allocations: [] })
     } else if (date === sickDay) {
       entries.push({ date, intervals: [], absence: { type: 'sick' }, allocations: [] })
+    } else if (date === trainingDay) {
+      // Draws from the generator like a working day, so the other days stay the same.
+      longDay(rng)
+      entries.push({ date, intervals: [], absence: { type: 'training' }, allocations: [] })
     } else {
       const generated =
         date === doctorDay ? DOCTOR_DAY : weekdayIndex(date) === 4 ? shortDay(rng) : longDay(rng)
       // Special days still draw from the generator, so the other days stay the same.
-      const intervals = special.get(date) ?? generated
+      const intervals =
+        special.get(date) ?? (date === businessTripDay ? BUSINESS_TRIP_DAY : generated)
       const entry: DayEntry = {
         date,
         intervals: intervals.map((iv) => ({ ...iv })),

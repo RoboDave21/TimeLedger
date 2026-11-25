@@ -7,7 +7,7 @@ export {
   weekAllocationsInRange
 } from './context'
 export type { DayContext } from './context'
-export { analyzeIntervals, isCreditedKind } from './intervals'
+export { analyzeIntervals, isCreditedKind, isWorkKind } from './intervals'
 export type { IntervalAnalysis, IntervalIssue } from './intervals'
 export { computeDay } from './dayComputation'
 export { coreTimeGaps } from './coreTime'

@@ -28,6 +28,11 @@ describe('kindFromNote', () => {
     expect(kindFromNote('GLZ')).toBe('flextime')
     expect(kindFromNote('GLZX')).toBe('office')
     expect(kindFromNote('')).toBe('office')
+    expect(kindFromNote('Dienstreise')).toBe('businessTrip')
+    expect(kindFromNote('Passive Reisezeit')).toBe('passiveTravel')
+    expect(kindFromNote('Passive RZ Dienstreise')).toBe('passiveTravel')
+    expect(kindFromNote('Schulung')).toBe('training')
+    expect(kindFromNote('Seminar Excel')).toBe('training')
   })
 })
 

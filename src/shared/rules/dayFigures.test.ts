@@ -27,7 +27,14 @@ describe("owner's day figures", () => {
   })
   it('vacation day: target 0, no overtime', () => {
     const d = run(MON, [], { absence: { type: 'vacation' } })
-    expect(d.absenceByKind).toEqual({ vacation: 850, sick: 0, flextimeOff: 0, doctor: 0, other: 0 })
+    expect(d.absenceByKind).toEqual({
+      vacation: 850,
+      sick: 0,
+      flextimeOff: 0,
+      doctor: 0,
+      other: 0,
+      shortTime: 0
+    })
     expect(d.absenceHc).toBe(850)
     expect(d.effectiveTargetHc).toBe(0)
     expect(d.overtimeHc).toBe(0)

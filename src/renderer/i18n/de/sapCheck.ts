@@ -73,7 +73,7 @@ export const sapCheck: Messages['sapCheck'] = {
       '1 Tag unterscheidet sich nur in der Art eines Zeitraums (z. B. Arztbesuch). Zeiten und angerechnete Zeit stimmen.',
     take: 'Arten aus SAP übernehmen',
     takeTip:
-      'Ändert nur die Art (Büro, Homeoffice, Arztbesuch) dieser Zeiträume auf das, was SAP zeigt. Zeiten, Notizen und Projektstunden bleiben. Du kannst das rückgängig machen.',
+      'Ändert nur die Art (Büro, Homeoffice, Dienstreise, Arztbesuch) dieser Zeiträume auf das, was SAP zeigt. Zeiten, Notizen und Projektstunden bleiben. Du kannst das rückgängig machen.',
     show: 'Tage zeigen',
     hide: 'Tage ausblenden',
     item: '{range}: in SAP {sap} statt {app}'
@@ -147,6 +147,7 @@ export const sapCheck: Messages['sapCheck'] = {
     holiday: 'Feiertag',
     other: 'Sonstige Abwesenheit',
     shortTime: 'Kurzarbeit',
+    training: 'Schulung (ganzer Tag)',
     none: 'nichts eingetragen'
   },
   balances: {

@@ -18,15 +18,24 @@ import { translate } from '@renderer/i18n'
 /** Start of the first interval of an empty day. */
 export const DEFAULT_START: ClockMinutes = 7 * 60 + 30
 
+/** Kinds a new line keeps from the line before (after passive travel the business trip goes on). */
+const NEXT_KIND: Partial<Record<IntervalKind, IntervalKind>> = {
+  homeoffice: 'homeoffice',
+  businessTrip: 'businessTrip',
+  passiveTravel: 'businessTrip',
+  training: 'training'
+}
+
 /**
  * A new interval appended after the existing ones: it starts where the last
- * one ended (07:30 on an empty day) and keeps the last one's kind, so a home
- * office day stays home office. The end is open until the user types it.
+ * one ended (07:30 on an empty day) and keeps the last one's kind of work, so
+ * a home office day stays home office (a business trip stays one, also after
+ * a line of passive travel time). The end is open until the user types it.
  */
 export function newInterval(existing: readonly TimeInterval[]): TimeInterval {
   const last = existing[existing.length - 1]
   if (!last) return { start: DEFAULT_START, end: null, kind: 'office' }
-  const kind: IntervalKind = last.kind === 'homeoffice' ? 'homeoffice' : 'office'
+  const kind: IntervalKind = NEXT_KIND[last.kind] ?? 'office'
   return { start: last.end ?? last.start, end: null, kind }
 }
 

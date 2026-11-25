@@ -11,6 +11,9 @@ import { formatFor, translatorFor } from '@renderer/i18n'
 const INTERVAL_KIND_KEY = {
   office: 'days.office',
   homeoffice: 'days.homeoffice',
+  businessTrip: 'days.businessTrip',
+  passiveTravel: 'days.passiveTravel',
+  training: 'days.training',
   paidAbsence: 'days.doctor',
   flextime: 'days.flextime',
   vacation: 'days.vacation',

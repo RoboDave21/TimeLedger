@@ -109,7 +109,8 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   weekday abbreviation or nothing for plain office work, or a label: `Homeoffice`,
   `Arzt...` (doctor's visit), `Zeitausgl...` / `Gleitz...` / `GLZ` (flextime),
   `Urlaub` (part of a day as vacation, interval kind `vacation`), `Krank...` (part
-  of a day as sick leave, kind `sick`). An unknown label is kept as it is (its kind
+  of a day as sick leave, kind `sick`), and the recognised labels below (business
+  trip, passive travel time, training). An unknown label is kept as it is (its kind
   is not compared). A day without
   stampings is a whole day: `Urlaub` (vacation), `Krank...` (sick),
   `Zeitausgl...` (flextime day), "... nicht anwesend" (public holiday or short-time
@@ -126,13 +127,16 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   `01.04.2020 31.12.9999  KUA  Kurzarbeit   1,00` is a status, not an hours transfer:
   it is not returned as a transfer but kept as `shortTimeSince` (its first date).
   "KUA STD." of the totals is read as `shortTimeHc`.
-- **Recognised labels** (`labelKind` on a stamping, `labelKinds` on the day; no
-  TimeLedger interval kinds): `Dienstreis` (cut "Dienstreise") or `DR` = business
-  trip, `Passive RZ` = passive travel time, `Seminar/Ku` = training. On a stamping
-  line (also a continuation line without day number), as a whole-day label (then the
-  day stays "other"; `Seminar/Ku` is credited with the target), or on a line of its
-  own under a day (noted on that day, no warning). The stamping's kind stays unknown
-  ("Take times from SAP" makes it an office interval with the label as note).
+- **Recognised labels** (`labelKind` on a stamping, `labelKinds` on the day):
+  `Dienstreis` (cut "Dienstreise") or `DR` = business trip, `Passive RZ` = passive
+  travel time, `Seminar/Ku` = training. On a stamping line (also a continuation line
+  without day number), as a whole-day label (then the day stays "other";
+  `Seminar/Ku` is credited with the target), or on a line of its own under a day
+  (noted on that day, no warning). A stamping with such a label has the TimeLedger
+  interval kind of the same name (`businessTrip`, `passiveTravel`, `training`;
+  `stampingKind`), so "Take times from SAP" writes that kind (until 2026-11-25 it
+  wrote an office interval with the label as note; such days now differ only in the
+  kind and are grouped with "take kinds").
 - **Columns:** `Beguz` / `Enduz` = start / end of a stamping ("24:00" is accepted
   as the end of the day; an end before the start - a forgotten clock-out over
   midnight, where SAP caps `Ist.o.pRZ` at 12,00 - is a warning, the stamping is left
@@ -173,7 +177,8 @@ Per day (`compareDay.ts`), with a tolerance of 0,01 h:
 
 - **Stampings** against the day's clock intervals: same start and end = the same
   interval (then its kind is compared where the label tells it: office, home
-  office, doctor's visit, flextime, vacation, sick); overlapping leftovers = the same interval with
+  office, business trip, passive travel time, training, doctor's visit, flextime,
+  vacation, sick); overlapping leftovers = the same interval with
   other times; the rest = missing on one side. Notes are never compared. No
   intervals in TimeLedger = "clock times missing"; no stampings in SAP = "SAP has
   no clock times".
@@ -186,7 +191,11 @@ Per day (`compareDay.ts`), with a tolerance of 0,01 h:
 - **Kind only:** when every difference of a day is a kind difference of an
   interval with the same start and end (so the credited time and the flextime
   change agree too), the day's fix is "take kinds" and the screen groups it (see
-  point 4 above). The rule is about the figures, not about which kinds: a doctor's
+  point 4 above). Business trip, passive travel time and training are credited
+  exactly like office, so such a day is a kind-only day like office / home office
+  (the group's title then says "kind of an interval"; the office / home office
+  wording is kept for days that differ only there). The rule is about the figures,
+  not about which kinds: a doctor's
   visit where TimeLedger has office (or the other way round) is credited the same
   on both sides and is grouped as well; a flextime interval is never credited, so
   flextime against office / home office always changes the credited time and stays
@@ -195,7 +204,10 @@ Per day (`compareDay.ts`), with a tolerance of 0,01 h:
   and sick leave.
 - **Frame cut** (`frameCut.ts`): SAP's cut of a day = `Ist.o.pRZ` - (`Ist.Z.` -
   the durations of the day's credited absence stampings: doctor's visits, vacation
-  and sick intervals),
+  and sick intervals - and of its **passive travel time** stampings: "Ist.o.pRZ" is
+  the worked time *ohne passive Reisezeit*, so on such a day it is far below the
+  credited time; SAP credits and cuts passive travel like office, so taking its
+  full duration off gives the right cut),
   never below 0; null when the day has no `Ist.o.pRZ`. TimeLedger's = the day's
   uncredited time (`uncreditedMin`). A day with a taken-over value counts as
   settled and is left out on both sides (as in the uncredited-time list). On a day
@@ -212,9 +224,15 @@ Per day (`compareDay.ts`), with a tolerance of 0,01 h:
   its value on holidays).
 - **Provisional days** ("Vorläufige Einzelergebnisse") are not compared; TimeLedger
   days after the last final day are named as "not listed".
-- **Short-time work** (SAP `shortTime`) is not compared as a kind of day (TimeLedger
-  has none); its flextime change (minus the target) shows as a flextime difference
-  when TimeLedger has nothing that day. The screen names it "Kurzarbeit".
+- **Short-time work** (SAP `shortTime`) is compared as a kind of day like a
+  whole-day absence: TimeLedger has its own whole day "Kurzarbeit" (`shortTime`,
+  nothing credited, flextime minus the target). An empty TimeLedger day shows "SAP:
+  Kurzarbeit" with "Abwesenheit aus SAP übernehmen". The screen names it
+  "Kurzarbeit".
+- **Whole day of training:** SAP shows it as a day without stampings labelled
+  `Seminar/Ku` ("other" with `labelKinds: ['training']`), credited with its target.
+  TimeLedger's whole day of training credits the same (its target as worked), so the
+  day agrees; an empty TimeLedger day gets "take absence" -> training.
 - **Kind of day:** a public holiday on one side only (SAP with a target and no
   holiday label counts as "no holiday"); a whole-day vacation / sick / flextime day
   on one side but not the other. An unknown SAP label is not compared (but see
@@ -272,7 +290,7 @@ Per period (`comparePeriod.ts`):
 | --- | ---- | -------------- |
 | **Zeiten aus SAP übernehmen** | stampings differ, SAP has stampings, TimeLedger has no whole-day absence that day | replaces the day's clock intervals with SAP's (kinds from the labels; an unknown label becomes an office interval with the label as note). Project hours, absence, note and a taken-over value stay - except a part-day vacation / sick absence in hours when SAP's stampings hold that kind as clock time ("12:00-16:15 Urlaub"): it gives way, so the day does not count it twice (`withoutReplacedAbsence`; the same applies to "Arten aus SAP übernehmen"). Undo step "Take times from SAP" |
 | **Alle Zeiten aus SAP übernehmen (n Tage)** | at least two such days in a period | the same for all of them, one undo step (kind-only days are not among them) |
-| **Abwesenheit aus SAP übernehmen** | SAP shows a whole-day absence (a day without stampings, `absenceFix.ts`) and TimeLedger has none or another one, has **no clock times** that day and no public holiday. SAP label -> absence: `Urlaub` -> vacation, `Krank...` -> sick, `Zeitausgl...` / `Gleitz...` / `GLZ` -> flextime off; any other label ("Dienstreis") -> other absence, but only when TimeLedger has no absence at all and SAP credits exactly its target (a label SAP does not credit stays "open the day"). Holidays ("... nicht anwesend") are not taken | the day's whole-day absence of that type, as the Timesheet's absence switch stores it (`takeAbsenceEntry`); it replaces another or a part-day absence. Project hours and note stay; a taken-over worked value goes (a whole-day absence has no work). The day then agrees (credited time, vacation hours, flextime). Undo step "Take absence from SAP", toast "Mi 21. Okt: Zeitausgleich aus SAP übernommen". With clock times in TimeLedger the row keeps "SAP hat für diesen Tag keine Zeiten" and "Öffne den Tag und prüf ihn" - nothing is overwritten |
+| **Abwesenheit aus SAP übernehmen** | SAP shows a whole-day absence (a day without stampings, `absenceFix.ts`) and TimeLedger has none or another one, has **no clock times** that day and no public holiday. SAP label -> absence: `Urlaub` -> vacation, `Krank...` -> sick, `Zeitausgl...` / `Gleitz...` / `GLZ` -> flextime off; any other label ("Dienstreis") -> other absence, but only when TimeLedger has no absence at all and SAP credits exactly its target (a label SAP does not credit stays "open the day"). Short-time work ("Do  MA nicht anwesend", `shortTime`) -> Kurzarbeit; a whole day labelled `Seminar/Ku` -> a whole day of training, only when SAP credits exactly its target (it may replace another absence). Holidays ("... nicht anwesend") are not taken | the day's whole-day absence of that type, as the Timesheet's absence switch stores it (`takeAbsenceEntry`); it replaces another or a part-day absence. Project hours and note stay; a taken-over worked value goes (a whole-day absence has no work). The day then agrees (credited time, vacation hours, flextime). Undo step "Take absence from SAP", toast "Mi 21. Okt: Zeitausgleich aus SAP übernommen". With clock times in TimeLedger the row keeps "SAP hat für diesen Tag keine Zeiten" and "Öffne den Tag und prüf ihn" - nothing is overwritten |
 | **Alle Abwesenheiten aus SAP übernehmen (n Tage)** | at least two such days in a period (next to "Alle Zeiten aus SAP übernehmen" in the card header) | the same for all of them, one undo step "Take all absences from SAP", toast "Abwesenheiten von 2 Tagen aus SAP übernommen" |
 | **Arten aus SAP übernehmen** | the group of kind-only days (point 4) | changes only the kind of the intervals with the same start and end to SAP's on all those days; times, notes, project hours, absence and a taken-over value stay. One undo step "Take kinds from SAP", toast "Arten von 3 Tagen aus SAP übernommen" |
 | **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP), with `workedOverrideSource: 'sapStatement'`: the day then says "Aus SAP-Zeitnachweis übernommen" ("Taken from the SAP time statement"). Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
@@ -331,7 +349,7 @@ file, so it takes no drop.
 | ---- | ----- |
 | Result types | `src/shared/types/sapStatement.ts` |
 | Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods, provisional section), `dayBuild.ts` (one day from its lines: stampings, figures, whole day, labels), `periodBuild.ts` (new period, totals, lists, day number -> date), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions, old / new layout), `sections.ts` (titles, period, print date, totals, transfers, KUA status, wage types), `tokens.ts` (numbers, dates, labels, holiday vs short-time work), `decode.ts`, `errors.ts`; tests `parse.test.ts` with `statementFixture.ts`, `parseOld.test.ts` with `oldStatementFixture.ts` (old layout 2019, short-time work 2020) |
-| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `absenceFix.ts` ("take absence"), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts` (vacation / sick stampings), `absenceFix.test.ts` (with `compareTestData.ts`, the app data matching the fixture); `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
+| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `absenceFix.ts` ("take absence"), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts` (vacation / sick stampings), `travelStampings.test.ts` (business trip / passive travel stampings, frame cut, whole day of training), `absenceFix.test.ts` (with `compareTestData.ts`, the app data matching the fixture); `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
 | Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`, `readSapStatementFile`), dropped files `src/main/ipc/dropHandlers.ts` |
 | Drag and drop | `src/renderer/ui/FileDrop/` (drop area, drag state, window guard), rules `src/shared/util/fileDrop.ts` + `src/shared/importers/droppedFiles.ts`, preload `openDropped...` |
 | Store actions | `src/renderer/data/actions/sapStatementActions.ts` |

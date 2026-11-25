@@ -145,8 +145,12 @@ the dots of the month panel's Absence breakdown). A plain office day has no badg
 | ---- | ----- | ---- |
 | `office` interval | Office (Büro) | (no badge) |
 | `homeoffice` interval | Home office (Homeoffice) | `neutral` |
+| `businessTrip` interval | Business trip (Dienstreise) | `neutral` |
+| `passiveTravel` interval | Passive travel time (Passive Reisezeit) | `neutral` |
+| `training` interval or whole day | Training (Schulung) | `neutral` |
 | `vacation` absence or interval | Vacation (Urlaub) | `info` |
 | `flextime` absence or interval | Flextime off (Zeitausgleich) | `flextime` |
+| `shortTime` whole day | Short-time work (Kurzarbeit) - it costs flextime like a flextime day off, so it shares that tone and always carries its name | `flextime` |
 | `paidAbsence` interval | Doctor's visit (Arztbesuch) | `neutral` |
 | `sick` absence or interval | Sick (Krank) | `neutral` |
 | `otherPaid` absence (old data only) | Other absence (Sonstige Abwesenheit) | `neutral` |
@@ -211,14 +215,14 @@ screens follow the same rules - consistency matters more than variety.
 | `TextInput` | single-line text | `size`, `invalid`, `numeric`, `icon` | hours/times (use HoursInput/ClockInput) |
 | `CommitTextInput` | text that saves immediately (settings, names edited in place): commits on Enter / Tab / blur, Escape reverts, one undo step per edit | `value`, `onCommit(text)`, `validate`, `allowEmpty`, `refusedReason` (refused text: "Not saved. <reason>" below the field), `size`, `invalid` | form fields confirmed by a button (TextInput) |
 | `TextArea` | notes | `rows`, `invalid` | |
-| `Select` | short fixed lists (<15) | `value`, `onChange(value)`, `options` | projects (ProjectPicker), 2-4 visible options (SegmentedControl) |
+| `Select` | short fixed lists (<15) | `value`, `onChange(value)`, `options` (`separatorBefore`: a thin line above an option in the open list) | projects (ProjectPicker), 2-4 visible options (SegmentedControl) |
 | `DateInput` | one date as `IsoDate` | `value`, `onChange(iso or null)`, `min`, `max` | |
 | `HoursInput` | entering `Hc` | `value`, `onCommit(hc or null)`, `decimals`, `trimZeros`, `maxHc` (default 24 h), `allowNegative` (balances, corrections: "-2,5"), `allowEmpty`, `explainRefusal` (refused text: "Not saved. Enter hours from 0 to 24, ..." below the field; used in Settings), `size`, `invalid`; forwards `ref`, `onKeyDown`; while focused and untouched it follows outside value changes (undo) | display only (HoursValue) |
 | `NumberInput` | a whole number (minutes, a count) | `value`, `onCommit(n or null)`, `min`, `max`, `allowEmpty` (default false), `explainRefusal`; same editing as HoursInput | hours (HoursInput) |
 | `ClockInput` | entering a clock time (`ClockMinutes`) | same as HoursInput | durations |
 | `Checkbox` | on/off inside forms and lists | `checked`, `onChange(bool)`, `label`, `indeterminate` | settings that apply at once (Switch) |
 | `Switch` | settings that apply immediately | `checked`, `onChange`, `label` | choices confirmed by a Save button |
-| `SegmentedControl` | 2-5 exclusive options, all visible; the track is exactly as wide as its options (never stretched) | `value`, `onChange`, `options` (`icon`, `iconOnly`), `aria-label` | navigation between sections (Tabs) |
+| `SegmentedControl` | 2-5 exclusive options, all visible; the track is exactly as wide as its options (never stretched) | `value`, `onChange`, `options` (`icon`, `iconOnly`), `more` (a last segment "More ▾" with a small menu of rare options; shows the chosen one's name), `aria-label` | navigation between sections (Tabs) |
 | `Tabs` | sections within one screen | `value`, `onChange`, `tabs` (`badge`), `idPrefix` | switching screens (sidebar) |
 | `Field` | label + one control + hint/error | `label`, `hint`, `error`, `optional`, `inline` | groups of controls (use a heading) |
 | `Combobox` | searchable picker in a popover | `getGroups(query)`, `getKey`, `renderItem`, `onSelect`, `trigger`, `footerAction` | projects (ProjectPicker does it) |

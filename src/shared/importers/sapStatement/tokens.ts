@@ -81,11 +81,15 @@ const WEEKDAY_LABELS = /^(mo|di|mi|do|fr|sa|so|tu|we|th|su)\.?$/i
  * Kind of a stamping from its label. A weekday abbreviation or an empty
  * label is plain office work; null = a label the app does not know.
  * The column is 10 characters wide, so labels are often cut ("Zeitausgle").
+ * Business trip, passive travel time and training (`labelKindOf`) are interval
+ * kinds of the same name.
  */
 export function stampingKind(label: string): IntervalKind | null {
   const text = label.trim()
   if (text === '' || WEEKDAY_LABELS.test(text)) return 'office'
   if (/^home\s*office|^homeoff|^telearb/i.test(text)) return 'homeoffice'
+  const away = labelKindOf(text)
+  if (away) return away
   if (/^arzt|^beh[oö]rd|^doctor/i.test(text)) return 'paidAbsence'
   if (/^zeitausgl|^gleitz|^glz\b/i.test(text)) return 'flextime'
   // Part of a day as vacation / sick leave ("12:00-16:15 Urlaub").

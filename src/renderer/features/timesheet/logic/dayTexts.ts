@@ -4,7 +4,7 @@
  * tooltip in the week grid. The language is the first parameter.
  */
 import type { DayComputed, DayIssue } from '@shared/rules'
-import type { DayEntry, Hc, Language, TimeRules } from '@shared/types'
+import type { DayEntry, Hc, IntervalKind, Language, TimeRules } from '@shared/types'
 import { formatFor, holidayDisplayName, translate, type MessageKey } from '@renderer/i18n'
 import { absenceLabel, dayKindLabel, INTERVAL_KIND } from './dayKinds'
 import { dayRuleNotes } from './ruleNotes'
@@ -38,6 +38,15 @@ export function dayOvertimeHc(day: DayComputed): Hc | null {
   return day.workOnlyHc > 0 ? 0 : null
 }
 
+/** Interval kinds the day tooltip names after their times ("08:00-12:00 Business trip"). */
+const NAMED_KINDS: ReadonlySet<IntervalKind> = new Set([
+  'vacation',
+  'sick',
+  'businessTrip',
+  'passiveTravel',
+  'training'
+])
+
 /**
  * Lines of the tooltip on a day header: clock times, what the rules did
  * (frame time, break), absence, target and the overtime of the day.
@@ -55,12 +64,14 @@ export function dayDetailLines(
   const lines: string[] = []
   const intervals = entry?.intervals ?? []
   if (intervals.length > 0) {
-    // Part of a day as vacation / sick leave is named after its times.
+    // Part of a day as vacation / sick leave, a business trip, passive travel
+    // time or training is named after its times.
     const times = intervals
       .map((iv) => {
         const span = `${f.clock(iv.start)}-${iv.end === null ? '...' : f.clock(iv.end)}`
-        const away = iv.kind === 'vacation' || iv.kind === 'sick'
-        return away ? `${span} ${dayKindLabel(lang, INTERVAL_KIND[iv.kind])}` : span
+        return NAMED_KINDS.has(iv.kind)
+          ? `${span} ${dayKindLabel(lang, INTERVAL_KIND[iv.kind])}`
+          : span
       })
       .join(', ')
     lines.push(day.homeOffice ? t('day.texts.homeOffice', { times }) : times)

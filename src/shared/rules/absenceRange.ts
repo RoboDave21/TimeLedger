@@ -8,6 +8,8 @@
  *   are skipped silently.
  * - A working day with clock times or project hours is skipped and named: a
  *   whole-day absence has no working time, and nothing is deleted on the way.
+ *   A whole day of training counts its target as worked, so project hours fit
+ *   it; only clock times make it skip a day.
  * - A day that already has another absence (another kind, or a part of the
  *   day) gets the new one; it is listed as replaced.
  */
@@ -32,9 +34,15 @@ export interface AbsenceRangePlan {
   vacationDeltaHc: Hc
 }
 
-/** The day has work that a whole-day absence would contradict: clock times or project hours. */
-export function hasWorkEntries(entry: DayEntry | undefined): boolean {
-  return !!entry && (entry.intervals.length > 0 || entry.allocations.length > 0)
+/**
+ * The day has work that a whole-day absence would contradict: clock times or
+ * project hours. For a whole day of training (`type`) only clock times: its
+ * hours are worked and can stay on projects.
+ */
+export function hasWorkEntries(entry: DayEntry | undefined, type?: AbsenceType): boolean {
+  if (!entry) return false
+  if (entry.intervals.length > 0) return true
+  return type !== 'training' && entry.allocations.length > 0
 }
 
 /** Which days of `range` a whole-day absence of `type` would be set on (see the file comment). */
@@ -52,7 +60,7 @@ export function planAbsenceRange(
     // The target depends only on weekday and holidays, not on the entry.
     const targetHc = computeDay(date, undefined, ctx).targetHc
     if (targetHc <= 0) continue
-    if (hasWorkEntries(entry)) {
+    if (hasWorkEntries(entry, type)) {
       plan.skipped.push(date)
       continue
     }

@@ -6,6 +6,10 @@
 export const days = {
   office: 'Office',
   homeoffice: 'Home office',
+  businessTrip: 'Business trip',
+  passiveTravel: 'Passive travel time',
+  training: 'Training',
+  shortTime: 'Short-time work',
   vacation: 'Vacation',
   flextime: 'Flextime off',
   doctor: "Doctor's visit",

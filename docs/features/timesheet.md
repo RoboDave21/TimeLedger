@@ -62,30 +62,44 @@ expanded week header it never shrinks or wraps (the actions give way). In a
 narrow column the icon is dropped, the text stays. Nothing else on the screen uses
 this filled style.
 
-### The six labels of a day
+### The labels of a day
 
-The owner works with exactly these kinds (tones in `logic/dayKinds.ts`, names in the
-dictionaries `days.<kind>`, German: Büro, Homeoffice, Urlaub, Zeitausgleich,
-Arztbesuch, Krank, Sonstige Abwesenheit):
-**Office**, **Home office**, **Vacation**, **Flextime off** (his "Zeitausgleich"),
-**Doctor's visit**, **Sick**. Data with the old `otherPaid` absence shows "Other
-absence".
+The owner works with these kinds (tones in `logic/dayKinds.ts`, names in the
+dictionaries `days.<kind>`, German: Büro, Homeoffice, Dienstreise, Passive Reisezeit,
+Schulung, Urlaub, Zeitausgleich, Kurzarbeit, Arztbesuch, Krank, Sonstige
+Abwesenheit):
+**Office**, **Home office**, **Business trip**, **Passive travel time**, **Training**,
+**Vacation**, **Flextime off** (his "Zeitausgleich"), **Short-time work**
+("Kurzarbeit", only as a whole day), **Doctor's visit**, **Sick**. Data with the old
+`otherPaid` absence shows "Other absence". How the new ones count:
+`docs/features/time-rules.md` ("Business trip, travel, training, short-time work").
 
-- Kind of a clock interval: Office (`office`), Home office (`homeoffice`), Doctor's
-  visit (`paidAbsence`), Flextime off (`flextime`), Vacation (`vacation`), Sick
-  (`sick`) - in this order in the day panel's kind dropdown, so part of a day can be
+- Kind of a clock interval: Office (`office`), Home office (`homeoffice`), Business
+  trip (`businessTrip`), Passive travel time (`passiveTravel`), Training
+  (`training`) - the kinds of work, all counted like office -, then after a thin line
+  Doctor's visit (`paidAbsence`), Flextime off (`flextime`), Vacation (`vacation`),
+  Sick (`sick`) - in this order in the day panel's kind dropdown (a native select;
+  the line is an `<hr>` in it, `separatorBefore` of `Select`), so part of a day can be
   entered as clock time ("12:00-16:15 Vacation"). A vacation / sick interval counts
   exactly like a part-day absence of the same hours (`docs/features/time-rules.md`).
+  The kind field is narrow: a long name ("Passive Reisezeit") is cut, its tooltip
+  shows it in full. A new line keeps the kind of work of the line before (home
+  office, business trip, training; after passive travel time it is a business trip).
 - Whole-day / partial absence: Vacation (`vacation`), Sick (`sick`), Flextime off
-  (`flextime`). "Other absence" (`otherPaid`) can only be cleared, not newly chosen.
+  (`flextime`); behind "More" the rare whole days Training (`training`: its target
+  counts as worked) and Short-time work (`shortTime`). "Other absence" (`otherPaid`)
+  can only be cleared, not newly chosen.
   The day panel offers part-day absences only as Vacation or Sick (through the
   missing-hours note); a stored part-day flextime stays readable and removable.
 - Each day in the week grid shows a small quiet badge for everything that is not plain
-  office work ("Home office", "Vacation", "Sick", "Flextime off", "Doctor's visit",
-  several if they apply; `dayBadges`). A plain office day has none. The same badges
-  sit in the day panel's subtitle; the tones (Vacation = info, Flextime off =
-  flextime, the others neutral) are also used for the dots of the month panel's
-  Absence breakdown.
+  office work ("Home office", "Business trip", "Passive travel time", "Training",
+  "Vacation", "Sick", "Flextime off", "Doctor's visit", several if they apply;
+  `dayBadges`). A plain office day has none. A whole day of training keeps its hours
+  and shows the badge "Training"; a whole day of short-time work shows its name where
+  the hours would be (like vacation). The same badges sit in the day panel's
+  subtitle; the tones (Vacation = info, Flextime off and Short-time work = flextime,
+  the others neutral) are also used for the dots of the month panel's Absence
+  breakdown.
 
 ### Which weeks belong to a month
 
@@ -200,8 +214,9 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     vs target and the overtime. Click opens the day panel; a past or current working day
     without times shows a dash, and clicking it opens the day panel with a first
     interval line already added and its start focused. Right-click: **Office**, **Home
-    office** (switch the kind of all work intervals of the day), **Vacation**, **Sick**,
-    **Flextime off**, **Clear absence**, **Open details** (`week/dayMenu.ts`).
+    office**, **Business trip**, **Training** (switch the kind of all work intervals of
+    the day; passive travel time stays as it is), **Vacation**, **Sick**, **Flextime
+    off**, **Clear absence**, **Open details** (`week/dayMenu.ts`).
   - Project rows: one per project with hours this week, most hours first (the order
     stays put while the week is open, so rows do not jump while typing), then projects
     added with **Add project**. A project with **sub-positions** (`docs/features/projects.md`
@@ -288,7 +303,7 @@ equals the days shown. On top, in this order:
    visits and public holidays are already deducted."
 2. **Worked**
 3. **Absence** - tooltip with the hours per kind (Vacation, Doctor's visit, Flextime
-   off, Sick; Other only when present), each with its tone dot.
+   off, Sick; Short-time work and Other only when present), each with its tone dot.
 4. **Overtime** - green plus / red minus.
 
 Days with time data only, see the four figures above. Below them, only when the month
@@ -349,7 +364,7 @@ rule is in `docs/DESIGN.md` ("Project colours").
 | Delete / Backspace | clear the cell when the value is fully selected |
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... (no note on Whole week) |
-| right-click a day header | Office, Home office, Vacation, Sick, Flextime off, Clear absence, Open details |
+| right-click a day header | Office, Home office, Business trip, Training, Vacation, Sick, Flextime off, Clear absence, Open details |
 | Ctrl+Z / Ctrl+Y | undo / redo (every change, also clearing a row or a vacation week, is one step) |
 
 - Values are free decimals ("8", "8,5", "8.25", "7:30"); 0 or empty removes the allocation.
@@ -369,8 +384,12 @@ skipped while hidden). The subtitle shows the week, a holiday name and the day's
 badges. From top to bottom:
 
 1. **What was this day?** - one segmented control **Worked | Vacation | Sick |
-   Flextime off** ("Other absence" is added only while old data has it). Its track is
-   exactly as wide as its options.
+   Flextime off | More ▾** ("Other absence" is added only while old data has it). Its
+   track is exactly as wide as its options. **More ▾** opens a small menu with the
+   rare whole days **Training, whole day** and **Short-time work**; when one is chosen
+   the segment shows its name ("Kurzarbeit ▾", the menu marks it with ✓). With
+   "More" the segments sit a little closer, so all five fit the 380 px panel in
+   German; a longer chosen name would end in "…" (the line below names it in full).
 2. The content for the answer (below).
 3. **Result** - a small calculation (`logic/dayResult.ts`, `panel/ResultLine.tsx`):
 
@@ -414,8 +433,9 @@ badges. From top to bottom:
    min, credited 8.80 h").
 4. **Note**, and **Clear day** in the footer (asks first; project hours are kept).
 
-**Worked:** the clock-time lines (start, end, kind - Office / Home office / Doctor's
-visit / Flextime off / Vacation / Sick -, note, remove; *Add interval*; Enter in the last end field adds
+**Worked:** the clock-time lines (start, end, kind - Office / Home office / Business
+trip / Passive travel time / Training, then Doctor's visit / Flextime off / Vacation /
+Sick -, note, remove; *Add interval*; Enter in the last end field adds
 the next line; *Copy times from previous working day*; broken clock times - no end
 yet, overlap, end before start - are warnings: amber text and an amber end field).
 Below them:
@@ -442,16 +462,27 @@ Below them:
   button is offered. While the absence covers the gap the note is gone; otherwise it
   shows the remainder.
 
-**Vacation / Sick / Flextime off (whole day):**
+**Vacation / Sick / Flextime off / Training / Short-time work (whole day):**
 
 - On a day **without clock times and project hours** one click sets it. The content
   says what it means in one line: "Whole day vacation · 8.50 h from the vacation
   account" (Flextime off: "... from the flextime account"; Sick: no account; a day
   without target: "there is no target on this day"). No clock-time fields.
+  Short-time work: "Whole day short-time work · 4.50 h from the flextime account" and
+  below, quieter, "Counts like flextime off: the target stays, the flextime balance
+  drops by the day's target." Training: "Whole day training · 8.50 h count as worked"
+  and "The target counts as worked. The hours stay on the cost center until you
+  assign them to a project." The result then starts with the line "Training, whole
+  day 8.50 h".
+- **A whole day of training keeps project hours**: they fit worked hours. Only
+  clock times make it ask first (the notice then names only the times), "several
+  days" skips only days with clock times, and confirming keeps the project hours
+  (`hasWorkEntries(entry, 'training')`, `setWholeDayAbsence`).
 - **Several days** sits directly below, always visible: "from Mon, 9 Nov until
   [date]" (preset to the same day; then "For several days, choose a later day." and
   the button is disabled), a preview "5 working days · 38.50 h from the vacation
-  account · then 105.00 h left" (the balance only for vacation: the open day's year,
+  account · then 105.00 h left" (short-time work: "... from the flextime account",
+  training: "... count as worked"; the balance only for vacation: the open day's year,
   after this range), "1 of them already has another absence - it is replaced",
   "Skipped, times are entered there: Tue 10 Nov, Wed 11 Nov", and a button **Enter
   vacation** (Enter sick days / Enter flextime off). Weekends and public holidays are
@@ -471,7 +502,7 @@ Below them:
   gelöscht."), two compact buttons **Delete times** (danger; "Delete project hours"
   when there are no times) and **Cancel**, and one quiet line pointing to the
   alternative for part of a day: "Only part of the day? Choose Vacation as the kind of
-  a time line." The focus moves to Cancel; Escape cancels (the panel stays open);
+  a time line." (not for short-time work: it has no interval kind). The focus moves to Cancel; Escape cancels (the panel stays open);
   afterwards the focus is back on the day's choice. Confirming removes the clock
   times, the day's project hours and a taken-over worked value and sets
   the absence - one undo step that restores everything (`setWholeDayAbsence`). The
@@ -564,7 +595,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ absenceRange.ts         several days: latest allowed end, why an end date is refused, short day names
    ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove (+ the notice sentence)
    ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
-   ├ dayKinds.ts             the six labels: names, tones, interval/absence options, day badges, absence lines
+   ├ dayKinds.ts             the labels: names, tones, interval/absence options (+ "More" choices), day badges, absence lines, kinds the day menu switches
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
    ├ splitWeek.ts            split week: rest of the part a shown day belongs to (caps "fill the rest" of the other month's days)
    └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), "October 2026", "Weeks 40 - 44"

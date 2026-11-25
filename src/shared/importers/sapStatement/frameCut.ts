@@ -8,7 +8,8 @@ import type { BalancePair, DayCheck, DayDiff } from './checkTypes'
  * TimeLedger. SAP's "Ist.o.pRZ" is the worked time without the frame cut and
  * without credited absences, so its cut of a day is
  * Ist.o.pRZ - (Ist.Z. - credited absence stampings: doctor's visit, vacation,
- * sick leave).
+ * sick leave - and passive travel time: "o.pRZ" = "ohne passive Reisezeit",
+ * SAP credits it like office time but leaves it out of that column).
  * TimeLedger's is the day's uncredited time (`uncreditedMin`). A day with a
  * taken-over value counts as settled and is left out on both sides, as in the
  * uncredited-time list. SAP rounds its two figures separately, so a day may
@@ -18,7 +19,12 @@ import type { BalancePair, DayCheck, DayDiff } from './checkTypes'
 const TOLERANCE_HC = 1
 
 /** Stampings that SAP credits but does not count in "Ist.o.pRZ". */
-const CREDITED_AWAY: ReadonlySet<IntervalKind> = new Set(['paidAbsence', 'vacation', 'sick'])
+const CREDITED_AWAY: ReadonlySet<IntervalKind> = new Set([
+  'paidAbsence',
+  'vacation',
+  'sick',
+  'passiveTravel'
+])
 
 /** SAP's cut of a day, or null when the day has no "Ist.o.pRZ" / "Ist.Z." value. */
 export function sapFrameCutHc(sap: StatementDay): Hc | null {

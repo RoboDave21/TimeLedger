@@ -31,12 +31,20 @@ export const day = {
   },
   kind: {
     title: 'What was this day?',
-    worked: 'Worked'
+    worked: 'Worked',
+    more: 'More',
+    moreTraining: 'Training, whole day'
   },
   absence: {
     wholeDayVacation: 'Whole day vacation · {hours} h from the vacation account',
     wholeDayFlextime: 'Whole day flextime off · {hours} h from the flextime account',
     wholeDaySick: 'Whole day sick',
+    wholeDayShortTime: 'Whole day short-time work · {hours} h from the flextime account',
+    wholeDayTraining: 'Whole day training · {hours} h count as worked',
+    shortTimeMeaning:
+      'Counts like flextime off: the target stays, the flextime balance drops by the day’s target.',
+    trainingMeaning:
+      'The target counts as worked. The hours stay on the cost center until you assign them to a project.',
     wholeDayOther: 'Whole day {type}',
     wholeDayNoTarget: 'Whole day {type} · there is no target on this day',
     missing: '{hours} h are missing on the target.',
@@ -52,6 +60,8 @@ export const day = {
     noWorkSick: 'A whole sick day has no working time.',
     noWorkFlextime: 'A whole day of flextime off has no working time.',
     noWorkOther: 'A whole day of {type} has no working time.',
+    noWorkShortTime: 'A whole day of short-time work has no working time.',
+    noWorkTraining: 'A whole day of training counts its target as worked.',
     switchBoth: 'Whole day {type}: the times {times} and {hours} h on projects will be deleted.',
     switchTimes: 'Whole day {type}: the times {times} will be deleted.',
     switchProjects: 'Whole day {type}: {hours} h on projects will be deleted.',
@@ -71,6 +81,7 @@ export const day = {
     rangeDaysOne: '1 working day',
     rangeHoursVacation: '{hours} h from the vacation account',
     rangeHoursFlextime: '{hours} h from the flextime account',
+    rangeHoursTraining: '{hours} h count as worked',
     rangeHours: '{hours} h',
     rangeRemaining: 'then {hours} h left',
     rangeReplaced: '{count} of them already have another absence - it is replaced',
@@ -80,6 +91,8 @@ export const day = {
     applyVacation: 'Enter vacation',
     applySick: 'Enter sick days',
     applyFlextime: 'Enter flextime off',
+    applyShortTime: 'Enter short-time work',
+    applyTraining: 'Enter training days',
     applyOther: 'Enter {type}',
     rangeBefore: 'Choose {date} or a later day.',
     rangeTooLong: 'At most {days} days at once - choose {date} or earlier.',
@@ -95,6 +108,7 @@ export const day = {
     outsideFrame: 'Outside frame time',
     break: 'Break',
     doctor: "Doctor's visit",
+    trainingDay: 'Training, whole day',
     credited: 'Credited by the rules',
     creditedSub: 'credited by the rules',
     taken: {

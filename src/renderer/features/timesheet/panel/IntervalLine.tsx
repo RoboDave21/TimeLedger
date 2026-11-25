@@ -30,6 +30,7 @@ export function IntervalLine({
 }: IntervalLineProps) {
   const n = index + 1
   const lang = useLanguage()
+  const kindOptions = intervalKindOptions(lang)
   const t = useT()
   const commitStart = (v: ClockMinutes | null): void => {
     if (v !== null) onChange({ start: v })
@@ -68,8 +69,10 @@ export function IntervalLine({
           size="sm"
           value={interval.kind}
           onChange={(kind) => onChange({ kind })}
-          options={intervalKindOptions(lang)}
+          options={kindOptions}
           aria-label={t('day.times.kind', { n })}
+          // The field is narrow: a long name ("Passive Reisezeit") is cut, the tooltip has it all.
+          title={kindOptions.find((o) => o.value === interval.kind)?.label}
           className={styles.kind}
         />
         <TextInput

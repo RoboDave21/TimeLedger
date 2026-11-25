@@ -50,6 +50,10 @@ export interface InsightsModel {
   total: PeriodSummary
   workedDays: number
   homeOfficeDays: number
+  /** Days with a business trip, with training, of short-time work (shown only when > 0). */
+  businessTripDays: number
+  trainingDays: number
+  shortTimeDays: number
   vacationDays: number
   /** Flextime balance at the end of the counted range. */
   flextimeEndHc: Hc
@@ -120,6 +124,9 @@ export function buildInsights(
     total,
     workedDays: counts.workedDays,
     homeOfficeDays: counts.homeOfficeDays,
+    businessTripDays: counts.businessTripDays,
+    trainingDays: counts.trainingDays,
+    shortTimeDays: counts.shortTimeDays,
     vacationDays: counts.vacationDays,
     flextimeEndHc: balanceAt(range.to),
     buckets:

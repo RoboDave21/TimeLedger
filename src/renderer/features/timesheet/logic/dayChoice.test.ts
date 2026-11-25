@@ -84,6 +84,11 @@ describe('workEntriesOf', () => {
     )
   })
 
+  it('a whole day of training keeps the project hours: only times are named', () => {
+    const e = dayEntry(DAY, [iv('07:12', '16:15')], { allocations: [{ projectId: 'p', hc: 400 }] })
+    expect(workEntriesOf('de', e, 'training')).toEqual({ times: '07:12-16:15', projectHc: 0 })
+  })
+
   it('says in one sentence what a whole-day absence deletes', () => {
     const both = { times: '07:12-16:15', projectHc: 400 }
     expect(switchSentence('de', 'vacation', both)).toBe(

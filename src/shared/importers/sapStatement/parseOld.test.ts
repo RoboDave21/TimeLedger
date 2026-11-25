@@ -46,14 +46,14 @@ describe('older SAP statements: old column layout and provisional days', () => {
         start: at(7, 0),
         end: at(12, 0),
         label: 'Dienstreis',
-        kind: null,
+        kind: 'businessTrip',
         labelKind: 'businessTrip'
       },
       {
         start: at(12, 30),
         end: at(15, 0),
         label: 'Passive RZ',
-        kind: null,
+        kind: 'passiveTravel',
         labelKind: 'passiveTravel'
       }
     ])
@@ -151,14 +151,26 @@ describe('the check (Prüfen) on older statements', () => {
     expect(march!.notListed).toEqual({ from: '2019-03-27', to: '2019-03-27', count: 1 })
   })
 
-  it('does not call a short-time day a holiday', () => {
+  it('does not call a short-time day a holiday; "take absence" makes it Kurzarbeit', () => {
     const data = withDays(testData('2020-05-05', [2020]), [
       dayEntry('2020-04-09', [iv('07:30', '16:00')]),
       dayEntry('2020-04-14', [iv('07:30', '12:00'), iv('12:30', '16:30')])
     ])
     const [april] = compareStatement(data, parseSapStatement(SHORT_TIME_FIXTURE), '2020-05-05')
     const thursday = april!.days.find((d) => d.date === '2020-04-16')!
-    expect(thursday.diffs.map((d) => d.kind)).toEqual(['flextime'])
+    expect(thursday.diffs.map((d) => d.kind)).toEqual(['dayKind', 'flextime'])
+    expect(thursday.diffs[0]).toMatchObject({ sap: 'shortTime', app: 'none' })
+    expect(thursday.fix).toEqual({ kind: 'takeAbsence', type: 'shortTime' })
     expect(april!.days.find((d) => d.date === '2020-04-13')!.differs).toBe(false)
+  })
+
+  it('agrees with a Kurzarbeit day in TimeLedger (nothing credited, flextime minus the target)', () => {
+    const data = withDays(testData('2020-05-05', [2020]), [
+      dayEntry('2020-04-09', [iv('07:30', '16:00')]),
+      dayEntry('2020-04-14', [iv('07:30', '12:00'), iv('12:30', '16:30')]),
+      dayEntry('2020-04-16', [], { absence: { type: 'shortTime' } })
+    ])
+    const [april] = compareStatement(data, parseSapStatement(SHORT_TIME_FIXTURE), '2020-05-05')
+    expect(april!.days.find((d) => d.date === '2020-04-16')!.differs).toBe(false)
   })
 })

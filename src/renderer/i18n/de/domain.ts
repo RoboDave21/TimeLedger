@@ -7,6 +7,10 @@ import type { Messages } from '../types'
 export const days: Messages['days'] = {
   office: 'Büro',
   homeoffice: 'Homeoffice',
+  businessTrip: 'Dienstreise',
+  passiveTravel: 'Passive Reisezeit',
+  training: 'Schulung',
+  shortTime: 'Kurzarbeit',
   vacation: 'Urlaub',
   flextime: 'Zeitausgleich',
   doctor: 'Arztbesuch',

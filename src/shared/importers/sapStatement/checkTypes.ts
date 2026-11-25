@@ -23,7 +23,15 @@ export interface Span {
 
 /** What a day is on one side. */
 export type DayKindName =
-  'work' | 'vacation' | 'sick' | 'flextime' | 'holiday' | 'shortTime' | 'other' | 'none'
+  | 'work'
+  | 'vacation'
+  | 'sick'
+  | 'flextime'
+  | 'holiday'
+  | 'shortTime'
+  | 'training'
+  | 'other'
+  | 'none'
 
 export type IntervalDiff =
   /** SAP has a stamping the app does not have. */
@@ -32,7 +40,7 @@ export type IntervalDiff =
   | { kind: 'extraInApp'; range: Span; appKind: IntervalKind }
   /** The same stamping with other start or end time. */
   | { kind: 'times'; sap: Span; app: Span }
-  /** Same times, other kind (home office, doctor's visit, flextime). */
+  /** Same times, other kind (home office, business trip, doctor's visit, flextime). */
   | { kind: 'intervalKind'; range: Span; sapKind: IntervalKind; appKind: IntervalKind }
 
 export type DayDiff =

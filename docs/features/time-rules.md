@@ -38,7 +38,10 @@ and differ on purpose from the flextime balance:
   projects.
 - **Absence** - vacation + sick leave (whole day, part of a day as hours, or
   `vacation` / `sick` intervals) + time off in lieu (a flextime day off, part of
-  one, or `flextime` intervals) + doctor's visits (+ the old "other paid leave").
+  one, or `flextime` intervals) + doctor's visits + short-time work (a whole day of
+  "Kurzarbeit") (+ the old "other paid leave"). A whole day of training is **not**
+  an absence: its target counts as worked (see "Business trip, travel, training,
+  short-time work" below).
 - **Target** - the scheduled working time of the day (0 on public holidays) minus the
   absences, never below 0.
 - **Overtime** - Worked - Target: the overtime *earned*. A day without any time data
@@ -57,6 +60,8 @@ are equal: vacation, sick leave and doctor's visits are neutral for both.
 | Mon, 4 h work + 4.5 h flextime interval | 4 | 4.5 | 4 | 0 | **-4.5** |
 | Mon, 8.5 h incl. 2 h doctor's visit | 6.5 | 2 | 6.5 | 0 | 0 |
 | Mon, 07:45-12:00 office + 12:00-16:15 vacation interval | 4.25 | 4.25 | 4.25 | 0 | 0 |
+| Mon, whole day of training | 8.5 | 0 | 8.5 | 0 | 0 |
+| Mon, whole day of short-time work | 0 | 8.5 | 0 | 0 | **-8.5** |
 | Holiday, 2 h worked | 2 | 0 | 0 | +2 | +2 |
 
 When figures are summed (week, month, any range), the target counts only days with
@@ -68,8 +73,9 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
    (`end === null`) are ignored and raise `openInterval`; `end <= start` raises
    `invalidInterval`. Intervals are sorted by start; overlaps raise `overlap` but are
    summed as they are.
-2. Credited kinds: `office`, `homeoffice`, `paidAbsence`. `flextime` intervals are
-   never credited. `vacation` and `sick` intervals are not worked time either: they
+2. Credited kinds: the kinds of work `office`, `homeoffice`, `businessTrip`,
+   `passiveTravel`, `training` (all five count the same; `isWorkKind`), and
+   `paidAbsence`. `flextime` intervals are never credited. `vacation` and `sick` intervals are not worked time either: they
    are counted as absence hours in rule 8.
 3. Each credited interval is clipped to `[frameStart, frameEnd]` (null = no limit).
    `grossMin` = clipped sum. The parts cut off are kept as `frameCutPieces` (one or two
@@ -79,13 +85,15 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
    overlapping intervals the gap is measured from the latest end so far.
 5. `missing = max(0, minBreak[weekday] - breakTaken)`;
    `breakDeductMin = clamp(grossMin - breakAppliesAfter, 0, missing)`.
-6. `ruleWorkedHc = minutesToHc(grossMin - breakDeductMin)`;
-   `workedHc = workedOverrideHc ?? ruleWorkedHc`.
+6. `ruleWorkedHc = minutesToHc(grossMin - breakDeductMin) + trainingDayHc`, where
+   `trainingDayHc` = what a whole day of training covers (its target, or `hc` if one
+   were stored) and 0 otherwise; `workedHc = workedOverrideHc ?? ruleWorkedHc`.
 7. Holidays (from the stored holiday list): `targetHc = 0` (`scheduleHc` keeps the
    weekday value).
 8. Absence: a full-day absence (`hc` omitted) covers `targetHc`, a partial one covers
    `absence.hc`. `absenceCreditHc` = covered hours for vacation / sick / otherPaid,
-   0 for flextime, **plus** the hours of `vacation` and `sick` intervals.
+   0 for flextime and short-time work (they cost flextime), 0 for training (counted
+   as worked in rule 6), **plus** the hours of `vacation` and `sick` intervals.
    `vacationHc` = covered hours for vacation plus the hours of `vacation` intervals.
    See "Vacation and sick as clock time" below.
 9. `flexDeltaHc = workedHc + absenceCreditHc - targetHc` - except when the day has no
@@ -98,10 +106,11 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
     segment summary in `docs/features/statistics-logic.md`.
 11. The owner's figures: `doctorHc` = credited minutes of `paidAbsence` intervals after
     frame clipping, as hours; `workOnlyHc = max(0, workedHc - doctorHc)`;
-    `absenceByKind` = `{ vacation, sick, flextimeOff, doctor, other }` (full-day
+    `absenceByKind` = `{ vacation, sick, flextimeOff, doctor, other, shortTime }` (full-day
     absences cover `targetHc`, partial ones their `hc`; `vacation` / `sick` add the
     hours of their intervals; `flextimeOff` adds the
-    frame-clipped minutes of `flextime` intervals; `other` = `otherPaid`);
+    frame-clipped minutes of `flextime` intervals; `other` = `otherPaid`;
+    `shortTime` = a short-time work day; training is in none of them);
     `absenceHc` = their sum; `effectiveTargetHc = max(0, targetHc - absenceHc)`;
     `overtimeHc = workOnlyHc - effectiveTargetHc`, 0 when the day has no time data
     (`hasTimeData` = closed valid interval, absence or override).
@@ -114,6 +123,27 @@ Two more fields are information only and change no figure:
 12. `uncreditedMin` = `frameCutMin`, but 0 when `workedOverrideHc` is set (see below).
 13. `coreGaps` = the parts of the weekday's core time windows not covered by any closed
     interval (`coreTime.ts`, see below).
+
+## Business trip, travel, training, short-time work
+
+Old SAP statements label stampings "Dienstreise", "Passive RZ" (passive travel
+time: on the train, as a passenger) and "Seminar/Ku" (training), and whole days of
+short-time work ("Kurzarbeit", 2020) and training. SAP credits all of these
+stampings as normal work (checked on the owner's statements), so TimeLedger does
+the same; their own kinds only show *where* the time was spent.
+
+| What | Stored as | Counts |
+| ---- | --------- | ------ |
+| Business trip, passive travel time, training as clock time | interval kinds `businessTrip`, `passiveTravel`, `training` | exactly like `office`: credited, frame time and break rule apply, uncredited time collected, core time covered, assignable to projects (`isWorkKind`). `DayComputed.businessTrip` (business trip or passive travel) and `training` flag the day for the badges and Insights |
+| Whole day of training ("Schulung, ganzer Tag") | `absence: { type: 'training' }` | its target counts as **worked** (`trainingDayHc`, rule 6): Worked = target, Overtime 0, flextime change 0, the hours stay in the rest on the cost center until assigned to a project. On a holiday or weekend (target 0) it counts 0. Not an absence (no Absence hours, no core-time hint) |
+| Whole day of short-time work ("Kurzarbeit") | `absence: { type: 'shortTime' }` | like a flextime day off: nothing credited, the flextime balance drops by the day's target, Overtime 0; Absence hours of its own kind (`absenceByKind.shortTime`) |
+
+Why a whole day of training is stored as an `absence` although it is worked time:
+it is a whole-day answer to "What was this day?" like vacation, so it shares the
+switching rules (never delete times silently), "several days" and "take absence
+from SAP". Unlike the absences it keeps the day's project hours (they fit worked
+hours): `hasWorkEntries(entry, 'training')` looks only at clock times. See
+`docs/history/time-rules.md` (2026-11-25).
 
 ## Vacation and sick as clock time
 
@@ -146,7 +176,8 @@ only what is still missing. Taking SAP's times or kinds removes a part-day vacat
 ## Uncredited time ("Gestrichene Zeit")
 
 Work clocked before the frame start or after the frame end (credited kinds only:
-office, home office, doctor's visit - exactly what rule 3 clips) is not credited by
+office, home office, business trip, passive travel time, training, doctor's visit -
+exactly what rule 3 clips) is not credited by
 the time system. The owner may contest it with HR, so the app collects it:
 
 - **Per day:** `frameCutPieces` (e.g. 06:20-06:45, 19:00-19:40) and `uncreditedMin`.
@@ -247,10 +278,11 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 | File | Purpose |
 | ---- | ------- |
 | `rules/context.ts` | `DayContext`, `makeDayContext`, `getDayEntry`, `entriesInRange`, `getWeekAllocations`, `weekAllocationsInRange` |
-| `rules/intervals.ts` | rules 1-5 (frame clipping incl. the cut pieces, breaks) |
+| `rules/intervals.ts` | rules 1-5 (frame clipping incl. the cut pieces, breaks), `isWorkKind`, `isCreditedKind` |
 | `rules/clockRanges.ts` | spans of a day: parts outside the frame, joining touching pieces, uncovered parts of a window |
 | `rules/coreTime.ts` | `coreTimeGaps` (core time not covered; rule 13) |
 | `rules/dayComputation.ts` | `computeDay`, `DayComputed`, rules 6-13 |
+| `rules/newKinds.test.ts` | business trip / passive travel / training intervals, whole days of training and short-time work, their counts |
 | `stats/uncreditedTime.ts` | uncredited time of a period (`collectUncredited`, `uncreditedOf`) |
 | `rules/absenceFigures.ts` | `absenceByKind`, `sumAbsence`, `addAbsence` (rule 11) |
 | `rules/range.ts` | `computeRange` (one result per calendar day) |

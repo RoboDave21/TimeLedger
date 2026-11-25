@@ -59,3 +59,29 @@
   color: var(--color-text);
   box-shadow: 0 0 0 1px var(--color-border);
 }
+
+/*
+ * With a "More" segment the options sit a little closer, so five fit a narrow
+ * panel. Only the More segment may get narrower than its text: a long chosen
+ * name ends in an ellipsis (the content below names it in full).
+ */
+.hasMore.sm .segment {
+  padding: 0 var(--space-1);
+}
+
+.more {
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.moreLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The small arrow of the "More" segment (it opens a menu). */
+.chevron {
+  flex: none;
+  color: var(--color-text-muted);
+}

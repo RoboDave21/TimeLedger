@@ -1,4 +1,4 @@
-import type { Ref, SelectHTMLAttributes } from 'react'
+import { Fragment, type Ref, type SelectHTMLAttributes } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cx } from '../internal/cx'
 import styles from './Input.module.css'
@@ -7,6 +7,8 @@ export interface SelectOption<V extends string = string> {
   value: V
   label: string
   disabled?: boolean
+  /** A thin line above this option in the open list (groups, e.g. work / time away). */
+  separatorBefore?: boolean
 }
 
 export interface SelectProps<V extends string = string> extends Omit<
@@ -47,9 +49,12 @@ export function Select<V extends string = string>({
         {...rest}
       >
         {options.map((o) => (
-          <option key={o.value} value={o.value} disabled={o.disabled}>
-            {o.label}
-          </option>
+          <Fragment key={o.value}>
+            {o.separatorBefore && <hr />}
+            <option value={o.value} disabled={o.disabled}>
+              {o.label}
+            </option>
+          </Fragment>
         ))}
       </select>
       <ChevronDown size={16} className={styles.chevron} aria-hidden />

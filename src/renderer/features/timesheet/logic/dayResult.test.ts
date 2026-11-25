@@ -48,6 +48,12 @@ describe('calculationLines', () => {
     ])
   })
 
+  it('shows a whole day of training as its own line (its target counts as worked)', () => {
+    expect(lines(dayEntry(DAY, [], { absence: { type: 'training' } }))).toEqual([
+      { kind: 'trainingDay' }
+    ])
+  })
+
   it('turns doctor hours back into exact minutes', () => {
     for (const min of [1, 13, 59, 61, 95, 479]) {
       expect(doctorMinutes({ doctorHc: Math.round((min * 100) / 60) })).toBe(min)

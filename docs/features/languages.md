@@ -131,6 +131,10 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Sick | Krank |
 | Office | Büro |
 | Home office | Homeoffice |
+| Business trip | Dienstreise (days: Dienstreise-Tage) |
+| Passive travel time (travelling as a passenger, credited like office) | Passive Reisezeit |
+| Training | Schulung (a whole day: "Schulung, ganzer Tag"; days: Schulungstage) |
+| Short-time work | Kurzarbeit |
 | Other absence | Sonstige Abwesenheit |
 | Public holiday | Feiertag |
 | Break | Pause |

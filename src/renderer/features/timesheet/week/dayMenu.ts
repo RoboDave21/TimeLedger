@@ -1,6 +1,7 @@
 /**
- * Right-click menu of a day in the week grid: Office / Home office (switch the
- * kind of all work intervals of the day), Vacation, Sick, Flextime off, Clear
+ * Right-click menu of a day in the week grid: Office / Home office / Business
+ * trip / Training (switch the kind of all work intervals of the day; passive
+ * travel time stays), Vacation, Sick, Flextime off, Clear
  * absence, Open details. Labels come from logic/dayKinds.ts. An absence is
  * set as in the day panel (`chooseDay`): on a day with clock times or
  * project hours it opens the day panel with the notice "... will be
@@ -16,7 +17,9 @@ import {
   CHOOSABLE_ABSENCES,
   dayKindLabel,
   isWorkInterval,
-  workKindOf
+  SWITCHABLE_WORK_KINDS,
+  workKindOf,
+  type SwitchableWorkKind
 } from '../logic/dayKinds'
 import { openDayPanel } from '../state/timesheetUi'
 
@@ -33,14 +36,13 @@ export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefin
       intervals.map((iv) => (isWorkInterval(iv.kind) ? { ...iv, kind } : iv))
     )
   }
-  const workItem = (kind: 'office' | 'homeoffice'): MenuEntry => ({
+  const workItem = (kind: SwitchableWorkKind): MenuEntry => ({
     label: checked(work === kind, dayKindLabel(lang, kind)),
     disabled: !hasWork,
     onSelect: () => setWork(kind)
   })
   return [
-    workItem('office'),
-    workItem('homeoffice'),
+    ...SWITCHABLE_WORK_KINDS.map(workItem),
     { type: 'separator' },
     ...CHOOSABLE_ABSENCES.map((type) => ({
       label: checked(absence === type, absenceLabel(lang, type)),

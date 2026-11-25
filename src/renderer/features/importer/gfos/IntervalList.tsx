@@ -11,6 +11,9 @@ import styles from './Gfos.module.css'
 const KIND_LABEL: Record<IntervalKind, MessageKey | null> = {
   office: null,
   homeoffice: 'days.homeoffice',
+  businessTrip: 'days.businessTrip',
+  passiveTravel: 'days.passiveTravel',
+  training: 'days.training',
   paidAbsence: 'days.doctor',
   flextime: 'days.flextime',
   vacation: 'days.vacation',

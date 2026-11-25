@@ -17,6 +17,8 @@ export interface AbsenceByKind {
   doctor: Hc
   /** The `otherPaid` absence type (kept in the data model, no longer offered in the UI). */
   other: Hc
+  /** Short-time work ("Kurzarbeit", whole day). Costs flextime like a flextime day off. */
+  shortTime: Hc
 }
 
 export const NO_ABSENCE: Readonly<AbsenceByKind> = Object.freeze({
@@ -24,7 +26,8 @@ export const NO_ABSENCE: Readonly<AbsenceByKind> = Object.freeze({
   sick: 0,
   flextimeOff: 0,
   doctor: 0,
-  other: 0
+  other: 0,
+  shortTime: 0
 })
 
 /** Hours of the day's vacation and sick clock intervals ("12:00-16:15 Vacation"). */
@@ -34,6 +37,9 @@ export interface IntervalAbsenceHc {
 }
 
 /**
+ * A whole day of training is not an absence (its hours count as worked), so it
+ * is in none of the kinds.
+ *
  * @param absence    the day's whole/partial absence, if any
  * @param targetHc   the day's schedule, 0 on public holidays (a full-day absence covers it)
  * @param flextimeMin minutes of flextime intervals (after frame clipping)
@@ -53,12 +59,13 @@ export function absenceByKind(
     sick: (absence?.type === 'sick' ? covered : 0) + intervals.sick,
     flextimeOff: (absence?.type === 'flextime' ? covered : 0) + minutesToHc(flextimeMin),
     doctor: doctorHc,
-    other: absence?.type === 'otherPaid' ? covered : 0
+    other: absence?.type === 'otherPaid' ? covered : 0,
+    shortTime: absence?.type === 'shortTime' ? covered : 0
   }
 }
 
 export function sumAbsence(a: AbsenceByKind): Hc {
-  return a.vacation + a.sick + a.flextimeOff + a.doctor + a.other
+  return a.vacation + a.sick + a.flextimeOff + a.doctor + a.other + a.shortTime
 }
 
 /** a + b per kind (new object). */
@@ -68,6 +75,7 @@ export function addAbsence(a: AbsenceByKind, b: AbsenceByKind): AbsenceByKind {
     sick: a.sick + b.sick,
     flextimeOff: a.flextimeOff + b.flextimeOff,
     doctor: a.doctor + b.doctor,
-    other: a.other + b.other
+    other: a.other + b.other,
+    shortTime: a.shortTime + b.shortTime
   }
 }

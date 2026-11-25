@@ -17,6 +17,7 @@ import {
   assertDate,
   assertHc,
   assertRange,
+  ABSENCE_TYPES,
   INTERVAL_KINDS,
   optionalText,
   sameJson
@@ -59,8 +60,6 @@ export function setIntervals(date: IsoDate, intervals: TimeInterval[]): boolean 
   const checked = sortIntervals(intervals.map(checkInterval))
   return updateDay(date, (e) => ({ ...e, intervals: checked }), 'editTimes')
 }
-
-const ABSENCE_TYPES: readonly AbsenceType[] = ['vacation', 'sick', 'flextime', 'otherPaid']
 
 function checkAbsence(absence: Absence | undefined): Absence | undefined {
   if (absence === undefined) return undefined
@@ -105,7 +104,8 @@ export function setAbsenceRange(range: DateRange, type: AbsenceType): AbsenceRan
 /**
  * Makes a day a whole-day absence: its clock times, project hours and
  * worked hours from the time system are removed and the absence is set, in
- * one undo step (undo restores everything). The day panel asks first.
+ * one undo step (undo restores everything). The day panel asks first. A
+ * whole day of training keeps the project hours (its hours are worked).
  */
 export function setWholeDayAbsence(date: IsoDate, type: AbsenceType): boolean {
   const absence = checkAbsence({ type })
@@ -114,7 +114,7 @@ export function setWholeDayAbsence(date: IsoDate, type: AbsenceType): boolean {
     (e) => ({
       ...e,
       intervals: [],
-      allocations: [],
+      allocations: type === 'training' ? e.allocations : [],
       workedOverrideHc: undefined,
       workedOverrideSource: undefined,
       absence

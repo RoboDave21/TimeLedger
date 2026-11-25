@@ -15,10 +15,13 @@ import {
 const D = '2026-11-10'
 
 describe('day kind labels', () => {
-  it('uses the six names of the owner', () => {
+  it('uses the names of the owner: work first, then time away', () => {
     expect(intervalKindOptions('en').map((o) => o.label)).toEqual([
       'Office',
       'Home office',
+      'Business trip',
+      'Passive travel time',
+      'Training',
       "Doctor's visit",
       'Flextime off',
       'Vacation',
@@ -26,26 +29,43 @@ describe('day kind labels', () => {
     ])
     expect(absenceLabel('en', 'vacation')).toBe('Vacation')
     expect(absenceLabel('en', 'otherPaid')).toBe('Other absence')
+    expect(absenceLabel('en', 'shortTime')).toBe('Short-time work')
+    // A line between work and time away (before Doctor's visit).
+    expect(
+      intervalKindOptions('en')
+        .filter((o) => o.separatorBefore)
+        .map((o) => o.value)
+    ).toEqual(['paidAbsence'])
   })
 
   it('has the German names of the glossary', () => {
     expect(intervalKindOptions('de').map((o) => o.label)).toEqual([
       'Büro',
       'Homeoffice',
+      'Dienstreise',
+      'Passive Reisezeit',
+      'Schulung',
       'Arztbesuch',
       'Zeitausgleich',
       'Urlaub',
       'Krank'
     ])
     expect(absenceLabel('de', 'sick')).toBe('Krank')
+    expect(absenceLabel('de', 'shortTime')).toBe('Kurzarbeit')
+    expect(absenceLabel('de', 'training')).toBe('Schulung')
     expect(dayKindLabel('de', 'other')).toBe('Sonstige Abwesenheit')
   })
 
   it('gives every kind one fixed tone', () => {
     expect(DAY_KIND_TONES.vacation).toBe('info')
     expect(DAY_KIND_TONES.flextime).toBe('flextime')
+    // Short-time work costs flextime; the new kinds of work are neutral like home office.
+    expect(DAY_KIND_TONES.shortTime).toBe('flextime')
+    expect(DAY_KIND_TONES.businessTrip).toBe('neutral')
+    expect(DAY_KIND_TONES.passiveTravel).toBe('neutral')
+    expect(DAY_KIND_TONES.training).toBe('neutral')
     const kinds = Object.keys(DAY_KIND_TONES) as DayKind[]
-    expect(kinds).toHaveLength(7)
+    expect(kinds).toHaveLength(11)
     for (const k of kinds) expect(dayKindLabel('en', k)).not.toBe(`days.${k}`)
   })
 })
@@ -79,6 +99,17 @@ describe('dayBadges', () => {
     expect(dayBadges(entry)).toEqual(['vacation', 'sick'])
   })
 
+  it('names business trip, passive travel and training intervals and a whole day of training', () => {
+    const trip = dayEntry(D, [
+      iv('06:50', '07:55', 'passiveTravel'),
+      iv('08:00', '12:00', 'businessTrip'),
+      iv('12:30', '15:00', 'training')
+    ])
+    expect(dayBadges(trip)).toEqual(['businessTrip', 'passiveTravel', 'training'])
+    expect(dayBadges(dayEntry(D, [], { absence: { type: 'training' } }))).toEqual(['training'])
+    expect(dayBadges(dayEntry(D, [], { absence: { type: 'shortTime' } }))).toEqual(['shortTime'])
+  })
+
   it('shows old "other paid" data as Other absence', () => {
     expect(dayBadges(dayEntry(D, [], { absence: { type: 'otherPaid' } }))).toEqual(['other'])
   })
@@ -96,6 +127,11 @@ describe('absenceLines', () => {
     expect(absenceLines('en', { ...NO_ABSENCE, other: 100 }).at(-1)).toMatchObject({
       label: 'Other'
     })
+    expect(absenceLines('de', { ...NO_ABSENCE, shortTime: 850 }).at(-1)).toMatchObject({
+      kind: 'shortTime',
+      label: 'Kurzarbeit',
+      hc: 850
+    })
   })
 })
 
@@ -109,5 +145,11 @@ describe('workKindOf', () => {
     expect(
       workKindOf(dayEntry(D, [iv('08:00', '09:00', 'homeoffice'), iv('09:00', '12:00')]))
     ).toBeNull()
+    // Passive travel time is left out: a business trip with travel is a business trip.
+    expect(
+      workKindOf(
+        dayEntry(D, [iv('06:50', '07:55', 'passiveTravel'), iv('08:00', '12:00', 'businessTrip')])
+      )
+    ).toBe('businessTrip')
   })
 })

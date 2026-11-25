@@ -10,8 +10,15 @@ import type { DayInput } from './compareDay'
  * value (only the credited time differs), or a reason for the screen.
  */
 
-/** The kinds of day that are a whole-day absence. */
-export const ABSENCES: readonly DayKindName[] = ['vacation', 'sick', 'flextime', 'other']
+/** The kinds of day that are a whole-day absence (or a whole day of training). */
+export const ABSENCES: readonly DayKindName[] = [
+  'vacation',
+  'sick',
+  'flextime',
+  'shortTime',
+  'training',
+  'other'
+]
 
 /** The day's stampings as app intervals (kinds from the labels, unknown labels kept as note). */
 export function stampingIntervals(sap: StatementDay): TimeInterval[] {

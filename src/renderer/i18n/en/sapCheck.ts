@@ -74,7 +74,7 @@ export const sapCheck = {
       '1 day differs only in the kind of an interval (such as a doctor’s visit). Times and credited time agree.',
     take: 'Take kinds from SAP',
     takeTip:
-      'Changes only the kind (office, home office, doctor’s visit) of these intervals to what SAP shows. Times, notes and project hours stay. You can undo it.',
+      'Changes only the kind (office, home office, business trip, doctor’s visit) of these intervals to what SAP shows. Times, notes and project hours stay. You can undo it.',
     show: 'Show days',
     hide: 'Hide days',
     item: '{range}: {sap} in SAP instead of {app}'
@@ -147,6 +147,7 @@ export const sapCheck = {
     holiday: 'public holiday',
     other: 'other absence',
     shortTime: 'short-time work',
+    training: 'training (whole day)',
     none: 'nothing entered'
   },
   balances: {

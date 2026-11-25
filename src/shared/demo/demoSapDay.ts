@@ -1,5 +1,5 @@
 import type { DayComputed } from '../rules/dayComputation'
-import type { DayEntry, IntervalKind, IsoDate, StatementDay } from '../types'
+import type { DayEntry, IntervalKind, IsoDate, StatementDay, StatementLabelKind } from '../types'
 import { minutesToHc } from '../util/hc'
 
 /**
@@ -11,6 +11,9 @@ import { minutesToHc } from '../util/hc'
 const WEEKDAY_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 export const LABEL: Record<Exclude<IntervalKind, 'office'>, string> = {
   homeoffice: 'Homeoffice',
+  businessTrip: 'Dienstreis',
+  passiveTravel: 'Passive RZ',
+  training: 'Seminar/Ku',
   paidAbsence: 'Arztbesuch',
   flextime: 'Zeitausgle',
   vacation: 'Urlaub',
@@ -20,8 +23,17 @@ const ABSENCE_LABEL = {
   vacation: 'Urlaub',
   sick: 'Krank',
   flextime: 'Zeitausgle',
-  otherPaid: 'Sonderurl'
+  otherPaid: 'Sonderurl',
+  shortTime: 'MA nicht anwesend',
+  training: 'Seminar/Ku'
 }
+
+/** Interval kinds SAP also notes as a recognised label (`labelKind`). */
+const LABEL_KINDS: ReadonlySet<IntervalKind> = new Set([
+  'businessTrip',
+  'passiveTravel',
+  'training'
+])
 
 export function statementDay(
   date: IsoDate,
@@ -45,26 +57,37 @@ export function statementDay(
   if (!day.hasTimeData) return null
   const credited = day.workedHc + day.absenceCreditHc
   if (closed.length === 0 && entry?.absence) {
-    const wholeDay = entry.absence.type === 'otherPaid' ? 'other' : entry.absence.type
-    const dayLabel = ABSENCE_LABEL[entry.absence.type]
+    const type = entry.absence.type
+    const wholeDay = type === 'otherPaid' || type === 'training' ? 'other' : type
+    const weekday = type === 'shortTime' ? `${WEEKDAY_DE[day.weekday] ?? ''}  ` : ''
+    const dayLabel = `${weekday}${ABSENCE_LABEL[type]}`
     return {
       ...base,
       stampings: [],
       dayLabel,
       wholeDay,
+      ...(type === 'training' ? { labelKinds: ['training' as const] } : {}),
       creditedHc: credited,
       flexHc: day.flexDeltaHc
     }
   }
-  const stampings = closed.map((iv, i) => ({
-    start: iv.start,
-    end: iv.end,
-    kind: iv.kind,
-    label: iv.kind === 'office' ? (i === 0 ? (WEEKDAY_DE[day.weekday] ?? '') : '') : LABEL[iv.kind]
-  }))
+  const labelKinds: StatementLabelKind[] = []
+  const stampings = closed.map((iv, i) => {
+    const away = LABEL_KINDS.has(iv.kind) ? (iv.kind as StatementLabelKind) : null
+    if (away && !labelKinds.includes(away)) labelKinds.push(away)
+    return {
+      start: iv.start,
+      end: iv.end,
+      kind: iv.kind,
+      label:
+        iv.kind === 'office' ? (i === 0 ? (WEEKDAY_DE[day.weekday] ?? '') : '') : LABEL[iv.kind],
+      ...(away ? { labelKind: away } : {})
+    }
+  })
   return {
     ...base,
     stampings,
+    ...(labelKinds.length > 0 ? { labelKinds } : {}),
     creditedHc: credited,
     workedUncutHc: uncutOf(day, entry),
     flexHc: day.flexDeltaHc
@@ -73,15 +96,18 @@ export function statementDay(
 
 /**
  * "Ist.o.pRZ" as SAP prints it: credited time without the stamped absences
- * (doctor's visit, vacation and sick intervals) and without the frame cut.
+ * (doctor's visit, vacation and sick intervals), without passive travel time
+ * and without the frame cut.
  */
 export function uncutOf(day: DayComputed, entry?: DayEntry): number {
-  const awayMin = { vacation: 0, sick: 0 }
+  const awayMin = { vacation: 0, sick: 0, passiveTravel: 0 }
   for (const iv of entry?.intervals ?? []) {
-    if ((iv.kind === 'vacation' || iv.kind === 'sick') && iv.end !== null && iv.end > iv.start)
+    if (iv.end === null || iv.end <= iv.start) continue
+    if (iv.kind === 'vacation' || iv.kind === 'sick' || iv.kind === 'passiveTravel')
       awayMin[iv.kind] += iv.end - iv.start
   }
-  const stampedAway = minutesToHc(awayMin.vacation) + minutesToHc(awayMin.sick)
+  const stampedAway =
+    minutesToHc(awayMin.vacation) + minutesToHc(awayMin.sick) + minutesToHc(awayMin.passiveTravel)
   const credited = day.workedHc + day.absenceCreditHc - day.doctorHc - stampedAway
   return credited + minutesToHc(day.uncreditedMin)
 }

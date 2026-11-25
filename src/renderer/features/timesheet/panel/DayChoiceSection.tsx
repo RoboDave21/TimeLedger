@@ -1,6 +1,8 @@
 /**
  * "What was this day?" - one question with four answers: Worked, Vacation,
- * Sick, Flextime off ("Other absence" only while old data has it). Then the
+ * Sick, Flextime off ("Other absence" only while old data has it), and a last
+ * segment "More" with a small menu for the rare whole days: Training (whole
+ * day) and Short-time work; when one is chosen the segment shows its name. Then the
  * content for the answer: clock times with the part-day absence and the
  * missing-hours note (Worked), or what the whole-day absence means with
  * "until" for several days. Switching a day with times to an absence shows
@@ -12,9 +14,9 @@ import { useRef } from 'react'
 import { hasWorkEntries, type DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate, Language } from '@shared/types'
 import { translate, useLanguage, useT } from '@renderer/i18n'
-import { SegmentedControl } from '@renderer/ui'
+import { SegmentedControl, type SegmentMore } from '@renderer/ui'
 import { dayChoiceOf, type DayChoice } from '../logic/dayChoice'
-import { absenceLabel, CHOOSABLE_ABSENCES } from '../logic/dayKinds'
+import { absenceLabel, CHOOSABLE_ABSENCES, MORE_DAY_CHOICES } from '../logic/dayKinds'
 import { cancelPendingAbsence, chooseDay } from '../state/dayChoice'
 import { useTimesheetUi } from '../state/timesheetUi'
 import { AbsenceRange } from './AbsenceRange'
@@ -25,14 +27,28 @@ import { WholeDayAbsence } from './WholeDayAbsence'
 import styles from './DayPanel.module.css'
 
 function options(lang: Language, current: DayChoice): { value: DayChoice; label: string }[] {
-  const types =
-    current !== 'worked' && !CHOOSABLE_ABSENCES.includes(current)
-      ? [...CHOOSABLE_ABSENCES, current]
-      : CHOOSABLE_ABSENCES
+  const old =
+    current !== 'worked' &&
+    !CHOOSABLE_ABSENCES.includes(current) &&
+    !MORE_DAY_CHOICES.includes(current)
+  const types = old ? [...CHOOSABLE_ABSENCES, current] : CHOOSABLE_ABSENCES
   return [
     { value: 'worked', label: translate(lang, 'day.kind.worked') },
     ...types.map((type) => ({ value: type, label: absenceLabel(lang, type) }))
   ]
+}
+
+/** "More ▾": a whole day of training ("Training, whole day" / "Training"), short-time work. */
+function moreChoices(lang: Language): SegmentMore<DayChoice> {
+  return {
+    label: translate(lang, 'day.kind.more'),
+    options: MORE_DAY_CHOICES.map((type) => ({
+      value: type,
+      label:
+        type === 'training' ? translate(lang, 'day.kind.moreTraining') : absenceLabel(lang, type),
+      chosenLabel: absenceLabel(lang, type)
+    }))
+  }
 }
 
 export interface DayChoiceSectionProps {
@@ -50,7 +66,7 @@ export function DayChoiceSection({ date, entry, day, focusTimes }: DayChoiceSect
   const pendingType = useTimesheetUi((s) =>
     s.pendingAbsence?.date === date ? s.pendingAbsence.type : null
   )
-  const pending = pendingType && hasWorkEntries(entry) ? pendingType : null
+  const pending = pendingType && hasWorkEntries(entry, pendingType) ? pendingType : null
   const sectionRef = useRef<HTMLElement>(null)
   const focusChoice = (): void => {
     requestAnimationFrame(() =>
@@ -79,6 +95,7 @@ export function DayChoiceSection({ date, entry, day, focusTimes }: DayChoiceSect
           value={pending ?? choice}
           onChange={(v) => chooseDay(date, v)}
           options={options(lang, choice)}
+          more={moreChoices(lang)}
         />
         {pending && <SwitchNotice entry={entry} type={pending} onDone={focusChoice} />}
       </section>
@@ -90,7 +107,7 @@ export function DayChoiceSection({ date, entry, day, focusTimes }: DayChoiceSect
       ) : (
         <>
           <WholeDayAbsence date={date} entry={entry} day={day} type={choice} />
-          {hasWorkEntries(entry) && times}
+          {hasWorkEntries(entry, choice) && times}
           <AbsenceRange key={`${date}-${choice}`} date={date} type={choice} />
         </>
       )}

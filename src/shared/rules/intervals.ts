@@ -36,10 +36,31 @@ export interface IntervalAnalysis {
   /** Number of closed, valid intervals (any kind). */
   validCount: number
   homeOffice: boolean
+  /** any businessTrip or passiveTravel interval (a day on a business trip) */
+  businessTrip: boolean
+  /** any training interval */
+  training: boolean
   issues: IntervalIssue[]
 }
 
-const CREDITED_KINDS: ReadonlySet<IntervalKind> = new Set(['office', 'homeoffice', 'paidAbsence'])
+/**
+ * Kinds that are work: credited, clipped to the frame, assignable to projects.
+ * Business trip, passive travel time and training count exactly like office.
+ */
+const WORK_KINDS: ReadonlySet<IntervalKind> = new Set([
+  'office',
+  'homeoffice',
+  'businessTrip',
+  'passiveTravel',
+  'training'
+])
+
+const CREDITED_KINDS: ReadonlySet<IntervalKind> = new Set([...WORK_KINDS, 'paidAbsence'])
+
+/** Office, home office, business trip, passive travel time, training. */
+export function isWorkKind(kind: IntervalKind): boolean {
+  return WORK_KINDS.has(kind)
+}
 
 export function isCreditedKind(kind: IntervalKind): boolean {
   return CREDITED_KINDS.has(kind)
@@ -126,6 +147,8 @@ export function analyzeIntervals(
     sickMin,
     validCount: valid.length,
     homeOffice: intervals.some((iv) => iv.kind === 'homeoffice'),
+    businessTrip: intervals.some((iv) => iv.kind === 'businessTrip' || iv.kind === 'passiveTravel'),
+    training: intervals.some((iv) => iv.kind === 'training'),
     issues: [...issues]
   }
 }

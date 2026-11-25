@@ -535,3 +535,21 @@ How it was done:
   are visible now, and the line is calmer without it.
 - A neighbouring month's weekend day with data is shown like any weekend day with data,
   so the reserve for narrow weekend columns now looks at the month's whole weeks.
+
+## 2026-11-25 - "More ▾" for the rare whole days (training, short-time work)
+
+- "What was this day?" keeps its four everyday answers and gets a last segment
+  **More ▾** with a small menu (Training, whole day; Short-time work), as in the
+  approved sketch (section 5 of `docs/design/old-years-import/`). Both are rare (old
+  years), so they do not get segments of their own. Built into `SegmentedControl`
+  (`more`) so the track, keyboard and selected look stay one control; the menu marks
+  the chosen one with "✓" like the day menu does.
+- **Fitting 380 px in German:** "Gearbeitet | Urlaub | Krank | Zeitausgleich |
+  Kurzarbeit ▾" was about 30 px too wide with the normal segment padding. With "More"
+  the segments use 4 px side padding, and only the More segment may shrink (its name
+  ends in "…"); the content line below always names the choice in full. Considered:
+  a second row or dropping the arrow - rejected (the sketch shows "Kurzarbeit ▾").
+- The interval kind dropdown is a native select; its line between work and time away
+  is an `<hr>` inside the select (Chromium shows it as a separator). The field stays
+  112 px wide so the note keeps room; a cut name ("Passive Reisez…") has the full
+  name as tooltip.

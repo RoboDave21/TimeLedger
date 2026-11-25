@@ -6,6 +6,7 @@
  *   Break                    − 30 min     only when something was deducted
  *   (Credited by the rules  10.45 h)      only with a taken-over value,
  *   (Taken from the SAP ... 5.00 h)       followed by that value, named by its source
+ *   Training, whole day     8.50 h        only on a whole day of training (its target)
  *   Doctor's visit          − 1 h         only on a day with doctor's visits
  *   ─────────────────────────
  *   Worked                 10.45 h
@@ -33,6 +34,12 @@ export type CalcLine =
   | { kind: 'rules' }
   | { kind: 'taken'; from: TakenFrom }
   | { kind: 'doctor'; min: Minutes }
+  | { kind: 'trainingDay' }
+
+/** True when a line of the clocked time (and its deductions) is shown. */
+export function hasClockedLine(lines: readonly CalcLine[]): boolean {
+  return lines.some((l) => l.kind === 'clocked')
+}
 
 /** Vacation / sick intervals are credited absence, not clocked work. */
 export function hasClockedWork(intervals: readonly TimeInterval[]): boolean {
@@ -54,8 +61,11 @@ export function calculationLines(day: DayComputed, intervals: readonly TimeInter
     lines.push({ kind: 'clocked', min: day.grossMin + day.frameCutMin })
     if (day.frameCutMin > 0) lines.push({ kind: 'outsideFrame', min: day.frameCutMin })
     if (day.breakDeductMin > 0) lines.push({ kind: 'break', min: day.breakDeductMin })
-    if (day.isOverridden) lines.push({ kind: 'rules' })
   }
+  // A whole day of training adds its target as worked (part of the rule result).
+  if (day.trainingDayHc > 0) lines.push({ kind: 'trainingDay' })
+  if (day.isOverridden && (lines.length > 0 || hasClockedWork(intervals)))
+    lines.push({ kind: 'rules' })
   if (day.isOverridden) lines.push({ kind: 'taken', from: takenFrom(day) })
   const doctor = doctorMinutes(day)
   if (doctor > 0) lines.push({ kind: 'doctor', min: doctor })

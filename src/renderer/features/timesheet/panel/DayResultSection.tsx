@@ -25,7 +25,7 @@ import { setWorkedOverride, useSettings } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Button, cx } from '@renderer/ui'
-import { calculationLines, type CalcLine } from '../logic/dayResult'
+import { calculationLines, hasClockedLine, type CalcLine } from '../logic/dayResult'
 import { dayRuleNotes } from '../logic/ruleNotes'
 import { OverBadge } from '../week/OverBadge'
 import { OvertimeValue } from '../week/OvertimeValue'
@@ -61,6 +61,12 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         return (
           <ResultLine label={t(`day.result.${line.kind}`)} tone="deduct">
             <Minus label={minus}>{fmt.minutes(line.min)}</Minus>
+          </ResultLine>
+        )
+      case 'trainingDay':
+        return (
+          <ResultLine label={t('day.result.trainingDay')}>
+            <HoursValue hc={day.trainingDayHc} unit dimZero={false} />
           </ResultLine>
         )
       case 'rules':
@@ -100,7 +106,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         <ResultLine
           label={t('timesheet.figures.worked')}
           tone={calc.length > 0 ? 'sum' : 'plain'}
-          sub={calc.length > 0 && !day.isOverridden ? t('day.result.creditedSub') : undefined}
+          sub={hasClockedLine(calc) && !day.isOverridden ? t('day.result.creditedSub') : undefined}
         >
           <HoursValue hc={day.workOnlyHc} unit dimZero={false} />
         </ResultLine>

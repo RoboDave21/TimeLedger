@@ -218,3 +218,40 @@ then that month must have no payout. Decisions:
   ("einen übernommenen Ist-Wert", "Tage mit übernommenem Wert (aus dem
   SAP-Zeitnachweis oder der alten Excel-Datei)") - they speak about any day.
 
+## 2026-11-25 - Business trip, passive travel time, training, short-time work
+
+Package P1 of "old years from SAP statements" (sketch
+`docs/design/old-years-import/`, section 5). The owner wants to see when he was on a
+business trip, like home office today.
+
+- **Three new interval kinds, counted like office** (`businessTrip`,
+  `passiveTravel`, `training`): owner's decision "so wie SAP" - SAP credits these
+  stampings as normal work with frame time and break rule (checked in his files).
+  They are their own kinds only to show where the time was spent. Passive travel
+  time is a kind of its own (not a note on a business trip) so the travel itself is
+  visible later.
+- **Whole day of training is stored as `absence: { type: 'training' }`** although it
+  is worked time. Considered: a taken-over worked value (`workedOverrideHc`) -
+  rejected, that field means "the time system credited something else" and settles
+  uncredited time; a new field on the day - rejected, it would need its own switching,
+  clearing, "several days" and SAP fix. As an `AbsenceType` it is a whole-day answer
+  like vacation and reuses all of that. The rules treat it apart: its covered hours
+  (the target) are added to the rule result (`trainingDayHc`), never to Absence, so
+  Worked = target, Overtime 0, flextime change 0, and the hours are assignable (they
+  stay in the rest until assigned - "only the target is credited and the hours mostly
+  stay on the cost center"). Because they are assignable, choosing a whole day of
+  training keeps the day's project hours; only clock times make it ask first.
+- **Short-time work is `absence: { type: 'shortTime' }`**, counted like a flextime
+  day off (nothing credited, flextime minus the target, Overtime 0) but with its own
+  Absence kind (`absenceByKind.shortTime`) so the owner's figures name it. Tone
+  `flextime` (it costs flextime), always with its name.
+- **No data-format bump:** new values of existing string fields. An older app
+  version would show such a day oddly but not lose it; nothing is migrated.
+- **SAP:** the recognised labels now give the interval kinds of the same name, so
+  "take times" writes them and the comparison treats them like office / home office.
+  Passive travel stampings are taken off "Ist.o.pRZ" like credited absences
+  ("o.pRZ" = without passive travel time), otherwise SAP's cut is far too high on
+  travel days.
+- **Day menu:** "switch all work intervals" offers Office, Home office, Business
+  trip, Training; passive travel time stays as it is when switching (it says how he
+  travelled, not where he worked).

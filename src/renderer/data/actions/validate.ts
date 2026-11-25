@@ -1,5 +1,5 @@
 import { isValidIsoDate } from '@shared/calendar'
-import type { DateRange, IntervalKind } from '@shared/types'
+import type { AbsenceType, DateRange, IntervalKind } from '@shared/types'
 
 /**
  * Input checks for actions. Invalid input is a programming error in the
@@ -34,10 +34,22 @@ export function assertClock(min: number, what: string): void {
 export const INTERVAL_KINDS: readonly IntervalKind[] = [
   'office',
   'homeoffice',
+  'businessTrip',
+  'passiveTravel',
+  'training',
   'paidAbsence',
   'flextime',
   'vacation',
   'sick'
+]
+
+export const ABSENCE_TYPES: readonly AbsenceType[] = [
+  'vacation',
+  'sick',
+  'flextime',
+  'otherPaid',
+  'shortTime',
+  'training'
 ]
 
 export function assertNonEmpty(text: string, what: string): string {

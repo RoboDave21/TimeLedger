@@ -29,12 +29,20 @@ export const day: Messages['day'] = {
   },
   kind: {
     title: 'Was war an diesem Tag?',
-    worked: 'Gearbeitet'
+    worked: 'Gearbeitet',
+    more: 'Mehr',
+    moreTraining: 'Schulung, ganzer Tag'
   },
   absence: {
     wholeDayVacation: 'Ganzer Tag Urlaub · {hours} h vom Urlaubskonto',
     wholeDayFlextime: 'Ganzer Tag Zeitausgleich · {hours} h vom Gleitzeitkonto',
     wholeDaySick: 'Ganzer Tag Krank',
+    wholeDayShortTime: 'Ganzer Tag Kurzarbeit · {hours} h vom Gleitzeitkonto',
+    wholeDayTraining: 'Ganzer Tag Schulung · {hours} h zählen als Ist',
+    shortTimeMeaning:
+      'Zählt wie Zeitausgleich: das Soll bleibt, die Gleitzeit sinkt um das Soll des Tages.',
+    trainingMeaning:
+      'Das Soll zählt als Ist. Die Stunden bleiben auf der Kostenstelle, bis du sie einem Projekt gibst.',
     wholeDayOther: 'Ganzer Tag {type}',
     wholeDayNoTarget: 'Ganzer Tag {type} · an diesem Tag gibt es kein Soll',
     missing: 'Es fehlen {hours} h auf das Soll.',
@@ -50,6 +58,8 @@ export const day: Messages['day'] = {
     noWorkSick: 'Ein ganzer Krankenstandstag hat keine Arbeitszeit.',
     noWorkFlextime: 'Ein ganzer Tag Zeitausgleich hat keine Arbeitszeit.',
     noWorkOther: 'Ein ganzer Tag {type} hat keine Arbeitszeit.',
+    noWorkShortTime: 'Ein ganzer Tag Kurzarbeit hat keine Arbeitszeit.',
+    noWorkTraining: 'Ein ganzer Schulungstag zählt sein Soll als Ist.',
     switchBoth:
       'Ganzer Tag {type}: Die Zeiten {times} und {hours} h auf Projekten werden gelöscht.',
     switchTimes: 'Ganzer Tag {type}: Die Zeiten {times} werden gelöscht.',
@@ -70,6 +80,7 @@ export const day: Messages['day'] = {
     rangeDaysOne: '1 Arbeitstag',
     rangeHoursVacation: '{hours} h vom Urlaubskonto',
     rangeHoursFlextime: '{hours} h vom Gleitzeitkonto',
+    rangeHoursTraining: '{hours} h zählen als Ist',
     rangeHours: '{hours} h',
     rangeRemaining: 'danach noch {hours} h',
     rangeReplaced: 'davon {count} mit anderer Abwesenheit - wird ersetzt',
@@ -79,6 +90,8 @@ export const day: Messages['day'] = {
     applyVacation: 'Urlaub eintragen',
     applySick: 'Krank eintragen',
     applyFlextime: 'Zeitausgleich eintragen',
+    applyShortTime: 'Kurzarbeit eintragen',
+    applyTraining: 'Schulungstage eintragen',
     applyOther: '{type} eintragen',
     rangeBefore: 'Wähle {date} oder einen späteren Tag.',
     rangeTooLong: 'Höchstens {days} Tage auf einmal - wähle {date} oder früher.',
@@ -94,6 +107,7 @@ export const day: Messages['day'] = {
     outsideFrame: 'Außerhalb Rahmen',
     break: 'Pause',
     doctor: 'Arztbesuch',
+    trainingDay: 'Schulung, ganzer Tag',
     credited: 'Laut Regeln angerechnet',
     creditedSub: 'laut Regeln angerechnet',
     taken: {

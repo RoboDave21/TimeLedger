@@ -27,7 +27,7 @@ export function SwitchNotice({ entry, type, onDone }: SwitchNoticeProps) {
   const t = useT()
   const cancelRef = useRef<HTMLButtonElement>(null)
   const textId = useId()
-  const work = workEntriesOf(lang, entry)
+  const work = workEntriesOf(lang, entry, type)
   const name = absenceLabel(lang, type)
 
   useEffect(() => {
@@ -63,7 +63,10 @@ export function SwitchNotice({ entry, type, onDone }: SwitchNoticeProps) {
           {t('common.cancel')}
         </Button>
       </div>
-      <p className={styles.help}>{t('day.absence.switchPart', { type: name })}</p>
+      {/* Part of a day exists as a kind of a time line for all but short-time work. */}
+      {type !== 'shortTime' && (
+        <p className={styles.help}>{t('day.absence.switchPart', { type: name })}</p>
+      )}
     </div>
   )
 }

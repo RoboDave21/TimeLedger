@@ -33,6 +33,10 @@ const NOTE_OFFSET = 5
 
 const KIND_PATTERNS: [IntervalKind, RegExp][] = [
   ['homeoffice', /home\s*office/i],
+  // Passive travel first: its note may also say "Dienstreise".
+  ['passiveTravel', /passive\s*(reisezeit|rz)\b/i],
+  ['businessTrip', /dienstreise/i],
+  ['training', /schulung|seminar/i],
   ['paidAbsence', /arzt|doctor|beh[oö]rde/i],
   ['flextime', /zeitausgleich|gleitzeit|\bGLZ\b/i]
 ]
@@ -59,15 +63,27 @@ function parseTime(token: string | undefined): ClockMinutes | null {
 
 type LineResult = { date: IsoDate; interval: TimeInterval } | { reason: GfosSkipReason }
 
+/** A note that only names the kind ("Homeoffice", "Dienstreise"): the kind says it. */
+const KIND_ONLY_NOTE = /^(home\s*office|dienstreise|passive\s*reisezeit|schulung)$/i
+
+/** Kinds of work: the fallback search keeps no note for them. */
+const WORK_KINDS: ReadonlySet<IntervalKind> = new Set([
+  'office',
+  'homeoffice',
+  'businessTrip',
+  'passiveTravel',
+  'training'
+])
+
 /**
  * Kind and note of an interval from the note cell of the time system. The
- * note is kept unless it is empty or just "Homeoffice" (the kind says that).
- * Also used by the old-workbook import (sheet "GFOS").
+ * note is kept unless it is empty or just names the kind ("Homeoffice",
+ * "Dienstreise"). Also used by the old-workbook import (sheet "GFOS").
  */
 export function intervalNoteFields(text: string): { kind: IntervalKind; note?: string } {
   const note = text.trim()
   const kind = kindFromNote(note)
-  const keep = note !== '' && !/^home\s*office$/i.test(note)
+  const keep = note !== '' && !KIND_ONLY_NOTE.test(note)
   return keep ? { kind, note } : { kind }
 }
 
@@ -81,7 +97,7 @@ function noteAndKind(
   }
   // Fallback: keyword search in the whole line; keep the matching word as note.
   const kind = kindFromNote(cells.join(' '))
-  if (kind === 'office' || kind === 'homeoffice') return { kind }
+  if (WORK_KINDS.has(kind)) return { kind }
   const re = KIND_PATTERNS.find(([k]) => k === kind)?.[1]
   const word = re ? cells.find((c) => re.test(c)) : undefined
   return word ? { kind, note: word } : { kind }

@@ -2,8 +2,9 @@
  * The period's figures in one row, each labelled once, in the owner's order:
  * Target, Worked, Absence, Overtime (green plus / red minus), On projects
  * (with the share) and the rest on the cost center. Below, a quieter line:
- * working days, home-office days, vacation days and the flextime balance at
- * the end of the period, and - only when there is any - the "Uncredited
+ * working days, home-office days, business-trip days, training days, vacation
+ * days, short-time work (those three only when the period has any) and the
+ * flextime balance at the end of the period, and - only when there is any - the "Uncredited
  * time" that opens the list of days (the same as in the Timesheet). Target,
  * Absence and Overtime explain themselves in tooltips with the same texts as
  * the Timesheet's month panel.
@@ -36,20 +37,36 @@ const ABSENCE_KINDS: { kind: keyof AbsenceByKind; key: MessageKey }[] = [
   { kind: 'doctor', key: 'days.doctor' },
   { kind: 'flextimeOff', key: 'days.flextime' },
   { kind: 'sick', key: 'days.sick' },
+  { kind: 'shortTime', key: 'days.shortTime' },
   { kind: 'other', key: 'days.otherShort' }
 ]
+
+/** Kinds listed only when the period has any. */
+const RARE: readonly (keyof AbsenceByKind)[] = ['shortTime', 'other']
 
 function AbsenceTip({ byKind }: { byKind: AbsenceByKind }) {
   const t = useT()
   return (
     <span className={styles.breakdown}>
-      {ABSENCE_KINDS.filter((k) => k.kind !== 'other' || byKind.other > 0).map((k) => (
+      {ABSENCE_KINDS.filter((k) => !RARE.includes(k.kind) || byKind[k.kind] > 0).map((k) => (
         <span key={k.kind} className={styles.breakdownLine}>
           <span>{t(k.key)}</span>
           <HoursValue hc={byKind[k.kind]} trimZeros unit dimZero={false} />
         </span>
       ))}
     </span>
+  )
+}
+
+/** One count of the quiet line: a label with its explanation, then the number. */
+function Count({ label, tip, value }: { label: string; tip: string; value: ReactNode }) {
+  return (
+    <div>
+      <dt>
+        <TipLabel label={label} tip={tip} />
+      </dt>
+      <dd className="num">{value}</dd>
+    </div>
   )
 }
 
@@ -112,33 +129,46 @@ export function Figures({ model, period }: { model: InsightsModel; period: Insig
       </dl>
       <div className={styles.secondaryRow}>
         <dl className={styles.secondary}>
-          <div>
-            <dt>
-              <TipLabel
-                label={t('insights.figures.workingDays')}
-                tip={t('insights.figures.workingDaysTip')}
-              />
-            </dt>
-            <dd className="num">{model.workedDays}</dd>
-          </div>
-          <div>
-            <dt>
-              <TipLabel
-                label={t('insights.figures.homeOfficeDays')}
-                tip={t('insights.figures.homeOfficeDaysTip')}
-              />
-            </dt>
-            <dd className="num">{model.homeOfficeDays}</dd>
-          </div>
-          <div>
-            <dt>
-              <TipLabel
-                label={t('insights.figures.vacationDays')}
-                tip={t('insights.figures.vacationDaysTip')}
-              />
-            </dt>
-            <dd className="num">{model.vacationDays}</dd>
-          </div>
+          <Count
+            label={t('insights.figures.workingDays')}
+            tip={t('insights.figures.workingDaysTip')}
+            value={model.workedDays}
+          />
+          <Count
+            label={t('insights.figures.homeOfficeDays')}
+            tip={t('insights.figures.homeOfficeDaysTip')}
+            value={model.homeOfficeDays}
+          />
+          {model.businessTripDays > 0 && (
+            <Count
+              label={t('insights.figures.businessTripDays')}
+              tip={t('insights.figures.businessTripDaysTip')}
+              value={model.businessTripDays}
+            />
+          )}
+          {model.trainingDays > 0 && (
+            <Count
+              label={t('insights.figures.trainingDays')}
+              tip={t('insights.figures.trainingDaysTip')}
+              value={model.trainingDays}
+            />
+          )}
+          <Count
+            label={t('insights.figures.vacationDays')}
+            tip={t('insights.figures.vacationDaysTip')}
+            value={model.vacationDays}
+          />
+          {model.shortTimeDays > 0 && (
+            <Count
+              label={t('days.shortTime')}
+              tip={t('insights.figures.shortTimeDaysTip')}
+              value={
+                model.shortTimeDays === 1
+                  ? t('insights.figures.shortTimeDaysOne')
+                  : t('insights.figures.shortTimeDaysValue', { count: model.shortTimeDays })
+              }
+            />
+          )}
           <div>
             <dt>
               <TipLabel

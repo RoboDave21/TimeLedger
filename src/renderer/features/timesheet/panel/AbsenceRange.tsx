@@ -90,7 +90,11 @@ export function AbsenceRange({ date, type }: AbsenceRangeProps) {
         ? t('day.absence.applySick')
         : type === 'flextime'
           ? t('day.absence.applyFlextime')
-          : t('day.absence.applyOther', { type: name })
+          : type === 'shortTime'
+            ? t('day.absence.applyShortTime')
+            : type === 'training'
+              ? t('day.absence.applyTraining')
+              : t('day.absence.applyOther', { type: name })
 
   return (
     <section className={styles.range}>
@@ -142,9 +146,11 @@ function RangePreview({ plan, type, remainingHc }: RangePreviewProps) {
       : t('day.absence.rangeDays', { count: plan.days.length }),
     type === 'vacation'
       ? t('day.absence.rangeHoursVacation', { hours })
-      : type === 'flextime'
+      : type === 'flextime' || type === 'shortTime'
         ? t('day.absence.rangeHoursFlextime', { hours })
-        : t('day.absence.rangeHours', { hours })
+        : type === 'training'
+          ? t('day.absence.rangeHoursTraining', { hours })
+          : t('day.absence.rangeHours', { hours })
   ]
   if (type === 'vacation')
     parts.push(

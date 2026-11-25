@@ -23,9 +23,12 @@ Per line:
 - Note: in tab-separated rows the cell 5 positions after the start cell. In other
   rows (space-separated or too few cells) the whole line is searched for keywords
   and the matching word is kept as note.
-- Kind from the note: `home office` -> homeoffice; `Arzt` / `doctor` / `Behörde` ->
-  paidAbsence; `Zeitausgleich` / `Gleitzeit` / `GLZ` -> flextime; else office.
-  The note text is kept unless it is just "Homeoffice".
+- Kind from the note: `home office` -> homeoffice; `Passive Reisezeit` / `Passive RZ`
+  -> passiveTravel; `Dienstreise` -> businessTrip; `Schulung` / `Seminar` -> training;
+  `Arzt` / `doctor` / `Behörde` -> paidAbsence; `Zeitausgleich` / `Gleitzeit` /
+  `GLZ` -> flextime; else office (also in the old Excel workbook's GFOS sheet).
+  The note text is kept unless it just names the kind ("Homeoffice",
+  "Dienstreise", "Passive Reisezeit", "Schulung").
 - Blank lines are ignored silently. Lines without date or time, invalid dates
   (31.02.) and invalid times (25:00) are listed in `skipped` with line number and a
   reason code (`noDate`, `invalidDate`, `noClockTime`, `invalidClockTime`) that the

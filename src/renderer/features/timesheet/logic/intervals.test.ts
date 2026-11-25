@@ -20,6 +20,10 @@ describe('newInterval', () => {
       kind: 'homeoffice'
     })
     expect(newInterval([iv('07:00', '11:30', 'paidAbsence')]).kind).toBe('office')
+    // A business trip goes on after passive travel time; training stays training.
+    expect(newInterval([iv('06:50', '07:55', 'passiveTravel')]).kind).toBe('businessTrip')
+    expect(newInterval([iv('08:00', '12:00', 'businessTrip')]).kind).toBe('businessTrip')
+    expect(newInterval([iv('08:00', '12:00', 'training')]).kind).toBe('training')
     // open previous interval: start where it started
     expect(newInterval([iv('07:00', null)]).start).toBe(420)
   })

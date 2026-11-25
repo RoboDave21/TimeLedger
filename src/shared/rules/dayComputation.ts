@@ -47,8 +47,10 @@ export interface DayComputed {
   uncreditedMin: Minutes
   breakTakenMin: Minutes
   breakDeductMin: Minutes
-  /** result of the rules */
+  /** result of the rules (clocked work, plus a whole day of training) */
   ruleWorkedHc: Hc
+  /** hours a whole day of training counts as worked (its target), else 0 */
+  trainingDayHc: Hc
   /** entry.workedOverrideHc ?? ruleWorkedHc */
   workedHc: Hc
   isOverridden: boolean
@@ -82,12 +84,23 @@ export interface DayComputed {
   overAllocatedHc: Hc
   /** any homeoffice interval */
   homeOffice: boolean
+  /** any business trip or passive travel interval */
+  businessTrip: boolean
+  /** any training interval, or a whole day of training */
+  training: boolean
   /** parts of the core time no clocked interval covers (information only, see coreTime.ts) */
   coreGaps: ClockRange[]
   /** any interval, absence, override or allocation */
   hasData: boolean
   issues: DayIssue[]
 }
+
+/**
+ * Absences that fill the target without costing flextime. Flextime off and
+ * short-time work do not (the balance drops by the day's target); a whole day
+ * of training counts as worked instead.
+ */
+const FILLS_TARGET: ReadonlySet<AbsenceType> = new Set(['vacation', 'sick', 'otherPaid'])
 
 export function computeDay(
   date: IsoDate,
@@ -105,21 +118,24 @@ export function computeDay(
   const iv = analyzeIntervals(intervals, settings.timeRules, minBreak)
   const issues: DayIssue[] = [...iv.issues]
 
-  const ruleWorkedHc = minutesToHc(iv.grossMin - iv.breakDeductMin)
+  // Rule 8: absences cover the target (full day) or a given number of hours;
+  // vacation / sick intervals add their hours exactly like a partial absence.
+  // A whole day of training is no absence: its hours count as worked (rule 6).
+  const absence = entry?.absence
+  const coveredHc = absence ? (absence.hc ?? targetHc) : 0
+  const trainingDayHc = absence?.type === 'training' ? coveredHc : 0
+
+  const ruleWorkedHc = minutesToHc(iv.grossMin - iv.breakDeductMin) + trainingDayHc
   const override = entry?.workedOverrideHc
   const isOverridden = override !== undefined
   const workedHc = override ?? ruleWorkedHc
 
-  // Rule 8: absences cover the target (full day) or a given number of hours;
-  // vacation / sick intervals add their hours exactly like a partial absence.
-  const absence = entry?.absence
-  const coveredHc = absence ? (absence.hc ?? targetHc) : 0
   const intervalAbsence = {
     vacation: minutesToHc(iv.vacationMin),
     sick: minutesToHc(iv.sickMin)
   }
   const absenceCreditHc =
-    (absence && absence.type !== 'flextime' ? coveredHc : 0) +
+    (absence && FILLS_TARGET.has(absence.type) ? coveredHc : 0) +
     intervalAbsence.vacation +
     intervalAbsence.sick
   const vacationHc = (absence?.type === 'vacation' ? coveredHc : 0) + intervalAbsence.vacation
@@ -160,6 +176,7 @@ export function computeDay(
     breakTakenMin: iv.breakTakenMin,
     breakDeductMin: iv.breakDeductMin,
     ruleWorkedHc,
+    trainingDayHc,
     workedHc,
     isOverridden,
     ...(isOverridden && entry?.workedOverrideSource
@@ -180,6 +197,8 @@ export function computeDay(
     unassignedHc,
     overAllocatedHc,
     homeOffice: iv.homeOffice,
+    businessTrip: iv.businessTrip,
+    training: iv.training || absence?.type === 'training',
     coreGaps: coreTimeGaps({
       entry,
       windows: settings.timeRules.coreTimeByWeekday[weekday] ?? [],

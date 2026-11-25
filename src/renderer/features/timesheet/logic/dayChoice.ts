@@ -1,6 +1,7 @@
 /**
- * The day panel's question "What was this day?" - Worked, Vacation, Sick or
- * Flextime off - and the rules around it: which answer a stored day has,
+ * The day panel's question "What was this day?" - Worked, Vacation, Sick,
+ * Flextime off, or behind "More" a whole day of training or short-time work -
+ * and the rules around it: which answer a stored day has,
  * when hours are missing on the target (and which buttons may fill them),
  * and what a whole-day absence would remove (for the question before
  * switching). Pure; texts take the language as their first parameter.
@@ -54,7 +55,12 @@ export interface WorkEntries {
   projectHc: Hc
 }
 
-export function workEntriesOf(lang: Language, entry: DayEntry | undefined): WorkEntries {
+/** What a whole-day `type` would remove (a whole day of training keeps the project hours). */
+export function workEntriesOf(
+  lang: Language,
+  entry: DayEntry | undefined,
+  type?: AbsenceType
+): WorkEntries {
   const f = formatFor(lang)
   const intervals = entry?.intervals ?? []
   const times =
@@ -63,7 +69,8 @@ export function workEntriesOf(lang: Language, entry: DayEntry | undefined): Work
       : intervals
           .map((iv) => `${f.clock(iv.start)}-${iv.end === null ? '...' : f.clock(iv.end)}`)
           .join(', ')
-  const projectHc = (entry?.allocations ?? []).reduce((sum, a) => sum + a.hc, 0)
+  const projectHc =
+    type === 'training' ? 0 : (entry?.allocations ?? []).reduce((sum, a) => sum + a.hc, 0)
   return { times, projectHc }
 }
 
@@ -97,5 +104,7 @@ export function noWorkSentence(lang: Language, type: AbsenceType): string {
   if (type === 'vacation') return translate(lang, 'day.absence.noWorkVacation')
   if (type === 'sick') return translate(lang, 'day.absence.noWorkSick')
   if (type === 'flextime') return translate(lang, 'day.absence.noWorkFlextime')
+  if (type === 'shortTime') return translate(lang, 'day.absence.noWorkShortTime')
+  if (type === 'training') return translate(lang, 'day.absence.noWorkTraining')
   return translate(lang, 'day.absence.noWorkOther', { type: absenceLabel(lang, type) })
 }

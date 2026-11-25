@@ -235,6 +235,8 @@ on ~99.5 % of stamped days. Decisions (owner, 2026-11-25):
 Packages (one visible sub-chat each, in this order): P1 new kinds; P2 SAP reasons and
 mark; P3a import plan (shared logic, tests); P3b import screen and apply; P4 Prüfen >
 Gleitzeit und Urlaub. Status is kept here.
+Status: P1 done 2026-11-25 (new kinds; whole-day training stored as `absence.type 'training'`,
+short-time work as `'shortTime'`).
 
 ## Later (the owner said "later")
 
