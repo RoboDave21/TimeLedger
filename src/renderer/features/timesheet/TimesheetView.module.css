@@ -5,19 +5,20 @@
  */
 .view {
   container-type: inline-size;
-  --ts-side-w: 272px;
 }
 
 /*
  * Sticks to the top of the content area. Pulled over the page padding so it
- * spans it; the sticky offset counts from inside that padding, hence negative.
+ * spans the whole width (also beside the content frame on a wide window,
+ * --page-pad-x from AppShell.module.css) while its months stay in the frame;
+ * the sticky offset counts from inside that padding, hence negative.
  */
 .strip {
   position: sticky;
   top: calc(-1 * var(--space-5));
   z-index: var(--z-sticky);
-  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6)) var(--space-4);
-  padding: var(--space-3) var(--space-6);
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--page-pad-x)) var(--space-4);
+  padding: var(--space-3) var(--page-pad-x);
   border-bottom: var(--border-hairline);
   background: var(--color-bg);
 }
@@ -31,7 +32,13 @@
   gap: var(--space-1-5);
 }
 
+/*
+ * The month panel is 272 px wide; on a wide screen (the view between 1650 px
+ * and the full content frame) it grows smoothly up to 304 px, so it keeps its
+ * share beside the wider week grid (100cqi = the view's width).
+ */
 .body {
+  --ts-side-w: clamp(272px, calc(272px + (100cqi - 1650px) * 0.3), 304px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-4);
@@ -61,11 +68,13 @@
 /*
  * With the day panel open, the whole screen (year strip, weeks, month panel)
  * keeps clear of it and the month panel moves below the weeks. --ts-panel-w is
- * set by TimesheetView (the same width the panel uses). Where the weeks then
- * do not fit, the week list scrolls sideways (see .weeks).
+ * set by TimesheetView (the same width the panel uses). The page's right
+ * padding already lies under the panel (on a wide window that is the room
+ * beside the content frame), so only the rest is given up; the left edge stays.
+ * Where the weeks then do not fit, the week list scrolls sideways (see .weeks).
  */
 .withPanel {
-  margin-right: calc(var(--ts-panel-w) - var(--space-6) + var(--space-4));
+  margin-right: max(0px, calc(var(--ts-panel-w) + var(--space-4) - var(--page-pad-x)));
 }
 
 .withPanel .body {
@@ -80,23 +89,29 @@
  * The list of week cards. Column widths are shared by every expanded week so
  * the days line up from card to card. They depend only on the list width
  * (container query units) and the number of day columns, never on a week's
- * content:
- *  - the day columns and the "Whole week" column share the room left by the
- *    label column and the fixed Total column, up to 128 px each;
- *  - when room gets short, the day columns first shrink to 68 px while the
+ * content. From wide to narrow:
+ *  - wide (a large window; the content frame caps the width): the label
+ *    column stops at 400 px (a long project name with its receiver), and the
+ *    day columns and "Whole week" share everything else equally - inside the
+ *    frame about 160 px each with weekends hidden, 120 px with weekends shown;
+ *  - medium: the day columns stay at 120 px while the label column gives up
+ *    room from 400 px down to 196 px;
+ *  - then the day columns shrink: first to 68 px while the
  *    label column keeps 196 px, then the label column gives up room down to
- *    144 px, then the days shrink down to 52 px ("12.34" still fits);
- *  - the label column takes everything the others leave over (large windows).
- * Only below that minimum (day panel open on a small window) the list scrolls
- * sideways; the label column stays in place (sticky, WeekGrid.module.css) and
- * the day open in the panel is scrolled into view (TimesheetView.tsx).
+ *    144 px, then the days shrink down to 52 px ("12.34" still fits).
+ * The Total column keeps its fixed width. Only below that minimum (day panel
+ * open on a small window) the list scrolls sideways; the label column stays in
+ * place (sticky, WeekGrid.module.css) and the day open in the panel is
+ * scrolled into view (TimesheetView.tsx).
  */
 .weeks {
   overflow-x: auto;
   overflow-y: hidden;
   scroll-padding-left: var(--ts-label-floor);
+  --ts-label-max: 400px;
   --ts-label-min: 196px;
   --ts-label-floor: 144px;
+  --ts-day-full: 120px;
   --ts-day-comfort: 68px;
   --ts-day-floor: 52px;
   --ts-total-w: 76px;
@@ -144,14 +159,14 @@
     calc(var(--ts-room) - var(--ts-cols-n) * var(--ts-day-comfort)),
     var(--ts-label-min)
   );
-  --ts-day-w: clamp(
-    var(--ts-day-floor),
-    calc((var(--ts-room) - var(--ts-label-base)) / var(--ts-cols-n)),
-    128px
-  );
-  --ts-label-w: max(
+  --ts-label-w: clamp(
     var(--ts-label-base),
-    calc(var(--ts-room) - var(--ts-cols-n) * var(--ts-day-w))
+    calc(var(--ts-room) - var(--ts-cols-n) * var(--ts-day-full)),
+    var(--ts-label-max)
+  );
+  --ts-day-w: max(
+    var(--ts-day-floor),
+    calc((var(--ts-room) - var(--ts-label-w)) / var(--ts-cols-n))
   );
 }
 

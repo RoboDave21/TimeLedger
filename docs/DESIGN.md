@@ -11,6 +11,12 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   numbers are the heroes. No decoration that does not carry information.
 - **Dense desktop feel.** Base text 13 px, controls 26/30 px high, 4 px grid, small
   radii (4-8 px). Design for 1440 x 900; 1100 x 700 must still work (min 1024 x 640).
+- **Big screens get a frame, not stretched content.** The owner works maximised on
+  2560 x 1440. Beyond 1760 px of content (`--content-max-w`) every screen - the top
+  bar's title, controls and chips included - stays in that frame, centred beside
+  the sidebar; narrower content stays left-aligned in it, so the left edge is the
+  same on every screen (`docs/features/app-shell.md` > Content frame). Inside the
+  frame, columns get sensible maxima (a label column is not a gap filler).
 - **Numbers:** always tabular digits, right-aligned in tables, shown via `HoursValue`
   (never format `Hc` by hand in a component; other numbers and dates via
   `useFormat()`). Values must not shift layout when they change.
@@ -114,7 +120,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | Semantic | `--color-{warning,danger,success,info,flextime}-{fg,bg,border,solid}`, `--color-holiday-{fg,bg,border}`, `--color-danger-solid-hover`, `--color-danger-contrast`, `--color-warning-contrast` (text on solid fills), `--color-dot-ring` |
 | Type | `--font-sans`, `--font-mono`; sizes `--text-xs` 11, `-sm` 12, `-base` 13, `-md` 14, `-lg` 16, `-xl` 20, `-2xl` 26; `--weight-regular/medium/semibold`; `--leading-tight/normal` |
 | Space | `--space-0-5` 2, `-1` 4, `-1-5` 6, `-2` 8, `-3` 12, `-4` 16, `-5` 20, `-6` 24, `-8` 32, `-10` 40, `-12` 48 |
-| Sizes | `--control-h-sm` 26, `--control-h-md` 30, `--icon-sm/md/lg`, `--sidebar-w`, `--sidebar-w-collapsed`, `--topbar-h` |
+| Sizes | `--control-h-sm` 26, `--control-h-md` 30, `--icon-sm/md/lg`, `--sidebar-w`, `--sidebar-w-collapsed`, `--topbar-h`, `--content-max-w` 1760 (the content frame), `--scrollbar-size` 10 (the thin scrollbars; the content area keeps its room) |
 | Shape | `--radius-sm` 4, `-md` 6, `-lg` 8, `-full` |
 | Elevation | `--shadow-popover`, `--shadow-modal`, `--shadow-drawer` (floating layers only) |
 | Layers | `--z-sticky` < `--z-sidebar` < `--z-drawer` < `--z-modal` < `--z-popover` < `--z-toast` < `--z-tooltip` |
@@ -285,4 +291,5 @@ Helpers also exported: `cx(...)` (class names), `matchesAllWords`/`queryWords`
 5. Destructive action: `confirm({ tone: 'danger' })`, or do it and offer Undo in a toast.
 6. Empty and loading states: `EmptyState`, `Spinner`.
 7. Check the screen in light and dark, in English and German, at 1440 x 900 and
-   1100 x 700, keyboard only.
+   1100 x 700, keyboard only; and at 2560 x 1340 (the owner's maximised window:
+   the content frame).

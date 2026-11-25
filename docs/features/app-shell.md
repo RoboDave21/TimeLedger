@@ -112,10 +112,32 @@ they may import (everything else there imports the features).
 4. Update `docs/CODEMAP.md`.
 
 The content area is a scroll container with page padding (`--space-5` top,
-`--space-6` sides). It always keeps the room of its vertical scrollbar
+`--space-6` sides; on a wide window more, see Content frame). It always keeps the room of its vertical scrollbar
 (`scrollbar-gutter: stable`), so a page does not shift sideways when a scrollbar
 appears (e.g. when a section is expanded). Set `fullBleed: true` for views that draw edge to edge (e.g. a
-grid with its own sticky headers) and handle padding yourself.
+grid with its own sticky headers) and handle padding yourself (no view does today).
+
+## Content frame (large screens)
+
+The owner uses the app maximised on 2560 x 1440. Content stretched over ~2300 px
+looked torn apart, so every screen lives in one **content frame**:
+
+- The content is at most `--content-max-w` wide (1760 px, `ui/styles/tokens.css`).
+  On a wider window the frame is centred in the room beside the sidebar; the sidebar
+  stays at the window's left edge.
+- A screen whose content is narrower (Projects, Import, Settings) stays
+  **left-aligned inside the frame**, so the left edge is the same on every screen
+  and switching screens never makes content jump.
+- The **top bar follows the frame:** the title starts where the content starts and
+  the Flextime / Vacation chips end where it ends (the bar's background and hairline
+  still span the full width; the window buttons always keep their room).
+- Below that width nothing changes: the normal page padding (`--space-6`).
+- How: `.main` (`AppShell.module.css`) is a size container; each of its children
+  (top bar, banner, content area) computes `--page-pad-x` = max(`--space-6`,
+  (width - scrollbar room - `--content-max-w`) / 2). It is a registered length
+  (`@property`), so views inherit the pixel value: the Timesheet stretches its year
+  strip over the full width with it and uses it to keep clear of the day panel.
+  Below 1150 px the top bar keeps its tighter left padding.
 
 ## Window title bar (desktop app)
 

@@ -1,5 +1,24 @@
 /* Window layout and the startup screens. */
 
+/*
+ * The content frame. On a wide window every screen's content (and the top bar's
+ * title, controls and chips) stays within --content-max-w and is centred in the
+ * room beside the sidebar; narrower content stays left-aligned in the frame, so
+ * the left edge never jumps between screens. Below that width the page keeps
+ * its normal padding (--space-6) and nothing changes.
+ *
+ * --page-pad-x is that side padding. It is computed once per child of .main from
+ * .main's width (100cqi; .main is a size container) minus the content area's
+ * scrollbar room, and is a registered length, so descendants inherit the pixel
+ * value (the Timesheet uses it to stretch its year strip and to keep clear of
+ * the day panel).
+ */
+@property --page-pad-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 24px;
+}
+
 .shell {
   display: flex;
   height: 100%;
@@ -13,10 +32,18 @@
   min-width: 0;
   height: 100%;
   background: var(--color-bg);
+  container-type: inline-size;
+}
+
+.main > * {
+  --page-pad-x: max(
+    var(--space-6),
+    calc((100cqi - var(--scrollbar-size) - var(--content-max-w)) / 2)
+  );
 }
 
 .banner {
-  margin: var(--space-3) var(--space-6) 0;
+  margin: var(--space-3) var(--page-pad-x) 0;
 }
 
 /* The view's scroll container. The scrollbar's room is always kept, so the
@@ -30,7 +57,7 @@
 }
 
 .padded {
-  padding: var(--space-5) var(--space-6) var(--space-8);
+  padding: var(--space-5) var(--page-pad-x) var(--space-8);
 }
 
 .fullPage {

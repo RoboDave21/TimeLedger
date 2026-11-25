@@ -200,3 +200,40 @@ changes what the user entered (a whole-day absence on a day with clock times).
   same teal as the accent, so the strip stays calm in light and dark.
 - **Browser preview tab icon** is set from code (`app/favicon.ts`): a link in
   `index.html` cannot reach `build/` from the dev server's root.
+
+## 2026-11-25 - Content frame for large screens; Timesheet column maxima
+
+- **Why a frame:** the owner works maximised on 2560 x 1440 at 100 %. Every screen
+  stretched over ~2300 px: the Timesheet's project names sat far left and the
+  numbers far right with a ~1000 px empty label column between them, the Flextime /
+  Vacation chips sat far from the title, Insights stretched its charts, and Projects /
+  Import were narrow left-aligned blocks - so width and left edge jumped between
+  screens. One frame for every screen fixes all of it at once instead of tuning each
+  screen.
+- **1760 px of content** (`--content-max-w`): on 2560 px (212 px sidebar) that leaves
+  ~290 px on each side, a calm margin; the week grid gets enough width for a 400 px
+  label column and ~160 px days. 1920 px windows (1650 px of content) stay below it,
+  so the frame changes nothing up to there.
+- **Narrower screens stay left-aligned in the frame,** not centred on their own:
+  then every screen starts at the same left edge, so switching screens does not make
+  content jump. The sidebar stays at the window edge (it is the window's chrome).
+- **The top bar follows the frame** (title at the content's left edge, chips at its
+  right edge) while its background and hairline stay full width, like the Timesheet's
+  year strip. The chips' right padding ramps smoothly into the frame edge so nothing
+  jumps while resizing; the window buttons always keep their room.
+- **How it is computed:** one formula on the children of `.main` (a size container,
+  `100cqi`), registered as a length with `@property`, so views inherit a pixel value
+  and can use it (Timesheet: full-width strip, day-panel clearance). Percent padding
+  was the simpler alternative but resolves against a different box at every level
+  and could not tell the Timesheet the frame's margin.
+- **Timesheet columns:** the label column used to take everything left over; now it
+  stops at 400 px (a long project name and its receiver) and the days take the rest.
+  The days have no hard maximum any more: the frame bounds them (~160 px with weekends
+  hidden, ~190 px with the day panel open and the month panel below). Before the label
+  grows past 196 px the days now stop at 120 px instead of 128 px: with weekends shown
+  at 2560 px the label column then still gets its 400 px (with 128 px it got 338 px
+  and long names were cut). The order in which narrow windows shrink is unchanged, as
+  are all widths at 1440 and 1280 px (maximised).
+  The month panel grows from 272 to 304 px on a wide frame, so it keeps its share.
+- **Day panel on a wide window:** the screen only gives up what the panel covers
+  beyond the frame's right margin, so its left edge stays put.

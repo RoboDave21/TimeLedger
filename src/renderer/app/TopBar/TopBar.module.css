@@ -2,7 +2,14 @@
    In the desktop app it is also the window's title bar: it drags the window, and
    Windows draws minimise / maximise / close over its right end. The env()
    values describe the room left of those buttons (Window Controls Overlay); in
-   the browser preview they are undefined and the fallbacks give the plain padding. */
+   the browser preview they are undefined and the fallbacks give the plain padding.
+
+   On a wide window the bar's content follows the content frame (--page-pad-x, set
+   by AppShell.module.css): the title starts where the page content starts, and
+   the chips end where it ends (the second value in max() below). That second value
+   starts at the normal 16 px when the frame begins and ramps up twice as fast
+   until it meets the frame's right edge, so nothing jumps while resizing. The
+   window buttons always keep their room (the first value). */
 
 .bar {
   display: flex;
@@ -10,9 +17,13 @@
   gap: var(--space-3);
   height: var(--topbar-h);
   flex-shrink: 0;
-  padding: 0 var(--space-4) 0 var(--space-6);
-  padding-right: calc(
-    100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--space-4)
+  padding: 0 var(--space-4) 0 var(--page-pad-x);
+  padding-right: max(
+    calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--space-4)),
+    min(
+      calc(2 * (var(--page-pad-x) - var(--space-4))),
+      calc(var(--page-pad-x) + var(--scrollbar-size))
+    )
   );
   border-bottom: var(--border-hairline);
   background: var(--color-surface);

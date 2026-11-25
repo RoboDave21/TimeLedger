@@ -305,6 +305,8 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
 
 ### Month panel "October by project" (right; below the weeks in narrow windows)
 
+272 px wide, up to 304 px on a wide screen (see Column widths below).
+
 What the **calendar month** adds up to ("1 - 31 Oct: the period you book in SAP" -
 the booking period, not a claim that it is booked) - the sum of
 its week segments, week-level hours included (`combineSegments`); the calendar month
@@ -542,7 +544,9 @@ Below them:
 **Where the panel sits:** below the top bar (the Flextime and Vacation chips stay
 visible while editing), 420 px wide on large windows and 380 px up to about 1300 px
 (`PANEL_WIDTH` in `panel/DayPanel.tsx`). The whole screen - year strip, weeks, month
-panel - moves out of its way, the month panel goes below the weeks. With weekends off
+panel - moves out of its way, the month panel goes below the weeks. On a wide window
+the panel first covers the room beside the content frame, so the screen gives up only
+the rest and keeps its left edge. With weekends off
 on a 1280 x 800 window all grid columns stay visible beside it. Where they cannot (a
 1024 px window, or weekends on), the week list scrolls sideways (all cards together): the
 row labels stay in place and the day open in the panel is scrolled into view.
@@ -658,10 +662,18 @@ for the picker's "Recent", computed only while the picker is open); `projectColo
 
 **Column widths:** set in `TimesheetView.module.css` from the width of the week list
 (container query units on its inner wrapper, minus the two border pixels of a card)
-and the number of day columns, so the days of all expanded week cards line up. Day columns and Whole week share the room up to
-128 px each; when room gets short they shrink to 68 px, then the label column gives up
-room (196 -> 144 px), then the days shrink to 52 px ("12.34" still fits). Total stays
-76 px; the label column takes everything left over (large windows). All columns fit
+and the number of day columns, so the days of all expanded week cards line up. From
+wide to narrow: the label column grows to at most **400 px** (a long project name with
+its receiver) and the day columns and Whole week share everything else equally - in
+the content frame of a 2560 px window about 160 px each with weekends hidden (120 px
+with weekends shown; with the day panel open, where the month panel goes below the
+weeks, about 190 px). With less room the days stay at 120 px while the label column
+gives up room down to 196 px; then the days shrink to 68 px, then the
+label column gives up room (196 -> 144 px), then the days shrink to 52 px ("12.34"
+still fits). Total stays 76 px. (Until 2026-11-25 the days stopped at 128 px and the
+label column took everything left over, which tore a large window apart.) The month
+panel beside the weeks is 272 px and grows smoothly to 304 px as the screen gets
+wider than 1650 px (`.body`, `--ts-side-w`). All columns fit
 down to 1024 px with weekends on; only with the day panel open on a small window does
 the week list scroll sideways - all cards together, so the columns stay aligned
 (sticky row labels). When the Weekends switch is off but a

@@ -147,6 +147,11 @@
   --sidebar-w: 212px;
   --sidebar-w-collapsed: 52px;
   --topbar-h: 52px;
+  /* The content frame: the widest a screen's content gets (top bar included).
+     On wider windows the frame is centred beside the sidebar (AppShell.module.css). */
+  --content-max-w: 1760px;
+  /* Width of the thin scrollbars (base.css); the content area always keeps its room. */
+  --scrollbar-size: 10px;
 
   /* --- Shape --- */
   --radius-sm: 4px;
