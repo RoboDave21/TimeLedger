@@ -1,4 +1,5 @@
 import { defaultAppData } from '@shared/defaults'
+import { cleanSapBalances } from '@shared/importers/sapImport/sapBalances'
 import { normalizeSubPositionSettings } from '@shared/projects'
 import type { AppData, DocTypes, IsoDate, YearDays } from '@shared/types'
 
@@ -62,6 +63,8 @@ export function normalizeAppData(raw: RawAppData, today: IsoDate): AppData {
     weekAllocations: isPlainObject(raw.weekAllocations)
       ? (raw.weekAllocations as AppData['weekAllocations'])
       : defaults.weekAllocations,
+    // Added with the import of old SAP statements; no file before (= {}), damaged entries dropped.
+    sapBalances: cleanSapBalances(raw.sapBalances),
     days
   }
 }

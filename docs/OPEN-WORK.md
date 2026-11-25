@@ -237,7 +237,9 @@ mark; P3a import plan (shared logic, tests); P3b import screen and apply; P4 Pr√
 Gleitzeit und Urlaub. Status is kept here.
 Status: P1 done 2026-11-25 (new kinds; whole-day training stored as `absence.type 'training'`,
 short-time work as `'shortTime'`). P2 done 2026-11-25 (SAP mark + reasons,
-`src/shared/rules/creditReason.ts`; core-time hint stored as `workedOverrideCoreTimeHc`).
+`src/shared/rules/creditReason.ts`; core-time hint stored as `workedOverrideCoreTimeHc`). P3a done 2026-11-25 (`src/shared/importers/sapImport/`,
+`planSapImport` / `applySapImport`, new file `sapBalances.json`; days from the old flextime start on
+are never filled - so a month added later is only compared).
 
 ## Later (the owner said "later")
 

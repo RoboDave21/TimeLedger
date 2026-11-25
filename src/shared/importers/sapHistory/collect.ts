@@ -1,5 +1,5 @@
 import { addMonths } from '../../calendar/dates'
-import type { IsoDate, SapStatement, StatementPeriod } from '../../types'
+import type { IsoDate, SapStatement, SapStatementFile, StatementPeriod } from '../../types'
 import { parseSapStatement } from '../sapStatement/parse'
 import type { Coverage, DuplicatePeriod, FileSummary, HistoryFile, KeptPeriod } from './types'
 
@@ -58,15 +58,26 @@ export interface Collected {
 }
 
 export function collectFiles(files: readonly HistoryFile[]): Collected {
-  const sorted = [...files].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+  return collectStatements(
+    files.map((f) => ({ fileName: f.name, statement: parseSapStatement(f.text) }))
+  )
+}
+
+/**
+ * The same for statements already parsed (the import of old years: the main
+ * process parses the files). Files are numbered in file-name order.
+ */
+export function collectStatements(files: readonly SapStatementFile[]): Collected {
+  const sorted = [...files].sort((a, b) =>
+    a.fileName < b.fileName ? -1 : a.fileName > b.fileName ? 1 : 0
+  )
   const summaries: FileSummary[] = []
   const byKey = new Map<string, Candidate[]>()
-  sorted.forEach((file, i) => {
-    const statement = parseSapStatement(file.text)
+  sorted.forEach(({ statement }, i) => {
     summaries.push(summarize(i + 1, statement))
+    const warnedDates = new Set<IsoDate>()
+    for (const w of statement.warnings) if (w.date) warnedDates.add(w.date)
     for (const period of statement.periods) {
-      const warnedDates = new Set<IsoDate>()
-      for (const w of statement.warnings) if (w.date) warnedDates.add(w.date)
       const key = `${period.from}|${period.to}`
       const list = byKey.get(key) ?? []
       list.push({

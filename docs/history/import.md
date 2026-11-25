@@ -375,3 +375,38 @@ see `docs/history/time-rules.md`), so such a day later says "der Grund ist nicht
 erkennbar" in the Timesheet. Days whose clock times differ get no reason: their
 times explain the gap. The hint "Mehrere Monate oder alte Jahre? …" for several
 dropped statements waits for the import tab (P3).
+
+## 2026-11-25 - Import of old years from SAP statements: the logic (P3a)
+
+`src/shared/importers/sapImport/` plans and applies the import; the screen follows (P3b).
+Choices that are not obvious:
+
+- **TimeLedger's own period is only compared, never filled.** The owner asked that every
+  flextime balance from the old start date on stays exactly as it was. Filling even an
+  empty day there (a flextime day off, a stamped day) would change those balances, so
+  every statement day from the old flextime start date on is compared, not written.
+  The protected date is the old start date only when TimeLedger has a day or a
+  flextime correction from it on; a fresh installation takes SAP's chain as it is.
+  Consequence: a month imported later inside the new flextime period is only compared.
+- **One junction correction** ("Angleich an bisherigen Startwert") dated on the old
+  start date settles SAP's chain against the old start balance exactly (any rounding
+  included); month-boundary corrections are made only beyond 0,01 h.
+- **Payouts from SAP's steps.** In the owner's files SAP mostly does not print the
+  payout; the next month just starts lower. So the payout of a month is SAP's step to
+  the next start (or the printed month-end transfers); unknown months continue the
+  current row; an isolated odd amount between equal ones is smoothed into the row
+  (the rest becomes a recalculation) unless SAP printed it; three months without
+  payout in a row stop the row (0 h) instead of three skips. A reset month keeps the
+  row's payout; the reset correction takes the rest.
+- **Boundary corrections on the first day of the new month**, like the "<Monat> fehlt"
+  correction, so a month row reads start + days + corrections - payout = end.
+- **Vacation:** the carry-over of a year is SAP's rest at the end of August when that
+  month is in the files (then a credit beyond the entitlement is the "laut SAP"
+  correction); otherwise it is whatever makes the year's first statement agree.
+- **Texts come from the caller** (`SapImportTexts`): correction notes and added holiday
+  names are stored user-visible text, so the dictionaries provide them.
+- **The statement-only "frameCut" reason is not stored** with a day (no new day field
+  for it); the preview still shows it.
+- `sapHistory/collect.ts` got `collectStatements` (parsed statements, as main sends
+  them); `collectFiles` now parses and calls it, so `npm run analyze:sap` prints the
+  same.

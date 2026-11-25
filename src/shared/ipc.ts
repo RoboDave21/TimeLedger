@@ -174,7 +174,8 @@ const DOC_NAME_SET: Record<DocName, true> = {
   holidays: true,
   adjustments: true,
   bookings: true,
-  weekAllocations: true
+  weekAllocations: true,
+  sapBalances: true
 }
 
 /** Every named document; the file name is `<name>.json`. */

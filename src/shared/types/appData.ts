@@ -1,6 +1,7 @@
 import type { YearDays } from './day'
 import type { AdjustmentsDoc, BookingsDoc, HolidaysDoc } from './ledger'
 import type { ProjectsDoc } from './project'
+import type { SapBalancesDoc } from './sapBalances'
 import type { Settings } from './settings'
 import type { WeekAllocationsDoc } from './weekAllocations'
 
@@ -16,6 +17,8 @@ export interface DocTypes {
   bookings: BookingsDoc
   /** Week-level project hours (weekAllocations.json); `{}` for data written before it existed. */
   weekAllocations: WeekAllocationsDoc
+  /** SAP's monthly balances from imported time statements (sapBalances.json); `{}` before any import. */
+  sapBalances: SapBalancesDoc
 }
 
 export type DocName = keyof DocTypes

@@ -136,6 +136,7 @@ export function defaultAppData(today: string): AppData {
     adjustments: defaultAdjustments(),
     bookings: defaultBookings(),
     weekAllocations: {},
+    sapBalances: {},
     days: {}
   }
 }

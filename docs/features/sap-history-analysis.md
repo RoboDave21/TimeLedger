@@ -116,7 +116,7 @@ Fictitious sample (from the test files):
 | What | Files |
 | ---- | ----- |
 | Command (reads the folder, prints) | `scripts/analyze/sapHistory.mts` |
-| Files -> periods, later print, coverage | `src/shared/importers/sapHistory/collect.ts` |
+| Files -> periods, later print, coverage (`collectStatements` does the same for parsed statements: the import of old years, `sap-old-years-import.md`) | `src/shared/importers/sapHistory/collect.ts` |
 | One day: rules, reason (the reason search itself is shared with the app: `src/shared/rules/creditReason.ts`, see `time-rules.md` "Days with SAP's value") | `dayRules.ts` |
 | Per year / month | `ruleStats.ts` |
 | Flextime chain, vacation, short-time work, labels | `balances.ts` |

@@ -26,6 +26,7 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
   adjustments.json   { flextime: [...], vacation: [...] }
   bookings.json      { records: [...] }
   weekAllocations.json { "2026-11-09": [ { projectId, hc, note? } ], ... }
+  sapBalances.json   { "2019-03": { month, flexStartHc, flexEndHc, vacationRemainingHc, printed } }
   days-2026.json     { "2026-11-13": DayEntry, ... }   one file per calendar year
   meta.json          { formatVersion: 2 }
   backups/2026-11-13_081500/*.json
@@ -38,6 +39,10 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
   segment's first date (a Monday or the 1st of a month). They are never spread over
   the days. Added after format version 1 shipped: a folder without the file loads it
   as `{}` (no version bump, see `docs/history/data-storage.md`).
+- `sapBalances.json` holds SAP's own monthly balances read from imported time
+  statements (`docs/features/sap-old-years-import.md`), keyed by month. Added after
+  format version 2 shipped like `weekAllocations.json`: a folder without the file loads
+  it as `{}`, damaged entries are dropped on load (`cleanSapBalances`), no version bump.
 - `settings.json` is **deep-merged** over the defaults: settings added in a later
   version get their default value. Arrays (e.g. `targetHcByWeekday`) are replaced as
   a whole, never merged element by element.

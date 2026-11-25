@@ -97,3 +97,13 @@ without the ending), so `DATA_FORMAT_VERSION` went to 2 with a migration step
 - The same pure conversion (`convertSubPositionCodes`) runs on imported backup files
   of format 1 and on the browser preview's stored data, instead of throwing old
   preview data away.
+
+## 2026-11-25 - sapBalances.json (SAP's monthly balances)
+
+A new document for SAP's printed monthly balances from the import of old statements
+(`docs/features/sap-old-years-import.md`), so Prüfen can always compare TimeLedger with
+SAP. Added like `weekAllocations.json`: a folder without the file loads it as `{}`, no
+format bump, no migration. It is its own document (not part of settings or adjustments)
+because it is read data, never edited, and grows by one entry per month. Loading drops
+damaged entries (`cleanSapBalances`) instead of rejecting the file; backups and the
+backup export include it automatically (every `*.json`, every `DOC_NAMES` document).
