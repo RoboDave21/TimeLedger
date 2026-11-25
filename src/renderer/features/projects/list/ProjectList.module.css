@@ -157,6 +157,12 @@
   text-overflow: ellipsis;
 }
 
+/* A project with only its receiver: the receiver stands in for the name, muted. */
+.nameCell .unnamed {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .nameCell,
 .codeCell {
   /* name / code, then marks and the badge on one line */

@@ -99,6 +99,13 @@ export interface BookingRecord {
   to: IsoDate
   /** Human readable period, e.g. "Oktober 2026". */
   periodLabel: string
+  /**
+   * SAP document number(s) (Belegnummer) of this booking, to look it up in
+   * SAP later: typed when marking as booked, or from the file names of the
+   * SAP bookings import ("123456789, 123456790"). Optional; older records
+   * have none.
+   */
+  documentNo?: string
   /** Snapshot of the exported table. */
   lines: BookingLine[]
   /** Per-day detail used to compute what is still unbooked. */

@@ -14,6 +14,7 @@ import type { BookingModel } from '../logic/bookingModel'
 import { DifferencesBanner } from './DifferencesBanner'
 import { OverAssignedBanner } from './OverAssignedBanner'
 import styles from './Attention.module.css'
+import { projectName } from '@shared/projects'
 
 export function AttentionList({ period, model }: { period: BookingPeriod; model: BookingModel }) {
   const t = useT()
@@ -42,7 +43,7 @@ export function AttentionList({ period, model }: { period: BookingPeriod; model:
             }
           >
             {t('booking.attention.missingReceiverText', {
-              name: project.name,
+              name: projectName(project),
               hours: fmt.hours(hc, { trimZeros: true })
             })}
           </Banner>

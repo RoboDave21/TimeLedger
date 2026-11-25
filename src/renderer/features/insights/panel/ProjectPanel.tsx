@@ -18,6 +18,7 @@ import type { InsightsModel } from '../logic/insightsModel'
 import { openProjectPanel } from '../state/insightsUi'
 import { SubPositionSplit } from './SubPositionSplit'
 import styles from './ProjectPanel.module.css'
+import { projectName } from '@shared/projects'
 
 export interface ProjectPanelProps {
   model: InsightsModel
@@ -34,7 +35,7 @@ export function ProjectPanel({ model, projectId, categoriesById }: ProjectPanelP
   const close = (): void => openProjectPanel(null)
   if (!row) return null
 
-  const name = row.project?.name ?? t('common.unknownProject')
+  const name = row.project ? projectName(row.project) : t('common.unknownProject')
   const category = categoriesById.get(row.categoryId)
   const color = projectChartColor(row.projectId, colors)
   // From the project's first month with hours on (a project started in July

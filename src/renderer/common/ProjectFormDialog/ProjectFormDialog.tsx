@@ -95,7 +95,8 @@ export function ProjectFormDialog({
 
   const submit = (e: FormEvent): void => {
     e.preventDefault()
-    if (!name.trim()) {
+    // A name or a receiver: a project with only its number is named later.
+    if (!name.trim() && !code.trim()) {
       setNameError(t('ui.projects.nameMissing'))
       return
     }
@@ -131,7 +132,7 @@ export function ProjectFormDialog({
       }
     >
       <form id={formId} className={styles.form} onSubmit={submit} noValidate>
-        <Field label={t('ui.projects.name')} error={nameError}>
+        <Field label={t('ui.projects.name')} hint={t('ui.projects.nameHint')} error={nameError}>
           <TextInput
             value={name}
             onChange={(e) => {
@@ -146,7 +147,13 @@ export function ProjectFormDialog({
             label={t('ui.projects.code')}
             hint={showSubs ? t('subPositions.dialog.codeHint') : t('ui.projects.codeHint')}
           >
-            <TextInput value={code} onChange={(e) => changeCode(e.target.value)} />
+            <TextInput
+              value={code}
+              onChange={(e) => {
+                changeCode(e.target.value)
+                setNameError(null)
+              }}
+            />
           </Field>
           <Field label={t('ui.projects.category')}>
             <Select

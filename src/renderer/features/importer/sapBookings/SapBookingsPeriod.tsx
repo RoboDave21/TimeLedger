@@ -1,25 +1,29 @@
 /**
  * "Booked for": month + year or calendar week + year, always asked. Prefilled
  * from the file name or the booking text with "please check"; empty (and
- * nothing can be taken over) when nothing was recognised.
+ * nothing can be taken over) when nothing was recognised. When the file name
+ * named another week than the booking texts, a line says the texts won.
+ * Changes apply to every file of the period.
  */
-import { isValidPeriod, periodSegments, type SapPeriod } from '@shared/importers'
+import { isValidPeriod, periodKey, periodSegments, type SapPeriod } from '@shared/importers'
 import { useAppStore } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { NumberInput, SegmentedControl, Select } from '@renderer/ui'
 import { SummaryRow } from '../excel/SummaryRow'
 import { switchPeriodKind, yearOptions } from '../logic/sapBookingsModel'
-import { updateSapBookingsFile, type SapBookingsFile } from '../state/sapBookingsUi'
+import { updateSapBookingsFiles, type SapBookingsFile } from '../state/sapBookingsUi'
 import styles from './SapBookings.module.css'
 
 interface Props {
-  index: number
+  /** The places of the period's files (they share the period). */
+  indices: readonly number[]
+  /** The first of them. */
   input: SapBookingsFile
   overlapsWith?: string
   fileLabel: (file: string) => string
 }
 
-export function SapBookingsPeriod({ index, input, overlapsWith, fileLabel }: Props) {
+export function SapBookingsPeriod({ indices, input, overlapsWith, fileLabel }: Props) {
   const t = useT()
   const fmt = useFormat()
   const thisYear = Number(useAppStore((s) => s.today).slice(0, 4))
@@ -28,7 +32,7 @@ export function SapBookingsPeriod({ index, input, overlapsWith, fileLabel }: Pro
   const kind = period?.kind ?? input.draft?.kind ?? 'month'
   const year = period?.year ?? input.draft?.year ?? thisYear
   const set = (next: SapPeriod | null) =>
-    updateSapBookingsFile(index, { period: next && isValidPeriod(next) ? next : null })
+    updateSapBookingsFiles(indices, { period: next && isValidPeriod(next) ? next : null })
 
   const source = !period
     ? t('sapBookings.notRecognised')
@@ -38,6 +42,12 @@ export function SapBookingsPeriod({ index, input, overlapsWith, fileLabel }: Pro
         ? t('sapBookings.fromText')
         : undefined
   const split = period?.kind === 'week' && periodSegments(period).length > 1
+  const nameSaid = parsed.guess?.nameSaid
+  const textsWon =
+    nameSaid?.kind === 'week' &&
+    period !== null &&
+    parsed.guess !== null &&
+    periodKey(period) === periodKey(parsed.guess.period)
 
   return (
     <SummaryRow
@@ -58,7 +68,7 @@ export function SapBookingsPeriod({ index, input, overlapsWith, fileLabel }: Pro
           onChange={(k) =>
             period
               ? set(switchPeriodKind(period, k))
-              : updateSapBookingsFile(index, { draft: { kind: k, year } })
+              : updateSapBookingsFiles(indices, { draft: { kind: k, year } })
           }
           options={[
             { value: 'month', label: t('sapBookings.periodKinds.month') },
@@ -100,7 +110,7 @@ export function SapBookingsPeriod({ index, input, overlapsWith, fileLabel }: Pro
           onChange={(v) => {
             const y = Number(v)
             if (period) set({ ...period, year: y })
-            else updateSapBookingsFile(index, { draft: { kind, year: y } })
+            else updateSapBookingsFiles(indices, { draft: { kind, year: y } })
           }}
           options={yearOptions(thisYear, period?.year).map((y) => ({
             value: String(y),
@@ -109,6 +119,9 @@ export function SapBookingsPeriod({ index, input, overlapsWith, fileLabel }: Pro
         />
         {source && <span className={styles.muted}>{source}</span>}
       </div>
+      {textsWon && nameSaid?.kind === 'week' && (
+        <p className={styles.muted}>{t('sapBookingsMany.nameSaid', { week: nameSaid.week })}</p>
+      )}
       {overlapsWith !== undefined && (
         <p className={styles.danger}>
           {t('sapBookings.overlaps', { file: fileLabel(overlapsWith) })}

@@ -24,4 +24,10 @@ describe('duplicateHints', () => {
     expect(duplicateHints([a, b]).has('a')).toBe(true)
     expect(duplicateHints([a, b], '4711').size).toBe(0)
   })
+
+  it('never calls two projects without a name duplicates', () => {
+    const a = testProject('a', { name: '', code: 'AG100940.001', categoryId: 'c1' })
+    const b = testProject('b', { name: ' ', code: 'AG100950.020', categoryId: 'c1' })
+    expect(duplicateHints([a, b]).size).toBe(0)
+  })
 })

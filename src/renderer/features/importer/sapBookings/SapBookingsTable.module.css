@@ -158,3 +158,8 @@
   padding: var(--space-4);
   color: var(--color-text-subtle);
 }
+
+/* A new project with only its number: the number in the name's place, muted. */
+.unnamed {
+  color: var(--color-text-muted);
+}

@@ -8,14 +8,13 @@ import {
 } from '../../calendar/monthSegments'
 import type { BookingPeriod } from '../../booking/period'
 import type { DateRange } from '../../types'
-import type { SapPeriod, SapPeriodGuess } from './types'
+import type { SapPeriod } from './types'
 
 /**
  * The period an SAP bookings file was booked for: a month or an ISO calendar
  * week. The user always confirms it; a suggestion comes from the file name
- * ("Buchungen_2026-09.TXT", "KW37_2026", "Okt_2026") or else from the booking
- * texts ("Muster: September 2026"). Also: the days a period covers and the
- * week parts (Timesheet segments) its hours go to.
+ * or the booking texts (guess.ts, with `periodInText` from here). Also: the
+ * days a period covers and the week parts (Timesheet segments) its hours go to.
  */
 
 const LETTER = 'A-Za-zÄÖÜäöüß'
@@ -64,25 +63,7 @@ export function periodInText(text: string): SapPeriod | null {
   return null
 }
 
-/** The suggestion: the file name first, else the period most booking texts name. */
-export function guessPeriod(file: string, texts: readonly string[]): SapPeriodGuess | null {
-  const fromName = periodInText(file.replace(/\.[A-Za-z0-9]{1,4}$/, ''))
-  if (fromName) return { period: fromName, source: 'fileName' }
-  const counts = new Map<string, { period: SapPeriod; count: number }>()
-  for (const text of texts) {
-    const period = periodInText(text)
-    if (!period) continue
-    const key = periodKey(period)
-    const entry = counts.get(key) ?? { period, count: 0 }
-    entry.count++
-    counts.set(key, entry)
-  }
-  let best: { period: SapPeriod; count: number } | undefined
-  for (const entry of counts.values()) if (!best || entry.count > best.count) best = entry
-  return best ? { period: best.period, source: 'text' } : null
-}
-
-function validYear(year: number): boolean {
+export function validYear(year: number): boolean {
   return year >= 1990 && year <= 2100
 }
 
@@ -90,7 +71,7 @@ function validMonth(year: number, month: number): boolean {
   return validYear(year) && month >= 1 && month <= 12
 }
 
-function validWeek(year: number, week: number): boolean {
+export function validWeek(year: number, week: number): boolean {
   return validYear(year) && week >= 1 && week <= weeksInIsoYear(year)
 }
 

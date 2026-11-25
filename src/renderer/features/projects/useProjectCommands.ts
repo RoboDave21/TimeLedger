@@ -7,6 +7,7 @@ import type { Project } from '@shared/types'
 import { deleteProject, getData, isProjectReferenced, setProjectStatus, undo } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { confirm, toast } from '@renderer/ui'
+import { projectName } from '@shared/projects'
 
 export interface ProjectCommands {
   archive: (project: Project) => void
@@ -20,21 +21,21 @@ export function useProjectCommands(): ProjectCommands {
 
   const archive = (project: Project): void => {
     if (setProjectStatus(project.id, 'archived'))
-      toast.info(t('projects.archived', { name: project.name }), { action: undoAction })
+      toast.info(t('projects.archived', { name: projectName(project) }), { action: undoAction })
   }
 
   const restore = (project: Project): void => {
     if (setProjectStatus(project.id, 'active'))
-      toast.info(t('projects.restored', { name: project.name }), { action: undoAction })
+      toast.info(t('projects.restored', { name: projectName(project) }), { action: undoAction })
   }
 
   const remove = async (project: Project): Promise<void> => {
     if (!isProjectReferenced(getData(), project.id)) {
       if (deleteProject(project.id))
-        toast.info(t('projects.deleted', { name: project.name }), { action: undoAction })
+        toast.info(t('projects.deleted', { name: projectName(project) }), { action: undoAction })
       return
     }
-    const title = t('projects.cannotDeleteTitle', { name: project.name })
+    const title = t('projects.cannotDeleteTitle', { name: projectName(project) })
     if (project.status === 'archived') {
       await confirm({
         title,

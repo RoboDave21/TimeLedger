@@ -242,7 +242,12 @@ short-time work as `'shortTime'`). P2 done 2026-11-25 (SAP mark + reasons,
 are never filled - so a month added later is only compared). P3b done 2026-11-25
 (tab Import > SAP-Zeitnachweise; not yet tried with real files in the real window).
 
-### 7. SAP bookings of old years (owner asked 2026-11-25) - package P5, after P3b
+### 7. SAP bookings of old years (owner asked 2026-11-25) - P5 done 2026-11-25
+
+Built: week from "YYYY-MM_KWnn", two files of one period add up, compact list from 4
+periods, one choice for all files, number-only projects (name or code), document number
+on booking records (import fills it; typed on SAP Booking; history). Not yet tried with
+the real files in the real window. Findings that led to it:
 
 `private/SAP_gebuchte_Stunden/`: 126 booking files 2022-08 - 2026-10 (weekly "KWnn"
 files until 2024-08, monthly after), file names `SAP_gebuchte_Stunden_2022-08_KW34_<Belegnr>.txt`,

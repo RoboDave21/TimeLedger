@@ -34,6 +34,15 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
 ```
 
 - A missing document is replaced by its default (`src/shared/defaults.ts`).
+- `projects.json`: a project has a `name` or a `code` (receiver), not necessarily
+  both - `name: ""` is a project with only its number (created by the SAP bookings
+  import, named later; `docs/features/projects.md` "Projects without a name"). No
+  version bump: older data always has names.
+- `bookings.json`: a record may carry an optional `documentNo` (the SAP document
+  number(s), "123456789" or "123456789, 123456790"; typed on the SAP Booking screen
+  or taken from the file names of the SAP bookings import). Older records have none
+  and load unchanged (checked in `src/main/storage/normalize.test.ts`); no version
+  bump.
 - `weekAllocations.json` holds hours assigned to a project for a whole **week
   segment** (the days of an ISO week inside one calendar month), keyed by the
   segment's first date (a Monday or the 1st of a month). They are never spread over

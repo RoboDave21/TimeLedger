@@ -12,6 +12,7 @@ import type { InsightsModel } from '../logic/insightsModel'
 import { Block } from '../parts/Block'
 import { openProjectPanel } from '../state/insightsUi'
 import styles from './blocks.module.css'
+import { projectName } from '@shared/projects'
 
 const TOP_COUNT = 10
 
@@ -28,7 +29,7 @@ export function TopProjects({ model, onShowAll }: TopProjectsProps) {
   const more = model.projects.length - top.length
 
   const items: BarListItem[] = top.map((p) => {
-    const name = p.project?.name ?? t('common.unknownProject')
+    const name = p.project ? projectName(p.project) : t('common.unknownProject')
     const color = projectChartColor(p.projectId, colors)
     return {
       key: p.projectId,

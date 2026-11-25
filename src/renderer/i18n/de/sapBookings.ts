@@ -4,7 +4,7 @@ import type { Messages } from '../types'
 export const sapBookings: Messages['sapBookings'] = {
   title: 'SAP-Buchungen importieren',
   intro:
-    'Wähle die Liste dessen, was du in SAP gebucht hast - für einen Monat oder eine Kalenderwoche. Auch mehrere Dateien auf einmal, jede für ihren eigenen Zeitraum. TimeLedger verteilt die Stunden nach deinen Ist-Stunden auf die Wochen.',
+    'Wähle die Liste dessen, was du in SAP gebucht hast - für einen Monat oder eine Kalenderwoche. Auch viele Dateien auf einmal (bis 400) - jede für ihren Zeitraum, Dateien derselben Woche werden addiert. TimeLedger verteilt die Stunden nach deinen Ist-Stunden auf die Wochen.',
   format:
     'Der SAP-Listenexport als Text (.TXT, auch .XLS): eine Zeile pro Empfänger mit den Stunden.',
   choose: 'Dateien auswählen...',
@@ -41,12 +41,12 @@ export const sapBookings: Messages['sapBookings'] = {
   weekSplit:
     'Diese Woche liegt in zwei Monaten: Die Stunden werden nach deinen Ist-Stunden auf ihre beiden Teile verteilt.',
   overlaps:
-    'Diese Datei betrifft zum Teil dieselben Tage wie {file}. Wähle für eine der beiden einen anderen Zeitraum.',
+    'Dieser Zeitraum betrifft zum Teil dieselben Tage wie {file}. Wähle für eine der beiden Dateien einen anderen Zeitraum.',
   unknownChoiceLabel: 'Was mit {receiver} passiert',
   unknownCreate: 'Projekt anlegen',
   unknownSkip: 'Überspringen',
   unknownNameLabel: 'Name des neuen Projekts',
-  unknownNamePlaceholder: 'Name (sonst {code})',
+  unknownNamePlaceholder: 'Name (leer = nur {code})',
   unknownWithSub: 'mit Unterposition {names}',
   unknownWithSubs: 'mit Unterpositionen {names}',
   unknownSkipped: 'diese {hours} h kommen nicht in TimeLedger',

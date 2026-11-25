@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FILE_DROP_RULES, MAX_SAP_STATEMENT_FILES } from '../importers/droppedFiles'
+import { FILE_DROP_RULES, MAX_SAP_STATEMENT_FILES, MAX_TEXT_FILES } from '../importers/droppedFiles'
 import { MAX_DROPPED_FILES, dropProblem, fileExtension, isFileDrag } from './fileDrop'
 
 describe('fileExtension', () => {
@@ -32,9 +32,13 @@ describe('dropProblem', () => {
   it('names too many files where only one fits, and caps the rest', () => {
     expect(dropProblem(sapStatement, ['a.txt', 'b.txt'])).toBe('tooMany')
     expect(dropProblem(legacyExcel, ['a.xlsx', 'b.xlsx'])).toBe('tooMany')
-    const many = Array.from({ length: MAX_DROPPED_FILES + 1 }, (_, i) => `${i}.txt`)
-    expect(dropProblem(textFiles, many)).toBe('tooMany')
-    expect(dropProblem(textFiles, many.slice(1))).toBeNull()
+    const many = Array.from({ length: MAX_DROPPED_FILES + 1 }, (_, i) => `${i}.xlsx`)
+    expect(dropProblem({ ...legacyExcel, multiple: true }, many)).toBe('tooMany')
+    expect(dropProblem({ ...legacyExcel, multiple: true }, many.slice(1))).toBeNull()
+    // SAP bookings of old years: one file per calendar week.
+    const weeks = Array.from({ length: MAX_TEXT_FILES + 1 }, (_, i) => `KW${i}.txt`)
+    expect(dropProblem(textFiles, weeks)).toBe('tooMany')
+    expect(dropProblem(textFiles, weeks.slice(1))).toBeNull()
   })
 
   it('takes a whole stack of statements for the import of old years', () => {

@@ -109,3 +109,17 @@ describe('helpers', () => {
     expect(visibleRowIds([group!], new Set(), new Set([C.offer]))).toHaveLength(GROUP_ROW_LIMIT + 5)
   })
 })
+
+describe('projects without a name', () => {
+  const bare = testProject('n', { name: '', code: 'AG100940.001', categoryId: C.offer })
+  const input = { ...base, projects: [...base.projects, bare] }
+
+  it('sort and search by their receiver', () => {
+    expect(ids(input)[1]).toEqual(['n', 'a', 'z'])
+    expect(matchesSearch(bare, '100940')).toBe(true)
+  })
+
+  it('can be shown alone', () => {
+    expect(ids({ ...input, onlyUnnamed: true })).toEqual([['n']])
+  })
+})

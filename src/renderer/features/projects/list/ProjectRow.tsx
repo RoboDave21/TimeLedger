@@ -7,6 +7,7 @@
  */
 import type { MouseEvent } from 'react'
 import { ArchiveRestore, Archive, Pencil, Trash2 } from 'lucide-react'
+import { isUnnamed } from '@shared/projects'
 import { CategoryDot, HoursValue } from '@renderer/common'
 import { useFormat, useT } from '@renderer/i18n'
 import { Badge, IconButton, Tooltip, cx } from '@renderer/ui'
@@ -60,7 +61,16 @@ export function ProjectRow({
     >
       <td className={styles.nameCell}>
         <CategoryDot color={color} className={styles.dot} />
-        <span className={styles.name}>{project.name}</span>
+        {isUnnamed(project) ? (
+          <span
+            className={cx(styles.name, styles.unnamed)}
+            title={t('ui.projects.unnamedTitle', { code: project.code })}
+          >
+            {project.code}
+          </span>
+        ) : (
+          <span className={styles.name}>{project.name}</span>
+        )}
         {archived && (
           <Badge tone="neutral" icon={Archive} className={styles.badge}>
             {t('projects.archivedBadge')}

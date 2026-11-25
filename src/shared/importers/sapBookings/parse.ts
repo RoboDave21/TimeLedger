@@ -1,5 +1,5 @@
 import type { Hc } from '../../types'
-import { guessPeriod } from './period'
+import { documentNoOf, guessPeriod } from './guess'
 import type { ParsedSapBookings, SapBookingLine, SapUnreadLine } from './types'
 
 /**
@@ -28,8 +28,10 @@ export function parseSapBookings(text: string, file: string): ParsedSapBookings 
     if (parsed.personnelNo !== '' && !personnelNos.includes(parsed.personnelNo))
       personnelNos.push(parsed.personnelNo)
   })
+  const documentNo = documentNoOf(file)
   return {
     file,
+    ...(documentNo ? { documentNo } : {}),
     lines,
     unread,
     totalHc: lines.reduce((s, l) => s + l.hc, 0),

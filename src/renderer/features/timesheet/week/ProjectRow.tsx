@@ -12,12 +12,17 @@
  */
 import { memo } from 'react'
 import { MoreHorizontal } from 'lucide-react'
-import { bookedHc, type BookedIndex } from '@shared/booking'
+import { bookedDocumentNos, bookedHc, type BookedIndex } from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
-import { fullReceiver, type ResolvedTarget } from '@shared/projects'
+import {
+  fullReceiver,
+  isUnnamed,
+  projectName as nameOf,
+  type ResolvedTarget
+} from '@shared/projects'
 import type { Allocation, DayEntry, Hc } from '@shared/types'
-import { batch, fillWeekRemaining } from '@renderer/data'
+import { batch, fillWeekRemaining, useAppStore } from '@renderer/data'
 import { CategoryDot, HoursValue } from '@renderer/common'
 import { useLanguage, useT } from '@renderer/i18n'
 import { cx, DropdownMenu, IconButton } from '@renderer/ui'
@@ -56,9 +61,12 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const start = segment.range.from
   const t = useT()
   const lang = useLanguage()
-  const projectName = project?.name ?? t('common.unknownProject')
+  const bookings = useAppStore((s) => s.data.bookings)
+  const unnamed = project !== undefined && isUnnamed(project)
+  const projectName = project ? nameOf(project) : t('common.unknownProject')
   const name = sub ? `${projectName} · ${sub.name}` : projectName
-  const receiver = project ? fullReceiver(project, sub) : ''
+  // A project with only its number shows it once (as its name).
+  const receiver = project && !(unnamed && !sub) ? fullReceiver(project, sub) : ''
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
@@ -67,7 +75,12 @@ function ProjectRowImpl(p: ProjectRowProps) {
     <>
       <span className={styles.name} title={`${name} ${receiver}`.trim()}>
         <CategoryDot color={p.color} />
-        <span className={cx(styles.projectName, project?.status === 'archived' && styles.archived)}>
+        <span
+          className={cx(
+            styles.projectName,
+            (project?.status === 'archived' || unnamed) && styles.archived
+          )}
+        >
           {projectName}
         </span>
         {sub && <span className={styles.subName}>· {sub.name}</span>}
@@ -112,6 +125,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
           projectId={id}
           hc={weekHc}
           bookedHc={bookedHc(p.booked, start, id, 'week')}
+          bookedDocs={bookedDocumentNos(bookings, start, id, 'week')}
           remainingHc={p.segmentRestHc}
           ariaLabel={t('timesheet.row.weekCell', { name })}
           className={cx(grid.cell, grid.weekCol)}
@@ -130,6 +144,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
           hc={values[i]}
           note={projectNoteOn(p.visibleEntries[i], id)}
           bookedHc={bookedHc(p.booked, d.date, id)}
+          bookedDocs={bookedDocumentNos(bookings, d.date, id)}
           remainingHc={Math.max(0, Math.min(d.unassignedHc, p.restCapHc[i]))}
           weekFull={d.unassignedHc > 0 && p.restCapHc[i] <= 0}
           ariaLabel={t('timesheet.row.dayCell', { name, day: dayName(lang, d.date) })}

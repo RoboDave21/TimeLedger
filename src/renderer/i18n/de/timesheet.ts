@@ -112,6 +112,7 @@ export const timesheet: Messages['timesheet'] = {
     withNote: '{label}, Notiz: {note}',
     booked: 'Gebucht {hours} h',
     bookedChanged: 'Gebucht {booked} h, jetzt {now} h',
+    bookedDocument: 'Beleg {number}',
     nothingLeftDay: 'An diesem Tag ist nichts mehr zuzuweisen',
     nothingLeftWeek: 'In dieser Woche ist nichts mehr zuzuweisen',
     weekFull: 'Nichts aufzufüllen - diese Woche ist schon voll zugewiesen',

@@ -4,6 +4,12 @@ export const projects = {
   searchLabel: 'Search projects',
   filterLabel: 'Which projects',
   filter: { active: 'Active', archived: 'Archived', all: 'All' },
+  unnamed: {
+    countOne: '1 project has no name yet - it shows its receiver.',
+    count: '{count} projects have no name yet - they show their receiver.',
+    showOnly: 'Show only these',
+    showAll: 'Show all again'
+  },
   newProject: 'New project',
   categoriesButton: 'Categories',
   listLabel: 'Projects',

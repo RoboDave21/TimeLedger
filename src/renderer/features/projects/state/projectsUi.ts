@@ -10,6 +10,8 @@ import { DEFAULT_SORT, type SortState, type StatusFilter } from '../logic/projec
 interface ProjectsUiState {
   query: string
   status: StatusFilter
+  /** Show only projects without a name ("still to be named"). */
+  onlyUnnamed: boolean
   sort: SortState
   /** Category ids of collapsed groups ('' = projects without a known category). */
   collapsed: ReadonlySet<string>
@@ -20,6 +22,7 @@ interface ProjectsUiState {
 export const useProjectsUi = create<ProjectsUiState>()(() => ({
   query: '',
   status: 'active',
+  onlyUnnamed: false,
   sort: DEFAULT_SORT,
   collapsed: new Set<string>(),
   showAll: new Set<string>()
@@ -32,6 +35,10 @@ export function setQuery(query: string): void {
 
 export function setStatus(status: StatusFilter): void {
   useProjectsUi.setState({ status, showAll: new Set<string>() })
+}
+
+export function setOnlyUnnamed(onlyUnnamed: boolean): void {
+  useProjectsUi.setState({ onlyUnnamed, showAll: new Set<string>() })
 }
 
 export function setSort(sort: SortState): void {

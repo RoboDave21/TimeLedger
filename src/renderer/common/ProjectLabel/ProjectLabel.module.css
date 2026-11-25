@@ -42,6 +42,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A project without a name: its code in the name's place, muted. */
+.unnamed {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .archived .name {
   color: var(--color-text-muted);
 }

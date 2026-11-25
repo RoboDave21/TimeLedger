@@ -1,8 +1,9 @@
 /**
  * One booking in the history: period, when it was marked, lines and total;
  * expandable to the stored lines (a click anywhere on the row head, like the
- * booking table's rows; the chevron button is the keyboard control); "Copy
- * again" and "Take back this booking".
+ * booking table's rows; the chevron button is the keyboard control) with the
+ * SAP document number (copy, edit, add); "Copy again" and "Take back this
+ * booking". The document number also shows quietly under the period.
  */
 import { ChevronDown, ChevronRight, ClipboardCopy, Undo2 } from 'lucide-react'
 import { bookingLineName } from '@shared/booking'
@@ -13,6 +14,7 @@ import { Badge, Button, IconButton } from '@renderer/ui'
 import { timestampParts, type HistoryEntry } from '../logic/history'
 import { toggleRecord } from '../state/bookingUi'
 import { useBookingCommands } from '../useBookingCommands'
+import { DocumentNoLine } from './DocumentNoLine'
 import styles from './BookingHistory.module.css'
 
 export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded: boolean }) {
@@ -41,7 +43,14 @@ export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded
             toggle()
           }}
         />
-        <span className={styles.period}>{period}</span>
+        <span className={styles.period}>
+          {period}
+          {record.documentNo && (
+            <span className={styles.periodDocument}>
+              {t('booking.documentNo.short', { number: record.documentNo })}
+            </span>
+          )}
+        </span>
         <span className={styles.badge}>
           {correction && <Badge tone="warning">{t('booking.history.correction')}</Badge>}
         </span>
@@ -78,6 +87,7 @@ export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded
           </Button>
         </span>
       </div>
+      {expanded && <DocumentNoLine record={record} />}
       {expanded && (
         <table id={linesId} className={styles.lines}>
           <tbody>

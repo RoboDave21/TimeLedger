@@ -101,17 +101,25 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
 - **Mark as booked** asks first (period, number of lines, total; the over-assignment
   warning when there is one; "only the hours not booked yet are recorded" when the
   switch is off; how many lines have no receiver and which projects - SAP cannot take
-  them, but marking stays possible), then stores a `BookingRecord` (`createBookingRecord` +
-  `addBookingRecord`, one undo step) and shows a toast with **Undo**. It always
+  them, but marking stays possible) with one small optional field **Belegnummer**
+  ("Aus SAP, um diese Buchung dort später wiederzufinden"; `parts/DocumentNoField.tsx`),
+  then stores a `BookingRecord` (`createBookingRecord` + `addBookingRecord`, one undo
+  step; the typed number trimmed as `documentNo`, nothing when empty) and shows a
+  toast with **Undo**. It always
   records only the hours not booked yet, with the text override applied. Disabled
   when nothing is left to book.
 - **Empty table:** "No hours on projects in this period" (with **Open Timesheet**) or
   "Everything in this period is booked" (turn the switch off to see the table again).
   Then the text field, **Mark as booked** and **Copy for SAP** are not shown at all -
   the empty state is the reason.
-- **History:** every booking record, newest first: period, *Correction* badge for
+- **History:** every booking record, newest first: period (with "Beleg 123456789"
+  quietly below it when the record has a document number), *Correction* badge for
   correcting records, when it was marked, lines and total. A click anywhere on the row
-  head (or its chevron button, the keyboard control) expands it to the stored lines;
+  head (or its chevron button, the keyboard control) expands it to the document number
+  line - the number with **copy** and **edit**, or **Belegnummer ergänzen** when there
+  is none; editing is a small field in place, Enter or leaving it saves (one undo
+  step, `setBookingDocumentNo`), Escape cancels, empty removes the number
+  (`history/DocumentNoLine.tsx`) - and the stored lines;
   in a small window the two buttons move to a second line of the row. **Copy again** copies the stored lines with the current format settings.
   **Take back this booking** (confirm) removes the record so its hours count as not
   booked again; correcting records made for it later are taken back with it (the
@@ -133,7 +141,8 @@ project itself keep their own line with the project number.
 | Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
 | Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/BookingTable.module.css` |
 | Period name in the UI language | `usePeriodTitle.ts`, `logic/periodTitle.ts` (+ test) |
-| History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/BookingHistory.module.css` |
+| History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/DocumentNoLine.tsx` (document number: copy, edit, add), `history/BookingHistory.module.css` |
+| Document number field of "Mark as booked" | `parts/DocumentNoField.tsx` |
 | What the buttons do (copy, mark, accept, take back) | `useBookingCommands.ts` |
 | Model hook (memoised per data change) | `useBookingModel.ts` |
 | Pure logic (+ tests) | `logic/bookingModel.ts` (everything shown for a period), `logic/periodNav.ts` (initial period, switching kinds, posting date), `logic/overAssigned.ts`, `logic/lines.ts` (text override, columns, sources, SAP hours), `logic/history.ts` (history entries, timestamps) |
@@ -142,7 +151,11 @@ project itself keep their own line with the project number.
 ## Where state lives
 
 - **Data** (saved, undoable): booking records in `bookings.json` via
-  `addBookingRecord` / `removeBookingRecord` (`@renderer/data`). A correcting record
+  `addBookingRecord` / `removeBookingRecord` / `setBookingDocumentNo`
+  (`@renderer/data`). The optional `documentNo` (SAP document number, Belegnummer)
+  is also written by the SAP bookings import from the file names; the Timesheet's
+  booked dot names it in its tooltip ("Gebucht 4 h · Beleg 123456789",
+  `bookedDocumentNos` in `@shared/booking`). A correcting record
   is an ordinary record whose items are all negative (`isCorrectionRecord`).
 - **Screen state** (not saved): `state/bookingUi.ts` - period, the switch, the text
   override, expanded table rows and history records, and the scroll position of the

@@ -1,8 +1,8 @@
 /** Public exports of the SAP bookings import (docs/features/sap-bookings-import.md). */
 export { parseSapBookings, parseSapHours } from './parse'
+export { guessPeriod, documentNoOf, periodInFileName } from './guess'
 export {
   periodInText,
-  guessPeriod,
   isValidPeriod,
   periodKey,
   periodRange,

@@ -2,7 +2,7 @@
 export const sapBookings = {
   title: 'Import SAP bookings',
   intro:
-    'Choose the list of what you booked in SAP - for a month or a calendar week. Several files at once is fine, each for its own period. TimeLedger spreads the hours over the weeks by your worked hours.',
+    'Choose the list of what you booked in SAP - for a month or a calendar week. Many files at once are fine (up to 400) - each for its period; files for the same week add up. TimeLedger spreads the hours over the weeks by your worked hours.',
   format: 'The SAP list export as text (.TXT, also .XLS): one line per receiver with the hours.',
   choose: 'Choose files...',
   reading: 'Reading the files...',
@@ -37,12 +37,12 @@ export const sapBookings = {
   weekSplit:
     'This week spans two months: the hours are split between its two parts by your worked hours.',
   overlaps:
-    'This file covers some of the same days as {file}. Choose another period for one of them.',
+    'This period covers some of the same days as {file}. Choose another period for one of the two files.',
   unknownChoiceLabel: 'What happens with {receiver}',
   unknownCreate: 'Create project',
   unknownSkip: 'Skip',
   unknownNameLabel: 'Name of the new project',
-  unknownNamePlaceholder: 'Name (otherwise {code})',
+  unknownNamePlaceholder: 'Name (empty = only {code})',
   unknownWithSub: 'with sub-position {names}',
   unknownWithSubs: 'with sub-positions {names}',
   unknownSkipped: 'these {hours} h do not go into TimeLedger',

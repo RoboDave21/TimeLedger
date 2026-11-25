@@ -8,6 +8,7 @@ import { createElement, type ReactNode } from 'react'
 import {
   bookingColumnToText,
   bookingToTsv,
+  cleanDocumentNo,
   createBookingRecord,
   createCorrectionRecord,
   dependentCorrections,
@@ -29,6 +30,7 @@ import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { confirm, toast } from '@renderer/ui'
 import type { BookingModel } from './logic/bookingModel'
 import { localTimestamp } from './logic/history'
+import { DocumentNoField, type DocumentNoHolder } from './parts/DocumentNoField'
 import { periodTitle } from './logic/periodTitle'
 
 export interface BookingCommands {
@@ -116,13 +118,22 @@ export function useBookingCommands(): BookingCommands {
         const weeks = model.overAssigned.map((w) => fmt.weekLabel(w.segment.isoWeek)).join(', ')
         texts.push(t('booking.actions.markOverWarning', { weeks }))
       }
+      // The optional SAP document number, typed in the question itself.
+      const documentNo: DocumentNoHolder = { value: '' }
       const ok = await confirm({
         title: t('booking.actions.markTitle', { period: title }),
-        message: paragraphs(texts),
+        message: createElement(
+          'div',
+          null,
+          paragraphs(texts),
+          createElement(DocumentNoField, { holder: documentNo })
+        ),
         confirmLabel: t('booking.actions.markBooked')
       })
       if (!ok) return
-      addBookingRecord(createBookingRecord(preview, localTimestamp(new Date())))
+      const record = createBookingRecord(preview, localTimestamp(new Date()))
+      const number = cleanDocumentNo(documentNo.value)
+      addBookingRecord(number ? { ...record, documentNo: number } : record)
       toast.success(t('booking.actions.marked', { period: title }), {
         action: undoAction
       })

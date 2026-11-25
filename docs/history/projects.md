@@ -2,6 +2,20 @@
 
 Why the Projects screen is built the way it is. Newest entries at the top.
 
+## 2026-11-25 - A project needs a name or a receiver, not both
+
+The SAP bookings of old years bring ~150 receivers TimeLedger does not know; the
+owner: "the app simply takes the number and stores it in the projects; the names can
+be added afterwards". So `name` may be empty when `code` is given (and `code` may stay
+empty as before). Instead of storing the receiver as the name (the old import
+default), the name stays empty: then the project is visibly "still to be named" and
+the list can filter exactly those. Everywhere a name is shown, sorted or searched,
+one rule applies - `projectName` (name, else receiver) from `@shared/projects` -
+shown muted where it stands in for a name. A booking text that appends the project
+name appends nothing for such a project; two projects without a name are never
+"same name" duplicates. The filter is a quiet line above the list ("Nur diese
+zeigen"), not a fourth segment in the top bar - that bar is already full at 1024 px.
+
 ## 2026-11-14 - Receiver column sized for the longest receiver
 
 The Receiver column had a fixed 11rem, so a 23-character PSP element was cut at

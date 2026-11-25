@@ -1,9 +1,10 @@
 /**
  * The project list of the Projects screen as pure functions: filter by status
- * and search text, sort (name, hours or last used) and group by category in
- * category order. Components only render the result.
+ * and search text (optionally only projects without a name), sort (name,
+ * hours or last used; a project without a name sorts by its receiver) and
+ * group by category in category order. Components only render the result.
  */
-import { fullReceiver } from '@shared/projects'
+import { fullReceiver, isUnnamed, projectName } from '@shared/projects'
 import type { ProjectUsage } from '@shared/stats'
 import type { Category, Hc, IsoDate, Project } from '@shared/types'
 
@@ -60,7 +61,7 @@ export function nextSort(current: SortState, key: SortKey): SortState {
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
 
 function compareRows(a: ProjectRow, b: ProjectRow, sort: SortState): number {
-  const byName = collator.compare(a.project.name, b.project.name)
+  const byName = collator.compare(projectName(a.project), projectName(b.project))
   let primary: number
   if (sort.key === 'hours') primary = a.totalHc - b.totalHc
   else if (sort.key === 'lastUsed') {
@@ -81,6 +82,8 @@ export interface ProjectListInput {
   status: StatusFilter
   query: string
   sort: SortState
+  /** Only projects without a name. */
+  onlyUnnamed?: boolean
 }
 
 /** Filtered, sorted projects grouped by category (empty groups left out). */
@@ -89,6 +92,7 @@ export function buildProjectGroups(input: ProjectListInput): ProjectGroup[] {
   const byCategory = new Map<string | null, ProjectRow[]>()
   for (const project of input.projects) {
     if (!matchesStatus(project, input.status) || !matchesSearch(project, input.query)) continue
+    if (input.onlyUnnamed && !isUnnamed(project)) continue
     const u = input.usage.get(project.id)
     const row: ProjectRow = { project, totalHc: u?.totalHc ?? 0, lastUsed: u?.lastDate ?? null }
     const key = known.has(project.categoryId) ? project.categoryId : null

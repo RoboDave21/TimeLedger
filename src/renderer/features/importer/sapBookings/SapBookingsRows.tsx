@@ -5,7 +5,7 @@
  * stay ("Keep").
  */
 import type { SapExistingRow, SapSpreadRow, SapTarget } from '@shared/importers'
-import { fullReceiver, resolveTarget } from '@shared/projects'
+import { fullReceiver, projectName, resolveTarget } from '@shared/projects'
 import { CategoryDot, HoursValue, useProjectColors } from '@renderer/common'
 import { useCategoriesById, useAppStore } from '@renderer/data'
 import { useT } from '@renderer/i18n'
@@ -38,20 +38,22 @@ function TargetCell({ target }: { target: SapTarget }) {
   const t = useT()
   const colors = useProjectColors()
   const color = target.projectId ? colors.get(target.projectId) : undefined
+  // A new project with only its number shows the number in the name's place.
+  const shown =
+    target.projectName ||
+    (target.ending ? target.receiver.slice(0, -target.ending.length) : target.receiver)
   return (
     <div className={styles.target}>
       <span className={styles.name}>
         <CategoryDot color={color} />
-        <span>
-          {target.projectName}
+        <span className={target.projectName === '' ? styles.unnamed : undefined}>
+          {shown}
           {target.subPositionName && (
             <span className={styles.subName}> · {target.subPositionName}</span>
           )}
         </span>
       </span>
-      {target.receiver !== target.projectName && (
-        <span className={styles.receiver}>{target.receiver}</span>
-      )}
+      {target.receiver !== shown && <span className={styles.receiver}>{target.receiver}</span>}
       {target.newProject ? (
         <Badge tone="accent">{t('sapBookings.badges.new')}</Badge>
       ) : (
@@ -93,7 +95,7 @@ export function SapExistingRows({ rows }: { rows: SapExistingRow[] }) {
                     category={project ? categories.get(project.categoryId) : undefined}
                   />
                   <span>
-                    {project?.name ?? row.key}
+                    {project ? projectName(project) : row.key}
                     {target?.subPosition && (
                       <span className={styles.subName}> · {target.subPosition.name}</span>
                     )}

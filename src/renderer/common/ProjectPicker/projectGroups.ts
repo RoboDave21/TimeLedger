@@ -1,4 +1,10 @@
-import { fullReceiver, hasSubPositions, splitTargetKey, targetKey } from '@shared/projects'
+import {
+  fullReceiver,
+  hasSubPositions,
+  projectName,
+  splitTargetKey,
+  targetKey
+} from '@shared/projects'
 import type { Category, Language, Project, SubPosition } from '@shared/types'
 import { categoryDisplayName, translate } from '@renderer/i18n'
 import type { ComboboxGroup } from '@renderer/ui/Combobox/ComboboxPanel'
@@ -41,7 +47,7 @@ export interface ProjectGroupsInput {
 }
 
 const byName = (a: Project, b: Project): number =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+  projectName(a).localeCompare(projectName(b), undefined, { sensitivity: 'base' })
 
 export function buildProjectGroups(input: ProjectGroupsInput): ComboboxGroup<PickerItem>[] {
   const words = queryWords(input.query)

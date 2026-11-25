@@ -14,10 +14,11 @@ import { useT } from '@renderer/i18n'
 import { Button, EmptyState } from '@renderer/ui'
 import { CategoriesDialog } from './categories/CategoriesDialog'
 import { ProjectList } from './list/ProjectList'
+import { UnnamedLine } from './list/UnnamedLine'
 import { duplicateHints } from './logic/duplicateHints'
 import { buildProjectGroups } from './logic/projectList'
 import { ProjectsTopBar } from './ProjectsTopBar'
-import { setQuery, setStatus, useProjectsUi } from './state/projectsUi'
+import { setOnlyUnnamed, setQuery, setStatus, useProjectsUi } from './state/projectsUi'
 import { useProjectCommands } from './useProjectCommands'
 import styles from './ProjectsView.module.css'
 
@@ -33,6 +34,7 @@ export function ProjectsView() {
   const query = useProjectsUi((s) => s.query)
   const status = useProjectsUi((s) => s.status)
   const sort = useProjectsUi((s) => s.sort)
+  const onlyUnnamed = useProjectsUi((s) => s.onlyUnnamed)
   const commands = useProjectCommands()
   const [form, setForm] = useState<FormState>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
@@ -46,8 +48,8 @@ export function ProjectsView() {
   }, [params])
 
   const groups = useMemo(
-    () => buildProjectGroups({ projects, categories, usage, status, query, sort }),
-    [projects, categories, usage, status, query, sort]
+    () => buildProjectGroups({ projects, categories, usage, status, query, sort, onlyUnnamed }),
+    [projects, categories, usage, status, query, sort, onlyUnnamed]
   )
   const hints = useMemo(() => duplicateHints(projects, costCenter), [projects, costCenter])
 
@@ -83,6 +85,7 @@ export function ProjectsView() {
             onClick={() => {
               setQuery('')
               setStatus('all')
+              setOnlyUnnamed(false)
             }}
           >
             {t('projects.showAll')}
@@ -104,6 +107,7 @@ export function ProjectsView() {
   return (
     <div className={styles.view}>
       <ProjectsTopBar onNewProject={newProject} onCategories={() => setCategoriesOpen(true)} />
+      {projects.length > 0 && <UnnamedLine projects={projects} />}
       {content}
       {form && (
         <ProjectFormDialog

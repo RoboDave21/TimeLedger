@@ -121,6 +121,15 @@ export const booking: Messages['booking'] = {
     cutElsewhere:
       '{week} hat {hours} h für die ganze Woche. Sie zählen am {date} und werden daher mit dem Zeitraum gebucht, der diesen Tag enthält, nicht hier.'
   },
+  documentNo: {
+    label: 'Belegnummer',
+    hint: 'Aus SAP, um diese Buchung dort später wiederzufinden.',
+    short: 'Beleg {number}',
+    add: 'Belegnummer ergänzen',
+    copy: 'Belegnummer kopieren',
+    edit: 'Belegnummer bearbeiten',
+    copied: 'Belegnummer {number} kopiert'
+  },
   history: {
     title: 'Verlauf',
     empty: 'Noch keine Buchung markiert.',

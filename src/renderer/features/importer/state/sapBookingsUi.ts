@@ -60,18 +60,36 @@ export function setSapBookingsDone(done: SapBookingsDone | null): void {
   useSapBookingsUi.setState({ done })
 }
 
-/** Changes one file (by its place) of the read files. */
-export function updateSapBookingsFile(index: number, patch: Partial<SapBookingsFile>): void {
+/**
+ * Changes files (by their places) of the read files - several at once for
+ * the files of one period (they share it).
+ */
+export function updateSapBookingsFiles(
+  indices: readonly number[],
+  patch: Partial<SapBookingsFile>
+): void {
   const { state } = useSapBookingsUi.getState()
   if (state.status !== 'ready') return
-  const files = state.files.map((f, i) => (i === index ? { ...f, ...patch } : f))
+  const files = state.files.map((f, i) => (indices.includes(i) ? { ...f, ...patch } : f))
   setSapBookings({ ...state, files })
 }
 
-export function setSapUnknownChoice(key: string, choice: SapUnknownChoice): void {
+/** "Replace with SAP" / "Keep" for every file (the choice for all files). */
+export function setSapModeAll(mode: SapExistingMode): void {
   const { state } = useSapBookingsUi.getState()
   if (state.status !== 'ready') return
-  setSapBookings({ ...state, unknown: { ...state.unknown, [key]: choice } })
+  setSapBookings({ ...state, files: state.files.map((f) => ({ ...f, mode })) })
+}
+
+export function setSapUnknownChoice(key: string, choice: SapUnknownChoice): void {
+  setSapUnknownChoices({ [key]: choice })
+}
+
+/** Several receivers' choices at once (e.g. "Skip all"). */
+export function setSapUnknownChoices(choices: Record<string, SapUnknownChoice>): void {
+  const { state } = useSapBookingsUi.getState()
+  if (state.status !== 'ready') return
+  setSapBookings({ ...state, unknown: { ...state.unknown, ...choices } })
 }
 
 export function setSapMarkBooked(markBooked: boolean): void {

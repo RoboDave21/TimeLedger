@@ -32,6 +32,8 @@ export interface HoursCellProps {
   note?: string
   /** Hours booked in SAP for this cell (0 = not booked). */
   bookedHc: Hc
+  /** SAP document number(s) of that booking ('' or omitted = none known). */
+  bookedDocs?: string
   /** What "fill the rest" would add ("Rest 0.8" placeholder when the cell is empty). */
   remainingHc: Hc
   /** Day cell: the day has a rest, but the week segment has none (R explains why nothing happens). */
@@ -47,11 +49,14 @@ const NAV_KEYS: Record<string, GridMove> = { ArrowUp: 'up', ArrowDown: 'down' }
 /** Week-level hours may be larger than a day (7 x 24 h). */
 const MAX_WEEK_HC: Hc = 7 * 2400
 
-function bookedText(t: Translate, fmt: Format, bookedHc: Hc, hc: Hc): string | null {
+function bookedText(t: Translate, fmt: Format, bookedHc: Hc, hc: Hc, docs = ''): string | null {
   if (bookedHc === 0) return null
   const hours = (v: Hc) => fmt.hours(v, { trimZeros: true })
-  if (bookedHc === hc) return t('timesheet.cell.booked', { hours: hours(bookedHc) })
-  return t('timesheet.cell.bookedChanged', { booked: hours(bookedHc), now: hours(hc) })
+  const text =
+    bookedHc === hc
+      ? t('timesheet.cell.booked', { hours: hours(bookedHc) })
+      : t('timesheet.cell.bookedChanged', { booked: hours(bookedHc), now: hours(hc) })
+  return docs ? `${text} · ${t('timesheet.cell.bookedDocument', { number: docs })}` : text
 }
 
 function HoursCellImpl(p: HoursCellProps) {
@@ -109,7 +114,9 @@ function HoursCellImpl(p: HoursCellProps) {
     }
   }
 
-  const tooltip = [p.note, bookedText(t, fmt, p.bookedHc, hc)].filter(Boolean).join(' · ')
+  const tooltip = [p.note, bookedText(t, fmt, p.bookedHc, hc, p.bookedDocs)]
+    .filter(Boolean)
+    .join(' · ')
   const bookedChanged = p.bookedHc > 0 && p.bookedHc !== hc
 
   return (

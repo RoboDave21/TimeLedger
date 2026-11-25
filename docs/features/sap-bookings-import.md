@@ -10,34 +10,48 @@ week" / "Ganze Woche"), spread over the weeks by the worked hours. Approved sket
 
 ## In plain language
 
-1. **Choose files...** ("Dateien auswählen...", several at once - each file is its own
-   period), **drop them onto the card** (drag and drop, see
+1. **Choose files...** ("Dateien auswählen...", many at once - the dialog has no
+   limit, a drop takes up to 400 files; each file is booked for its period, files of
+   the same period add up), **drop them onto the card** (drag and drop, see
    `sap-statement-check.md` "Drag and drop") or **Paste text instead**. `.TXT` and `.XLS` (SAP saves the same text
    under both names); UTF-16 with byte order mark, UTF-8 or Windows-1252.
 2. Per file a block: the file name with "9 lines · 114.00 h", then
    - **Booked for** ("Gebucht für"): *Month* or *Calendar week*, the month (or week
      number) and the year. Always asked; prefilled when the file name
-     (`Buchungen_2026-09`, `Okt_2026`, `KW37_2026`) or else the booking texts
-     ("Muster: September 2026", "Gesamtstunden November 2016", "KW34 August 2026")
-     name one, with "recognised from the file name - please check". Nothing
-     recognised: "not recognised - please choose", and nothing can be taken over
-     until a period is chosen. Switching month <-> week keeps the place (the week of
-     the month's first Thursday; the month of the week's Thursday). A week that spans
-     two months says so. Two files on the same days: red sentence, nothing can be
-     taken over.
+     (`Buchungen_2026-09`, `Okt_2026`, `KW37_2026`, the owner's old weekly files
+     `SAP_gebuchte_Stunden_2022-08_KW34_123456789` = **calendar week 34 of 2022**,
+     not August - the month only says where the week was filed; KW 1 filed under
+     December is next year's, KW 52 / 53 filed under January last year's) or else the
+     booking texts ("Muster: September 2026", "Gesamtstunden November 2016", "KW34
+     August 2026") name one, with "recognised from the file name - please check". When
+     the file name and the booking texts name different calendar weeks, the booking
+     texts win and a line says so ("Der Dateiname nennt KW 34, die Buchungstexte eine
+     andere Woche - die Buchungstexte gelten."). Nothing recognised: "not recognised -
+     please choose", and nothing can be taken over until a period is chosen. Switching
+     month <-> week keeps the place (the week of the month's first Thursday; the month
+     of the week's Thursday). A week that spans two months says so. **Several files
+     for the same period add up** (two SAP documents for one week): one block / row
+     for the period, "2 Dateien werden addiert", their lines netted per receiver
+     together; choosing a period there changes it for all of them. Different periods
+     on the same days (a month file and a week file in it): red sentence, nothing can
+     be taken over.
    - **Without project** ("Ohne Projekt"): receivers TimeLedger does not know, per
-     project number: hours, **Create project** (default; a name field, empty = the
-     receiver is the name; execution projects "mit Unterposition Plant design") or
-     **Skip** ("these 7.50 h do not go into TimeLedger"). The choice holds for every
-     file of the import.
+     project number: hours, **Create project** (default; a name field, empty = a
+     project **with only its number**, named later in Projects - see `projects.md`
+     "Projects without a name"; execution projects "mit Unterposition Plant design")
+     or **Skip** ("these 7.50 h do not go into TimeLedger"). The choice holds for
+     every file of the import.
    - **Already entered** ("Schon eingetragen"): "In October 2026 there are already
      155.42 h on projects." with **Replace with SAP** (default, the owner: SAP wins) -
      "These 155.42 h go; SAP's hours take their place." - or **Keep** - "They stay;
-     SAP's hours are added on top."
+     SAP's hours are added on top." (With more than one file the choice is above, for
+     all files.)
    - **Good to know**: correction lines ("1 correction line with negative hours -
      netted per receiver"), receivers that add up to 0 or less ("nothing to enter"),
      lines that are not booking lines (by line number), a personnel number other than
-     the one in Settings > Profile.
+     the one in Settings > Profile, the document number(s), and - when the period has
+     no worked hours yet - "Noch keine Arbeitszeiten - erst die SAP-Zeitnachweise
+     importieren, sonst wird nach dem Soll verteilt."
    - **How the hours go into the weeks** (table): one row per project · sub-position
      with its receiver and what happens to it (*new*, *new sub-position*, *archived,
      becomes active*, "yours was MAF100900 - takes the SAP spelling", "SAP writes ... -
@@ -47,11 +61,55 @@ week" / "Ganze Woche"), spread over the weeks by the worked hours. Approved sket
      **Rest, stays on cost center**. A week part with more on projects than worked
      gets the filled red badge ("0.36 over") and a sentence why under the table
      (kept hours -> balance in the Timesheet or choose Replace; otherwise SAP has
-     more than the worked hours there).
-3. Footer: **Mark as booked in SAP** ("Als in SAP gebucht markieren", ticked) and one
+     more than the worked hours there). Not while the period has no worked hours at
+     all (then everything would be "over"; the note above says why instead).
+3. **Many files** (old years: one file per calendar week, see "Many files" below):
+   the choices for all files on top, then one row per period instead of one block
+   per file.
+4. Footer: **Mark as booked in SAP** ("Als in SAP gebucht markieren", ticked) and one
    button **Take over 106.50 h** ("106,50 h übernehmen"). Everything is **one undo
    step**; a toast with Undo, then a note "106.50 h from SAP are in the Timesheet now"
    with **Open in Timesheet** (first day of the earliest period), hidden after undo.
+
+## Many files
+
+With more than one file, above the periods: **Für alle Dateien** "22 Dateien · 21
+Zeiträume · 853,00 h", then
+
+- **Ohne Projekt** for all files: "4 Empfänger kennt TimeLedger noch nicht - 295,50
+  h" with **Nur mit Nummer anlegen** (default: every unknown receiver becomes a
+  project with only its number; "benennen kannst du sie später unter Projekte") or
+  **Alle überspringen**. Single receivers can still be named or skipped in a period's
+  details; then the line says "in manchen Zeiträumen einzeln gewählt".
+- **Schon eingetragen** for all files: "In 2 Zeiträumen stehen schon 77,74 h auf
+  Projekten." with **Durch SAP ersetzen** (default) / **Behalten**.
+
+Up to three periods keep one full block each (as for one file, without their own
+replace / keep). More periods: a **compact list**, one row per period in date order
+(`SapBookingsPeriodList`): period ("KW 34 2022", "Oktober 2024"; "2 Dateien werden
+addiert"), document number(s), lines, SAP hours, projects "1 neu · 3 bekannt", hours
+worked in TimeLedger in that period, and the state: *ok*, *noch keine
+Arbeitszeiten* (spread by target), the filled red "0,55 zu viel" badge (more on
+projects than worked - taken over anyway), *Zeitraum wählen*, *überschneidet sich*,
+*nichts einzutragen*. A click on a row (or its chevron) shows that period's full
+block below it (period choice, receivers, spread table). Under the list: how many
+periods have no working times yet (import the SAP time statements first), and the
+periods with more on projects than worked. Logic: `logic/sapBookingsMany.ts`.
+
+In the browser preview (`npm run dev:web`), open `http://localhost:5199/?demoBookings`
+(with `&reset` for fresh demo data): **Choose files...** then gives fictitious weekly
+files two years back (`src/shared/demo/demoSapBookingsHistory.ts`: a week across two
+months, a week with two documents, a file whose name says another week than its
+texts, unknown receivers, a month file, two recent weeks with worked hours).
+
+## Document numbers
+
+The last 6-12 digits after "_" at the end of a file name are the **SAP document
+number** (Belegnummer): `..._KW34_123456789.txt` -> 123456789 (an 8-digit date like
+`20260930` is not one; `documentNoOf`). With "Mark as booked in SAP" the period's
+booking record keeps it (`BookingRecord.documentNo`; two files of one period: both,
+"123456789, 123456790"). The SAP Booking screen shows and edits it
+(`docs/features/booking.md`).
 
 ## The file format
 
@@ -115,12 +173,14 @@ does not matter. More than two decimals are rounded half up. Fictitious samples:
   neighbouring month) and the week-level hours of its one or two parts.
 - Replace removes the hours of **all** projects in the period (also those SAP does
   not mention); Keep leaves them. Clock times, absences and notes are never touched.
-- Files are applied in date order; two files may not share a day.
+- Periods are applied in date order; files of the same period add up first; two
+  different periods may not share a day.
 
 ## "Mark as booked in SAP"
 
-Per file one booking record (`bookings.json`) with the period's label, one line per
-target and items per week part (`scope: 'week'`), so the SAP Booking screen shows the
+Per period one booking record (`bookings.json`) with the period's label, the files'
+document numbers, one line per target and items per week part (`scope: 'week'`), so
+the SAP Booking screen shows the
 period as booked and its history lists it. With Replace, what was booked before in
 the period is taken back by a **correcting record** (only negative items, like
 "Accept the current values"), so the booked hours equal SAP's exactly; taking back
@@ -129,15 +189,22 @@ the older record later takes the correction back too. Unticked: no records.
 ## Code
 
 - Pure logic (`src/shared/importers/sapBookings/`): `parse.ts` (`parseSapBookings`,
-  `parseSapHours`), `period.ts` (suggestion, range, week parts), `receivers.ts`
+  `parseSapHours`), `guess.ts` (the file name: period incl. "YYYY-MM_KWnn",
+  document number; the suggestion `guessPeriod`), `period.ts` (periods in texts,
+  range, week parts), `groups.ts` (files of one period, overlaps, document numbers),
+  `receivers.ts`
   (`receiverKey`, `lineKey`, lookups), `match.ts` (`matchReceivers`), `spread.ts`
   (`spreadHc`, `segmentWeights`), `plan.ts` (`planSapBookings`, `existingRows`),
   `applyProjects.ts`, `apply.ts` (`applySapBookingsPlan`, `withoutPeriodHours`),
-  `types.ts`; tests `parse.test.ts`, `spread.test.ts`, `plan.test.ts`,
-  `existing.test.ts`, `apply.test.ts` with `sapTestData.ts`.
-- Files: IPC `pickTextFiles` (filter "Text" = `.txt`, `.xls`), decoded in main.
+  `types.ts`, `planTypes.ts`; tests `parse.test.ts`, `spread.test.ts`,
+  `plan.test.ts`, `existing.test.ts`, `apply.test.ts`, `oldYears.test.ts` with
+  `sapTestData.ts`.
+- Files: IPC `pickTextFiles` (filter "Text" = `.txt`, `.xls`, no limit), decoded in
+  main; a drop takes up to 400 (`MAX_TEXT_FILES`).
 - Data action: `importSapBookings` (`src/renderer/data/actions/sapBookingsActions.ts`,
   undo label `importSapBookings`) - planned on the current data inside the commit.
 - UI: `src/renderer/features/importer/sapBookings/`, state `state/sapBookingsUi.ts`,
   commands `useSapBookingsCommands.ts`, small decisions `logic/sapBookingsModel.ts`
-  (+ `sapBookingsLogic.test.ts`). Texts: `i18n/*/sapBookings.ts`.
+  (+ `sapBookingsLogic.test.ts`), many files `logic/sapBookingsMany.ts` (+
+  `sapBookingsMany.test.ts`). Texts: `i18n/*/sapBookings.ts`,
+  `i18n/*/sapBookingsMany.ts`.

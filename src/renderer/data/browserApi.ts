@@ -2,6 +2,7 @@ import { todayIso } from '@shared/calendar'
 import {
   createDemoData,
   demoLegacyImport,
+  demoSapBookingsHistoryFiles,
   demoSapHistoryFiles,
   demoSapStatementText
 } from '@shared/demo'
@@ -134,8 +135,12 @@ export function createBrowserApi(): TimeLedgerApi {
       files: demoSapHistoryFiles(todayIso()),
       unreadable: []
     }),
-    // The browser's own file picker; decoded like main does.
-    pickTextFiles: () => pickTextFiles('.txt,.xls,text/plain'),
+    // The browser's own file picker; decoded like main does. With `?demoBookings` in the
+    // address: fictitious SAP booked-hours files of old years instead (one per week).
+    pickTextFiles: async () =>
+      new URLSearchParams(location.search).has('demoBookings')
+        ? demoSapBookingsHistoryFiles(todayIso())
+        : pickTextFiles('.txt,.xls,text/plain'),
     // Dropped files: read here and parsed like main does. The browser cannot read a
     // workbook (exceljs runs in main), so a dropped .xlsx gives the fictitious one.
     openDroppedLegacyExcel: async (file) => ({

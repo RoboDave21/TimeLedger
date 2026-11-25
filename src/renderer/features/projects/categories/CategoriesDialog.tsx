@@ -21,6 +21,7 @@ import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
 import { Button, Modal, toast } from '@renderer/ui'
 import { CategoryItem } from './CategoryItem'
 import styles from './CategoriesDialog.module.css'
+import { isUnnamed } from '@shared/projects'
 
 export function CategoriesDialog({ onClose }: { onClose: () => void }) {
   const t = useT()
@@ -33,7 +34,8 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
 
   const projectsByCategory = useMemo(() => {
     const map = new Map<string, string[]>()
-    for (const p of projects) map.set(p.categoryId, [...(map.get(p.categoryId) ?? []), p.name])
+    for (const p of projects)
+      if (!isUnnamed(p)) map.set(p.categoryId, [...(map.get(p.categoryId) ?? []), p.name])
     return map
   }, [projects])
 

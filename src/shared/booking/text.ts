@@ -28,7 +28,12 @@ export function bookingText(
     firstName: oneLine(firstName),
     period: periodLabel
   }
-  let text = settings.booking.textTemplate.replace(/\{(lastName|firstName|period)\}/g, (_, key: string) => values[key] ?? '')
-  if (category?.appendProjectNameToText) text += ` - ${oneLine(project.name)}`
+  let text = settings.booking.textTemplate.replace(
+    /\{(lastName|firstName|period)\}/g,
+    (_, key: string) => values[key] ?? ''
+  )
+  // A project with only its number has no name to add.
+  if (category?.appendProjectNameToText && project.name.trim() !== '')
+    text += ` - ${oneLine(project.name)}`
   return text
 }

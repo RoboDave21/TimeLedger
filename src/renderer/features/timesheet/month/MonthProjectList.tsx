@@ -3,10 +3,11 @@
  * week-level hours together) and a proportional bar.
  */
 import type { PeriodSummary } from '@shared/stats'
+import { isUnnamed, projectName } from '@shared/projects'
 import type { Project } from '@shared/types'
 import { CategoryDot, HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useT } from '@renderer/i18n'
-import { SplitBar } from '@renderer/ui'
+import { cx, SplitBar } from '@renderer/ui'
 import styles from './MonthPanel.module.css'
 
 export interface MonthProjectListProps {
@@ -29,9 +30,14 @@ export function MonthProjectList({ summary, colors, projectsById }: MonthProject
         const color = colors.get(projectId) ?? PROJECT_OTHER_COLOR
         return (
           <li key={projectId} className={styles.project}>
-            <span className={styles.projectName} title={p ? `${p.name} ${p.code}` : undefined}>
+            <span
+              className={styles.projectName}
+              title={p ? `${projectName(p)} ${isUnnamed(p) ? '' : p.code}`.trim() : undefined}
+            >
               <CategoryDot color={color} />
-              <span className={styles.ellipsis}>{p?.name ?? t('common.unknownProject')}</span>
+              <span className={cx(styles.ellipsis, p && isUnnamed(p) && styles.unnamed)}>
+                {p ? projectName(p) : t('common.unknownProject')}
+              </span>
             </span>
             <HoursValue hc={hc} trimZeros className={styles.projectHours} />
             <SplitBar

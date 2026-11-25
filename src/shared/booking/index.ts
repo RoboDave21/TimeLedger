@@ -27,6 +27,7 @@ export {
   weekLevelBookingStatus
 } from './booked'
 export type { BookedIndex, BookedScope, DayBookingStatus } from './booked'
+export { bookedDocumentNos, cleanDocumentNo } from './documentNo'
 export {
   combineBookingStatuses,
   segmentBookingStatusOf,

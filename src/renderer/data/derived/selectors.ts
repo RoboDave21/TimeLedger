@@ -11,6 +11,7 @@ import type {
   ProjectsDoc,
   Settings
 } from '@shared/types'
+import { projectName } from '@shared/projects'
 
 /**
  * Pure versions of what the hooks compute. Hooks wrap these in useMemo; tests
@@ -67,6 +68,6 @@ export function activeProjectsSorted(doc: ProjectsDoc): Project[] {
     .sort(
       (a, b) =>
         (order.get(a.categoryId) ?? missing) - (order.get(b.categoryId) ?? missing) ||
-        a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+        projectName(a).localeCompare(projectName(b), undefined, { sensitivity: 'base' })
     )
 }

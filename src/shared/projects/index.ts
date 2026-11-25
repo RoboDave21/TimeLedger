@@ -25,3 +25,4 @@ export {
 } from './subPositionKinds'
 export { convertSubPositionCodes, migrateDataToSubPositions } from './convert'
 export type { SubPositionDocs, SubPositionConversion, ConvertedProject } from './convert'
+export { projectName, isUnnamed, lacksNameAndCode } from './names'

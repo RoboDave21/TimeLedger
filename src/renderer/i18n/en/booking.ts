@@ -117,6 +117,15 @@ export const booking = {
     cutElsewhere:
       '{week} has {hours} h for the whole week. They are counted on {date}, so they are booked with the period that contains that day, not here.'
   },
+  documentNo: {
+    label: 'Document number',
+    hint: 'From SAP, to look this booking up there later.',
+    short: 'Document {number}',
+    add: 'Add document number',
+    copy: 'Copy document number',
+    edit: 'Edit document number',
+    copied: 'Copied document number {number}'
+  },
   history: {
     title: 'History',
     empty: 'No bookings marked yet.',

@@ -25,7 +25,9 @@ function groupBy(projects: Project[], key: (p: Project) => string | null): Map<s
 }
 
 const codeKey = (p: Project): string | null => (p.code.trim() ? norm(p.code) : null)
-const nameKey = (p: Project): string => `${p.categoryId}|${norm(p.name)}`
+/** Projects without a name (only their receiver) never share a name. */
+const nameKey = (p: Project): string | null =>
+  p.name.trim() ? `${p.categoryId}|${norm(p.name)}` : null
 
 /**
  * Hints per project id; projects without a hint are not in the map.
@@ -45,7 +47,8 @@ export function duplicateHints(
       (list ?? []).filter((o) => o.id !== p.id)
     const code = codeKey(p)
     const sameCode = code === null || code === own ? [] : others(byCode.get(code))
-    const sameName = others(byName.get(nameKey(p)))
+    const name = nameKey(p)
+    const sameName = name === null ? [] : others(byName.get(name))
     if (sameCode.length || sameName.length) out.set(p.id, { sameCode, sameName })
   }
   return out

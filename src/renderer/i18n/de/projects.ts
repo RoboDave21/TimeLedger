@@ -6,6 +6,12 @@ export const projects: Messages['projects'] = {
   searchLabel: 'Projekte suchen',
   filterLabel: 'Welche Projekte',
   filter: { active: 'Aktiv', archived: 'Archiviert', all: 'Alle' },
+  unnamed: {
+    countOne: '1 Projekt hat noch keinen Namen - es zeigt seinen Empfänger.',
+    count: '{count} Projekte haben noch keinen Namen - sie zeigen ihren Empfänger.',
+    showOnly: 'Nur diese zeigen',
+    showAll: 'Wieder alle zeigen'
+  },
   newProject: 'Neues Projekt',
   categoriesButton: 'Kategorien',
   listLabel: 'Projekte',

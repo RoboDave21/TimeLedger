@@ -104,6 +104,7 @@ export const undo = {
   removeCorrection: 'Remove correction',
   markBooked: 'Mark as booked',
   removeBooking: 'Remove booking',
+  editDocumentNo: 'Document number',
   acceptBookingChanges: 'Accept changed hours',
   changeSettings: 'Change settings',
   editProfile: 'Edit profile',

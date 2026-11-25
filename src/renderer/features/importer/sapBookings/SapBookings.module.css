@@ -125,3 +125,21 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ---- Many files: the choices for all files, a period's block inside the list ---- */
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.choicesHead {
+  margin: 0;
+}
+
+.nested {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

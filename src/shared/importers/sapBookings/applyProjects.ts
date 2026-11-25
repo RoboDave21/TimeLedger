@@ -44,7 +44,8 @@ export function applyProjectChanges(
   for (const u of changes.newProjects) {
     const project: Project = {
       id: newId('prj'),
-      name: u.choice.name.trim() || u.code,
+      // Empty = a project with only its number, to be named later.
+      name: u.choice.name.trim(),
       code: u.code,
       categoryId: categoryFor(doc, u.code, u.withSubPositions),
       status: 'active',

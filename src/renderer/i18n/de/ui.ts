@@ -45,11 +45,14 @@ export const ui: Messages['ui'] = {
     addProject: 'Projekt hinzufügen',
     archived: 'archiviert',
     archivedSuffix: '{label} - archiviert',
+    unnamedTitle: '{code} - noch ohne Namen',
     newTitle: 'Neues Projekt',
     editTitle: 'Projekt bearbeiten',
     createButton: 'Projekt anlegen',
     name: 'Name',
-    nameMissing: 'Name eingeben',
+    nameMissing: 'Namen oder Empfänger eingeben',
+    nameHint:
+      'Darf leer bleiben, wenn der Empfänger angegeben ist - das Projekt zeigt dann seinen Empfänger.',
     code: 'Empfänger',
     codeHint:
       'SAP-Empfänger: PSP-Element oder Kostenstelle. Kann später ergänzt werden, ohne ihn kann SAP die Stunden aber nicht buchen.',

@@ -66,6 +66,11 @@
   white-space: nowrap;
 }
 
+/* A project with only its receiver (no name yet). */
+.unnamed {
+  color: var(--color-text-muted);
+}
+
 .projectHours {
   font-size: var(--text-sm);
 }

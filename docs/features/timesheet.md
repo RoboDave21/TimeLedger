@@ -234,8 +234,10 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     is cut first, the sub-position keeps up to half the room), its receiver is the full
     receiver ("AF100001.3.00.07"). Each row is a *target* (row id = `targetKey`:
     project id, or project id + "/" + sub-position id); every hour cell, note, fill
-    and booked dot works per target. Label: colour dot, name, SAP code (muted, cut off when
-    narrow; full text in the tooltip); row menu: *Fill the rest of every day*, *Fill the
+    and booked dot works per target (the dot's tooltip "Gebucht 4 h", with the SAP
+    document number when the booking has one: "Gebucht 4 h · Beleg 123456789"). Label:
+    colour dot, name, SAP code (muted, cut off when narrow; full text in the tooltip; a
+    project without a name shows its receiver once, muted, in the name's place); row menu: *Fill the rest of every day*, *Fill the
     rest as week hours*, *Clear row* (days and week-level). They act on this month's
     days and the segment's week-level hours only: in a split week the other month's
     days are never filled or cleared by them (that month may already be booked, and

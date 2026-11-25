@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { sapBookingsText } from '../../demo/demoSapBookings'
 import { decodeTextBytes } from '../decodeText'
 import { parseSapBookings, parseSapHours } from './parse'
-import { guessPeriod, periodInText, periodRange, periodSegments } from './period'
+import { guessPeriod } from './guess'
+import { periodInText, periodRange, periodSegments } from './period'
 
 /** Fictitious receivers and numbers only. */
 

@@ -9,6 +9,7 @@ import { useT } from '@renderer/i18n'
 import { Tooltip, cx } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
 import styles from './ProjectList.module.css'
+import { projectName } from '@shared/projects'
 
 function Mark({
   icon: Icon,
@@ -37,7 +38,7 @@ export function MissingCodeMark() {
 export function SameCodeMark({ hint }: { hint: DuplicateHint }) {
   const t = useT()
   if (hint.sameCode.length === 0) return null
-  const names = hint.sameCode.map((p) => p.name).join(', ')
+  const names = hint.sameCode.map((p) => projectName(p)).join(', ')
   return <Mark icon={Copy} text={t('projects.sameCode', { names })} />
 }
 

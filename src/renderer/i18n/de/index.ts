@@ -12,6 +12,7 @@ import { insights } from './insights'
 import { projectList } from './projectList'
 import { projects } from './projects'
 import { sapBookings } from './sapBookings'
+import { sapBookingsMany } from './sapBookingsMany'
 import { sapCheck } from './sapCheck'
 import { sapImport } from './sapImport'
 import { settings } from './settings'
@@ -46,6 +47,7 @@ export const de: Messages = {
   importer,
   projectList,
   sapBookings,
+  sapBookingsMany,
   sapCheck,
   sapImport,
   updates

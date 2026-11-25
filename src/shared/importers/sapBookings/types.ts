@@ -4,8 +4,7 @@
  * (a month or a calendar week, always confirmed by the user), and the plan
  * of what taking it over does. See docs/features/sap-bookings-import.md.
  */
-import type { WeekSegment } from '../../calendar/monthSegments'
-import type { DateRange, Hc } from '../../types'
+import type { Hc } from '../../types'
 
 /** One line of the export with hours on a receiver. */
 export interface SapBookingLine {
@@ -38,6 +37,8 @@ export type SapPeriodSource = 'fileName' | 'text'
 export interface SapPeriodGuess {
   period: SapPeriod
   source: SapPeriodSource
+  /** The calendar week the file name named when the booking texts named another (theirs won). */
+  nameSaid?: SapPeriod
 }
 
 /** One file (or the pasted text) after reading. */
@@ -51,12 +52,14 @@ export interface ParsedSapBookings {
   /** Personnel numbers in the file (leading zeros dropped), in order of appearance. */
   personnelNos: string[]
   guess: SapPeriodGuess | null
+  /** The SAP document number (Belegnummer) at the end of the file name. */
+  documentNo?: string
 }
 
 /** What the user chose for a receiver TimeLedger does not know. */
 export interface SapUnknownChoice {
   create: boolean
-  /** Name of the new project; empty = the receiver is the name. */
+  /** Name of the new project; empty = a project with only its number (named later). */
   name: string
 }
 
@@ -85,6 +88,7 @@ export interface SapTarget {
   projectId?: string
   /** `receiverKey` of the project number: which new project it belongs to. */
   projectKey: string
+  /** '' for a new project with only its number. */
   projectName: string
   /** Undefined with `subPositionName` set = a new sub-position. */
   subPositionId?: string
@@ -157,43 +161,4 @@ export interface SapProjectChanges {
   activations: string[]
 }
 
-export interface SapFilePlan {
-  file: string
-  period: SapPeriod | null
-  mode: SapExistingMode
-  /** The days the period covers (a month, or Monday..Sunday of the week). */
-  range: DateRange | null
-  /** The week parts the hours go to (as in the Timesheet), in order. */
-  segments: WeekSegment[]
-  rows: SapSpreadRow[]
-  /** Hours already on projects in the period (all of them, before the import). */
-  existing: SapExistingRow[]
-  existingHc: Hc
-  /** Hours removed by "Replace with SAP" (0 when kept). */
-  removedHc: Hc
-  /** Worked hours per week part. */
-  istHc: Hc[]
-  basis: SapSpreadBasis
-  /** On projects per week part after taking over. */
-  onProjectsHc: Hc[]
-  /** More on projects than worked, per week part (0 = fine). */
-  overHc: Hc[]
-  /** The hours this file enters. */
-  importedHc: Hc
-  unknown: SapUnknownProject[]
-  /** Hours of skipped unknown receivers. */
-  skippedHc: Hc
-  notEntered: SapNotEntered[]
-  /** Lines with negative hours (netted per receiver). */
-  correctionLines: number
-  /** Another file of this import covering some of the same days. */
-  overlapsWith?: string
-}
-
-export interface SapBookingsPlan {
-  files: SapFilePlan[]
-  changes: SapProjectChanges
-  /** All files have a period and none overlap. */
-  ready: boolean
-  importedHc: Hc
-}
+export type * from './planTypes'

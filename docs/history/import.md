@@ -452,3 +452,38 @@ Choices that are not obvious:
   one month without payout, a missing month, a reset to 40 h, one month printed twice,
   one month only printed early, long evenings SAP credited past 19:00, short-time work,
   12 h extra vacation in one September.
+
+## 2026-11-25 - SAP bookings of old years (P5)
+
+The owner feeds 126 old SAP booked-hours files (weekly until 2024-08, monthly after)
+into Import > SAP-Buchungen. Decisions:
+
+- **"YYYY-MM_KWnn" is a calendar week.** The month in the owner's names only says
+  where the week was filed; the ISO year is the one whose week touches that month (KW 1
+  filed under December is next year's). When the file name and the booking texts name
+  different weeks, the **booking texts win** (the owner: what SAP has is right) and a
+  line says so - the texts are what was booked, the name was typed by hand.
+- **Files of the same period add up** in the plan (`groups.ts`): one plan per period,
+  lines netted per receiver over all its files, one booking record with both document
+  numbers. Applying them one after the other would have let the second file's
+  "Replace" remove the first one's hours. Different periods on the same days stay
+  refused.
+- **The document number** is the 6-12 digit tail after "_" (an 8-digit date is not
+  one) and is stored as **text** on the booking record (`documentNo`), two numbers
+  joined with ", " - one record per period, and the owner only wants to look it up.
+- **Unknown receivers default to a project with only its number** (`name: ""`)
+  instead of the receiver as name: the owner names them later, and the list can show
+  exactly those ("Nur diese zeigen"). See `docs/history/projects.md`.
+- **Compact list from four periods on**; up to three keep the full blocks (the
+  single-file view is unchanged). The choices "Ohne Projekt" and "Schon eingetragen"
+  move above the periods as soon as more than one file is read, so a 2-file import
+  does not show a per-file toggle that silently changes all files.
+- **No "over" badge while a period has no worked hours** (spread by target): there
+  every week would be "over" and the list would drown in red; the row says "noch
+  keine Arbeitszeiten" and the note asks to import the SAP time statements first.
+- **Drop limit 400 for text files** (`MAX_TEXT_FILES`), shared with the project list
+  (no separate drop kind needed; 400 project lists are harmless). The dialog had no
+  limit.
+- **Browser preview:** the text-file picker stays the real one; `?demoBookings` in
+  the address gives fictitious weekly files instead, so the project list import can
+  still be tried with real files.

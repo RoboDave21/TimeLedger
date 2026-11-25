@@ -137,3 +137,15 @@ checks it himself; the booking status per week matters little to him.
   The scroll position is read when the screen is left (in the navigation snapshot), not
   from scroll events: in a hidden or busy window those can arrive after the screen is
   gone, which in the test kept an older position.
+
+## 2026-11-25 - Document number (Belegnummer) on booking records
+
+The owner wants to note the SAP document number of a booking to find it in SAP later.
+It is an optional text on the record (`documentNo`), not a number: the import of old
+SAP bookings stores two numbers of one period as "123456789, 123456790", and SAP
+numbers may have leading zeros. "Mark as booked" stays a plain `confirm()` with one
+small optional field inside (the typed text is read after confirming) instead of a
+new dialog. The history shows it under the period and lets it be added or edited
+later in place (one undo step). The Timesheet's booked dot names it in its tooltip
+("Gebucht 4 h · Beleg 123456789"), looked up per booked cell from an index built
+once per bookings document.

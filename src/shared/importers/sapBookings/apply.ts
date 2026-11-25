@@ -7,6 +7,7 @@ import { resolveTarget, splitTargetKey, targetKey } from '../../projects/targets
 import type { Allocation, AppData, BookedItem, BookingRecord, DayEntry, IsoDate } from '../../types'
 import { newId } from '../../util/id'
 import { applyProjectChanges } from './applyProjects'
+import { documentNosText } from './groups'
 import { bookingPeriodOf } from './period'
 import type { SapBookingsPlan, SapFilePlan } from './types'
 
@@ -18,7 +19,8 @@ import type { SapBookingsPlan, SapFilePlan } from './types'
  * - the SAP hours go in as week-level hours ("Whole week") of each week part,
  *   added to a row of the same target that is already there;
  * - "Mark as booked in SAP": one booking record with the SAP hours (so the
- *   SAP Booking screen shows them as booked) and, when replacing, a
+ *   SAP Booking screen shows them as booked; with the files' document
+ *   numbers) and, when replacing, a
  *   correcting record that takes back what was booked before in the period
  *   (the SAP file is what SAP has now).
  */
@@ -145,12 +147,14 @@ function bookedRecord(
     const category = categories.get(target.project.categoryId)
     return [bookingLine(data.settings, label, target.project, category, hc, target.subPosition)]
   })
+  const documentNo = documentNosText(file.sources)
   return {
     id: newId('bkg'),
     createdAt: nowIso,
     from: period.range.from,
     to: period.range.to,
     periodLabel: label,
+    ...(documentNo ? { documentNo } : {}),
     lines,
     items
   }

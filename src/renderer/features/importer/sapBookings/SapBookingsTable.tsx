@@ -3,7 +3,8 @@
  * (with its receiver and what happens to the project), one column per week
  * part of the period, the SAP total set apart; with "Keep" the hours already
  * entered as quiet rows; then On projects / Worked / Rest. A week part with
- * more on projects than worked gets the strong red badge and a sentence why.
+ * more on projects than worked gets the strong red badge and a sentence why
+ * (not while the period has no worked hours at all: spread by target).
  */
 import { CircleAlert } from 'lucide-react'
 import type { SapFilePlan } from '@shared/importers'
@@ -30,7 +31,9 @@ export function SapBookingsTable({ file, label }: { file: SapFilePlan; label: st
   const onProjects = sum(file.onProjectsHc)
   const worked = sum(file.istHc)
   const rest = file.onProjectsHc.map((hc, i) => Math.max(0, file.istHc[i] - hc))
-  const reason = overReason(file)
+  // Without worked hours everything would be "over": the hint above says why instead.
+  const showOver = file.basis === 'worked'
+  const reason = showOver ? overReason(file) : null
   // A week split by the month end has two parts: name it once.
   const weeks = [
     ...new Set(
@@ -72,7 +75,7 @@ export function SapBookingsTable({ file, label }: { file: SapFilePlan; label: st
                   <td key={i} className={styles.num}>
                     <span className={styles.overCell}>
                       <HoursValue hc={hc} />
-                      {file.overHc[i] > 0 && <OverBadge hc={file.overHc[i]} />}
+                      {showOver && file.overHc[i] > 0 && <OverBadge hc={file.overHc[i]} />}
                     </span>
                   </td>
                 ))}
@@ -118,7 +121,7 @@ export function SapBookingsTable({ file, label }: { file: SapFilePlan; label: st
 }
 
 /** The filled red badge of the Timesheet: more on projects than worked. */
-function OverBadge({ hc }: { hc: Hc }) {
+export function OverBadge({ hc }: { hc: Hc }) {
   const t = useT()
   const fmt = useFormat()
   const text = t('sapBookings.over', { hours: fmt.hours(hc, { trimZeros: true }) })

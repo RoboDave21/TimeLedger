@@ -1,5 +1,6 @@
 import type { Project, SubPosition, SubPositionTemplate } from '../types'
 import { newId } from '../util/id'
+import { projectName } from './names'
 
 /**
  * Projects and their sub-positions as places hours go to ("targets"). A
@@ -88,7 +89,8 @@ export function targetName(
   const project = projectsById.get(ref.projectId)
   if (!project) return undefined
   const sub = findSubPosition(project, ref.subPositionId)
-  return sub ? `${project.name} · ${sub.name}` : project.name
+  const name = projectName(project)
+  return sub ? `${name} · ${sub.name}` : name
 }
 
 /**

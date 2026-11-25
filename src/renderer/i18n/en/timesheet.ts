@@ -110,6 +110,7 @@ export const timesheet = {
     withNote: '{label}, note: {note}',
     booked: 'Booked {hours} h',
     bookedChanged: 'Booked {booked} h, now {now} h',
+    bookedDocument: 'Document {number}',
     nothingLeftDay: 'Nothing left to assign on this day',
     nothingLeftWeek: 'Nothing left to assign in this week',
     weekFull: 'Nothing to fill - this week is already fully assigned',

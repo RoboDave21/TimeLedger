@@ -43,7 +43,9 @@ archive, restore and delete projects, and manage categories. Code:
     element).
 - **Row actions:** a click or Enter opens the project dialog (`ProjectFormDialog`, edit
   mode: name, code, category, colour). The receiver field has no "optional" mark; its
-  hint says it can be added later, but SAP cannot book the hours without it. Other screens can ask for this dialog with
+  hint says it can be added later, but SAP cannot book the hours without it. A
+  project needs a **name or a receiver**, not both (see "Projects without a name");
+  with both empty the dialog says "Namen oder Empfänger eingeben". Other screens can ask for this dialog with
   `goTo('projects', { projectId })` (Insights' "Open in Projects"). Edit / Archive or Restore / Delete appear as quiet icon
   buttons when the row is hovered or focused, and in the context menu (right click,
   Shift+F10 or the context-menu key). Closing the menu (Escape, Tab, a click outside)
@@ -71,6 +73,34 @@ archive, restore and delete projects, and manage categories. Code:
 - **Pinning is not shown anywhere** (the owner asked for fewer concepts). The data field
   `Project.pinned` stays; the project dialog no longer offers it and the only picker
   (timesheet "Add project") already hides the Pinned group.
+
+## Projects without a name
+
+The SAP bookings import of old years meets many receivers TimeLedger does not know;
+the owner wants them taken over with **only their number** and named later. So a
+project needs a name **or** a receiver (`Project.code`), not both
+(`addProject` / `updateProject` refuse only when both are empty; the dialog's name
+hint: "Darf leer bleiben, wenn der Empfänger angegeben ist").
+
+- A project without a name **shows its receiver where the name would be**, muted,
+  so it is visibly "still to be named" (tooltip "AG100940.001 - noch ohne Namen"):
+  `ProjectLabel`, the project picker, the Projects list (the Receiver column repeats
+  it), the Timesheet's rows (the receiver is not repeated) and month panel,
+  Insights (charts, table, side panel, CSV), the SAP Booking screen (line name =
+  receiver), toasts and dialogs. One rule for all: `projectName` / `isUnnamed` in
+  `@shared/projects` (`names.ts`).
+- **Sorting and search** use that shown name, so such projects sort by their receiver
+  among the others; the search finds them by receiver as before.
+- **Booking text:** a category that appends the project name to the SAP text appends
+  nothing for a project without a name (there is none).
+- **Duplicate hints:** projects without a name never count as "same name".
+- **The Projects list** shows a quiet line above the list when there are such
+  projects: "4 Projekte haben noch keinen Namen - sie zeigen ihren Empfänger." with
+  **Nur diese zeigen** / **Wieder alle zeigen** (a filter kept while the app runs,
+  `onlyUnnamed` in `state/projectsUi.ts`; `list/UnnamedLine.tsx`). Naming one is the
+  usual edit in the project dialog.
+- Data: `name: ""` - older data always has a name and loads unchanged; nothing is
+  converted.
 
 ## Sub-positions
 
@@ -182,5 +212,6 @@ button); **Done** closes. Per category, in category order:
 | `logic/projectList.ts` (+ test)                                                               | Filter, sort, group, visible row order                                            |
 | `logic/duplicateHints.ts` (+ test)                                                            | Same receiver / same name hints                                                   |
 | `list/SubPositionRows.tsx` (+ `.module.css`)                                                  | The sub-position rows under a project (and "Without sub-position")                |
+| `list/UnnamedLine.tsx`                                                                        | "N projects have no name yet" with "Show only these"                              |
 
 Texts: `i18n/en/projects.ts`, `i18n/de/projects.ts`.

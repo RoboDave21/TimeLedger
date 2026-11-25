@@ -12,6 +12,7 @@
  */
 import { findSubPosition, splitTargetKey, targetKey } from '@shared/projects'
 import type { Allocation, DayEntry, Project } from '@shared/types'
+import { projectName } from '@shared/projects'
 
 /** Hours per target key over the entries and week-level rows (duplicates summed, zeros dropped). */
 export function hoursByProject(
@@ -42,7 +43,7 @@ export function weekRowIds(
     const { projectId, subPositionId } = splitTargetKey(key)
     const project = projectsById.get(projectId)
     const sub = findSubPosition(project, subPositionId)
-    return project ? `${project.name} ${sub?.name ?? ''}` : '￿'
+    return project ? `${projectName(project)} ${sub?.name ?? ''}` : '￿'
   }
   const allocated = [...hours.keys()].sort(
     (a, b) =>

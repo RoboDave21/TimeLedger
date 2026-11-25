@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { fullReceiver } from '@shared/projects'
+import { fullReceiver, isUnnamed, projectName } from '@shared/projects'
 import { setProjectStatus, useCategories, useCategoriesById, useProjects } from '@renderer/data'
 import { useLanguage, useT } from '@renderer/i18n'
 import type { ComboboxFooterAction, ComboboxGroup } from '@renderer/ui'
@@ -75,14 +75,16 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
     return (
       <span className={cx(styles.row, item.kind === 'heading' && styles.heading)}>
         {dot}
-        <span className={archived ? styles.nameArchived : styles.name}>
-          {p.name}
+        <span className={archived || isUnnamed(p) ? styles.nameArchived : styles.name}>
+          {projectName(p)}
           {item.kind === 'sub' && <span className={styles.subName}> · {item.sub.name}</span>}
         </span>
         {archivedMark}
-        <span className={styles.code}>
-          {item.kind === 'sub' ? fullReceiver(p, item.sub) : p.code}
-        </span>
+        {(item.kind === 'sub' || !isUnnamed(p)) && (
+          <span className={styles.code}>
+            {item.kind === 'sub' ? fullReceiver(p, item.sub) : p.code}
+          </span>
+        )}
       </span>
     )
   }

@@ -222,6 +222,9 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Category | Kategorie |
 | New project | Neues Projekt |
 | Receiver of a project (stored as `code`) | Empfänger (hint: PSP-Element oder Kostenstelle) |
+| Project without a name (only its receiver) | Projekt noch ohne Namen ("… - noch ohne Namen") |
+| SAP document number | Belegnummer (short: "Beleg 123456789") |
+| Create with number only (unknown receivers) | Nur mit Nummer anlegen |
 | Adjustment / correction | Korrektur |
 | Entitlement | Anspruch |
 | Carry-over | Übertrag |

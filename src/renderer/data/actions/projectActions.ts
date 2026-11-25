@@ -1,18 +1,21 @@
-import { withDefaultSubPositions } from '@shared/projects'
+import { lacksNameAndCode, withDefaultSubPositions } from '@shared/projects'
 import type { AppData, Project, ProjectStatus, SubPosition } from '@shared/types'
 import { newId } from '@shared/util'
 import { UserError } from '../errors'
 import { commit } from '../history'
 import { getData } from '../store'
 import { cleanSubPositions, isSubPositionReferenced } from './subPositionActions'
-import { assertNonEmpty, optionalText, sameJson } from './validate'
+import { optionalText, sameJson } from './validate'
 
 /**
- * Actions for projects (the things hours are booked to). Categories:
- * categoryActions.ts; the default sub-positions: subPositionActions.ts.
+ * Actions for projects (the things hours are booked to). A project needs a
+ * name or a receiver (code), not both (`@shared/projects` names.ts).
+ * Categories: categoryActions.ts; the default sub-positions:
+ * subPositionActions.ts.
  */
 
 export interface NewProjectInput {
+  /** May be empty when a code is given (a project with only its number). */
   name: string
   /** SAP receiver (PSP element or cost center); may be empty for now. */
   code?: string
@@ -40,6 +43,10 @@ function ownColor(color: string | null | undefined): string | undefined {
   return value ? value : undefined
 }
 
+function assertNameOrCode(project: { name: string; code: string }): void {
+  if (lacksNameAndCode(project)) throw new Error('A project needs a name or a receiver')
+}
+
 function assertCategory(data: AppData, categoryId: string): void {
   if (!data.projects.categories.some((c) => c.id === categoryId))
     throw new Error(`Unknown category: ${categoryId}`)
@@ -51,7 +58,8 @@ function withProjects(data: AppData, projects: Project[]): AppData {
 
 /** Creates a project and returns its new id. */
 export function addProject(input: NewProjectInput): string {
-  const name = assertNonEmpty(input.name, 'Project name')
+  const name = input.name.trim()
+  assertNameOrCode({ name, code: input.code ?? '' })
   const data = getData()
   assertCategory(data, input.categoryId)
   const subs = input.subPositions && cleanSubPositions(input.subPositions)
@@ -80,8 +88,7 @@ export function addProject(input: NewProjectInput): string {
  * or bookings refer to cannot be removed (UserError).
  */
 export function updateProject(id: string, patch: ProjectPatch): boolean {
-  if (patch.name !== undefined)
-    patch = { ...patch, name: assertNonEmpty(patch.name, 'Project name') }
+  if (patch.name !== undefined) patch = { ...patch, name: patch.name.trim() }
   if (patch.code !== undefined) patch = { ...patch, code: patch.code.trim() }
   if (patch.categoryId !== undefined) assertCategory(getData(), patch.categoryId)
   if (patch.subPositions !== undefined) {
@@ -94,6 +101,7 @@ export function updateProject(id: string, patch: ProjectPatch): boolean {
     if (index < 0) return data
     const { color, ...rest } = patch
     const updated: Project = { ...list[index], ...rest }
+    assertNameOrCode(updated)
     if ('color' in patch) {
       const own = ownColor(color)
       if (own) updated.color = own

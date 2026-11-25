@@ -104,6 +104,7 @@ export const undo: Messages['undo'] = {
   removeCorrection: 'Korrektur entfernen',
   markBooked: 'Als gebucht markieren',
   removeBooking: 'Buchung entfernen',
+  editDocumentNo: 'Belegnummer',
   acceptBookingChanges: 'Geänderte Stunden übernehmen',
   changeSettings: 'Einstellungen ändern',
   editProfile: 'Profil bearbeiten',

@@ -4,7 +4,8 @@ import { getDayEntry, weekAllocationsInRange } from '../../rules/context'
 import type { AppData, Hc, IsoDate } from '../../types'
 import { matchReceivers, type SapMatching } from './match'
 import { lineKey, receiverKey } from './receivers'
-import { isValidPeriod, periodRange, periodSegments, rangesOverlap } from './period'
+import { groupFiles, markOverlaps, type SapFileGroup } from './groups'
+import { isValidPeriod, periodRange, periodSegments } from './period'
 import { segmentWeights, spreadHc } from './spread'
 import type {
   SapBookingsFileInput,
@@ -21,7 +22,8 @@ import type {
  * the preview and the take-over use the same plan. Per file: the receivers'
  * totals (corrections netted), spread over the period's week parts by worked
  * hours (exact to the hundredth per row), the hours already on projects in
- * the period and what stays or goes, and the sums per week part. Doc:
+ * the period and what stays or goes, and the sums per week part. Files of
+ * the same period add up (groups.ts): one plan per period. Doc:
  * docs/features/sap-bookings-import.md.
  */
 export function planSapBookings(
@@ -29,15 +31,18 @@ export function planSapBookings(
   input: SapBookingsInput,
   today: IsoDate
 ): SapBookingsPlan {
-  const nets = input.files.map((f) => netByReceiver(data, f))
-  const seen = input.files.flatMap((f, i) => {
+  const groups = groupFiles(input.files)
+  const members = groups.map((g) => g.indices.map((i) => input.files[i]))
+  const nets = members.map((list) => netByReceiver(data, list))
+  const seen = members.flatMap((list, i) => {
+    const f = list[0]
     const periodEnd = f.period && isValidPeriod(f.period) ? periodRange(f.period).to : ''
     return [...nets[i].values()]
       .filter((n) => n.hc > 0)
       .map((n) => ({ key: n.key, code: n.code, periodEnd }))
   })
   const matching = matchReceivers(data, seen, input.unknown)
-  const files = input.files.map((f, i) => planFile(data, f, nets[i], matching, today))
+  const files = groups.map((g, i) => planFile(data, g, members[i], nets[i], matching, today))
   markOverlaps(files)
   return {
     files,
@@ -56,10 +61,10 @@ interface Net {
   hc: Hc
 }
 
-/** Per line key (`lineKey`): the sum of its lines; the spelling of its last line. */
-function netByReceiver(data: AppData, file: SapBookingsFileInput): Map<string, Net> {
+/** Per line key (`lineKey`): the sum of its lines in all files; the spelling of its last line. */
+function netByReceiver(data: AppData, files: readonly SapBookingsFileInput[]): Map<string, Net> {
   const out = new Map<string, Net>()
-  for (const line of file.parsed.lines) {
+  for (const line of files.flatMap((f) => f.parsed.lines)) {
     const key = lineKey(data.projects.projects, line.code, line.text)
     const before = out.get(key)
     out.set(key, { key, code: line.code, hc: (before?.hc ?? 0) + line.hc })
@@ -69,11 +74,13 @@ function netByReceiver(data: AppData, file: SapBookingsFileInput): Map<string, N
 
 function planFile(
   data: AppData,
-  file: SapBookingsFileInput,
+  group: SapFileGroup,
+  members: readonly SapBookingsFileInput[],
   nets: Map<string, Net>,
   matching: SapMatching,
   today: IsoDate
 ): SapFilePlan {
+  const file = members[0]
   const period = file.period && isValidPeriod(file.period) ? file.period : null
   const range = period ? periodRange(period) : null
   const segments = period ? periodSegments(period) : []
@@ -109,6 +116,7 @@ function planFile(
   )
   return {
     file: file.parsed.file,
+    sources: group.sources,
     period,
     mode: file.mode,
     range,
@@ -127,7 +135,10 @@ function planFile(
       .map((u) => ({ ...u, hc: unknownHc.get(u.key)! })),
     skippedHc,
     notEntered,
-    correctionLines: file.parsed.lines.filter((l) => l.hc < 0).length
+    correctionLines: members.reduce(
+      (sum, f) => sum + f.parsed.lines.filter((l) => l.hc < 0).length,
+      0
+    )
   }
 }
 
@@ -165,13 +176,4 @@ export function existingRows(
       totalHc: perSegmentHc.reduce((s, v) => s + v, 0)
     }))
     .filter((r) => r.totalHc !== 0)
-}
-
-/** Files whose periods share days: the later one names the earlier (nothing can be taken over). */
-function markOverlaps(files: SapFilePlan[]): void {
-  files.forEach((f, i) => {
-    if (!f.range) return
-    const other = files.slice(0, i).find((g) => g.range && rangesOverlap(g.range, f.range!))
-    if (other) f.overlapsWith = other.file
-  })
 }

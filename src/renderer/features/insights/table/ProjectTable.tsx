@@ -17,6 +17,7 @@ import { openProjectPanel, useInsightsUi } from '../state/insightsUi'
 import { ProjectTableToolbar } from './ProjectTableToolbar'
 import { SortableTh } from './SortableTh'
 import styles from './ProjectTable.module.css'
+import { projectName } from '@shared/projects'
 
 export interface ProjectTableProps {
   model: InsightsModel
@@ -32,7 +33,7 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
   const { categoryId, query, sort, panelProjectId } = useInsightsUi()
 
   const unknown = t('common.unknownProject')
-  const nameOf = (r: ProjectRow): string => r.project?.name ?? unknown
+  const nameOf = (r: ProjectRow): string => (r.project ? projectName(r.project) : unknown)
   const categoryName = (id: string): string => {
     const c = categoriesById.get(id)
     return c ? categoryDisplayName(c, lang) : t('insights.noCategory')
@@ -40,7 +41,7 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
   const rows = useMemo(() => {
     const rank = new Map(categories.map((c, i) => [c.id, i]))
     const visible = filterRows(model.projects, { categoryId, words: queryWords(query) })
-    const name = (r: ProjectRow): string => r.project?.name ?? unknown
+    const name = (r: ProjectRow): string => (r.project ? projectName(r.project) : unknown)
     return sortRows(visible, sort, name, (id) => rank.get(id) ?? categories.length)
   }, [model.projects, categoryId, query, sort, categories, unknown])
   const totals = tableTotals(rows, model.total.workedHc)

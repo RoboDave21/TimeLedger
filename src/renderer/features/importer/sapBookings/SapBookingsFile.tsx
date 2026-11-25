@@ -1,15 +1,18 @@
 /**
- * One read SAP bookings file in the preview: its name and size, "Booked
- * for" (period), receivers without a project, the hours already entered in
- * the period (replace / keep), notes (corrections, unread lines, another
- * personnel number), then how the hours go into the weeks.
+ * One period of the SAP bookings preview - one file, or several files for
+ * the same period that add up: the file name(s) and size, "Booked for"
+ * (period), receivers without a project, the hours already entered in the
+ * period (replace / keep; here only when a single file is read - with more,
+ * the choice is above for all), notes (corrections, unread lines, another
+ * personnel number, no worked hours yet), then how the hours go into the
+ * weeks. Also the expanded detail of a row of the many-files list.
  */
 import type { SapFilePlan, SapPeriod } from '@shared/importers'
 import { useAppStore } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { Banner, SegmentedControl } from '@renderer/ui'
 import { SummaryRow } from '../excel/SummaryRow'
-import { updateSapBookingsFile, type SapBookingsFile as FileInput } from '../state/sapBookingsUi'
+import { setSapModeAll, type SapBookingsFile as FileInput } from '../state/sapBookingsUi'
 import { SapBookingsPeriod } from './SapBookingsPeriod'
 import { SapBookingsTable } from './SapBookingsTable'
 import { SapBookingsUnknown } from './SapBookingsUnknown'
@@ -17,20 +20,33 @@ import excel from '../excel/Excel.module.css'
 import styles from './SapBookings.module.css'
 
 interface Props {
-  index: number
   file: SapFilePlan
-  input: FileInput
+  /** All read files (the period's are `file.sources`). */
+  inputs: readonly FileInput[]
+  /** Show "Replace with SAP / Keep" here (only one file is read). */
+  showMode: boolean
+  /** Inside a row of the many-files list: no heading of its own. */
+  nested?: boolean
   fileLabel: (file: string) => string
 }
 
-export function SapBookingsFile({ index, file, input, fileLabel }: Props) {
+export function SapBookingsFile({ file, inputs, showMode, nested, fileLabel }: Props) {
   const t = useT()
   const fmt = useFormat()
   const own = useAppStore((s) => s.data.settings.profile.personnelNo.replace(/^0+(?=\d)/, ''))
-  const { parsed } = input
-  const count = parsed.lines.length
-  const otherPersonnel = parsed.personnelNos.filter((n) => own !== '' && n !== own)
+  const members = file.sources.map((s) => inputs[s.index])
+  const several = members.length > 1
+  const count = members.reduce((n, m) => n + m.parsed.lines.length, 0)
+  const totalHc = members.reduce((n, m) => n + m.parsed.totalHc, 0)
+  const personnelNos = [...new Set(members.flatMap((m) => m.parsed.personnelNos))]
+  const otherPersonnel = personnelNos.filter((n) => own !== '' && n !== own)
+  const documents = file.sources.flatMap((s) => (s.documentNo ? [s.documentNo] : []))
   const notes = [
+    ...(file.period && file.basis !== 'worked' ? [t('sapBookingsMany.noWorked')] : []),
+    ...(several ? [t('sapBookingsMany.twoFiles', { count: members.length })] : []),
+    ...(documents.length > 0
+      ? [t('sapBookingsMany.documents', { numbers: documents.join(', ') })]
+      : []),
     ...file.notEntered.map((n) =>
       t('sapBookings.notEntered', { receiver: n.receiver, hours: fmt.hours(n.hc) })
     ),
@@ -39,29 +55,38 @@ export function SapBookingsFile({ index, file, input, fileLabel }: Props) {
       : file.correctionLines > 1
         ? [t('sapBookings.corrections', { count: file.correctionLines })]
         : []),
-    ...(parsed.unread.length > 0
-      ? [t('sapBookings.unread', { lines: parsed.unread.map((u) => u.line).join(', ') })]
-      : []),
+    ...members.flatMap((m) =>
+      m.parsed.unread.length > 0
+        ? [
+            (several ? `${fileLabel(m.parsed.file)}: ` : '') +
+              t('sapBookings.unread', { lines: m.parsed.unread.map((u) => u.line).join(', ') })
+          ]
+        : []
+    ),
     ...(otherPersonnel.length > 0
-      ? [t('sapBookings.personnel', { numbers: parsed.personnelNos.join(', '), own })]
+      ? [t('sapBookings.personnel', { numbers: personnelNos.join(', '), own })]
       : [])
   ]
+  const label = file.sources.map((s) => fileLabel(s.file)).join(', ')
 
   return (
-    <section className={styles.file} aria-label={fileLabel(file.file)}>
-      <div className={styles.fileHead}>
-        <h2 className={styles.fileName}>{fileLabel(file.file)}</h2>
-        <span className={styles.muted}>
-          {count === 1
-            ? t('sapBookings.fileSummaryOne', { hours: fmt.hours(parsed.totalHc) })
-            : t('sapBookings.fileSummary', { count, hours: fmt.hours(parsed.totalHc) })}
-        </span>
-      </div>
+    <section className={nested ? styles.nested : styles.file} aria-label={label}>
+      {!nested && (
+        <div className={styles.fileHead}>
+          <h2 className={styles.fileName}>{label}</h2>
+          <span className={styles.muted}>
+            {count === 1
+              ? t('sapBookings.fileSummaryOne', { hours: fmt.hours(totalHc) })
+              : t('sapBookings.fileSummary', { count, hours: fmt.hours(totalHc) })}
+          </span>
+        </div>
+      )}
+      {nested && <p className={styles.muted}>{t('sapBookingsMany.sources', { files: label })}</p>}
       {count === 0 && <Banner tone="warning">{t('sapBookings.nothingRecognised')}</Banner>}
       <dl className={excel.summary}>
         <SapBookingsPeriod
-          index={index}
-          input={input}
+          indices={file.sources.map((s) => s.index)}
+          input={members[0]}
           overlapsWith={file.overlapsWith}
           fileLabel={fileLabel}
         />
@@ -70,7 +95,7 @@ export function SapBookingsFile({ index, file, input, fileLabel }: Props) {
             <SapBookingsUnknown unknown={file.unknown} />
           </SummaryRow>
         )}
-        {file.period && <ExistingRow index={index} file={file} period={file.period} />}
+        {file.period && <ExistingRow file={file} period={file.period} showMode={showMode} />}
         {notes.length > 0 && (
           <SummaryRow label={t('sapBookings.rows.notes')}>
             <ul className={styles.notes}>
@@ -81,22 +106,19 @@ export function SapBookingsFile({ index, file, input, fileLabel }: Props) {
           </SummaryRow>
         )}
       </dl>
-      <SapBookingsTable
-        file={file}
-        label={t('sapBookings.tableLabel', { file: fileLabel(file.file) })}
-      />
+      <SapBookingsTable file={file} label={t('sapBookings.tableLabel', { file: label })} />
     </section>
   )
 }
 
 function ExistingRow({
-  index,
   file,
-  period
+  period,
+  showMode
 }: {
-  index: number
   file: SapFilePlan
   period: SapPeriod
+  showMode: boolean
 }) {
   const t = useT()
   const fmt = useFormat()
@@ -123,16 +145,18 @@ function ExistingRow({
           : t('sapBookings.kept')
       }
       extra={
-        <SegmentedControl
-          size="sm"
-          aria-label={t('sapBookings.modeLabel')}
-          value={file.mode}
-          onChange={(mode) => updateSapBookingsFile(index, { mode })}
-          options={[
-            { value: 'replace', label: t('sapBookings.modes.replace') },
-            { value: 'keep', label: t('sapBookings.modes.keep') }
-          ]}
-        />
+        showMode && (
+          <SegmentedControl
+            size="sm"
+            aria-label={t('sapBookings.modeLabel')}
+            value={file.mode}
+            onChange={setSapModeAll}
+            options={[
+              { value: 'replace', label: t('sapBookings.modes.replace') },
+              { value: 'keep', label: t('sapBookings.modes.keep') }
+            ]}
+          />
+        )
       }
     >
       {sentence('sapBookings.existingValue')}

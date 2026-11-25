@@ -60,6 +60,35 @@
   grid-area: badge;
 }
 
+/* "Document 123456789" under the period name. */
+.periodDocument {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+/* The document number line of an expanded entry. */
+.documentNo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  margin: 0 var(--space-3) var(--space-1) var(--space-10);
+  font-size: var(--text-sm);
+}
+
+.documentNoValue {
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
+.documentNoInput {
+  width: 14rem;
+}
+
 .marked {
   grid-area: marked;
   color: var(--color-text-muted);

@@ -1,3 +1,4 @@
+import { cleanDocumentNo } from '@shared/booking'
 import { austrianHolidays, ensureHolidayYear } from '@shared/calendar'
 import type { Adjustment, AppData, BookingRecord, Hc, Holiday, IsoDate } from '@shared/types'
 import { newId } from '@shared/util'
@@ -146,6 +147,25 @@ export function addBookingRecord(record: BookingRecord): boolean {
   return commit('markBooked', (data) => {
     if (data.bookings.records.some((r) => r.id === record.id)) return data
     return { ...data, bookings: { ...data.bookings, records: [...data.bookings.records, record] } }
+  })
+}
+
+/**
+ * Sets (or with an empty text removes) the SAP document number of a booking
+ * record. Returns false when the record is unknown or nothing changed.
+ */
+export function setBookingDocumentNo(id: string, documentNo: string): boolean {
+  const value = cleanDocumentNo(documentNo)
+  return commit('editDocumentNo', (data) => {
+    const records = data.bookings.records
+    const record = records.find((r) => r.id === id)
+    if (!record || record.documentNo === value) return data
+    const next: BookingRecord = { ...record, documentNo: value }
+    if (value === undefined) delete next.documentNo
+    return {
+      ...data,
+      bookings: { ...data.bookings, records: records.map((r) => (r.id === id ? next : r)) }
+    }
   })
 }
 

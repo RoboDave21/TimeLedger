@@ -1,6 +1,7 @@
 import { fullReceiver } from '../projects/targets'
 import type { BookingLine, Category, Hc, Project, Settings, SubPosition } from '../types'
 import { bookingText } from './text'
+import { projectName } from '../projects/names'
 
 /**
  * One row of the SAP booking table for a project or one of its sub-positions:
@@ -20,7 +21,7 @@ export function bookingLine(
   return {
     projectId: project.id,
     ...(sub ? { subPositionId: sub.id, subPositionName: sub.name } : {}),
-    name: project.name,
+    name: projectName(project),
     sendingCostCenter: profile.costCenter,
     activityType: profile.activityType,
     receiver: fullReceiver(project, sub),

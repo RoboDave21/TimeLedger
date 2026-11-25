@@ -319,7 +319,8 @@ the day".
 The same for every place that opens a file: Check (SAP time statement, one `.txt`),
 Import > SAP-Zeitnachweise (many statements of old years, `.txt`, at most 400:
 `docs/features/sap-old-years-import.md`), Import > SAP-Buchungen and Import >
-Projektliste (one or more `.txt` / `.xls`, at most 20), Import > Alte
+Projektliste (one or more `.txt` / `.xls`, at most 400 - SAP bookings of old years come
+as one file per calendar week, `MAX_TEXT_FILES`), Import > Alte
 Excel-Arbeitsmappe (one `.xlsx` / `.xlsm`). GFOS is pasted, not a
 file, so it takes no drop.
 

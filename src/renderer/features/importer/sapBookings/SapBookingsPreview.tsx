@@ -1,17 +1,25 @@
 /**
- * Preview of the read SAP bookings files: one block per file (period, receivers
- * without a project, hours already entered, the spread over the weeks), then
- * "Mark as booked in SAP" and one button that takes everything over. Planned
- * on the current data, exactly like the take-over does (@shared/importers).
+ * Preview of the read SAP bookings files. One file: its block (period,
+ * receivers without a project, hours already entered, the spread over the
+ * weeks). More files: first the choices for all files (unknown receivers,
+ * replace / keep), then one block per period for up to three periods, or
+ * the compact list (one row per period, expandable) for more - old years
+ * come as one file per calendar week. Files of the same period add up.
+ * Then "Mark as booked in SAP" and one button that takes everything over.
+ * Planned on the current data, exactly like the take-over does
+ * (@shared/importers).
  */
 import { useMemo } from 'react'
 import { planSapBookings, type SapBookingsInput } from '@shared/importers'
 import { useAppStore } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { Button, Checkbox } from '@renderer/ui'
+import { showCompactList } from '../logic/sapBookingsMany'
 import { setSapMarkBooked, type SapBookingsState } from '../state/sapBookingsUi'
 import { useSapBookingsCommands } from '../useSapBookingsCommands'
+import { SapBookingsChoices } from './SapBookingsChoices'
 import { SapBookingsFile } from './SapBookingsFile'
+import { SapBookingsPeriodList } from './SapBookingsPeriodList'
 import excel from '../excel/Excel.module.css'
 import styles from './SapBookings.module.css'
 
@@ -29,6 +37,7 @@ export function SapBookingsPreview({ state }: { state: Ready }) {
   )
   const plan = useMemo(() => planSapBookings(data, input, today), [data, input, today])
   const fileLabel = (file: string) => file || t('sapBookings.pasted')
+  const several = state.files.length > 1
 
   return (
     <section className={excel.flow} aria-label={t('sapBookings.title')}>
@@ -40,15 +49,20 @@ export function SapBookingsPreview({ state }: { state: Ready }) {
           {t('sapBookings.cancel')}
         </Button>
       </header>
-      {plan.files.map((file, i) => (
-        <SapBookingsFile
-          key={i}
-          index={i}
-          file={file}
-          input={state.files[i]}
-          fileLabel={fileLabel}
-        />
-      ))}
+      {several && <SapBookingsChoices plan={plan} files={state.files} />}
+      {showCompactList(plan) ? (
+        <SapBookingsPeriodList plan={plan} inputs={state.files} fileLabel={fileLabel} />
+      ) : (
+        plan.files.map((file) => (
+          <SapBookingsFile
+            key={file.sources[0].index}
+            file={file}
+            inputs={state.files}
+            showMode={!several}
+            fileLabel={fileLabel}
+          />
+        ))
+      )}
       <div className={excel.footer}>
         <Checkbox
           checked={state.markBooked}

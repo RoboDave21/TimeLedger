@@ -21,7 +21,8 @@ import type { SapProjectChanges, SapTarget, SapUnknownChoice, SapUnknownProject 
  *   "AG..." when SAP writes it so now (and vice versa) - unless it has hours
  *   after that file's period, which were booked with its current spelling;
  * - an archived project becomes active;
- * - unknown receivers become new projects (or are skipped, the user's choice).
+ * - unknown receivers become new projects - with only their number unless the
+ *   user types a name - or are skipped (the user's choice).
  */
 
 export interface SapReceiverSeen {
@@ -151,7 +152,7 @@ export function matchReceivers(
         key,
         receiver,
         projectKey: u.key,
-        projectName: u.choice.name.trim() || u.code,
+        projectName: u.choice.name.trim(),
         newProject: true,
         newSubPosition: parts.ending !== '',
         activates: false,
