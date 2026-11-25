@@ -79,7 +79,9 @@ runs the installed app (0.3.0). Its data folder is the default
 `%APPDATA%\TimeLedger\data` (no `config.json` pointer); `Documents\TimeLedger` is an
 older, unused copy. The desktop test shortcut keeps its own copy in `.dev-data`.
 Verified in the installed app: the check and automatic **installer** updates
-(0.2.2 -> 0.2.3, 0.2.3 -> 0.3.0). Committed 2026-11-24, not yet released: **every
+(0.2.2 -> 0.2.3, 0.2.3 -> 0.3.0). **0.4.0 released 2026-11-25** (first with the
+new rule; also old years from SAP statements, drop files) - not yet confirmed in
+the installed app (0.3.1 never confirmed either): **every
 release carries the installer and is "latest"**; the app compares its program
 fingerprint (`out/installer-hash.txt`) with the newest release's and downloads the
 installer only when it differs, otherwise only screen files (`needsHash`). 0.3.x
