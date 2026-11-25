@@ -200,6 +200,34 @@ the converted sub-positions, set his default sub-positions in Settings, import t
 lists, then GFOS / SAP statements / SAP bookings for 2023-2026.
 Not tested by anyone: the real Electron file dialogs of both new imports.
 
+### 6. Old years from SAP time statements (owner asked 2026-11-25, not planned yet)
+
+The owner put three folders into `private/`: `SAP_Zeitnachweis/` (monthly time
+statements 10/2017 - 10/2026, a few months missing, one file with several months),
+`GFOS_Stunden/` (one paste, about the last 12 months - GFOS goes back no further),
+`SAP_gebuchte_Stunden/` (booked hours, only a few months of 2026). For old years
+only the SAP statements exist, and they **hold the stampings**, so they can fill the
+ledger. Findings from running the existing parser read-only (counts only):
+- Files up to 10/2025 write the period as `01.10.2025 - 31.10.2025` (with a dash);
+  the parser expects no dash and reads **no period at all** from them. With the dash
+  accepted, all months parse.
+- Up to about 03/2019 an older column layout (`Rahmz`, no `Ist.o.pRZ`, no `KuStd.`):
+  the column mapping must be checked; no frame-cut value there.
+- **Short-time work 2020** ("Kurzarbeit"): target stays 8,50 / 4,50; such days are
+  printed as `<weekday> MA nicht anwesend`, credited 0 and the target taken off
+  flextime (like a flextime day). The parser takes every "... nicht anwesend" for a
+  public holiday - wrong for these. A `KUA Kurzarbeit 1,00` line (01.04.2020 -
+  31.12.9999) under transfers is not an hours transfer. A `KUA STD.` total exists.
+- Flextime balance jumps between months (end of one month != start of the next):
+  monthly payouts in later years, a reset to 40,00 h in some Aprils.
+- Unknown labels: business trip (`Dienstreis`, `DR`), `Passive RZ`, `Seminar/Ku...`;
+  a few unreadable lines / week-sum mismatches in some months.
+Owner's questions: what happens with time SAP credits beyond the rules (after
+19:00) - should land on flextime, visible and editable like the break deduction;
+importing only SAP statements should still show every rule difference (breaks,
+before 06:45 / after 19:00, maybe stricter rules in earlier years) and whether
+flextime and vacation were booked correctly over months and years; short-time work.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
