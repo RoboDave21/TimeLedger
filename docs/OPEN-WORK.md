@@ -222,6 +222,20 @@ ledger. Findings from running the existing parser read-only (counts only):
   monthly payouts in later years, a reset to 40,00 h in some Aprils.
 - Unknown labels: business trip (`Dienstreis`, `DR`), `Passive RZ`, `Seminar/Ku...`;
   a few unreadable lines / week-sum mismatches in some months.
+Done 2026-11-25: drag & drop on Import / Prüfen and the source of a taken-over value
+("Aus SAP-Zeitnachweis übernommen"); the parser reads all old statements
+(`npm run analyze:sap`, docs/features/sap-history-analysis.md). Analysis run on his
+real files (planning chat only; aggregates): every month 10/2017 - 10/2026 reads
+except 3 missing months; **TimeLedger's current rules give SAP's credited time on
+about 99.5 % of ~2,060 stamped days in every year** - no sign of stricter earlier
+rules; the few differences are single days (SAP did not cut after 19:00 on 3 days,
+break / frame-start on a handful). Flextime: many month boundaries drop by a payout
+that SAP does **not** list as a transfer (amounts changed over the years), resets to
+40 h at the start of April in some years (not every year), small recalculations, and
+the gaps after months printed with provisional days. Vacation: the new entitlement
+arrives every September, with different amounts in some years. Short-time work: 7
+days in 2020, all taken from flextime. Business trip / passive travel / training on
+about 30 days in total.
 Owner's questions: what happens with time SAP credits beyond the rules (after
 19:00) - should land on flextime, visible and editable like the break deduction;
 importing only SAP statements should still show every rule difference (breaks,
