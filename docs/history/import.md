@@ -487,3 +487,47 @@ into Import > SAP-Buchungen. Decisions:
 - **Browser preview:** the text-file picker stays the real one; `?demoBookings` in
   the address gives fictitious weekly files instead, so the project list import can
   still be tried with real files.
+
+## 2026-11-25 - Prüfen › Gleitzeit und Urlaub (P4)
+
+- **A second tab under Prüfen**, not a block in Insights (variant A of the sketch):
+  Prüfen means "does TimeLedger agree with SAP?" - for one month (first tab) and over
+  all years (second tab). The tab follows `params.section` and Back / Forward.
+- **Which SAP figure a month end is compared with.** TimeLedger takes the payout on
+  the month's last day; SAP prints its end before a payout it does not print and the
+  next statement starts after it (and after a reset at the month change, which the
+  import books on the next month's 1st). Comparing only the printed end would flag
+  every month with an unprinted payout; comparing only the next start would flag the
+  month before every reset. So the candidates are next start, printed end and printed
+  end less the payout (the last only when SAP's next start is not the printed end),
+  and the one closest to TimeLedger's end **plus the difference carried from the
+  month before** counts. The carried part keeps a real difference from hiding behind
+  "printed end less payout" in the last month. Checked on the fictitious old years:
+  every month 2023-2025 agrees, including the reset, the missing month and the
+  junction.
+- **The sentence names where a difference arose**, not every month that differs: a
+  balance is cumulative, so one day off in July makes every later month differ. Each
+  month's step (its difference minus the last compared month's) finds the cause; all
+  differing months still get the warning tint.
+- **Reset column by note.** Corrections carry no kind; the import writes the note
+  "Zurücksetzen auf 40 h" / "Reset to 40 h" in the language shown, so both are
+  matched (`historyModel.ts` `isResetCorrection`); the shared logic takes the test as
+  a parameter and holds no user text.
+- **Vacation compared at the last month SAP has in the year**, and "Genommen" counted
+  up to that month end (the sketch said "bis heute"): otherwise vacation taken after
+  the last statement would read as a difference. Taken is derived as
+  carry-over + entitlement + corrections − rest, with rest = `vacationRemainingAt`,
+  so the row always adds up and equals Settings for a complete year.
+- **A month without statement keeps its TimeLedger figures** in the table (SAP's
+  columns say "kein Zeitnachweis"), so a year's sums still add up; the chart's line
+  has a gap there as in the sketch.
+- **Corrections open Settings at that correction**: `params.date` with the section
+  marks the corrections of that date in the list and scrolls them into view (cheap,
+  no new navigation field).
+- **The table fits 1024 px**: narrower gaps between the nine columns, headers that
+  may wrap, the correction's note at most two short lines.
+- **Demo data has SAP balances** (`demoSapBalances.ts`) so the browser preview shows
+  the tab without an import: one missing month and last month from the demo statement
+  (so the sentence, the square and "Übertrag anpassen" have something to show).
+  P3b's note "the demo has none" no longer holds; the storage round-trip test now
+  saves `sapBalances.json` too.

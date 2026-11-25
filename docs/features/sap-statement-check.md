@@ -7,6 +7,12 @@ fixed-width text file): the stampings of every day and what SAP credited. The
 TimeLedger, which clock times differ, and how the balances compare. Nothing is
 written unless the user clicks a fix; every fix is one undo step.
 
+The screen has two tabs: **SAP time statement** / **SAP-Zeitnachweis** (this
+document) and **Flextime and vacation** / **Gleitzeit und Urlaub** - TimeLedger's
+balances next to SAP's stored monthly balances over all years, see
+`flextime-vacation-history.md`. The tab follows `params.section` ('statement' /
+'history') and Back / Forward.
+
 ## In plain language
 
 1. **Choose text file...** opens a file dialog (`.txt`); in the browser preview the

@@ -66,7 +66,10 @@ the note stays a few seconds or until the next keystroke).
    switches the same list - `sections/flextime/PayoutSkips.tsx`, `setPayoutSkipped`,
    one undo step each), and the **corrections** list
    ("payouts or corrections made by HR"): date, hours with sign, note, remove; **Add
-   correction** adds today with 0 h and puts the cursor into the hours.
+   correction** adds today with 0 h and puts the cursor into the hours. A click on a
+   correction in Prüfen › Gleitzeit und Urlaub opens this section with the corrections
+   of that date marked (accent background) and scrolled into view (`params.date`; the
+   same for vacation corrections).
 5. **Vacation** - the current vacation year's account as tiles, titled "Vacation
    year 2026" (start 1 January) or "Vacation year 1 Sep 2026 – 31 Aug 2027" (Entitlement, Carry-over, Corrections
    when not 0, Taken = vacation hours up to today, Planned = vacation hours after

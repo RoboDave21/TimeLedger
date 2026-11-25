@@ -9,7 +9,8 @@ account. Days that are already in TimeLedger are never changed, only compared.
 This document describes the **logic** (`src/shared/importers/sapImport/`, pure
 TypeScript, package P3a) and **the screen** (Import > SAP-Zeitnachweise, its storing
 and undo step, package P3b; sketches in `docs/design/old-years-import/`, section 1).
-The view "Prüfen > Gleitzeit und Urlaub" follows with P4.
+The view "Prüfen > Gleitzeit und Urlaub" that compares over all years is described
+in `flextime-vacation-history.md` (P4).
 
 ## The screen (Import > SAP-Zeitnachweise)
 
@@ -72,8 +73,8 @@ files, then a preview, then one button.
    rows, months without payout), corrections, vacation (year start, carry-overs,
    corrections) and `sapBalances.json`. A toast "532 Tage aus SAP-Zeitnachweisen
    übernommen" with Rückgängig; the preview turns into a short done state with
-   "Oktober 2023 in der Stundenerfassung öffnen", "Prüfen öffnen" and "Weitere Dateien
-   auswählen". After undo the done state hides and the preview shows again (redo
+   "Oktober 2023 in der Stundenerfassung öffnen", "Gleitzeit und Urlaub prüfen" (opens
+   Prüfen › Gleitzeit und Urlaub) and "Weitere Dateien auswählen". After undo the done state hides and the preview shows again (redo
    brings it back): it is shown while the written days (or, without days, SAP's
    balances) are current or in the undo history (`sapImportInEffect`).
 4. **Prüfen** takes one statement. Several files dropped there get, after the "only

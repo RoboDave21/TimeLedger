@@ -2,6 +2,7 @@
  * The English dictionary - the source of truth for all keys. Each area lives
  * in its own file; add a text there first, then the same key in de/.
  */
+import { balanceHistory } from './balanceHistory'
 import { booking } from './booking'
 import { common } from './common'
 import { day } from './day'
@@ -48,5 +49,6 @@ export const en = {
   sapBookingsMany,
   sapCheck,
   sapImport,
+  balanceHistory,
   updates
 }

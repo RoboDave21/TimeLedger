@@ -27,3 +27,14 @@ export {
   NO_SAP_DIFFERENCES
 } from './sapDifferences'
 export type { SapDifferenceDay, SapDifferenceSummary } from './sapDifferences'
+export { flexChain, chainMonths } from './flexChain'
+export { sapMonthEnd } from './flexChainSap'
+export { vacationChain } from './vacationChain'
+export { CHAIN_TOLERANCE_HC } from './chainTypes'
+export type {
+  ChainCause,
+  FlexChain,
+  FlexChainMonth,
+  FlexChainYear,
+  VacationChainYear
+} from './chainTypes'

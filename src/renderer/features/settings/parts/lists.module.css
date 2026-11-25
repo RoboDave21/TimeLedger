@@ -29,6 +29,11 @@
   font-weight: var(--weight-medium);
 }
 
+/* A correction a link from Check pointed to. */
+.marked {
+  background: var(--color-accent-bg);
+}
+
 .listRow + .listRow {
   border-top: var(--border-hairline);
 }

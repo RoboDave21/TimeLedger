@@ -168,7 +168,7 @@ export const sapImport = {
     titleOther: 'SAP time statements taken over',
     text: 'The old years are in TimeLedger now. Ctrl+Z undoes everything in one step.',
     openTimesheet: 'Open {month} in Timesheet',
-    openCheck: 'Open Check',
+    openCheck: 'Check flextime and vacation',
     again: 'Choose more files'
   },
 

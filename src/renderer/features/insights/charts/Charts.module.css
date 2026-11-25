@@ -96,3 +96,15 @@
   height: 2px;
   border-radius: 1px;
 }
+
+.legendPoint {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid;
+  border-radius: 1px;
+}
+
+.legendCircle {
+  border-radius: 50%;
+}

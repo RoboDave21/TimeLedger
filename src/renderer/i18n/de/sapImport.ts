@@ -164,7 +164,7 @@ export const sapImport: Messages['sapImport'] = {
     titleOther: 'SAP-Zeitnachweise übernommen',
     text: 'Die alten Jahre stehen jetzt in TimeLedger. Strg+Z macht alles in einem Schritt rückgängig.',
     openTimesheet: '{month} in der Stundenerfassung öffnen',
-    openCheck: 'Prüfen öffnen',
+    openCheck: 'Gleitzeit und Urlaub prüfen',
     again: 'Weitere Dateien auswählen'
   },
 

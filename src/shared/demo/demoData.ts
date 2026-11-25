@@ -8,6 +8,7 @@ import { computeDay } from '../rules/dayComputation'
 import type { AppData, DayEntry, IsoDate } from '../types'
 import { demoAllocations } from './demoAllocations'
 import { demoDays } from './demoDays'
+import { demoSapBalances } from './demoSapBalances'
 import { addDemoWeekAllocations } from './demoWeekAllocations'
 import { DEMO_SUB_POSITION_DEFAULTS, demoProjects } from './demoProjects'
 import { createRng } from './rng'
@@ -84,6 +85,9 @@ export function createDemoData(today: IsoDate): AppData {
   const preview = buildBooking(data, lastMonth, { onlyUnbooked: false }, today)
   const createdAt = `${endOfMonth(lastMonth.range.from)}T16:00:00`
   data.bookings.records.push({ ...createBookingRecord(preview, createdAt), id: 'bkg-demo-1' })
+
+  // SAP's monthly balances, as an import of old statements would store them (Check > Flextime and vacation).
+  data.sapBalances = demoSapBalances(data, today)
 
   return data
 }

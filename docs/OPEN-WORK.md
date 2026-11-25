@@ -200,7 +200,7 @@ the converted sub-positions, set his default sub-positions in Settings, import t
 lists, then GFOS / SAP statements / SAP bookings for 2023-2026.
 Not tested by anyone: the real Electron file dialogs of both new imports.
 
-### 6. Old years from SAP time statements - approved 2026-11-25, building
+### 6. Old years from SAP time statements - built 2026-11-25 (P1-P4), owner to try with real files
 
 Sketches approved by the owner: `docs/design/old-years-import/` (index.html has the
 decisions at the end). Background: the parser reads every statement 10/2017 - 10/2026
@@ -241,6 +241,8 @@ short-time work as `'shortTime'`). P2 done 2026-11-25 (SAP mark + reasons,
 `planSapImport` / `applySapImport`, new file `sapBalances.json`; days from the old flextime start on
 are never filled - so a month added later is only compared). P3b done 2026-11-25
 (tab Import > SAP-Zeitnachweise; not yet tried with real files in the real window).
+P4 done 2026-11-25 (Prüfen > Gleitzeit und Urlaub, `src/shared/stats/balanceChain`). Next: the owner
+tries statements first, then bookings, in the real window; fix what he finds.
 
 ### 7. SAP bookings of old years (owner asked 2026-11-25) - P5 done 2026-11-25
 

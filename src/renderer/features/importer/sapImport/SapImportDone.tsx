@@ -38,7 +38,7 @@ export function SapImportDone({ done }: { done: SapStatementsImported }) {
             })}
           </Button>
         )}
-        <Button variant="secondary" onClick={() => goTo('check')}>
+        <Button variant="secondary" onClick={() => goTo('check', { section: 'history' })}>
           {t('sapImport.done.openCheck')}
         </Button>
         <Button variant="ghost" onClick={commands.restart}>

@@ -4,6 +4,7 @@
  * docs/features/languages.md (Austrian usage, "du", no "Sie").
  */
 import type { Messages } from '../types'
+import { balanceHistory } from './balanceHistory'
 import { booking } from './booking'
 import { common } from './common'
 import { day } from './day'
@@ -50,5 +51,6 @@ export const de: Messages = {
   sapBookingsMany,
   sapCheck,
   sapImport,
+  balanceHistory,
   updates
 }

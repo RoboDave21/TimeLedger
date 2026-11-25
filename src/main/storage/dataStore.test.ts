@@ -19,6 +19,7 @@ async function saveEverything(dir: string, data = createDemoData(TODAY)): Promis
   await saveDoc(dir, 'adjustments', data.adjustments)
   await saveDoc(dir, 'bookings', data.bookings)
   await saveDoc(dir, 'weekAllocations', data.weekAllocations)
+  await saveDoc(dir, 'sapBalances', data.sapBalances)
   for (const [year, days] of Object.entries(data.days)) await saveDays(dir, year, days)
 }
 

@@ -205,6 +205,11 @@ screens follow the same rules - consistency matters more than variety.
 - **No animation** (`isAnimationActive={false}`): charts never animate on a re-render,
   so `prefers-reduced-motion` needs no special case.
 - Keep chart wrappers small and in one place (colours, axes, tooltip, legend, frame).
+- **Points next to a line** (Prüfen › Gleitzeit und Urlaub): a value read from
+  elsewhere (SAP's month end) is a small outlined circle on the balance line; one that
+  differs is a square in the warning tone (`--color-warning-bg` / `-fg`). The legend
+  names both (`ChartLegend` kinds `circle` / `square`). A month without data is a gap
+  in the line with a short label, never a line drawn through it.
 
 ## Components - `@renderer/ui`
 
