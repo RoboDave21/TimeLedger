@@ -94,9 +94,12 @@ installer only when it differs, otherwise only screen files (`needsHash`). 0.3.x
 copies take the next installer once. Watch at the first such release: `update.log`
 `start: program 0.4.x (fingerprint ...)` (not "unknown") and the `installer: ...`
 decision line. **Not yet seen in the
-installed app: a small screen-files-only update** - watch the next release that only
-changes the UI (`update.log` in `%APPDATA%\TimeLedger`). A release only when the owner
-says so.
+installed app: a small screen-files-only update.** **0.4.1 released 2026-11-25**
+(layout for large screens, CSS only): its `installer-hash.txt` equals 0.4.0's
+(`ac111a7d39f9`), so a 0.4.0 install should take only `TimeLedger-Screen-0.4.1.zip`
+- the first real screen-files-only update. Ask the owner for `update.log` (in
+`%APPDATA%\TimeLedger`): expect "no installer download" and the screen files 0.4.1
+line. A release only when the owner says so.
 
 ### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
 
