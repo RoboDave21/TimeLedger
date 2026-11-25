@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Skizzen: Alte Jahre aus SAP-Zeitnachweisen</title>
+<link rel="stylesheet" href="sketch.css">
+<link rel="stylesheet" href="sketch-parts.css">
+<link rel="stylesheet" href="old-years.css">
+</head>
+<body>
+<!-- Icons (simple line drawings, like the app's) -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v11M8 10l4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 13l2 2 4-4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M8 6h7l4 4v11H8zM15 6v4h4M5 18V3h8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+</svg>
+
+<div class="page">
+<h1>Skizzen: Alte Jahre aus SAP-Zeitnachweisen</h1>
+<p class="intro">Statische Skizzen zum Anschauen - noch nichts davon ist gebaut. Alle Namen, Zeiten und Zahlen sind
+erfunden. <span class="tag">NEU</span> und die gestrichelten Rahmen sind nur Markierungen für diese Skizze, nicht Teil der App.
+Jede Skizze ist ein Bildschirm in 1280 × 800.</p>
+<p class="intro"><b>Der Gedanke in einem Satz:</b> Unter <b>Import</b> füllst du alte Jahre aus den SAP-Zeitnachweisen; für die
+Vergangenheit gilt, was SAP gerechnet hat - aber jede Stelle, an der SAP anders gerechnet hat als deine Regeln, bleibt
+sichtbar, mit dem Grund in einfachen Worten. <b>Prüfen</b> bleibt der Monatsvergleich und zeigt zusätzlich Gleitzeit und
+Urlaub über alle Jahre.</p>
+
+<!-- ======================================================= 1. Import ======================================================= -->
+<section class="sketch">
+  <h2>1 &nbsp;Import › SAP-Zeitnachweise: alte Jahre füllen</h2>
+  <p class="caption">Ein neuer Reiter neben „Zeiten aus GFOS“. Du wählst viele Dateien auf einmal (oder ziehst einen ganzen Stapel
+  auf die Karte) und siehst <b>vor</b> dem Übernehmen pro Jahr und Monat, was passiert.</p>
+
+  <div class="frame screen" id="s1-entry">
+    <aside class="side" data-on="import"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Import</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs">
+          <span class="tab">Zeiten aus GFOS</span>
+          <span class="tab on mark">SAP-Zeitnachweise<span class="tag">NEU</span></span>
+          <span class="tab">SAP-Buchungen</span>
+          <span class="tab">Projektliste</span>
+          <span class="tab">Alte Excel-Arbeitsmappe</span>
+        </div>
+        <div class="card"><div class="card-b entry">
+          <svg class="i big"><use href="#i-files"/></svg>
+          <div>
+            <div class="entry-t">Alte Jahre aus SAP-Zeitnachweisen füllen</div>
+            <div class="muted entry-x">GFOS reicht nur 12 Monate zurück. Für ältere Monate wähle die Zeitnachweise, die SAP jeden
+            Monat schickt - gern alle auf einmal. TimeLedger füllt damit leere Tage: Stempelzeiten, Abwesenheiten, Feiertage,
+            Gleitzeit und Urlaub. Tage, die schon in TimeLedger stehen, bleiben, wie sie sind - sie werden nur verglichen.</div>
+            <div class="row" style="margin-top:14px">
+              <span class="btn primary">Dateien auswählen…</span>
+              <span class="btn">Ganzen Ordner auswählen…</span>
+            </div>
+            <div class="hint2">Oder die Dateien hierher ziehen - .txt, beliebig viele. Vor dem Übernehmen siehst du eine Vorschau.</div>
+          </div>
+        </div></div>
+        <p class="small muted" style="margin-top:18px">Den Zeitnachweis des letzten Monats vergleichst du unter Prüfen. &nbsp; <b class="lnk">Prüfen öffnen</b></p>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Gleicher Aufbau wie die anderen Import-Reiter: erst Dateien, dann Vorschau, dann ein Knopf. „Ganzen Ordner auswählen“ spart
+    das Markieren von 100 Dateien.</li>
+    <li>Der Reiter steht direkt neben GFOS: beides sind <b>Zeiten</b> - GFOS für die letzten 12 Monate, SAP-Zeitnachweise für davor.</li>
+  </ul>
+
+  <div style="height:26px"></div>
+
+  <div class="frame screen" id="s2a-preview">
+    <aside class="side" data-on="import"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Import</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs">
+          <span class="tab">Zeiten aus GFOS</span><span class="tab on">SAP-Zeitnachweise</span>
+          <span class="tab">SAP-Buchungen</span><span class="tab">Projektliste</span><span class="tab">Alte Excel-Arbeitsmappe</span>
+        </div>
+        <div class="head2"><h3>112 Zeitnachweise · Okt 2017 – Okt 2026</h3><span class="sp"></span><span class="btn ghost">Andere Dateien auswählen</span></div>
+        <p class="lead"><b class="num">1.963</b> Tage werden gefüllt. <b class="num">231</b> Tage stehen schon in TimeLedger und bleiben, wie sie sind.
+        Bei <b class="num">99,3 %</b> der Tage rechnet SAP genau wie deine Regeln.</p>
+
+        <div class="card">
+          <table class="years">
+            <tr><th>Jahr</th><th>Monate</th><th class="n">Tage mit Zeiten</th><th class="n">Ganze Tage<br>abwesend</th>
+              <th class="n">Schon in<br>TimeLedger</th><th>Übersprungen</th><th>Wie deine Regeln rechnen</th></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2017</td><td><span class="ms"><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="f"></i><i class="f"></i><i class="f"></i></span> <span class="small muted">ab Okt</span></td>
+              <td class="n">58</td><td class="n">9</td><td class="n muted">–</td><td class="muted">–</td><td>alle gleich</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2018</td><td><span class="ms"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+              <td class="n">209</td><td class="n">38</td><td class="n muted">–</td><td class="muted">–</td><td>2 Tage anders <span class="lnk">zeigen</span></td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2019</td><td><span class="ms"><i class="f"></i><i class="m"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+              <td class="n">192</td><td class="n">34</td><td class="n muted">–</td><td>Februar fehlt</td><td>3 Tage anders <span class="lnk">zeigen</span></td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2020</td><td><span class="ms"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+              <td class="n">196</td><td class="n">41</td><td class="n muted">–</td><td class="muted">–</td><td>1 Tag anders <span class="lnk">zeigen</span></td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2021</td><td><span class="ms"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="p"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+              <td class="n">205</td><td class="n">37</td><td class="n muted">–</td><td>4 vorläufige Tage</td><td>1 Tag anders <span class="lnk">zeigen</span></td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2022</td><td><span class="ms"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+              <td class="n">211</td><td class="n">36</td><td class="n muted">–</td><td class="muted">–</td><td>2 Tage anders <span class="lnk">zeigen</span></td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2023</td><td><span class="ms"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+              <td class="n">208</td><td class="n">39</td><td class="n muted">–</td><td class="muted">–</td><td>alle gleich</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2024</td><td><span class="ms"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="p"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></td>
+              <td class="n">210</td><td class="n">37</td><td class="n muted">–</td><td>5 vorläufige Tage</td><td>2 Tage anders <span class="lnk">zeigen</span></td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2025</td><td><span class="ms"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="t"></i><i class="t"></i></span></td>
+              <td class="n">172</td><td class="n">31</td><td class="n">41</td><td class="muted">–</td><td>alle gleich</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2026</td><td><span class="ms"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="n"></i><i class="n"></i></span> <span class="small muted">bis Okt</span></td>
+              <td class="n muted">–</td><td class="n muted">–</td><td class="n">190</td><td class="muted">–</td><td>verglichen: 2 Tage anders <span class="lnk">in Prüfen ansehen</span></td></tr>
+            <tr class="tot"><td class="y">Zusammen</td><td></td><td class="n">1.661</td><td class="n">302</td><td class="n">231</td><td>9 Tage, 1 Monat</td><td>99,3 % gleich · 11 Tage anders</td></tr>
+          </table>
+        </div>
+        <div class="legend" style="margin-top:10px">
+          <span><span class="ms"><i class="f"></i></span>wird gefüllt</span>
+          <span><span class="ms"><i class="t"></i></span>schon in TimeLedger - bleibt, wird nur verglichen</span>
+          <span><span class="ms"><i class="p"></i></span>mit vorläufigen Tagen (übersprungen)</span>
+          <span><span class="ms"><i class="m"></i></span>kein Zeitnachweis</span>
+        </div>
+        <div class="footer">
+          <span class="muted">Ein Schritt - mit Strg+Z rückgängig. Tage, die schon in TimeLedger stehen, werden nie überschrieben.</span>
+          <span class="sp"></span><span class="btn primary">1.963 Tage übernehmen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Eine Zeile pro Jahr</b>, und daneben ein kleiner Streifen mit den 12 Monaten: auf einen Blick, welche Monate gefüllt
+    werden, welche schon da sind und wo ein Zeitnachweis fehlt. Jede Form hat auch einen Text (Legende, Tooltip, Spalte „Übersprungen“).</li>
+    <li>„Wie deine Regeln rechnen“ zählt die Tage, an denen SAP anders angerechnet hat. Diese Tage bekommen später SAPs Wert und
+    eine sichtbare Markierung (Skizze 2). „zeigen“ klappt die Liste mit dem Grund je Tag auf.</li>
+    <li>Ein Klick auf ein Jahr klappt seine Monate auf (nächste Skizze).</li>
+  </ul>
+
+  <div style="height:26px"></div>
+
+  <div class="frame screen" id="s2b-preview-year">
+    <aside class="side" data-on="import"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Import</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="step-label">Weiter unten in der Vorschau: 2019 aufgeklappt, dann „Was sonst passiert“</div>
+        <div class="card">
+          <table class="years">
+            <tr><th>Monat</th><th class="n">Tage mit Zeiten</th><th class="n">Ganze Tage abwesend</th><th>Wie deine Regeln rechnen</th><th>Gleitzeit am Monatswechsel</th></tr>
+            <tr class="open"><td class="y"><span class="chev"><svg class="i sm"><use href="#i-down"/></svg></span>2019</td><td class="n"><b>192</b></td><td class="n"><b>34</b></td><td>3 Tage anders</td><td class="muted">11 Auszahlungen · 1 × auf 40 h · 1 Lücke</td></tr>
+            <tr class="sub"><td class="y">Januar</td><td class="n">22</td><td class="n">2</td><td class="muted">alle gleich</td><td>Auszahlung 20 h</td></tr>
+            <tr class="sub dim"><td class="y">Februar</td><td colspan="4"><i>Kein Zeitnachweis - die Tage bleiben leer. Was SAP im Februar gerechnet hat, kommt als eine Korrektur „Februar fehlt“ in den März.</i></td></tr>
+            <tr class="sub"><td class="y">März</td><td class="n">19</td><td class="n">2</td><td>1 Tag anders <span class="why-cell">· nach 19:00 nicht gestrichen</span></td><td>Auszahlung 20 h · Februar fehlt +3,10 h</td></tr>
+            <tr class="sub"><td class="y">April</td><td class="n">17</td><td class="n">3</td><td class="muted">alle gleich</td><td>Auszahlung 20 h · Zurücksetzen auf 40 h −8,20 h</td></tr>
+            <tr class="sub"><td class="y">Mai</td><td class="n">17</td><td class="n">3</td><td>1 Tag anders <span class="why-cell">· Pause anders abgezogen</span></td><td>Auszahlung 20 h</td></tr>
+            <tr class="sub"><td class="y">Juni</td><td class="n">15</td><td class="n">4</td><td class="muted">alle gleich</td><td>Auszahlung 20 h</td></tr>
+            <tr class="sub"><td class="y">Juli</td><td class="n">19</td><td class="n">4</td><td class="muted">alle gleich</td><td>Auszahlung 20 h</td></tr>
+            <tr class="sub"><td class="y">August</td><td class="n">10</td><td class="n">10</td><td class="muted">alle gleich</td><td>Auszahlung 20 h</td></tr>
+            <tr class="sub"><td class="y">September</td><td class="n">18</td><td class="n">2</td><td>1 Tag anders <span class="why-cell">· vor 06:45 nicht gestrichen</span></td><td>Auszahlung 20 h · Urlaubsanspruch 212,50 h</td></tr>
+            <tr class="sub"><td class="y">Oktober – Dezember</td><td class="n">55</td><td class="n">4</td><td class="muted">alle gleich</td><td>je Auszahlung 20 h</td></tr>
+          </table>
+        </div>
+
+        <div class="card kv wide" style="margin-top:14px">
+          <div class="k">Arten der Tage</div>
+          <div class="v">Büro, Homeoffice, Arztbesuch wie bei SAP · <b>34</b> Tage Dienstreise oder Passive Reisezeit · Schulung 9 Tage · Kurzarbeit 6 Tage
+            <div class="sub">Abwesenheiten: Urlaub 186 · Krank 29 · Zeitausgleich 72 Tage. Feiertage so, wie SAP sie hat.</div></div>
+          <div class="k">Gleitzeit</div>
+          <div class="v">Startet am <b>1. Okt 2017</b> mit SAPs Stand <b class="num">+12,40 h</b> <span class="muted">(bisher 1. Nov 2025, +58,30 h)</span>
+            <div class="sub">Wo SAP einen Monat anders beginnt, als der vorige endete, entsteht eine Korrektur mit Grund:
+              100 × Auszahlung laut SAP (15, 20, 25 oder 10 h) · 3 × Zurücksetzen auf 40 h · 4 × Nachberechnung · 1 × Monat fehlt</div></div>
+          <div class="k">Urlaub</div>
+          <div class="v">Urlaubsjahr beginnt am <b>1. September</b> - wie bei SAP. Anspruch und Übertrag je Urlaubsjahr laut SAP.
+            <div class="sub">2020/21 war der Anspruch 200,00 h statt 212,50 h.</div></div>
+          <div class="k">Übersprungen</div>
+          <div class="v"><b>9</b> vorläufige Tage (in SAP noch geplant, nicht endgültig) · Februar 2019 fehlt
+            <div class="sub">3 Monate stehen in zwei Dateien - der spätere Ausdruck zählt.</div></div>
+        </div>
+        <div class="footer">
+          <span class="muted">Ein Schritt - mit Strg+Z rückgängig.</span>
+          <span class="sp"></span><span class="btn primary">1.963 Tage übernehmen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Pro Monat steht in einfachen Worten, was am Monatswechsel mit der Gleitzeit passiert: Auszahlung, Zurücksetzen auf 40 h,
+    Nachberechnung, Lücke. Das ist dieselbe Kette, die du nachher unter Prüfen › Gleitzeit und Urlaub siehst (Skizze 4).</li>
+    <li>Der Gleitzeit-Startwert rückt auf den ersten Zeitnachweis. Dein heutiger Stand ändert sich dadurch nicht - die Kette
+    endet genau dort, wo SAP endet.</li>
+  </ul>
+</section>
+
+<!-- ======================================================= 2. SAP gilt, sichtbar ======================================================= -->
+<section class="sketch">
+  <h2>2 &nbsp;SAP gilt für die Vergangenheit - aber du siehst, wo SAP anders gerechnet hat</h2>
+  <p class="caption">Beispiel März 2019: Am Montag hat SAP nach 19:00 nicht gestrichen (+0,40 h), am Donnerstag 30 min Pause
+  abgezogen statt 15 min (−0,25 h). Beide Tage haben SAPs Wert - und ein kleines Zeichen <span class="sapmark lg">SAP</span>.</p>
+
+  <div class="frame screen" id="s3a-timesheet">
+    <aside class="side" data-on="timesheet"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Stundenerfassung</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="split">
+        <div class="content" style="padding-top:12px">
+          <div class="monthhead"><h3>März 2019</h3><span class="small muted">KW 9 – 13</span></div>
+          <div class="wkline"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 10</b><span class="muted small">4. – 8. Mär</span><span class="bar"><i style="width:93%;background:linear-gradient(90deg,var(--p-teal) 0 60%,var(--p-orange) 60%)"></i></span><span class="fig"><b>41,6</b> h</span><span class="fig pos">+3,1</span></div>
+          <div class="weekcard">
+            <div class="wh"><span class="chev"><svg class="i sm"><use href="#i-down"/></svg></span><b>KW 11</b><span class="muted small">11. – 15. Mär</span><span class="sp"></span><svg class="i" style="color:var(--color-text-muted)"><use href="#i-dots"/></svg></div>
+            <table class="grid" id="g11">
+              <tr class="hd"><td class="lab"></td>
+                <td class="dh sel-h"><span class="sapmark mark">SAP</span>Mo 11.</td><td class="dh"><svg class="i rulemark"><use href="#i-cup"/></svg>Di 12.</td><td class="dh">Mi 13.</td><td class="dh"><span class="sapmark">SAP</span>Do 14.</td><td class="dh">Fr 15.</td>
+                <td class="dh ww">Ganze<br>Woche</td><td class="dh tot">Summe</td></tr>
+              <tr class="hd"><td class="lab">Ist</td><td class="big">11,93</td><td class="big">8,73</td><td class="big">8,5</td><td class="big">8,72</td><td class="big">5,15</td><td></td><td class="big tot" style="color:var(--color-text)">43,03</td></tr>
+              <tr class="hd"><td class="lab">Überstunden</td><td class="pos">+3,43</td><td class="pos">+0,23</td><td></td><td class="pos">+0,22</td><td class="pos">+0,65</td><td></td><td class="tot pos">+4,53</td></tr>
+              <tr class="hd last"><td class="lab">Auf Projekten</td><td><span class="mb2"><i style="width:96%"></i></span></td><td><span class="mb2"><i style="width:97%"></i></span></td><td><span class="mb2"><i style="width:94%"></i></span></td><td><span class="mb2"><i style="width:97%"></i></span></td><td><span class="mb2"><i style="width:97%"></i></span></td><td></td><td class="tot">96 %</td></tr>
+              <tr class="pr"><td class="lab"><span class="pl"><span class="dot" style="background:var(--p-orange)"></span>Pumpstation Süd</span></td><td>6</td><td>4</td><td></td><td>4,5</td><td>2</td><td class="ww"></td><td class="tot">16,5</td></tr>
+              <tr class="pr"><td class="lab"><span class="pl"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord</span></td><td>4,5</td><td>4</td><td>8</td><td>3,5</td><td>3</td><td class="ww"></td><td class="tot">23</td></tr>
+              <tr class="pr"><td class="lab"><span class="pl"><span class="dot" style="background:var(--p-grey)"></span>Meetings</span></td><td>1</td><td>0,5</td><td></td><td>0,5</td><td></td><td class="ww"></td><td class="tot">2</td></tr>
+              <tr class="rest"><td class="lab">Rest, bleibt auf Kostenstelle</td><td>0,43</td><td>0,23</td><td>0,5</td><td>0,22</td><td>0,15</td><td></td><td class="tot">1,53</td></tr>
+            </table>
+            <div class="addrow"><span class="btn ghost sm"><svg class="i sm"><use href="#i-plus"/></svg>Projekt hinzufügen</span></div>
+          </div>
+          <div class="wkline" style="margin-top:8px"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 12</b><span class="muted small">18. – 22. Mär</span><span class="bar"><i style="width:95%;background:linear-gradient(90deg,var(--p-teal) 0 70%,var(--p-orange) 70%)"></i></span><span class="fig"><b>40,2</b> h</span><span class="fig pos">+1,7</span></div>
+          <div class="wkline"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 13</b><span class="muted small">25. – 29. Mär</span><span class="bar"><i style="width:90%;background:var(--p-teal)"></i></span><span class="fig"><b>39,1</b> h</span><span class="fig pos">+0,6</span></div>
+        </div>
+
+        <div class="dp">
+          <div class="dp-h">
+            <div class="dp-t">Montag, 11. März 2019<span class="sp"></span><span class="ib"><svg class="i sm"><use href="#i-chevl"/></svg></span><span class="ib"><svg class="i sm"><use href="#i-chev"/></svg></span><span class="ib"><svg class="i sm"><use href="#i-x"/></svg></span></div>
+            <div class="dp-sub">KW 11</div>
+          </div>
+          <div class="dp-b">
+            <div class="dp-s"><div class="h4">Was war an diesem Tag?</div>
+              <span class="seg"><span class="on">Gearbeitet</span><span>Urlaub</span><span>Krank</span><span>Zeitausgleich</span></span></div>
+            <div class="dp-s"><div class="h4">Zeiten</div>
+              <div class="ivl"><span class="input">06:58</span><span class="dash">–</span><span class="input">12:01</span><span class="input select">Büro</span><span class="input note">Notiz</span><span class="x">×</span></div>
+              <div class="ivl"><span class="input">12:31</span><span class="dash">–</span><span class="input">19:24</span><span class="input select">Büro</span><span class="input note">Notiz</span><span class="x">×</span></div>
+            </div>
+            <div class="dp-s"><div class="h4">Ergebnis</div>
+              <div class="res">
+                <div class="rl"><span class="l">Gestempelt</span><span class="v">11 h 56 min</span></div>
+                <div class="rl ded"><span class="l">Außerhalb der Rahmenzeit</span><span class="v">− 24 min</span></div>
+                <div class="rl sum" style="font-weight:400"><span class="l" style="color:var(--color-text-muted)">Nach deinen Regeln</span><span class="v struck-no">11,53 h</span></div>
+                <div class="rl taken mark"><span class="l"><span class="sapmark">SAP</span>Aus SAP-Zeitnachweis übernommen</span><span class="v">11,93 h</span>
+                  <span class="s left" style="color:var(--color-text-muted);font-size:12px;margin-top:1px">SAP hat nach 19:00 nicht gestrichen: <span class="pos">+0,40 h</span> · <span class="lnk">zurücksetzen</span></span></div>
+                <div class="rl sum"><span class="l">Ist</span><span class="v">11,93 h</span></div>
+                <div class="rl ded"><span class="l">Soll</span><span class="v">− 8,50 h</span></div>
+                <div class="rl sum"><span class="l">Überstunden</span><span class="v pos">+3,43 h</span></div>
+              </div>
+              <ul class="notes">
+                <li>Pause von 30 min - nichts abgezogen</li>
+                <li>Erledigt: Wert aus dem SAP-Zeitnachweis - zählt nicht als gestrichene Zeit</li>
+              </ul>
+              <div class="res" style="margin-top:10px">
+                <div class="rl"><span class="l">Projekten zugewiesen</span><span class="v">11,50 h</span></div>
+                <div class="rl"><span class="l">Rest, bleibt auf Kostenstelle</span><span class="v muted">0,43 h</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tip" style="left:540px;top:232px;width:300px">
+      <b>Donnerstag, 14. März 2019</b><br>
+      Gestempelt 9 h 13 min (07:12–12:10, 12:25–16:40)
+      <hr>
+      <div class="tl"><span>Nach deinen Regeln</span><span>8,97 h</span></div>
+      <div class="tl"><span><b>Aus SAP-Zeitnachweis</b></span><span><b>8,72 h</b></span></div>
+      SAP hat 30 min Pause abgezogen, die Regeln nur 15 min: −0,25 h
+      <hr>
+      Soll 8,50 h · Überstunden +0,22
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Im Wochenraster:</b> das kleine <span class="sapmark">SAP</span> sitzt dort, wo heute schon die Tasse (Pause abgezogen) oder
+    die Uhr (gestrichene Zeit) steht - es ersetzt sie an diesem Tag, denn der SAP-Wert gilt. Ruhig, grau, keine Warnfarbe: es ist
+    eine Information, kein Fehler. Der Tooltip sagt Regeln, SAP und den Grund.</li>
+    <li><b>Im Tag:</b> Der Ergebnisblock rechnet wie bisher; nach „Nach deinen Regeln 11,53 h“ kommt die Zeile
+    „Aus SAP-Zeitnachweis übernommen 11,93 h“ mit <b>zurücksetzen</b> - und direkt darunter der Grund in einem Satz:
+    „SAP hat nach 19:00 nicht gestrichen: +0,40 h“. So liest sich der Tag von oben nach unten wie eine Rechnung.</li>
+    <li>Die Gründe kommen aus demselben Abgleich wie in der Verlaufsanalyse: nach 19:00 / vor 06:45 nicht (oder anders) gestrichen,
+    Pause anders abgezogen, Kernzeitverletzung. Passt keine Regel: „SAP hat 0,25 h mehr angerechnet - der Grund ist nicht erkennbar“.</li>
+  </ul>
+
+  <div class="thumbs">
+    <div>
+      <div class="thumb tall"><div class="frame screen" id="s3b-variant-columns">
+        <aside class="side" data-on="timesheet"></aside>
+        <div class="main">
+          <div class="top"><span class="title">Stundenerfassung</span><span class="sp"></span><span class="chips"></span></div>
+          <div class="split">
+            <div class="content" style="padding-top:12px">
+              <div class="monthhead"><h3>März 2019</h3><span class="small muted">KW 9 – 13</span></div>
+              <div class="weekcard"><div class="wh"><span class="chev"><svg class="i sm"><use href="#i-down"/></svg></span><b>KW 11</b><span class="muted small">11. – 15. Mär</span></div>
+                <table class="grid g-small">
+                  <tr class="hd"><td class="lab"></td><td class="dh"><span class="sapmark">SAP</span>Mo 11.</td><td class="dh">Di 12.</td><td class="dh">Mi 13.</td><td class="dh"><span class="sapmark">SAP</span>Do 14.</td><td class="dh">Fr 15.</td><td class="dh tot">Summe</td></tr>
+                  <tr class="hd last"><td class="lab">Ist</td><td class="big">11,93</td><td class="big">8,73</td><td class="big">8,5</td><td class="big">8,72</td><td class="big">5,15</td><td class="big tot">43,03</td></tr>
+                </table></div>
+            </div>
+            <div class="dp">
+              <div class="dp-h"><div class="dp-t">Montag, 11. März 2019<span class="sp"></span><span class="ib"><svg class="i sm"><use href="#i-x"/></svg></span></div><div class="dp-sub">KW 11</div></div>
+              <div class="dp-b">
+                <div class="dp-s"><div class="h4">Zeiten</div>
+                  <div class="ivl"><span class="input">06:58</span><span class="dash">–</span><span class="input">12:01</span><span class="input select">Büro</span><span class="input note">Notiz</span><span class="x">×</span></div>
+                  <div class="ivl"><span class="input">12:31</span><span class="dash">–</span><span class="input">19:24</span><span class="input select">Büro</span><span class="input note">Notiz</span><span class="x">×</span></div></div>
+                <div class="dp-s"><div class="h4">Ergebnis</div>
+                  <div class="res2">
+                    <div class="hd l"></div><div class="hd">Deine Regeln</div><div class="hd">SAP</div>
+                    <div class="l">Gestempelt</div><div class="n">11 h 56 min</div><div class="n">11 h 56 min</div>
+                    <div class="l">Außerhalb der Rahmenzeit</div><div class="n m">− 24 min</div><div class="n diff">0 min</div>
+                    <div class="l">Pause</div><div class="n m">–</div><div class="n m">–</div>
+                    <div class="l sum">Ist</div><div class="n sum m">11,53 h</div><div class="n sum">11,93 h<span class="gilt">gilt</span></div>
+                    <div class="l">Soll</div><div class="n m"></div><div class="n m">− 8,50 h</div>
+                    <div class="l sum">Überstunden</div><div class="n sum"></div><div class="n sum pos">+3,43 h</div>
+                  </div>
+                  <div class="small muted" style="margin-top:10px">Der SAP-Wert gilt. <span class="lnk">Auf deine Regeln zurücksetzen (11,53 h)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="thumb-cap"><span class="variant">Variante B</span>Zwei Spalten „Deine Regeln | SAP“ im Ergebnis. Zeigt Zeile für Zeile,
+      wo SAP anders war - aber nur bei Zeitnachweisen ab etwa April 2019 (ältere haben die nötige Spalte nicht), und der Block wird
+      breiter und unruhiger.</div>
+    </div>
+    <div>
+      <div class="thumb-cap" style="margin-top:0;max-width:600px"><span class="variant rec">Empfehlung: Variante A</span> (oben):
+      eine Zeile mehr und ein Satz, sonst bleibt der Ergebnisblock, wie du ihn kennst. Funktioniert für alle Jahre gleich, auch wenn
+      SAP nur die angerechnete Zeit nennt.</div>
+    </div>
+  </div>
+
+  <div style="height:26px"></div>
+
+  <div class="frame screen" id="s3c-sap-days">
+    <aside class="side" data-on="timesheet"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Stundenerfassung</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content" style="display:flex;gap:16px;padding-top:12px">
+        <div style="flex:1;min-width:0">
+          <div class="monthhead"><h3>März 2019</h3><span class="small muted">KW 9 – 13</span></div>
+          <div class="wkline"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 9</b><span class="muted small">1. Mär</span><span class="bar"><i style="width:90%;background:var(--p-teal)"></i></span><span class="fig"><b>5,2</b> h</span><span class="fig pos">+0,7</span></div>
+          <div class="wkline"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 10</b><span class="muted small">4. – 8. Mär</span><span class="bar"><i style="width:93%;background:linear-gradient(90deg,var(--p-teal) 0 60%,var(--p-orange) 60%)"></i></span><span class="fig"><b>41,6</b> h</span><span class="fig pos">+3,1</span></div>
+          <div class="wkline"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 11</b><span class="muted small">11. – 15. Mär</span><span class="bar"><i style="width:96%;background:linear-gradient(90deg,var(--p-orange) 0 38%,var(--p-teal) 38% 92%,var(--p-grey) 92%)"></i></span><span class="fig"><b>43,03</b> h</span><span class="fig pos">+4,53</span></div>
+          <div class="wkline"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 12</b><span class="muted small">18. – 22. Mär</span><span class="bar"><i style="width:95%;background:linear-gradient(90deg,var(--p-teal) 0 70%,var(--p-orange) 70%)"></i></span><span class="fig"><b>40,2</b> h</span><span class="fig pos">+1,7</span></div>
+          <div class="wkline"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span><b>KW 13</b><span class="muted small">25. – 29. Mär</span><span class="bar"><i style="width:90%;background:var(--p-teal)"></i></span><span class="fig"><b>39,1</b> h</span><span class="fig pos">+0,6</span></div>
+        </div>
+        <div class="mpanel">
+          <div class="t">März nach Projekten</div><div class="s">1. – 31. Mär: der Zeitraum, den du in SAP buchst</div>
+          <div class="mrow"><span class="l">Soll</span><span>161,50 h</span></div>
+          <div class="mrow"><span class="l">Ist</span><span>169,13 h</span></div>
+          <div class="mrow"><span class="l">Abwesenheit</span><span>17 h</span></div>
+          <div class="mrow"><span class="l">Überstunden</span><span class="pos">+10,63</span></div>
+          <div class="mrow link"><span class="l">Gestrichene Zeit</span><span>0,25 h ›</span></div>
+          <div class="mrow link hov mark"><span class="l">Von SAP anders angerechnet</span><span><span class="pos">+0,15 h</span> ›</span></div>
+          <div class="mrow"><span class="l">Auszahlung am Monatsende</span><span>−20 h</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="backdrop"></div>
+    <div class="modal wide" style="left:236px;transform:none;width:704px;top:150px">
+      <div class="mh">Von SAP anders angerechnet · März 2019<span class="sp"></span><svg class="i"><use href="#i-x"/></svg></div>
+      <div class="mb">
+        <p class="muted" style="margin:0 0 12px">An diesen Tagen hat SAP anders gerechnet als deine Zeitregeln. Für vergangene Monate gilt
+        der SAP-Wert. Klick auf einen Tag öffnet ihn - dort kannst du ihn auf deine Regeln zurücksetzen.</p>
+        <table class="days">
+          <tr><th>Tag</th><th>Gestempelt</th><th>Was SAP anders gemacht hat</th><th class="n">Deine Regeln</th><th class="n">SAP</th><th class="n">Unterschied</th></tr>
+          <tr><td class="d">Mo 11. Mär</td><td class="num">06:58–12:01, 12:31–19:24</td><td>nach 19:00 nicht gestrichen</td><td class="n">11,53</td><td class="n">11,93</td><td class="n pos">+0,40</td></tr>
+          <tr><td class="d">Do 14. Mär</td><td class="num">07:12–12:10, 12:25–16:40</td><td>30 min Pause abgezogen, die Regeln nur 15 min</td><td class="n">8,97</td><td class="n">8,72</td><td class="n neg">−0,25</td></tr>
+          <tr><td colspan="5" style="text-align:right;font-weight:600;border-top:1px solid var(--color-border-strong)">Zusammen</td><td class="n pos" style="font-weight:600;border-top:1px solid var(--color-border-strong)">+0,15 h</td></tr>
+        </table>
+      </div>
+      <div class="mf"><span class="btn"><svg class="i sm"><use href="#i-copy"/></svg>Als Text kopieren</span><span class="btn">Schließen</span></div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Damit du die Stellen nicht Tag für Tag suchen musst: im Monatspanel eine ruhige Zeile <b>„Von SAP anders angerechnet +0,15 h ›“</b>,
+    gleich unter „Gestrichene Zeit“ und genauso gebaut (nur da, wenn es solche Tage gibt). Sie öffnet die Liste mit dem Grund je Tag.</li>
+    <li>Dieselbe Zeile steht in der <b>Auswertung</b> für ein ganzes Jahr („1 Tag −0,25 h ›“, Skizze 5).</li>
+  </ul>
+
+  <div style="height:26px"></div>
+  <div class="frame screen dark" id="s3d-dark" data-clone="s3a-timesheet"></div>
+  <ul class="why"><li>Dasselbe im dunklen Design: das <span class="sapmark">SAP</span>-Zeichen bleibt ruhig und lesbar.</li></ul>
+</section>
+
+<!-- ======================================================= 3. Prüfen ======================================================= -->
+<section class="sketch">
+  <h2>3 &nbsp;Prüfen: der laufende Monat - gleiches Zeichen, gleicher Grund</h2>
+  <p class="caption">Prüfen bleibt der Monatsvergleich für das laufende Jahr. Neu: jede Abweichung nennt den Grund in einfachen
+  Worten, und „SAP-Wert übernehmen“ markiert den Tag genauso wie der Import.</p>
+
+  <div class="frame screen" id="s4-check">
+    <aside class="side" data-on="check"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Prüfen</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs">
+          <span class="tab on">SAP-Zeitnachweis</span>
+          <span class="tab mark">Gleitzeit und Urlaub<span class="tag">NEU</span></span>
+        </div>
+        <div class="head2"><h3>Zeitnachweisliste_Okt_2026.txt</h3><span class="muted small">1 Zeitraum</span><span class="sp"></span><span class="btn">Anderen Zeitnachweis prüfen</span></div>
+        <div class="card">
+          <div class="card-h">Oktober 2026</div>
+          <div class="card-b" style="padding-bottom:6px">22 Tage geprüft · 19 stimmen überein · 2 Abweichungen · 1 behoben</div>
+          <table class="chk">
+            <tr><th>Tag</th><th>Was abweicht</th><th class="n">TimeLedger</th><th class="n">SAP</th><th class="n">Differenz</th></tr>
+            <tr class="mark"><td class="d">Di 6. Okt</td><td><div class="why-txt">SAP hat 0,40 h mehr angerechnet.<br><span class="r">Grund: SAP hat nach 19:00 nicht gestrichen - deine Regeln streichen 24 min.</span></div>
+              <span class="btn sm" style="margin-top:6px">SAP-Wert übernehmen</span></td>
+              <td class="n"><span class="xs muted">Angerechnete Zeit</span><br>11,53</td><td class="n"><br>11,93</td><td class="n pos"><br>+0,40</td></tr>
+            <tr><td class="d">Do 8. Okt</td><td><div class="why-txt">SAP hat 0,25 h weniger angerechnet.<br><span class="r">Grund: SAP hat 30 min Pause abgezogen, die Regeln nur 15 min.</span></div>
+              <span class="btn sm" style="margin-top:6px">SAP-Wert übernehmen</span></td>
+              <td class="n"><span class="xs muted">Angerechnete Zeit</span><br>8,97</td><td class="n"><br>8,72</td><td class="n neg"><br>−0,25</td></tr>
+            <tr class="done"><td class="d">Mo 12. Okt</td><td><div class="why-txt">SAP hat 0,08 h mehr angerechnet. Grund: SAP hat vor 06:45 nicht gestrichen.</div>
+              <div style="margin-top:4px"><span class="okmark">Stimmt jetzt</span> <span class="muted">· <span class="sapmark">SAP</span>SAP-Wert gilt, im Tag zurücksetzbar</span></div></td>
+              <td class="n">9,12</td><td class="n">9,20</td><td class="n">+0,08</td></tr>
+          </table>
+        </div>
+        <div class="quiet-line" style="margin-top:16px">Mehrere Monate oder alte Jahre? Unter Import › SAP-Zeitnachweise übernimmst du ganze Jahre auf einmal.
+          <span class="btn sm">Zum Import</span></div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Grund statt Rätsel:</b> Heute steht bei einer Abweichung „Außerhalb der Rahmenzeit streicht SAP 0,00 h, TimeLedger 0,40 h“.
+    Neu sagt der Satz, was SAP getan hat - in denselben Worten wie im Tag und in der Import-Vorschau.</li>
+    <li><b>Nach dem Klick</b> trägt der Tag das <span class="sapmark">SAP</span>-Zeichen, im Wochenraster wie im Tag. Zurücksetzen geht
+    im Tag („zurücksetzen“) - dann gelten wieder deine Regeln und die Zeile erscheint hier wieder als Abweichung.</li>
+    <li><b>Wie Import und Prüfen zusammenhängen:</b> Import füllt leere Monate (viele Dateien, ein Knopf). Prüfen vergleicht einen Monat,
+    der schon in TimeLedger steht, und ändert nur, was du anklickst. Wer mehrere Dateien auf Prüfen zieht, bekommt den Hinweis auf
+    den Import.</li>
+  </ul>
+</section>
+
+<!-- ======================================================= 4. Gleitzeit und Urlaub ======================================================= -->
+<section class="sketch">
+  <h2>4 &nbsp;Gleitzeit und Urlaub über die Jahre - TimeLedger neben SAP</h2>
+  <p class="caption">Ein zweiter Reiter unter Prüfen. Oben ein Satz, ob alles stimmt; dann der Verlauf als Linie; dann ein Jahr
+  pro Zeile: Anfang, Tage, Auszahlung, Zurücksetzen, sonstige Korrekturen, Ende - <b>TimeLedger und SAP nebeneinander</b>.</p>
+
+  <div class="frame screen" id="s5a-flextime">
+    <aside class="side" data-on="check"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Prüfen</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs"><span class="tab">SAP-Zeitnachweis</span><span class="tab on">Gleitzeit und Urlaub</span></div>
+        <div class="row" style="margin-bottom:12px"><span class="seg"><span class="on">Gleitzeit</span><span>Urlaub</span></span>
+          <span class="small muted" style="margin-left:8px">Okt 2017 – Okt 2026 · SAP-Stände aus 112 Zeitnachweisen</span></div>
+        <div class="sumline"><svg class="i" style="color:var(--color-text-muted)"><use href="#i-info"/></svg>
+          <span>Seit Oktober 2017 endet jeder Monat in TimeLedger wie bei SAP - bis auf <b>Oktober 2026</b>: SAP hat <b class="pos">0,25 h mehr</b>.</span>
+          <span class="sp"></span><span class="btn sm">Oktober 2026 prüfen</span></div>
+        <div class="card chart" style="padding:10px 14px 4px">
+          <div class="legend" style="margin-bottom:2px"><span><svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="var(--color-flextime-fg)" stroke-width="2"/></svg>Gleitzeit am Monatsende, TimeLedger</span>
+            <span><svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="none" stroke="var(--color-text)" stroke-width="1.3"/></svg>SAP</span>
+            <span><svg width="10" height="10"><rect x="1" y="1" width="8" height="8" fill="var(--color-warning-bg)" stroke="var(--color-warning-fg)"/></svg>anders als SAP</span></div>
+          <svg id="flexchart" width="1012" height="168"></svg>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <table class="chain">
+            <tr><th>Jahr</th><th class="n">Anfang</th><th class="n">Tage<br><span class="thd">Plus und Minus</span></th><th class="n">Auszahlung</th><th class="n">Zurücksetzen<br><span class="thd">auf 40 h</span></th><th class="n">Sonstige<br>Korrekturen</th><th class="n">Ende<br>TimeLedger</th><th class="n sapcol">Ende<br>SAP</th><th class="n">Unterschied</th></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2017 <span class="muted small" style="font-weight:400">ab Okt</span></td><td class="n">12,40</td><td class="n pos">+38,15</td><td class="n">−45,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">5,55</td><td class="n sapcol">5,55</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2018</td><td class="n">5,55</td><td class="n pos">+201,45</td><td class="n">−180,00</td><td class="n muted">–</td><td class="n">+0,50</td><td class="n">27,50</td><td class="n sapcol">27,50</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2019</td><td class="n">27,50</td><td class="n pos">+238,75</td><td class="n">−220,00</td><td class="n">−8,20</td><td class="n">+3,10</td><td class="n">41,15</td><td class="n sapcol">41,15</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2020</td><td class="n">41,15</td><td class="n pos">+205,60</td><td class="n">−200,00</td><td class="n muted">–</td><td class="n">−1,20</td><td class="n">45,55</td><td class="n sapcol">45,55</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2021</td><td class="n">45,55</td><td class="n pos">+262,10</td><td class="n">−250,00</td><td class="n">−2,40</td><td class="n">+0,35</td><td class="n">55,60</td><td class="n sapcol">55,60</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2022</td><td class="n">55,60</td><td class="n pos">+248,90</td><td class="n">−250,00</td><td class="n">−6,75</td><td class="n muted">–</td><td class="n">47,75</td><td class="n sapcol">47,75</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2023</td><td class="n">47,75</td><td class="n pos">+131,20</td><td class="n">−120,00</td><td class="n muted">–</td><td class="n">−0,50</td><td class="n">58,45</td><td class="n sapcol">58,45</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2024</td><td class="n">58,45</td><td class="n pos">+119,85</td><td class="n">−120,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">58,30</td><td class="n sapcol">58,30</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2025</td><td class="n">58,30</td><td class="n pos">+106,40</td><td class="n">−120,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">44,70</td><td class="n sapcol">44,70</td><td class="n ok">stimmt</td></tr>
+            <tr class="hot mark"><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2026 <span class="muted small" style="font-weight:400">bis Okt</span></td><td class="n">44,70</td><td class="n pos">+98,30</td><td class="n">−100,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">43,00</td><td class="n sapcol">43,25</td><td class="n pos"><b>+0,25</b></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Ein Satz zuerst:</b> stimmt alles, oder wo nicht. Der einzige Unterschied steht farbig hinterlegt in seiner Zeile; alle
+    anderen Zeilen sagen ruhig „stimmt“.</li>
+    <li><b>Die Linie</b> zeigt den Verlauf über neun Jahre: das Sägezahnmuster der Auszahlungen, die Sprünge beim Zurücksetzen.
+    SAPs Monatsende ist ein Kreis auf der Linie - liegt er daneben, sieht man es sofort.</li>
+    <li><b>Spalten mit eigenem Namen</b>: Auszahlung und Zurücksetzen getrennt, alles andere unter „Sonstige Korrekturen“. Es gilt
+    immer: Anfang + Tage + Korrekturen = Ende. Die Spalte SAP ist leicht hinterlegt - das sind gelesene Werte, nicht deine.</li>
+  </ul>
+
+  <div style="height:26px"></div>
+
+  <div class="frame screen" id="s5b-flextime-2019">
+    <aside class="side" data-on="check"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Prüfen</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs"><span class="tab">SAP-Zeitnachweis</span><span class="tab on">Gleitzeit und Urlaub</span></div>
+        <div class="step-label">Weiter unten: 2019 aufgeklappt</div>
+        <div class="card">
+          <table class="chain">
+            <tr><th>Jahr / Monat</th><th class="n">Anfang</th><th class="n">Tage<br><span class="thd">Plus und Minus</span></th><th class="n">Auszahlung</th><th class="n">Zurücksetzen<br><span class="thd">auf 40 h</span></th><th class="n">Sonstige<br>Korrekturen</th><th class="n">Ende<br>TimeLedger</th><th class="n sapcol">Ende<br>SAP</th><th class="n">Unterschied</th></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2018</td><td class="n">5,55</td><td class="n pos">+201,45</td><td class="n">−180,00</td><td class="n muted">–</td><td class="n">+0,50</td><td class="n">27,50</td><td class="n sapcol">27,50</td><td class="n ok">stimmt</td></tr>
+            <tr class="open"><td class="y"><span class="chev"><svg class="i sm"><use href="#i-down"/></svg></span>2019</td><td class="n">27,50</td><td class="n pos">+238,75</td><td class="n">−220,00</td><td class="n">−8,20</td><td class="n">+3,10</td><td class="n">41,15</td><td class="n sapcol">41,15</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">Januar</td><td class="n">27,50</td><td class="n pos">+22,40</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">29,90</td><td class="n sapcol">29,90</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub gap"><td class="y">Februar</td><td colspan="8">kein Zeitnachweis - was SAP im Februar gerechnet hat, steht als Korrektur am 1. März</td></tr>
+            <tr class="sub"><td class="y">März</td><td class="n">29,90</td><td class="n pos">+35,20</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n"><span class="uline">+3,10</span><span class="rs">Februar fehlt</span></td><td class="n">48,20</td><td class="n sapcol">48,20</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">April</td><td class="n">48,20</td><td class="n pos">+19,10</td><td class="n">−20,00</td><td class="n"><span class="uline">−8,20</span><span class="rs">Geschäftsjahr</span></td><td class="n muted">–</td><td class="n">39,10</td><td class="n sapcol">39,10</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">Mai</td><td class="n">39,10</td><td class="n pos">+21,35</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">40,45</td><td class="n sapcol">40,45</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">Juni</td><td class="n">40,45</td><td class="n pos">+16,80</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">37,25</td><td class="n sapcol">37,25</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">Juli</td><td class="n">37,25</td><td class="n pos">+24,60</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">41,85</td><td class="n sapcol">41,85</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">August</td><td class="n">41,85</td><td class="n pos">+12,10</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">33,95</td><td class="n sapcol">33,95</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">September</td><td class="n">33,95</td><td class="n pos">+23,90</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">37,85</td><td class="n sapcol">37,85</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">Oktober</td><td class="n">37,85</td><td class="n pos">+22,45</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">40,30</td><td class="n sapcol">40,30</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">November</td><td class="n">40,30</td><td class="n pos">+21,75</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">42,05</td><td class="n sapcol">42,05</td><td class="n ok">stimmt</td></tr>
+            <tr class="sub"><td class="y">Dezember</td><td class="n">42,05</td><td class="n pos">+19,10</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n muted">–</td><td class="n">41,15</td><td class="n sapcol">41,15</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y"><span class="chev"><svg class="i sm"><use href="#i-chev"/></svg></span>2020</td><td class="n">41,15</td><td class="n pos">+205,60</td><td class="n">−200,00</td><td class="n muted">–</td><td class="n">−1,20</td><td class="n">45,55</td><td class="n sapcol">45,55</td><td class="n ok">stimmt</td></tr>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:10px">Ein Klick auf einen Monat öffnet ihn in der Stundenerfassung. Ein Klick auf eine Korrektur öffnet sie unter Einstellungen › Gleitzeit.</p>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Monat für Monat dieselbe Rechnung. Korrekturen tragen ihren Grund klein darunter: „Februar fehlt“, „Geschäftsjahr“ (= zurückgesetzt
+    auf 40 h). Die Auszahlung hat ihre eigene Spalte, darum braucht sie keinen Text.</li>
+  </ul>
+
+  <div style="height:26px"></div>
+
+  <div class="frame screen" id="s5c-vacation">
+    <aside class="side" data-on="check"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Prüfen</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="tabs"><span class="tab">SAP-Zeitnachweis</span><span class="tab on">Gleitzeit und Urlaub</span></div>
+        <div class="row" style="margin-bottom:12px"><span class="seg"><span>Gleitzeit</span><span class="on">Urlaub</span></span>
+          <span class="small muted" style="margin-left:8px">Urlaubsjahr 1. Sep – 31. Aug · Einstellungen › Urlaub</span></div>
+        <div class="sumline"><svg class="i" style="color:var(--color-text-muted)"><use href="#i-info"/></svg>
+          <span>Jedes Urlaubsjahr endet in TimeLedger wie bei SAP - bis auf das laufende: SAP hat Ende Oktober <b class="pos">8,50 h mehr Resturlaub</b>.</span>
+          <span class="sp"></span><span class="btn sm">Übertrag anpassen</span></div>
+        <div class="card">
+          <table class="chain">
+            <tr><th>Urlaubsjahr</th><th class="n">Übertrag</th><th class="n">Anspruch</th><th class="n">Korrekturen</th><th class="n">Genommen</th><th class="n">Rest<br>TimeLedger</th><th class="n sapcol">Rest<br>SAP</th><th class="n">Unterschied</th></tr>
+            <tr><td class="y">2017/18 <span class="muted small" style="font-weight:400">ab Okt 2017</span></td><td class="n">46,75</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">195,50</td><td class="n">63,75</td><td class="n sapcol">63,75</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2018/19</td><td class="n">63,75</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">204,00</td><td class="n">72,25</td><td class="n sapcol">72,25</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2019/20</td><td class="n">72,25</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">221,00</td><td class="n">63,75</td><td class="n sapcol">63,75</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2020/21</td><td class="n">63,75</td><td class="n"><b>200,00</b><span class="rs" style="display:block;font-size:11px;color:var(--color-text-subtle)">anders als sonst</span></td><td class="n muted">–</td><td class="n">178,50</td><td class="n">85,25</td><td class="n sapcol">85,25</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2021/22</td><td class="n">85,25</td><td class="n">212,50</td><td class="n">−8,50</td><td class="n">229,50</td><td class="n">59,75</td><td class="n sapcol">59,75</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2022/23</td><td class="n">59,75</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">212,50</td><td class="n">59,75</td><td class="n sapcol">59,75</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2023/24</td><td class="n">59,75</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">195,50</td><td class="n">76,75</td><td class="n sapcol">76,75</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2024/25</td><td class="n">76,75</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">204,00</td><td class="n">85,25</td><td class="n sapcol">85,25</td><td class="n ok">stimmt</td></tr>
+            <tr><td class="y">2025/26</td><td class="n">85,25</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">272,25</td><td class="n">25,50</td><td class="n sapcol">25,50</td><td class="n ok">stimmt</td></tr>
+            <tr class="hot"><td class="y">2026/27 <span class="muted small" style="font-weight:400">läuft, bis Okt</span></td><td class="n">25,50</td><td class="n">212,50</td><td class="n muted">–</td><td class="n">94,50</td><td class="n">143,50</td><td class="n sapcol">152,00</td><td class="n pos"><b>+8,50</b></td></tr>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:10px">Es gilt: Übertrag + Anspruch + Korrekturen − Genommen = Rest. „Genommen“ zählt Urlaub bis heute; geplanter Urlaub steht unter Einstellungen › Urlaub.</p>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>Gleicher Aufbau wie die Gleitzeit, nur pro <b>Urlaubsjahr</b> (1. September - 31. August, wie SAP den Anspruch gibt).
+    Ein Anspruch, der von deinem Normalwert abweicht, ist fett und sagt „anders als sonst“.</li>
+    <li>„Übertrag anpassen“ ist derselbe Knopf, den Prüfen heute schon für einen Monat hat.</li>
+  </ul>
+
+  <div class="thumbs">
+    <div>
+      <div class="thumb tall"><div class="frame screen" id="s5d-variant-insights">
+        <aside class="side" data-on="insights"></aside>
+        <div class="main">
+          <div class="top"><span class="title">Auswertung</span><span class="seg" style="margin-left:12px"><span class="on">Jahr</span><span>Monat</span><span>Zeitraum</span></span><span class="small" style="margin-left:6px">‹ <b>2019</b> ›</span><span class="sp"></span><span class="chips"></span></div>
+          <div class="content">
+            <div class="figs"><div><div class="l">Soll</div><div class="v">1.718,50 <small>h</small></div></div><div><div class="l">Ist</div><div class="v">1.957,25 <small>h</small></div></div><div><div class="l">Abwesenheit</div><div class="v">258,50 <small>h</small></div></div><div><div class="l">Überstunden</div><div class="v pos">+238,75</div></div><div><div class="l">Auf Projekten</div><div class="v">1.664,00 <small>h · 85 %</small></div></div><div><div class="l">Rest, Kostenstelle</div><div class="v">293,25 <small>h</small></div></div></div>
+            <div class="blockcard mark" style="margin-top:14px"><div class="t">Gleitzeit: TimeLedger und SAP</div>
+              <table class="chain"><tr><th>Monat</th><th class="n">Anfang</th><th class="n">Tage</th><th class="n">Auszahlung</th><th class="n">Korrekturen</th><th class="n">Ende</th><th class="n sapcol">SAP</th></tr>
+                <tr><td>Januar</td><td class="n">27,50</td><td class="n pos">+22,40</td><td class="n">−20,00</td><td class="n muted">–</td><td class="n">29,90</td><td class="n sapcol">29,90</td></tr>
+                <tr><td>März</td><td class="n">29,90</td><td class="n pos">+35,20</td><td class="n">−20,00</td><td class="n">+3,10</td><td class="n">48,20</td><td class="n sapcol">48,20</td></tr>
+                <tr><td>April</td><td class="n">48,20</td><td class="n pos">+19,10</td><td class="n">−20,00</td><td class="n">−8,20</td><td class="n">39,10</td><td class="n sapcol">39,10</td></tr></table></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="thumb-cap"><span class="variant">Variante B</span>Der Verlauf als Block in der <b>Auswertung</b>, für das gewählte Jahr.
+      Passt zu „Wie hat sich das entwickelt“, aber dort geht es um deine Arbeit - der Vergleich mit SAP gehört eher zu Prüfen, und
+      über neun Jahre hinweg sieht man ihn in der Auswertung nicht auf einmal.</div>
+    </div>
+    <div>
+      <div class="thumb-cap" style="margin-top:0;max-width:600px"><span class="variant rec">Empfehlung: Variante A</span> (oben):
+      ein Reiter <b>Prüfen › Gleitzeit und Urlaub</b>. Prüfen heißt „stimmt TimeLedger mit SAP?“ - für einen Monat (erster Reiter)
+      und über alle Jahre (zweiter Reiter). Die Auswertung bekommt nur die ruhige Zeile „Von SAP anders angerechnet“.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 5. Neue Arten ======================================================= -->
+<section class="sketch">
+  <h2>5 &nbsp;Neue Arten: Dienstreise, Passive Reisezeit, Schulung, Kurzarbeit</h2>
+  <p class="caption"><b>Dienstreise</b> und <b>Passive Reisezeit</b> sind Arten einer Zeit-Zeile, wie Homeoffice. <b>Schulung</b> gibt es als
+  Zeile und als ganzen Tag. <b>Kurzarbeit</b> ist ein ganzer Tag, der wie Zeitausgleich von der Gleitzeit abgeht.</p>
+
+  <div class="frame screen" id="s6a-kinds">
+    <aside class="side" data-on="timesheet"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Stundenerfassung</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="split">
+        <div class="content" style="padding-top:12px">
+          <div class="monthhead"><h3>Juni 2020</h3><span class="small muted">KW 23 – 27</span></div>
+          <div class="weekcard">
+            <div class="wh"><span class="chev"><svg class="i sm"><use href="#i-down"/></svg></span><b>KW 24</b><span class="muted small">8. – 12. Jun</span><span class="sp"></span><svg class="i" style="color:var(--color-text-muted)"><use href="#i-dots"/></svg></div>
+            <table class="grid">
+              <tr class="hd"><td class="lab"></td><td class="dh">Mo 8.</td><td class="dh" style="box-shadow:inset 0 -2px 0 var(--color-accent)">Di 9.</td><td class="dh">Mi 10.</td><td class="dh" style="background:var(--color-holiday-bg)">Do 11.</td><td class="dh">Fr 12.</td><td class="dh ww">Ganze<br>Woche</td><td class="dh tot">Summe</td></tr>
+              <tr class="hd"><td class="lab">Ist</td><td class="big">10,25</td><td class="big">8,75</td><td class="muted">Schulung</td><td class="muted" style="background:var(--color-holiday-bg);font-size:11px">Fronleichnam</td><td class="muted">Kurzarbeit</td><td></td><td class="big tot" style="color:var(--color-text)">19,00</td></tr>
+              <tr class="hd"><td class="lab">Überstunden</td><td class="pos">+1,75</td><td class="pos">+0,25</td><td></td><td style="background:var(--color-holiday-bg)"></td><td></td><td></td><td class="tot pos">+2,00</td></tr>
+              <tr class="hd"><td class="lab">Auf Projekten</td><td><span class="mb2"><i style="width:78%"></i></span></td><td><span class="mb2"><i style="width:91%"></i></span></td><td></td><td style="background:var(--color-holiday-bg)"></td><td></td><td></td><td class="tot">84 %</td></tr>
+              <tr class="hd last"><td class="lab"></td><td class="mark"><span class="badge">Dienstreise</span></td><td style="line-height:1.9"><span class="badge">Dienstreise</span><br><span class="badge">Passive Reisezeit</span></td><td></td><td style="background:var(--color-holiday-bg)"></td><td></td><td></td><td class="tot"></td></tr>
+              <tr class="pr"><td class="lab"><span class="pl"><span class="dot" style="background:var(--p-teal)"></span>Kühlwasser Nord</span></td><td>8</td><td>8</td><td></td><td style="background:var(--color-holiday-bg)"></td><td></td><td class="ww"></td><td class="tot">16</td></tr>
+              <tr class="rest"><td class="lab">Rest, bleibt auf Kostenstelle</td><td>2,25</td><td>0,75</td><td></td><td></td><td></td><td></td><td class="tot">3</td></tr>
+            </table>
+            <div class="addrow"><span class="btn ghost sm"><svg class="i sm"><use href="#i-plus"/></svg>Projekt hinzufügen</span></div>
+          </div>
+        </div>
+
+        <div class="dp">
+          <div class="dp-h">
+            <div class="dp-t">Dienstag, 9. Juni 2020<span class="sp"></span><span class="ib"><svg class="i sm"><use href="#i-chevl"/></svg></span><span class="ib"><svg class="i sm"><use href="#i-chev"/></svg></span><span class="ib"><svg class="i sm"><use href="#i-x"/></svg></span></div>
+            <div class="dp-sub">KW 24 <span class="badge">Dienstreise</span><span class="badge">Passive Reisezeit</span></div>
+          </div>
+          <div class="dp-b">
+            <div class="dp-s"><div class="h4">Was war an diesem Tag?</div>
+              <span class="seg"><span class="on">Gearbeitet</span><span>Urlaub</span><span>Krank</span><span>Zeitausgleich</span><span>Mehr ▾</span></span></div>
+            <div class="dp-s"><div class="h4">Zeiten</div>
+              <div class="ivl"><span class="input">05:40</span><span class="dash">–</span><span class="input">07:50</span><span class="input select">Passive Reisezeit</span><span class="input note">Notiz</span><span class="x">×</span></div>
+              <div class="ivl"><span class="input">08:00</span><span class="dash">–</span><span class="input">12:00</span><span class="input select">Dienstreise</span><span class="input note">Notiz</span><span class="x">×</span></div>
+              <div class="ivl"><span class="input">12:30</span><span class="dash">–</span><span class="input">17:15</span><span class="input select focus">Dienstreise</span><span class="input note">Notiz</span><span class="x">×</span></div>
+              <div class="ivl"><span class="input">17:30</span><span class="dash">–</span><span class="input">19:40</span><span class="input select">Passive Reisezeit</span><span class="input note">Notiz</span><span class="x">×</span></div>
+            </div>
+            <div class="dp-s"><div class="h4">Ergebnis</div>
+              <div class="res">
+                <div class="rl"><span class="l">Gestempelt</span><span class="v">8 h 45 min</span></div>
+                <div class="rl sum"><span class="l">Ist</span><span class="v">8,75 h</span><span class="s">laut Regeln angerechnet</span></div>
+                <div class="rl ded"><span class="l">Soll</span><span class="v">− 8,50 h</span></div>
+                <div class="rl sum"><span class="l">Überstunden</span><span class="v pos">+0,25 h</span></div>
+                <div class="rl mark" style="margin-top:6px"><span class="l">Passive Reisezeit</span><span class="v">4 h 20 min</span><span class="s left">eigene Zeile: nicht im Ist, nicht gestrichen, keine Pause</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="menu mark compact" style="left:142px;top:254px;width:200px">
+            <div class="it">Büro</div>
+            <div class="it">Homeoffice</div>
+            <div class="it hl">Dienstreise<span class="k">✓</span></div>
+            <div class="it">Passive Reisezeit</div>
+            <div class="it">Schulung</div>
+            <div class="sep"></div>
+            <div class="it">Arztbesuch</div>
+            <div class="it">Zeitausgleich</div>
+            <div class="it">Urlaub</div>
+            <div class="it">Krank</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="why">
+    <li><b>Art einer Zeit-Zeile:</b> Büro, Homeoffice, <b>Dienstreise, Passive Reisezeit, Schulung</b> stehen oben (das ist Arbeit), darunter
+    wie bisher Arztbesuch, Zeitausgleich, Urlaub, Krank. Dieselbe Liste im Rechtsklick auf einen Tag.</li>
+    <li><b>Im Wochenraster</b> ein ruhiges Abzeichen wie „Homeoffice“ (neutral). Ein ganzer Schulungstag oder Kurzarbeitstag steht als Wort
+    dort, wo sonst die Stunden stehen - wie Urlaub oder ein Feiertag.</li>
+    <li><b>Passive Reisezeit</b> (Fahrt im Zug, als Beifahrer) ist hier als eigene Zeile gezeigt, nicht im Ist - wie sie zählt, ist eine offene Frage (unten).</li>
+  </ul>
+
+  <div class="thumbs">
+    <div>
+      <div class="thumb tall"><div class="frame screen" id="s6b-short-time">
+        <aside class="side" data-on="timesheet"></aside>
+        <div class="main">
+          <div class="top"><span class="title">Stundenerfassung</span><span class="sp"></span><span class="chips"></span></div>
+          <div class="split">
+            <div class="content" style="padding-top:12px">
+              <div class="monthhead"><h3>Juni 2020</h3><span class="small muted">KW 23 – 27</span></div>
+              <div class="weekcard"><div class="wh"><span class="chev"><svg class="i sm"><use href="#i-down"/></svg></span><b>KW 24</b><span class="muted small">8. – 12. Jun</span></div>
+                <table class="grid"><tr class="hd"><td class="lab"></td><td class="dh">Mo 8.</td><td class="dh">Di 9.</td><td class="dh">Mi 10.</td><td class="dh">Do 11.</td><td class="dh" style="box-shadow:inset 0 -2px 0 var(--color-accent)">Fr 12.</td><td class="dh tot">Summe</td></tr>
+                  <tr class="hd last"><td class="lab">Ist</td><td class="big">10,25</td><td class="big">8,75</td><td class="muted">Schulung</td><td class="muted" style="font-size:11px">Fronleichnam</td><td class="muted">Kurzarbeit</td><td class="big tot">19,00</td></tr></table></div>
+            </div>
+            <div class="dp">
+              <div class="dp-h"><div class="dp-t">Freitag, 12. Juni 2020<span class="sp"></span><span class="ib"><svg class="i sm"><use href="#i-x"/></svg></span></div><div class="dp-sub">KW 24</div></div>
+              <div class="dp-b">
+                <div class="dp-s"><div class="h4">Was war an diesem Tag?</div>
+                  <span class="seg"><span>Gearbeitet</span><span>Urlaub</span><span>Krank</span><span>Zeitausgleich</span><span class="on">Kurzarbeit ▾</span></span>
+                  <p style="margin:12px 0 0">Ganzer Tag Kurzarbeit · <b>4,50 h</b> vom Gleitzeitkonto</p>
+                  <p class="small muted" style="margin:4px 0 0">Zählt wie Zeitausgleich: das Soll bleibt, die Gleitzeit sinkt um das Soll des Tages.</p></div>
+              </div>
+              <div class="menu" style="left:186px;top:128px;width:180px">
+                <div class="it">Schulung, ganzer Tag</div>
+                <div class="it hl">Kurzarbeit<span class="k">✓</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="thumb-cap"><b>Ganzer Tag:</b> Schulung und Kurzarbeit sind selten - sie stehen hinter „Mehr ▾“ in „Was war an diesem
+      Tag?“. Ist einer gewählt, zeigt das letzte Feld seinen Namen („Kurzarbeit ▾“). Der Satz darunter sagt, was er mit der Gleitzeit macht.</div>
+    </div>
+  </div>
+
+  <div style="height:26px"></div>
+
+  <div class="frame screen" id="s6c-insights">
+    <aside class="side" data-on="insights"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Auswertung</span><span class="seg" style="margin-left:12px"><span class="on">Jahr</span><span>Monat</span><span>Zeitraum</span></span><span class="small" style="margin-left:6px">‹ <b>2020</b> ›</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="figs">
+          <div><div class="l">Soll</div><div class="v">1.598,00 <small>h</small></div></div>
+          <div><div class="l">Ist</div><div class="v">1.879,60 <small>h</small></div></div>
+          <div class="mark"><div class="l uline">Abwesenheit</div><div class="v">312,00 <small>h</small></div></div>
+          <div><div class="l">Überstunden</div><div class="v pos">+281,60</div></div>
+          <div><div class="l">Auf Projekten</div><div class="v">1.578,90 <small>h · 84 %</small></div></div>
+          <div><div class="l">Rest, Kostenstelle</div><div class="v">300,70 <small>h</small></div></div>
+        </div>
+        <div class="quiet">
+          <span>Arbeitstage <b>196</b></span><span>Homeoffice-Tage <b>38</b></span>
+          <span class="mark">Dienstreise-Tage <b>7</b></span><span class="mark">Schulungstage <b>3</b></span>
+          <span>Urlaubstage <b>24</b></span><span class="mark">Kurzarbeit <b>5</b> Tage</span>
+          <span>Gleitzeit am Ende <b class="pos">+45,55 h</b></span>
+          <span class="lk">Gestrichene Zeit <b>1,67 h</b> ›</span>
+          <span class="lk mark">Von SAP anders angerechnet <b>1 Tag</b> <b class="neg">−0,25 h</b> ›</span>
+        </div>
+        <div class="blockcard">
+          <div class="t">Stunden im Zeitverlauf</div>
+          <svg id="barchart" width="1004" height="250"></svg>
+        </div>
+      </div>
+    </div>
+    <div class="tip" style="left:566px;top:252px;width:250px">
+      <b>Abwesenheit 312,00 h</b><hr>
+      <div class="tl"><span><span class="dot" style="background:#4c8fe0"></span> Urlaub</span><span>204,00 h</span></div>
+      <div class="tl"><span><span class="dot" style="background:#9aa4ae"></span> Arztbesuch</span><span>6,50 h</span></div>
+      <div class="tl"><span><span class="dot" style="background:#9b74e1"></span> Zeitausgleich</span><span>51,00 h</span></div>
+      <div class="tl"><span><span class="dot" style="background:#9aa4ae"></span> Krank</span><span>25,50 h</span></div>
+      <div class="tl"><span><span class="dot" style="background:#9b74e1"></span> Kurzarbeit</span><span>25,00 h</span></div>
+    </div>
+  </div>
+  <ul class="why">
+    <li>In der ruhigen Zeile unter den Zahlen kommen <b>Dienstreise-Tage</b>, <b>Schulungstage</b> und <b>Kurzarbeit</b> dazu - jeweils nur,
+    wenn es im Zeitraum welche gibt (wie heute die Homeoffice-Tage). So siehst du z. B. „wann war ich auf Dienstreise“.</li>
+    <li>Kurzarbeit steht in der Abwesenheit (Tooltip) mit der Farbe von Zeitausgleich, weil sie genauso die Gleitzeit kostet - mit
+    eigenem Namen, nie nur über die Farbe.</li>
+    <li>Ganz rechts die neue Zeile „Von SAP anders angerechnet“ für das Jahr (aus Skizze 2).</li>
+  </ul>
+</section>
+
+<!-- ======================================================= Offene Fragen ======================================================= -->
+<div class="questions">
+  <h2>Offene Fragen an dich</h2>
+  <ol>
+    <li><b>Passive Reisezeit:</b> Zählt sie bei dir als Arbeitszeit (Ist), nur zum Teil, oder gar nicht? Soll TimeLedger es einfach so
+    machen, wie SAP sie damals angerechnet hat?</li>
+    <li><b>Schulung als ganzer Tag:</b> Ist das ein Arbeitstag (Ist, Stunden auf ein Projekt wie „Schulung“ verteilbar) oder wie eine
+    Abwesenheit, die nur das Soll füllt (wie Urlaub, aber ohne Urlaubskonto)? SAP rechnet ihn mit dem Soll an.</li>
+    <li><b>Auszahlungen beim Import:</b> Statt ~100 einzelner Korrekturen „Auszahlung laut SAP“ könnte der Import die
+    <b>monatliche Auszahlung</b> in den Einstellungen füllen (ab Okt 2017: 15 h, ab 2019: 20 h, …) und Monate ohne Auszahlung eintragen -
+    nur Zurücksetzen und Nachberechnungen würden Korrekturen. Das ist kürzer und übersichtlicher. Einverstanden?
+    <span class="rec">(Empfehlung: ja.)</span></li>
+    <li><b>SAP-Stände behalten:</b> Für den Verlauf „TimeLedger neben SAP“ muss TimeLedger pro Monat SAPs Gleitzeit- und Urlaubsstand
+    speichern (nur diese Zahlen, keine Namen). Ist das in Ordnung? Ohne das gäbe es den Vergleich nur direkt nach dem Import.</li>
+    <li><b>Urlaubsanspruch:</b> In manchen Jahren war er anders (z. B. 200 h statt 212,50 h). Soll TimeLedger einen Anspruch <b>pro Urlaubsjahr</b>
+    kennen (in Einstellungen › Urlaub), oder genügt eine Urlaubs-Korrektur am 1. September mit dem Unterschied?
+    <span class="rec">(Empfehlung: Anspruch pro Urlaubsjahr - dann steht in der Tabelle die echte Zahl.)</span></li>
+    <li><b>Varianten:</b> SAP-Zeichen und Ergebnisblock - Variante A (eine Zeile plus Grund) oder B (zwei Spalten)? Verlauf - unter Prüfen
+    (A) oder in der Auswertung (B)? <span class="rec">(Empfehlung jeweils A.)</span></li>
+  </ol>
+</div>
+</div>
+
+<script src="sketch.js"></script>
+<script>
+// clones (dark example) before the screenshot mode picks a frame
+for (const el of document.querySelectorAll('[data-clone]')) {
+  const src = document.getElementById(el.dataset.clone)
+  el.innerHTML = src.innerHTML
+  for (const m of el.querySelectorAll('.mark')) m.classList.remove('mark')
+}
+
+// flextime chain chart: month-end balances Okt 2017 - Okt 2026 (fictitious, matches the tables)
+;(function () {
+  const svg = document.getElementById('flexchart')
+  if (!svg) return
+  // fixed points: year ends (table), every month of 2019, the resets (April: back to 40 h)
+  const anchors = { '2017-8': 12.4, '2017-11': 5.55, '2018-11': 27.5, '2020-11': 45.55, '2021-2': 42.4, '2021-3': 38.8,
+    '2021-11': 55.6, '2022-2': 46.75, '2022-3': 40.5, '2022-11': 47.75, '2023-11': 58.45, '2024-11': 58.3, '2025-11': 44.7, '2026-9': 43.0 }
+  ;[29.9, null, 48.2, 39.1, 40.45, 37.25, 41.85, 33.95, 37.85, 40.3, 42.05, 41.15].forEach((v, m) => { anchors['2019-' + m] = v })
+  const resets = ['2019-3', '2021-3', '2022-3']
+  const months = []
+  for (let y = 2017; y <= 2026; y++) for (let m = 0; m < 12; m++) {
+    if ((y === 2017 && m < 8) || (y === 2026 && m > 9)) continue
+    months.push(y + '-' + m)
+  }
+  const known = months.map((k, i) => (k in anchors ? i : -1)).filter((i) => i >= 0 && anchors[months[i]] !== null)
+  const pts = months.map((k, i) => {
+    if (k in anchors) return { k, v: anchors[k] }
+    const a = known.filter((j) => j < i).pop(), b = known.find((j) => j > i)
+    const va = anchors[months[a]], vb = anchors[months[b]]
+    return { k, v: va + ((vb - va) * (i - a)) / (b - a) + Math.sin(i * 1.9) * 2.2 }
+  }).slice(1) // the first entry is only the start value (end of Sep 2017)
+  const W = 1012, H = 168, L = 34, R = 10, T = 8, B = 22
+  const max = 70
+  const x = (i) => L + (i * (W - L - R)) / (pts.length - 1)
+  const yv = (v) => T + (1 - v / max) * (H - T - B)
+  let s = ''
+  for (const g of [0, 20, 40, 60]) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${yv(g)}" y2="${yv(g)}" stroke="var(--color-border)" />`
+    s += `<text x="${L - 6}" y="${yv(g) + 4}" font-size="11" text-anchor="end" fill="var(--color-text-subtle)">${g}</text>`
+  }
+  pts.forEach((p, i) => {
+    if (p.k.endsWith('-0')) s += `<text x="${x(i)}" y="${H - 6}" font-size="11" fill="var(--color-text-subtle)">${p.k.slice(0, 4)}</text>`
+  })
+  let d = '', pen = false
+  pts.forEach((p, i) => {
+    if (p.v === null) { pen = false; return }
+    d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + yv(p.v).toFixed(1); pen = true
+  })
+  s += `<path d="${d}" fill="none" stroke="var(--color-flextime-fg)" stroke-width="1.8" />`
+  pts.forEach((p, i) => {
+    if (p.v === null) {
+      s += `<text x="${x(i)}" y="${yv(0) - 4}" font-size="10" text-anchor="middle" fill="var(--color-text-subtle)">Feb fehlt</text>`
+      return
+    }
+    const last = i === pts.length - 1
+    const sv = last ? p.v + 0.25 : p.v
+    if (last) s += `<rect x="${x(i) - 6}" y="${yv(sv) - 6}" width="12" height="12" fill="var(--color-warning-bg)" stroke="var(--color-warning-fg)" />`
+    s += `<circle cx="${x(i)}" cy="${yv(sv)}" r="2.2" fill="var(--color-surface)" stroke="var(--color-text)" stroke-width="1" />`
+  })
+  for (const k of resets) {
+    const i = pts.findIndex((p) => p.k === k)
+    s += `<text x="${x(i) + 4}" y="${yv(pts[i].v) + 14}" font-size="10" fill="var(--color-text-subtle)">auf 40 h</text>`
+  }
+  svg.innerHTML = s
+})()
+
+// insights bar chart 2020 (monthly worked hours, fictitious)
+;(function () {
+  const svg = document.getElementById('barchart')
+  if (!svg) return
+  const months = ['Jän', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+  const worked = [168, 161, 172, 128, 139, 158, 176, 98, 171, 179, 168, 161.6]
+  const target = [161.5, 153, 170, 161.5, 136, 144.5, 170, 110.5, 161.5, 170, 144.5, 136]
+  const W = 1004, H = 250, L = 36, B = 24, T = 10
+  const max = 200
+  const bw = 40
+  const step = (W - L - 10) / 12
+  const yv = (v) => T + (1 - v / max) * (H - T - B)
+  let s = ''
+  for (const g of [0, 50, 100, 150, 200]) {
+    s += `<line x1="${L}" x2="${W - 10}" y1="${yv(g)}" y2="${yv(g)}" stroke="var(--color-border)" />`
+    s += `<text x="${L - 6}" y="${yv(g) + 4}" font-size="11" text-anchor="end" fill="var(--color-text-subtle)">${g}</text>`
+  }
+  worked.forEach((w, i) => {
+    const cx = L + step * i + step / 2
+    const p = w * 0.84
+    s += `<rect x="${cx - bw / 2}" y="${yv(p)}" width="${bw}" height="${yv(0) - yv(p)}" fill="#5b7c99" />`
+    s += `<rect x="${cx - bw / 2 + 0.5}" y="${yv(w)}" width="${bw - 1}" height="${yv(p) - yv(w)}" fill="var(--color-project-track)" stroke="var(--color-border-strong)" />`
+    s += `<line x1="${cx - bw / 2 - 4}" x2="${cx + bw / 2 + 4}" y1="${yv(target[i])}" y2="${yv(target[i])}" stroke="var(--color-text)" stroke-width="2" />`
+    s += `<text x="${cx}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--color-text-subtle)">${months[i]}</text>`
+    s += `<text x="${cx}" y="${yv(Math.max(w, target[i])) - 5}" font-size="10" text-anchor="middle" fill="var(--color-text-muted)">${String(Math.round(w))}</text>`
+  })
+  svg.innerHTML = s
+})()
+
+{
+const only = new URLSearchParams(location.search).get('only')
+if (only) {
+  const el = document.getElementById(only)
+  const page = document.querySelector('.page')
+  page.innerHTML = ''
+  page.appendChild(el)
+  document.body.classList.add('only')
+}
+}
+</script>
+</body>
+</html>
