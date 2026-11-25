@@ -9,7 +9,9 @@ he already has are never changed. Decisions: `docs/history/import.md`.
 ## In plain language
 
 1. **Choose files...** ("Dateien auswählen...") opens a file dialog; several files at
-   once (e.g. the AG and the AF list). **Paste text instead** ("Stattdessen Text
+   once (e.g. the AG and the AF list); the files can also be **dropped onto the card**
+   (drag and drop, `.txt` / `.xls`, see `sap-statement-check.md` "Drag and drop").
+   **Paste text instead** ("Stattdessen Text
    einfügen") opens a text field for the lines and **Show preview**.
 2. The preview (sketch `docs/design/import-and-subpositions/s2-projectlist.png`):
    - **In the files:** "995 projects recognised", per file "AG.txt: 759 · AF.txt: 236".

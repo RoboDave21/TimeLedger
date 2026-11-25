@@ -197,3 +197,24 @@ then that month must have no payout. Decisions:
   out" in the Timesheet and can be undone there. A skipped month is not due, so it is
   never reported as missing. Older +hours corrections in existing data are left alone
   (no migration) and still count as cancelling that month.
+
+## 2026-11-25 - A taken-over value names its source
+
+- The owner found "Vom Zeitsystem übernommen" confusing: the value comes from the SAP
+  time statement (or the old Excel workbook), not from GFOS. The day now stores where
+  it came from: `workedOverrideSource?: 'sapStatement' | 'legacyExcel'` next to
+  `workedOverrideHc`, set by "SAP-Wert übernehmen" and by the old Excel import.
+- **No data-format bump:** the field is optional and only stored together with a
+  value (`cleanDay` drops it otherwise); a missing source means "not known" (values
+  stored before), shown neutrally as "Übernommener Wert" / "Erledigt: der Wert wurde
+  übernommen". An older app version simply ignores the field. Considered: guessing
+  "SAP" for old values (only the SAP check set them since 2026-11-14) - rejected,
+  because an old Excel import could have set them too and a wrong name is worse than
+  a neutral one.
+- Resetting the value, clearing the day, a whole-day absence and "take absence"
+  remove the source with the value; a value set by hand (`setWorkedOverride`, no
+  screen offers it now) has no source.
+- The clear-day confirmation and the uncredited-time hint use a neutral wording
+  ("einen übernommenen Ist-Wert", "Tage mit übernommenem Wert (aus dem
+  SAP-Zeitnachweis oder der alten Excel-Datei)") - they speak about any day.
+

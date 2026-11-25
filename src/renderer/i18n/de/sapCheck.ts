@@ -90,7 +90,7 @@ export const sapCheck: Messages['sapCheck'] = {
     takeTimes:
       'Ersetzt die Zeiten dieses Tages durch die aus SAP. Projektstunden bleiben. Lässt sich rückgängig machen.',
     takeValue:
-      'TimeLedger rechnet dann an diesem Tag {hours} h Ist an, wie SAP (im Tag als „Vom Zeitsystem übernommen“). Projektstunden bleiben; sind es mehr, zeigt der Tag „zu viel“. Lässt sich rückgängig machen.',
+      'TimeLedger rechnet dann an diesem Tag {hours} h Ist an, wie SAP (im Tag als „Aus SAP-Zeitnachweis übernommen“). Projektstunden bleiben; sind es mehr, zeigt der Tag „zu viel“. Lässt sich rückgängig machen.',
     takeAbsence:
       'Trägt diesen Tag ganztägig als {kind} ein, wie SAP ihn zeigt. Projektstunden und Notiz bleiben. Lässt sich rückgängig machen.'
   },
@@ -156,7 +156,7 @@ export const sapCheck: Messages['sapCheck'] = {
     vacation: 'Resturlaub am Ende',
     frameCut: 'Gestrichene Zeit (außerhalb der Rahmenzeit)',
     frameCutTip:
-      'Vor Beginn oder nach Ende der Rahmenzeit gestempelte Arbeit, die nicht angerechnet wird, über die geprüften Tage. SAP: „Ist.o.pRZ“ minus die angerechnete Zeit ohne Arztbesuch. Tage mit übernommenem SAP-Wert zählen nicht mit.',
+      'Vor Beginn oder nach Ende der Rahmenzeit gestempelte Arbeit, die nicht angerechnet wird, über die geprüften Tage. SAP: „Ist.o.pRZ“ minus die angerechnete Zeit ohne Arztbesuch. Tage mit übernommenem Wert zählen nicht mit.',
     vacationTip:
       'TimeLedger: Anspruch + Übertrag + Urlaubskorrekturen - Urlaubsstunden des Urlaubsjahres bis zum Ende des Zeitraums.',
     notInFile: 'nicht in der Datei',

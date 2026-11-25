@@ -23,8 +23,9 @@
 
 Defined in `src/shared/types/` (start with `index.ts`). In short:
 
-- `DayEntry` - one calendar day: clock intervals, optional absence, optional manual
-  override, note, and `allocations` (hours per project).
+- `DayEntry` - one calendar day: clock intervals, optional absence, optional
+  taken-over worked value (`workedOverrideHc`) with where it came from
+  (`workedOverrideSource`), note, and `allocations` (hours per project).
 - `Project` / `Category` - what hours are booked to. A project's `code` is the SAP
   receiver (PSP element or cost center). A project may have `subPositions` (AF
   projects: name + number ending); hours and bookings then refer to `projectId` +

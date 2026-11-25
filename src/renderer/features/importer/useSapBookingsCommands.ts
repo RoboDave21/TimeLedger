@@ -1,11 +1,18 @@
 /**
- * What the SAP bookings buttons do: choose files (several at once, each for
+ * What the SAP bookings buttons do: choose or drop files (several at once, each for
  * its own period), read pasted text instead, take everything over (one undo
  * step, confirmed by a toast with "Undo"), cancel. Doc:
  * docs/features/sap-bookings-import.md.
  */
 import { parseSapBookings, periodRange, type SapBookingsInput } from '@shared/importers'
-import { errorMessage, getData, importSapBookings, pickTextFiles, undo } from '@renderer/data'
+import {
+  errorMessage,
+  getData,
+  importSapBookings,
+  openDroppedTextFiles,
+  pickTextFiles,
+  undo
+} from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
 import {
@@ -16,7 +23,8 @@ import {
 } from './state/sapBookingsUi'
 
 export interface SapBookingsCommands {
-  pickFiles: () => Promise<void>
+  /** The file dialog, or dropped files (drag and drop) instead. */
+  pickFiles: (dropped?: File[]) => Promise<void>
   readText: (text: string) => void
   apply: (input: SapBookingsInput, markBooked: boolean) => void
   cancel: () => void
@@ -36,11 +44,11 @@ export function useSapBookingsCommands(): SapBookingsCommands {
   }
 
   return {
-    pickFiles: async () => {
+    pickFiles: async (dropped) => {
       const before = useSapBookingsUi.getState().state
       setSapBookings({ status: 'reading' })
       try {
-        const files = await pickTextFiles()
+        const files = dropped ? await openDroppedTextFiles(dropped) : await pickTextFiles()
         if (!files) {
           setSapBookings(before.status === 'reading' ? { status: 'idle' } : before)
           return

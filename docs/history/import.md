@@ -287,3 +287,33 @@ The owner wanted "fill the ledger" apart from "check" (sketches s1, s2 in
   correction back too (`dependentCorrections`).
 - **The file dialog's "Text" filter also shows `.xls`**: SAP saves the same text with
   that extension (also visible when picking project lists - harmless).
+
+## 2026-11-25 - Drag and drop on Import and Check
+
+- **The entry card is the drop area**, not the whole screen: the owner sees where the
+  file goes, and a screen with a preview open (several cards) has no doubt about
+  which one is meant. While a file is dragged anywhere over the window, the card
+  already shows "Datei hier ablegen", so the target is obvious before the mouse is on
+  it. Dropping beside it does nothing (the window refuses the file).
+- **Only the entry card**: once a preview or result is shown there is no drop area;
+  "choose other file" starts again. Considered: dropping onto a preview to replace it
+  - more surprising than useful for imports done once a month.
+- **A wrong type or too many files is checked before anything is read** and gets one
+  quiet line below the card (not a toast, not a red banner): nothing happened, so
+  nothing alarming is shown. The same endings as the dialogs' default filter; the
+  SAP statement takes `.txt` only (the dialog also offers "all files" - a statement
+  under another name can still be opened there).
+- **Same privacy path as the dialog:** the preload turns the dropped `File` into its
+  path (`webUtils.getPathForFile`, Electron's way since `File.path` was removed);
+  only the path crosses to main, which checks it again (absolute, ending, count) and
+  uses the very reader the dialog uses. The renderer never reads the bytes in the
+  desktop app. Dropped files go over their own channels (`DROP_CHANNELS`), not
+  `API_METHODS`, because the preload has to translate the arguments first.
+- **Two locks against a dropped file opening in the window:** the screen refuses a
+  file drag outside a drop area (and shows the "no drop" cursor), and main refuses
+  any navigation away from the app's page (`will-navigate`).
+- **Browser preview:** reads the dropped file and parses it like main (statement,
+  text lists); a dropped workbook gives the fictitious example there, because the
+  workbook reader (exceljs) runs in main only.
+- **GFOS takes no file**: it is pasted from the web page; nothing to drop.
+

@@ -43,7 +43,7 @@ describe('calculationLines', () => {
     expect(lines(e)).toEqual([
       { kind: 'clocked', min: 390 },
       { kind: 'rules' },
-      { kind: 'fromTimeSystem' },
+      { kind: 'taken', from: 'unknown' },
       { kind: 'doctor', min: 90 }
     ])
   })

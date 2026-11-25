@@ -230,6 +230,7 @@ screens follow the same rules - consistency matters more than variety.
 | `Spinner` | something is loading | `size`, `label` | progress that takes > 5 s with known steps |
 | `Kbd` | shortcut hint | `keys` "Ctrl+Z" | |
 | `Table`, `Th`, `Td`, `Tr` | data tables | Table `maxHeight` (sticky header), `density`; Th/Td `numeric`; Td `muted`; Tr `selected`, `total`, `onClick` | layout grids |
+| `FileDropZone` | an entry card that also takes dropped files (wrap the card) | `extensions` (`["txt"]`), `multiple`, `disabled` (while reading), `onFiles(files)`; highlights while a file is dragged over the window, says "Drop file here", a wrong type / too many files gets a quiet line below and nothing happens | the only way to pick a file - keep the button |
 | `Banner` | persistent inline message | `tone` info/warning/danger/success, `title`, `action`, `onDismiss` | feedback after an action (toast) |
 | `SplitBar` | how a total divides into parts (hours by project, a share) | `segments` (`key`, `value`, `color`), `total` (rest shows the track), `size` xs/sm/md, `marker` (0..1, a reference line), `label` (else decorative) | the only place a number is shown - give it as text too |
 | `StatTile` | KPI in a summary row | `label`, `value` (use HoursValue), `sub`, `tone`, `icon` | long lists of figures (Table) |

@@ -8,7 +8,7 @@ export const day: Messages['day'] = {
     clearDay: 'Tag leeren',
     clearTitle: '{date} leeren?',
     clearMessage:
-      'Entfernt die Zeiten, die Abwesenheit, vom Zeitsystem übernommene Ist-Stunden und die Notiz dieses Tages.',
+      'Entfernt die Zeiten, die Abwesenheit, einen übernommenen Ist-Wert und die Notiz dieses Tages.',
     keepsProjectHours: 'Die Projektstunden ({hours} h) bleiben erhalten.',
     noProjectHours: 'An diesem Tag gibt es keine Projektstunden.'
   },
@@ -96,7 +96,11 @@ export const day: Messages['day'] = {
     doctor: 'Arztbesuch',
     credited: 'Laut Regeln angerechnet',
     creditedSub: 'laut Regeln angerechnet',
-    fromTimeSystem: 'Vom Zeitsystem übernommen',
+    taken: {
+      sapStatement: 'Aus SAP-Zeitnachweis übernommen',
+      legacyExcel: 'Aus der alten Excel-Datei übernommen',
+      unknown: 'Übernommener Wert'
+    },
     resetOverride: 'zurücksetzen',
     resetOverrideLabel: 'Auf das Regelergebnis zurücksetzen ({hours} h)',
     afterAbsence: 'nach {hours} h Abwesenheit',
@@ -117,7 +121,11 @@ export const day: Messages['day'] = {
     outsideFrame: 'außerhalb der Rahmenzeit {duration}',
     breakDeducted: 'Pause abgezogen {duration}',
     credited: 'angerechnet {hours} h',
-    manual: 'vom Zeitsystem übernommen {hours} h (Regeln: {rules} h)'
+    taken: {
+      sapStatement: 'aus SAP-Zeitnachweis übernommen {hours} h (Regeln: {rules} h)',
+      legacyExcel: 'aus der alten Excel-Datei übernommen {hours} h (Regeln: {rules} h)',
+      unknown: 'übernommen {hours} h (Regeln: {rules} h)'
+    }
   },
   problems: {
     openInterval: 'Ein Zeitraum hat keine Endzeit',
@@ -137,8 +145,13 @@ export const day: Messages['day'] = {
     underLimit: 'Unter {after} - keine Pause abgezogen',
     before: 'Gestrichene Zeit: {minutes} vor {time}',
     after: 'Gestrichene Zeit: {minutes} nach {time}',
-    settled:
-      'Erledigt: der Wert wurde vom Zeitsystem übernommen (SAP-Zeitnachweis) - zählt nicht zur gestrichenen Zeit',
+    settled: {
+      sapStatement:
+        'Erledigt: der Wert wurde aus dem SAP-Zeitnachweis übernommen - zählt nicht zur gestrichenen Zeit',
+      legacyExcel:
+        'Erledigt: der Wert wurde aus der alten Excel-Datei übernommen - zählt nicht zur gestrichenen Zeit',
+      unknown: 'Erledigt: der Wert wurde übernommen - zählt nicht zur gestrichenen Zeit'
+    },
     uncreditedMark: '{hours} h außerhalb der Rahmenzeit nicht angerechnet',
     coreGap: 'Kernzeit nicht abgedeckt: {pieces}'
   }

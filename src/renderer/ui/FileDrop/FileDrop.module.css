@@ -1,0 +1,56 @@
+/* Drop area around an entry card: highlight while a file is dragged, quiet message below. */
+
+.target {
+  position: relative;
+  border-radius: var(--radius-lg);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: 2px dashed var(--color-accent-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  color: var(--color-accent-fg);
+  font-weight: var(--weight-semibold);
+  pointer-events: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.over {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent-bg) 94%, transparent);
+}
+
+.icon {
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+.types {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.problem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.problemIcon {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+}

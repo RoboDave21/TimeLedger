@@ -13,7 +13,8 @@ import { loadWindowState, saveWindowState } from './windowState'
  * Creates the application window: no native title bar (the top bar plus the
  * native window controls, see titleBar.ts), remembered size/position, security
  * settings, external links in the browser, save-on-close, the mouse
- * back / forward buttons, and which screen files load (updates/screenLoader.ts).
+ * back / forward buttons, no navigation away from the app (a dropped file),
+ * and which screen files load (updates/screenLoader.ts).
  */
 
 let mainWindow: BrowserWindow | null = null
@@ -68,6 +69,12 @@ export async function createMainWindow(
     return { action: 'deny' }
   })
 
+  // A file dropped outside a drop area must never replace the app with that file.
+  // The screen already prevents it (ui/FileDrop); this is the second lock.
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!sameDocument(url, win.webContents.getURL())) event.preventDefault()
+  })
+
   installCloseHandshake(win, () => saveWindowState(userDataDir, win))
 
   // Mouse back / forward buttons (and keyboard browser keys) arrive on Windows as
@@ -84,6 +91,11 @@ export async function createMainWindow(
     loadScreenFiles(win, screens, updatesEnabled())
   }
   return win
+}
+
+/** Same page apart from the #fragment (in-page navigation stays allowed). */
+function sameDocument(a: string, b: string): boolean {
+  return a.split('#')[0] === b.split('#')[0]
 }
 
 /** Second launch of the app: bring the existing window to the front. */

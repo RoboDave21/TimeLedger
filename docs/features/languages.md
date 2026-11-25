@@ -165,7 +165,10 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Enter as vacation / Enter as sick | Als Urlaub eintragen / Als Krank eintragen |
 | Enter vacation (several days) | Urlaub eintragen |
 | Working day(s) | Arbeitstag(e) |
-| Taken from the time system (`workedOverrideHc`) | Vom Zeitsystem übernommen |
+| Taken from the SAP time statement (`workedOverrideSource` `sapStatement`) | Aus SAP-Zeitnachweis übernommen |
+| Taken from the old Excel workbook (`legacyExcel`) | Aus der alten Excel-Datei übernommen |
+| Taken-over value (source unknown) | Übernommener Wert |
+| Drop file here / Drop files here | Datei hier ablegen / Dateien hier ablegen |
 | reset | zurücksetzen |
 | Add interval | Zeitraum hinzufügen |
 | Saved / Saving... | Gespeichert / Speichert... |

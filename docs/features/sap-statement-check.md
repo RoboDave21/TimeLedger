@@ -11,6 +11,7 @@ written unless the user clicks a fix; every fix is one undo step.
 
 1. **Choose text file...** opens a file dialog (`.txt`); in the browser preview the
    button is **Load example** and returns a fictitious statement of last month.
+   The file can also be **dropped onto the card** (see "Drag and drop" below).
    **Paste the text instead** opens a text field with a **Check** button.
 2. Per evaluation period a card: a calm summary first ("22 Tage geprüft · 20
    stimmen überein · 2 Abweichungen · 3 nur Büro/Homeoffice anders"), then only
@@ -234,7 +235,7 @@ Per period (`comparePeriod.ts`):
 | **Abwesenheit aus SAP übernehmen** | SAP shows a whole-day absence (a day without stampings, `absenceFix.ts`) and TimeLedger has none or another one, has **no clock times** that day and no public holiday. SAP label -> absence: `Urlaub` -> vacation, `Krank...` -> sick, `Zeitausgl...` / `Gleitz...` / `GLZ` -> flextime off; any other label ("Dienstreis") -> other absence, but only when TimeLedger has no absence at all and SAP credits exactly its target (a label SAP does not credit stays "open the day"). Holidays ("... nicht anwesend") are not taken | the day's whole-day absence of that type, as the Timesheet's absence switch stores it (`takeAbsenceEntry`); it replaces another or a part-day absence. Project hours and note stay; a taken-over worked value goes (a whole-day absence has no work). The day then agrees (credited time, vacation hours, flextime). Undo step "Take absence from SAP", toast "Mi 21. Okt: Zeitausgleich aus SAP übernommen". With clock times in TimeLedger the row keeps "SAP hat für diesen Tag keine Zeiten" and "Öffne den Tag und prüf ihn" - nothing is overwritten |
 | **Alle Abwesenheiten aus SAP übernehmen (n Tage)** | at least two such days in a period (next to "Alle Zeiten aus SAP übernehmen" in the card header) | the same for all of them, one undo step "Take all absences from SAP", toast "Abwesenheiten von 2 Tagen aus SAP übernommen" |
 | **Arten aus SAP übernehmen** | the group of kind-only days (point 4) | changes only the kind of the intervals with the same start and end to SAP's on all those days; times, notes, project hours, absence and a taken-over value stay. One undo step "Take kinds from SAP", toast "Arten von 3 Tagen aus SAP übernommen" |
-| **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP). Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
+| **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP), with `workedOverrideSource: 'sapStatement'`: the day then says "Aus SAP-Zeitnachweis übernommen" ("Taken from the SAP time statement"). Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
 | **Als Gleitzeit-Korrektur übernehmen** | a transfer TimeLedger does not have and the payout setting does not cover | a flextime correction (Settings > Gleitzeit) with the transfer's date, amount and text |
 | **Auszahlung für diesen Monat aufheben** | a month end where the payout setting deducts and SAP booked nothing | adds that month to the months without payout (`payoutSkips`, `payoutSkipMonth`); the row then disappears. Only that month; the rows stay. Toast "Oktober 2026: keine Auszahlung in diesem Monat". Undo step "Cancel monthly payout (SAP check)" |
 | **Korrektur löschen** | a transfer covered by the payout setting that also has a correction of the same date and amount | deletes that correction. Undo step "Delete doubled flextime correction" |
@@ -245,10 +246,37 @@ Without a fix the row says why: a whole-day absence in TimeLedger where SAP has
 stampings, no stampings in SAP, a kind difference, a target difference, SAP's core-time deduction, or "open
 the day".
 
+## Drag and drop
+
+The same for every place that opens a file: Check (SAP time statement, one `.txt`),
+Import > SAP-Buchungen and Import > Projektliste (one or more `.txt` / `.xls`, at most
+20), Import > Alte Excel-Arbeitsmappe (one `.xlsx` / `.xlsm`). GFOS is pasted, not a
+file, so it takes no drop.
+
+- The entry card is the drop area (`FileDropZone`, `ui/FileDrop/`). While a file is
+  dragged anywhere over the window, the card shows a dashed accent frame with "Datei
+  hier ablegen" / "Dateien hier ablegen" and the endings it takes; right over the card
+  the frame gets stronger. While a file is being read the card takes nothing.
+- A file of another type ("Diese Datei passt hier nicht - erwartet: .txt.") or more
+  files than the place takes ("Hier bitte nur eine Datei ablegen.") gives one quiet
+  line below the card; nothing is read. The next drag hides the line.
+- A file dropped anywhere else (or on a screen without a drop area) does nothing: the
+  window refuses it (`fileDragState.ts`, and main refuses any navigation away from the
+  app, `window.ts`).
+- Once a preview or result is shown, its own "choose other file" button starts again;
+  the drop area is the entry card only.
+- **Privacy, as with the dialog:** the preload turns the dropped file into its path on
+  disk (`webUtils.getPathForFile`) and sends only the path; main checks it again
+  (absolute path, ending, count: `expectDroppedPaths`) and reads it with the same
+  reader as a picked file. A file without a path on disk (dragged out of a web page)
+  is refused ("Die Datei konnte nicht gelesen werden" for the statement). The browser
+  preview reads the dropped file itself and parses it the same way; a dropped
+  workbook gives the fictitious example there (the workbook reader runs in main).
+
 ## Privacy
 
 - The file is read and parsed in the main process; only the parsed result travels
-  to the screen. It holds dates, clock times, figures, labels, transfer and wage
+  to the screen. A dropped file the same way (only its path crosses to main). It holds dates, clock times, figures, labels, transfer and wage
   type texts - no name, personnel number or cost center.
 - Pasted text stays in the text field until "Check"; only the parsed result is kept
   in the screen's state, and nothing of the statement is saved unless a fix is
@@ -264,7 +292,8 @@ the day".
 | Result types | `src/shared/types/sapStatement.ts` |
 | Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions), `sections.ts` (titles, totals, transfers, wage types), `tokens.ts` (numbers, dates, labels), `decode.ts`, `errors.ts`; test `parse.test.ts` with `statementFixture.ts` |
 | Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `absenceFix.ts` ("take absence"), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts` (vacation / sick stampings), `absenceFix.test.ts` (with `compareTestData.ts`, the app data matching the fixture); `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
-| Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`) |
+| Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`, `readSapStatementFile`), dropped files `src/main/ipc/dropHandlers.ts` |
+| Drag and drop | `src/renderer/ui/FileDrop/` (drop area, drag state, window guard), rules `src/shared/util/fileDrop.ts` + `src/shared/importers/droppedFiles.ts`, preload `openDropped...` |
 | Store actions | `src/renderer/data/actions/sapStatementActions.ts` |
 | Screen | `src/renderer/features/importer/sap/*` (kind-only group `SapKindOnly.tsx`, uncredited-time row `SapFrameCutRow.tsx`), `useSapCommands.ts`, `logic/sapText.ts`, `logic/sapModel.ts` (+ `logic/sapLogic.test.ts`), texts `i18n/*/sapCheck.ts` |
 | Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less because SAP cuts 0,25 h more outside the frame time, two days where SAP has home office for an office interval (kind-only), "Ist.o.pRZ" following SAP's rule, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, the month-end payout of the demo setting (10 h from last month on) covered by the setting, one core-time violation, a remaining vacation 8,50 h higher than TimeLedger's so "Übertrag anpassen" shows), `demoSapDay.ts` (one day as SAP prints it), `statementWriter.ts` (writes the fixed-width text, week totals including transfers without a day line; round-trip test `demoSapStatement.test.ts`) |

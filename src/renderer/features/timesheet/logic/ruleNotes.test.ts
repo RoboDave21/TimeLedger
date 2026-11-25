@@ -93,12 +93,12 @@ describe('frameCutNotes', () => {
     ])
   })
 
-  it('says that a day with worked hours from the time system is settled', () => {
+  it('says that a day with a taken-over value is settled (source unknown)', () => {
     const intervals = [iv('06:30', '15:00')]
     const day = computeDay(TUE, dayEntry(TUE, intervals, { workedOverrideHc: 800 }), ctx)
     expect(frameCutNotes('en', day, rules).map((n) => n.text)).toEqual([
       'Uncredited time: 15 min before 06:45',
-      'Settled: the value was taken from the time system (SAP time statement) - not counted as uncredited time'
+      'Settled: the value was taken over - not counted as uncredited time'
     ])
   })
 

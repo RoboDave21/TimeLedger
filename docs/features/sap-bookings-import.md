@@ -11,7 +11,8 @@ week" / "Ganze Woche"), spread over the weeks by the worked hours. Approved sket
 ## In plain language
 
 1. **Choose files...** ("Dateien auswählen...", several at once - each file is its own
-   period) or **Paste text instead**. `.TXT` and `.XLS` (SAP saves the same text
+   period), **drop them onto the card** (drag and drop, see
+   `sap-statement-check.md` "Drag and drop") or **Paste text instead**. `.TXT` and `.XLS` (SAP saves the same text
    under both names); UTF-16 with byte order mark, UTF-8 or Windows-1252.
 2. Per file a block: the file name with "9 lines · 114.00 h", then
    - **Booked for** ("Gebucht für"): *Month* or *Calendar week*, the month (or week

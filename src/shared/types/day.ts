@@ -56,6 +56,12 @@ export interface Allocation {
 }
 
 /**
+ * Who set a day's taken-over worked hours: the SAP time statement check's
+ * "Take SAP value" or the import of the old Excel workbook.
+ */
+export type WorkedOverrideSource = 'sapStatement' | 'legacyExcel'
+
+/**
  * Everything the user recorded for one calendar day.
  * Days without any data are simply absent from storage.
  */
@@ -68,6 +74,12 @@ export interface DayEntry {
    * credited something different (e.g. approved work outside the frame time).
    */
   workedOverrideHc?: Hc
+  /**
+   * Where workedOverrideHc came from, so the screens can name it. Only stored
+   * together with workedOverrideHc; missing = not known (values stored before
+   * this field existed).
+   */
+  workedOverrideSource?: WorkedOverrideSource
   /** Free comment for the day ("Bemerkung"). */
   note?: string
   allocations: Allocation[]

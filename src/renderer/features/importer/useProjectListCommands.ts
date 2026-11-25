@@ -1,16 +1,23 @@
 /**
- * What the project list buttons do: choose files (several at once), read
+ * What the project list buttons do: choose or drop files (several at once), read
  * pasted text instead, take the new projects over (one undo step, confirmed
  * by a toast with "Undo"), cancel. Doc: docs/features/project-list-import.md.
  */
 import { parseProjectList, type ListKind, type ParsedProjectList } from '@shared/importers'
-import { errorMessage, importProjectLists, pickTextFiles, undo } from '@renderer/data'
+import {
+  errorMessage,
+  importProjectLists,
+  openDroppedTextFiles,
+  pickTextFiles,
+  undo
+} from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
 import { setProjectList, setProjectListDone, useProjectListUi } from './state/projectListUi'
 
 export interface ProjectListCommands {
-  pickFiles: () => Promise<void>
+  /** The file dialog, or dropped files (drag and drop) instead. */
+  pickFiles: (dropped?: File[]) => Promise<void>
   readText: (text: string) => void
   apply: (lists: ParsedProjectList[], categoryByKind: Record<ListKind, string>) => void
   cancel: () => void
@@ -20,11 +27,11 @@ export function useProjectListCommands(): ProjectListCommands {
   const t = useT()
 
   return {
-    pickFiles: async () => {
+    pickFiles: async (dropped) => {
       const before = useProjectListUi.getState().list
       setProjectList({ status: 'reading' })
       try {
-        const files = await pickTextFiles()
+        const files = dropped ? await openDroppedTextFiles(dropped) : await pickTextFiles()
         if (!files) {
           setProjectList(before.status === 'reading' ? { status: 'idle' } : before)
           return

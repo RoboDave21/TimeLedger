@@ -18,6 +18,12 @@ export const ui: Messages['ui'] = {
     open: 'Profil öffnen'
   },
   loading: 'Lädt',
+  fileDrop: {
+    dropFile: 'Datei hier ablegen',
+    dropFiles: 'Dateien hier ablegen',
+    wrongType: 'Diese Datei passt hier nicht - erwartet: {types}.',
+    tooMany: 'Hier bitte nur eine Datei ablegen.'
+  },
   keys: { ctrl: 'Strg', shift: 'Umschalt' },
   save: {
     saved: 'Gespeichert',

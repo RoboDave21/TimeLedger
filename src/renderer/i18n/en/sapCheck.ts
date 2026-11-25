@@ -91,7 +91,7 @@ export const sapCheck = {
     takeTimes:
       'Replaces the clock times of this day with the ones from SAP. Project hours stay. You can undo it.',
     takeValue:
-      'TimeLedger then credits {hours} h worked on this day, as SAP does (shown in the day as "Taken from the time system"). Project hours stay; if they are more than that, the day shows as over-assigned. You can undo it.',
+      'TimeLedger then credits {hours} h worked on this day, as SAP does (shown in the day as "Taken from the SAP time statement"). Project hours stay; if they are more than that, the day shows as over-assigned. You can undo it.',
     takeAbsence:
       'Enters this day as {kind} for the whole day, as SAP shows it. Project hours and the note stay. You can undo it.'
   },
@@ -156,7 +156,7 @@ export const sapCheck = {
     vacation: 'Remaining vacation at the end',
     frameCut: 'Uncredited time (outside the frame time)',
     frameCutTip:
-      'Work clocked before the start or after the end of the frame time, which is not credited, over the checked days. SAP: “Ist.o.pRZ” minus the credited time without the doctor’s visit. Days with a value taken from SAP are left out.',
+      'Work clocked before the start or after the end of the frame time, which is not credited, over the checked days. SAP: “Ist.o.pRZ” minus the credited time without the doctor’s visit. Days with a taken-over value are left out.',
     vacationTip:
       'TimeLedger: entitlement + carry-over + vacation corrections - vacation hours of the vacation year up to the end of the period.',
     notInFile: 'not in the file',

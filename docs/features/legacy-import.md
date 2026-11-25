@@ -7,8 +7,9 @@ flextime start balance. Nothing is written before the owner has seen a preview.
 
 ## In plain language
 
-1. "Choose Excel file..." opens a file dialog (`.xlsx`). The workbook is read in the
-   main process; a wrong file or a workbook without the sheet "Stunden" gives a clear,
+1. "Choose Excel file..." opens a file dialog (`.xlsx`), or the workbook is **dropped
+   onto the card** (drag and drop, `.xlsx` / `.xlsm`, see `sap-statement-check.md`
+   "Drag and drop"). The workbook is read in the main process; a wrong file or a workbook without the sheet "Stunden" gives a clear,
    translated message.
 2. The preview shows file and year, then one line per topic:
    - **Period** of the day rows.
@@ -72,7 +73,9 @@ are left out. The year is the year most date rows belong to.
   is created again for its projects (the preview says so).
 - **Days** that are not in the app yet are written; existing ones are kept or
   replaced as chosen. Hours of two workbook columns that map to the same project are
-  added up.
+  added up. A day's taken-over worked value (`workedOverrideHc` in the result; the
+  reader does not fill it today) is stored with `workedOverrideSource: 'legacyExcel'`,
+  so the day says "Aus der alten Excel-Datei übernommen".
 - **Holidays:** the affected years are generated first (as the Timesheet does), then
   only dates that are not holidays yet are added.
 

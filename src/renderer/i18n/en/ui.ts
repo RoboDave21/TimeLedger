@@ -16,6 +16,12 @@ export const ui = {
     open: 'Open profile'
   },
   loading: 'Loading',
+  fileDrop: {
+    dropFile: 'Drop file here',
+    dropFiles: 'Drop files here',
+    wrongType: 'This file does not fit here - expected: {types}.',
+    tooMany: 'Only one file at a time here.'
+  },
   keys: { ctrl: 'Ctrl', shift: 'Shift' },
   save: {
     saved: 'Saved',

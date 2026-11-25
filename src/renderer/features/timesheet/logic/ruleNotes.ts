@@ -10,6 +10,7 @@ import type { DayComputed } from '@shared/rules'
 import type { Language, TimeInterval, TimeRules } from '@shared/types'
 import { formatClockRanges } from '@shared/util'
 import { formatFor, translate, type MessageKey, type MessageParams } from '@renderer/i18n'
+import { takenFrom } from './dayResult'
 
 /** 'info' when the rule cost credited time (worth noticing), 'quiet' otherwise. */
 export type RuleNoteTone = 'info' | 'quiet'
@@ -106,7 +107,8 @@ export function frameCutNotes(lang: Language, day: DayComputed, rules: TimeRules
     const params = { minutes: f.minutes(after), time: f.clock(rules.frameEnd) }
     notes.push({ text: translate(lang, 'day.rules.after', params), tone: 'info' })
   }
-  if (day.isOverridden) notes.push({ text: translate(lang, 'day.rules.settled'), tone: 'quiet' })
+  if (day.isOverridden)
+    notes.push({ text: translate(lang, `day.rules.settled.${takenFrom(day)}`), tone: 'quiet' })
   return notes
 }
 

@@ -53,6 +53,8 @@ Import screen, tab **Clock times from GFOS** (the default tab). Code:
   text field) or the button "Paste from clipboard" (`readClipboardText`). "Paste into
   a text field instead" opens a text area for when the clipboard cannot be read (it
   opens by itself when reading fails). The text is parsed at once, no extra button.
+  GFOS is pasted, not opened as a file, so this tab takes no dropped file (a file
+  dropped here does nothing).
 - **Preview:** one summary line (days found: new, changed, unchanged, with an error;
   lines skipped), then a table of the new, changed and broken days: tick box, day,
   status, clock times stored now and from GFOS. New and changed days are ticked by

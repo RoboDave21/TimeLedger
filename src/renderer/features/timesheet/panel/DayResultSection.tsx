@@ -69,9 +69,9 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
             <HoursValue hc={day.ruleWorkedHc} unit dimZero={false} />
           </ResultLine>
         )
-      case 'fromTimeSystem':
+      case 'taken':
         return (
-          <ResultLine label={t('day.result.fromTimeSystem')}>
+          <ResultLine label={t(`day.result.taken.${line.from}`)}>
             <span className={styles.override}>
               <Button
                 variant="ghost"

@@ -8,6 +8,7 @@ import type { DayEntry, Hc, Language, TimeRules } from '@shared/types'
 import { formatFor, holidayDisplayName, translate, type MessageKey } from '@renderer/i18n'
 import { absenceLabel, dayKindLabel, INTERVAL_KIND } from './dayKinds'
 import { dayRuleNotes } from './ruleNotes'
+import { takenFrom } from './dayResult'
 
 const PROBLEM_KEYS: Partial<Record<DayIssue, MessageKey>> = {
   openInterval: 'day.problems.openInterval',
@@ -117,7 +118,10 @@ export function workedExplanation(lang: Language, day: DayComputed): string | nu
   }
   if (day.isOverridden) {
     parts.push(
-      t('day.texts.manual', { hours: f.hours(day.workedHc), rules: f.hours(day.ruleWorkedHc) })
+      t(`day.texts.taken.${takenFrom(day)}`, {
+        hours: f.hours(day.workedHc),
+        rules: f.hours(day.ruleWorkedHc)
+      })
     )
   }
   if (parts.length === 0) return null

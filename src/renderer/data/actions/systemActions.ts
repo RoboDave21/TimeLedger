@@ -1,4 +1,9 @@
-import type { NavigateDirection, PickedTextFile, WindowControlsColors } from '@shared/ipc'
+import type {
+  DroppedFile,
+  NavigateDirection,
+  PickedTextFile,
+  WindowControlsColors
+} from '@shared/ipc'
 import type { AppData, LegacyImportResult, SapStatementFile } from '@shared/types'
 import { flushNow } from '../persistence'
 import { useAppStore } from '../store'
@@ -70,6 +75,21 @@ export function pickSapStatement(): Promise<SapStatementFile | null> {
 /** Open dialog for text files such as project lists, decoded. null = cancelled. */
 export function pickTextFiles(): Promise<PickedTextFile[] | null> {
   return storeApi().pickTextFiles()
+}
+
+/** A dropped old Excel workbook, read like pickLegacyExcel. Not applied. */
+export function openDroppedLegacyExcel(file: DroppedFile): Promise<LegacyImportResult> {
+  return storeApi().openDroppedLegacyExcel(file)
+}
+
+/** A dropped SAP time statement, read and parsed like pickSapStatement. */
+export function openDroppedSapStatement(file: DroppedFile): Promise<SapStatementFile> {
+  return storeApi().openDroppedSapStatement(file)
+}
+
+/** Dropped text files (project lists, SAP bookings), decoded like pickTextFiles. */
+export function openDroppedTextFiles(files: DroppedFile[]): Promise<PickedTextFile[]> {
+  return storeApi().openDroppedTextFiles(files)
 }
 
 /** Mouse back / forward buttons on the desktop window. Returns the unsubscribe function. */

@@ -14,6 +14,7 @@ import {
   ensureHolidayYears,
   errorMessage,
   getData,
+  openDroppedLegacyExcel,
   pickLegacyExcel,
   readClipboardText,
   undo
@@ -28,7 +29,8 @@ export interface ImportCommands {
   pasteFromClipboard: () => Promise<void>
   clearPaste: () => void
   applyGfos: (parsed: GfosParseResult, dates: IsoDate[]) => void
-  pickExcel: () => Promise<void>
+  /** The file dialog, or a dropped workbook (drag and drop) instead. */
+  pickExcel: (dropped?: File) => Promise<void>
   applyExcel: (result: LegacyImportResult, options: LegacyImportOptions) => void
   openTimesheet: (date: IsoDate) => void
 }
@@ -82,11 +84,11 @@ export function useImportCommands(): ImportCommands {
       )
     },
 
-    pickExcel: async () => {
+    pickExcel: async (dropped) => {
       const before = useImportUi.getState().excel
       setExcel({ status: 'reading' })
       try {
-        const result = await pickLegacyExcel()
+        const result = dropped ? await openDroppedLegacyExcel(dropped) : await pickLegacyExcel()
         if (!result) setExcel(before.status === 'reading' ? { status: 'idle' } : before)
         else setExcel({ status: 'ready', result, options: defaultLegacyImportOptions(result) })
       } catch (err) {

@@ -67,6 +67,7 @@ function DayPanelContent({ date }: { date: IsoDate }) {
         intervals: [],
         absence: undefined,
         workedOverrideHc: undefined,
+        workedOverrideSource: undefined,
         note: undefined
       }),
       'clearDay'

@@ -5,7 +5,13 @@ import { backupErrorMessage, parseSapStatement } from '@shared/importers'
 import { migrateDataToSubPositions, normalizeSubPositionSettings } from '@shared/projects'
 import type { SystemInfo, TimeLedgerApi } from '@shared/ipc'
 import { DATA_FORMAT_VERSION, type AppData, type UpdateState } from '@shared/types'
-import { downloadText, pickTextFile, pickTextFiles } from './browserFiles'
+import {
+  downloadText,
+  pickTextFile,
+  pickTextFiles,
+  readDroppedStatement,
+  readDroppedTextFiles
+} from './browserFiles'
 
 /**
  * Stand-in for the main process in the browser preview (`npm run dev:web`).
@@ -166,6 +172,14 @@ export function createBrowserApi(): TimeLedgerApi {
     }),
     // The browser's own file picker; decoded like main does.
     pickTextFiles: () => pickTextFiles('.txt,.xls,text/plain'),
+    // Dropped files: read here and parsed like main does. The browser cannot read a
+    // workbook (exceljs runs in main), so a dropped .xlsx gives the fictitious one.
+    openDroppedLegacyExcel: async (file) => ({
+      ...demoLegacyImport(disk, todayIso()),
+      fileName: file.name
+    }),
+    openDroppedSapStatement: (file) => readDroppedStatement(file),
+    openDroppedTextFiles: (files) => readDroppedTextFiles(files),
     // No window controls of our own in the browser.
     setWindowControlsColors: async () => undefined,
     // No window close to wait for; persistence also listens to beforeunload.

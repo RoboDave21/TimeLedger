@@ -10,7 +10,7 @@ export const day = {
     clearDay: 'Clear day',
     clearTitle: 'Clear {date}?',
     clearMessage:
-      'Removes the clock times, the absence, worked hours taken from the time system and the note of this day.',
+      'Removes the clock times, the absence, a taken-over worked value and the note of this day.',
     keepsProjectHours: 'The project hours ({hours} h) are kept.',
     noProjectHours: 'There are no project hours on this day.'
   },
@@ -97,7 +97,11 @@ export const day = {
     doctor: "Doctor's visit",
     credited: 'Credited by the rules',
     creditedSub: 'credited by the rules',
-    fromTimeSystem: 'Taken from the time system',
+    taken: {
+      sapStatement: 'Taken from the SAP time statement',
+      legacyExcel: 'Taken from the old Excel workbook',
+      unknown: 'Taken-over value'
+    },
     resetOverride: 'reset',
     resetOverrideLabel: 'Reset to the rule result ({hours} h)',
     afterAbsence: 'after {hours} h absence',
@@ -118,7 +122,11 @@ export const day = {
     outsideFrame: 'outside frame time {duration}',
     breakDeducted: 'break deducted {duration}',
     credited: 'credited {hours} h',
-    manual: 'taken from the time system {hours} h (rules: {rules} h)'
+    taken: {
+      sapStatement: 'taken from the SAP time statement {hours} h (rules: {rules} h)',
+      legacyExcel: 'taken from the old Excel workbook {hours} h (rules: {rules} h)',
+      unknown: 'taken over {hours} h (rules: {rules} h)'
+    }
   },
   problems: {
     openInterval: 'A time interval has no end time',
@@ -138,8 +146,13 @@ export const day = {
     underLimit: 'Under {after} - no break deducted',
     before: 'Uncredited time: {minutes} before {time}',
     after: 'Uncredited time: {minutes} after {time}',
-    settled:
-      'Settled: the value was taken from the time system (SAP time statement) - not counted as uncredited time',
+    settled: {
+      sapStatement:
+        'Settled: the value was taken from the SAP time statement - not counted as uncredited time',
+      legacyExcel:
+        'Settled: the value was taken from the old Excel workbook - not counted as uncredited time',
+      unknown: 'Settled: the value was taken over - not counted as uncredited time'
+    },
     uncreditedMark: '{hours} h outside the frame time not credited',
     coreGap: 'Core time not covered: {pieces}'
   }

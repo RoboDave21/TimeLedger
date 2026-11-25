@@ -7,7 +7,8 @@ import type {
   Holiday,
   IsoDate,
   Minutes,
-  WeekdayIndex
+  WeekdayIndex,
+  WorkedOverrideSource
 } from '../types'
 import { minutesToHc } from '../util/hc'
 import { absenceByKind, sumAbsence, type AbsenceByKind } from './absenceFigures'
@@ -51,6 +52,8 @@ export interface DayComputed {
   /** entry.workedOverrideHc ?? ruleWorkedHc */
   workedHc: Hc
   isOverridden: boolean
+  /** Where the taken-over value came from (only when isOverridden and known). */
+  overrideSource?: WorkedOverrideSource
   absenceType?: AbsenceType
   /** hours credited toward the target by the absence and by vacation / sick intervals */
   absenceCreditHc: Hc
@@ -159,6 +162,9 @@ export function computeDay(
     ruleWorkedHc,
     workedHc,
     isOverridden,
+    ...(isOverridden && entry?.workedOverrideSource
+      ? { overrideSource: entry.workedOverrideSource }
+      : {}),
     ...(absence ? { absenceType: absence.type } : {}),
     absenceCreditHc,
     vacationHc,

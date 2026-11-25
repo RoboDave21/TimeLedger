@@ -35,7 +35,7 @@ describe('workedExplanation', () => {
       dayEntry('2026-11-13', [iv('06:00', '10:00')], { workedOverrideHc: 400 })
     )
     expect(workedExplanation('en', d)).toBe(
-      'Clocked 4 h, outside frame time 45 min, credited 3.25 h, taken from the time system 4.00 h (rules: 3.25 h)'
+      'Clocked 4 h, outside frame time 45 min, credited 3.25 h, taken over 4.00 h (rules: 3.25 h)'
     )
   })
 })

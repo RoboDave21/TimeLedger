@@ -1,9 +1,15 @@
 /**
  * File helpers for the browser preview: download a text file and let the user
- * pick files to read. Used only by browserApi.ts.
+ * pick or drop files to read. Used only by browserApi.ts.
  */
-import { decodeTextBytes } from '@shared/importers'
-import type { PickedTextFile } from '@shared/ipc'
+import {
+  decodeStatementBytes,
+  decodeTextBytes,
+  parseSapStatement,
+  sapStatementErrorMessage
+} from '@shared/importers'
+import type { DroppedFile, PickedTextFile } from '@shared/ipc'
+import type { SapStatementFile } from '@shared/types'
 
 export function downloadText(fileName: string, content: string, mimeType: string): void {
   const url = URL.createObjectURL(new Blob([content], { type: mimeType }))
@@ -55,4 +61,34 @@ export function pickTextFiles(accept: string): Promise<PickedTextFile[] | null> 
     input.addEventListener('cancel', () => resolve(null))
     input.click()
   })
+}
+
+/** Like the desktop app: a dropped file over 20 MB is not a list or a statement. */
+const MAX_BYTES = 20 * 1024 * 1024
+
+/** The bytes of a dropped file (the desktop app reads them in main). */
+export async function droppedBytes(file: DroppedFile): Promise<Uint8Array> {
+  if (file.size > MAX_BYTES) throw new Error(`Too large: ${file.name}`)
+  return new Uint8Array(await file.arrayBuffer())
+}
+
+/** Dropped text files, decoded like the desktop app does. */
+export function readDroppedTextFiles(files: DroppedFile[]): Promise<PickedTextFile[]> {
+  return Promise.all(
+    files.map(async (file) => ({
+      fileName: file.name,
+      text: decodeTextBytes(await droppedBytes(file))
+    }))
+  )
+}
+
+/** A dropped SAP time statement, decoded and parsed like main does. */
+export async function readDroppedStatement(file: DroppedFile): Promise<SapStatementFile> {
+  let bytes: Uint8Array
+  try {
+    bytes = await droppedBytes(file)
+  } catch {
+    throw new Error(sapStatementErrorMessage('unreadableFile'))
+  }
+  return { fileName: file.name, statement: parseSapStatement(decodeStatementBytes(bytes)) }
 }

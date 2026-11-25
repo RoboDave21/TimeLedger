@@ -1,11 +1,13 @@
 /**
- * The old-workbook flow: a short explanation and "Choose Excel file...",
+ * The old-workbook flow: a short explanation and "Choose Excel file..." (or
+ * drop the workbook onto the card),
  * a busy state while the main process reads it, a clear error, then the
  * preview with its options and one Import button.
  */
 import { FileSpreadsheet } from 'lucide-react'
 import { useT } from '@renderer/i18n'
-import { Banner, Button } from '@renderer/ui'
+import { FILE_DROP_RULES } from '@shared/importers'
+import { Banner, Button, FileDropZone } from '@renderer/ui'
 import { useImportUi } from '../state/importUi'
 import { useImportCommands } from '../useImportCommands'
 import { ExcelPreview } from './ExcelPreview'
@@ -20,20 +22,26 @@ export function ExcelFlow() {
   const reading = excel.status === 'reading'
   return (
     <div className={styles.flow}>
-      <section className={styles.entry} aria-labelledby="excel-entry-title">
-        <FileSpreadsheet className={styles.entryIcon} aria-hidden />
-        <div className={styles.entryBody}>
-          <h2 id="excel-entry-title" className={styles.entryTitle}>
-            {t('importer.excel.title')}
-          </h2>
-          <p className={styles.entryText}>{t('importer.excel.intro')}</p>
-          <div>
-            <Button variant="primary" loading={reading} onClick={() => void commands.pickExcel()}>
-              {reading ? t('importer.excel.reading') : t('importer.excel.choose')}
-            </Button>
+      <FileDropZone
+        {...FILE_DROP_RULES.legacyExcel}
+        disabled={reading}
+        onFiles={(files) => void commands.pickExcel(files[0])}
+      >
+        <section className={styles.entry} aria-labelledby="excel-entry-title">
+          <FileSpreadsheet className={styles.entryIcon} aria-hidden />
+          <div className={styles.entryBody}>
+            <h2 id="excel-entry-title" className={styles.entryTitle}>
+              {t('importer.excel.title')}
+            </h2>
+            <p className={styles.entryText}>{t('importer.excel.intro')}</p>
+            <div>
+              <Button variant="primary" loading={reading} onClick={() => void commands.pickExcel()}>
+                {reading ? t('importer.excel.reading') : t('importer.excel.choose')}
+              </Button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </FileDropZone>
       {excel.status === 'error' && <Banner tone="danger">{excel.message}</Banner>}
     </div>
   )

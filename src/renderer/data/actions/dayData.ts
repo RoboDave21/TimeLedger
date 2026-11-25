@@ -26,7 +26,10 @@ export function sortIntervals(intervals: TimeInterval[]): TimeInterval[] {
   return [...intervals].sort((a, b) => a.start - b.start)
 }
 
-/** Removes undefined optional fields so stored JSON stays clean and comparisons work. */
+/**
+ * Removes undefined optional fields so stored JSON stays clean and comparisons
+ * work; a taken-over value's source goes with the value.
+ */
 export function cleanDay(entry: DayEntry): DayEntry {
   const out: DayEntry = {
     date: entry.date,
@@ -34,7 +37,12 @@ export function cleanDay(entry: DayEntry): DayEntry {
     allocations: entry.allocations
   }
   if (entry.absence !== undefined) out.absence = entry.absence
-  if (entry.workedOverrideHc !== undefined) out.workedOverrideHc = entry.workedOverrideHc
+  if (entry.workedOverrideHc !== undefined) {
+    out.workedOverrideHc = entry.workedOverrideHc
+    // The source only means something next to a value.
+    if (entry.workedOverrideSource !== undefined)
+      out.workedOverrideSource = entry.workedOverrideSource
+  }
   if (entry.note !== undefined && entry.note !== '') out.note = entry.note
   return out
 }

@@ -194,7 +194,7 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     when time outside the frame was not credited ("0.42 h outside the frame time not
     credited") and/or the core time was not covered ("Core time not covered:
     13:30-13:52"). Its tooltip has one line per item, so a day with several stays calm.
-    A settled day (worked hours taken from the time system) shows no uncredited line. The core-time
+    A settled day (a taken-over worked value) shows no uncredited line. The core-time
     hint is information only: no issue, not counted anywhere, not in week or month
     figures. Hover on the day: clock times, what the rules did, worked
     vs target and the overtime. Click opens the day panel; a past or current working day
@@ -308,7 +308,7 @@ the frame time 06:45-19:00, not credited. Click to see the days."). It opens the
 of days (`UncreditedDialog`): title "Uncredited time · November 2026", one sentence on
 what it is (and that the break deduction is not part of it), one row per day (weekday
 and date, clocked times, the uncredited piece(s), hours), the total, a note that days
-whose worked hours were taken from the time system count as settled, **Copy as text** (plain text in the UI
+with a taken-over value (SAP time statement, old Excel workbook) count as settled, **Copy as text** (plain text in the UI
 language for an e-mail to HR: a title line, "Mon, 2 Nov 2026: clocked 06:20-11:45,
 12:15-16:10; uncredited 06:20-06:45 = 25 min" per day, "Total: 50 min (0.84 h)") and
 Close. Each day's time is in minutes ("25 min", column "Duration"); the total is in
@@ -399,9 +399,13 @@ badges. From top to bottom:
    without a minus when there is none) and names the absences already taken off it.
    Below: "Flextime balance change" where it differs from the overtime, the plain
    sentences on what the rules did, then **Assigned to projects** and **Rest, stays on
-   cost center** (or the over badge). A day with worked hours **taken from the time
-   system** (`workedOverrideHc`) shows, after the deductions, "Credited by the rules
-   10.45 h" as a sum and then "Taken from the time system 5.00 h" with a quiet
+   cost center** (or the over badge). A day with a **taken-over worked value**
+   (`workedOverrideHc`) shows, after the deductions, "Credited by the rules
+   10.45 h" as a sum and then the value named by where it came from
+   (`workedOverrideSource`): "Taken from the SAP time statement 5.00 h" ("Aus
+   SAP-Zeitnachweis übernommen"), "Taken from the old Excel workbook" ("Aus der alten
+   Excel-Datei übernommen"), or, for values stored before the source was kept,
+   "Taken-over value" ("Übernommener Wert"); with a quiet
    **reset** (back to the rule result, undoable); "Worked" then has no "credited by
    the rules" remark. There is no field to type such a value any more (removed
    2026-11-14; the SAP time statement check sets it); the value stays in the data and
@@ -469,7 +473,7 @@ Below them:
   alternative for part of a day: "Only part of the day? Choose Vacation as the kind of
   a time line." The focus moves to Cancel; Escape cancels (the panel stays open);
   afterwards the focus is back on the day's choice. Confirming removes the clock
-  times, the day's project hours and worked hours taken from the time system and sets
+  times, the day's project hours and a taken-over worked value and sets
   the absence - one undo step that restores everything (`setWholeDayAbsence`). The
   waiting choice is session UI state (`pendingAbsence` in `state/timesheetUi.ts`);
   showing another day drops it. The day's right-click menu (Vacation / Sick /
@@ -504,7 +508,7 @@ credited time (worth noticing) and a quiet tone otherwise:
 | no break rule that weekday | "No break rule on Fridays" (quiet) |
 | day too short for the rule | "Under 6 h - no break deducted" (quiet) |
 | work outside the frame time | "Uncredited time: 15 min before 06:45", "Uncredited time: 13 min after 19:00" (from the day's `frameCutPieces`, the same pieces the month list shows) |
-| ... and worked hours taken from the time system | "Settled by the worked hours taken from the time system - not counted as uncredited time" (quiet) |
+| ... and a taken-over worked value | "Settled: the value was taken from the SAP time statement - not counted as uncredited time" (or "... from the old Excel workbook", or "... was taken over" when the source is unknown; quiet) |
 | core time not covered | "Core time not covered: 13:30-13:52" (quiet, last) |
 
 ## How it is built

@@ -93,6 +93,9 @@ export {
   pickLegacyExcel,
   pickSapStatement,
   pickTextFiles,
+  openDroppedLegacyExcel,
+  openDroppedSapStatement,
+  openDroppedTextFiles,
   onWindowNavigate,
   setWindowControlsColors
 } from './systemActions'

@@ -63,7 +63,11 @@ export function takeSapAbsences(days: { date: IsoDate; type: AbsenceType }[]): b
 /** Stores the worked hours that make the app credit what SAP credits (workedOverrideHc). */
 export function takeSapValue(date: IsoDate, workedHc: Hc): boolean {
   assertHc(workedHc, 'Worked hours')
-  return updateDay(date, (e) => ({ ...e, workedOverrideHc: workedHc }), 'sapTakeValue')
+  return updateDay(
+    date,
+    (e) => ({ ...e, workedOverrideHc: workedHc, workedOverrideSource: 'sapStatement' }),
+    'sapTakeValue'
+  )
 }
 
 /** Adds SAP's flextime transfer as a flextime correction of the same date and amount. */

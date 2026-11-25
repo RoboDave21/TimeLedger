@@ -2,6 +2,7 @@ import { ipcMain } from 'electron'
 import { API_METHODS, channelFor } from '@shared/ipc'
 import type { MainContext } from '../mainContext'
 import { dataHandlers } from './dataHandlers'
+import { registerDropHandlers } from './dropHandlers'
 import { fileHandlers } from './fileHandlers'
 import { legacyHandlers } from './legacyHandlers'
 import { sapStatementHandlers } from './sapStatementHandlers'
@@ -30,4 +31,6 @@ export function registerIpcHandlers(ctx: MainContext): void {
     const handler = handlers[method]
     ipcMain.handle(channelFor(method), (_event, ...args: unknown[]) => handler(...args))
   }
+  // Dropped files arrive as paths on their own channels (not API methods).
+  registerDropHandlers()
 }

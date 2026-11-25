@@ -8,6 +8,10 @@ import type {
   UpdateState,
   YearDays
 } from './types'
+import type { DroppedFile, PickedTextFile } from './ipcFiles'
+
+export { DROP_CHANNELS } from './ipcFiles'
+export type { DroppedFile, PickedTextFile } from './ipcFiles'
 
 /**
  * The contract between the renderer (UI) and the main process (files, dialogs).
@@ -17,7 +21,8 @@ import type {
  * src/main/ipc/ (register.ts will not compile until you do), 3) add it to the
  * browser fallback src/renderer/data/browserApi.ts. The preload forwards every
  * API_METHODS entry automatically; events (onBeforeClose, onNavigate,
- * onUpdateState) and the one-way reportScreenReady are wired by hand.
+ * onUpdateState), the one-way reportScreenReady and the dropped files
+ * (openDropped...) are wired by hand.
  */
 
 export interface SystemInfo {
@@ -31,12 +36,6 @@ export interface SystemInfo {
    * `<name>.corrupt-<timestamp>` and replaced by defaults; the UI should warn.
    */
   corruptFiles?: string[]
-}
-
-/** A text file picked by the user, already decoded (UTF-16 / UTF-8 / Windows-1252). */
-export interface PickedTextFile {
-  fileName: string
-  text: string
 }
 
 export interface TimeLedgerApi {
@@ -78,6 +77,15 @@ export interface TimeLedgerApi {
    * decoded. null = cancelled. Nothing is stored.
    */
   pickTextFiles(): Promise<PickedTextFile[] | null>
+
+  /**
+   * Drag and drop: the same as the pick... methods for files dropped onto the
+   * screen (checked against FILE_DROP_RULES first). Main reads them by path,
+   * checks the path and its ending again, and returns only the parsed result.
+   */
+  openDroppedLegacyExcel(file: DroppedFile): Promise<LegacyImportResult>
+  openDroppedSapStatement(file: DroppedFile): Promise<SapStatementFile>
+  openDroppedTextFiles(files: DroppedFile[]): Promise<PickedTextFile[]>
 
   /**
    * Colours of the window's minimise / maximise / close buttons, which Windows
@@ -136,8 +144,15 @@ export interface WindowControlsColors {
 /** Direction of a back / forward request from the window. */
 export type NavigateDirection = 'back' | 'forward'
 
-/** API members wired by hand in the preload (events and one-way messages), not invoke calls. */
-export type ApiEventMethod = 'onBeforeClose' | 'onNavigate' | 'onUpdateState' | 'reportScreenReady'
+/** API members wired by hand in the preload (events, one-way messages, dropped files), not invoke calls. */
+export type ApiEventMethod =
+  | 'onBeforeClose'
+  | 'onNavigate'
+  | 'onUpdateState'
+  | 'reportScreenReady'
+  | 'openDroppedLegacyExcel'
+  | 'openDroppedSapStatement'
+  | 'openDroppedTextFiles'
 
 /** API members that are request/response calls via ipcRenderer.invoke. */
 export type ApiInvokeMethod = Exclude<keyof TimeLedgerApi, ApiEventMethod>

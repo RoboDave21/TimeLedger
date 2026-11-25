@@ -73,7 +73,10 @@ function toEntry(day: LegacyImportDay, idByKey: Record<string, string>): DayEntr
     allocations: [...hcById].map(([projectId, hc]) => ({ projectId, hc }))
   }
   if (day.absence) entry.absence = { ...day.absence }
-  if (day.workedOverrideHc !== undefined) entry.workedOverrideHc = day.workedOverrideHc
+  if (day.workedOverrideHc !== undefined) {
+    entry.workedOverrideHc = day.workedOverrideHc
+    entry.workedOverrideSource = 'legacyExcel'
+  }
   if (day.note) entry.note = day.note
   return entry
 }

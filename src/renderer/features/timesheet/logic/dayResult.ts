@@ -4,8 +4,8 @@
  *   Clocked time          11 h 10 min
  *   Outside frame time       − 13 min     only when something was cut
  *   Break                    − 30 min     only when something was deducted
- *   (Credited by the rules  10.45 h)      only with hours taken from the time system,
- *   (Taken from the time system 5.00 h)   followed by that value
+ *   (Credited by the rules  10.45 h)      only with a taken-over value,
+ *   (Taken from the SAP ... 5.00 h)       followed by that value, named by its source
  *   Doctor's visit          − 1 h         only on a day with doctor's visits
  *   ─────────────────────────
  *   Worked                 10.45 h
@@ -16,14 +16,22 @@
  * day whose times are all vacation / sick shows "Worked" alone.
  */
 import type { DayComputed } from '@shared/rules'
-import type { Minutes, TimeInterval } from '@shared/types'
+import type { Minutes, TimeInterval, WorkedOverrideSource } from '@shared/types'
+
+/** Where a taken-over value came from; 'unknown' for values stored before the source was kept. */
+export type TakenFrom = WorkedOverrideSource | 'unknown'
+
+/** Picks the wording for a day's taken-over value (`day.result.taken.*` and the like). */
+export function takenFrom(day: Pick<DayComputed, 'overrideSource'>): TakenFrom {
+  return day.overrideSource ?? 'unknown'
+}
 
 export type CalcLine =
   | { kind: 'clocked'; min: Minutes }
   | { kind: 'outsideFrame'; min: Minutes }
   | { kind: 'break'; min: Minutes }
   | { kind: 'rules' }
-  | { kind: 'fromTimeSystem' }
+  | { kind: 'taken'; from: TakenFrom }
   | { kind: 'doctor'; min: Minutes }
 
 /** Vacation / sick intervals are credited absence, not clocked work. */
@@ -48,7 +56,7 @@ export function calculationLines(day: DayComputed, intervals: readonly TimeInter
     if (day.breakDeductMin > 0) lines.push({ kind: 'break', min: day.breakDeductMin })
     if (day.isOverridden) lines.push({ kind: 'rules' })
   }
-  if (day.isOverridden) lines.push({ kind: 'fromTimeSystem' })
+  if (day.isOverridden) lines.push({ kind: 'taken', from: takenFrom(day) })
   const doctor = doctorMinutes(day)
   if (doctor > 0) lines.push({ kind: 'doctor', min: doctor })
   return lines

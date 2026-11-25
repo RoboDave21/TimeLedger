@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { decodeTextBytes } from '@shared/importers'
+import type { PickedTextFile } from '@shared/ipc'
 import { askOpenPaths } from './dialogs'
 import type { HandlerMap } from './types'
 
@@ -8,11 +9,21 @@ import type { HandlerMap } from './types'
 const MAX_BYTES = 20 * 1024 * 1024
 
 /**
- * Open dialog for one or more text files (project lists, SAP bookings - SAP
- * saves its list export as text also under ".XLS"): read and decoded
- * here (UTF-16 with byte order mark, UTF-8, Windows-1252), returned as text.
- * Nothing is stored; the renderer previews and applies.
+ * Reads and decodes text files (project lists, SAP bookings - SAP saves its
+ * list export as text also under ".XLS"): UTF-16 with byte order mark,
+ * UTF-8, Windows-1252. Nothing is stored; the renderer previews and applies.
+ * Used by the dialog and by dropped files (dropHandlers.ts).
  */
+export function readTextFiles(paths: readonly string[]): Promise<PickedTextFile[]> {
+  return Promise.all(
+    paths.map(async (path) => {
+      if ((await stat(path)).size > MAX_BYTES) throw new Error(`Too large: ${basename(path)}`)
+      return { fileName: basename(path), text: decodeTextBytes(await readFile(path)) }
+    })
+  )
+}
+
+/** Open dialog for one or more text files, then readTextFiles. */
 export function textFileHandlers(): Pick<HandlerMap, 'pickTextFiles'> {
   return {
     pickTextFiles: async () => {
@@ -23,13 +34,7 @@ export function textFileHandlers(): Pick<HandlerMap, 'pickTextFiles'> {
           { name: '*', extensions: ['*'] }
         ]
       })
-      if (!paths) return null
-      return Promise.all(
-        paths.map(async (path) => {
-          if ((await stat(path)).size > MAX_BYTES) throw new Error(`Too large: ${basename(path)}`)
-          return { fileName: basename(path), text: decodeTextBytes(await readFile(path)) }
-        })
-      )
+      return paths ? readTextFiles(paths) : null
     }
   }
 }

@@ -1,6 +1,6 @@
 /**
- * What the buttons of the SAP time statement check do: read a file (or the
- * example in the browser preview), check pasted text, and the fixes - each
+ * What the buttons of the SAP time statement check do: read a file (chosen,
+ * dropped, or the example in the browser preview), check pasted text, and the fixes - each
  * one undo step, confirmed by a toast with "Undo". The statement itself is
  * kept only as parsed data in the screen's state, never saved.
  */
@@ -32,6 +32,7 @@ import {
   ensureHolidayYears,
   errorMessage,
   getData,
+  openDroppedSapStatement,
   pickSapStatement,
   removeDoubledCorrection,
   takeSapCarryOver,
@@ -50,7 +51,8 @@ import { absenceKindName } from './logic/sapText'
 import { setSap, useImportUi } from './state/importUi'
 
 export interface SapCommands {
-  pickFile: () => Promise<void>
+  /** The file dialog, or a dropped file (drag and drop) instead. */
+  pickFile: (dropped?: File) => Promise<void>
   checkText: (text: string) => void
   reset: () => void
   takeTimes: (day: DayCheck) => void
@@ -89,11 +91,11 @@ export function useSapCommands(): SapCommands {
   }
 
   return {
-    pickFile: async () => {
+    pickFile: async (dropped) => {
       const before = useImportUi.getState().sap
       setSap({ status: 'reading' })
       try {
-        const file = await pickSapStatement()
+        const file = dropped ? await openDroppedSapStatement(dropped) : await pickSapStatement()
         if (file) showStatement(file.statement, file.fileName)
         else setSap(before.status === 'reading' ? { status: 'idle' } : before)
       } catch (err) {
