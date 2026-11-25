@@ -241,6 +241,31 @@ short-time work as `'shortTime'`). P2 done 2026-11-25 (SAP mark + reasons,
 `planSapImport` / `applySapImport`, new file `sapBalances.json`; days from the old flextime start on
 are never filled - so a month added later is only compared).
 
+### 7. SAP bookings of old years (owner asked 2026-11-25) - package P5, after P3b
+
+`private/SAP_gebuchte_Stunden/`: 126 booking files 2022-08 - 2026-10 (weekly "KWnn"
+files until 2024-08, monthly after), file names `SAP_gebuchte_Stunden_2022-08_KW34_<Belegnr>.txt`,
+plus a PDF listing all 287 SAP documents 2016-2026 (document no., period, dates, header
+text - no hours). Read-only check with the existing parser (aggregates): all 800 lines
+read, no unread lines, no corrections; 158 distinct receivers (AF, AG, EN, MAG, MAF, MEN).
+Problems found:
+- The file name "2022-08_KW34" makes the guess a **month** (August) although the file
+  is a **week** (the booking text "KW34 August 2022" is right) - 99 files.
+- 2-3 periods have **two files** (a second booking for the same week) - today refused
+  ("two files on the same days"); they must add up.
+- 126 files: the drop limit is 20 and the preview shows one block per file - needs a
+  compact many-files view (one row per period) and one choice for all unknown receivers.
+- Most receivers are unknown: the owner wants a project **with only a number** (name
+  added later) and also only a name -> name or code required, not both; a nameless
+  project shows its code everywhere.
+- **Belegnummer** (document number, at the end of the file name): optional field on a
+  booking record - filled by the import, typed by hand when marking as booked in SAP
+  Booking, shown in the booking history.
+- Weekly files need worked hours in TimeLedger to spread over the days of the week -
+  import the SAP time statements (P3) first; without days the hours go by target.
+- The PDF is not imported (no hours); maybe later to fill document numbers of months
+  without a file.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
