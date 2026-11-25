@@ -271,3 +271,6 @@ table.days td.num { white-space: nowrap; font-size: 12px; }
 .dp .seg span { padding: 3px 7px; }
 .rs { white-space: nowrap; }
 table.chain tr.sub td.sapcol { background: var(--color-surface-muted); }
+table.grid.tight td { padding-left: 6px; padding-right: 6px; } table.grid.tight td.lab { width: 150px; }
+table.grid.tight td { width: 76px; } table.grid.tight td.lab { width: auto; }
+table.grid.tight { table-layout: fixed; } table.grid.tight td { width: 72px; } table.grid.tight td.lab { width: 122px; } table.grid.tight td.muted { font-size: 11px; }

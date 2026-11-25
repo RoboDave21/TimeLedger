@@ -5,7 +5,7 @@ for and what is still open, in the order to do it. **Implementing sub-chats do n
 need it** - it is for the chat that plans, briefs and reviews. Keep it current: remove
 an item when it is committed, add what the owner asks for.
 
-Last updated: 2026-11-23.
+Last updated: 2026-11-25.
 
 ## How the work is organised
 
@@ -200,47 +200,41 @@ the converted sub-positions, set his default sub-positions in Settings, import t
 lists, then GFOS / SAP statements / SAP bookings for 2023-2026.
 Not tested by anyone: the real Electron file dialogs of both new imports.
 
-### 6. Old years from SAP time statements (owner asked 2026-11-25, not planned yet)
+### 6. Old years from SAP time statements - approved 2026-11-25, building
 
-The owner put three folders into `private/`: `SAP_Zeitnachweis/` (monthly time
-statements 10/2017 - 10/2026, a few months missing, one file with several months),
-`GFOS_Stunden/` (one paste, about the last 12 months - GFOS goes back no further),
-`SAP_gebuchte_Stunden/` (booked hours, only a few months of 2026). For old years
-only the SAP statements exist, and they **hold the stampings**, so they can fill the
-ledger. Findings from running the existing parser read-only (counts only):
-- Files up to 10/2025 write the period as `01.10.2025 - 31.10.2025` (with a dash);
-  the parser expects no dash and reads **no period at all** from them. With the dash
-  accepted, all months parse.
-- Up to about 03/2019 an older column layout (`Rahmz`, no `Ist.o.pRZ`, no `KuStd.`):
-  the column mapping must be checked; no frame-cut value there.
-- **Short-time work 2020** ("Kurzarbeit"): target stays 8,50 / 4,50; such days are
-  printed as `<weekday> MA nicht anwesend`, credited 0 and the target taken off
-  flextime (like a flextime day). The parser takes every "... nicht anwesend" for a
-  public holiday - wrong for these. A `KUA Kurzarbeit 1,00` line (01.04.2020 -
-  31.12.9999) under transfers is not an hours transfer. A `KUA STD.` total exists.
-- Flextime balance jumps between months (end of one month != start of the next):
-  monthly payouts in later years, a reset to 40,00 h in some Aprils.
-- Unknown labels: business trip (`Dienstreis`, `DR`), `Passive RZ`, `Seminar/Ku...`;
-  a few unreadable lines / week-sum mismatches in some months.
-Done 2026-11-25: drag & drop on Import / Prüfen and the source of a taken-over value
-("Aus SAP-Zeitnachweis übernommen"); the parser reads all old statements
-(`npm run analyze:sap`, docs/features/sap-history-analysis.md). Analysis run on his
-real files (planning chat only; aggregates): every month 10/2017 - 10/2026 reads
-except 3 missing months; **TimeLedger's current rules give SAP's credited time on
-about 99.5 % of ~2,060 stamped days in every year** - no sign of stricter earlier
-rules; the few differences are single days (SAP did not cut after 19:00 on 3 days,
-break / frame-start on a handful). Flextime: many month boundaries drop by a payout
-that SAP does **not** list as a transfer (amounts changed over the years), resets to
-40 h at the start of April in some years (not every year), small recalculations, and
-the gaps after months printed with provisional days. Vacation: the new entitlement
-arrives every September, with different amounts in some years. Short-time work: 7
-days in 2020, all taken from flextime. Business trip / passive travel / training on
-about 30 days in total.
-Owner's questions: what happens with time SAP credits beyond the rules (after
-19:00) - should land on flextime, visible and editable like the break deduction;
-importing only SAP statements should still show every rule difference (breaks,
-before 06:45 / after 19:00, maybe stricter rules in earlier years) and whether
-flextime and vacation were booked correctly over months and years; short-time work.
+Sketches approved by the owner: `docs/design/old-years-import/` (index.html has the
+decisions at the end). Background: the parser reads every statement 10/2017 - 10/2026
+(`docs/features/sap-history-analysis.md`); TimeLedger's rules give SAP's credited time
+on ~99.5 % of stamped days. Decisions (owner, 2026-11-25):
+- **Import > SAP-Zeitnachweise** (tab next to GFOS): many files / a folder / drop;
+  preview per year and month; one button, one undo step. Days already in TimeLedger
+  are never overwritten, only compared; provisional days skipped; missing months named.
+- **SAP is binding for the past**, visibly: where SAP credited differently than the
+  rules, the day takes SAP's value (`workedOverrideSource: 'sapStatement'`) and shows
+  a quiet "SAP" mark (grid, in place of cup / clock), the reason in plain words in the
+  day panel ("SAP hat nach 19:00 nicht gestrichen: +0,40 h" + zurücksetzen), a line
+  "Von SAP anders angerechnet" in the month panel and Insights (list of days), and the
+  same reason sentence in Prüfen. Variant A everywhere.
+- **Flextime**: start moves to the first statement (SAP's start balance); payouts go
+  into Settings > monthly payout rows (+ months without payout); corrections with a
+  reason only for "Zurücksetzen auf 40 h", recalculations and a missing month.
+- **Vacation**: year starts 1 September; entitlement 192.50 h every year (5 x 38.5 h,
+  checked in his files); one extra SAP credit becomes a vacation correction "laut SAP".
+- **SAP's monthly balances are stored** (flextime start/end, remaining vacation) so
+  **Prüfen > Gleitzeit und Urlaub** (new tab) can always show TimeLedger next to SAP
+  over all years (chart + year/month table; vacation per vacation year).
+- **New kinds**: interval kinds Dienstreise, Passive Reisezeit, Schulung - all count
+  as normal work like office (frame time and break apply; SAP does the same). Whole
+  day Schulung: the day's target counts as worked, hours stay in the rest (cost
+  center) until he assigns them. Whole day Kurzarbeit: like a flextime day (nothing
+  credited, flextime drops by the target). The rare whole days sit behind "Mehr".
+  Insights counts business-trip / training / short-time days.
+- Build note: SAP's "Ist.o.pRZ" leaves passive-travel stampings out (frame-cut
+  comparison must treat them like credited absence stampings).
+
+Packages (one visible sub-chat each, in this order): P1 new kinds; P2 SAP reasons and
+mark; P3a import plan (shared logic, tests); P3b import screen and apply; P4 Prüfen >
+Gleitzeit und Urlaub. Status is kept here.
 
 ## Later (the owner said "later")
 
