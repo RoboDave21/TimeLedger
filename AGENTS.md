@@ -63,3 +63,4 @@ finished change committed and pushed immediately.
 | `npm run typecheck` | TypeScript check for all processes                              |
 | `npm run build`     | Typecheck + production build into `out/`                        |
 | `npm run dist`      | Build Windows installer + portable exe into `release/`          |
+| `npm run analyze:sap -- <folder> [<settings.json>]` | Aggregates of old SAP time statements (developer tool, prints only; `docs/features/sap-history-analysis.md`) |

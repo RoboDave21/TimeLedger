@@ -1,5 +1,12 @@
 import { isValidIsoDate, toIsoDate } from '../../calendar/dates'
-import type { ClockMinutes, Hc, IntervalKind, IsoDate, StatementWholeDay } from '../../types'
+import type {
+  ClockMinutes,
+  Hc,
+  IntervalKind,
+  IsoDate,
+  StatementLabelKind,
+  StatementWholeDay
+} from '../../types'
 
 /**
  * Small readers for the pieces of the SAP time statement: numbers ("0,33-"),
@@ -87,16 +94,52 @@ export function stampingKind(label: string): IntervalKind | null {
   return null
 }
 
-/** Is this the label of a public holiday ("Nat.MA nicht anwesend")? */
-export function isHolidayLabel(label: string): boolean {
+/** A recognised label beyond the interval kinds; null = none of them. */
+export function labelKindOf(label: string): StatementLabelKind | null {
+  const text = label.trim()
+  // "Dienstreis" (cut "Dienstreise") or "DR" (upper case only: not "Dr." of a doctor).
+  if (/^dienstr/i.test(text) || /^DR\b/.test(text)) return 'businessTrip'
+  if (/^passive?\s*r/i.test(text)) return 'passiveTravel'
+  if (/^seminar|^schulung/i.test(text)) return 'training'
+  return null
+}
+
+/** "... MA nicht anwesend": a public holiday or a short-time work day. */
+export function isNotPresentLabel(label: string): boolean {
   return /nicht\s+anwesend/i.test(label)
 }
 
-/** What a day without stampings is, from its label. */
-export function wholeDayKind(label: string): StatementWholeDay | null {
+/** A weekend line "Sa", "So FREI", "FREI": a free day, not an absence. */
+const FREE_DAY = /^((mo|di|mi|do|fr|sa|so)\.?\s+)?frei$/i
+/** Short-time work starts with a weekday ("Do  MA nicht anwesend"), a holiday with its name ("Nat.MA"). */
+const WEEKDAY_FIRST = /^(mo|di|mi|do|fr|sa|so)\.?\s+ma\s+nicht/i
+
+/** The figures that tell a holiday (target credited) from short-time work (nothing credited). */
+export interface WholeDayFigures {
+  targetHc: Hc | null
+  creditedHc: Hc | null
+}
+
+/**
+ * Holiday or short-time work: both are "... MA nicht anwesend". The figures
+ * decide when they are clear (target credited = holiday, nothing credited =
+ * short-time work); otherwise the label (a weekday first = short-time work).
+ */
+function notPresentKind(label: string, figures?: WholeDayFigures): 'holiday' | 'shortTime' {
+  const target = figures?.targetHc ?? 0
+  const credited = figures?.creditedHc ?? null
+  if (target > 0 && credited !== null) {
+    if (Math.abs(credited - target) <= 1) return 'holiday'
+    if (credited === 0) return 'shortTime'
+  }
+  return WEEKDAY_FIRST.test(label) ? 'shortTime' : 'holiday'
+}
+
+/** What a day without stampings is, from its label (and its figures for "nicht anwesend"). */
+export function wholeDayKind(label: string, figures?: WholeDayFigures): StatementWholeDay | null {
   const text = label.trim()
-  if (text === '' || WEEKDAY_LABELS.test(text)) return null
-  if (isHolidayLabel(text)) return 'holiday'
+  if (text === '' || WEEKDAY_LABELS.test(text) || FREE_DAY.test(text)) return null
+  if (isNotPresentLabel(text)) return notPresentKind(text, figures)
   if (/^urlaub/i.test(text)) return 'vacation'
   if (/^krank/i.test(text)) return 'sick'
   if (/^zeitausgl|^gleitz|^glz\b/i.test(text)) return 'flextime'

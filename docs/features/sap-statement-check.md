@@ -85,9 +85,23 @@ Anzahl der selektierten Personalnummern              :                          
 
 What the parser reads (`src/shared/importers/sapStatement/`):
 
-- **Page header:** only `Auswertungszeitraum dd.mm.yyyy dd.mm.yyyy`. Every other
-  header line (name, personnel number, cost center) is skipped without being looked
-  at and never appears in a warning.
+- **Page header:** only `Auswertungszeitraum dd.mm.yyyy dd.mm.yyyy` (up to 10/2025
+  SAP wrote it with a dash: `01.10.2025 - 31.10.2025`; both are read) and the date of
+  `gedruckt am:` (`StatementPeriod.printed`, to tell two prints of a month apart).
+  Every other header line (name, personnel number, cost center) is skipped without
+  being looked at and never appears in a warning.
+- **Two column layouts** (`StatementPeriod.layout`): `new` = `... erf.  Sollz Ist.Z.
+  Ist.o.pRZ  Glz ... TAZP KuStd.`; `old` (up to about 03/2019, and in every
+  "Vorläufige Einzelergebnisse" section) = `... erf.  Sollz  Rahmz   Glz ... TAZP`
+  with no `Ist.o.pRZ` and no `KuStd.`. `Rahmz` is the credited time (same meaning
+  as `Ist.Z.`), so `workedUncutHc` stays empty in the old layout.
+- **Provisional days** ("Vorläufige Einzelergebnisse", a statement printed before the
+  month end, with its own column header): read, but every day from that title to the
+  end of the period gets `provisional: true` - they are planned, not final. They are
+  never compared (and must never be imported); the title is no warning, and the week
+  totals of that section are not checked (SAP's total also holds the final days of
+  that week). One odd line there, `28  Zeitausglei   07:30,16:3 8,50 0,00 8,50-`, is
+  read as a whole flextime day.
 - **Day table ("Einzelergebnisse"):** a line starting with a 1-2 digit day number
   starts a day; the year and month come from the period (the month moves on when
   the numbers restart, for periods across a month end). Lines without a day number
@@ -98,10 +112,31 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   of a day as sick leave, kind `sick`). An unknown label is kept as it is (its kind
   is not compared). A day without
   stampings is a whole day: `Urlaub` (vacation), `Krank...` (sick),
-  `Zeitausgl...` (flextime day), "... nicht anwesend" (public holiday, e.g.
-  "Nat.MA nicht anwesend"), anything else "other" with its label shown.
+  `Zeitausgl...` (flextime day), "... nicht anwesend" (public holiday or short-time
+  work, below), anything else "other" with its label shown. A weekend line without
+  stampings (`30  Sa   0,00 0,00 0,00   FREI`, also "So FREI" / "FREI") is a free day,
+  not an absence (no `wholeDay`).
+- **Holiday or short-time work (Kurzarbeit, 2020):** both are "... MA nicht
+  anwesend". A holiday starts with its abbreviation glued on (`Nat.MA`, `NeujMA`,
+  `HimmMA`, `MaifMA`, `FronMA`, `PfinMA`) and SAP credits the target; a short-time
+  day starts with the weekday (`Do  MA nicht anwesend   8,50   0,00   8,50-`), keeps
+  its target, credits 0 and lowers the flextime by the target: whole-day kind
+  `shortTime`. The figures decide when they are clear (target credited = holiday,
+  0 credited = short-time work), otherwise the weekday. In "Zeitumbuchungen" the line
+  `01.04.2020 31.12.9999  KUA  Kurzarbeit   1,00` is a status, not an hours transfer:
+  it is not returned as a transfer but kept as `shortTimeSince` (its first date).
+  "KUA STD." of the totals is read as `shortTimeHc`.
+- **Recognised labels** (`labelKind` on a stamping, `labelKinds` on the day; no
+  TimeLedger interval kinds): `Dienstreis` (cut "Dienstreise") or `DR` = business
+  trip, `Passive RZ` = passive travel time, `Seminar/Ku` = training. On a stamping
+  line (also a continuation line without day number), as a whole-day label (then the
+  day stays "other"; `Seminar/Ku` is credited with the target), or on a line of its
+  own under a day (noted on that day, no warning). The stamping's kind stays unknown
+  ("Take times from SAP" makes it an office interval with the label as note).
 - **Columns:** `Beguz` / `Enduz` = start / end of a stamping ("24:00" is accepted
-  as the end of the day), `erf.` = its raw duration. The day's figures stand on its
+  as the end of the day; an end before the start - a forgotten clock-out over
+  midnight, where SAP caps `Ist.o.pRZ` at 12,00 - is a warning, the stamping is left
+  out and the day's figures and the rest of the month are still read), `erf.` = its raw duration. The day's figures stand on its
   last line: `Sollz` = target, `Ist.Z.` = credited time after break deduction and
   frame cut, including credited absences (doctor's visit, vacation, public
   holiday), `Ist.o.pRZ` = worked time **without the frame cut and without credited
@@ -125,7 +160,7 @@ What the parser reads (`src/shared/importers/sapStatement/`):
 - **Summenübersicht:** `GLZ-Saldo Vorperiode`, `GLZ-Saldo akt. Periode`,
   `Resturlaub` (assumed to be hours).
 - **Zeitumbuchungen:** two dates, a code, a text, an amount ("10,00-"). The transfer
-  belongs to its first date.
+  belongs to its first date. `KUA` / "Kurzarbeit" is a status (above), not a transfer.
 - **Zeitlohnarten:** code, text, date, hours; `0KZV` (or a text with "Kernzeit") is
   a core-time violation.
 - **Warnings** (codes, translated by the screen): unreadable line, day outside the
@@ -175,6 +210,11 @@ Per day (`compareDay.ts`), with a tolerance of 0,01 h:
   abgezogen" instead.
 - **Target:** SAP `Sollz` against the weekday schedule (`scheduleHc`, which keeps
   its value on holidays).
+- **Provisional days** ("Vorläufige Einzelergebnisse") are not compared; TimeLedger
+  days after the last final day are named as "not listed".
+- **Short-time work** (SAP `shortTime`) is not compared as a kind of day (TimeLedger
+  has none); its flextime change (minus the target) shows as a flextime difference
+  when TimeLedger has nothing that day. The screen names it "Kurzarbeit".
 - **Kind of day:** a public holiday on one side only (SAP with a target and no
   holiday label counts as "no holiday"); a whole-day vacation / sick / flextime day
   on one side but not the other. An unknown SAP label is not compared (but see
@@ -290,10 +330,11 @@ file, so it takes no drop.
 | What | Files |
 | ---- | ----- |
 | Result types | `src/shared/types/sapStatement.ts` |
-| Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions), `sections.ts` (titles, totals, transfers, wage types), `tokens.ts` (numbers, dates, labels), `decode.ts`, `errors.ts`; test `parse.test.ts` with `statementFixture.ts` |
+| Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods, provisional section), `dayBuild.ts` (one day from its lines: stampings, figures, whole day, labels), `periodBuild.ts` (new period, totals, lists, day number -> date), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions, old / new layout), `sections.ts` (titles, period, print date, totals, transfers, KUA status, wage types), `tokens.ts` (numbers, dates, labels, holiday vs short-time work), `decode.ts`, `errors.ts`; tests `parse.test.ts` with `statementFixture.ts`, `parseOld.test.ts` with `oldStatementFixture.ts` (old layout 2019, short-time work 2020) |
 | Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `absenceFix.ts` ("take absence"), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts` (vacation / sick stampings), `absenceFix.test.ts` (with `compareTestData.ts`, the app data matching the fixture); `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
 | Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`, `readSapStatementFile`), dropped files `src/main/ipc/dropHandlers.ts` |
 | Drag and drop | `src/renderer/ui/FileDrop/` (drop area, drag state, window guard), rules `src/shared/util/fileDrop.ts` + `src/shared/importers/droppedFiles.ts`, preload `openDropped...` |
 | Store actions | `src/renderer/data/actions/sapStatementActions.ts` |
 | Screen | `src/renderer/features/importer/sap/*` (kind-only group `SapKindOnly.tsx`, uncredited-time row `SapFrameCutRow.tsx`), `useSapCommands.ts`, `logic/sapText.ts`, `logic/sapModel.ts` (+ `logic/sapLogic.test.ts`), texts `i18n/*/sapCheck.ts` |
 | Demo | `src/shared/demo/demoSapStatement.ts` (last month of the demo data with one day credited 0,25 h less because SAP cuts 0,25 h more outside the frame time, two days where SAP has home office for an office interval (kind-only), "Ist.o.pRZ" following SAP's rule, one extra stamping 17:10-17:40, one transfer TimeLedger lacks, the month-end payout of the demo setting (10 h from last month on) covered by the setting, one core-time violation, a remaining vacation 8,50 h higher than TimeLedger's so "Übertrag anpassen" shows), `demoSapDay.ts` (one day as SAP prints it), `statementWriter.ts` (writes the fixed-width text, week totals including transfers without a day line; round-trip test `demoSapStatement.test.ts`) |
+| History analysis of many old statements (`npm run analyze:sap`) | `src/shared/importers/sapHistory/`, `scripts/analyze/sapHistory.mts`; see `docs/features/sap-history-analysis.md` |

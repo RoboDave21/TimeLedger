@@ -317,3 +317,45 @@ The owner wanted "fill the ledger" apart from "check" (sketches s1, s2 in
   workbook reader (exceljs) runs in main only.
 - **GFOS takes no file**: it is pasted from the web page; nothing to drop.
 
+
+## 2026-11-25 - Old SAP time statements (2017-2025) and the history analysis
+
+Findings from running the parser over the owner's real statements (done by the
+planning chat; the files never enter the repo), described here with made-up values:
+
+- **The period line had a dash up to 10/2025** (`01.10.2025 - 31.10.2025`): most old
+  files gave no period at all. Both forms are read now.
+- **Old column layout** (up to about 03/2019, and in every "Vorläufige
+  Einzelergebnisse" section): `Rahmz` instead of `Ist.Z.`, no `Ist.o.pRZ`. `Rahmz` is
+  read as the credited time; the period remembers its layout (`old` / `new`), so the
+  analysis can show which files are which.
+- **Provisional days are kept, flagged, not dropped**: `provisional: true` on every day
+  after "Vorläufige Einzelergebnisse". Dropping them would hide that a month was
+  printed early; keeping them unflagged would compare and later import planned days.
+  The check skips them, their week totals are not checked (SAP's total also holds the
+  final days of the week, so it can never match the planned days alone). Once that
+  title appears, the rest of the period counts as provisional (a page break there is
+  not known to switch back).
+- **Short-time work is its own whole-day kind** (`shortTime`), not a holiday: both
+  print "... MA nicht anwesend". Two signals: a weekday abbreviation first vs a
+  holiday abbreviation glued on, and nothing credited vs the target credited. The
+  figures win when they are clear (they are what SAP booked); the label decides
+  otherwise. TimeLedger has no short-time kind, so the check does not compare it as a
+  kind of day. The `KUA` line of "Zeitumbuchungen" is a status with an open end date
+  (31.12.9999), not hours moved: kept as `shortTimeSince` instead of a transfer, which
+  would otherwise show as a 1,00 h transfer TimeLedger lacks.
+- **Labels as information, not interval kinds** (`labelKind` / `labelKinds`: business
+  trip, passive travel, training): this round only counts them; how they become
+  TimeLedger data is decided with the import sketches.
+- **The print date is read from the header** (`gedruckt am`): only the date, so the
+  analysis can keep the later of two prints of a month. The header's other lines are
+  still never looked at.
+- **The analysis is a developer command, not a screen** (`npm run analyze:sap`): the
+  planning chat runs it on the real folder and reads only aggregates. It runs the
+  shared TypeScript through Vite's module runner (`runnerImport`) - no new package, no
+  build step, nothing written. Files are numbered instead of named (a file name could
+  hold the name or personnel number). The reason of a differing day is found by
+  trying rule variants and taking the first that makes the figures agree; moving a
+  frame edge inwards ("SAP cut more") counts only on days stamped beyond the edge or
+  within 30 minutes of it, otherwise every day SAP credits less would look like a
+  frame cut.

@@ -17,6 +17,7 @@
     "src/preload/**/*",
     "src/shared/**/*",
     "src/renderer/i18n/hardcodedText.test.ts",
-    "scripts/release/*.mts"
+    "scripts/release/*.mts",
+    "scripts/analyze/*.mts"
   ]
 }

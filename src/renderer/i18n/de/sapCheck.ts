@@ -146,6 +146,7 @@ export const sapCheck: Messages['sapCheck'] = {
     flextime: 'Zeitausgleich',
     holiday: 'Feiertag',
     other: 'Sonstige Abwesenheit',
+    shortTime: 'Kurzarbeit',
     none: 'nichts eingetragen'
   },
   balances: {

@@ -146,6 +146,7 @@ export const sapCheck = {
     flextime: 'flextime off',
     holiday: 'public holiday',
     other: 'other absence',
+    shortTime: 'short-time work',
     none: 'nothing entered'
   },
   balances: {

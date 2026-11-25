@@ -17,10 +17,22 @@ export interface StatementStamping {
   label: string
   /** Kind told by the label; null = a label the app does not know (kind not compared). */
   kind: IntervalKind | null
+  /** A label SAP uses for work away from the desk (business trip, travel, training). */
+  labelKind?: StatementLabelKind
 }
 
-/** What a day without stampings is, told by its label. */
-export type StatementWholeDay = 'vacation' | 'sick' | 'flextime' | 'holiday' | 'other'
+/**
+ * Labels the parser recognises beyond the interval kinds: "Dienstreis" / "DR"
+ * (business trip), "Passive RZ" (passive travel time), "Seminar/Ku" (training).
+ * Information only - they are not TimeLedger interval kinds.
+ */
+export type StatementLabelKind = 'businessTrip' | 'passiveTravel' | 'training'
+
+/**
+ * What a day without stampings is, told by its label. `shortTime` = short-time
+ * work ("Kurzarbeit": "Do  MA nicht anwesend", target kept, nothing credited).
+ */
+export type StatementWholeDay = 'vacation' | 'sick' | 'flextime' | 'holiday' | 'shortTime' | 'other'
 
 export interface StatementDay {
   date: IsoDate
@@ -43,6 +55,13 @@ export interface StatementDay {
   workedUncutHc: Hc | null
   /** "Glz": change of the flextime balance on that day (includes transfers of that day). */
   flexHc: Hc | null
+  /**
+   * A day of the "Vorläufige Einzelergebnisse" section (a statement printed before
+   * the month end): planned, not final. Never compared, never imported.
+   */
+  provisional?: true
+  /** The recognised labels of the day (stampings, whole-day label), each once. */
+  labelKinds?: StatementLabelKind[]
 }
 
 /** A dated transfer of the flextime balance ("Zeitumbuchungen"). */
@@ -77,6 +96,17 @@ export interface StatementPeriod {
   vacationRemainingHc: Hc | null
   transfers: StatementTransfer[]
   wageTypes: StatementWageType[]
+  /**
+   * Column layout of the day table: `new` with "Ist.Z." and "Ist.o.pRZ", `old`
+   * with "Rahmz" (credited time) and no "Ist.o.pRZ" (up to about 03/2019).
+   */
+  layout?: 'old' | 'new'
+  /** "gedruckt am" of the period's first page (to pick the later print of a month). */
+  printed?: IsoDate
+  /** Start of short-time work ("KUA Kurzarbeit" in "Zeitumbuchungen" - a status, not a transfer). */
+  shortTimeSince?: IsoDate
+  /** "KUA STD." of the totals. */
+  shortTimeHc?: Hc
 }
 
 /** Why a line could not be used; the screen translates the code. */

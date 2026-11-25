@@ -22,7 +22,8 @@ export interface Span {
 }
 
 /** What a day is on one side. */
-export type DayKindName = 'work' | 'vacation' | 'sick' | 'flextime' | 'holiday' | 'other' | 'none'
+export type DayKindName =
+  'work' | 'vacation' | 'sick' | 'flextime' | 'holiday' | 'shortTime' | 'other' | 'none'
 
 export type IntervalDiff =
   /** SAP has a stamping the app does not have. */

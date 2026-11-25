@@ -62,9 +62,12 @@ function holidayDiff(
   return null
 }
 
-/** Whole-day absences: vacation in one but not the other. An unknown SAP label is not compared. */
+/**
+ * Whole-day absences: vacation in one but not the other. An unknown SAP label
+ * and short-time work (TimeLedger has no such day) are not compared.
+ */
 function absenceDiffers(sap: DayKindName, app: DayKindName): boolean {
-  if (sap === app || sap === 'other' || sap === 'holiday') return false
+  if (sap === app || sap === 'other' || sap === 'holiday' || sap === 'shortTime') return false
   return ABSENCES.includes(sap) || ABSENCES.includes(app)
 }
 

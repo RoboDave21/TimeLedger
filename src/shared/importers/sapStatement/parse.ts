@@ -1,4 +1,3 @@
-import { isValidIsoDate, toIsoDate } from '../../calendar/dates'
 import type {
   IsoDate,
   SapStatement,
@@ -7,17 +6,16 @@ import type {
   StatementWarning,
   StatementWarningCode
 } from '../../types'
-import { hasDayFigures, layoutFromHeader, parseDayTableLine, type ColumnLayout } from './dayLine'
+import { addLabelOnly, addStamping, applyFigures, completeDay, newDay } from './dayBuild'
 import {
-  isDecorLine,
-  periodRange,
-  sectionTitle,
-  summaryValues,
-  transferLine,
-  wageTypeLine,
-  type SectionName
-} from './sections'
-import { stampingKind, wholeDayKind } from './tokens'
+  hasDayFigures,
+  layoutFromHeader,
+  layoutKind,
+  parseDayTableLine,
+  type ColumnLayout
+} from './dayLine'
+import { DayCursor, newPeriod, readListLine, readSummaryLine } from './periodBuild'
+import { isDecorLine, periodRange, printedDate, sectionTitle, type SectionName } from './sections'
 import {
   addDayToWeek,
   emptyWeek,
@@ -29,26 +27,33 @@ import {
 /**
  * Reads the SAP time statement ("Zeitnachweisliste") line by line. One file
  * holds several evaluation periods, each starting with a page header; a
- * period can run over several pages. The page header (name, personnel
- * number, cost center) is skipped entirely: only "Auswertungszeitraum" is
- * read from it. Lines that cannot be read become warnings, never errors.
+ * period can run over several pages. Of the page header only
+ * "Auswertungszeitraum" and the print date are read (name, personnel number
+ * and cost center are never looked at). Days of "Vorläufige Einzelergebnisse"
+ * (a statement printed before the month end) are read but marked
+ * provisional. Lines that cannot be read become warnings, never errors.
  * See docs/features/sap-statement-check.md.
  */
 
 /** Longest line text kept in a warning. */
 const WARNING_TEXT_MAX = 140
 
+type Section = Exclude<SectionName, 'provisional'> | 'none'
+
 class StatementReader {
   readonly periods: StatementPeriod[] = []
   readonly warnings: StatementWarning[] = []
-  private section: SectionName | 'none' = 'none'
+  private section: Section = 'none'
   private period: StatementPeriod | null = null
   private layout: ColumnLayout | null = null
   private headerWarned = false
   private day: StatementDay | null = null
   /** After a day number outside the period: its lines are skipped. */
   private skipping = false
-  private cursor = { year: 0, month: 0, lastDay: 0 }
+  /** Inside "Vorläufige Einzelergebnisse": the rest of the period's days are planned. */
+  private provisional = false
+  private printed: IsoDate | null = null
+  private cursor: DayCursor | null = null
   private week: WeekSums = emptyWeek()
   /** Week totals are checked at the end: the transfers come after the day table. */
   private weekSums: PendingWeekSum[] = []
@@ -70,20 +75,22 @@ class StatementReader {
 
   private readLine(line: string, lineNo: number): void {
     const title = sectionTitle(line)
+    if (title === 'provisional') return this.startProvisional()
     if (title) {
       if (title !== 'header' && title !== 'days') this.finishDay()
       this.section = title
       return
     }
     if (this.section === 'header') {
-      // Only the evaluation period is read; name and personnel number are never looked at.
+      // Only the print date and the evaluation period are read; name and personnel number never.
+      this.printed = printedDate(line) ?? this.printed
       const range = periodRange(line)
       if (range) this.startPeriod(range.from, range.to)
       return
     }
     if (this.section === 'none' || this.section === 'end' || !this.period) return
     if (this.section === 'days') this.readDayLine(line, lineNo)
-    else if (this.section === 'summary') this.readSummary(line)
+    else if (this.section === 'summary') readSummaryLine(this.period, line)
     else if (!isDecorLine(line)) this.readListLine(line, lineNo)
   }
 
@@ -92,35 +99,24 @@ class StatementReader {
     if (this.period && this.period.from === from && this.period.to === to) return
     this.finishDay()
     const existing = this.periods.find((p) => p.from === from && p.to === to)
-    this.period = existing ?? {
-      from,
-      to,
-      days: [],
-      flexStartHc: null,
-      flexEndHc: null,
-      vacationRemainingHc: null,
-      transfers: [],
-      wageTypes: []
-    }
+    this.period = existing ?? newPeriod(from, to, this.printed)
     if (!existing) this.periods.push(this.period)
     this.layout = null
     this.headerWarned = false
     this.skipping = false
-    this.cursor = { year: Number(from.slice(0, 4)), month: Number(from.slice(5, 7)), lastDay: 0 }
+    this.provisional = false
+    this.cursor = new DayCursor(this.period)
     this.week = emptyWeek()
   }
 
-  /** Day number -> date: the month of the period start, the next one once the numbers restart. */
-  private dateOf(dayNo: number): IsoDate | null {
-    const c = this.cursor
-    if (dayNo < c.lastDay) {
-      c.month = c.month === 12 ? 1 : c.month + 1
-      if (c.month === 1) c.year++
-    }
-    c.lastDay = dayNo
-    const date = toIsoDate(c.year, c.month, dayNo)
-    const p = this.period!
-    return isValidIsoDate(date) && date >= p.from && date <= p.to ? date : null
+  /** "Vorläufige Einzelergebnisse": its own column header follows; its week totals are not checked. */
+  private startProvisional(): void {
+    this.section = 'days'
+    if (this.provisional) return
+    this.finishDay()
+    this.provisional = true
+    this.layout = null
+    this.week = emptyWeek()
   }
 
   private readDayLine(line: string, lineNo: number): void {
@@ -128,6 +124,7 @@ class StatementReader {
     const layout = layoutFromHeader(line)
     if (layout) {
       this.layout = layout
+      if (!this.provisional) this.period!.layout ??= layoutKind(layout)
       return
     }
     const parsed = parseDayTableLine(line, this.layout)
@@ -138,18 +135,20 @@ class StatementReader {
     }
     if (parsed.weekSum) {
       this.finishDay()
-      this.weekSums.push({
-        period: this.period!,
-        lineNo,
-        line,
-        sums: this.week,
-        printed: parsed.values
-      })
+      // Planned days: SAP's totals mix them with figures not shown, so they are not checked.
+      if (!this.provisional)
+        this.weekSums.push({
+          period: this.period!,
+          lineNo,
+          line,
+          sums: this.week,
+          printed: parsed.values
+        })
       this.week = emptyWeek()
       return
     }
     if (parsed.dayNo !== null) {
-      const date = this.dateOf(parsed.dayNo)
+      const date = this.cursor!.dateOf(parsed.dayNo)
       if (this.day?.date === date && date !== null) {
         // The same day continues (e.g. after a page break).
       } else {
@@ -160,81 +159,45 @@ class StatementReader {
           this.skipping = true
           return this.warn('duplicateDay', lineNo, line, date)
         }
-        this.day = {
-          date,
-          lineNo,
-          stampings: [],
-          targetHc: null,
-          creditedHc: null,
-          workedUncutHc: null,
-          flexHc: null
-        }
+        this.day = newDay(date, lineNo, this.provisional)
       }
     } else if (this.skipping) {
       return
     }
     const day = this.day
     const onlyLabel = parsed.start === null && !parsed.badTime && !hasDayFigures(parsed.values)
+    if (day && parsed.dayNo === null && onlyLabel && addLabelOnly(day, parsed.label)) return
     if (!day || (parsed.dayNo === null && onlyLabel && parsed.values.erf === undefined)) {
       return this.warn('unreadableLine', lineNo, line)
     }
     if (parsed.badTime) {
       this.warn('unreadableLine', lineNo, line, day.date)
     } else if (parsed.start !== null) {
-      if (parsed.end !== null && parsed.end < parsed.start) {
+      // An end before the start (a forgotten clock-out over midnight): warned, the rest is read.
+      if (parsed.end !== null && parsed.end < parsed.start)
         this.warn('endBeforeStart', lineNo, line, day.date)
-      } else {
-        const label = parsed.label.trim()
-        day.stampings.push({
-          start: parsed.start,
-          end: parsed.end,
-          label,
-          kind: stampingKind(label)
-        })
-      }
+      else addStamping(day, parsed)
     } else if (parsed.label.trim() !== '' && day.dayLabel === undefined) {
       day.dayLabel = parsed.label.trim()
     }
-    const v = parsed.values
-    if (v.target !== undefined) day.targetHc = v.target
-    if (v.credited !== undefined) day.creditedHc = v.credited
-    if (v.workedUncut !== undefined) day.workedUncutHc = v.workedUncut
-    if (v.flex !== undefined) day.flexHc = v.flex
+    applyFigures(day, parsed.values)
   }
 
   private finishDay(): void {
     const day = this.day
     this.day = null
     if (!day || !this.period) return
-    if (day.stampings.length === 0 && day.dayLabel) {
-      const kind = wholeDayKind(day.dayLabel)
-      if (kind) day.wholeDay = kind
-    }
+    completeDay(day)
     if (day.targetHc === null && day.creditedHc === null && day.flexHc === null)
       this.warn('noDayValues', day.lineNo, undefined, day.date)
     this.period.days.push(day)
     addDayToWeek(this.week, day)
   }
 
-  private readSummary(line: string): void {
-    const v = summaryValues(line)
-    const p = this.period!
-    if (v.flexStartHc !== undefined) p.flexStartHc = v.flexStartHc
-    if (v.flexEndHc !== undefined) p.flexEndHc = v.flexEndHc
-    if (v.vacationRemainingHc !== undefined) p.vacationRemainingHc = v.vacationRemainingHc
-  }
-
   private readListLine(line: string, lineNo: number): void {
-    const p = this.period!
-    if (this.section === 'transfers') {
-      const t = transferLine(line)
-      if (t) p.transfers.push(t)
-      else this.warn('unreadableLine', lineNo, line)
-    } else if (this.section === 'wageTypes') {
-      const w = wageTypeLine(line)
-      if (w) p.wageTypes.push(w)
-      else this.warn('unreadableLine', lineNo, line)
-    }
+    const section = this.section
+    if (section !== 'transfers' && section !== 'wageTypes') return
+    if (!readListLine(this.period!, section, line)) this.warn('unreadableLine', lineNo, line)
   }
 }
 

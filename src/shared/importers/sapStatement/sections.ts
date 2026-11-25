@@ -1,4 +1,4 @@
-import type { Hc, StatementTransfer, StatementWageType } from '../../types'
+import type { Hc, IsoDate, StatementTransfer, StatementWageType } from '../../types'
 import { parseSapDate, parseSapHc } from './tokens'
 
 /**
@@ -7,13 +7,16 @@ import { parseSapDate, parseSapHc } from './tokens'
  * ("Zeitlohnarten"). Each takes one line and returns what it found.
  */
 
-export type SectionName = 'header' | 'days' | 'summary' | 'transfers' | 'wageTypes' | 'end'
+export type SectionName =
+  'header' | 'days' | 'provisional' | 'summary' | 'transfers' | 'wageTypes' | 'end'
 
-/** Section titles; an encoding mix-up of "ü" must not hide "Summenübersicht". */
+/** Section titles; an encoding mix-up of "ü" / "ä" must not hide "Summenübersicht". */
 export function sectionTitle(line: string): SectionName | null {
   const text = line.trim()
   if (/^zeitnachweisliste$/i.test(text)) return 'header'
   if (/^einzelergebnisse$/i.test(text)) return 'days'
+  // A statement printed before the month end: its planned days ("Vorläufige Einzelergebnisse").
+  if (/^vorl\S{1,3}ufige\s+einzelergebnisse$/i.test(text)) return 'provisional'
   if (/^summen\S{0,3}bersicht$/i.test(text)) return 'summary'
   if (/^zeitumbuchungen$/i.test(text)) return 'transfers'
   if (/^zeitlohnarten$/i.test(text)) return 'wageTypes'
@@ -21,15 +24,22 @@ export function sectionTitle(line: string): SectionName | null {
   return null
 }
 
-/** "Auswertungszeitraum 01.11.2026 30.11.2026" */
+/** "Auswertungszeitraum 01.11.2026 30.11.2026", up to 10/2025 "01.10.2025 - 31.10.2025". */
 export function periodRange(line: string): { from: string; to: string } | null {
-  const m = /Auswertungszeitraum\s+(\d{1,2}\.\d{1,2}\.\d{4})\s+(\d{1,2}\.\d{1,2}\.\d{4})/i.exec(
-    line
-  )
+  const m =
+    /Auswertungszeitraum\s+(\d{1,2}\.\d{1,2}\.\d{4})\s*[-\s]\s*(\d{1,2}\.\d{1,2}\.\d{4})/i.exec(
+      line
+    )
   if (!m) return null
   const from = parseSapDate(m[1]!)
   const to = parseSapDate(m[2]!)
   return from && to && from <= to ? { from, to } : null
+}
+
+/** "gedruckt am: 05.12.2026" of the page header (only the date is read). */
+export function printedDate(line: string): IsoDate | null {
+  const m = /gedruckt\s+am\s*:?\s+(\d{1,2}\.\d{1,2}\.\d{4})/i.exec(line)
+  return m ? parseSapDate(m[1]!) : null
 }
 
 const NUM = '(-?[\\d.]+,\\d{2}-?)'
@@ -43,14 +53,17 @@ export interface SummaryValues {
   flexStartHc?: Hc
   flexEndHc?: Hc
   vacationRemainingHc?: Hc
+  shortTimeHc?: Hc
 }
 
-/** The three figures the check uses; a line holds up to three label/value pairs. */
+/** The figures the check uses (and "KUA STD."); a line holds up to three label/value pairs. */
 export function summaryValues(line: string): SummaryValues {
   const out: SummaryValues = {}
   const start = labelled(line, /GLZ-Saldo\s+Vorperiode/)
   const end = labelled(line, /GLZ-Saldo\s+akt\.?\s*Periode/)
   const vacation = labelled(line, /Resturlaub/)
+  const shortTime = labelled(line, /KUA\s+STD\.?/)
+  if (shortTime !== null) out.shortTimeHc = shortTime
   if (start !== null) out.flexStartHc = start
   if (end !== null) out.flexEndHc = end
   if (vacation !== null) out.vacationRemainingHc = vacation
@@ -76,6 +89,14 @@ export function transferLine(line: string): StatementTransfer | null {
   const hc = parseSapHc(m[5]!)
   if (!from || !to || hc === null) return null
   return { from, to, code: m[3]!, text: m[4]!.trim(), hc }
+}
+
+/**
+ * "01.04.2020 31.12.9999  KUA  Kurzarbeit  1,00": short-time work as a status
+ * from that date, not an hours transfer.
+ */
+export function isShortTimeStatus(t: StatementTransfer): boolean {
+  return t.code.toUpperCase() === 'KUA' || /^kurzarbeit/i.test(t.text)
 }
 
 /** "0KZV Kernzeitverletzung       13.11.2026       0,18" */

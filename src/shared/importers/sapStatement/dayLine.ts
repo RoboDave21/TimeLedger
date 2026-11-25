@@ -34,7 +34,8 @@ const DEFAULT_TEXT_START = 12
 function columnName(header: string): ValueColumn | null {
   if (/^erf/i.test(header)) return 'erf'
   if (/^soll/i.test(header)) return 'target'
-  if (/^ist\.?z/i.test(header)) return 'credited'
+  // "Rahmz" of the old layout (up to about 03/2019) is the credited time, like "Ist.Z.".
+  if (/^ist\.?z/i.test(header) || /^rahmz/i.test(header)) return 'credited'
   if (/^ist\.?o/i.test(header)) return 'workedUncut'
   if (/^glz/i.test(header)) return 'flex'
   if (/^(pfl|frei|kustd)/i.test(header)) return 'extra'
@@ -53,6 +54,11 @@ export function layoutFromHeader(line: string): ColumnLayout | null {
   }
   const text = tokens.find((t) => /^text$/i.test(t.text))
   return { columns, textStart: text ? text.start : DEFAULT_TEXT_START }
+}
+
+/** `new` = the header has "Ist.o.pRZ"; `old` = "Rahmz" without it. */
+export function layoutKind(layout: ColumnLayout): 'old' | 'new' {
+  return layout.columns.some((c) => c.name === 'workedUncut') ? 'new' : 'old'
 }
 
 export type DayValues = Partial<Record<Exclude<ValueColumn, 'extra'>, Hc>>

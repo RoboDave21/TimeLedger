@@ -127,7 +127,10 @@ export function demoSapPeriod(
     transfers,
     wageTypes: core
       ? [{ code: '0KZV', text: 'Kernzeitverletzung', date: core.date, hc: core.hc }]
-      : []
+      : [],
+    // The layout of today's statements, printed five days after the month end.
+    layout: 'new',
+    printed: addDays(to, 5)
   }
 }
 
@@ -140,8 +143,9 @@ export function demoSapStatement(today: IsoDate): SapStatement {
 
 /** The example as text (what the file dialog would read). Fictitious: Jane Doe, 1234. */
 export function demoSapStatementText(today: IsoDate): string {
-  const printed = addDays(endOfMonth(addMonths(startOfMonth(today), -1)), 5)
-  return writeSapStatement(demoSapStatement(today), {
+  const statement = demoSapStatement(today)
+  const printed = statement.periods[0]!.printed!
+  return writeSapStatement(statement, {
     printed: `${printed.slice(8)}.${printed.slice(5, 7)}.${printed.slice(0, 4)}`,
     name: 'Doe Jane',
     personnelNo: '00001234',

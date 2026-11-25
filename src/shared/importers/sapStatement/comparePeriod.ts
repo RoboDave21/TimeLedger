@@ -86,12 +86,14 @@ export function comparePeriod(
     (w) => w.hc
   )
 
-  const skipped = period.days.filter((d) => d.date < first)
-  const sapByDate = new Map(period.days.filter((d) => d.date >= first).map((d) => [d.date, d]))
+  // Planned days of a statement printed before the month end are never compared.
+  const finalDays = period.days.filter((d) => !d.provisional)
+  const skipped = finalDays.filter((d) => d.date < first)
+  const sapByDate = new Map(finalDays.filter((d) => d.date >= first).map((d) => [d.date, d]))
   const dates = new Set(sapByDate.keys())
   // App days before the statement's first or after its last listed day (a statement
   // printed mid-period, a paste cut short) are named, not counted as differences.
-  const listed = period.days.map((d) => d.date)
+  const listed = finalDays.map((d) => d.date)
   const firstListed = listed[0]
   const lastListed = listed[listed.length - 1]
   const notListed: IsoDate[] = []
