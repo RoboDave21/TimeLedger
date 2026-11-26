@@ -1,7 +1,9 @@
 /**
  * The kinds of a day the owner works with - Office, Home office, Business
- * trip, Passive travel time, Training, Vacation, Flextime off, Short-time
- * work, Doctor's visit, Sick - plus "Other absence" for old data. One place
+ * trip, Training, Vacation, Flextime off, Short-time work, Doctor's visit,
+ * Sick - plus "Other absence" for old data. Passive travel time (an interval
+ * kind from GFOS / SAP imports, kept in the data for the SAP check) is shown
+ * as a business trip and never offered as a choice. One place
  * for their names (dictionary keys `days.<kind>`), so no component spells
  * them out on its own; their colours are in logic/kindTones.ts. Like all
  * timesheet logic, functions that return text take the language as their
@@ -15,7 +17,6 @@ export type DayKind =
   | 'office'
   | 'homeoffice'
   | 'businessTrip'
-  | 'passiveTravel'
   | 'training'
   | 'vacation'
   | 'flextime'
@@ -29,12 +30,12 @@ export function dayKindLabel(lang: Language, kind: DayKind): string {
   return translate(lang, `days.${kind}`)
 }
 
-/** Kind of a clock interval. */
+/** Kind of a clock interval (passive travel time is shown as a business trip). */
 export const INTERVAL_KIND: Record<IntervalKind, DayKind> = {
   office: 'office',
   homeoffice: 'homeoffice',
   businessTrip: 'businessTrip',
-  passiveTravel: 'passiveTravel',
+  passiveTravel: 'businessTrip',
   training: 'training',
   paidAbsence: 'doctor',
   flextime: 'flextime',
@@ -57,12 +58,14 @@ export function absenceLabel(lang: Language, type: AbsenceType): string {
   return dayKindLabel(lang, ABSENCE_KIND[type])
 }
 
-/** Work first, then the kinds of time away (part of a day as vacation or sick leave). */
+/**
+ * Work first, then the kinds of time away (part of a day as vacation or sick
+ * leave). Passive travel time is not offered (see shownIntervalKind).
+ */
 const INTERVAL_KIND_ORDER = [
   'office',
   'homeoffice',
   'businessTrip',
-  'passiveTravel',
   'training',
   'paidAbsence',
   'flextime',
@@ -81,6 +84,14 @@ export function intervalKindOptions(
   }))
 }
 
+/**
+ * The kind the day panel's drop-down shows for an interval: passive travel
+ * time shows as "Business trip" (the stored kind stays until another is picked).
+ */
+export function shownIntervalKind(kind: IntervalKind): IntervalKind {
+  return kind === 'passiveTravel' ? 'businessTrip' : kind
+}
+
 /** Absences that can be newly chosen ("Other absence" only stays when already set). */
 export const CHOOSABLE_ABSENCES: readonly AbsenceType[] = ['vacation', 'sick', 'flextime']
 
@@ -91,7 +102,6 @@ export const MORE_DAY_CHOICES: readonly AbsenceType[] = ['training', 'shortTime'
 const BADGE_ORDER: readonly DayKind[] = [
   'homeoffice',
   'businessTrip',
-  'passiveTravel',
   'training',
   'vacation',
   'sick',
@@ -103,7 +113,7 @@ const BADGE_ORDER: readonly DayKind[] = [
 
 /**
  * Badges of a day: every kind that is not plain office work - home office,
- * business trip, passive travel and training intervals, the absence (a whole
+ * business trip (passive travel too) and training intervals, the absence (a whole
  * day of training too), flextime, doctor's, vacation and sick intervals. A
  * plain office day (or a day without data) has none.
  */
@@ -139,11 +149,12 @@ export type SwitchableWorkKind = (typeof SWITCHABLE_WORK_KINDS)[number]
 
 /**
  * Intervals the day menu switches: office, home office, business trip,
- * training. Passive travel time stays as it is (it says how the owner
- * travelled, not where he worked).
+ * training - and passive travel time, which shows as a business trip.
  */
 export function isWorkInterval(kind: IntervalKind): boolean {
-  return (SWITCHABLE_WORK_KINDS as readonly IntervalKind[]).includes(kind)
+  return (
+    kind === 'passiveTravel' || (SWITCHABLE_WORK_KINDS as readonly IntervalKind[]).includes(kind)
+  )
 }
 
 /**
@@ -153,6 +164,6 @@ export function isWorkInterval(kind: IntervalKind): boolean {
 export function workKindOf(entry: DayEntry | undefined): SwitchableWorkKind | null {
   const work = (entry?.intervals ?? []).filter((iv) => isWorkInterval(iv.kind))
   if (work.length === 0) return null
-  const first = work[0].kind as SwitchableWorkKind
-  return work.every((iv) => iv.kind === first) ? first : null
+  const kinds = work.map((iv) => shownIntervalKind(iv.kind) as SwitchableWorkKind)
+  return kinds.every((k) => k === kinds[0]) ? kinds[0] : null
 }

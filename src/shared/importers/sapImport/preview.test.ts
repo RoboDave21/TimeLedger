@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { planSapImport } from './plan'
+import { buildPreview } from './preview'
 import { existingData, importFiles, TODAY } from './sapImportTestData'
+import { importSource } from './source'
 
-const preview = planSapImport(existingData(), importFiles(), TODAY).preview
+const plan = planSapImport(existingData(), importFiles(), TODAY)
+const preview = plan.preview
 const month = (m: string) => preview.years.flatMap((y) => y.months).find((x) => x.month === m)!
 
 describe('preview of the import of old SAP statements', () => {
@@ -51,5 +54,18 @@ describe('preview of the import of old SAP statements', () => {
       protectedWithDifferences: 1,
       otherEntitlementYears: []
     })
+  })
+
+  it('counts days with passive travel as business-trip days, each day once', () => {
+    // Four days on a business trip; one of them (2019-03-20) with passive travel too.
+    expect(preview.totals.labelDays).toMatchObject({ businessTrip: 4, passiveTravel: 1 })
+    // A day with only passive travel is a business-trip day too.
+    const days = plan.days.map((d) =>
+      d.kind === 'times' && d.date === '2019-03-20'
+        ? { ...d, labels: ['passiveTravel' as const] }
+        : d
+    )
+    const onlyPassive = buildPreview({ ...plan, days }, importSource(importFiles()), 9)
+    expect(onlyPassive.totals.labelDays).toMatchObject({ businessTrip: 4, passiveTravel: 1 })
   })
 })

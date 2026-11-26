@@ -48,7 +48,7 @@ export const insights: Messages['insights'] = {
     future: 'Nach heute - noch nicht gezählt',
     legend: 'Arten der Tage',
     ofWhich: 'Davon:',
-    businessTripTip: 'Tage mit mindestens einem Zeitraum Dienstreise oder Passive Reisezeit',
+    businessTripTip: 'Tage mit mindestens einem Zeitraum Dienstreise',
     trainingTip: 'Tage mit einem Zeitraum Schulung oder einem ganzen Schulungstag',
     holidays: 'Feiertage',
     partNote: 'Halb gefüllt: ein Teil des Tages'

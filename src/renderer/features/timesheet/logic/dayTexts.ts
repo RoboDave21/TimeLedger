@@ -68,8 +68,8 @@ export function dayDetailLines(
   const lines: string[] = []
   const intervals = entry?.intervals ?? []
   if (intervals.length > 0) {
-    // Part of a day as vacation / sick leave, a business trip, passive travel
-    // time or training is named after its times.
+    // Part of a day as vacation / sick leave, a business trip (passive travel
+    // time too) or training is named after its times.
     const times = intervals
       .map((iv) => {
         const span = `${f.clock(iv.start)}-${iv.end === null ? '...' : f.clock(iv.end)}`

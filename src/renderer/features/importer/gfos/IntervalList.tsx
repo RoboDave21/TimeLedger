@@ -12,7 +12,8 @@ const KIND_LABEL: Record<IntervalKind, MessageKey | null> = {
   office: null,
   homeoffice: 'days.homeoffice',
   businessTrip: 'days.businessTrip',
-  passiveTravel: 'days.passiveTravel',
+  // Shown as a business trip, like everywhere the owner's day kinds appear.
+  passiveTravel: 'days.businessTrip',
   training: 'days.training',
   paidAbsence: 'days.doctor',
   flextime: 'days.flextime',

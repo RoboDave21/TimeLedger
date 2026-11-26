@@ -134,7 +134,7 @@ the same; their own kinds only show *where* the time was spent.
 
 | What | Stored as | Counts |
 | ---- | --------- | ------ |
-| Business trip, passive travel time, training as clock time | interval kinds `businessTrip`, `passiveTravel`, `training` | exactly like `office`: credited, frame time and break rule apply, uncredited time collected, core time covered, assignable to projects (`isWorkKind`). `DayComputed.businessTrip` (business trip or passive travel) and `training` flag the day for the badges and Insights |
+| Business trip, passive travel time, training as clock time | interval kinds `businessTrip`, `passiveTravel`, `training` | exactly like `office`: credited, frame time and break rule apply, uncredited time collected, core time covered, assignable to projects (`isWorkKind`). `DayComputed.businessTrip` (business trip or passive travel) and `training` flag the day for the badges and Insights. Passive travel stays a stored kind (the SAP check needs it) but is never offered as a choice: the app shows it as a business trip (`docs/features/timesheet.md`, "The labels of a day") |
 | Whole day of training ("Schulung, ganzer Tag") | `absence: { type: 'training' }` | its target counts as **worked** (`trainingDayHc`, rule 6): Worked = target, Overtime 0, flextime change 0, the hours stay in the rest on the cost center until assigned to a project. On a holiday or weekend (target 0) it counts 0. Not an absence (no Absence hours, no core-time hint) |
 | Whole day of short-time work ("Kurzarbeit") | `absence: { type: 'shortTime' }` | like a flextime day off: nothing credited, the flextime balance drops by the day's target, Overtime 0; Absence hours of its own kind (`absenceByKind.shortTime`) |
 

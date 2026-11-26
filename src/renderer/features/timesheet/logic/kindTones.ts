@@ -20,7 +20,6 @@ export const DAY_KIND_TONES: Record<DayKind, DayKindTone> = {
   office: 'work',
   homeoffice: 'work',
   businessTrip: 'work',
-  passiveTravel: 'work',
   training: 'work',
   vacation: 'vacation',
   flextime: 'flextime',

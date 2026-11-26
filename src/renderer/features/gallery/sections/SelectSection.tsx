@@ -6,7 +6,7 @@ import styles from '../Gallery.module.css'
 const KINDS = [
   { value: 'office', label: 'Office' },
   { value: 'homeoffice', label: 'Home office' },
-  { value: 'passiveTravel', label: 'Passive travel time' },
+  { value: 'businessTrip', label: 'Business trip' },
   {
     value: 'paidAbsence',
     label: "Doctor's visit",
@@ -36,7 +36,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label
 
 /** The app's drop-down (Select) in its states. */
 export function SelectSection() {
-  const [kind, setKind] = useState('passiveTravel')
+  const [kind, setKind] = useState('businessTrip')
   const [month, setMonth] = useState('3')
   const [day, setDay] = useState('15')
   const [category, setCategory] = useState('')

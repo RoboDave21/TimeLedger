@@ -55,6 +55,9 @@ function monthPreview(
     if (d.kind === 'times') {
       m.timesDays++
       for (const l of d.labels) m.labelDays[l]++
+      // A day with only passive travel is a business-trip day too (as the app shows it).
+      if (d.labels.includes('passiveTravel') && !d.labels.includes('businessTrip'))
+        m.labelDays.businessTrip++
     } else if (d.kind === 'absence') m.absenceDays[d.type] = (m.absenceDays[d.type] ?? 0) + 1
     else if (d.kind === 'existing') {
       m.existingDays++

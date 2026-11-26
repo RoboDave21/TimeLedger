@@ -55,7 +55,8 @@ files, then a preview, then one button.
      "Urlaubsanspruch 192,50 h" (+ "12,00 h laut SAP"), and a missing month as one row
      "Kein Zeitnachweis - die Tage bleiben leer. Was SAP im Februar gerechnet hat, kommt
      als eine Korrektur „Februar 2025 fehlt“ in den März.";
-   - **Was sonst passiert**: kinds of days (labels, whole days, holidays added /
+   - **Was sonst passiert**: kinds of days (labels - a day with passive travel counts
+     as a business-trip day, as the timesheet shows it -, whole days, holidays added /
      removed), flextime (new start against the old one, the payout amounts and months
      without payout written to Settings, corrections by reason, the junction
      correction), vacation (the year start change said plainly - "beginnt künftig am

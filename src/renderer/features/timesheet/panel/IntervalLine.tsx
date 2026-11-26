@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import type { ClockMinutes, TimeInterval } from '@shared/types'
 import { ClockInput, cx, IconButton, Select, TextInput } from '@renderer/ui'
 import { useLanguage, useT } from '@renderer/i18n'
-import { INTERVAL_KIND, intervalKindOptions } from '../logic/dayKinds'
+import { INTERVAL_KIND, intervalKindOptions, shownIntervalKind } from '../logic/dayKinds'
 import { kindDotColor } from '../logic/kindTones'
 import styles from './IntervalLine.module.css'
 
@@ -36,6 +36,8 @@ export function IntervalLine({
     ...o,
     dot: kindDotColor(INTERVAL_KIND[o.value])
   }))
+  // Passive travel time (from imports) shows as "Business trip"; it stays stored until another kind is picked.
+  const shownKind = shownIntervalKind(interval.kind)
   const t = useT()
   const commitStart = (v: ClockMinutes | null): void => {
     if (v !== null) onChange({ start: v })
@@ -72,12 +74,12 @@ export function IntervalLine({
         />
         <Select
           size="sm"
-          value={interval.kind}
+          value={shownKind}
           onChange={(kind) => onChange({ kind })}
           options={kindOptions}
           aria-label={t('day.times.kind', { n })}
-          // The field is narrow: a long name ("Passive Reisezeit") is cut, the tooltip has it all.
-          title={kindOptions.find((o) => o.value === interval.kind)?.label}
+          // The field is narrow: a long name ("Zeitausgleich") is cut, the tooltip has it all.
+          title={kindOptions.find((o) => o.value === shownKind)?.label}
           className={styles.kind}
         />
         <TextInput

@@ -27,7 +27,12 @@ export interface DayCounts {
   skipped: Record<SkipReason, number>
   /** Imported days where SAP credits differently from the rules (they keep SAP's value). */
   ruleDiffDays: number
-  /** Imported days with a business-trip / passive-travel / training stamping. */
+  /**
+   * Imported days with a business-trip / passive-travel / training stamping.
+   * businessTrip counts every day on a business trip, days with only passive
+   * travel included (the app shows passive travel as a business trip);
+   * passiveTravel counts the days with a passive-travel stamping.
+   */
   labelDays: Record<StatementLabelKind, number>
 }
 

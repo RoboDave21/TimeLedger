@@ -75,17 +75,27 @@ this filled style.
 ### The labels of a day
 
 The owner works with these kinds (colours in `logic/kindTones.ts`, names in the
-dictionaries `days.<kind>`, German: Büro, Homeoffice, Dienstreise, Passive Reisezeit,
+dictionaries `days.<kind>`, German: Büro, Homeoffice, Dienstreise,
 Schulung, Urlaub, Zeitausgleich, Kurzarbeit, Arztbesuch, Krank, Sonstige
 Abwesenheit):
-**Office**, **Home office**, **Business trip**, **Passive travel time**, **Training**,
+**Office**, **Home office**, **Business trip**, **Training**,
 **Vacation**, **Flextime off** (his "Zeitausgleich"), **Short-time work**
 ("Kurzarbeit", only as a whole day), **Doctor's visit**, **Sick**. Data with the old
 `otherPaid` absence shows "Other absence". How the new ones count:
 `docs/features/time-rules.md` ("Business trip, travel, training, short-time work").
 
+**Passive travel time is not one of the owner's kinds** (owner's decision 2026-11-26:
+"a business trip is a business trip"). Intervals stored as `passiveTravel` (from GFOS
+pastes, old SAP statements, older data) keep that stored kind - the SAP check needs it
+("Ist.o.pRZ" leaves passive travel out) - but everywhere the timesheet shows a kind
+they are a **Business trip**: the kind drop-down (`shownIntervalKind`; it is never
+offered as a choice, and the stored kind stays until another kind is picked), the
+badges, the day panel subtitle, the day tooltip, the day menu's check mark (switching
+the day's work switches passive travel too) and Insights' business-trip days
+(`INTERVAL_KIND.passiveTravel = 'businessTrip'`).
+
 - Kind of a clock interval: Office (`office`), Home office (`homeoffice`), Business
-  trip (`businessTrip`), Passive travel time (`passiveTravel`), Training
+  trip (`businessTrip`), Training
   (`training`) - the kinds of work, all counted like office -, then after a thin line
   Doctor's visit (`paidAbsence`), Flextime off (`flextime`), Vacation (`vacation`),
   Sick (`sick`) - in this order in the day panel's kind drop-down (the app's `Select`;
@@ -93,7 +103,7 @@ Abwesenheit):
   the list and in the field), so part of a day can be
   entered as clock time ("12:00-16:15 Vacation"). A vacation / sick interval counts
   exactly like a part-day absence of the same hours (`docs/features/time-rules.md`).
-  The kind field is narrow: a long name ("Passive Reisezeit") is cut, its tooltip
+  The kind field is narrow: a long name ("Zeitausgleich") is cut, its tooltip
   shows it in full; the open list is wider than the field and shows every name whole. A new line keeps the kind of work of the line before (home
   office, business trip, training; after passive travel time it is a business trip).
 - Whole-day / partial absence: Vacation (`vacation`), Sick (`sick`), Flextime off
@@ -103,7 +113,7 @@ Abwesenheit):
   The day panel offers part-day absences only as Vacation or Sick (through the
   missing-hours note); a stored part-day flextime stays readable and removable.
 - Each day in the week grid shows a small quiet badge for everything that is not plain
-  office work ("Home office", "Business trip", "Passive travel time", "Training",
+  office work ("Home office", "Business trip", "Training",
   "Vacation", "Sick", "Flextime off", "Doctor's visit", several if they apply;
   `dayBadges`). A plain office day has none. A whole day of training keeps its hours
   and shows the badge "Training"; a whole day of short-time work shows its name where
@@ -113,7 +123,7 @@ Abwesenheit):
   `docs/DESIGN.md` "Kinds of a day"): Vacation blue (vacation account), Flextime off and
   Short-time work violet (flextime account), Sick and Doctor's visit rosé (health, no
   account), "Other absence" neutral grey; the kinds of work (Home office, Business
-  trip, Passive travel time, Training) stay quiet grey. One colour per kind
+  trip, Training) stay quiet grey. One colour per kind
   everywhere: the badges, the tinted column of a whole day off and its name, the
   collapsed week's band and "2 days vacation" badge, the selected answer of "What was
   this day?", the dots of the month panel's Absence breakdown and of the day menu
@@ -293,7 +303,7 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     without times shows a dash, and clicking it opens the day panel with a first
     interval line already added and its start focused. Right-click: **Office**, **Home
     office**, **Business trip**, **Training** (switch the kind of all work intervals of
-    the day; passive travel time stays as it is), **Vacation**, **Sick**, **Flextime
+    the day, passive travel time included), **Vacation**, **Sick**, **Flextime
     off** (each with the dot of its kind's colour), **Clear absence**, **Open details**
     (`week/dayMenu.ts`).
   - Project rows: one per project with hours this week, most hours first (the order
@@ -622,7 +632,7 @@ badges. From top to bottom:
 4. **Note**, and **Clear day** in the footer (asks first; project hours are kept).
 
 **Worked:** the clock-time lines (start, end, kind - Office / Home office / Business
-trip / Passive travel time / Training, then Doctor's visit / Flextime off / Vacation /
+trip / Training, then Doctor's visit / Flextime off / Vacation /
 Sick -, note, remove; *Add interval*; Enter in the last end field adds
 the next line; broken clock times - no end
 yet, overlap, end before start - are warnings: amber text and an amber end field).

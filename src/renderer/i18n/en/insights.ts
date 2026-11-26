@@ -46,7 +46,7 @@ export const insights = {
     future: 'After today - not counted yet',
     legend: 'Kinds of days',
     ofWhich: 'Of which:',
-    businessTripTip: 'Days with at least one business-trip or passive-travel interval',
+    businessTripTip: 'Days with at least one business-trip interval',
     trainingTip: 'Days with a training interval or a whole day of training',
     holidays: 'Holidays',
     partNote: 'Half filled: part of the day'

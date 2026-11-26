@@ -348,6 +348,22 @@ Problems found:
   entries does not lower flextime (rule: a past working day without any time data
   does not count, `noData`; shown dashed in "Das Jahr in Tagen").
 
+
+### 10. Change round 2026-11-26 c
+
+- **R1** (done 2026-11-26): "Passive Reisezeit" out of the kind drop-down; stored / imported
+  `passiveTravel` stays (SAP check needs it) and is shown as "Dienstreise".
+- **R2** Settings > Daten "Deine Daten": per area (Projekte, Zeiten, SAP-Buchungen)
+  export / import / delete, plus "Alles exportieren" (exists) and "Alles löschen".
+  The Import page stays for external sources. Owner's decisions (2026-11-26):
+  import = preview, default **add** (new added, same updated, nothing deleted), a tick
+  "Vorher alles in diesem Bereich löschen" makes it a replace; delete = **automatic
+  backup first + a question naming exactly what goes + Ctrl+Z**, "Alles löschen" also
+  needs the word LÖSCHEN typed; deleting projects **also deletes the hours on them**
+  (incl. Whole week and their SAP bookings), clock times / absences / notes stay -
+  the question names the amounts; export = **one TimeLedger file per area**,
+  re-importable (reading in Excel: the Insights CSV).
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).

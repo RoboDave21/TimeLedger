@@ -132,7 +132,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Office | Büro |
 | Home office | Homeoffice |
 | Business trip | Dienstreise (days: Dienstreise-Tage) |
-| Passive travel time (travelling as a passenger, credited like office) | Passive Reisezeit |
+| Passive travel time (travelling as a passenger, credited like office; only in the SAP check's texts - the timesheet shows it as Dienstreise) | Passive Reisezeit |
 | Training | Schulung (a whole day: "Schulung, ganzer Tag"; days: Schulungstage) |
 | Short-time work | Kurzarbeit |
 | Other absence | Sonstige Abwesenheit |

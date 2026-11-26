@@ -20,7 +20,7 @@ describe('kind tones', () => {
     expect(DAY_KIND_TONES.sick).toBe('health')
     expect(DAY_KIND_TONES.doctor).toBe('health')
     expect(DAY_KIND_TONES.other).toBe('other')
-    const work: DayKind[] = ['office', 'homeoffice', 'businessTrip', 'passiveTravel', 'training']
+    const work: DayKind[] = ['office', 'homeoffice', 'businessTrip', 'training']
     for (const k of work) expect(DAY_KIND_TONES[k]).toBe('work')
   })
 
@@ -47,9 +47,7 @@ describe('wholeDayOffKind', () => {
   it('tints whole days off on working days', () => {
     expect(kindOf(dayEntry('2026-12-21', [], { absence: { type: 'vacation' } }))).toBe('vacation')
     expect(kindOf(dayEntry('2026-12-22', [], { absence: { type: 'sick' } }))).toBe('sick')
-    expect(kindOf(dayEntry('2026-12-23', [], { absence: { type: 'shortTime' } }))).toBe(
-      'shortTime'
-    )
+    expect(kindOf(dayEntry('2026-12-23', [], { absence: { type: 'shortTime' } }))).toBe('shortTime')
     expect(kindOf(dayEntry('2026-12-23', [], { absence: { type: 'otherPaid' } }))).toBe('other')
   })
 

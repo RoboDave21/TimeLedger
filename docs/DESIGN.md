@@ -163,7 +163,7 @@ plain office day has no badge.
 | `office` interval | Office (Büro) | (no badge) |
 | `homeoffice` interval | Home office (Homeoffice) | `work` (quiet grey) |
 | `businessTrip` interval | Business trip (Dienstreise) | `work` |
-| `passiveTravel` interval | Passive travel time (Passive Reisezeit) | `work` |
+| `passiveTravel` interval (stored from imports, never offered) | shown as Business trip (Dienstreise) | `work` |
 | `training` interval or whole day | Training (Schulung) - a whole day is work: its hours stay, its column is not tinted | `work` |
 | `vacation` absence or interval | Vacation (Urlaub) | `vacation` (blue = info) |
 | `flextime` absence or interval | Flextime off (Zeitausgleich) | `flextime` (violet) |

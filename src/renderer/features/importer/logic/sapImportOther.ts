@@ -20,21 +20,19 @@ const ABSENCE_KEY: Record<AbsenceType, MessageKey> = {
   training: 'days.training',
   otherPaid: 'days.other'
 }
-const LABEL_KEY: Record<StatementLabelKind, MessageKey> = {
-  businessTrip: 'days.businessTrip',
-  passiveTravel: 'days.passiveTravel',
-  training: 'days.training'
-}
+/** Kinds of days named in the summary; passive-travel days are counted under business trip. */
+const LABEL_KEY: [StatementLabelKind, MessageKey][] = [
+  ['businessTrip', 'days.businessTrip'],
+  ['training', 'days.training']
+]
 /** Correction reasons in the order they are counted (the junction has its own sentence). */
 const REASONS: FlexCorrectionReason[] = ['resetTo40', 'recalculation', 'missingMonth', 'transfer']
 
 function kinds(lang: Language, p: SapImportPreview): OtherSection {
   const t = translatorFor(lang)
-  const labels = (Object.keys(LABEL_KEY) as StatementLabelKind[])
-    .filter((k) => p.totals.labelDays[k] > 0)
-    .map((k) =>
-      counted(lang, 'sapImport.other.labelDays', p.totals.labelDays[k], { kind: t(LABEL_KEY[k]) })
-    )
+  const labels = LABEL_KEY.filter(([k]) => p.totals.labelDays[k] > 0).map(([k, key]) =>
+    counted(lang, 'sapImport.other.labelDays', p.totals.labelDays[k], { kind: t(key) })
+  )
   const whole = (Object.keys(ABSENCE_KEY) as AbsenceType[])
     .filter((k) => (p.totals.absenceDays[k] ?? 0) > 0)
     .map((k) =>

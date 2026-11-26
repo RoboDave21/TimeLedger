@@ -28,7 +28,8 @@ Per line:
   `Arzt` / `doctor` / `Behörde` -> paidAbsence; `Zeitausgleich` / `Gleitzeit` /
   `GLZ` -> flextime; else office (also in the old Excel workbook's GFOS sheet).
   The note text is kept unless it just names the kind ("Homeoffice",
-  "Dienstreise", "Passive Reisezeit", "Schulung").
+  "Dienstreise", "Passive Reisezeit", "Schulung"). The preview names passive travel
+  "Business trip", like the timesheet (the stored kind stays `passiveTravel`).
 - Blank lines and lines with neither a date nor a clock time (the "ui-button" line,
   the table heading) are ignored silently. Every other line that cannot be read is
   listed in `skipped` with line number, a reason code that the screen translates,

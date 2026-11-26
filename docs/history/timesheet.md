@@ -677,3 +677,22 @@ whole receiver grey).
   to 64 px, so the week list needs exactly the room it needed before (52 + 76 =
   2 x 64) and scrolls sideways no more than before.
 - `ChangedMark.tsx` was replaced by `BookingState.tsx`.
+
+## 2026-11-26 - Passive travel time is shown as a business trip
+
+The owner does not need "Passive Reisezeit" ("a business trip is a business trip;
+passive travel time is on my per-diem sheet"). It is gone from the kind drop-down and
+shows as "Dienstreise" everywhere the app presents the owner's day kinds (drop-down,
+badges, tooltips, day menu, Insights, GFOS preview, the old-years import's "kinds of
+days"). The stored kind `passiveTravel` stays in the types, parsers, rules and
+validation: old data must load, and the SAP statement check needs it ("Ist.o.pRZ"
+leaves passive-travel stampings out of the frame-cut comparison). The SAP check's own
+texts still say "Passive Reisezeit" where they describe what SAP printed.
+
+- The drop-down shows passive travel as "Dienstreise" without changing it; the
+  `Select` fires no change for the value it already shows, so the stored kind only
+  changes when another kind is picked (the difference is invisible to the owner).
+- The day menu now switches passive-travel intervals with the other work intervals:
+  otherwise "set the day to Office" would leave lines that still read "Dienstreise".
+- The import preview's `labelDays.businessTrip` counts days with only passive travel
+  too (each day once); `labelDays.passiveTravel` stays as data and is no longer shown.

@@ -7,6 +7,8 @@ import {
   dayBadges,
   dayKindLabel,
   intervalKindOptions,
+  isWorkInterval,
+  shownIntervalKind,
   workKindOf,
   type DayKind
 } from './dayKinds'
@@ -20,7 +22,6 @@ describe('day kind labels', () => {
       'Office',
       'Home office',
       'Business trip',
-      'Passive travel time',
       'Training',
       "Doctor's visit",
       'Flextime off',
@@ -43,7 +44,6 @@ describe('day kind labels', () => {
       'Büro',
       'Homeoffice',
       'Dienstreise',
-      'Passive Reisezeit',
       'Schulung',
       'Arztbesuch',
       'Zeitausgleich',
@@ -58,7 +58,7 @@ describe('day kind labels', () => {
 
   it('has a name for every kind', () => {
     const kinds = Object.keys(DAY_KIND_TONES) as DayKind[]
-    expect(kinds).toHaveLength(11)
+    expect(kinds).toHaveLength(10)
     for (const k of kinds) expect(dayKindLabel('en', k)).not.toBe(`days.${k}`)
   })
 })
@@ -92,13 +92,17 @@ describe('dayBadges', () => {
     expect(dayBadges(entry)).toEqual(['vacation', 'sick'])
   })
 
-  it('names business trip, passive travel and training intervals and a whole day of training', () => {
+  it('names business trip and training intervals and a whole day of training', () => {
     const trip = dayEntry(D, [
       iv('06:50', '07:55', 'passiveTravel'),
       iv('08:00', '12:00', 'businessTrip'),
       iv('12:30', '15:00', 'training')
     ])
-    expect(dayBadges(trip)).toEqual(['businessTrip', 'passiveTravel', 'training'])
+    // Passive travel time shows as a business trip (one badge).
+    expect(dayBadges(trip)).toEqual(['businessTrip', 'training'])
+    expect(dayBadges(dayEntry(D, [iv('06:50', '07:55', 'passiveTravel')]))).toEqual([
+      'businessTrip'
+    ])
     expect(dayBadges(dayEntry(D, [], { absence: { type: 'training' } }))).toEqual(['training'])
     expect(dayBadges(dayEntry(D, [], { absence: { type: 'shortTime' } }))).toEqual(['shortTime'])
   })
@@ -138,11 +142,23 @@ describe('workKindOf', () => {
     expect(
       workKindOf(dayEntry(D, [iv('08:00', '09:00', 'homeoffice'), iv('09:00', '12:00')]))
     ).toBeNull()
-    // Passive travel time is left out: a business trip with travel is a business trip.
+    // Passive travel time counts as a business trip.
     expect(
       workKindOf(
         dayEntry(D, [iv('06:50', '07:55', 'passiveTravel'), iv('08:00', '12:00', 'businessTrip')])
       )
     ).toBe('businessTrip')
+    expect(workKindOf(dayEntry(D, [iv('06:50', '07:55', 'passiveTravel')]))).toBe('businessTrip')
+  })
+})
+
+describe('passive travel time', () => {
+  it('is never offered, shows as a business trip and is switched with the work', () => {
+    expect(intervalKindOptions('en').map((o) => o.value)).not.toContain('passiveTravel')
+    expect(shownIntervalKind('passiveTravel')).toBe('businessTrip')
+    expect(shownIntervalKind('homeoffice')).toBe('homeoffice')
+    expect(dayKindLabel('de', 'businessTrip')).toBe('Dienstreise')
+    expect(isWorkInterval('passiveTravel')).toBe(true)
+    expect(isWorkInterval('vacation')).toBe(false)
   })
 })
