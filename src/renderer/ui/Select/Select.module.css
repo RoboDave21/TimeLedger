@@ -1,0 +1,133 @@
+/* Select: a field-like button (shares Input.module.css .control) and its open list. */
+
+.wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding-right: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger:disabled {
+  cursor: default;
+}
+
+/* The open state keeps the focus look, also after a mouse click. */
+.trigger[aria-expanded='true'] {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 1px var(--color-focus);
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: var(--color-text-subtle);
+}
+
+.chevron {
+  flex-shrink: 0;
+  margin-right: calc(-1 * var(--space-0-5));
+  color: var(--color-text-muted);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.trigger:disabled .chevron {
+  color: var(--color-text-disabled);
+}
+
+/* A colour dot (a kind's or a category's colour), in the field and in the list. */
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--color-dot-ring);
+}
+
+/* ---- Open list ---- */
+
+.popover {
+  max-width: min(360px, calc(100vw - 16px));
+}
+
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--space-1);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: 30px;
+  padding: 0 var(--space-3) 0 var(--space-1-5);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.active {
+  background: var(--color-hover);
+}
+
+.selected {
+  font-weight: var(--weight-medium);
+}
+
+.disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+/* separatorBefore: a hairline above the option, across the whole list. */
+.separated {
+  margin-top: calc(2 * var(--space-1) + 1px);
+}
+
+.separated::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--space-1) - 1px);
+  right: calc(-1 * var(--space-1));
+  left: calc(-1 * var(--space-1));
+  height: 1px;
+  background: var(--color-border);
+}
+
+.check {
+  display: flex;
+  flex-shrink: 0;
+  width: 14px;
+  color: var(--color-accent-fg);
+}
+
+.label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

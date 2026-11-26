@@ -88,12 +88,13 @@ Abwesenheit):
   trip (`businessTrip`), Passive travel time (`passiveTravel`), Training
   (`training`) - the kinds of work, all counted like office -, then after a thin line
   Doctor's visit (`paidAbsence`), Flextime off (`flextime`), Vacation (`vacation`),
-  Sick (`sick`) - in this order in the day panel's kind dropdown (a native select;
-  the line is an `<hr>` in it, `separatorBefore` of `Select`), so part of a day can be
+  Sick (`sick`) - in this order in the day panel's kind drop-down (the app's `Select`;
+  the line is `separatorBefore`; the kinds of time away carry their colour dot, in
+  the list and in the field), so part of a day can be
   entered as clock time ("12:00-16:15 Vacation"). A vacation / sick interval counts
   exactly like a part-day absence of the same hours (`docs/features/time-rules.md`).
   The kind field is narrow: a long name ("Passive Reisezeit") is cut, its tooltip
-  shows it in full. A new line keeps the kind of work of the line before (home
+  shows it in full; the open list is wider than the field and shows every name whole. A new line keeps the kind of work of the line before (home
   office, business trip, training; after passive travel time it is a business trip).
 - Whole-day / partial absence: Vacation (`vacation`), Sick (`sick`), Flextime off
   (`flextime`); behind "More" the rare whole days Training (`training`: its target

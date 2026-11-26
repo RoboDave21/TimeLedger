@@ -42,7 +42,7 @@ export function ProjectTableToolbar({
     { value: ALL, label: t('insights.table.allCategories') },
     ...categories
       .filter((c) => used.has(c.id) || c.id === categoryId)
-      .map((c) => ({ value: c.id, label: categoryDisplayName(c, lang) })),
+      .map((c) => ({ value: c.id, label: categoryDisplayName(c, lang), dot: c.color })),
     ...(used.has(NO_CATEGORY) ? [{ value: NO_CATEGORY, label: t('insights.noCategory') }] : [])
   ]
 

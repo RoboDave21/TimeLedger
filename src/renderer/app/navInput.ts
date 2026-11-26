@@ -54,14 +54,15 @@ function onMouseUp(e: MouseEvent): void {
   navigate(direction, 'mouse')
 }
 
-/** Fields where Alt+arrow belongs to the field (text, choices, editable content). */
+/** Fields where Alt+arrow belongs to the field (text, choices incl. the app's Select, editable content). */
 function isField(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
   return (
     target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
+    target instanceof HTMLSelectElement ||
+    target.getAttribute('role') === 'combobox'
   )
 }
 

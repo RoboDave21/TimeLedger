@@ -313,3 +313,36 @@ recommendation for every question (1A-5A).
   of its own. The timesheet sets the kind's colours as local variables
   (`week/kindTone.module.css`: `--kind-bg/-border/-fg/-dot`), read by the badges, the
   tinted column, the band, the day panel's answer and the dots.
+
+## 2026-11-26 - The app's own drop-down instead of the browser's select
+
+- **Why:** the owner found the native `<select>` out of place (Windows draws its list
+  in its own style, light even in the dark theme). All 13 drop-downs used the one
+  `Select` component, so it was replaced in place (`ui/Select/`); the call sites kept
+  their props. There was no raw `<select>` or `<datalist>` elsewhere. Native date
+  fields (`DateInput`) keep the browser's calendar for now - not a drop-down of
+  choices, and a calendar of our own is a separate job.
+- **A button with `role="combobox"`**, the list in a `Popover` (portal, layer stack:
+  no clipping by the day panel or modals, Escape closes only the list). The focus
+  never leaves the button (`aria-activedescendant`), so focus traps, `Field`'s
+  `<label for>` and Tab order work as before; the list's name is taken from the
+  field's label when there is no `aria-label`.
+- **Keys like a Windows select** (what the owner is used to): closed, Up / Down /
+  Home / End / PageUp / PageDown and letters change the value at once (each step
+  saves, as before); Space, Enter, Alt+Down / Alt+Up or F4 open. Open, the arrows
+  move without wrapping, letters jump (type-ahead: one letter cycles, a word typed
+  quickly finds its option; Space belongs to the word while one is being typed),
+  Enter / Space / Alt+Up pick, Escape closes without change, Tab closes without
+  change and moves on. The ARIA pattern's alternative (Down opens) was rejected: it
+  would change a habit. PageUp / PageDown in the field no longer switch the
+  timesheet's month, Alt+Left / Right do not navigate (like in text fields).
+- **Look:** the field is the inputs' `.control` (height, border, radius, focus ring,
+  invalid, disabled) with a chevron that turns when open; the list is at least as
+  wide as the field and up to 360 px for long names ("Passive Reisezeit" in the
+  narrow kind field), scrolls after 320 px, flips up near the bottom, hover /
+  keyboard highlight in `--color-hover`, a check mark (accent) on the chosen option,
+  `separatorBefore` as a hairline across the list.
+- **Colour dots** (`dot` on an option, like `Menu`): the kinds of time away in the
+  day panel (their `--color-kind-*-dot`; kinds of work get none, as everywhere), the
+  categories in the project dialog, the project-list import and the Insights filter
+  (the category colour). The chosen option's dot also shows in the field.

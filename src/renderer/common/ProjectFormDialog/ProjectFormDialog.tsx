@@ -161,7 +161,8 @@ export function ProjectFormDialog({
               onChange={setCategoryId}
               options={categories.map((c) => ({
                 value: c.id,
-                label: categoryDisplayName(c, language)
+                label: categoryDisplayName(c, language),
+                dot: c.color
               }))}
             />
           </Field>

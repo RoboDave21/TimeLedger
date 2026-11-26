@@ -342,7 +342,7 @@ Problems found:
   "Dateien" list. (d) Owner: the booking history list sorted by date descending,
   the newest booking on top (imported old years are marked at the same moment, so
   sort by the period, newest first, then by when it was marked).
-- **Q3** styled dropdowns everywhere (no native browser selects).
+- **Q3** (done 2026-11-26) styled dropdowns everywhere: app `Select` (`ui/Select/`), 13 fields; date fields still use the browser calendar.
 - **Q4** build the chosen sketch variants.
 - Answered, the owner agreed to keep it (2026-11-26): a weekend with target but no
   entries does not lower flextime (rule: a past working day without any time data

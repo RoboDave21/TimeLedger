@@ -8,6 +8,7 @@ import { FeedbackSection } from './sections/FeedbackSection'
 import { InputsSection } from './sections/InputsSection'
 import { OverlaysSection } from './sections/OverlaysSection'
 import { SelectionSection } from './sections/SelectionSection'
+import { SelectSection } from './sections/SelectSection'
 import styles from './Gallery.module.css'
 
 /**
@@ -35,6 +36,7 @@ export function GalleryView() {
       </div>
       <ActionsSection />
       <InputsSection />
+      <SelectSection />
       <SelectionSection />
       <FeedbackSection />
       <OverlaysSection />

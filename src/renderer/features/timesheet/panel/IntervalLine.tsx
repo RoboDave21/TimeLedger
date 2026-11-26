@@ -4,7 +4,8 @@ import { X } from 'lucide-react'
 import type { ClockMinutes, TimeInterval } from '@shared/types'
 import { ClockInput, cx, IconButton, Select, TextInput } from '@renderer/ui'
 import { useLanguage, useT } from '@renderer/i18n'
-import { intervalKindOptions } from '../logic/dayKinds'
+import { INTERVAL_KIND, intervalKindOptions } from '../logic/dayKinds'
+import { kindDotColor } from '../logic/kindTones'
 import styles from './IntervalLine.module.css'
 
 export interface IntervalLineProps {
@@ -30,7 +31,11 @@ export function IntervalLine({
 }: IntervalLineProps) {
   const n = index + 1
   const lang = useLanguage()
-  const kindOptions = intervalKindOptions(lang)
+  // Kinds of time away carry their colour dot (kinds of work get none).
+  const kindOptions = intervalKindOptions(lang).map((o) => ({
+    ...o,
+    dot: kindDotColor(INTERVAL_KIND[o.value])
+  }))
   const t = useT()
   const commitStart = (v: ClockMinutes | null): void => {
     if (v !== null) onChange({ start: v })

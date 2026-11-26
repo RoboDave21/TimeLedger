@@ -1,4 +1,4 @@
-/* Shared look of all text-like controls: TextInput, TextArea, Select, DateInput, HoursInput, ClockInput. */
+/* Shared look of all text-like controls: TextInput, TextArea, DateInput, HoursInput, ClockInput, and the Select field (ui/Select). */
 
 .control {
   width: 100%;
@@ -83,27 +83,6 @@
   position: absolute;
   left: var(--space-2);
   color: var(--color-text-subtle);
-  pointer-events: none;
-}
-
-/* Native select with our own chevron. */
-.selectWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.select {
-  appearance: none;
-  padding-right: calc(var(--space-2) + var(--icon-md) + var(--space-1));
-  cursor: pointer;
-}
-
-.chevron {
-  position: absolute;
-  right: var(--space-2);
-  color: var(--color-text-muted);
   pointer-events: none;
 }
 

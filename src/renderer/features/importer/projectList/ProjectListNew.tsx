@@ -38,7 +38,7 @@ export function ProjectListNew({ plan, categoryByKind }: Props) {
     const chosen = categoryByKind[kind]
     const builtIn = defaultCategories().find((c) => c.id === chosen)
     if (!list.some((c) => c.id === chosen) && builtIn) list.push(builtIn)
-    return list.map((c) => ({ value: c.id, label: categoryDisplayName(c, lang) }))
+    return list.map((c) => ({ value: c.id, label: categoryDisplayName(c, lang), dot: c.color }))
   }
 
   const subNotes = withSubs.map(({ kind }) => {

@@ -146,7 +146,8 @@ Each component is a folder with `<Name>.tsx` + `<Name>.module.css`.
 | ---- | ----- |
 | Design tokens (incl. chart colours `--color-chart-*`, read-only cell tint `--color-surface-readonly`, split-week lines `--color-other-month-hatch`, the colours of the kinds of a day `--color-kind-*`), global base styles | `styles/tokens.css`, `styles/base.css` |
 | Buttons | `Button/`, `IconButton/` |
-| Text-like inputs (shared look `Input/Input.module.css`) | `Input/TextInput.tsx`, `Input/TextArea.tsx`, `Input/Select.tsx`, `Input/DateInput.tsx`, `Input/CommitTextInput.tsx` (saves on Enter / leaving) |
+| Text-like inputs (shared look `Input/Input.module.css`) | `Input/TextInput.tsx`, `Input/TextArea.tsx`, `Input/DateInput.tsx`, `Input/CommitTextInput.tsx` (saves on Enter / leaving) |
+| Drop-down for short fixed lists (the app's own, no native select anywhere) | `Select/Select.tsx` (the field and its keys; look from `Input/Input.module.css`), `Select/SelectList.tsx` (the open list), `Select/Select.module.css`, `Select/selectLogic.ts` (which key does what, moving, type-ahead; + test) |
 | Hours / clock / whole-number inputs (commit on Enter/blur, Escape reverts) | `Input/HoursInput.tsx` (`allowNegative`), `Input/ClockInput.tsx`, `Input/NumberInput.tsx`, `Input/useCommitInput.ts` |
 | "Not saved. <reason>" note when a commit input refuses its text | `Input/useRefusal.tsx`, `Input/RefusalNote.module.css` |
 | Choice controls (SegmentedControl with an optional last segment "More ▾" and its menu) | `Checkbox/`, `Switch/`, `SegmentedControl/`, `Tabs/` |

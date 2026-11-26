@@ -11,6 +11,8 @@ function isTextField(target: EventTarget | null): boolean {
     target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement ||
     target instanceof HTMLSelectElement ||
+    // The app's Select: PageUp / PageDown move in its list.
+    target.getAttribute('role') === 'combobox' ||
     target.isContentEditable
   )
 }
