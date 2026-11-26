@@ -104,6 +104,7 @@ copy takes the installer; on the work PC the owner installs the exe by hand (he 
 way to bring it there - not ours to build). After that, the next screen-only release
 shows whether the small zip gets through the company network. A release only when
 the owner says so. **0.5.1 released 2026-11-26** (round 9; installer again because of the booking repair in main).
+**0.5.2 released 2026-11-26** (round 10, R1 + R2): program part equals 0.5.1, so a 0.5.1 install should take only `TimeLedger-Screen-0.5.2.zip` - the first screen-only update to watch, at home and on the work PC (does the company network let the zip through?). Ask the owner for `update.log`: expect "no installer download" and the screen files 0.5.2 line.
 
 ### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
 
@@ -349,7 +350,7 @@ Problems found:
   does not count, `noData`; shown dashed in "Das Jahr in Tagen").
 
 
-### 10. Change round 2026-11-26 c
+### 10. Change round 2026-11-26 c - built (R1, R2), released as 0.5.2 (screen files only)
 
 - **R1** (done 2026-11-26): "Passive Reisezeit" out of the kind drop-down; stored / imported
   `passiveTravel` stays (SAP check needs it) and is shown as "Dienstreise".
