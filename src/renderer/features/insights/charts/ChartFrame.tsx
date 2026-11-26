@@ -4,9 +4,9 @@
  * hidden table with the same numbers. Axis text, grid and label styling come
  * from Charts.module.css so all charts look alike. Several charts (panels
  * stacked over the same columns) are drawn one below the other, each with
- * its own height.
+ * its own height and an optional small label above it.
  */
-import type { ReactElement } from 'react'
+import { Fragment, type ReactElement } from 'react'
 import { ResponsiveContainer } from 'recharts'
 import { CHART_HEIGHT } from './chartTheme'
 import styles from './Charts.module.css'
@@ -24,18 +24,33 @@ export interface ChartFrameProps {
   children: ReactElement | ReactElement[]
   /** Height of each panel when `children` is a list (instead of `height`). */
   heights?: number[]
+  /** A small label above each panel ("Worked", "Overtime", ...). */
+  labels?: string[]
 }
 
-export function ChartFrame({ table, height = CHART_HEIGHT, heights, children }: ChartFrameProps) {
+export function ChartFrame({
+  table,
+  height = CHART_HEIGHT,
+  heights,
+  labels,
+  children
+}: ChartFrameProps) {
   const charts = Array.isArray(children) ? children : [children]
   return (
     <div className={styles.frame}>
       {charts.map((chart, i) => (
-        <div key={i} className={styles.plot} style={{ height: heights?.[i] ?? height }} aria-hidden>
-          <ResponsiveContainer width="100%" height="100%" debounce={50}>
-            {chart}
-          </ResponsiveContainer>
-        </div>
+        <Fragment key={i}>
+          {labels?.[i] && (
+            <div className={styles.panelLabel} aria-hidden>
+              {labels[i]}
+            </div>
+          )}
+          <div className={styles.plot} style={{ height: heights?.[i] ?? height }} aria-hidden>
+            <ResponsiveContainer width="100%" height="100%" debounce={50}>
+              {chart}
+            </ResponsiveContainer>
+          </div>
+        </Fragment>
       ))}
       <table className="sr-only">
         <caption>{table.caption}</caption>

@@ -1,21 +1,21 @@
 /**
  * The Insights screen ("Auswertung"): for a chosen period (year, month or a
  * custom range; days after today never count) it answers how much was
- * worked, where the time went and how it developed. Figures on top, then
- * Hours over time, By category, Top projects, Overtime and flextime,
- * Weekdays, and the table of all projects with a side panel per project.
+ * worked, how it developed and where the time went. Figures on top, then
+ * "Verlauf" (hours, overtime and flextime over the same columns), "The year
+ * in days", By category next to Weekdays, and the table of all projects with
+ * a side panel per project.
  * Docs: docs/features/insights.md.
  */
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { ChartColumn, CalendarClock } from 'lucide-react'
 import { useNav, useNavSnapshot } from '@renderer/app/navStore'
 import { useCategories, useCategoriesById, useProjectsById, useToday } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Button, EmptyState } from '@renderer/ui'
 import { ByCategory } from './blocks/ByCategory'
-import { HoursOverTime } from './blocks/HoursOverTime'
-import { OvertimeFlextime } from './blocks/OvertimeFlextime'
-import { TopProjects } from './blocks/TopProjects'
+import { DaysBlock } from './blocks/days/DaysBlock'
+import { Timeline } from './blocks/timeline/Timeline'
 import { Weekdays } from './blocks/Weekdays'
 import { InsightsTopBar } from './InsightsTopBar'
 import { defaultPeriod, periodWithToday, type InsightsPeriod } from './logic/period'
@@ -60,7 +60,6 @@ function InsightsBody({ period }: { period: InsightsPeriod }) {
   const projectsById = useProjectsById()
   const activeCategory = useInsightsUi((s) => s.categoryId)
   const panelProjectId = useInsightsUi((s) => s.panelProjectId)
-  const tableRef = useRef<HTMLDivElement>(null)
 
   if (!model) {
     return (
@@ -86,36 +85,25 @@ function InsightsBody({ period }: { period: InsightsPeriod }) {
     )
   }
 
-  const showTable = (): void => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    tableRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-    tableRef.current?.querySelector<HTMLElement>('input')?.focus({ preventScroll: true })
-  }
-
   return (
     <>
       <Figures model={model} period={period} />
-      <HoursOverTime
+      <Timeline
         model={model}
         categories={categories}
         categoriesById={categoriesById}
         projectsById={projectsById}
       />
+      <DaysBlock model={model} period={period} />
       <div className={styles.pair}>
         <ByCategory
           model={model}
           categoriesById={categoriesById}
           activeCategoryId={activeCategory}
         />
-        <TopProjects model={model} onShowAll={showTable} />
-      </div>
-      <div className={styles.pair}>
-        <OvertimeFlextime model={model} />
         <Weekdays model={model} />
       </div>
-      <div ref={tableRef} className={styles.tableAnchor}>
-        <ProjectTable model={model} categories={categories} categoriesById={categoriesById} />
-      </div>
+      <ProjectTable model={model} categories={categories} categoriesById={categoriesById} />
       <ProjectPanel model={model} projectId={panelProjectId} categoriesById={categoriesById} />
     </>
   )

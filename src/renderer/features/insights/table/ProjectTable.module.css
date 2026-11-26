@@ -131,3 +131,21 @@
   padding: var(--space-4);
   color: var(--color-text-muted);
 }
+
+/* Hours with a bar in the project colour (relative to the largest visible row). */
+.hours {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.hoursBar {
+  flex: none;
+  width: clamp(4.5rem, 14vw - 4rem, 9.5rem);
+}
+
+.hoursValue {
+  min-width: 3.5rem;
+  text-align: right;
+}

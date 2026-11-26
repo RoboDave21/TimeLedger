@@ -1,7 +1,41 @@
-/* The explanation line at the top of a block. */
+/* A block card: title, muted subtitle and the ⓘ in one header line. */
 
-.lead {
-  margin: calc(-1 * var(--space-1)) 0 var(--space-3);
+.block {
+  min-width: 0;
+}
+
+.heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.subtitle {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-subtle);
+  cursor: help;
+}
+
+.info:hover {
+  color: var(--color-text-muted);
+  background: var(--color-hover);
+}
+
+.info:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
 }

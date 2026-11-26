@@ -75,8 +75,12 @@ export function Weekdays({ model }: { model: InsightsModel }) {
   }
 
   return (
-    <Block title={t('insights.weekdays.title')} lead={t('insights.weekdays.subtitle')}>
-      <ChartFrame table={table}>
+    <Block
+      title={t('insights.weekdays.title')}
+      subtitle={t('insights.weekdays.subtitle')}
+      info={t('insights.weekdays.info')}
+    >
+      <ChartFrame table={table} height={210}>
         <BarChart
           data={rows}
           margin={{ top: 20, right: 8, bottom: 0, left: 0 }}

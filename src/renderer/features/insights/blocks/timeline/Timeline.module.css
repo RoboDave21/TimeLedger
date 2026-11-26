@@ -1,0 +1,14 @@
+/* "Verlauf": the first panel's label and the legend share one line. */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.top > ul {
+  justify-content: flex-end;
+  margin-top: 0;
+}

@@ -3,8 +3,9 @@
  * from the data: the totals (the same `combineSegments` the Timesheet's
  * month panel uses), counts of days, the flextime balance, the chart buckets,
  * hours per category, weekday averages, one row per project with hours and
- * the uncredited time (work outside the frame time, not credited) and the
- * days that keep SAP's value where SAP credited differently.
+ * the uncredited time (work outside the frame time, not credited), the
+ * days that keep SAP's value where SAP credited differently and the marks
+ * of "The year in days".
  * Only the counted range (the period up to today) is used.
  */
 import { eachDay, isWeekend } from '@shared/calendar'
@@ -28,6 +29,7 @@ import type { AppData, DateRange, Hc, IsoDate, Project } from '@shared/types'
 import { groupBuckets, type InsightsBucket } from './buckets'
 import { categoryHours, categoryKeyOf, type CategoryHours } from './categories'
 import { bucketKindFor, countedRange, type InsightsPeriod } from './period'
+import { buildPeriodDays, type PeriodDays } from './periodDays'
 
 export interface ProjectRow {
   projectId: string
@@ -72,6 +74,8 @@ export interface InsightsModel {
   uncredited: UncreditedSummary
   /** Days that keep SAP's value where SAP credited differently from the rules. */
   sapDiffs: SapDifferenceSummary
+  /** "The year in days": one square per working day of the whole period. */
+  calendar: PeriodDays
 }
 
 /**
@@ -143,6 +147,7 @@ export function buildInsights(
     weekdays: weekdayAverages(days, data.settings.targetHcByWeekday),
     projects,
     uncredited: uncreditedOf(data, days),
-    sapDiffs: sapDifferencesOf(data, days, today)
+    sapDiffs: sapDifferencesOf(data, days, today),
+    calendar: buildPeriodDays(period.range, days, today)
   }
 }

@@ -198,8 +198,10 @@ First used by the Insights screen (`src/renderer/features/insights/charts/`); la
 screens follow the same rules - consistency matters more than variety.
 
 - **Library:** `recharts` (no other chart package). Ranked lists (hours by category,
-  top projects) are plain HTML bars (`SplitBar` in a list): names are not cut by an
-  SVG and rows can be real buttons.
+  the hours of the project table) are plain HTML bars (`SplitBar`): names are not cut
+  by an SVG and rows can be real buttons. A calendar of days ("The year in days") is
+  plain HTML squares in the kind colours (`--color-kind-<tone>-mark` fill with the
+  `-dot` edge), never a chart.
 - **Colours** only from tokens, passed as `var(--...)` strings so both themes work
   without re-rendering. Categories use their stored colour through one helper
   (`categoryColor`) everywhere, projects their project colour (`projectChartColor`
@@ -214,7 +216,11 @@ screens follow the same rules - consistency matters more than variety.
   values formatted through `useFormat()`. Exception: a balance line (not bars) may
   have an axis without zero when its values lie far from it (`rangeTicks`); when two
   measures of very different size share the columns, they get two stacked panels with
-  their own axes rather than one squeezed axis ("Overtime and flextime").
+  their own axes rather than one squeezed axis (Insights "Verlauf": hours, overtime and
+  flextime balance stacked over the same columns, each panel with its own axis and a
+  small label above it).
+- **Explanations** of a chart block sit in an ⓘ next to its title (tooltip), not in
+  a sentence above the chart, so blocks side by side start at the same height.
 - **Never colour alone:** label bars directly where there is room (up to 14 bars), a
   legend names every colour, every chart has a hover tooltip with named values, and a
   visually hidden table with the same numbers for screen readers.

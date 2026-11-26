@@ -16,59 +16,54 @@ export const insights: Messages['insights'] = {
     shareSub: 'Anteil {share}',
     workingDays: 'Arbeitstage',
     workingDaysTip: 'Tage mit Ist-Stunden',
-    homeOfficeDays: 'Homeoffice-Tage',
     homeOfficeDaysTip: 'Tage mit mindestens einem Homeoffice-Zeitraum',
-    businessTripDays: 'Dienstreise-Tage',
-    businessTripDaysTip: 'Tage mit mindestens einem Zeitraum Dienstreise oder Passive Reisezeit',
-    trainingDays: 'Schulungstage',
-    trainingDaysTip: 'Tage mit einem Zeitraum Schulung oder einem ganzen Schulungstag',
-    shortTimeDaysValue: '{count} Tage',
-    shortTimeDaysOne: '1 Tag',
-    shortTimeDaysTip: 'Arbeitstage mit Kurzarbeit (jeder kostet sein Soll an Gleitzeit)',
-    vacationDays: 'Urlaubstage',
-    vacationDaysTip: 'Arbeitstage mit Urlaub (ein halber Tag zählt als einer)',
-    flextimeAt: 'Gleitzeitsaldo am {date}',
-    flextimeTip:
-      'Der laufende Gleitzeitsaldo am Ende dieses Tages - nicht dasselbe wie die Überstunden des Zeitraums'
+    vacationDaysTip: 'Arbeitstage mit Urlaub (ein halber Tag zählt als einer)'
   },
-  hoursOverTime: {
-    title: 'Stunden im Verlauf',
-    subtitleMonths:
-      'Ist-Stunden pro Monat nach Kategorie; der Strich auf jedem Balken ist das Soll',
-    subtitleWeeks: 'Ist-Stunden pro Woche nach Kategorie; der Strich auf jedem Balken ist das Soll',
-    worked: 'Ist',
+  timeline: {
+    title: 'Verlauf',
+    perMonth: 'pro Monat',
+    perWeek: 'pro Woche',
+    infoMonths:
+      'Pro Monat: Ist-Stunden nach Kategorie (der Strich auf jedem Balken ist das Soll), die Überstunden des Monats und der Gleitzeitsaldo an seinem Ende. Der Saldo bewegt sich auch durch Auszahlungen und Korrekturen, er ist also nicht einfach die Summe der Überstunden.',
+    infoWeeks:
+      'Pro Woche: Ist-Stunden nach Kategorie (der Strich auf jedem Balken ist das Soll), die Überstunden der Woche und der Gleitzeitsaldo an ihrem Ende. Der Saldo bewegt sich auch durch Auszahlungen und Korrekturen, er ist also nicht einfach die Summe der Überstunden.',
+    worked: 'Ist-Stunden',
     target: 'Soll',
     rest: 'Rest, Kostenstelle',
-    tableCaption: 'Ist-Stunden nach Kategorie und Soll pro {bucket}'
+    overtime: 'Überstunden',
+    balance: 'Gleitzeitsaldo',
+    tableCaption: 'Ist-Stunden nach Kategorie, Soll, Überstunden und Gleitzeitsaldo pro {bucket}'
+  },
+  days: {
+    title: {
+      year: 'Das Jahr in Tagen',
+      month: 'Der Monat in Tagen',
+      custom: 'Der Zeitraum in Tagen'
+    },
+    info: 'Ein Kästchen pro Arbeitstag, in der Farbe dessen, was der Tag war: blau Urlaub, violett Zeitausgleich und Kurzarbeit, rosé Krank und Arztbesuch, grau gearbeitet, hohl ein Feiertag. Halb gefüllt: ein Teil eines gearbeiteten Tages war abwesend. Ein Klick auf ein Kästchen öffnet den Tag in der Stundenerfassung.',
+    workedHours: 'Gearbeitet {hours}',
+    holidayNamed: 'Feiertag: {name}',
+    noData: 'Nichts eingetragen',
+    free: 'Kein Arbeitstag',
+    future: 'Nach heute - noch nicht gezählt',
+    legend: 'Arten der Tage',
+    ofWhich: 'Davon:',
+    businessTripTip: 'Tage mit mindestens einem Zeitraum Dienstreise oder Passive Reisezeit',
+    trainingTip: 'Tage mit einem Zeitraum Schulung oder einem ganzen Schulungstag',
+    holidays: 'Feiertage',
+    partNote: 'Halb gefüllt: ein Teil des Tages'
   },
   byCategory: {
     title: 'Nach Kategorie',
-    subtitle:
-      'Stunden und Anteil an den Ist-Stunden; Klick auf eine Kategorie filtert die Projektliste',
+    info: 'Stunden und Anteil an den Ist-Stunden pro Kategorie. Ein Klick auf eine Kategorie zeigt in der Liste unten nur ihre Projekte; ein zweiter Klick zeigt wieder alle.',
     filterTip: 'Nur {category} in der Projektliste zeigen',
-    filterActive: 'In der Projektliste: {category}. Nochmals klicken zeigt alle.',
+    filterOn: 'Projektliste: {category}',
     rest: 'Rest, Kostenstelle'
-  },
-  topProjects: {
-    title: 'Größte Projekte',
-    subtitle: 'Die zehn Projekte mit den meisten Stunden',
-    allProjects: 'Alle Projekte',
-    more: '{count} weitere Projekte in der Liste unten'
-  },
-  overtime: {
-    title: 'Überstunden und Gleitzeit',
-    subtitleMonths:
-      'Überstunden pro Monat (Balken) und der Gleitzeitsaldo am Ende jedes Monats (Linie)',
-    subtitleWeeks:
-      'Überstunden pro Woche (Balken) und der Gleitzeitsaldo am Ende jeder Woche (Linie)',
-    overtime: 'Überstunden',
-    balance: 'Gleitzeitsaldo',
-    tableCaption: 'Überstunden und Gleitzeitsaldo pro {bucket}'
   },
   weekdays: {
     title: 'Wochentage',
-    subtitle:
-      'Durchschnittliche Ist-Stunden an normalen Arbeitstagen (ohne Abwesenheit und Feiertag) gegenüber dem Soll des Tages',
+    subtitle: 'Ø an Arbeitstagen',
+    info: 'Durchschnittliche Ist-Stunden pro Wochentag an normalen Arbeitstagen (ohne Abwesenheit und Feiertag), gegenüber dem Soll dieses Wochentags.',
     average: 'Durchschnitt',
     target: 'Soll',
     days: 'Durchschnitt aus {count} Tagen',

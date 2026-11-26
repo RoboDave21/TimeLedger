@@ -62,11 +62,12 @@ export function ByCategory({ model, categoriesById, activeCategoryId }: ByCatego
   return (
     <Block
       title={t('insights.byCategory.title')}
-      lead={
+      subtitle={
         active
-          ? t('insights.byCategory.filterActive', { category: categoryDisplayName(active, lang) })
-          : t('insights.byCategory.subtitle')
+          ? t('insights.byCategory.filterOn', { category: categoryDisplayName(active, lang) })
+          : undefined
       }
+      info={t('insights.byCategory.info')}
     >
       <BarList items={items} label={t('insights.byCategory.title')} />
     </Block>

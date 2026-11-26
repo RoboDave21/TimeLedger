@@ -144,3 +144,36 @@ hover highlights, lines and labels), in Hours over time and Weekdays. The line a
 got a 4 px halo in the card colour (`--color-surface`) under its 2 px stroke: the line
 is the text colour, which on a dark category bar (light theme) or a light one (dark
 theme) was hard to see.
+
+## 2026-11-26 - New layout: Verlauf, the year in days, no "Top projects"
+
+The owner found "Überstunden und Gleitzeit" shifted, with much empty space above it,
+and asked for the whole page to be redesigned. Causes (measured on the demo data):
+blocks stood in pairs aligned to the top, so the taller "Top projects" left a ~145 px
+hole under "By category"; the Weekdays explanation wrapped and pushed its chart down;
+the two time charts had different widths, so a month stood at different places; each
+block spent ~85 px on title and sentence before its chart. The owner chose variant A
+of the sketch `docs/design/kind-colours-and-insights/` (Part 2) with his changes:
+
+- **One "Verlauf" card**: worked hours, overtime and flextime balance as three panels
+  over the same columns, each with its own axis and label; the former two charts and
+  their separate legends are gone. The flextime balance at the end of the period is
+  the value at the line's last point (it was in the quiet line).
+- **"The year in days"** (new): one square per working day in the Timesheet's kind
+  colours, click opens the day. A worked day with part of it away is half filled
+  (the sketch had no such case; counting a doctor's visit as a rosé day would
+  overstate it, leaving it grey would hide a half vacation day). For a **month or a
+  range up to six weeks** the days stand in one row (as the sketch says) with their
+  day numbers; a longer custom range shows only its own weeks as columns.
+  **Deviation from the sketch:** the counts stand as a legend line **under** the
+  squares, not in a column to their right - beside the squares the list was twice as
+  high as the grid and left an empty area under it (the original complaint), and the
+  squares get the full width. Days without anything recorded are dashed (the sketch
+  had none), so a year that starts in the middle reads correctly.
+- **No "Top projects"**: the table, sorted by hours, shows the same; its hours carry
+  a bar in the project colour measured against the largest visible row.
+- **By category and Weekdays** share one row with equal height (also at 1024 px).
+- **Explanations in an ⓘ** next to each title; the sentence no longer pushes content
+  down. While a category filter is set, its name stays visible in the title line.
+- **No "Abwesenheit" squares** in the figures row (the year in days shows it).
+

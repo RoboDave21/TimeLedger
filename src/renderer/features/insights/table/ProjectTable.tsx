@@ -2,14 +2,16 @@
  * "All projects": every project with hours in the period (archived ones
  * marked), filtered by category and search words, sortable by every column,
  * with a total line for the visible rows and a CSV export of exactly those
- * rows. A click on a row opens the project's side panel.
+ * rows. The hours carry a bar in the project colour, measured against the
+ * largest visible row (after filter and search), so the biggest projects
+ * stand out at a glance. A click on a row opens the project's side panel.
  */
 import { useMemo } from 'react'
 import { Archive } from 'lucide-react'
 import type { Category } from '@shared/types'
 import { CategoryDot, HoursValue, useProjectColors } from '@renderer/common'
 import { categoryDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
-import { Card, queryWords, Table, Td, Tr } from '@renderer/ui'
+import { Card, queryWords, SplitBar, Table, Td, Tr } from '@renderer/ui'
 import { projectChartColor } from '../charts/chartTheme'
 import type { InsightsModel, ProjectRow } from '../logic/insightsModel'
 import { filterRows, sortRows, tableTotals } from '../logic/projectTable'
@@ -45,6 +47,7 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
     return sortRows(visible, sort, name, (id) => rank.get(id) ?? categories.length)
   }, [model.projects, categoryId, query, sort, categories, unknown])
   const totals = tableTotals(rows, model.total.workedHc)
+  const maxHc = Math.max(1, ...rows.map((r) => r.hc))
   // Within one year the year adds nothing (and costs a column's width).
   const oneYear = model.range.from.slice(0, 4) === model.range.to.slice(0, 4)
   const date = (d: string): string => (oneYear ? fmt.dayAndMonth(d) : fmt.dayMonthYear(d))
@@ -111,7 +114,20 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
                 <Td muted>{categoryName(r.categoryId)}</Td>
                 <Td muted>{r.project?.code}</Td>
                 <Td numeric>
-                  <HoursValue hc={r.hc} />
+                  <span className={styles.hours}>
+                    <SplitBar
+                      total={maxHc}
+                      segments={[
+                        {
+                          key: r.projectId,
+                          value: r.hc,
+                          color: projectChartColor(r.projectId, colors)
+                        }
+                      ]}
+                      className={styles.hoursBar}
+                    />
+                    <HoursValue hc={r.hc} className={styles.hoursValue} />
+                  </span>
                 </Td>
                 <Td numeric muted>
                   {r.sharePct === null ? '' : fmt.percent(r.sharePct)}

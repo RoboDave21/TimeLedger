@@ -14,57 +14,54 @@ export const insights = {
     shareSub: 'Share {share}',
     workingDays: 'Working days',
     workingDaysTip: 'Days with worked hours',
-    homeOfficeDays: 'Home-office days',
     homeOfficeDaysTip: 'Days with at least one home-office interval',
-    businessTripDays: 'Business-trip days',
-    businessTripDaysTip: 'Days with at least one business-trip or passive-travel interval',
-    trainingDays: 'Training days',
-    trainingDaysTip: 'Days with a training interval or a whole day of training',
-    shortTimeDaysValue: '{count} days',
-    shortTimeDaysOne: '1 day',
-    shortTimeDaysTip: 'Working days of short-time work (each costs its target in flextime)',
-    vacationDays: 'Vacation days',
-    vacationDaysTip: 'Working days with vacation (a half day counts as one)',
-    flextimeAt: 'Flextime balance on {date}',
-    flextimeTip:
-      'The running flextime balance at the end of that day - not the same as the overtime of the period'
+    vacationDaysTip: 'Working days with vacation (a half day counts as one)'
   },
-  hoursOverTime: {
-    title: 'Hours over time',
-    subtitleMonths: 'Worked hours per month by category; the line on each bar is the target',
-    subtitleWeeks: 'Worked hours per week by category; the line on each bar is the target',
+  timeline: {
+    title: 'Over time',
+    perMonth: 'per month',
+    perWeek: 'per week',
+    infoMonths:
+      'Per month: worked hours by category (the line on each bar is the target), the overtime of the month and the flextime balance at its end. The balance also moves with payouts and corrections, so it is not simply the overtime added up.',
+    infoWeeks:
+      'Per week: worked hours by category (the line on each bar is the target), the overtime of the week and the flextime balance at its end. The balance also moves with payouts and corrections, so it is not simply the overtime added up.',
     worked: 'Worked',
     target: 'Target',
     rest: 'Rest, cost center',
-    tableCaption: 'Worked hours by category and target per {bucket}'
+    overtime: 'Overtime',
+    balance: 'Flextime balance',
+    tableCaption: 'Worked hours by category, target, overtime and flextime balance per {bucket}'
+  },
+  days: {
+    title: {
+      year: 'The year in days',
+      month: 'The month in days',
+      custom: 'The period in days'
+    },
+    info: "One square per working day, in the colour of what the day was: blue vacation, violet flextime off and short-time work, rosé sick and doctor's visit, grey worked, hollow a holiday. Half filled: part of a worked day was away. Click a square to open the day in the Timesheet.",
+    workedHours: 'Worked {hours}',
+    holidayNamed: 'Holiday: {name}',
+    noData: 'Nothing recorded',
+    free: 'No working day',
+    future: 'After today - not counted yet',
+    legend: 'Kinds of days',
+    ofWhich: 'Of which:',
+    businessTripTip: 'Days with at least one business-trip or passive-travel interval',
+    trainingTip: 'Days with a training interval or a whole day of training',
+    holidays: 'Holidays',
+    partNote: 'Half filled: part of the day'
   },
   byCategory: {
     title: 'By category',
-    subtitle: 'Hours and share of the worked time; click a category to filter the project list',
+    info: 'Hours and share of the worked time per category. Click a category to show only its projects in the list below; click it again to show all.',
     filterTip: 'Show only {category} in the project list',
-    filterActive: 'Shown in the project list: {category}. Click again to show all.',
+    filterOn: 'Project list: {category}',
     rest: 'Rest, cost center'
-  },
-  topProjects: {
-    title: 'Top projects',
-    subtitle: 'The ten projects with the most hours',
-    allProjects: 'All projects',
-    more: '{count} more projects in the list below'
-  },
-  overtime: {
-    title: 'Overtime and flextime',
-    subtitleMonths:
-      'Overtime per month (bars) and the flextime balance at the end of each month (line)',
-    subtitleWeeks:
-      'Overtime per week (bars) and the flextime balance at the end of each week (line)',
-    overtime: 'Overtime',
-    balance: 'Flextime balance',
-    tableCaption: 'Overtime and flextime balance per {bucket}'
   },
   weekdays: {
     title: 'Weekdays',
-    subtitle:
-      'Average worked hours on normal working days (no absence, no holiday) against the target of the day',
+    subtitle: 'average on working days',
+    info: 'Average worked hours per weekday on normal working days (no absence, no holiday), against the target of that weekday.',
     average: 'Average',
     target: 'Target',
     days: 'Average of {count} days',

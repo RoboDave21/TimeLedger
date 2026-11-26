@@ -1,5 +1,5 @@
 /**
- * Ranked horizontal bars as plain HTML (By category, Top projects): name,
+ * Ranked horizontal bars as plain HTML (By category, the project side panel): name,
  * a bar that starts at zero, hours and share as text. Rows with `onClick`
  * are real buttons (keyboard, focus ring); names never get cut by an SVG.
  * Bars use the same colour helper as the charts.

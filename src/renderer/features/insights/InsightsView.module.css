@@ -7,16 +7,12 @@
   max-width: 1280px;
 }
 
-/* Two blocks side by side; one above the other when the window is narrow. */
+/* Two blocks side by side and equally high (also at 1024 px); one above the other only below that. */
 .pair {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
   gap: var(--space-4);
-  align-items: start;
-}
-
-.tableAnchor {
-  scroll-margin-top: var(--space-4);
+  align-items: stretch;
 }
 
 .topBar {

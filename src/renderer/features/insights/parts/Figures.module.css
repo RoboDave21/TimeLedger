@@ -1,4 +1,4 @@
-/* The figures row (six labelled numbers) and the quieter line below it. */
+/* The figures row (six labelled numbers) and the quiet line of links below it. */
 
 .wrap {
   display: flex;
@@ -54,8 +54,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The quiet line: the counts, then (only when there is any) the uncredited time. */
-.secondaryRow {
+/* The quiet line: only when there is any, the uncredited time and SAP's other credit. */
+.links {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -63,37 +63,8 @@
   padding: 0 var(--space-1);
 }
 
-.secondary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-6);
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.secondary > div {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-1-5);
-}
-
-.secondary dd {
-  margin: 0;
-  color: var(--color-text);
-  font-weight: var(--weight-medium);
-}
-
-.tipLabel {
-  cursor: help;
-  text-decoration: underline dotted var(--color-text-subtle);
-  text-underline-offset: 2px;
-}
-
-.tipLabel:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
-  border-radius: var(--radius-sm);
+.links:empty {
+  display: none;
 }
 
 .breakdown {

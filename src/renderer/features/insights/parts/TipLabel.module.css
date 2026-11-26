@@ -1,0 +1,13 @@
+/* A label that explains itself in a tooltip. */
+
+.tipLabel {
+  cursor: help;
+  text-decoration: underline dotted var(--color-text-subtle);
+  text-underline-offset: 2px;
+}
+
+.tipLabel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}

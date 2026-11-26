@@ -235,11 +235,10 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Categories: Cost center, Development, Execution, Offers, Other | Kostenstelle, Entwicklung, Ausführung, Angebote, Sonstiges |
 | Months | Jänner, Februar, März, ... (short: Jän, Feb, Mär, Apr, Mai, Jun, Jul, Aug, Sep, Okt, Nov, Dez) |
 | Year | Jahr |
-| Hours over time | Stunden im Verlauf |
+| Over time (the card with hours, overtime and flextime balance) | Verlauf |
+| The year / month / period in days | Das Jahr / Der Monat / Der Zeitraum in Tagen |
 | By category | Nach Kategorie |
-| Top projects | Größte Projekte |
 | All projects | Alle Projekte |
-| Overtime and flextime | Überstunden und Gleitzeit |
 | Weekdays | Wochentage |
 | Share | Anteil |
 | Working days | Arbeitstage |

@@ -1,0 +1,200 @@
+/*
+ * "The year in days": squares in the kind colours of the Timesheet
+ * (--color-kind-<tone>-mark fill, -dot edge), worked days in the quiet
+ * project track, holidays hollow, days without data dashed, days after today
+ * only outlined. The legend with the counts stands below.
+ */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cells {
+  position: relative;
+  min-width: 0;
+}
+
+/* Long period: week columns, weekday rows (the template rows come from the code). */
+.grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: auto;
+  grid-auto-columns: minmax(0, 20px);
+  justify-content: start;
+  gap: 2px;
+}
+
+.dayName,
+.monthLabel,
+.weekLabel {
+  color: var(--color-text-subtle);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dayName {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-1);
+}
+
+.monthLabel {
+  overflow: visible;
+  width: 0;
+  padding-bottom: 3px;
+}
+
+.empty {
+  aspect-ratio: 1;
+}
+
+/* Month or short range: one row, grouped by week. */
+.row {
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.rowWeek {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rowCells {
+  display: flex;
+  gap: 3px;
+}
+
+.rowCells .cell {
+  flex: 0 1 26px;
+  width: 26px;
+  min-width: 0;
+  font-size: 10px;
+}
+
+/* One square */
+.cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 2px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.open {
+  cursor: pointer;
+}
+
+.open:hover {
+  outline: 1.5px solid var(--color-text-muted);
+  outline-offset: 1px;
+}
+
+.worked {
+  background: var(--color-project-track);
+}
+
+.vacation {
+  --mark: var(--color-kind-vacation-mark);
+  --edge: var(--color-kind-vacation-dot);
+  --fg: var(--color-kind-vacation-fg);
+}
+
+.flextime,
+.shortTime {
+  --mark: var(--color-kind-flextime-mark);
+  --edge: var(--color-kind-flextime-dot);
+  --fg: var(--color-kind-flextime-fg);
+}
+
+.sick,
+.doctor {
+  --mark: var(--color-kind-health-mark);
+  --edge: var(--color-kind-health-dot);
+  --fg: var(--color-kind-health-fg);
+}
+
+.other {
+  --mark: var(--color-kind-other-mark);
+  --edge: var(--color-kind-other-dot);
+  --fg: var(--color-kind-other-fg);
+}
+
+.vacation,
+.flextime,
+.shortTime,
+.sick,
+.doctor,
+.other {
+  background: var(--mark);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--fg);
+}
+
+.holiday {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+
+.noData {
+  background: transparent;
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: -1px;
+}
+
+.free {
+  background: transparent;
+}
+
+.future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text-subtle);
+}
+
+/* A worked day with part of it away: half the square in that kind's colour. */
+.part {
+  background: linear-gradient(135deg, var(--part) 0 50%, var(--color-project-track) 50% 100%);
+}
+
+.part-vacation {
+  --part: var(--color-kind-vacation-mark);
+}
+
+.part-flextime,
+.part-shortTime {
+  --part: var(--color-kind-flextime-mark);
+}
+
+.part-sick,
+.part-doctor {
+  --part: var(--color-kind-health-mark);
+}
+
+.part-other {
+  --part: var(--color-kind-other-mark);
+}
+
+.today {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Hover text under the square */
+.hover {
+  position: absolute;
+  z-index: 2;
+  min-width: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
