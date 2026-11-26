@@ -304,7 +304,7 @@ Problems found:
 - **P3** (done 2026-11-26) Import errors: every importer / the check must say exactly what it could not
   read, why and where (file, line, value) instead of silently dropping days or hours;
   with several files a single file can be removed from the preview before applying.
-- **P4** Sketches (owner wants them first): colours for the kinds of work and absence
+- **P4** (sketch done 2026-11-26, `docs/design/kind-colours-and-insights/`, waiting for the owner's answers 1-8) Sketches: colours for the kinds of work and absence
   (day badges, a whole vacation day / week in the grid, the Vacation button in the day
   panel matching), and a new layout of the Insights page (owner: "complete creative
   freedom"; the "Overtime and flextime" chart sits oddly with much space above it).

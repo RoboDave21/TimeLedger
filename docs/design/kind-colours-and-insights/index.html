@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skizze: Farben der Tagesarten und neue Auswertung</title>
+<style>
+/*
+ * Static sketch only (not app code). Tokens copied from
+ * src/renderer/ui/styles/tokens.css (light + dark), plus the NEW kind tokens
+ * (--kind-*) this sketch proposes. Scoped to [data-theme] so the colour table
+ * can show both themes side by side.
+ */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #eef1f4;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #f6f7f9;
+  --color-surface-sunken: #e7ebef;
+  --color-other-month-hatch: rgba(25, 40, 55, 0.07);
+  --color-hover: rgba(25, 40, 55, 0.06);
+  --color-border: #d9dfe5;
+  --color-border-strong: #b9c2cc;
+  --color-text: #17202a;
+  --color-text-muted: #55616d;
+  --color-text-subtle: #616c78;
+  --color-text-disabled: #9aa4ae;
+  --color-accent: #0e6b60;
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: #0c6157;
+  --color-accent-bg: #e1f1ee;
+  --color-accent-border: #9fcfc6;
+  --color-warning-fg: #8a5100;
+  --color-warning-bg: #fdf2de;
+  --color-warning-border: #efcd8c;
+  --color-warning-solid: #d48700;
+  --color-danger-fg: #b0212b;
+  --color-danger-solid: #c62f39;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #1b6a39;
+  --color-info-fg: #1d5ea6;
+  --color-flextime-fg: #6a3dae;
+  --color-holiday-fg: #5a6571;
+  --color-holiday-bg: #eceff2;
+  --color-holiday-border: #d4dae0;
+  --color-dot-ring: rgba(0, 0, 0, 0.12);
+  --shadow-popover: 0 4px 16px rgba(15, 25, 35, 0.12), 0 1px 3px rgba(15, 25, 35, 0.08);
+
+  /* ---- NEW: kinds of a day. bg = badge + whole-day column, border, fg = text,
+     mark = small fills (calendar squares, week band edge), dot = legend dots ---- */
+  /* Vacation = the existing info blue (the "Urlaub" chip in the top bar is blue) */
+  --kind-vac-bg: #e7f0fb;  --kind-vac-border: #b1cdef; --kind-vac-fg: #1d5ea6;
+  --kind-vac-mark: #a9c8ee; --kind-vac-dot: #2f6fbd;
+  /* Flextime account (Zeitausgleich, Kurzarbeit) = the existing flextime violet */
+  --kind-flex-bg: #f0eafb; --kind-flex-border: #cdbbef; --kind-flex-fg: #6a3dae;
+  --kind-flex-mark: #c9b5ee; --kind-flex-dot: #8355cb;
+  /* Health (Krank, Arztbesuch) = NEW rosé, leaning to violet, away from the danger red */
+  --kind-sick-bg: #f8ebf3; --kind-sick-border: #e3bcd5; --kind-sick-fg: #932f6e;
+  --kind-sick-mark: #e4b5d2; --kind-sick-dot: #bc4a85;
+  /* Alternative 2B for health: warm grey */
+  --kind-sick2-bg: #f1eeea; --kind-sick2-border: #d8d0c6; --kind-sick2-fg: #5f5246;
+  --kind-sick2-mark: #d6ccc0; --kind-sick2-dot: #8a7a68;
+  /* Kinds of work (Homeoffice, Dienstreise, Passive Reisezeit, Schulung) = quiet, as today */
+  /* Old "Sonstige Abwesenheit" = neutral */
+  --kind-other-bg: #eceff2; --kind-other-border: #d0d6dd; --kind-other-fg: #55616d;
+  --kind-other-mark: #cfd5dc; --kind-other-dot: #7d8894;
+
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+
+  /* sketch page around the screens - NOT part of the app */
+  --sk-bg: #dde2e7;
+  --sk-text: #1c2731;
+  --sk-muted: #44515d;
+  --sk-tag: #1c2731;
+  --sk-tag-text: #ffffff;
+  --sk-gap: rgba(214, 51, 108, .16);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f1317;
+  --color-surface: #171c21;
+  --color-surface-raised: #1d2329;
+  --color-surface-muted: #1b2026;
+  --color-surface-sunken: #0b0e11;
+  --color-other-month-hatch: rgba(220, 235, 250, 0.06);
+  --color-hover: rgba(220, 235, 250, 0.06);
+  --color-border: #2a3239;
+  --color-border-strong: #3d4751;
+  --color-text: #e3e8ed;
+  --color-text-muted: #a3aeb9;
+  --color-text-subtle: #8b97a3;
+  --color-text-disabled: #5b6670;
+  --color-accent: #3db5a2;
+  --color-accent-contrast: #04201c;
+  --color-accent-fg: #5fcdb9;
+  --color-accent-bg: #15302c;
+  --color-accent-border: #2a5d55;
+  --color-warning-fg: #f0b45c;
+  --color-warning-bg: #2d2313;
+  --color-warning-border: #5d4521;
+  --color-warning-solid: #e09b30;
+  --color-danger-fg: #f2868c;
+  --color-danger-solid: #c4404a;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #72cf93;
+  --color-info-fg: #7fb2f0;
+  --color-flextime-fg: #bb9df1;
+  --color-holiday-fg: #a3aeb9;
+  --color-holiday-bg: #1e242a;
+  --color-holiday-border: #333c45;
+  --color-dot-ring: rgba(255, 255, 255, 0.22);
+  --color-project-track: #262d34;
+  --shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  --kind-vac-bg: #15243a;  --kind-vac-border: #2c4b73; --kind-vac-fg: #7fb2f0;
+  --kind-vac-mark: #34598a; --kind-vac-dot: #4c8fe0;
+  --kind-flex-bg: #241c37; --kind-flex-border: #4b3870; --kind-flex-fg: #bb9df1;
+  --kind-flex-mark: #5a4387; --kind-flex-dot: #9b74e1;
+  --kind-sick-bg: #2b1826; --kind-sick-border: #5c3452; --kind-sick-fg: #eea6d2;
+  --kind-sick-mark: #713f63; --kind-sick-dot: #d6629f;
+  --kind-sick2-bg: #24211d; --kind-sick2-border: #463f37; --kind-sick2-fg: #c9bdaf;
+  --kind-sick2-mark: #574e44; --kind-sick2-dot: #a39280;
+  --kind-other-bg: #20262c; --kind-other-border: #39424b; --kind-other-fg: #a3aeb9;
+  --kind-other-mark: #3a434c; --kind-other-dot: #7d8894;
+
+  --sk-bg: #080b0e;
+  --sk-text: #dfe6ec;
+  --sk-muted: #a6b1bb;
+  --sk-tag: #dfe6ec;
+  --sk-tag-text: #0b0f13;
+  --sk-gap: rgba(240, 110, 160, .18);
+}
+
+/* Tokens that refer to other tokens: recomputed on every themed element. */
+[data-theme] {
+  --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface));
+  --color-chart-rest: var(--color-project-track);
+  --color-chart-rest-line: var(--color-border-strong);
+  --color-chart-target: var(--color-text);
+  --color-chart-balance: var(--color-flextime-fg);
+  --color-chart-grid: var(--color-border);
+  --color-chart-axis: var(--color-text-subtle);
+  --color-chart-worked: #5b7c99;
+  --kind-work-bg: var(--color-surface-muted); --kind-work-border: var(--color-border); --kind-work-fg: var(--color-text-muted);
+}
+[data-theme='light'] { --color-project-track: var(--color-surface-sunken); }
+[data-theme='dark'] {
+  --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface));
+  --color-chart-worked: #7f9db8;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(--sk-bg); }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-muted); }
+.subtle { color: var(--color-text-subtle); }
+
+/* ---------------- sketch page ---------------- */
+.page { max-width: 1340px; margin: 0 auto; padding: 28px 30px 80px; }
+.page h1 { font-size: 25px; margin: 0 0 6px; }
+.page > p, .intro { color: var(--sk-muted); max-width: 900px; margin: 0 0 8px; font-size: 14px; }
+.part { margin-top: 56px; padding-top: 20px; border-top: 2px solid var(--sk-text); }
+.part > h2 { font-size: 22px; margin: 0 0 4px; }
+.sec { margin-top: 40px; }
+.sec > h3 { font-size: 17px; margin: 0 0 4px; }
+.cap { font-size: 14px; color: var(--sk-muted); margin: 0 0 12px; max-width: 1000px; }
+.cap b { color: var(--sk-text); }
+.why { margin: 10px 0 0; padding-left: 18px; color: var(--sk-muted); max-width: 1060px; font-size: 13.5px; }
+.why li { margin: 3px 0; }
+.why b { color: var(--sk-text); }
+.tag { display: inline-block; background: var(--sk-tag); color: var(--sk-tag-text); font-size: 10px; font-weight: 700;
+  letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; vertical-align: 2px; margin-left: 8px; text-transform: uppercase; }
+.rec { outline: 2px dashed var(--sk-text); outline-offset: 5px; border-radius: 8px; }
+.vlabel { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: var(--sk-text); }
+.vlabel span { font-weight: 400; color: var(--sk-muted); font-size: 13.5px; }
+.toggle { position: fixed; top: 12px; right: 16px; z-index: 50; display: flex; gap: 2px; padding: 2px;
+  background: var(--color-surface-sunken); border-radius: 6px; box-shadow: var(--shadow-popover); }
+.toggle button { font: 500 12px var(--font-sans); border: 0; background: none; color: var(--color-text-muted);
+  padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+.toggle button.on { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.stage { background: var(--color-bg); color: var(--color-text); padding: 20px; border-radius: 8px; border: 1px solid var(--color-border); }
+.stage + .stage { margin-top: 18px; }
+.cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.decide { margin-top: 14px; font-size: 15px; }
+.decide ol { padding-left: 22px; }
+.decide li { margin: 10px 0; max-width: 1060px; }
+.decide .opt { display: block; color: var(--sk-muted); font-size: 14px; margin-left: 2px; }
+.decide .opt b { color: var(--sk-text); }
+
+/* ---------------- app basics ---------------- */
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; }
+.card-h { display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--color-border); }
+.card-h .t { font-weight: 600; font-size: 14px; }
+.card-h .s { color: var(--color-text-muted); font-size: 12px; }
+.card-h .sp { flex: 1; }
+.card-b { padding: 12px 16px; }
+.info-i { width: 14px; height: 14px; border-radius: 50%; border: 1.3px solid var(--color-text-subtle); color: var(--color-text-subtle);
+  font-size: 9px; font-weight: 700; display: inline-grid; place-items: center; transform: translateY(1px); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1px var(--color-dot-ring); }
+.sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px;
+  border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 500 12px var(--font-sans); color: var(--color-text); white-space: nowrap; }
+.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); font-weight: 600; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--color-text-muted); }
+.input { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border: 1px solid var(--color-border-strong);
+  border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 12px; }
+.over { display: inline-flex; align-items: center; gap: 3px; background: var(--color-danger-solid); color: var(--color-danger-contrast);
+  font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.changed { color: var(--color-warning-fg); font-size: 12px; font-weight: 500; display: inline-flex; gap: 4px; align-items: center; }
+.changed i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-warning-solid); display: inline-block; }
+.seg { display: inline-flex; background: var(--color-surface-sunken); border-radius: 6px; padding: 2px; gap: 2px; }
+.seg span { padding: 3px 9px; border-radius: 4px; color: var(--color-text-muted); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.seg span.on { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+.h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--color-text-muted); }
+
+/* ---- kind badges (16 px, regular weight, like DayKindBadges today) ---- */
+.kb { display: inline-block; height: 16px; line-height: 14px; padding: 0 4px; border-radius: 4px; border: 1px solid;
+  font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.f-work  { background: var(--kind-work-bg);  border-color: var(--kind-work-border);  color: var(--kind-work-fg); }
+.f-vac   { background: var(--kind-vac-bg);   border-color: var(--kind-vac-border);   color: var(--kind-vac-fg); }
+.f-flex  { background: var(--kind-flex-bg);  border-color: var(--kind-flex-border);  color: var(--kind-flex-fg); }
+.f-sick  { background: var(--kind-sick-bg);  border-color: var(--kind-sick-border);  color: var(--kind-sick-fg); }
+.f-sick2 { background: var(--kind-sick2-bg); border-color: var(--kind-sick2-border); color: var(--kind-sick2-fg); }
+.f-other { background: var(--kind-other-bg); border-color: var(--kind-other-border); color: var(--kind-other-fg); }
+.f-hol   { background: var(--color-holiday-bg); border-color: var(--color-holiday-border); color: var(--color-holiday-fg); }
+.d-vac { background: var(--kind-vac-dot); } .d-flex { background: var(--kind-flex-dot); }
+.d-sick { background: var(--kind-sick-dot); } .d-other { background: var(--kind-other-dot); }
+.m-vac { background: var(--kind-vac-mark); } .m-flex { background: var(--kind-flex-mark); }
+.m-sick { background: var(--kind-sick-mark); } .m-other { background: var(--kind-other-mark); }
+
+/* ---------------- week card (Timesheet) ---------------- */
+.wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+.wk + .wk, .wl + .wl, .wl + .wk, .wk + .wl { margin-top: 8px; }
+.wk-h { display: flex; align-items: baseline; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--color-border); }
+.wk-h .kw { font-weight: 600; }
+.wk-h .rg { color: var(--color-text-muted); }
+.wk-h .sp { flex: 1; }
+.wk-h .menu-dots { color: var(--color-text-muted); letter-spacing: 1px; }
+.wg { display: grid; }
+.wg > div { min-width: 0; border-left: 1px solid var(--color-border); }
+.wg > .lab { border-left: 0; }
+.hd { background: var(--color-surface-readonly); padding: 6px 8px 6px; display: grid;
+  grid-template-rows: 17px 21px 15px 12px 20px; align-items: baseline; text-align: right; border-bottom: 1px solid var(--color-border); }
+.hd.lab { color: var(--color-text-muted); font-size: 12px; padding-right: 10px; }
+.hd .l1 { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; }
+.hd .l2 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.hd .l3 { font-size: 11px; }
+.hd .l4 { align-self: center; }
+.hd .l5 { display: flex; gap: 2px; justify-content: flex-end; flex-wrap: wrap; align-self: center; overflow: hidden; height: 17px; }
+.hd .wh { font-size: 11px; color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; }
+.kname { font-size: 13px; font-weight: 500; }
+.kname.f-vac, .kname.f-flex, .kname.f-sick, .kname.f-other, .kname.f-hol { background: none; border: 0; }
+.kname.muted-name { color: var(--color-text-muted); font-weight: 400; font-size: 12px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 500; line-height: 18px; height: 20px; padding: 0 6px; border-radius: 4px; border: 1px solid; }
+.mb { height: 5px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.mb i { display: block; height: 100%; }
+.pr { height: 30px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums; }
+.pr.lab { justify-content: flex-start; gap: 8px; padding-left: 12px; white-space: nowrap; overflow: hidden; }
+.pr.lab .code { color: var(--color-text-subtle); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.pr.tot { background: var(--color-surface-readonly); color: var(--color-text-muted); border-left: 1px solid var(--color-border-strong) !important; }
+.rest { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.rest.lab { font-style: italic; }
+.addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
+/* column states (every cell of the column) */
+.c-off { background: var(--color-holiday-bg) !important; }
+.c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
+.c-oth .l2 { color: var(--color-text-muted); }
+.c-today { background: color-mix(in srgb, var(--color-accent-bg) 60%, transparent) !important; }
+/* NEW: whole-day absence, variant A = tinted column like a holiday, in the kind's hue */
+.c-vac { background: var(--kind-vac-bg) !important; }
+.c-flex { background: var(--kind-flex-bg) !important; }
+.c-sick { background: var(--kind-sick-bg) !important; }
+.c-other { background: var(--kind-other-bg) !important; }
+/* variant C = fine hatch in the kind's hue */
+.c-vachatch { background-image: repeating-linear-gradient(-45deg, var(--kind-vac-mark) 0 1px, transparent 1px 6px) !important; }
+
+/* ---------------- collapsed week line ---------------- */
+.wl { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; height: 42px;
+  display: grid; grid-template-columns: 14px 52px 116px 1fr 74px 58px 44px; gap: 10px; align-items: center; padding: 0 14px; }
+.wl .chev { color: var(--color-text-muted); font-size: 12px; }
+.wl .kw { font-weight: 600; }
+.wl .rg { color: var(--color-text-muted); }
+.wl .bararea { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wl .sb { flex: 1; height: 6px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; max-width: 420px; }
+.wl .sb i { display: block; height: 100%; }
+.wl .n { text-align: right; font-variant-numeric: tabular-nums; }
+.wl .n small { color: var(--color-text-muted); font-size: 11px; }
+.band { flex: 1; max-width: 420px; height: 22px; border-radius: 4px; border: 1px solid; display: flex; align-items: center;
+  padding: 0 8px; font-size: 12px; font-weight: 500; gap: 6px; }
+.band .bsub { font-weight: 400; opacity: .85; }
+
+/* ---------------- day panel, menus, tooltips ---------------- */
+.dp { width: 380px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; }
+.dp-h { padding: 12px 16px 10px; border-bottom: 1px solid var(--color-border); }
+.dp-h .t { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.dp-h .t .sp { flex: 1; }
+.dp-h .s { color: var(--color-text-muted); font-size: 12px; display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+.dp-b { padding: 12px 16px 16px; }
+.dp-q { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 6px; }
+.seg.kinds span.on.f-vac, .seg.kinds span.on.f-flex, .seg.kinds span.on.f-sick {
+  box-shadow: inset 0 0 0 1px var(--kind-border, transparent), 0 1px 2px rgba(0,0,0,.10); }
+.seg.kinds span.on.f-vac  { background: var(--kind-vac-bg);  color: var(--kind-vac-fg);  box-shadow: inset 0 0 0 1px var(--kind-vac-border); }
+.seg.kinds span.on.f-flex { background: var(--kind-flex-bg); color: var(--kind-flex-fg); box-shadow: inset 0 0 0 1px var(--kind-flex-border); }
+.seg.kinds span.on.f-sick { background: var(--kind-sick-bg); color: var(--kind-sick-fg); box-shadow: inset 0 0 0 1px var(--kind-sick-border); }
+.seg.kinds span { padding: 3px 8px; }
+.dp-line { margin-top: 12px; }
+.dp-line b { font-weight: 600; }
+.dp-sub { color: var(--color-text-muted); font-size: 12px; margin-top: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.res { margin-top: 14px; border-top: 1px solid var(--color-border); padding-top: 10px; display: grid; grid-template-columns: 1fr auto; row-gap: 3px; font-variant-numeric: tabular-nums; }
+.res .k { color: var(--color-text-muted); }
+.res .v { text-align: right; }
+.res .sum { font-weight: 600; border-top: 1px solid var(--color-border); padding-top: 3px; }
+.menu { width: 236px; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px; box-shadow: var(--shadow-popover); padding: 4px; }
+.mi { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 4px; }
+.mi .ic { width: 14px; display: inline-flex; justify-content: center; color: var(--color-text-muted); font-size: 12px; }
+.mi.hov { background: var(--color-hover); }
+.msep { height: 1px; background: var(--color-border); margin: 4px 6px; }
+.tt { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px; box-shadow: var(--shadow-popover);
+  padding: 8px 10px; font-size: 12px; width: 220px; }
+.tt .row { display: flex; align-items: center; gap: 8px; height: 20px; }
+.tt .row .v { margin-left: auto; font-variant-numeric: tabular-nums; }
+.mp { width: 286px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 14px; }
+.mp .t { font-weight: 600; font-size: 14px; }
+.mp .s { font-size: 11px; color: var(--color-text-muted); margin-bottom: 8px; }
+.mp .fl { display: flex; justify-content: space-between; height: 21px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.mp .fl .k { color: var(--color-text-muted); }
+.mp .fl .k.tip { text-decoration: underline dotted; text-underline-offset: 2px; }
+.mp .sub { padding-left: 14px; font-size: 12px; }
+.mp .sub .k { display: flex; align-items: center; gap: 6px; }
+
+/* colour table */
+.ctab { border-collapse: collapse; width: 100%; background: var(--color-surface); color: var(--color-text); }
+.ctab th { text-align: left; font-weight: 600; font-size: 12px; color: var(--color-text-muted); padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border); background: var(--color-surface-muted); white-space: nowrap; }
+.ctab td { padding: 7px 10px; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.ctab tr.fam td { background: var(--color-surface-readonly); font-weight: 600; font-size: 12px; color: var(--color-text-muted); padding-top: 5px; padding-bottom: 5px; }
+.ctab .cr { font-size: 11px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctab .cr.ok::before { content: '✓ '; color: var(--color-success-fg); }
+.ctab .cr.bad::before { content: '✗ '; color: var(--color-danger-fg); }
+.colcell { width: 92px; height: 46px; border-radius: 4px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding: 0 8px; border: 1px solid var(--color-border); }
+.colcell .l1 { font-size: 11px; color: var(--color-text-muted); }
+.themed { background: var(--color-bg); color: var(--color-text); padding: 14px; border-radius: 8px; flex: 1; min-width: 560px; }
+.themed .card { overflow: hidden; }
+.sep-strip { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; padding: 14px 16px; }
+.sep-strip .it { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; font-size: 11px; color: var(--color-text-muted); }
+
+/* ---------------- app frame (Insights) ---------------- */
+.frame-wrap { overflow: hidden; }
+.frame { width: 1280px; background: var(--color-bg); color: var(--color-text); display: grid; grid-template-columns: 212px 1fr;
+  border: 1px solid var(--color-border-strong); border-radius: 6px; overflow: hidden; position: relative; transform-origin: 0 0; }
+.side { padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--color-border); }
+.brand { display: flex; align-items: center; gap: 8px; padding: 6px 8px 14px; font-weight: 600; font-size: 14px; }
+.logo { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(#137a6d, #0b5d53); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; font-weight: 500; }
+.nav i { width: 14px; height: 14px; border: 1.6px solid currentColor; border-radius: 3px; opacity: .8; }
+.nav.on { background: var(--color-accent-bg); color: var(--color-accent-fg); font-weight: 600; }
+.main { display: flex; flex-direction: column; min-width: 0; }
+.top { height: 52px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.top .title { font-size: 16px; font-weight: 600; }
+.top .sp { flex: 1; }
+.chip { border: 1px solid var(--color-border); border-radius: 6px; padding: 4px 8px; font-size: 12px; color: var(--color-text-muted); background: var(--color-surface); }
+.chip b { font-weight: 600; margin-left: 4px; }
+.content { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; }
+.ph h1 { font-size: 20px; font-weight: 600; margin: 0; }
+.ph p { margin: 2px 0 0; color: var(--color-text-muted); }
+.figs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; }
+.fig { padding: 12px 16px; display: grid; grid-template-rows: auto auto auto; row-gap: 4px; }
+.fig + .fig { border-left: 1px solid var(--color-border); }
+.fig .k { font-size: 12px; color: var(--color-text-muted); font-weight: 500; }
+.fig .k.tip { text-decoration: underline dotted var(--color-text-subtle); text-underline-offset: 2px; }
+.fig .v { font-size: 20px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.fig .v small { font-size: 14px; font-weight: 400; color: var(--color-text-muted); }
+.fig .u { font-size: 12px; color: var(--color-text-muted); }
+.links { display: flex; gap: 24px; font-size: 12px; color: var(--color-text-muted); padding: 0 4px; margin-top: -8px; }
+.links span b { color: var(--color-text); font-weight: 500; margin-left: 6px; }
+.links span .dl { text-decoration: underline dotted; text-underline-offset: 2px; }
+.quiet { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 12px; color: var(--color-text-muted); padding: 0 4px; margin-top: -8px; }
+.quiet b { color: var(--color-text); font-weight: 500; margin-left: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--color-text-muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend .ln { width: 14px; height: 2px; background: var(--color-chart-target); display: inline-block; }
+.legend .ln.bal { background: var(--color-chart-balance); }
+.legend .rest { width: 9px; height: 9px; border: 1px solid var(--color-chart-rest-line); background: var(--color-chart-rest); border-radius: 2px; }
+.bl { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.bl li { display: grid; grid-template-columns: minmax(0, 150px) 1fr 54px 38px; gap: 10px; align-items: center; height: 24px; font-size: 12.5px; }
+.bl li .nm { display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; }
+.bl li .nm .code { color: var(--color-text-subtle); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+.bl li .bar { height: 6px; border-radius: 3px; background: var(--color-project-track); overflow: hidden; }
+.bl li .bar i { display: block; height: 100%; border-radius: 3px; }
+.bl li .h { text-align: right; font-variant-numeric: tabular-nums; }
+.bl li .p { text-align: right; color: var(--color-text-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.bl.compact li { grid-template-columns: minmax(0, 1fr) 70px 46px 32px; }
+.more { color: var(--color-accent-fg); font-size: 12px; margin-top: 6px; font-weight: 500; }
+.ptab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ptab th { text-align: left; font-weight: 500; font-size: 12px; color: var(--color-text-muted); padding: 6px 10px; border-bottom: 1px solid var(--color-border); background: var(--color-surface-muted); }
+.ptab td { padding: 6px 10px; border-bottom: 1px solid var(--color-border); }
+.ptab .n { text-align: right; font-variant-numeric: tabular-nums; }
+.ptab .nm { display: flex; align-items: center; gap: 8px; }
+.fold { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--sk-text); pointer-events: none; z-index: 5; }
+.fold span { position: absolute; right: 8px; top: -20px; font-size: 11px; font-weight: 600; background: var(--sk-tag); color: var(--sk-tag-text); padding: 1px 6px; border-radius: 3px; }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.row3 > .card { display: flex; flex-direction: column; }
+.vgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.vgrid .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sidepanel .sec-h { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin: 14px 0 6px; }
+.sidepanel .fl { display: flex; justify-content: space-between; align-items: baseline; height: 22px; font-variant-numeric: tabular-nums; }
+.sidepanel .fl .k { color: var(--color-text-muted); }
+.sidepanel .fl .k.big + .v { font-size: 15px; font-weight: 600; }
+.sidepanel .fl.sub { padding-left: 14px; font-size: 12px; height: 19px; }
+.sidepanel .fl.sub .k { display: flex; gap: 6px; align-items: center; }
+.sidepanel hr { border: 0; border-top: 1px solid var(--color-border); margin: 10px 0; }
+
+/* calendar strip "Das Jahr in Tagen" */
+.cal { display: grid; grid-auto-flow: column; grid-template-rows: 14px repeat(5, 12px); gap: 2px; }
+.cal .c { width: 12px; height: 12px; border-radius: 2px; background: var(--color-project-track); }
+.cal .c.fut { background: transparent; box-shadow: inset 0 0 0 1px var(--color-border); }
+.cal .c.hol { background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border-strong); }
+.cal .c.vac { background: var(--kind-vac-mark); box-shadow: inset 0 0 0 1px var(--kind-vac-dot); }
+.cal .c.sick { background: var(--kind-sick-mark); box-shadow: inset 0 0 0 1px var(--kind-sick-dot); }
+.cal .c.flex { background: var(--kind-flex-mark); box-shadow: inset 0 0 0 1px var(--kind-flex-dot); }
+.cal .c.today { box-shadow: 0 0 0 1.5px var(--color-accent); }
+.cal .c.none { background: transparent; }
+.cal .mlab { font-size: 10px; color: var(--color-text-subtle); white-space: nowrap; width: 11px; overflow: visible; }
+.calwrap { display: flex; gap: 32px; align-items: flex-start; }
+.calrows { display: grid; grid-template-rows: 14px repeat(5, 12px); gap: 2px; font-size: 9.5px; color: var(--color-text-subtle); line-height: 12px; padding-right: 2px; }
+.cnt { display: grid; grid-template-columns: auto auto; gap: 3px 14px; font-size: 12.5px; align-content: start; }
+.cnt .k { color: var(--color-text-muted); display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.cnt .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.cnt .gap { grid-column: 1 / -1; height: 6px; }
+.cnt .sq { width: 10px; height: 10px; border-radius: 2px; }
+
+/* "what is off today" schematic */
+.schema { width: 360px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 6px; padding: 8px; position: relative; }
+.schema .b { position: absolute; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 3px; font-size: 10px; color: var(--color-text-muted); padding: 2px 4px; overflow: hidden; }
+.schema .gapm { position: absolute; background: var(--sk-gap); border: 1.5px dashed #d6336c; border-radius: 3px; font-size: 10px; color: #b02a5b; font-weight: 600; display: grid; place-items: center; }
+[data-theme='dark'] .schema .gapm { color: #f39ac0; }
+</style>
+</head>
+<body>
+<div class="toggle" role="group" aria-label="Thema">
+  <button data-t="light" class="on">Hell</button><button data-t="dark">Dunkel</button>
+</div>
+
+<div class="page">
+<h1>Skizze: Farben der Tagesarten und eine neue Auswertung</h1>
+<p>Statische Skizze zum Anschauen – noch nichts davon ist gebaut. Alle Namen, Zeiten und Zahlen sind erfunden.
+Oben rechts schaltest du zwischen <b>Hell</b> und <b>Dunkel</b> um (die Farbtabelle zeigt immer beide). Schwarze Schildchen
+und gestrichelte Rahmen sind nur Markierungen dieser Skizze, nicht Teil der App.</p>
+<p><b>Der Gedanke in einem Satz:</b> Die Farbe eines Tages sagt, <b>wovon er bezahlt wird</b> – Blau vom Urlaubskonto,
+Violett vom Gleitzeitkonto, Rosé „krank, kein Konto“ –, und ein ganzer freier Tag wird eingefärbt wie ein Feiertag, nur in
+seiner Farbe. Arbeitsarten (Homeoffice, Dienstreise …) bleiben ruhig grau, weil sie an deinen Stunden nichts ändern.</p>
+
+<!-- ================================================================== PART 1 ================================================================== -->
+<section class="part">
+<h2>Teil 1 · Farben für Arten von Arbeit und Abwesenheit</h2>
+
+<div class="sec">
+  <h3>1.1 &nbsp;Das Farbsystem</h3>
+  <p class="cap">Drei Farbfamilien für Abwesenheiten, eine ruhige für Arbeit. Abwesenheiten sind immer <b>helle Flächen mit dunkler
+  Schrift</b>; Projekt- und Kategoriefarben sind immer <b>kräftige Punkte und Balken</b> – so verwechselt man sie nie, auch wenn
+  ein Projekt zufällig violett ist. Die Kontrastzahl prüft die Seite selbst (Schrift auf ihrer Fläche; AA braucht mindestens 4,5).</p>
+  <div class="cols" id="ctabs"></div>
+  <ul class="why">
+    <li><b>Urlaub = Blau</b> bleibt, wie es ist: der Urlaubs-Chip oben rechts ist schon blau. Neu ist nur, dass Tag, Knopf und Liste dieselbe Farbe tragen.</li>
+    <li><b>Zeitausgleich und Kurzarbeit = Violett</b>: beide kosten Gleitzeit; die Gleitzeit-Linie in der Auswertung ist auch violett. Kurzarbeit trägt immer ihren Namen.</li>
+    <li><b>Krank und Arztbesuch = Rosé (neu)</b>: „Gesundheit, kein Konto“. Der Ton liegt Richtung Violett und ist hell – das Rot für „zu viel verteilt“ ist immer eine <b>volle</b> rote Fläche mit weißer Schrift, Minus-Überstunden sind nur rote Zahlen. Wer Rosé nicht mag: Variante 2B (warmes Grau).</li>
+    <li><b>Arbeitsarten bleiben grau</b> (wie heute): Homeoffice, Dienstreise, Passive Reisezeit, Schulung zählen alle wie Büro. Eigene Farben für sie (Variante 1B, unten in der Tabelle) machen den Kopf bunt, ohne etwas zu sagen.</li>
+  </ul>
+
+  <div class="stage" style="margin-top:16px">
+    <div class="h4" style="margin-bottom:8px">Klar getrennt von allem, was schon eine Bedeutung hat</div>
+    <div class="card"><div class="sep-strip" id="sepstrip"></div></div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>1.2 &nbsp;Die Etiketten im Wochenkopf</h3>
+  <p class="cap">Eine normale Woche: Montag Homeoffice, Dienstag <b>Homeoffice + Arztbesuch</b> (zwei Etiketten), Mittwoch Büro
+  (kein Etikett), Donnerstag Dienstreise mit Passiver Reisezeit, Freitag ein halber Tag Urlaub (die Stunden bleiben, das Etikett ist blau).</p>
+  <div class="stage"><div id="w-badges"></div></div>
+</div>
+
+<div class="sec">
+  <h3>1.3 &nbsp;Ein ganzer Urlaubstag in der aufgeklappten Woche – drei Varianten</h3>
+  <p class="cap">Woche 14 im April: Mo + Di gehören zum März (feine graue Linien), Mi gearbeitet, <b>Do ganzer Tag Urlaub</b>,
+  Fr Karfreitag. So sieht man direkt, womit ein Urlaubstag verwechselt werden könnte.</p>
+  <div class="stage rec">
+    <div class="vlabel">A · Ganze Spalte hell eingefärbt, Name statt Stunden <span class="tag">Empfehlung</span></div>
+    <div id="w-varA"></div>
+  </div>
+  <ul class="why">
+    <li><b>Warum A:</b> Es ist dieselbe Regel wie beim Feiertag – „an diesem Tag wird nicht gearbeitet, die ganze Spalte ist getönt“ –,
+    nur in der Farbe der Abwesenheit. Grau = Feiertag/Wochenende, Blau = Urlaub: das versteht man ohne Erklärung, und es fällt auch in einer ganzen Urlaubswoche sofort auf.</li>
+  </ul>
+  <div class="stage" style="margin-top:18px">
+    <div class="vlabel">B · Nur ein farbiges Schild im Kopf, Spalte bleibt weiß</div>
+    <div id="w-varB"></div>
+  </div>
+  <ul class="why">
+    <li>Sehr ruhig, aber zu leise: neben dem grauen Karfreitag wirkt der Urlaubstag wie ein normaler Tag mit Etikett. Eine ganze Urlaubswoche sähe aus wie fünf leere Arbeitstage.</li>
+  </ul>
+  <div class="stage" style="margin-top:18px">
+    <div class="vlabel">C · Feine Schraffur im Urlaubsblau</div>
+    <div id="w-varC"></div>
+  </div>
+  <ul class="why">
+    <li>Nicht empfohlen: Schraffur heißt schon „gehört zum Nachbarmonat“ (Mo + Di). Zwei Schraffuren nebeneinander, die Verschiedenes bedeuten, muss man erklären.</li>
+  </ul>
+</div>
+
+<div class="sec">
+  <h3>1.4 &nbsp;Dieselbe Regel für die anderen ganzen Tage</h3>
+  <p class="cap">Woche 15: Ostermontag, dann <b>Krank</b>, <b>Zeitausgleich</b>, <b>Kurzarbeit</b> und ein ganzer Tag <b>Schulung</b>.
+  Die Regel: <b>Eine Spalte wird nur getönt, wenn an dem Tag nicht gearbeitet wurde.</b> Schulung zählt als Arbeit – ihre Stunden
+  bleiben stehen und sie bekommt nur ihr graues Etikett.</p>
+  <div class="stage"><div id="w-others"></div></div>
+</div>
+
+<div class="sec">
+  <h3>1.5 &nbsp;Eine ganze Urlaubswoche</h3>
+  <p class="cap">Zwei Wochen Sommerurlaub im August. Aufgeklappt ist die Woche einfach durchgehend blau; zugeklappt ersetzt
+  ein blaues Band den Balken der Projekte (es gibt ja keine Stunden zu verteilen).</p>
+  <div class="stage"><div id="w-vacweek"></div></div>
+  <div class="stage rec" style="margin-top:18px">
+    <div class="vlabel">Zugeklappt · A: blaues Band „Urlaub“ an der Stelle des Balkens <span class="tag">Empfehlung</span></div>
+    <div id="wl-A"></div>
+  </div>
+  <div class="stage" style="margin-top:18px">
+    <div class="vlabel">Zugeklappt · B: nur das Wort (so ist es heute)</div>
+    <div id="wl-B"></div>
+  </div>
+  <ul class="why">
+    <li><b>Warum A:</b> Beim Scrollen durch den Monat sieht man die freie Woche an der Farbe, bevor man liest. Das Band steht genau dort, wo sonst der Balken steht – nichts verschiebt sich.</li>
+    <li>Eine Woche mit <b>einzelnen</b> Urlaubstagen (KW 35) behält ihren Balken; ein kleines blaues Etikett „2 Tage Urlaub“ erklärt, warum die Stunden niedriger sind (Frage 5).</li>
+    <li>Gemischte freie Wochen (Urlaub + Feiertag) zeigen ein Band in der Farbe der häufigsten Art mit allen Namen: „Urlaub, Feiertag“ – wie heute der Text.</li>
+  </ul>
+</div>
+
+<div class="sec">
+  <h3>1.6 &nbsp;Tagesbereich „Was war dieser Tag?“</h3>
+  <p class="cap">Der gewählte Knopf trägt die Farbe der Art – genau die Farbe, die der Tag in der Woche bekommt. „Gearbeitet“ bleibt weiß wie heute.</p>
+  <div class="stage">
+    <div class="cols">
+      <div class="dp">
+        <div class="dp-h"><div class="t">Donnerstag, 2. April 2026<span class="sp"></span><span class="muted">‹ ›</span><span class="muted">✕</span></div>
+          <div class="s">KW 14 · <span class="kb f-vac">Urlaub</span></div></div>
+        <div class="dp-b">
+          <div class="dp-q">Was war dieser Tag?</div>
+          <div class="seg kinds"><span>Gearbeitet</span><span class="on f-vac">Urlaub</span><span>Krank</span><span>Zeitausgleich</span><span>Mehr ▾</span></div>
+          <div class="dp-line"><b>Ganzer Tag Urlaub</b> · 7,80 h vom Urlaubskonto</div>
+          <div class="dp-sub">Mehrere Tage: von Do, 2. Apr bis <span class="input">02.04.2026</span></div>
+          <div class="res">
+            <span class="k">Ist</span><span class="v">0,00 h</span>
+            <span class="k">Soll</span><span class="v">0,00 h</span>
+            <span class="k subtle" style="grid-column:1/-1;font-size:11px;text-align:right">nach 7,80 h Abwesenheit</span>
+            <span class="k sum">Überstunden</span><span class="v sum">0,00 h</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div><div class="dp-q">Krank</div><div class="seg kinds"><span>Gearbeitet</span><span>Urlaub</span><span class="on f-sick">Krank</span><span>Zeitausgleich</span><span>Mehr ▾</span></div></div>
+        <div><div class="dp-q">Zeitausgleich</div><div class="seg kinds"><span>Gearbeitet</span><span>Urlaub</span><span>Krank</span><span class="on f-flex">Zeitausgleich</span><span>Mehr ▾</span></div></div>
+        <div><div class="dp-q">Mehr ▾ → Kurzarbeit</div><div class="seg kinds"><span>Gearbeitet</span><span>Urlaub</span><span>Krank</span><span>Zeitausgleich</span><span class="on f-flex">Kurzarbeit ▾</span></div></div>
+        <div><div class="dp-q">Mehr ▾ → Schulung, ganzer Tag (Arbeit: weiß, wie Gearbeitet)</div><div class="seg kinds"><span>Gearbeitet</span><span>Urlaub</span><span>Krank</span><span>Zeitausgleich</span><span class="on">Schulung ▾</span></div></div>
+        <div><div class="dp-q">Gearbeitet (wie heute)</div><div class="seg kinds"><span class="on">Gearbeitet</span><span>Urlaub</span><span>Krank</span><span>Zeitausgleich</span><span>Mehr ▾</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>1.7 &nbsp;Monatsbereich, Rechtsklick-Menü – und die Jahresleiste</h3>
+  <p class="cap">Überall, wo eine Abwesenheit genannt wird, steht derselbe Farbpunkt davor. Arbeitsarten bekommen keinen Punkt.</p>
+  <div class="stage">
+    <div class="cols">
+      <div>
+        <div class="dp-q">Monatsbereich: Abwesenheit, aufgeschlüsselt (Tooltip)</div>
+        <div class="cols" style="gap:12px">
+          <div class="mp">
+            <div class="t">April nach Projekten</div><div class="s">1. – 30. Apr: der Zeitraum, den du in SAP buchst</div>
+            <div class="fl"><span class="k tip">Soll</span><span>132,6 h</span></div>
+            <div class="fl"><span class="k">Ist</span><span>137,05 h</span></div>
+            <div class="fl"><span class="k tip">Abwesenheit</span><span>33,2 h</span></div>
+            <div class="fl"><span class="k tip">Überstunden</span><span style="color:var(--color-success-fg)">+4,45</span></div>
+          </div>
+          <div class="tt" style="margin-top:62px">
+            <div class="row"><span class="dot d-vac"></span>Urlaub<span class="v">7,8 h</span></div>
+            <div class="row"><span class="dot d-sick"></span>Arztbesuch<span class="v">1,8 h</span></div>
+            <div class="row"><span class="dot d-flex"></span>Zeitausgleich<span class="v">7,8 h</span></div>
+            <div class="row"><span class="dot d-sick"></span>Krank<span class="v">7,8 h</span></div>
+            <div class="row"><span class="dot d-flex"></span>Kurzarbeit<span class="v">8 h</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dp-q">Rechtsklick auf einen Tag</div>
+        <div class="menu">
+          <div class="mi"><span class="ic">✓</span>Büro</div>
+          <div class="mi"><span class="ic"></span>Homeoffice</div>
+          <div class="mi"><span class="ic"></span>Dienstreise</div>
+          <div class="mi"><span class="ic"></span>Schulung</div>
+          <div class="msep"></div>
+          <div class="mi hov"><span class="ic"><span class="dot d-vac"></span></span>Urlaub</div>
+          <div class="mi"><span class="ic"><span class="dot d-sick"></span></span>Krank</div>
+          <div class="mi"><span class="ic"><span class="dot d-flex"></span></span>Zeitausgleich</div>
+          <div class="mi"><span class="ic"></span>Abwesenheit entfernen</div>
+          <div class="msep"></div>
+          <div class="mi"><span class="ic"></span>Details öffnen</div>
+        </div>
+      </div>
+      <div style="max-width:430px">
+        <div class="dp-q">Jahresleiste: <b>keine</b> neue Markierung</div>
+        <div class="card" style="padding:8px 10px;display:flex;gap:10px;font-size:12px;align-items:center;flex-wrap:wrap">
+          <span class="muted">‹ 2026 ›</span><span>Jul ✓</span><span>Aug ✓</span><span>Sep ✓</span><span>Okt ✓</span>
+          <span style="background:var(--color-accent-bg);color:var(--color-accent-fg);padding:2px 8px;border-radius:999px;font-weight:600">Nov •</span><span class="muted">Dez</span>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:8px 0 0">Die Monate tragen dort genau ein Zeichen: gebucht (✓) oder noch offen (•).
+        Ein Urlaubszeichen daneben würde zwei Bedeutungen mischen, und den Urlaub im August sieht man ohnehin, sobald man den Monat öffnet.
+        Für den Überblick über das ganze Jahr gibt es in der Auswertung den neuen Block „Das Jahr in Tagen“ (Teil 2).</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================== PART 2 ================================================================== -->
+<section class="part">
+<h2>Teil 2 · Die Auswertung</h2>
+
+<div class="sec">
+  <h3>2.1 &nbsp;Was heute nicht stimmt</h3>
+  <p class="cap">Angeschaut mit den Demodaten in 1280 × 800 und 1024 × 640, als Jahr, Monat und freier Zeitraum.</p>
+  <div class="cols">
+    <ul class="why" style="flex:1;min-width:520px;margin-top:0;font-size:14px">
+      <li><b>Die Lücke über „Überstunden und Gleitzeit“:</b> Die Blöcke stehen paarweise. „Größte Projekte“ ist rund 145 px höher als
+      „Nach Kategorie“ daneben, also bleibt darunter ein leeres Feld, und „Überstunden und Gleitzeit“ beginnt erst unter dem höheren Block – es wirkt nach unten verschoben.</li>
+      <li><b>Die Paare sind nicht bündig:</b> Die Erklärung von „Wochentage“ bricht auf zwei Zeilen um, sein Diagramm beginnt tiefer als das daneben, und die Karten sind unterschiedlich hoch.</li>
+      <li><b>Zwei Diagramme über dieselben Monate, aber nicht untereinander:</b> „Stunden im Verlauf“ ist breit, „Überstunden und Gleitzeit“ halb so breit – der August steht in beiden an einer anderen Stelle. Im halben Block sind die Überstunden-Balken gequetscht (Achse 6 / 4 / 2 / 0 / −2), mit zwei Nulllinien übereinander.</li>
+      <li><b>Viel Text vor jedem Bild:</b> Jeder Block hat Titelzeile, Trennlinie und einen Erklärsatz – rund 85 px, bevor etwas zu sehen ist. Die stille Zeile unter den Zahlen (Arbeitstage, Homeoffice-Tage, … Gleitzeitsaldo, Links) läuft bei 1024 px über drei Zeilen.</li>
+      <li><b>Bei 1024 px steht alles untereinander:</b> die Seite wird rund 2.500 px lang; „Rest, Kostenstelle“ bricht in der Zahlenzeile um.</li>
+      <li><b>Abwesenheit ist nur eine Zahl:</b> Urlaub, Krank, Zeitausgleich sieht man nur im Tooltip und als „Urlaubstage 5“ in der stillen Zeile – nicht, <i>wann</i> im Jahr.</li>
+    </ul>
+    <div>
+      <div class="dp-q">Heute, Jahr bei 1280 px (Höhen gemessen, verkleinert)</div>
+      <div class="schema" id="schema" style="height:460px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <h3>2.2 &nbsp;Variante A · „Eine Zeitachse, darunter die Verteilung“ <span class="tag">Empfehlung</span></h3>
+  <p class="cap">Alles, was <b>über die Zeit</b> läuft, steht in <b>einer</b> Karte übereinander: Ist-Stunden, Überstunden, Gleitzeitsaldo –
+  derselbe Monat steht immer in derselben Spalte. Darunter das Jahr in Tagen (mit den Farben aus Teil 1), dann drei <b>gleich hohe</b>
+  Karten nebeneinander, dann die Tabelle. Keine Erklärsätze mehr unter den Titeln – sie stehen im ⓘ-Tooltip.</p>
+  <div class="frame-wrap rec"><div class="frame" id="fA">
+    <aside class="side" data-on="insights"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Auswertung</span><span class="seg"><span class="on">Jahr</span><span>Monat</span><span>Freier Zeitraum</span></span>
+        <span class="muted">‹ ›</span><span class="muted" style="font-size:12px">Heute</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content" id="cA">
+        <div class="ph"><h1>2026</h1><p>Bis heute, 26. Nov 2026</p></div>
+        <div class="figs" id="figsA"></div>
+        <div class="links"><span><span class="dl">Gestrichene Zeit</span><b>1,67 h ›</b></span><span><span class="dl">Von SAP anders angerechnet</span><b>+0,15 h ›</b></span></div>
+        <div class="card">
+          <div class="card-h"><span class="t">Verlauf</span><span class="s">pro Monat</span><span class="info-i">i</span><span class="sp"></span><span class="legend" id="legA"></span></div>
+          <div class="card-b" style="position:relative"><div id="chartA"></div><div class="tt" id="ttA" style="position:absolute;width:200px"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="t">Das Jahr in Tagen</span><span class="s">Mo – Fr</span><span class="info-i">i</span></div>
+          <div class="card-b"><div class="calwrap"><div style="display:flex"><div class="calrows"><span></span><span>Mo</span><span></span><span>Mi</span><span></span><span>Fr</span></div><div class="cal" id="calA"></div></div><div class="cnt" id="cntA"></div></div></div>
+        </div>
+        <div class="row3">
+          <div class="card"><div class="card-h"><span class="t">Nach Kategorie</span><span class="info-i">i</span></div><div class="card-b"><ul class="bl compact" id="catA"></ul></div></div>
+          <div class="card"><div class="card-h"><span class="t">Größte Projekte</span><span class="info-i">i</span></div><div class="card-b"><ul class="bl compact" id="topA"></ul><div class="more">Alle Projekte ↓</div></div></div>
+          <div class="card"><div class="card-h"><span class="t">Wochentage</span><span class="s">Ø an Arbeitstagen</span><span class="info-i">i</span></div><div class="card-b"><div id="wdA"></div></div></div>
+        </div>
+        <div class="card"><div class="card-h"><span class="t">Alle Projekte</span><span class="s">Jedes Projekt mit Stunden im Zeitraum</span></div>
+          <div class="card-b" style="display:flex;gap:8px;padding-bottom:8px"><span class="input" style="width:240px;color:var(--color-text-subtle)">Projekte suchen</span><span class="input" style="width:160px">Alle Kategorien ▾</span><span class="sp" style="flex:1"></span><span class="btn">CSV exportieren</span></div>
+          <table class="ptab" id="tabA"></table></div>
+        <div class="fold" style="top:748px"><span>Fensterkante bei 1280 × 800</span></div>
+      </div>
+    </div>
+  </div></div>
+  <ul class="why">
+    <li><b>Warum A:</b> Die Seite liest sich von oben nach unten wie ein Kontoauszug: erst die Summe, dann der Verlauf Monat für Monat, dann wohin die Zeit ging.
+    Die Überstunden stehen genau unter den Ist-Stunden desselben Monats – „schief“ kann nichts mehr wirken, und gleich hohe Karten lassen keine Lücken.</li>
+    <li><b>Verlauf</b> = die bisherigen zwei Diagramme in einer Karte: drei Streifen mit eigener Achse über denselben Spalten (Ist-Stunden mit Soll-Strich obenauf,
+    Überstunden grün/rot, Gleitzeitsaldo als violette Linie). Ein Mauszeiger markiert den Monat in allen drei Streifen, ein Tooltip nennt alle Werte.</li>
+    <li><b>Das Jahr in Tagen</b> (neu) ersetzt die stille Zeile: jeder Arbeitstag ein Kästchen, Urlaub blau, Krank rosé, Zeitausgleich violett, Feiertage hohl –
+    genau die Farben der Stundenerfassung. Rechts die Zählungen mit Namen. Ein Klick auf ein Kästchen öffnet den Tag. Beim Monat ist es eine Zeile, beim freien Zeitraum nur dessen Wochen.</li>
+    <li>„Wochentage“ wird kleiner (fünf Balken brauchen keine halbe Seite). „Größte Projekte“ zeigt acht statt zehn, damit die drei Karten gleich hoch sind; „Alle Projekte ↓“ führt zur Tabelle.</li>
+    <li>Bei 1024 px: Verlauf und Jahr bleiben volle Breite (die Kästchen werden 9 px), die drei Karten werden zu zwei + eine darunter.</li>
+  </ul>
+</div>
+
+<div class="sec">
+  <h3>2.3 &nbsp;Variante B · „Wie die Stundenerfassung: Inhalt links, Zahlen rechts“</h3>
+  <p class="cap">Links die beiden Diagramme in voller Spaltenbreite (dadurch untereinander bündig) und die Tabelle; rechts eine Zahlenspalte wie der
+  Monatsbereich der Stundenerfassung: Kennzahlen mit aufgeschlüsselter Abwesenheit, Tage, Kategorien, Projekte, Wochentage.</p>
+  <div class="frame-wrap"><div class="frame" id="fB">
+    <aside class="side" data-on="insights"></aside>
+    <div class="main">
+      <div class="top"><span class="title">Auswertung</span><span class="seg"><span class="on">Jahr</span><span>Monat</span><span>Freier Zeitraum</span></span>
+        <span class="muted">‹ ›</span><span class="muted" style="font-size:12px">Heute</span><span class="sp"></span><span class="chips"></span></div>
+      <div class="content">
+        <div class="ph"><h1>2026</h1><p>Bis heute, 26. Nov 2026</p></div>
+        <div class="vgrid">
+          <div class="col">
+            <div class="card"><div class="card-h"><span class="t">Stunden im Verlauf</span><span class="s">pro Monat</span><span class="info-i">i</span></div><div class="card-b"><div id="chartB1"></div><div class="legend" id="legB1" style="margin-top:8px"></div></div></div>
+            <div class="card"><div class="card-h"><span class="t">Überstunden und Gleitzeit</span><span class="s">pro Monat</span><span class="info-i">i</span></div><div class="card-b"><div id="chartB2"></div><div class="legend" id="legB2" style="margin-top:8px"></div></div></div>
+            <div class="card"><div class="card-h"><span class="t">Alle Projekte</span><span class="s">Jedes Projekt mit Stunden im Zeitraum</span></div>
+              <div class="card-b" style="display:flex;gap:8px;padding-bottom:8px"><span class="input" style="width:200px;color:var(--color-text-subtle)">Projekte suchen</span><span class="input" style="width:150px">Alle Kategorien ▾</span><span style="flex:1"></span><span class="btn">CSV exportieren</span></div>
+              <table class="ptab" id="tabB"></table></div>
+          </div>
+          <div class="card sidepanel" style="padding:12px 16px 16px" id="sideB"></div>
+        </div>
+        <div class="fold" style="top:748px"><span>Fensterkante bei 1280 × 800</span></div>
+      </div>
+    </div>
+  </div></div>
+  <ul class="why">
+    <li><b>Für B:</b> Vertraut – die rechte Spalte ist aufgebaut wie „November nach Projekten“ in der Stundenerfassung. Die Zahlen stehen beim Scrollen immer daneben.</li>
+    <li><b>Gegen B:</b> Die rechte Spalte wird sehr lang und ist eine Liste aus fünf Themen; die Diagramme werden schmaler (690 statt 980 px).
+    Bei 1024 px muss die Spalte unter die Diagramme – dann ist sie die Hälfte der Seite ganz unten. Kein Platz für „Das Jahr in Tagen“.</li>
+  </ul>
+</div>
+
+<div class="sec">
+  <h3>Was du entscheiden musst</h3>
+  <p class="cap">Antworte einfach mit z. B. „1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A“.</p>
+  <div class="decide"><ol>
+    <li>Arbeitsarten (Homeoffice, Dienstreise, Passive Reisezeit, Schulung):
+      <span class="opt"><b>A</b> bleiben ruhig grau wie heute (Empfehlung) · <b>B</b> bekommen eigene helle Töne (siehe Tabelle, Variante 1B)</span></li>
+    <li>Farbe für Krank und Arztbesuch:
+      <span class="opt"><b>A</b> Rosé (Empfehlung) · <b>B</b> warmes Grau</span></li>
+    <li>Ein ganzer Urlaubs-, Krank-, Zeitausgleichs- oder Kurzarbeitstag in der aufgeklappten Woche:
+      <span class="opt"><b>A</b> ganze Spalte hell in der Farbe, Name statt Stunden (Empfehlung) · <b>B</b> nur ein farbiges Schild im Kopf · <b>C</b> feine Schraffur in der Farbe</span></li>
+    <li>Eine ganze Urlaubswoche, zugeklappt:
+      <span class="opt"><b>A</b> blaues Band „Urlaub“ an der Stelle des Balkens (Empfehlung) · <b>B</b> nur das Wort, wie heute</span></li>
+    <li>Eine Woche mit einzelnen Urlaubstagen, zugeklappt:
+      <span class="opt"><b>A</b> kleines blaues Etikett „2 Tage Urlaub“ neben dem Balken (Empfehlung) · <b>B</b> nichts, erst aufgeklappt sichtbar</span></li>
+    <li>Aufbau der Auswertung:
+      <span class="opt"><b>A</b> eine Zeitachse, darunter die Verteilung (Empfehlung) · <b>B</b> Inhalt links, Zahlen rechts wie in der Stundenerfassung</span></li>
+    <li>Neuer Block „Das Jahr in Tagen“ (jeder Arbeitstag ein Kästchen in seiner Farbe):
+      <span class="opt"><b>A</b> ja (Empfehlung) · <b>B</b> nein, die Zählungen reichen</span></li>
+    <li>Erklärsätze unter den Blocktiteln:
+      <span class="opt"><b>A</b> weg, stattdessen ein kleines ⓘ mit Tooltip (Empfehlung) · <b>B</b> bleiben stehen</span></li>
+  </ol></div>
+</div>
+</section>
+</div>
+
+<script>
+/* ======================================================================
+   Static sketch helpers. Everything below only builds the pictures.
+   ====================================================================== */
+const $ = (id) => document.getElementById(id)
+const de = (v, max = 2, min = 0) => v.toLocaleString('de-DE', { minimumFractionDigits: min, maximumFractionDigits: max })
+const signed = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + de(Math.abs(v))
+const OT = (v) => v === 0 ? '<span class="muted">0</span>'
+  : `<span style="color:var(--color-${v > 0 ? 'success' : 'danger'}-fg)">${signed(v)}</span>`
+
+/* theme toggle */
+for (const b of document.querySelectorAll('.toggle button')) {
+  b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.t
+    for (const o of document.querySelectorAll('.toggle button')) o.classList.toggle('on', o === b)
+  }
+}
+
+/* categories (palette colours) and projects (fictitious, like the demo data) */
+const CAT = {
+  ks: { n: 'Kostenstelle', c: '#64748b' }, ent: { n: 'Entwicklung', c: '#7c3aed' },
+  aus: { n: 'Ausführung', c: '#0891b2' }, ang: { n: 'Angebote', c: '#d97706' }, son: { n: 'Sonstiges', c: '#be185d' }
+}
+const KIND = {
+  homeoffice: ['Homeoffice', 'work'], trip: ['Dienstreise', 'work'], passive: ['Passive Reisezeit', 'work'],
+  training: ['Schulung', 'work'], vac: ['Urlaub', 'vac'], flex: ['Zeitausgleich', 'flex'], short: ['Kurzarbeit', 'flex'],
+  doctor: ['Arztbesuch', 'sick'], sick: ['Krank', 'sick'], other: ['Sonstige Abwesenheit', 'other']
+}
+const badge = (k) => `<span class="kb f-${KIND[k][1]}">${KIND[k][0]}</span>`
+
+/* ---------------- 1.1 colour tables (light + dark side by side) ---------------- */
+function colourTable(theme) {
+  const rows = [
+    ['fam', 'Arbeit – zählt wie Büro, ändert nichts an den Stunden'],
+    ['homeoffice', 'Homeoffice', 'work'], ['trip', 'Dienstreise', 'work'], ['passive', 'Passive Reisezeit', 'work'], ['training', 'Schulung', 'work'],
+    ['fam', 'Urlaubskonto'],
+    ['vac', 'Urlaub', 'vac'],
+    ['fam', 'Gleitzeitkonto'],
+    ['flex', 'Zeitausgleich', 'flex'], ['short', 'Kurzarbeit', 'flex'],
+    ['fam', 'Gesundheit – kein Konto'],
+    ['sick', 'Krank', 'sick'], ['doctor', 'Arztbesuch', 'sick'],
+    ['fam', 'Sonstiges und Kalender'],
+    ['other', 'Sonstige Abwesenheit (alte Daten)', 'other'], ['hol', 'Feiertag / Wochenende (wie heute)', 'hol'],
+    ['fam', 'Alternativen zum Vergleich'],
+    ['alt2b', 'Krank, Variante 2B (warmes Grau)', 'sick2'],
+    ['alt1b', 'Arbeitsarten, Variante 1B (eigene Töne)', 'alt1b']
+  ]
+  const colTint = { vac: 'var(--kind-vac-bg)', flex: 'var(--kind-flex-bg)', sick: 'var(--kind-sick-bg)', sick2: 'var(--kind-sick2-bg)', other: 'var(--kind-other-bg)', hol: 'var(--color-holiday-bg)' }
+  let h = `<div class="themed" data-theme="${theme}"><div class="h4" style="margin-bottom:8px">${theme === 'light' ? 'Hell' : 'Dunkel'}</div><div class="card"><table class="ctab"><tr><th>Art</th><th>Etikett</th><th>Ganzer Tag (Spalte)</th><th>Punkt</th><th>Kontrast</th></tr>`
+  for (const r of rows) {
+    if (r[0] === 'fam') { h += `<tr class="fam"><td colspan="5">${r[1]}</td></tr>`; continue }
+    const [key, label, fam] = r
+    if (fam === 'alt1b') {
+      h += `<tr><td>${label}</td><td colspan="2" style="display:flex;gap:4px;flex-wrap:wrap">` +
+        `<span class="kb" data-c style="background:${theme === 'light' ? '#f4eee4' : '#26221b'};border-color:${theme === 'light' ? '#dccdb2' : '#4a412f'};color:${theme === 'light' ? '#6a5530' : '#d4c19b'}">Homeoffice</span>` +
+        `<span class="kb" data-c style="background:${theme === 'light' ? '#e9eef3' : '#1b232b'};border-color:${theme === 'light' ? '#c3cfdb' : '#36475a'};color:${theme === 'light' ? '#3c5268' : '#a9bdd2'}">Dienstreise</span>` +
+        `<span class="kb" data-c style="background:${theme === 'light' ? '#eef0e6' : '#20231b'};border-color:${theme === 'light' ? '#cdd3b8' : '#3f4532'};color:${theme === 'light' ? '#4c5530' : '#c0c99f'}">Schulung</span>` +
+        `</td><td></td><td class="cr" data-for="row"></td></tr>`
+      continue
+    }
+    const cls = fam === 'hol' ? 'f-hol' : `f-${fam}`
+    const lab = fam === 'hol' ? 'Feiertag' : fam === 'other' ? 'Sonstige' : label.split(' (')[0].replace(', Variante 2B', '')
+    const tint = key === 'doctor' ? null : colTint[fam]
+    const col = tint
+      ? `<div class="colcell" style="background:${tint}"><span class="l1">Do 2.</span><span class="kname" data-c style="color:var(--${fam === 'hol' ? 'color-holiday-fg' : 'kind-' + fam + '-fg'})">${fam === 'hol' ? 'Karfreitag' : lab}</span></div>`
+      : `<span class="muted" style="font-size:12px">${key === 'training' ? 'nur Etikett, Stunden bleiben' : key === 'doctor' ? '– (nur stundenweise)' : '–'}</span>`
+    const dot = fam === 'work' || fam === 'hol' ? '<span class="muted" style="font-size:12px">kein</span>' : `<span class="dot" style="background:var(--kind-${fam}-dot)"></span>`
+    h += `<tr><td>${label}</td><td><span class="kb ${cls}" data-c>${lab}</span></td><td>${col}</td><td>${dot}</td><td class="cr" data-for="row"></td></tr>`
+  }
+  return h + '</table></div></div>'
+}
+$('ctabs').innerHTML = colourTable('light') + colourTable('dark')
+
+/* contrast of every coloured text against its own background (WCAG) */
+function rgb(c) { const m = c.match(/[\d.]+/g).map(Number); return c.startsWith('color(') ? m.slice(0, 3).map((v) => v * 255) : m.slice(0, 3) }
+function lum([r, g, b]) { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b) }
+function bgOf(el) { let e = el; while (e) { const b = getComputedStyle(e).backgroundColor; if (b && !/rgba\(.*, 0\)|transparent/.test(b)) return b; e = e.parentElement } return 'rgb(255,255,255)' }
+function contrast(el) { const a = lum(rgb(getComputedStyle(el).color)), b = lum(rgb(bgOf(el))); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
+function fillContrast() {
+  for (const td of document.querySelectorAll('.ctab td.cr')) {
+    const els = [...td.parentElement.querySelectorAll('[data-c]')]
+    const vals = els.map(contrast)
+    const min = Math.min(...vals)
+    td.textContent = vals.map((v) => de(v, 1, 1)).join(' / ')
+    td.className = 'cr ' + (min >= 4.5 ? 'ok' : 'bad')
+  }
+}
+
+/* "kept apart" strip */
+$('sepstrip').innerHTML = [
+  ['<span class="btn primary">Oktober buchen</span>', 'Akzent: Hauptknopf, Auswahl'],
+  ['<span style="display:block;width:70px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--color-accent-bg) 60%,transparent);border:1px solid var(--color-border)"></span>', 'Heute (Spalte)'],
+  ['<span class="num" style="font-size:14px">' + OT(1.95) + ' &nbsp; ' + OT(-0.13) + '</span>', 'Überstunden +/−'],
+  ['<span class="over">⚠ 0,5 zu viel</span>', 'Der eine Fehler (volle Fläche)'],
+  ['<span class="changed"><i></i>Nach Buchung geändert</span>', 'Bernstein: erneut buchen'],
+  ['<span style="display:flex;gap:4px;align-items:center"><span class="dot" style="background:#7c3aed"></span><span class="dot" style="background:#be185d"></span><span class="dot" style="background:#0891b2"></span><span style="width:50px;height:6px;border-radius:3px;background:linear-gradient(90deg,#0891b2 0 55%,#d97706 55% 80%,var(--color-project-track) 80%)"></span></span>', 'Projekte: kräftige Punkte, Balken'],
+  ['<span style="display:block;width:70px;height:26px;border-radius:4px;background:var(--color-holiday-bg);border:1px solid var(--color-border)"></span>', 'Feiertag / Wochenende'],
+  ['<span style="display:block;width:70px;height:26px;border-radius:4px;border:1px solid var(--color-border);background-image:repeating-linear-gradient(-45deg,var(--color-other-month-hatch) 0 1px,transparent 1px 6px)"></span>', 'Nachbarmonat (Schraffur)'],
+  ['<span style="display:flex;gap:4px">' + ['vac', 'flex', 'sick'].map((f) => `<span style="display:block;width:44px;height:26px;border-radius:4px;background:var(--kind-${f}-bg);border:1px solid var(--color-border)"></span>`).join('') + '</span>', 'NEU: Urlaub · Gleitzeitkonto · Gesundheit'],
+  ['<span style="display:flex;gap:3px">' + badge('vac') + badge('flex') + badge('sick') + badge('homeoffice') + '</span>', 'NEU: Etiketten']
+].map(([x, l]) => `<div class="it">${x}<span>${l}</span></div>`).join('')
+
+/* ---------------- week cards ---------------- */
+const P = {
+  alpha: { n: 'Plant Alpha', code: 'AB100200.010', c: CAT.aus.c }, omega: { n: 'Offer Omega', code: 'OF300100.001', c: CAT.ang.c },
+  tool: { n: 'Tool Library Upgrade', code: 'DE200300.010', c: CAT.ent.c }, hall: { n: 'Hall 7 Extension', code: 'AF100800', c: CAT.aus.c },
+  meet: { n: 'Meetings', code: '4711', c: CAT.ks.c }
+}
+/*
+ * day: { wd, d, cls (column classes), val (hours) | name (+ nameFam) | pill, ot, bar [[colour, share]...], badges [...], cells [...], rest }
+ */
+function week(o) {
+  const n = o.days.length
+  const tmpl = `190px repeat(${n}, minmax(0, 1fr)) 92px 84px`
+  const label = (t) => `<span>${t}</span>`
+  let h = `<div class="wk"><div class="wk-h"><span class="kw">${o.kw}</span><span class="rg">${o.range}</span>${o.extra || ''}<span class="sp"></span><span class="menu-dots">···</span></div><div class="wg" style="grid-template-columns:${tmpl}">`
+  // head row
+  h += `<div class="hd lab"><span></span>${label('Ist')}${label('Überstunden')}${label('Auf Projekten')}<span></span></div>`
+  for (const d of o.days) {
+    let l2
+    if (d.name) l2 = `<span class="kname ${d.nameFam ? 'f-' + d.nameFam : 'muted-name'}">${d.name}</span>`
+    else if (d.pill) l2 = `<span><span class="pill f-${d.pill[1]}">${d.pill[0]}</span></span>`
+    else l2 = `<span class="num">${d.val ?? ''}</span>`
+    const bar = d.bar ? `<div class="mb">${d.bar.map(([c, s]) => `<i style="background:${c};width:${s * 100}%"></i>`).join('')}</div>` : '<span></span>'
+    h += `<div class="hd ${d.cls || ''}"><span class="l1">${d.wd} ${d.d}</span><span class="l2">${l2}</span><span class="l3 num">${d.ot != null ? OT(d.ot) : ''}</span><span class="l4">${bar}</span><span class="l5">${(d.badges || []).map(badge).join('')}</span></div>`
+  }
+  h += `<div class="hd"><span class="l1 wh">Ganze Woche</span><span></span><span></span><span></span><span></span></div>`
+  h += `<div class="hd" style="border-left:1px solid var(--color-border-strong)"><span class="l1">Summe</span><span class="l2 num">${o.tot.w}</span><span class="l3 num">${OT(o.tot.ot)}</span><span class="l4" style="font-size:11px" class="muted">${o.tot.share}</span><span></span></div>`
+  // project rows
+  o.rows.forEach((r, ri) => {
+    h += `<div class="pr lab"><span class="dot" style="background:${r.p.c}"></span><span>${r.p.n}</span><span class="code">${r.p.code}</span></div>`
+    o.days.forEach((d, di) => { h += `<div class="pr ${d.cls || ''}">${(d.cells || [])[ri] ?? ''}</div>` })
+    h += `<div class="pr">${r.week ?? ''}</div><div class="pr tot">${r.total}</div>`
+  })
+  // rest row
+  h += `<div class="pr lab rest">Rest, bleibt auf Kostenstelle</div>`
+  o.days.forEach((d) => { h += `<div class="pr rest ${d.cls || ''}">${d.rest ?? ''}</div>` })
+  h += `<div class="pr rest">${o.restWeek ?? ''}</div><div class="pr tot rest">${o.restTotal ?? ''}</div>`
+  h += `</div><div class="addp">+ Projekt hinzufügen</div></div>`
+  return h
+}
+const ca = CAT.aus.c, cg = CAT.ang.c, ce = CAT.ent.c, ck = CAT.ks.c
+
+$('w-badges').innerHTML = week({
+  kw: 'KW 46', range: '9. – 13. Nov',
+  days: [
+    { wd: 'Mo', d: '9.', val: '8,45', ot: 0.65, bar: [[ca, .7], [cg, .2]], badges: ['homeoffice'], cells: ['6', '1,5', ''], rest: '0,95' },
+    { wd: 'Di', d: '10.', val: '6,3', ot: 0, bar: [[ca, .6], [ce, .4]], badges: ['homeoffice', 'doctor'], cells: ['3,8', '', '2,5'], rest: '0' },
+    { wd: 'Mi', d: '11.', val: '8,1', ot: 0.3, bar: [[ce, .55], [ca, .3]], badges: [], cells: ['2,5', '', '4,5'], rest: '1,1' },
+    { wd: 'Do', d: '12.', val: '10,2', ot: 2.4, bar: [[ca, .9]], badges: ['trip', 'passive'], cells: ['9,2', '', ''], rest: '1' },
+    { wd: 'Fr', d: '13.', val: '3,9', ot: 0, bar: [[cg, .8]], badges: ['vac'], cells: ['', '3,1', ''], rest: '0,8' }
+  ],
+  rows: [{ p: P.alpha, total: '21,5' }, { p: P.omega, total: '4,6' }, { p: P.tool, week: '', total: '7' }],
+  tot: { w: '36,95', ot: 3.35, share: '90 %' }, restWeek: '3,85', restTotal: '3,85'
+})
+
+/* KW 14 (April card): Mo + Di in March, Wed worked, Thu whole-day vacation, Fri Good Friday */
+function kw14(variant) {
+  const vac = variant === 'A' ? { cls: 'c-vac', name: 'Urlaub', nameFam: 'vac' }
+    : variant === 'B' ? { pill: ['Urlaub', 'vac'] }
+      : { cls: 'c-vachatch', name: 'Urlaub', nameFam: 'vac' }
+  return week({
+    kw: 'KW 14', range: '1. – 3. Apr',
+    days: [
+      { wd: 'Mo', d: '30. Mär', cls: 'c-oth', val: '8,2', ot: 0.4, bar: [[ca, .8]], badges: ['homeoffice'], cells: ['6,5', ''], rest: '1,7' },
+      { wd: 'Di', d: '31. Mär', cls: 'c-oth', val: '7,9', ot: 0.1, bar: [[ca, .5], [cg, .4]], cells: ['4', '3'], rest: '0,9' },
+      { wd: 'Mi', d: '1.', val: '9,15', ot: 1.35, bar: [[ca, .6], [cg, .3]], cells: ['5,5', '2,8'], rest: '0,85' },
+      { wd: 'Do', d: '2.', ...vac, cells: ['', ''], rest: '' },
+      { wd: 'Fr', d: '3.', cls: 'c-off', name: 'Karfreitag', cells: ['', ''], rest: '' }
+    ],
+    rows: [{ p: P.alpha, total: '5,5' }, { p: P.omega, total: '2,8' }],
+    tot: { w: '9,15', ot: 1.35, share: '91 %' }, restWeek: '0,85', restTotal: '0,85'
+  })
+}
+$('w-varA').innerHTML = kw14('A')
+$('w-varB').innerHTML = kw14('B')
+$('w-varC').innerHTML = kw14('C')
+
+$('w-others').innerHTML = week({
+  kw: 'KW 15', range: '6. – 10. Apr',
+  days: [
+    { wd: 'Mo', d: '6.', cls: 'c-off', name: 'Ostermontag', cells: [''], rest: '' },
+    { wd: 'Di', d: '7.', cls: 'c-sick', name: 'Krank', nameFam: 'sick', cells: [''], rest: '' },
+    { wd: 'Mi', d: '8.', cls: 'c-flex', name: 'Zeitausgleich', nameFam: 'flex', cells: [''], rest: '' },
+    { wd: 'Do', d: '9.', cls: 'c-flex', name: 'Kurzarbeit', nameFam: 'flex', cells: [''], rest: '' },
+    { wd: 'Fr', d: '10.', val: '7,8', ot: 0, bar: [[ck, .3]], badges: ['training'], cells: ['2,5'], rest: '5,3' }
+  ],
+  rows: [{ p: { n: 'Training', code: '4711', c: ck }, total: '2,5' }],
+  tot: { w: '7,8', ot: 0, share: '32 %' }, restWeek: '5,3', restTotal: '5,3'
+})
+
+/* whole vacation week, expanded */
+const vacDay = (wd, d) => ({ wd, d, cls: 'c-vac', name: 'Urlaub', nameFam: 'vac', cells: [], rest: '' })
+$('w-vacweek').innerHTML = week({
+  kw: 'KW 33', range: '10. – 14. Aug',
+  days: [vacDay('Mo', '10.'), vacDay('Di', '11.'), vacDay('Mi', '12.'), vacDay('Do', '13.'), vacDay('Fr', '14.')],
+  rows: [], tot: { w: '0', ot: 0, share: '' }, restWeek: '', restTotal: ''
+})
+
+/* collapsed lines */
+function line(o) {
+  const nums = o.empty ? '<span class="n muted">–</span><span class="n"></span><span class="n"></span>'
+    : `<span class="n">${o.w}<small> h</small></span><span class="n">${OT(o.ot)}</span><span class="n muted">${o.share}</span>`
+  return `<div class="wl"><span class="chev">›</span><span class="kw">${o.kw}</span><span class="rg">${o.range}</span><span class="bararea">${o.bar}</span>${nums}</div>`
+}
+const sbar = (parts) => `<span class="sb">${parts.map(([c, s]) => `<i style="background:${c};width:${s * 100}%"></i>`).join('')}</span>`
+const kw32 = line({ kw: 'KW 32', range: '3. – 7. Aug', bar: sbar([[ca, .55], [ce, .2], [cg, .12]]), w: '40,6', ot: 1.6, share: '88 %' })
+const kw35 = (hint) => line({ kw: 'KW 35', range: '24. – 28. Aug', bar: sbar([[ca, .6], [cg, .25]]) + (hint ? '<span class="kb f-vac">2 Tage Urlaub</span>' : ''), w: '24,15', ot: 0.75, share: '85 %' })
+const bandLine = (kw, range) => line({ kw, range, empty: true, bar: '<span class="band f-vac">Urlaub<span class="bsub">· 5 Tage</span></span>' })
+const wordLine = (kw, range) => line({ kw, range, empty: true, bar: '<span class="muted">Urlaub</span>' })
+$('wl-A').innerHTML = kw32 + bandLine('KW 33', '10. – 14. Aug') + bandLine('KW 34', '17. – 21. Aug') + kw35(true)
+$('wl-B').innerHTML = kw32 + wordLine('KW 33', '10. – 14. Aug') + wordLine('KW 34', '17. – 21. Aug') + kw35(false)
+
+/* ======================================================================
+   Part 2 data: 2026 up to Thu 26 Nov, consistent figures
+   ====================================================================== */
+const TODAY = '2026-11-26'
+const DAY_TARGET = 7.8
+const HOL = { '2026-01-01': 'Neujahr', '2026-01-06': 'Heilige Drei Könige', '2026-04-03': 'Karfreitag', '2026-04-06': 'Ostermontag',
+  '2026-05-01': 'Tag der Arbeit', '2026-05-14': 'Christi Himmelfahrt', '2026-05-25': 'Pfingstmontag', '2026-06-04': 'Fronleichnam' }
+const range = (a, b) => { const out = []; for (let d = new Date(a + 'T12:00'); d <= new Date(b + 'T12:00'); d.setDate(d.getDate() + 1)) out.push(iso(d)); return out }
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const KINDS = {}
+for (const d of ['2026-01-02', ...range('2026-02-16', '2026-02-20'), '2026-04-02', '2026-05-15', ...range('2026-08-10', '2026-08-21'), '2026-10-30']) KINDS[d] = 'vac'
+for (const d of ['2026-03-11', '2026-03-12', '2026-04-07', '2026-11-04']) KINDS[d] = 'sick'
+for (const d of ['2026-04-08', '2026-06-05', '2026-09-18']) KINDS[d] = 'flex'
+
+const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+const OT_M = [3.2, 1.85, 6.4, -1.2, 2.9, 5.1, 4.6, 0.85, 3.75, 4.15, 4.75]
+const DOCTOR = { 2: 1.5, 9: 1 }
+const buckets = []
+let balance = 12.5
+const count = { work: 0, vac: 0, sick: 0, flex: 0, hol: 0 }
+for (let m = 0; m < 11; m++) {
+  let sched = 0, abs = 0
+  for (const d of range(iso(new Date(2026, m, 1)), iso(new Date(2026, m + 1, 0)))) {
+    const wd = new Date(d + 'T12:00').getDay()
+    if (wd === 0 || wd === 6 || d > TODAY) continue
+    if (HOL[d]) { count.hol++; continue }
+    sched++
+    if (KINDS[d]) { abs++; count[KINDS[d]]++ } else count.work++
+  }
+  const doctor = DOCTOR[m] || 0
+  const target = (sched - abs) * DAY_TARGET - doctor
+  const worked = target + OT_M[m]
+  balance += OT_M[m]
+  const v = (k, base) => base + 0.03 * Math.sin(m * 1.7 + k)
+  const shares = { aus: v(1, .41), ent: v(2, .15), ang: v(3, .11), son: v(4, .05), ks: v(5, .12) }
+  const cats = Object.fromEntries(Object.entries(shares).map(([k, s]) => [k, +(worked * s).toFixed(2)]))
+  const assigned = Object.values(cats).reduce((a, b) => a + b, 0)
+  buckets.push({ label: MONTHS[m], target, worked, ot: OT_M[m], balance, cats, rest: worked - assigned, absence: abs * DAY_TARGET + doctor, assigned })
+}
+const sum = (k) => buckets.reduce((a, b) => a + b[k], 0)
+const T = { target: sum('target'), worked: sum('worked'), ot: sum('ot'), absence: sum('absence'), assigned: sum('assigned'), rest: sum('rest'), balance }
+const catTotals = Object.keys(CAT).map((k) => ({ k, h: buckets.reduce((a, b) => a + b.cats[k], 0) })).sort((a, b) => b.h - a.h)
+
+/* side chips in the top bar, the sidebar */
+for (const c of document.querySelectorAll('.chips')) c.outerHTML =
+  `<span class="chip">Gleitzeit<b style="color:var(--color-success-fg)">${signed(+T.balance.toFixed(2))} h</b></span><span class="chip">Urlaub<b style="color:var(--color-info-fg)">78,00 h</b></span>`
+for (const s of document.querySelectorAll('aside.side')) {
+  s.innerHTML = '<div class="brand"><span class="logo">TL</span>TimeLedger</div>' +
+    ['Stundenerfassung', 'SAP-Buchung', 'Auswertung', 'Projekte', 'Import', 'Prüfen', 'Einstellungen']
+      .map((n) => `<div class="nav ${n === 'Auswertung' ? 'on' : ''}"><i></i>${n}</div>`).join('')
+}
+
+/* ---------------- charts (SVG; columns shared by every panel) ---------------- */
+function niceTicks(lo, hi, maxSteps) {
+  const span = hi - lo || 1
+  const steps = [1, 2, 2.5, 5, 10, 20, 25, 50, 100]
+  const step = steps.find((s) => span / s <= maxSteps) || 100
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step
+  const t = []; for (let v = a; v <= b + 1e-9; v += step) t.push(+v.toFixed(2))
+  return { ticks: t, lo: a, hi: b }
+}
+const S = (prop, v) => `${prop}:${v}`
+function panels(el, cfg) {
+  const B = cfg.buckets, W = cfg.w, AX = 40, RIGHT = 6, n = B.length
+  const band = (W - AX - RIGHT) / n, bw = Math.min(56, band * 0.58)
+  let y = 0, s = ''
+  const cx = (i) => AX + band * i + band / 2
+  cfg.panels.forEach((p) => {
+    const top = y, h = p.h, padT = p.label ? 24 : 12, padB = 4
+    const sc = p.scale
+    const Y = (v) => top + padT + (sc.hi - v) / (sc.hi - sc.lo) * (h - padT - padB)
+    if (p.label) s += `<text x="0" y="${top + 11}" style="font-size:11px;font-weight:600;${S('fill', 'var(--color-text-muted)')}">${p.label}</text>`
+    for (const t of sc.ticks) {
+      s += `<line x1="${AX}" x2="${W - RIGHT}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--color-chart-${t === 0 && p.type !== 'stack' ? 'axis' : 'grid'});stroke-width:1"/>`
+      s += `<text x="${AX - 6}" y="${Y(t) + 3.5}" text-anchor="end" style="font-size:10.5px;fill:var(--color-chart-axis);font-variant-numeric:tabular-nums">${de(t)}</text>`
+    }
+    B.forEach((b, i) => {
+      const x = cx(i) - bw / 2
+      if (p.type === 'stack') {
+        let acc = 0
+        for (const k of ['ks', 'ent', 'aus', 'ang', 'son']) {
+          const v = b.cats[k]; s += `<rect x="${x}" y="${Y(acc + v)}" width="${bw}" height="${Y(acc) - Y(acc + v)}" style="fill:${CAT[k].c}"/>`; acc += v
+        }
+        s += `<rect x="${x + .5}" y="${Y(acc + b.rest) + .5}" width="${bw - 1}" height="${Y(acc) - Y(acc + b.rest) - 1}" style="fill:var(--color-chart-rest);stroke:var(--color-chart-rest-line)"/>`
+        const topV = Math.max(b.worked, b.target)
+        s += `<text x="${cx(i)}" y="${Y(topV) - 6}" text-anchor="middle" style="font-size:10.5px;fill:var(--color-text-muted);font-variant-numeric:tabular-nums">${de(b.worked)}</text>`
+        // target line on top of the bar, with a halo in the card colour
+        s += `<line x1="${x - 4}" x2="${x + bw + 4}" y1="${Y(b.target)}" y2="${Y(b.target)}" style="stroke:var(--color-surface);stroke-width:4"/>`
+        s += `<line x1="${x - 4}" x2="${x + bw + 4}" y1="${Y(b.target)}" y2="${Y(b.target)}" style="stroke:var(--color-chart-target);stroke-width:2"/>`
+      } else if (p.type === 'ot') {
+        const v = b.ot, c = v >= 0 ? 'var(--color-success-fg)' : 'var(--color-danger-fg)'
+        s += `<rect x="${x}" y="${Math.min(Y(v), Y(0))}" width="${bw}" height="${Math.abs(Y(v) - Y(0))}" rx="1" style="fill:${c}"/>`
+        s += `<text x="${cx(i)}" y="${v >= 0 ? Y(v) - 4 : Y(v) + 12}" text-anchor="middle" style="font-size:10.5px;fill:${c};font-variant-numeric:tabular-nums">${signed(v)}</text>`
+      }
+    })
+    if (p.type === 'line') {
+      const pts = B.map((b, i) => `${cx(i)},${Y(b.balance)}`).join(' ')
+      s += `<polyline points="${pts}" style="fill:none;stroke:var(--color-chart-balance);stroke-width:2"/>`
+      B.forEach((b, i) => { s += `<circle cx="${cx(i)}" cy="${Y(b.balance)}" r="2.6" style="fill:var(--color-chart-balance)"/>` })
+      const last = B.length - 1
+      s += `<text x="${cx(last) - 8}" y="${Y(B[last].balance) - 7}" text-anchor="end" style="font-size:10.5px;font-weight:600;fill:var(--color-chart-balance)">${signed(+B[last].balance.toFixed(2))} h</text>`
+    }
+    y += h + (p.gap ?? 6)
+  })
+  B.forEach((b, i) => { s += `<text x="${cx(i)}" y="${y + 6}" text-anchor="middle" style="font-size:10.5px;fill:var(--color-chart-axis)">${b.label}</text>` })
+  y += 12
+  // the hovered month (August) shown as a quiet column across all panels
+  if (cfg.hover != null) s = `<rect x="${AX + band * cfg.hover}" y="0" width="${band}" height="${y - 16}" style="fill:var(--color-hover)"/>` + s
+  el.innerHTML = `<svg width="${W}" height="${y}" style="display:block;font-family:var(--font-sans)">${s}</svg>`
+}
+const maxStack = Math.max(...buckets.map((b) => Math.max(b.worked, b.target)))
+const stackScale = niceTicks(0, maxStack * 1.06, 4)
+const otScale = niceTicks(Math.min(0, ...buckets.map((b) => b.ot)) - 1.4, Math.max(...buckets.map((b) => b.ot)) + 1.2, 3)
+const balScale = { lo: 6, hi: 58, ticks: [10, 30, 50] } // round hours around the values (rangeTicks), no zero
+
+const legendStack = Object.values(CAT).map((c) => `<span><span class="dot" style="background:${c.c}"></span>${c.n}</span>`).join('') +
+  '<span><span class="rest"></span>Rest, Kostenstelle</span><span><span class="ln"></span>Soll</span>'
+const legendOt = '<span><span class="sq" style="background:var(--color-success-fg)"></span>Überstunden +</span><span><span class="sq" style="background:var(--color-danger-fg)"></span>Überstunden −</span><span><span class="ln bal"></span>Gleitzeitsaldo</span>'
+
+$('legA').innerHTML = legendStack
+panels($('chartA'), {
+  buckets, w: 976, hover: 7, panels: [
+    { type: 'stack', h: 200, scale: stackScale, label: 'Ist-Stunden', gap: 10 },
+    { type: 'ot', h: 92, scale: otScale, label: 'Überstunden', gap: 10 },
+    { type: 'line', h: 84, scale: balScale, label: 'Gleitzeitsaldo' }
+  ]
+})
+{
+  const b = buckets[7], band = (976 - 46) / buckets.length
+  const t = $('ttA')
+  t.style.left = (16 + 40 + band * 8 + 6) + 'px'; t.style.top = '30px'
+  t.innerHTML = `<div style="font-weight:600;margin-bottom:4px">August 2026</div>` +
+    `<div class="row">Ist<span class="v">${de(b.worked)} h</span></div>` +
+    `<div class="row">Soll<span class="v">${de(b.target)} h</span></div>` +
+    `<div class="row"><span class="sq m-vac" style="box-shadow:inset 0 0 0 1px var(--kind-vac-dot)"></span>Urlaub<span class="v">10 Tage</span></div>` +
+    `<div class="row"><span class="sq" style="background:var(--color-success-fg)"></span>Überstunden<span class="v" style="color:var(--color-success-fg)">${signed(b.ot)}</span></div>` +
+    `<div class="row"><span class="ln bal" style="width:12px;height:2px;background:var(--color-chart-balance);display:inline-block"></span>Gleitzeitsaldo<span class="v">${signed(+b.balance.toFixed(2))} h</span></div>`
+}
+$('legB1').innerHTML = legendStack
+$('legB2').innerHTML = legendOt
+panels($('chartB1'), { buckets, w: 660, panels: [{ type: 'stack', h: 210, scale: stackScale }] })
+panels($('chartB2'), { buckets, w: 660, panels: [{ type: 'line', h: 96, scale: balScale, gap: 8 }, { type: 'ot', h: 100, scale: otScale }] })
+
+/* figures row (variant A) */
+const H = (v) => `${de(v)}<small> h</small>`
+$('figsA').innerHTML = [
+  ['<span class="tip">Soll</span>', H(T.target)], ['Ist', H(T.worked)], ['<span class="tip">Abwesenheit</span>', H(T.absence),
+    `<span style="display:inline-flex;gap:8px;align-items:center"><span class="sq m-vac"></span>${count.vac} <span class="sq m-sick"></span>${count.sick} <span class="sq m-flex"></span>${count.flex} Tage</span>`],
+  ['<span class="tip">Überstunden</span>', `<span style="color:var(--color-success-fg)">${signed(+T.ot.toFixed(2))}</span><small> h</small>`],
+  ['Auf Projekten', H(T.assigned), `Anteil ${Math.round(T.assigned / T.worked * 100)} %`], ['Rest, Kostenstelle', H(T.rest)]
+].map(([k, v, u]) => `<div class="fig"><span class="k">${k}</span><span class="v">${v}</span><span class="u">${u || ''}</span></div>`).join('')
+
+/* calendar strip: one square per weekday of 2026 */
+function calendar(el) {
+  let h = '', lastMonth = -1
+  const start = new Date('2025-12-29T12:00') // Monday of ISO week 1
+  for (let w = 0; w < 53; w++) {
+    const monday = new Date(start); monday.setDate(start.getDate() + w * 7)
+    const days = [0, 1, 2, 3, 4].map((i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return d })
+    const firstOfMonth = days.find((d) => d.getFullYear() === 2026 && d.getDate() <= 7 && d.getMonth() !== lastMonth)
+    if (firstOfMonth && firstOfMonth.getDate() <= 7) { lastMonth = firstOfMonth.getMonth(); h += `<span class="mlab">${MONTHS[lastMonth]}</span>` } else h += '<span class="mlab"></span>'
+    for (const d of days) {
+      const s = iso(d)
+      let cls = 'c'
+      if (d.getFullYear() !== 2026) cls += ' none'
+      else if (s > TODAY) cls += ' fut'
+      else if (HOL[s]) cls += ' hol'
+      else if (KINDS[s]) cls += ' ' + KINDS[s]
+      if (s === TODAY) cls += ' today'
+      const tip = HOL[s] || (KINDS[s] ? { vac: 'Urlaub', sick: 'Krank', flex: 'Zeitausgleich' }[KINDS[s]] : 'gearbeitet')
+      h += `<span class="${cls}" title="${s}: ${tip}"></span>`
+    }
+  }
+  el.innerHTML = h
+}
+calendar($('calA'))
+$('cntA').innerHTML =
+  `<span class="k"><span class="sq" style="background:var(--color-project-track)"></span>Arbeitstage</span><span class="v">${count.work}</span>` +
+  `<span class="k" style="padding-left:17px">davon Homeoffice</span><span class="v">61</span>` +
+  `<span class="k" style="padding-left:17px">Dienstreise · Schulung</span><span class="v">4 · 3</span>` +
+  `<span class="gap"></span>` +
+  `<span class="k"><span class="sq m-vac" style="box-shadow:inset 0 0 0 1px var(--kind-vac-dot)"></span>Urlaub</span><span class="v">${count.vac} Tage</span>` +
+  `<span class="k"><span class="sq m-sick" style="box-shadow:inset 0 0 0 1px var(--kind-sick-dot)"></span>Krank</span><span class="v">${count.sick} Tage</span>` +
+  `<span class="k"><span class="sq m-flex" style="box-shadow:inset 0 0 0 1px var(--kind-flex-dot)"></span>Zeitausgleich</span><span class="v">${count.flex} Tage</span>` +
+  `<span class="k"><span class="sq" style="box-shadow:inset 0 0 0 1px var(--color-border-strong)"></span>Feiertage</span><span class="v">${count.hol}</span>`
+
+/* lists */
+const catLi = (c, total) => `<li><span class="nm"><span class="dot" style="background:${CAT[c.k].c}"></span>${CAT[c.k].n}</span><span class="bar"><i style="background:${CAT[c.k].c};width:${c.h / total * 100 / 0.45}%"></i></span><span class="h">${de(c.h, 0)}</span><span class="p">${Math.round(c.h / T.worked * 100)} %</span></li>`
+const restLi = `<li><span class="nm muted">Rest, Kostenstelle</span><span class="bar"><i style="background:var(--color-border-strong);width:${T.rest / T.worked * 100 / 0.45}%"></i></span><span class="h">${de(T.rest, 0)}</span><span class="p">${Math.round(T.rest / T.worked * 100)} %</span></li>`
+$('catA').innerHTML = catTotals.map((c) => catLi(c, T.worked)).join('') + restLi
+const PROJ = [
+  ['Plant Beta', 'AB100300.010', 'aus', .19], ['Offer Omega', 'OF300100.001', 'ang', .12], ['Tool Library Upgrade', 'DE200300.010', 'ent', .11],
+  ['Plant Alpha', 'AB100200.010', 'aus', .09], ['Hall 7 Extension', 'AF100800', 'aus', .08], ['Line Gamma Retrofit', 'AB100400.020', 'aus', .065],
+  ['Meetings', '4711', 'ks', .06], ['Cooling Water North', 'AF100700', 'aus', .05], ['Internal Workshop', '', 'son', .04], ['Plant Epsilon', 'AB100600.010', 'aus', .03]
+].map(([n, code, k, s]) => ({ n, code, k, h: T.assigned * s }))
+const projLi = (p, max) => `<li><span class="nm"><span class="dot" style="background:${CAT[p.k].c}"></span><span>${p.n}</span><span class="code">${p.code}</span></span><span class="bar"><i style="background:${CAT[p.k].c};width:${p.h / max * 100}%"></i></span><span class="h">${de(p.h, 0)}</span><span class="p">${Math.round(p.h / T.worked * 100)} %</span></li>`
+$('topA').innerHTML = PROJ.slice(0, 7).map((p) => projLi(p, PROJ[0].h)).join('')
+
+/* weekdays: small bars with the target line */
+function weekdays(el, w, h) {
+  const D = [['Mo', 8.21], ['Di', 8.34], ['Mi', 8.02], ['Do', 8.15], ['Fr', 7.25]]
+  const AX = 26, band = (w - AX) / 5, bw = Math.min(34, band * .55), sc = { lo: 0, hi: 10, ticks: [0, 5, 10] }
+  const Y = (v) => 14 + (sc.hi - v) / sc.hi * (h - 30)
+  let s = ''
+  for (const t of sc.ticks) s += `<line x1="${AX}" x2="${w}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--color-chart-grid)"/><text x="${AX - 5}" y="${Y(t) + 3.5}" text-anchor="end" style="font-size:10.5px;fill:var(--color-chart-axis)">${t}</text>`
+  D.forEach(([l, v], i) => {
+    const cx = AX + band * i + band / 2, x = cx - bw / 2
+    s += `<rect x="${x}" y="${Y(v)}" width="${bw}" height="${Y(0) - Y(v)}" style="fill:var(--color-chart-worked, #5b7c99)"/>`
+    s += `<line x1="${x - 3}" x2="${x + bw + 3}" y1="${Y(7.8)}" y2="${Y(7.8)}" style="stroke:var(--color-surface);stroke-width:4"/><line x1="${x - 3}" x2="${x + bw + 3}" y1="${Y(7.8)}" y2="${Y(7.8)}" style="stroke:var(--color-chart-target);stroke-width:2"/>`
+    s += `<text x="${cx}" y="${Y(Math.max(v, 7.8)) - 6}" text-anchor="middle" style="font-size:10.5px;fill:var(--color-text-muted)">${de(v)}</text>`
+    s += `<text x="${cx}" y="${h - 2}" text-anchor="middle" style="font-size:10.5px;fill:var(--color-chart-axis)">${l}</text>`
+  })
+  el.innerHTML = `<svg width="${w}" height="${h}" style="display:block">${s}</svg><div class="legend" style="margin-top:6px"><span><span class="sq" style="background:var(--color-chart-worked,#5b7c99)"></span>Ø Ist</span><span><span class="ln"></span>Soll 7,8 h</span></div>`
+}
+weekdays($('wdA'), 290, 176)
+
+/* project tables */
+function table(el, rows, compact) {
+  let h = `<tr><th>Projekt</th><th>Kategorie</th>${compact ? '' : '<th>Empfänger</th>'}<th class="n">Stunden ↓</th><th class="n">Anteil</th><th class="n">Tage</th></tr>`
+  for (const p of rows) h += `<tr><td><span class="nm"><span class="dot" style="background:${CAT[p.k].c}"></span>${p.n}</span></td><td>${CAT[p.k].n}</td>${compact ? '' : `<td class="muted">${p.code}</td>`}<td class="n">${de(p.h, 2, 2)}</td><td class="n muted">${Math.round(p.h / T.worked * 100)} %</td><td class="n">${Math.round(p.h / 6.1)}</td></tr>`
+  el.innerHTML = h
+}
+table($('tabA'), PROJ.slice(0, 6))
+table($('tabB'), PROJ.slice(0, 6), true)
+
+/* variant B: side panel like the Timesheet's month panel */
+$('sideB').innerHTML =
+  `<div style="font-weight:600;font-size:14px">2026 in Zahlen</div><div class="muted" style="font-size:11px">1. Jan – 26. Nov 2026</div>` +
+  `<div class="sec-h">Stunden</div>` +
+  `<div class="fl"><span class="k">Soll</span><span>${de(T.target)} h</span></div>` +
+  `<div class="fl"><span class="k">Ist</span><span>${de(T.worked)} h</span></div>` +
+  `<div class="fl"><span class="k">Abwesenheit</span><span>${de(T.absence)} h</span></div>` +
+  `<div class="fl sub"><span class="k"><span class="dot d-vac"></span>Urlaub</span><span>${count.vac} Tage</span></div>` +
+  `<div class="fl sub"><span class="k"><span class="dot d-sick"></span>Krank</span><span>${count.sick} Tage</span></div>` +
+  `<div class="fl sub"><span class="k"><span class="dot d-flex"></span>Zeitausgleich</span><span>${count.flex} Tage</span></div>` +
+  `<div class="fl sub"><span class="k"><span class="dot d-sick"></span>Arztbesuch</span><span>2,5 h</span></div>` +
+  `<div class="fl"><span class="k">Überstunden</span><span style="color:var(--color-success-fg)">${signed(+T.ot.toFixed(2))} h</span></div>` +
+  `<div class="fl"><span class="k">Gleitzeitsaldo am 26. Nov</span><span style="color:var(--color-success-fg)">${signed(+T.balance.toFixed(2))} h</span></div>` +
+  `<div class="fl"><span class="k">Auf Projekten</span><span>${de(T.assigned)} h · ${Math.round(T.assigned / T.worked * 100)} %</span></div>` +
+  `<div class="fl"><span class="k">Rest, Kostenstelle</span><span>${de(T.rest)} h</span></div>` +
+  `<div class="fl" style="font-size:12px"><span class="k" style="text-decoration:underline dotted">Gestrichene Zeit</span><span>1,67 h ›</span></div>` +
+  `<hr><div class="sec-h" style="margin-top:0">Tage</div>` +
+  `<div class="fl"><span class="k">Arbeitstage</span><span>${count.work}</span></div><div class="fl"><span class="k">Homeoffice</span><span>61</span></div><div class="fl"><span class="k">Dienstreise · Schulung</span><span>4 · 3</span></div><div class="fl"><span class="k">Feiertage</span><span>${count.hol}</span></div>` +
+  `<hr><div class="sec-h" style="margin-top:0">Nach Kategorie</div><ul class="bl compact" style="font-size:12px">${catTotals.map((c) => catLi(c, T.worked)).join('')}</ul>` +
+  `<hr><div class="sec-h" style="margin-top:0">Größte Projekte</div><ul class="bl compact">${PROJ.slice(0, 5).map((p) => projLi(p, PROJ[0].h)).join('')}</ul>` +
+  `<hr><div class="sec-h" style="margin-top:0">Wochentage</div><div id="wdB"></div>`
+weekdays($('wdB'), 266, 130)
+
+/* schematic of today's page (measured heights in the demo at 1280 px, scale 0.25) */
+{
+  const k = 0.25, X = 8, Wf = 1010 * k, half = 497 * k, gap = 16 * k
+  const boxes = [[0, 144, 'full', 'Zahlen + stille Zeile'], [160, 398, 'full', 'Stunden im Verlauf'],
+    [574, 283, 'l', 'Nach Kategorie'], [574, 428, 'r', 'Größte Projekte'], [1018, 414, 'l', 'Überstunden und Gleitzeit'],
+    [1018, 395, 'r', 'Wochentage'], [1448, 300, 'full', 'Alle Projekte …']]
+  let h = ''
+  for (const [y, hh, w, t] of boxes) {
+    const left = X + (w === 'r' ? half + gap : 0), width = w === 'full' ? Wf : half
+    h += `<div class="b" style="left:${left}px;top:${8 + y * k}px;width:${width}px;height:${hh * k}px">${t}</div>`
+  }
+  h += `<div class="gapm" style="left:${X}px;top:${8 + (574 + 283) * k + 1}px;width:${half}px;height:${(428 - 283) * k - 1}px">Lücke 145 px</div>`
+  h += `<div class="gapm" style="left:${X + half + gap}px;top:${8 + (1018 + 395) * k + 1}px;width:${half}px;height:${19 * k + 4}px;font-size:0"></div>`
+  $('schema').innerHTML = h
+  $('schema').style.width = (Wf + 16) + 'px'
+}
+
+/* scale the 1280 px frames down when the window is narrower */
+function fit() {
+  for (const wrap of document.querySelectorAll('.frame-wrap')) {
+    const f = wrap.firstElementChild
+    const s = Math.min(1, wrap.parentElement.clientWidth / 1282)
+    f.style.transform = s < 1 ? `scale(${s})` : ''
+    wrap.style.height = f.offsetHeight * s + 'px'
+  }
+}
+addEventListener('resize', fit)
+fit()
+fillContrast()
+</script>
+</body>
+</html>
