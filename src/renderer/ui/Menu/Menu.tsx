@@ -10,6 +10,8 @@ export interface MenuItemDef {
   type?: 'item'
   label: string
   icon?: LucideIcon
+  /** A small colour dot in the icon place, a CSS colour such as a token ("var(--color-kind-vacation-dot)"). */
+  dot?: string
   /** Hint like "Ctrl+D" (display only - the shortcut itself is handled elsewhere). */
   shortcut?: string
   tone?: 'danger'
@@ -115,7 +117,13 @@ export function Menu({
               onPointerMove={() => !entry.disabled && i !== active && setActive(i)}
               onClick={() => run(entry)}
             >
-              <span className={styles.icon}>{Icon && <Icon size={16} aria-hidden />}</span>
+              <span className={styles.icon}>
+                {Icon ? (
+                  <Icon size={16} aria-hidden />
+                ) : entry.dot ? (
+                  <span className={styles.dot} style={{ background: entry.dot }} aria-hidden />
+                ) : null}
+              </span>
               <span className={styles.label}>{entry.label}</span>
               {entry.shortcut && <span className={styles.shortcut}>{entry.shortcut}</span>}
             </button>

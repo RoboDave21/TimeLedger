@@ -32,6 +32,17 @@
   margin: 0;
 }
 
+/*
+ * "What was this day?": the chosen absence in its kind's colour (--kind-* from
+ * week/kindTone.module.css), the same as the day's column. Two classes, so it
+ * wins over the control's own white "selected" look.
+ */
+.choice .kindChoice {
+  background: var(--kind-bg);
+  color: var(--kind-fg);
+  box-shadow: 0 0 0 1px var(--kind-border);
+}
+
 .sectionActions {
   display: flex;
   flex-wrap: wrap;

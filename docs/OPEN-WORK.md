@@ -312,12 +312,12 @@ Problems found:
   squares under the Absence figure** (the year in days shows it); **drop the card
   "Größte Projekte"** and give the "Alle Projekte" table an hours bar in the project
   colour; "Nach Kategorie" and "Wochentage" share the width. The sketch shows this.
-- **P5** build the colours (sketch part 1); **P6** build the Insights page (part 2).
+- **P5** (done 2026-11-26) build the colours (sketch part 1); **P6** build the Insights page (part 2).
 - **P7** new wish: **swap the project of a row** in the week grid, hours stay (sketch
   part 3: click the project name / F2 / row menu "Projekt tauschen…", same project
   search, a line what moves, toast with undo, ask only when booked in SAP, merge when
-  the target already has a row, split weeks this month's days only). Open questions
-  9-11 (recommendation A each) - waiting for the owner.
+  the target already has a row, split weeks this month's days only). Owner chose
+  9A, 10A, 11A (in the sketch chat): click the name + row menu + F2; this week's row only; merge.
 
 ## Later (the owner said "later")
 

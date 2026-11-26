@@ -38,6 +38,8 @@ export interface SegmentedControlProps<V extends string> {
   'aria-describedby'?: string
   size?: 'sm' | 'md'
   className?: string
+  /** Extra class of the selected segment (the More segment too), e.g. a colour of its own. */
+  selectedClassName?: string
 }
 
 /**
@@ -52,6 +54,7 @@ export function SegmentedControl<V extends string>({
   more,
   size = 'md',
   className,
+  selectedClassName,
   ...aria
 }: SegmentedControlProps<V>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
@@ -99,7 +102,7 @@ export function SegmentedControl<V extends string>({
             title={o.iconOnly ? o.label : undefined}
             tabIndex={selected ? 0 : -1}
             disabled={o.disabled}
-            className={cx(styles.segment, selected && styles.selected)}
+            className={cx(styles.segment, selected && styles.selected, selected && selectedClassName)}
             onClick={() => onChange(o.value)}
           >
             {Icon && <Icon size={size === 'sm' ? 14 : 16} aria-hidden />}
@@ -119,7 +122,12 @@ export function SegmentedControl<V extends string>({
             role="radio"
             aria-checked={moreChosen !== undefined}
             tabIndex={moreChosen ? 0 : -1}
-            className={cx(styles.segment, styles.more, moreChosen && styles.selected)}
+            className={cx(
+              styles.segment,
+              styles.more,
+              moreChosen && styles.selected,
+              moreChosen && selectedClassName
+            )}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()

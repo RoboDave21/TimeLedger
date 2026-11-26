@@ -1,8 +1,8 @@
 /**
  * Right-click menu of a day in the week grid: Office / Home office / Business
  * trip / Training (switch the kind of all work intervals of the day; passive
- * travel time stays), Vacation, Sick, Flextime off, Clear
- * absence, Open details. Labels come from logic/dayKinds.ts. An absence is
+ * travel time stays), Vacation, Sick, Flextime off (each with the dot of its
+ * kind's colour), Clear absence, Open details. Labels come from logic/dayKinds.ts. An absence is
  * set as in the day panel (`chooseDay`): on a day with clock times or
  * project hours it opens the day panel with the notice "... will be
  * deleted" instead of switching silently.
@@ -13,6 +13,7 @@ import { chooseDay } from '../state/dayChoice'
 import { translate } from '@renderer/i18n'
 import type { MenuEntry } from '@renderer/ui'
 import {
+  ABSENCE_KIND,
   absenceLabel,
   CHOOSABLE_ABSENCES,
   dayKindLabel,
@@ -21,6 +22,7 @@ import {
   workKindOf,
   type SwitchableWorkKind
 } from '../logic/dayKinds'
+import { kindDotColor } from '../logic/kindTones'
 import { openDayPanel } from '../state/timesheetUi'
 
 const checked = (on: boolean, label: string): string => (on ? `${label} ✓` : label)
@@ -46,6 +48,7 @@ export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefin
     { type: 'separator' },
     ...CHOOSABLE_ABSENCES.map((type) => ({
       label: checked(absence === type, absenceLabel(lang, type)),
+      dot: kindDotColor(ABSENCE_KIND[type]),
       onSelect: () => chooseDay(date, type)
     })),
     {

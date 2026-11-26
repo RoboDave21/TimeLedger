@@ -1,12 +1,21 @@
 /**
  * Small quiet badges for what a day is besides a plain office day: "Home
  * office", "Vacation", "Sick", "Flextime off", "Doctor's visit" (several if
- * they apply). Names and tones come from logic/dayKinds.ts.
+ * they apply). Names come from logic/dayKinds.ts, colours from
+ * logic/kindTones.ts: kinds of work grey, time away in the colour of the
+ * account that pays it. `KindBadge` is one such badge with its own text
+ * ("2 days vacation" in a collapsed week).
  */
+import type { ReactNode } from 'react'
 import { useLanguage } from '@renderer/i18n'
-import { Badge, cx } from '@renderer/ui'
-import { DAY_KIND_TONES, dayKindLabel, type DayKind } from '../logic/dayKinds'
+import { cx } from '@renderer/ui'
+import { dayKindLabel, type DayKind } from '../logic/dayKinds'
+import { kindClass } from './kindTone'
 import styles from './DayKindBadges.module.css'
+
+export function KindBadge({ kind, children }: { kind: DayKind; children: ReactNode }) {
+  return <span className={cx(styles.badge, kindClass(kind))}>{children}</span>
+}
 
 export interface DayKindBadgesProps {
   kinds: readonly DayKind[]
@@ -19,9 +28,9 @@ export function DayKindBadges({ kinds, className }: DayKindBadgesProps) {
   return (
     <span className={cx(styles.list, className)}>
       {kinds.map((k) => (
-        <Badge key={k} tone={DAY_KIND_TONES[k]} className={styles.badge}>
+        <KindBadge key={k} kind={k}>
           {dayKindLabel(lang, k)}
-        </Badge>
+        </KindBadge>
       ))}
     </span>
   )

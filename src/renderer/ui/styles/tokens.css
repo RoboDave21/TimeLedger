@@ -83,6 +83,39 @@
   --color-holiday-bg: #eceff2;
   --color-holiday-border: #d4dae0;
 
+  /*
+   * Kinds of a day (docs/DESIGN.md "Kinds of a day"): the colour says which
+   * account pays the day. bg = badge and the tint of a whole day off, border,
+   * fg = text on bg, mark = small fills (calendar squares), dot = legend and
+   * menu dots. Vacation is the info blue, the flextime account the flextime
+   * violet; health (sick, doctor's visit: no account) is its own rosé, far
+   * from the danger red; old "other absence" is neutral. Kinds of work stay
+   * quiet (the neutral badge). Text on bg is AA in both themes.
+   */
+  --color-kind-work-bg: var(--color-surface-muted);
+  --color-kind-work-border: var(--color-border);
+  --color-kind-work-fg: var(--color-text-muted);
+  --color-kind-vacation-bg: var(--color-info-bg);
+  --color-kind-vacation-border: var(--color-info-border);
+  --color-kind-vacation-fg: var(--color-info-fg);
+  --color-kind-vacation-mark: #a9c8ee;
+  --color-kind-vacation-dot: var(--color-info-solid);
+  --color-kind-flextime-bg: var(--color-flextime-bg);
+  --color-kind-flextime-border: var(--color-flextime-border);
+  --color-kind-flextime-fg: var(--color-flextime-fg);
+  --color-kind-flextime-mark: #c9b5ee;
+  --color-kind-flextime-dot: var(--color-flextime-solid);
+  --color-kind-health-bg: #f8ebf3;
+  --color-kind-health-border: #e3bcd5;
+  --color-kind-health-fg: #932f6e;
+  --color-kind-health-mark: #e4b5d2;
+  --color-kind-health-dot: #bc4a85;
+  --color-kind-other-bg: #eceff2;
+  --color-kind-other-border: #d0d6dd;
+  --color-kind-other-fg: #55616d;
+  --color-kind-other-mark: #cfd5dc;
+  --color-kind-other-dot: #7d8894;
+
   /* Ring around data colours (category dots) so dark colours stay visible on dark themes */
   --color-dot-ring: rgba(0, 0, 0, 0.12);
 
@@ -240,6 +273,20 @@
   --color-holiday-fg: #a3aeb9;
   --color-holiday-bg: #1e242a;
   --color-holiday-border: #333c45;
+
+  /* Kinds of a day: work, vacation and flextime follow their tokens above. */
+  --color-kind-vacation-mark: #34598a;
+  --color-kind-flextime-mark: #5a4387;
+  --color-kind-health-bg: #2b1826;
+  --color-kind-health-border: #5c3452;
+  --color-kind-health-fg: #eea6d2;
+  --color-kind-health-mark: #713f63;
+  --color-kind-health-dot: #d6629f;
+  --color-kind-other-bg: #20262c;
+  --color-kind-other-border: #39424b;
+  --color-kind-other-fg: #a3aeb9;
+  --color-kind-other-mark: #3a434c;
+  --color-kind-other-dot: #7d8894;
 
   --color-dot-ring: rgba(255, 255, 255, 0.22);
 

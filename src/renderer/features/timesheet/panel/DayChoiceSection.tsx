@@ -2,7 +2,9 @@
  * "What was this day?" - one question with four answers: Worked, Vacation,
  * Sick, Flextime off ("Other absence" only while old data has it), and a last
  * segment "More" with a small menu for the rare whole days: Training (whole
- * day) and Short-time work; when one is chosen the segment shows its name. Then the
+ * day) and Short-time work; when one is chosen the segment shows its name. The
+ * chosen absence wears its kind's colour, the same as the day's column in the
+ * week (Worked and Training stay white). Then the
  * content for the answer: clock times with the part-day absence and the
  * missing-hours note (Worked), or what the whole-day absence means with
  * "until" for several days. Switching a day with times to an absence shows
@@ -14,9 +16,10 @@ import { useRef } from 'react'
 import { hasWorkEntries, type DayComputed } from '@shared/rules'
 import type { DayEntry, IsoDate, Language } from '@shared/types'
 import { translate, useLanguage, useT } from '@renderer/i18n'
-import { SegmentedControl, type SegmentMore } from '@renderer/ui'
+import { cx, SegmentedControl, type SegmentMore } from '@renderer/ui'
 import { dayChoiceOf, type DayChoice } from '../logic/dayChoice'
-import { absenceLabel, CHOOSABLE_ABSENCES, MORE_DAY_CHOICES } from '../logic/dayKinds'
+import { ABSENCE_KIND, absenceLabel, CHOOSABLE_ABSENCES, MORE_DAY_CHOICES } from '../logic/dayKinds'
+import { kindClass } from '../week/kindTone'
 import { cancelPendingAbsence, chooseDay } from '../state/dayChoice'
 import { useTimesheetUi } from '../state/timesheetUi'
 import { AbsenceRange } from './AbsenceRange'
@@ -49,6 +52,12 @@ function moreChoices(lang: Language): SegmentMore<DayChoice> {
       chosenLabel: absenceLabel(lang, type)
     }))
   }
+}
+
+/** Colour of the selected answer: a day off in its kind's colour, work (Worked, Training) none. */
+function choiceClass(value: DayChoice): string | undefined {
+  if (value === 'worked' || value === 'training') return undefined
+  return cx(styles.kindChoice, kindClass(ABSENCE_KIND[value]))
 }
 
 export interface DayChoiceSectionProps {
@@ -94,6 +103,8 @@ export function DayChoiceSection({ date, entry, day, focusTimes }: DayChoiceSect
           aria-label={title}
           value={pending ?? choice}
           onChange={(v) => chooseDay(date, v)}
+          className={styles.choice}
+          selectedClassName={choiceClass(pending ?? choice)}
           options={options(lang, choice)}
           more={moreChoices(lang)}
         />

@@ -74,7 +74,7 @@ this filled style.
 
 ### The labels of a day
 
-The owner works with these kinds (tones in `logic/dayKinds.ts`, names in the
+The owner works with these kinds (colours in `logic/kindTones.ts`, names in the
 dictionaries `days.<kind>`, German: Büro, Homeoffice, Dienstreise, Passive Reisezeit,
 Schulung, Urlaub, Zeitausgleich, Kurzarbeit, Arztbesuch, Krank, Sonstige
 Abwesenheit):
@@ -107,9 +107,16 @@ Abwesenheit):
   `dayBadges`). A plain office day has none. A whole day of training keeps its hours
   and shows the badge "Training"; a whole day of short-time work shows its name where
   the hours would be (like vacation). The same badges sit in the day panel's
-  subtitle; the tones (Vacation = info, Flextime off and Short-time work = flextime,
-  the others neutral) are also used for the dots of the month panel's Absence
-  breakdown.
+  subtitle.
+- **The colour of a day says which account pays it** (owner's decision 2026-11-26,
+  `docs/DESIGN.md` "Kinds of a day"): Vacation blue (vacation account), Flextime off and
+  Short-time work violet (flextime account), Sick and Doctor's visit rosé (health, no
+  account), "Other absence" neutral grey; the kinds of work (Home office, Business
+  trip, Passive travel time, Training) stay quiet grey. One colour per kind
+  everywhere: the badges, the tinted column of a whole day off and its name, the
+  collapsed week's band and "2 days vacation" badge, the selected answer of "What was
+  this day?", the dots of the month panel's Absence breakdown and of the day menu
+  (kinds of work get no dot). The year strip gets no new mark.
 
 ### Which weeks belong to a month
 
@@ -146,8 +153,14 @@ when the list is narrow).
   target 38.5 h (absences ... deducted)", "On projects"); the unit "h" and the sign
   already tell them apart. The figure columns have fixed widths (the same in both
   languages), so the numbers line up from card to card. A week without any times shows one quiet **no times yet**; a week
-  that is entirely vacation / holiday says so ("Vacation"; a day whose target is filled
-  by vacation or sick intervals counts as that kind). Click (or Enter / Space)
+  that is entirely off - every working day a holiday, a whole-day absence, or a day whose
+  target is filled by vacation or sick intervals (counted as that kind) - shows a
+  **band** where the split bar would be, in the colour of its most frequent kind (the
+  holiday grey for holidays only), with all names and the number of working days
+  ("Vacation · 5 days", "Vacation, Holiday · 4 days"), and a quiet dash as Worked. A
+  week with single whole vacation days keeps its bar and adds a small blue badge
+  "2 days vacation" after it (also a future week with planned vacation and no times
+  yet; only vacation gets this badge). Click (or Enter / Space)
   expands it; several weeks can be open. All texts of the line share one baseline.
 - **No per-week booking state:** booked / not booked is not shown per week (the owner
   books by hand and checks himself; the month panel and the year strip show the
@@ -183,7 +196,8 @@ when the list is narrow).
     cells editable but carry fine diagonal lines (see "Split weeks"). Whole week is
     never tinted; a clear divider (input
     border colour) separates it from Total, which holds sums only. Today and weekend /
-    holiday columns keep their column tints across all rows, as before the redesign.
+    holiday columns keep their column tints across all rows, as before the redesign;
+    a **whole day off** tints its column the same way in its kind's colour (below).
 
 ```
                     Mon 19   Tue 20   Wed 21   Thu 22   Fri 23   Whole week | Total
@@ -208,7 +222,14 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     values (the Total header cell is a subgrid like the days; it must not be a size
     container - containment switches the subgrid off). A **whole-day absence** shows
     its name ("Vacation", "Sick", "Flextime off") where the hours would be, like a
-    holiday name, and no badge for it; a **part-day absence** keeps the day's hours
+    holiday name, and no badge for it. On a working day (vacation, sick, flextime off,
+    short-time work, other absence - not a whole day of training, which keeps its
+    hours) its **whole column is tinted** in the kind's colour across all rows and the
+    name is in the kind's text colour (`logic/kindTones.ts` `wholeDayOffKind`,
+    `.kindDay` in `week/WeekGrid.module.css`). On a weekend or public holiday the
+    column keeps the holiday grey (no account pays such a day; a holiday shows its
+    name and the kind's badge). Today's tint wins over the kind's tint; the
+    neighbouring month's fine lines lie on top of it; a **part-day absence** keeps the day's hours
     and shows its badge ("Vacation" under "3.75"). A whole-day absence day without
     hours shows no rest figure. The row labels "Worked", "Overtime", "On projects" stand in the label
     column, **right-aligned** next to the numbers they describe. Today is tinted. A
@@ -235,7 +256,8 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     interval line already added and its start focused. Right-click: **Office**, **Home
     office**, **Business trip**, **Training** (switch the kind of all work intervals of
     the day; passive travel time stays as it is), **Vacation**, **Sick**, **Flextime
-    off**, **Clear absence**, **Open details** (`week/dayMenu.ts`).
+    off** (each with the dot of its kind's colour), **Clear absence**, **Open details**
+    (`week/dayMenu.ts`).
   - Project rows: one per project with hours this week, most hours first (the order
     stays put while the week is open, so rows do not jump while typing), then projects
     added with **Add project**. A project with **sub-positions** (`docs/features/projects.md`
@@ -309,7 +331,8 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
   day panel, keyboard grid, fill the rest, badges, today tint, over badges, booked dots
   (also amber "changed"). A change shows in both months. They are **set apart, calmly**:
   - fine diagonal lines over the whole column (`--color-other-month-hatch`, on top of
-    the column's own tint - weekend, holiday, today, header) and muted text;
+    the column's own tint - weekend, holiday, a whole day off, today, header) and muted
+    text;
   - the month's short name in the day head ("Mo 28. Sep" / "Wed 30 Sep"; in a narrow
     column the weekday drops out first: "28. Sep");
   - the day's tooltip starts with "Belongs to September - counts there".
@@ -342,7 +365,8 @@ equals the days shown. On top, in this order:
    visits and public holidays are already deducted."
 2. **Worked**
 3. **Absence** - tooltip with the hours per kind (Vacation, Doctor's visit, Flextime
-   off, Sick; Short-time work and Other only when present), each with its tone dot.
+   off, Sick; Short-time work and Other only when present), each with the dot of its
+   kind's colour.
 4. **Overtime** - green plus / red minus.
 
 Days with time data only, see the four figures above. Below them, only when the month
@@ -456,7 +480,10 @@ badges. From top to bottom:
    Flextime off | More ▾** ("Other absence" is added only while old data has it). Its
    track is exactly as wide as its options. **More ▾** opens a small menu with the
    rare whole days **Training, whole day** and **Short-time work**; when one is chosen
-   the segment shows its name ("Kurzarbeit ▾", the menu marks it with ✓). With
+   the segment shows its name ("Kurzarbeit ▾", the menu marks it with ✓). The chosen
+   absence wears its kind's colour, the same as the day's column in the week (Vacation
+   blue, Sick rosé, Flextime off and Short-time work violet, Other absence grey);
+   Worked and Training stay white. With
    "More" the segments sit a little closer, so all five fit the 380 px panel in
    German; a longer chosen name would end in "…" (the line below names it in full).
 2. The content for the answer (below).
@@ -639,7 +666,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ ChangedMark.tsx         amber "changed after booking" (the only per-week booking state)
 │  ├ OvertimeValue.tsx       signed overtime, green plus / red minus (also month panel, day panel)
 │  ├ OverBadge.tsx           filled danger badge "0.5 over" (more assigned than worked)
-│  ├ DayKindBadges.tsx       quiet badges "Home office", "Vacation", ... (also day panel)
+│  ├ DayKindBadges.tsx       quiet badges "Home office", "Vacation", ... (also day panel); KindBadge ("2 days vacation")
+│  ├ kindTone.ts (+ .module.css)  a kind's colours as local variables (--kind-bg / -border / -fg / -dot), dot class
 │  ├ WeekMenu.tsx             week menu: clear all allocations, book this week
 │  ├ WeekGrid.tsx            rows, stable row order, keyboard layout registration (days + Whole week)
 │  ├ GridRow.tsx, columnClasses.ts, WeekGrid.module.css
@@ -664,7 +692,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 └ logic/                     pure functions with tests
    ├ expandedWeeks.ts        which weeks start expanded
    ├ weekRows.ts             row ids, stable order, "Recent" ids of the Add project picker
-   ├ weekSummary.ts          segment summary + kinds of an off week ("Vacation, Holiday"), project hours of a day / week-level row
+   ├ weekSummary.ts          segment summary + an off week (kinds "Vacation, Holiday", most frequent kind, days), whole vacation days, project hours of a day / week-level row
    ├ ruleNotes.ts            break, uncredited-time and core-time sentences ("No break clocked - ...")
    ├ dayMark.ts              the one quiet mark of a day head: cup (break only) or clock, tooltip lines
    ├ sapMark.ts              tooltip of the "SAP" mark (rules, SAP, reason) - replaces the rule mark
@@ -674,7 +702,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ absenceRange.ts         several days: latest allowed end, why an end date is refused, short day names
    ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove (+ the notice sentence)
    ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
-   ├ dayKinds.ts             the labels: names, tones, interval/absence options (+ "More" choices), day badges, absence lines, kinds the day menu switches
+   ├ dayKinds.ts             the labels: names, interval/absence options (+ "More" choices), day badges, absence lines, kinds the day menu switches
+   ├ kindTones.ts            the colour of each kind (which account pays), dots, which days are a tinted whole day off, the tone of an off week
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
    ├ splitWeek.ts            split week: rest and week cover of the part a shown day belongs to (caps "fill the rest" of the other month's days; their open rest)
    └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), "October 2026", "Weeks 40 - 44"
@@ -760,8 +789,9 @@ split week included), room for two narrow weekend columns is reserved
 - **Change keyboard behaviour of cells:** `week/HoursCell.tsx` (keys) and
   `logic/gridNav.ts` (where a move goes).
 - **Change the month panel:** `month/MonthPanel.tsx`, `month/MonthTimeBlock.tsx`.
-- **Change a day label or its tone:** `logic/dayKinds.ts` (+ test) and the table in
-  `docs/DESIGN.md`.
+- **Change a day label or its colour:** `logic/dayKinds.ts` (names), `logic/kindTones.ts`
+  (colours; + tests), the tokens `--color-kind-*` in `ui/styles/tokens.css` and the table
+  in `docs/DESIGN.md`.
 - **Column widths:** `TimesheetView.module.css` (`--ts-label-min`, `--ts-label-floor`,
   `--ts-day-comfort`, `--ts-day-floor`, `--ts-total-w`; `--ts-day-w` is used by the
   Whole week column too); the figure columns of the week lines:

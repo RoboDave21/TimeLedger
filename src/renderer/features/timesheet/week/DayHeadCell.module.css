@@ -76,6 +76,15 @@
   font-weight: var(--weight-regular);
 }
 
+/*
+ * A whole day off: its name in the kind's colour (--kind-fg of the column), a
+ * little stronger; the size of a holiday name, so "Zeitausgleich" fits a narrow day.
+ */
+.name.kindName {
+  color: var(--kind-fg);
+  font-weight: var(--weight-medium);
+}
+
 .dash {
   color: var(--color-text-subtle);
   font-size: var(--text-sm);

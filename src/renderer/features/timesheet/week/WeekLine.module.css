@@ -150,13 +150,52 @@ button.cells:focus-visible {
   font-size: var(--text-sm);
 }
 
-/* "no times yet" or "Vacation, Holiday": one quiet text where the figures would be. */
+/* "no times yet": one quiet text where the figures would be. */
 .empty {
   grid-column: 5 / -1;
   color: var(--color-text-subtle);
   font-size: var(--text-sm);
   text-align: right;
   white-space: nowrap;
+}
+
+/*
+ * A week that is all off: a band where the bar would be, in the colour of the
+ * most frequent kind (--kind-* from kindTone.module.css): "Vacation · 5 days".
+ */
+.band {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  height: 22px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--kind-border);
+  border-radius: var(--radius-sm);
+  background: var(--kind-bg);
+  color: var(--kind-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.bandNames {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bandCount {
+  flex: none;
+  font-weight: var(--weight-regular);
+}
+
+/* The Worked figure of an off week: a quiet dash (the band says why). */
+.offDash {
+  grid-column: 5;
+  color: var(--color-text-subtle);
+  text-align: right;
 }
 
 /* Changed after booking: the one week-level booking state that is shown (amber). */

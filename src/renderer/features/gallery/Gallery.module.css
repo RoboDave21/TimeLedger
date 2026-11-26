@@ -100,3 +100,65 @@
   gap: var(--space-1-5);
   margin-right: var(--space-2);
 }
+
+/* "Kinds of a day": a tinted cell with its text and dot, as a whole day off shows them. */
+.kindSwatch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--kind-border);
+  border-radius: var(--radius-sm);
+  background: var(--kind-bg);
+  color: var(--kind-fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.kindDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--kind-dot, transparent);
+  box-shadow: 0 0 0 1px var(--color-dot-ring);
+}
+
+.kindSwatch[data-kind='work'] {
+  --kind-bg: var(--color-kind-work-bg);
+  --kind-border: var(--color-kind-work-border);
+  --kind-fg: var(--color-kind-work-fg);
+}
+
+.kindSwatch[data-kind='vacation'] {
+  --kind-bg: var(--color-kind-vacation-bg);
+  --kind-border: var(--color-kind-vacation-border);
+  --kind-fg: var(--color-kind-vacation-fg);
+  --kind-dot: var(--color-kind-vacation-dot);
+}
+
+.kindSwatch[data-kind='flextime'] {
+  --kind-bg: var(--color-kind-flextime-bg);
+  --kind-border: var(--color-kind-flextime-border);
+  --kind-fg: var(--color-kind-flextime-fg);
+  --kind-dot: var(--color-kind-flextime-dot);
+}
+
+.kindSwatch[data-kind='health'] {
+  --kind-bg: var(--color-kind-health-bg);
+  --kind-border: var(--color-kind-health-border);
+  --kind-fg: var(--color-kind-health-fg);
+  --kind-dot: var(--color-kind-health-dot);
+}
+
+.kindSwatch[data-kind='other'] {
+  --kind-bg: var(--color-kind-other-bg);
+  --kind-border: var(--color-kind-other-border);
+  --kind-fg: var(--color-kind-other-fg);
+  --kind-dot: var(--color-kind-other-dot);
+}
+
+/* Kinds of work get no dot. */
+.kindSwatch[data-kind='work'] .kindDot {
+  display: none;
+}

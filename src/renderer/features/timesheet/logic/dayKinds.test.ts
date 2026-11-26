@@ -6,11 +6,11 @@ import {
   absenceLines,
   dayBadges,
   dayKindLabel,
-  DAY_KIND_TONES,
   intervalKindOptions,
   workKindOf,
   type DayKind
 } from './dayKinds'
+import { DAY_KIND_TONES } from './kindTones'
 
 const D = '2026-11-10'
 
@@ -56,14 +56,7 @@ describe('day kind labels', () => {
     expect(dayKindLabel('de', 'other')).toBe('Sonstige Abwesenheit')
   })
 
-  it('gives every kind one fixed tone', () => {
-    expect(DAY_KIND_TONES.vacation).toBe('info')
-    expect(DAY_KIND_TONES.flextime).toBe('flextime')
-    // Short-time work costs flextime; the new kinds of work are neutral like home office.
-    expect(DAY_KIND_TONES.shortTime).toBe('flextime')
-    expect(DAY_KIND_TONES.businessTrip).toBe('neutral')
-    expect(DAY_KIND_TONES.passiveTravel).toBe('neutral')
-    expect(DAY_KIND_TONES.training).toBe('neutral')
+  it('has a name for every kind', () => {
     const kinds = Object.keys(DAY_KIND_TONES) as DayKind[]
     expect(kinds).toHaveLength(11)
     for (const k of kinds) expect(dayKindLabel('en', k)).not.toBe(`days.${k}`)

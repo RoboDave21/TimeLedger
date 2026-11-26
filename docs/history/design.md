@@ -274,3 +274,42 @@ params** is a link that asks for a specific place and gets exactly that. Decisio
 - **In memory only:** nothing is written to disk or localStorage; an app start (a page
   load) begins every screen at its start position. Things already remembered across
   starts (collapsed sidebar, collapsed month panel) stay as they were.
+
+## 2026-11-26 - Kinds of a day: the colour says which account pays
+
+From the sketch `docs/design/kind-colours-and-insights/` (Part 1); the owner chose the
+recommendation for every question (1A-5A).
+
+- **One idea instead of single colours:** blue = vacation account (the existing info
+  blue, like the "Urlaub" chip in the top bar), violet = flextime account (flextime off
+  and short-time work, the existing flextime violet), a new **rosé** = health, no
+  account (sick, doctor's visit), neutral grey = old "other absence". Kinds of work
+  (home office, business trip, passive travel, training) stay quiet grey: they change
+  nothing about the hours, own colours would only make the head busy (1B rejected).
+  Rosé leans to violet and is always a light fill with dark text; the over-assignment
+  red is always a full red fill with white text, so the two are not confused (warm
+  grey 2B rejected).
+- **Tokens `--color-kind-<tone>-{bg,border,fg,mark,dot}`:** vacation and flextime are
+  aliases of the info / flextime tokens (they stay in step); health and other have
+  their own values, light and dark, copied from the sketch. `mark` (small fills) is
+  for the year calendar of the next Insights package; not used yet.
+- **A whole day off tints its column** (3A) like a holiday, in its kind's colour, and
+  names the kind where the hours would be; a whole day of training keeps its hours
+  (it is work). A tinted day on a **weekend or public holiday** keeps the holiday grey
+  (no account pays such a day; the kind still shows as its name or badge). **Today's**
+  tint wins over the kind's tint (as it does over the holiday grey); the name stays in
+  the kind's colour. In a **split week** the other month's fine lines lie over the
+  kind's tint (the tint sets only the background colour).
+- **Collapsed weeks:** a week that is all off shows a band in the colour of its most
+  frequent kind where the project bar is, with all names and the number of days
+  ("Urlaub · 5 Tage"; 4A) - for every kind (the sketch states this rule for mixed
+  weeks), in the holiday grey when the week is only holidays; its Worked figure is a
+  quiet dash. A week with single whole vacation days keeps its bar and adds a small
+  blue badge "2 Tage Urlaub" (5A) - only for vacation, as in the sketch; also for
+  planned vacation in a future week without times.
+- **Year strip:** no new mark (one sign per month stays: booked or open).
+- **Shared bits:** `Menu` items take a `dot` (a CSS colour) in the icon place;
+  `SegmentedControl` takes a `selectedClassName` for a selected segment with a colour
+  of its own. The timesheet sets the kind's colours as local variables
+  (`week/kindTone.module.css`: `--kind-bg/-border/-fg/-dot`), read by the badges, the
+  tinted column, the band, the day panel's answer and the dots.

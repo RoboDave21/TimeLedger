@@ -1,10 +1,11 @@
 /**
  * The kinds of a day the owner works with - Office, Home office, Business
  * trip, Passive travel time, Training, Vacation, Flextime off, Short-time
- * work, Doctor's visit, Sick - plus "Other absence" for old data. One place for their names (dictionary keys `days.<kind>`) and their
- * fixed badge tones, so no component spells them out on its own (mapping
- * documented in docs/DESIGN.md). Like all timesheet logic, functions that
- * return text take the language as their first parameter.
+ * work, Doctor's visit, Sick - plus "Other absence" for old data. One place
+ * for their names (dictionary keys `days.<kind>`), so no component spells
+ * them out on its own; their colours are in logic/kindTones.ts. Like all
+ * timesheet logic, functions that return text take the language as their
+ * first parameter.
  */
 import type { AbsenceByKind } from '@shared/rules'
 import type { AbsenceType, DayEntry, IntervalKind, Language } from '@shared/types'
@@ -23,28 +24,9 @@ export type DayKind =
   | 'sick'
   | 'other'
 
-/** Badge tones used for the kinds (a subset of the ui `Tone`). */
-export type DayKindTone = 'neutral' | 'info' | 'flextime'
-
 /** "Office", "Home office", "Vacation", ... ("Büro", "Homeoffice", "Urlaub", ...). */
 export function dayKindLabel(lang: Language, kind: DayKind): string {
   return translate(lang, `days.${kind}`)
-}
-
-/** One fixed tone per kind, the same in badges, the day panel and the month panel. */
-export const DAY_KIND_TONES: Record<DayKind, DayKindTone> = {
-  office: 'neutral',
-  homeoffice: 'neutral',
-  businessTrip: 'neutral',
-  passiveTravel: 'neutral',
-  training: 'neutral',
-  vacation: 'info',
-  flextime: 'flextime',
-  // Short-time work costs flextime like a flextime day off.
-  shortTime: 'flextime',
-  doctor: 'neutral',
-  sick: 'neutral',
-  other: 'neutral'
 }
 
 /** Kind of a clock interval. */

@@ -62,8 +62,16 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
     : null
 
   const colClasses = useMemo(
-    () => columnClasses(visible, visibleInSegment, model.today, selected, flash),
-    [visible, visibleInSegment, model.today, selected, flash]
+    () =>
+      columnClasses(
+        visible,
+        model.visibleEntries,
+        visibleInSegment,
+        model.today,
+        selected,
+        flash
+      ),
+    [visible, model.visibleEntries, visibleInSegment, model.today, selected, flash]
   )
   const template = [
     'var(--ts-label-w)',

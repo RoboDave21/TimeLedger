@@ -50,7 +50,8 @@ describe('summarizeWeek', () => {
       { projectId: 'b', dayHc: 0, weekHc: 200, totalHc: 200 }
     ])
     expect(s.booking).toBe('none')
-    expect(s.offKinds).toBeNull()
+    expect(s.off).toBeNull()
+    expect(s.vacationDays).toBe(0)
     // Only Monday and Tuesday have times: the target of the other days does not count.
     expect(s.targetHc).toBe(1700)
     expect(s.overtimeHc).toBe(-900)

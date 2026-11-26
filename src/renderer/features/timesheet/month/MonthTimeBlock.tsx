@@ -10,8 +10,9 @@ import type { TimeFigures } from '@shared/stats'
 import { HoursValue } from '@renderer/common'
 import { useLanguage, useT } from '@renderer/i18n'
 import { cx, Tooltip } from '@renderer/ui'
-import { absenceLines, DAY_KIND_TONES } from '../logic/dayKinds'
+import { absenceLines } from '../logic/dayKinds'
 import { overtimeTip } from '../logic/dayTexts'
+import { kindClass, kindDotClass } from '../week/kindTone'
 import { OvertimeValue } from '../week/OvertimeValue'
 import styles from './MonthPanel.module.css'
 
@@ -32,7 +33,7 @@ function AbsenceTip({ time }: { time: TimeFigures }) {
     <span className={styles.breakdown}>
       {absenceLines(lang, time.absenceByKind).map((l) => (
         <span key={l.kind} className={styles.breakdownLine}>
-          <span className={cx(styles.kindDot, styles[`kind-${DAY_KIND_TONES[l.kind]}`])} />
+          <span className={cx(kindDotClass, kindClass(l.kind))} />
           <span>{l.label}</span>
           <HoursValue hc={l.hc} trimZeros unit dimZero={false} className={styles.breakdownHc} />
         </span>

@@ -2,8 +2,9 @@
  * Figures of one week segment (the days of a week inside the shown month):
  * the shared segment summary (@shared/stats summarizeSegment: Worked, Target,
  * Absence, Overtime, day + week-level hours on projects, rest, share, SAP
- * booking state) plus what covers weeks that are entirely vacation / holiday,
- * and small helpers for project hours of a day.
+ * booking state) plus what covers weeks that are entirely vacation / holiday
+ * (the band of a collapsed week), the whole vacation days of a week with
+ * work ("2 days vacation"), and small helpers for project hours of a day.
  */
 import type { BookedIndex } from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
@@ -16,9 +17,21 @@ import { ABSENCE_KIND, type DayKind } from './dayKinds'
 /** What covers a day off: an absence kind or a public holiday (dictionary key `days.<kind>`). */
 export type OffKind = DayKind | 'holiday'
 
+/** A week without work because every working day is off. */
+export interface OffWeek {
+  /** ['vacation'], ['holiday'], ['vacation', 'holiday'] in the order of the days. */
+  kinds: OffKind[]
+  /** The kind of most days (the first one on a tie): the colour of the band. */
+  main: OffKind
+  /** How many working days are off. */
+  days: number
+}
+
 export interface WeekSummary extends SegmentSummary {
-  /** ['vacation'], ['holiday'], ['vacation', 'holiday'] when the week has no worked hours because of them. */
-  offKinds: OffKind[] | null
+  /** Set when the week has no worked hours because all its working days are off. */
+  off: OffWeek | null
+  /** Whole vacation days on working days of the segment (a week with work names them). */
+  vacationDays: number
 }
 
 /** `days` and `entries`: the segment's days (parallel), `weekAllocations`: its week-level hours. */
@@ -30,7 +43,11 @@ export function summarizeWeek(
   booked: BookedIndex
 ): WeekSummary {
   const base = summarizeSegmentDays({ segment, days, entries, weekAllocations, booked })
-  return { ...base, offKinds: base.workedHc === 0 ? offKinds(days) : null }
+  return {
+    ...base,
+    off: base.workedHc === 0 ? offWeek(days) : null,
+    vacationDays: wholeVacationDays(days, entries)
+  }
 }
 
 /** Overtime shown for a week, or null for a week without worked hours and without effect. */
@@ -40,13 +57,14 @@ export function weekOvertimeHc(s: SegmentSummary): Hc | null {
 
 /**
  * When every working day of the week is covered by a holiday, a whole-day
- * absence or vacation / sick intervals that fill the whole target, the kinds
- * of those (shown as "Vacation, Holiday"); otherwise null.
+ * absence or vacation / sick intervals that fill the whole target: the kinds
+ * of those (shown as "Vacation, Holiday"), the most frequent one and the
+ * number of days; otherwise null.
  */
-export function offKinds(days: readonly DayComputed[]): OffKind[] | null {
+export function offWeek(days: readonly DayComputed[]): OffWeek | null {
   const working = days.filter((d) => d.scheduleHc > 0)
   if (working.length === 0) return null
-  const kinds: OffKind[] = []
+  const counts = new Map<OffKind, number>()
   for (const d of working) {
     const kind = d.absenceType
       ? ABSENCE_KIND[d.absenceType]
@@ -54,9 +72,27 @@ export function offKinds(days: readonly DayComputed[]): OffKind[] | null {
         ? 'holiday'
         : intervalOffKind(d)
     if (!kind) return null
-    if (!kinds.includes(kind)) kinds.push(kind)
+    counts.set(kind, (counts.get(kind) ?? 0) + 1)
   }
-  return kinds
+  const kinds = [...counts.keys()]
+  const main = kinds.reduce((a, b) => ((counts.get(b) ?? 0) > (counts.get(a) ?? 0) ? b : a))
+  return { kinds, main, days: working.length }
+}
+
+/** The kinds of an off week, or null (see offWeek). */
+export function offKinds(days: readonly DayComputed[]): OffKind[] | null {
+  return offWeek(days)?.kinds ?? null
+}
+
+/** Whole-day vacation on working days (not on a weekend or public holiday). */
+function wholeVacationDays(
+  days: readonly DayComputed[],
+  entries: readonly (DayEntry | undefined)[]
+): number {
+  return days.filter((d, i) => {
+    const a = entries[i]?.absence
+    return a?.type === 'vacation' && a.hc === undefined && d.scheduleHc > 0 && !d.holiday
+  }).length
 }
 
 /** A day without work whose target is filled by vacation or sick intervals. */

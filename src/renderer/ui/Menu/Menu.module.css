@@ -36,6 +36,15 @@
   color: var(--color-text-muted);
 }
 
+/* A colour dot instead of an icon (e.g. the kind of an absence). */
+.dot {
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--color-dot-ring);
+}
+
 .item:disabled .icon {
   color: inherit;
 }

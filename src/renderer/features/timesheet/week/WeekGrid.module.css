@@ -84,7 +84,7 @@
  * its own month, not in this week's sums. Fine diagonal lines over the whole
  * column (on top of the column's own tint - today, weekend, header) and muted
  * text set it apart; no boxes. A background image, so the column colours of
- * .offDay / .today below stay underneath.
+ * .offDay / .kindDay / .today below stay underneath.
  */
 .cell.otherMonth {
   background-image: repeating-linear-gradient(
@@ -120,6 +120,16 @@
 /* Column states (applied to every cell of the column). */
 .offDay {
   background: var(--color-holiday-bg);
+}
+
+/*
+ * A whole day off (vacation, sick, flextime off, short-time work, other
+ * absence) on a working day: the column is tinted like a holiday, only in the
+ * kind's colour (--kind-bg from kindTone.module.css). Only the colour is set,
+ * so the split-week lines (.otherMonth) stay on top; today's tint wins.
+ */
+.kindDay {
+  background-color: var(--kind-bg);
 }
 
 .today {

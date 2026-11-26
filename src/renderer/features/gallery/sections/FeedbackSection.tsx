@@ -5,7 +5,16 @@ import { Badge, Banner, Button, EmptyState, Spinner, StatTile, toast } from '@re
 import { GalleryRow, GallerySection } from '../GallerySection'
 import styles from '../Gallery.module.css'
 
-/** Badges, banners, toasts, spinner, KPI tiles, empty state. */
+/** The colours of the kinds of a day (tokens --color-kind-*; the timesheet uses them). */
+const KINDS = [
+  ['work', 'Home office'],
+  ['vacation', 'Vacation'],
+  ['flextime', 'Flextime off'],
+  ['health', 'Sick'],
+  ['other', 'Other absence']
+] as const
+
+/** Badges, the kinds of a day, banners, toasts, spinner, KPI tiles, empty state. */
 export function FeedbackSection() {
   return (
     <GallerySection
@@ -23,6 +32,14 @@ export function FeedbackSection() {
         <Badge tone="danger">Over</Badge>
         <Badge tone="info">Vacation</Badge>
         <Badge tone="flextime">Flextime</Badge>
+      </GalleryRow>
+      <GalleryRow label="Kinds of a day">
+        {KINDS.map(([kind, label]) => (
+          <span key={kind} className={styles.kindSwatch} data-kind={kind}>
+            <span className={styles.kindDot} />
+            {label}
+          </span>
+        ))}
       </GalleryRow>
       <GalleryRow label="Badge solid">
         <Badge solid>3</Badge>

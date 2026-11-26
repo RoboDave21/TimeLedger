@@ -6,7 +6,10 @@
   min-width: 0;
 }
 
-/* Quieter than a status badge: small, regular weight, cut off when narrow. */
+/*
+ * Quieter than a status badge: small, regular weight, cut off when narrow.
+ * Its colours come from the kind's tone class (kindTone.module.css).
+ */
 .badge {
   /* Block (not flex) so a cut-off name ends in an ellipsis. */
   display: inline-block;
@@ -14,7 +17,14 @@
   line-height: 14px;
   max-width: 100%;
   padding: 0 var(--space-1);
+  border: 1px solid var(--kind-border);
+  border-radius: var(--radius-sm);
+  background: var(--kind-bg);
+  color: var(--kind-fg);
+  font-size: var(--text-xs);
   font-weight: var(--weight-regular);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }

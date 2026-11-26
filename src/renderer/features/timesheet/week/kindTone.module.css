@@ -1,0 +1,61 @@
+/*
+ * The colours of one kind of a day (logic/kindTones.ts), set as local
+ * variables on the element: --kind-bg (badge, tinted column, band), --kind-border,
+ * --kind-fg (text on --kind-bg) and --kind-dot (legend and menu dots). The
+ * elements that show a kind read these variables in their own CSS (badges,
+ * the tinted column of a whole day off, the collapsed week's band, the day
+ * panel's selected answer, the month panel's dots).
+ */
+.work {
+  --kind-bg: var(--color-kind-work-bg);
+  --kind-border: var(--color-kind-work-border);
+  --kind-fg: var(--color-kind-work-fg);
+  --kind-dot: transparent;
+}
+
+.vacation {
+  --kind-bg: var(--color-kind-vacation-bg);
+  --kind-border: var(--color-kind-vacation-border);
+  --kind-fg: var(--color-kind-vacation-fg);
+  --kind-dot: var(--color-kind-vacation-dot);
+}
+
+.flextime {
+  --kind-bg: var(--color-kind-flextime-bg);
+  --kind-border: var(--color-kind-flextime-border);
+  --kind-fg: var(--color-kind-flextime-fg);
+  --kind-dot: var(--color-kind-flextime-dot);
+}
+
+.health {
+  --kind-bg: var(--color-kind-health-bg);
+  --kind-border: var(--color-kind-health-border);
+  --kind-fg: var(--color-kind-health-fg);
+  --kind-dot: var(--color-kind-health-dot);
+}
+
+.other {
+  --kind-bg: var(--color-kind-other-bg);
+  --kind-border: var(--color-kind-other-border);
+  --kind-fg: var(--color-kind-other-fg);
+  --kind-dot: var(--color-kind-other-dot);
+}
+
+/* A collapsed week that is all public holidays: the holiday grey. */
+.holiday {
+  --kind-bg: var(--color-holiday-bg);
+  --kind-border: var(--color-holiday-border);
+  --kind-fg: var(--color-holiday-fg);
+  --kind-dot: transparent;
+}
+
+/* A small dot in the kind's colour (month panel, day menu). */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--kind-dot);
+  box-shadow: 0 0 0 1px var(--color-dot-ring);
+}

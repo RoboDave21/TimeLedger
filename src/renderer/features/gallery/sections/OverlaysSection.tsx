@@ -84,6 +84,9 @@ export function OverlaysSection() {
               { label: 'Edit', icon: Pencil, onSelect: () => toast.info('Edit') },
               { label: 'Copy', icon: Copy, shortcut: 'Ctrl+C', onSelect: () => toast.info('Copy') },
               { type: 'separator' },
+              { label: 'Vacation', dot: 'var(--color-kind-vacation-dot)', onSelect: () => undefined },
+              { label: 'Sick', dot: 'var(--color-kind-health-dot)', onSelect: () => undefined },
+              { type: 'separator' },
               { label: 'Delete', icon: Trash, tone: 'danger', onSelect: () => void askDelete() }
             ])
           }

@@ -118,6 +118,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | Text | `--color-text`, `--color-text-muted` (secondary), `--color-text-subtle` (captions, placeholders), `--color-text-disabled` |
 | Accent | `--color-accent` (+ `-hover`, `-pressed`), `--color-accent-contrast` (text on accent), `--color-accent-fg` (accent text/icons), `--color-accent-bg` (selected rows, active nav), `--color-accent-border`, `--color-focus` |
 | Semantic | `--color-{warning,danger,success,info,flextime}-{fg,bg,border,solid}`, `--color-holiday-{fg,bg,border}`, `--color-danger-solid-hover`, `--color-danger-contrast`, `--color-warning-contrast` (text on solid fills), `--color-dot-ring` |
+| Kinds of a day | `--color-kind-{vacation,flextime,health,other}-{bg,border,fg,mark,dot}` and `--color-kind-work-{bg,border,fg}`: bg = badge and the tint of a whole day off, fg = text on it (AA), mark = small fills (calendar squares), dot = legend and menu dots; vacation and flextime are aliases of the info / flextime tokens (see "Kinds of a day" below) |
 | Type | `--font-sans`, `--font-mono`; sizes `--text-xs` 11, `-sm` 12, `-base` 13, `-md` 14, `-lg` 16, `-xl` 20, `-2xl` 26; `--weight-regular/medium/semibold`; `--leading-tight/normal` |
 | Space | `--space-0-5` 2, `-1` 4, `-1-5` 6, `-2` 8, `-3` 12, `-4` 16, `-5` 20, `-6` 24, `-8` 32, `-10` 40, `-12` 48 |
 | Sizes | `--control-h-sm` 26, `--control-h-md` 30, `--icon-sm/md/lg`, `--sidebar-w`, `--sidebar-w-collapsed`, `--topbar-h`, `--content-max-w` 1760 (the content frame), `--scrollbar-size` 10 (the thin scrollbars; the content area keeps its room) |
@@ -138,28 +139,38 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 | `warning` (amber) | needs attention | changed after booking in SAP, broken clock times (never for hours not on a project) |
 | `danger` (red) | over-assigned, invalid, destructive, negative overtime | filled badge: more assigned than worked (only use of the fill); text: input error, minus overtime; Delete |
 | `success` (green) | complete, booked, positive balance | booked in SAP, +flextime, plus overtime (text colour) |
-| `info` (blue) | vacation | vacation days and balance |
-| `flextime` (violet) | flextime / time off in lieu | flextime days, flextime absence |
+| `info` (blue) | vacation | vacation days and balance (the vacation kind's colour, see below) |
+| `flextime` (violet) | flextime / time off in lieu | flextime balance; the colour of the flextime kinds (see below) |
 | `holiday` (quiet neutral) | holidays and weekends | calendar cells (backgrounds via `--color-holiday-bg`) |
 | `neutral` | no special meaning | counts, archived, everything else |
 
-**Kinds of a day** (timesheet; tones in `features/timesheet/logic/dayKinds.ts`,
-names in the dictionaries `days.<kind>` - German in brackets; the same everywhere: day badges, day panel,
-the dots of the month panel's Absence breakdown). A plain office day has no badge.
+**Kinds of a day** (timesheet; tones in `features/timesheet/logic/kindTones.ts`, names
+in `logic/dayKinds.ts` and the dictionaries `days.<kind>` - German in brackets). **The
+colour of a day says which account pays it:** blue the vacation account, violet the
+flextime account, rosé "health, no account". Kinds of work stay quiet grey (they change
+nothing about the hours). Time away is always a light fill with dark text; project and
+category colours are always strong dots and bars, so the two never mix up; the rosé is
+far from the over-assignment red (always a full red fill with white text). The same
+tone everywhere: day badges (week head, day panel subtitle), the tinted column of a
+whole day off and its name, the collapsed week's band and "2 days vacation" badge, the
+selected answer of "What was this day?", the dots of the month panel's Absence
+breakdown and of the day menu (kinds of work get no dot). Tokens `--color-kind-<tone>-*`;
+the timesheet sets them as local variables per element (`week/kindTone.module.css`). A
+plain office day has no badge.
 
-| Kind | Label | Tone |
+| Kind | Label | Tone (tokens) |
 | ---- | ----- | ---- |
 | `office` interval | Office (Büro) | (no badge) |
-| `homeoffice` interval | Home office (Homeoffice) | `neutral` |
-| `businessTrip` interval | Business trip (Dienstreise) | `neutral` |
-| `passiveTravel` interval | Passive travel time (Passive Reisezeit) | `neutral` |
-| `training` interval or whole day | Training (Schulung) | `neutral` |
-| `vacation` absence or interval | Vacation (Urlaub) | `info` |
-| `flextime` absence or interval | Flextime off (Zeitausgleich) | `flextime` |
+| `homeoffice` interval | Home office (Homeoffice) | `work` (quiet grey) |
+| `businessTrip` interval | Business trip (Dienstreise) | `work` |
+| `passiveTravel` interval | Passive travel time (Passive Reisezeit) | `work` |
+| `training` interval or whole day | Training (Schulung) - a whole day is work: its hours stay, its column is not tinted | `work` |
+| `vacation` absence or interval | Vacation (Urlaub) | `vacation` (blue = info) |
+| `flextime` absence or interval | Flextime off (Zeitausgleich) | `flextime` (violet) |
 | `shortTime` whole day | Short-time work (Kurzarbeit) - it costs flextime like a flextime day off, so it shares that tone and always carries its name | `flextime` |
-| `paidAbsence` interval | Doctor's visit (Arztbesuch) | `neutral` |
-| `sick` absence or interval | Sick (Krank) | `neutral` |
-| `otherPaid` absence (old data only) | Other absence (Sonstige Abwesenheit) | `neutral` |
+| `paidAbsence` interval | Doctor's visit (Arztbesuch) | `health` (rosé) |
+| `sick` absence or interval | Sick (Krank) | `health` (rosé) |
+| `otherPaid` absence (old data only) | Other absence (Sonstige Abwesenheit) | `other` (neutral grey) |
 
 Category colours come from the user's data (`Category.color`): only as small dots
 or thin bars (`CategoryDot`), never as backgrounds or text colour.
@@ -233,7 +244,7 @@ screens follow the same rules - consistency matters more than variety.
 | `ClockInput` | entering a clock time (`ClockMinutes`) | same as HoursInput | durations |
 | `Checkbox` | on/off inside forms and lists | `checked`, `onChange(bool)`, `label`, `indeterminate` | settings that apply at once (Switch) |
 | `Switch` | settings that apply immediately | `checked`, `onChange`, `label` | choices confirmed by a Save button |
-| `SegmentedControl` | 2-5 exclusive options, all visible; the track is exactly as wide as its options (never stretched) | `value`, `onChange`, `options` (`icon`, `iconOnly`), `more` (a last segment "More ▾" with a small menu of rare options; shows the chosen one's name), `aria-label` | navigation between sections (Tabs) |
+| `SegmentedControl` | 2-5 exclusive options, all visible; the track is exactly as wide as its options (never stretched) | `value`, `onChange`, `options` (`icon`, `iconOnly`), `more` (a last segment "More ▾" with a small menu of rare options; shows the chosen one's name), `selectedClassName` (a selected segment with a colour of its own), `aria-label` | navigation between sections (Tabs) |
 | `Tabs` | sections within one screen | `value`, `onChange`, `tabs` (`badge`), `idPrefix` | switching screens (sidebar) |
 | `Field` | label + one control + hint/error | `label`, `hint`, `error`, `optional`, `inline` | groups of controls (use a heading) |
 | `Combobox` | searchable picker in a popover | `getGroups(query)`, `getKey`, `renderItem`, `onSelect`, `trigger`, `footerAction` | projects (ProjectPicker does it) |
@@ -251,7 +262,7 @@ screens follow the same rules - consistency matters more than variety.
 | `StatTile` | KPI in a summary row | `label`, `value` (use HoursValue), `sub`, `tone`, `icon` | long lists of figures (Table) |
 | `Tooltip` | short hint on hover/focus | `content`, `shortcut`, `placement`, `describe` | essential info (not seen on touch/SR) |
 | `Popover` | small anchored panel | `open`, `onClose`, `anchor` (element or point), `placement`, `initialFocus` | forms with many fields (Modal/Drawer) |
-| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon`, `shortcut`, `tone: 'danger'`, `disabled`, `{ type: 'separator' }`; closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
+| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon` or `dot` (a CSS colour, e.g. a kind's `--color-kind-*-dot`), `shortcut`, `tone: 'danger'`, `disabled`, `{ type: 'separator' }`; closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
 | `Modal` | blocking dialog (footer buttons wrap when their labels are long) | `open`, `onClose`, `title`, `description`, `footer`, `size` sm/md/lg; mark first field `data-autofocus` | yes/no questions (`confirm`), side editing (Drawer) |
 | `Drawer` | side panel next to a list | `open`, `onClose`, `title`, `subtitle`, `footer`, `width`, `modal` (default false) | |
 | `confirm()` | yes/no question, returns `Promise<boolean>` | `title`, `message`, `confirmLabel`, `cancelLabel`, `tone: 'danger'` | when undo exists - prefer acting + toast with Undo |

@@ -2,8 +2,9 @@
  * One day in the header rows of an expanded week, five lines that sit on the
  * header rows (CSS subgrid) so they share their baselines with the row
  * labels: weekday and date; the day's worked hours as the one prominent
- * number (or the holiday name, or the name of a whole-day absence -
- * a part-day absence keeps the hours and shows its badge); its overtime; a mini split bar by project;
+ * number (or the holiday name, or the name of a whole-day absence in its
+ * kind's colour on the column's tint - a part-day absence keeps the hours and
+ * shows its badge); its overtime; a mini split bar by project;
  * badges for what the day is besides plain office work ("Home office",
  * "Vacation", ...). Small icons: a warning for broken clock times, a note,
  * and one quiet rule mark (logic/dayMark.ts): a cup when the break rule
@@ -28,6 +29,7 @@ import { holidayDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n
 import { cx, SplitBar, Tooltip } from '@renderer/ui'
 import { ABSENCE_KIND, absenceLabel, dayBadges } from '../logic/dayKinds'
 import { dayChoiceOf } from '../logic/dayChoice'
+import { wholeDayOffKind } from '../logic/kindTones'
 import { dayDetailLines, dayOvertimeHc, dayProblems } from '../logic/dayTexts'
 import { newInterval } from '../logic/intervals'
 import { dayMark } from '../logic/dayMark'
@@ -95,6 +97,8 @@ export function DayHeadCell(props: DayHeadCellProps) {
   // A whole-day absence is named where the hours would be (no badge twice).
   const choice = dayChoiceOf(entry)
   const wholeDay = choice !== 'worked' && d.workOnlyHc === 0 && !name ? choice : null
+  // A whole day off on a working day: its column is tinted, its name in the kind's colour.
+  const tinted = wholeDayOffKind(d, entry) !== null
   const badges = dayBadges(entry).filter((k) => !wholeDay || k !== ABSENCE_KIND[wholeDay])
   // One segment per project: its sub-positions add up into it.
   const perProject = new Map<string, number>()
@@ -172,7 +176,9 @@ export function DayHeadCell(props: DayHeadCellProps) {
             ) : name ? (
               <span className={cell.name}>{name}</span>
             ) : wholeDay ? (
-              <span className={cell.name}>{absenceLabel(lang, wholeDay)}</span>
+              <span className={cx(cell.name, tinted && cell.kindName)}>
+                {absenceLabel(lang, wholeDay)}
+              </span>
             ) : empty ? (
               <span className={cell.dash}>–</span>
             ) : null}
