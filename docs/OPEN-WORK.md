@@ -323,6 +323,31 @@ Problems found:
   the target already has a row, split weeks this month's days only). Owner chose
   9A, 10A, 11A (in the sketch chat): click the name + row menu + F2; this week's row only; merge.
 
+### 9. Change round 2026-11-26 b (owner tested 0.5.0, probably on the work PC)
+
+- **Q2 sketch** (running): booked state without a dot in every cell (a week label
+  "In SAP gebucht", aware before changing a booked week), the project label of a week
+  row (name + sub-position + PSP too long; a sub-position named by its number shows
+  the number twice), Whole week and Total about equally wide.
+- **Q1 SAP booking fixes** (diagnosed 2026-11-26, read-only): (a) a correction is
+  picked by timestamp in `dependentCorrections` (`createdAt >=`), so after a second
+  import with Replace (record A, correction C = -A, record B, C and B with the same
+  `createdAt`) taking back B also removes C and leaves A -> the month stays booked;
+  fix: a correction names the records it cancels (`corrects`), take-back shows other
+  records of the same period and offers "all of this period". (b) No guard against
+  re-importing the same period / document number; fix: recognise an earlier import
+  ("schon importiert"), on Replace remove that record instead of writing a
+  correction; a one-off repair of existing A + exact -A pairs. (c) SAP bookings
+  import: a trash icon at the end of each overview row instead of the separate
+  "Dateien" list. (d) Owner: the booking history list sorted by date descending,
+  the newest booking on top (imported old years are marked at the same moment, so
+  sort by the period, newest first, then by when it was marked).
+- **Q3** styled dropdowns everywhere (no native browser selects).
+- **Q4** build the chosen sketch variants.
+- Answered, the owner agreed to keep it (2026-11-26): a weekend with target but no
+  entries does not lower flextime (rule: a past working day without any time data
+  does not count, `noData`; shown dashed in "Das Jahr in Tagen").
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).

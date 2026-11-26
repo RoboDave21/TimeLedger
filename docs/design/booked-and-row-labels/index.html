@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skizze: „Gebucht“ ruhig zeigen, Projektnamen der Zeilen, Spaltenbreiten</title>
+<style>
+/*
+ * Static sketch only (not app code). Tokens copied from
+ * src/renderer/ui/styles/tokens.css (light + dark). Fictitious data only
+ * (names and receivers like src/shared/demo/).
+ */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #eef1f4;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #f6f7f9;
+  --color-surface-sunken: #e7ebef;
+  --color-other-month-hatch: rgba(25, 40, 55, 0.07);
+  --color-hover: rgba(25, 40, 55, 0.06);
+  --color-border: #d9dfe5;
+  --color-border-strong: #b9c2cc;
+  --color-text: #17202a;
+  --color-text-muted: #55616d;
+  --color-text-subtle: #616c78;
+  --color-text-disabled: #9aa4ae;
+  --color-accent: #0e6b60;
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: #0c6157;
+  --color-accent-bg: #e1f1ee;
+  --color-accent-border: #9fcfc6;
+  --color-focus: #0e6b60;
+  --color-warning-fg: #8a5100;
+  --color-warning-bg: #fdf2de;
+  --color-warning-border: #efcd8c;
+  --color-warning-solid: #d48700;
+  --color-danger-fg: #b0212b;
+  --color-danger-solid: #c62f39;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #1b6a39;
+  --color-success-bg: #e5f4ea;
+  --color-success-border: #a6d7b6;
+  --color-success-solid: #23804a;
+  --color-holiday-bg: #eceff2;
+  --color-dot-ring: rgba(0, 0, 0, 0.12);
+  --color-project-track: #e7ebef;
+  --color-kind-health-bg: #f8ebf3; --color-kind-health-border: #e3bcd5; --color-kind-health-fg: #932f6e;
+  --shadow-popover: 0 4px 16px rgba(15, 25, 35, 0.12), 0 1px 3px rgba(15, 25, 35, 0.08);
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+
+  /* sketch page around the screens - NOT part of the app */
+  --sk-bg: #dde2e7;
+  --sk-text: #1c2731;
+  --sk-muted: #44515d;
+  --sk-tag: #1c2731;
+  --sk-tag-text: #ffffff;
+  --sk-mark: rgba(214, 51, 108, .9);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f1317;
+  --color-surface: #171c21;
+  --color-surface-raised: #1d2329;
+  --color-surface-muted: #1b2026;
+  --color-surface-sunken: #0b0e11;
+  --color-other-month-hatch: rgba(220, 235, 250, 0.06);
+  --color-hover: rgba(220, 235, 250, 0.06);
+  --color-border: #2a3239;
+  --color-border-strong: #3d4751;
+  --color-text: #e3e8ed;
+  --color-text-muted: #a3aeb9;
+  --color-text-subtle: #8b97a3;
+  --color-text-disabled: #5b6670;
+  --color-accent: #3db5a2;
+  --color-accent-contrast: #04201c;
+  --color-accent-fg: #5fcdb9;
+  --color-accent-bg: #15302c;
+  --color-accent-border: #2a5d55;
+  --color-focus: #5fcdb9;
+  --color-warning-fg: #f0b45c;
+  --color-warning-bg: #2d2313;
+  --color-warning-border: #5d4521;
+  --color-warning-solid: #e09b30;
+  --color-danger-fg: #f2868c;
+  --color-danger-solid: #c4404a;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #72cf93;
+  --color-success-bg: #13291c;
+  --color-success-border: #285a3a;
+  --color-success-solid: #3aa763;
+  --color-holiday-bg: #1e242a;
+  --color-dot-ring: rgba(255, 255, 255, 0.22);
+  --color-project-track: #262d34;
+  --color-kind-health-bg: #2b1826; --color-kind-health-border: #5c3452; --color-kind-health-fg: #eea6d2;
+  --shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  --sk-bg: #080b0e;
+  --sk-text: #dfe6ec;
+  --sk-muted: #a6b1bb;
+  --sk-tag: #dfe6ec;
+  --sk-tag-text: #0b0f13;
+  --sk-mark: rgba(240, 110, 160, .95);
+}
+[data-theme] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface)); }
+[data-theme='dark'] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface)); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(--sk-bg); }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-muted); }
+
+/* ---------------- sketch page ---------------- */
+.page { max-width: 1340px; margin: 0 auto; padding: 28px 30px 80px; }
+.page h1 { font-size: 25px; margin: 0 0 6px; }
+.intro { color: var(--sk-muted); max-width: 920px; margin: 0 0 8px; font-size: 14px; }
+.part { margin-top: 56px; padding-top: 20px; border-top: 2px solid var(--sk-text); }
+.part > h2 { font-size: 22px; margin: 0 0 4px; }
+.sec { margin-top: 40px; }
+.sec > h3 { font-size: 17px; margin: 0 0 4px; }
+.cap { font-size: 14px; color: var(--sk-muted); margin: 0 0 12px; max-width: 1000px; }
+.cap b { color: var(--sk-text); }
+.why { margin: 10px 0 0; padding-left: 18px; color: var(--sk-muted); max-width: 1060px; font-size: 13.5px; }
+.why li { margin: 3px 0; }
+.why b { color: var(--sk-text); }
+.tag { display: inline-block; background: var(--sk-tag); color: var(--sk-tag-text); font-size: 10px; font-weight: 700;
+  letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; vertical-align: 2px; margin-left: 8px; text-transform: uppercase; }
+.rec { outline: 2px dashed var(--sk-text); outline-offset: 5px; border-radius: 8px; }
+.vlabel { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: var(--sk-text); }
+.vlabel span { font-weight: 400; color: var(--sk-muted); font-size: 13.5px; }
+.small-cap { font-size: 12px; color: var(--sk-muted); margin: 0 0 6px; font-weight: 600; }
+.toggle { position: fixed; top: 12px; right: 16px; z-index: 50; display: flex; gap: 2px; padding: 2px;
+  background: var(--color-surface-sunken); border-radius: 6px; box-shadow: var(--shadow-popover); }
+.toggle button { font: 500 12px var(--font-sans); border: 0; background: none; color: var(--color-text-muted);
+  padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+.toggle button.on { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.stage { background: var(--color-bg); color: var(--color-text); padding: 20px; border-radius: 8px; border: 1px solid var(--color-border); overflow-x: auto; }
+.stage + .stage { margin-top: 18px; }
+.cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.note-pin { color: var(--sk-mark); font-weight: 700; font-size: 12px; }
+.rating { border-collapse: collapse; font-size: 13.5px; margin-top: 14px; background: var(--color-surface); color: var(--color-text); border-radius: 8px; overflow: hidden; }
+.rating th, .rating td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.rating th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.rating td.good { color: var(--color-success-fg); font-weight: 600; white-space: nowrap; }
+.rating td.mid { color: var(--color-warning-fg); font-weight: 600; white-space: nowrap; }
+.rating td.bad { color: var(--color-danger-fg); font-weight: 600; white-space: nowrap; }
+.decide { margin-top: 14px; font-size: 15px; }
+.decide ol { padding-left: 22px; }
+.decide li { margin: 12px 0; max-width: 1060px; }
+.decide .opt { display: block; color: var(--sk-muted); font-size: 14px; margin-left: 2px; }
+.decide .opt b { color: var(--sk-text); }
+
+/* ---------------- app basics ---------------- */
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1px var(--color-dot-ring); }
+.kb { display: inline-block; height: 16px; line-height: 14px; padding: 0 4px; border-radius: 4px; border: 1px solid; font-size: 11px; white-space: nowrap; }
+.f-health { background: var(--color-kind-health-bg); border-color: var(--color-kind-health-border); color: var(--color-kind-health-fg); }
+.over { display: inline-flex; align-items: center; gap: 3px; background: var(--color-danger-solid); color: var(--color-danger-contrast);
+  font-size: 11px; font-weight: 500; padding: 2px 4px; border-radius: 4px; line-height: 1.2; text-align: right; }
+.over svg { flex: none; }
+.ic { display: inline-flex; flex: none; }
+.ic svg { display: block; }
+
+/* the booked-state label (NEW): text with an icon, no box */
+.st { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.st.booked { color: var(--color-success-fg); }
+.st.partial { color: var(--color-text-muted); }
+.st.partial .ic { color: var(--color-success-fg); }
+.st.changed { color: var(--color-warning-fg); }
+.st .more { font-weight: 400; color: var(--color-text-muted); }
+.st.changed .more { color: var(--color-warning-fg); }
+.st.speak { background: var(--color-success-bg); border-radius: 4px; padding: 1px 7px 1px 5px; margin-left: -5px; }
+.st.speak .more { color: var(--color-success-fg); }
+
+/* ---------------- week card (Timesheet) ---------------- */
+.wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; position: relative; }
+.wk + .wk, .wl + .wl, .wl + .wk, .wk + .wl { margin-top: 8px; }
+.wk.edge-booked::before, .wk.edge-changed::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; z-index: 2; background: var(--color-success-solid); }
+.wk.edge-changed::before { background: var(--color-warning-solid); }
+.wk-h { display: flex; align-items: center; gap: 10px; padding: 0 12px; height: 40px; border-bottom: 1px solid var(--color-border); }
+.wk-h .chev { color: var(--color-text-muted); font-size: 11px; width: 12px; }
+.wk-h .kw { font-weight: 600; }
+.wk-h .rg { color: var(--color-text-muted); }
+.wk-h .tw { color: var(--color-accent-fg); font-weight: 500; font-size: 12px; }
+.wk-h .sp { flex: 1; }
+.wk-h .menu-dots { color: var(--color-text-muted); letter-spacing: 1px; }
+.wg { display: grid; }
+.wg > div { min-width: 0; border-left: 1px solid var(--color-border); position: relative; }
+.wg > .lab { border-left: 0; }
+.hd { background: var(--color-surface-readonly); padding: 6px 8px 6px; display: grid;
+  grid-template-rows: 17px 21px 15px 12px 20px; align-items: baseline; text-align: right; border-bottom: 1px solid var(--color-border); }
+.hd.lab { color: var(--color-text-muted); font-size: 12px; padding-right: 10px; }
+.hd .l1 { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; }
+.hd .l1 .tick { color: var(--color-success-fg); margin-left: 3px; display: inline-flex; vertical-align: -1px; }
+.hd .l2 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.hd .l3 { font-size: 11px; }
+.hd .l4 { align-self: center; }
+.hd .l5 { display: flex; gap: 2px; justify-content: flex-end; align-self: center; overflow: hidden; height: 17px; }
+.hd .wh { font-size: 11px; color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; line-height: 1.15; white-space: normal; }
+.hd .wh small { display: block; font-size: 10.5px; text-decoration: none; color: var(--color-text-subtle); }
+.mb { height: 5px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.mb i { display: block; height: 100%; }
+.pr { min-height: 30px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums; }
+.pr.lab { justify-content: flex-start; padding-left: 12px; padding-right: 8px; white-space: nowrap; overflow: hidden; }
+.pr.tot { background: var(--color-surface-readonly); color: var(--color-text-muted); border-left: 1px solid var(--color-border-strong) !important; }
+.pr.head { min-height: 24px; background: var(--color-surface); }
+.pr.head.tot { background: var(--color-surface-readonly); }
+.rest { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.rest.lab { font-style: italic; }
+.addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
+.c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
+.c-oth .l2 { color: var(--color-text-muted); }
+.c-today { background: color-mix(in srgb, var(--color-accent-bg) 60%, transparent) !important; }
+.hd.c-today { background: color-mix(in srgb, var(--color-accent-bg) 70%, var(--color-surface-readonly)) !important; }
+.cell-focus { box-shadow: inset 0 0 0 2px var(--color-focus); border-radius: 3px; }
+/* cell marks */
+.mk { position: absolute; bottom: 4px; left: 4px; width: 5px; height: 5px; border-radius: 50%; }
+.mk.b { background: var(--color-success-solid); opacity: .7; }
+.mk.chg { background: var(--color-warning-solid); width: 6px; height: 6px; }
+.mk.open { border: 1.4px solid var(--color-text-subtle); width: 6px; height: 6px; }
+.callout { position: absolute; font: 700 11px var(--font-sans); color: var(--sk-mark); white-space: nowrap; z-index: 3; pointer-events: none; }
+
+/* project label (today, as ProjectRow) */
+.pl { container-type: inline-size; display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; overflow: hidden; color: var(--color-text); }
+.pl .pn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pl .pn.unnamed { color: var(--color-text-muted); }
+.pl .sn { flex: 0 0 auto; max-width: 50%; margin-left: -2px; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-muted); }
+.pl .cd { flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-subtle); font-size: 11px; font-variant-numeric: tabular-nums; }
+@container (max-width: 180px) { .pl .cd { display: none; } }
+/* NEW label, variant A: name left, receiver right (own slot, never cut, ending stressed) */
+.pa { container-type: inline-size; display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; overflow: hidden; color: var(--color-text); }
+.pa .nm { flex: 1 1 auto; min-width: 0; display: flex; gap: 4px; overflow: hidden; }
+.pa .nm .pn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pa .nm .pn.unnamed { color: var(--color-text-muted); }
+.pa .nm .sn { flex: 0 1 auto; min-width: 3em; max-width: 50%; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-muted); }
+.rcv { flex: 0 0 auto; margin-left: auto; padding-left: 6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-text-subtle); white-space: nowrap; }
+.rcv .end { color: var(--color-text); }
+.rcv .base { color: var(--color-text-subtle); }
+@container (max-width: 250px) { .pa .rcv.sub .base, .pb .rcv.sub .base { display: none; } }
+/* NEW label, variant B: name, then receiver right after (never cut), no sub-position name */
+.pb { container-type: inline-size; display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; overflow: hidden; color: var(--color-text); }
+.pb .pn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pb .pn.unnamed { color: var(--color-text-muted); }
+.pb .rcv { margin-left: 0; padding-left: 0; }
+/* variant C: grouped */
+.pc-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; width: 100%; overflow: hidden; font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.pc-head .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-text); }
+.pc-head .rcv { margin-left: 0; padding-left: 0; font-weight: 400; }
+.pc-sub { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; overflow: hidden; padding-left: 14px; }
+.pc-sub .sn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------------- collapsed week line ---------------- */
+.wl { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; height: 42px;
+  display: grid; grid-template-columns: 12px 46px 168px minmax(0, 1fr) var(--stw, 124px) 62px 50px 40px; gap: 10px; align-items: center; padding: 0 14px; }
+.wl.nostate { grid-template-columns: 12px 46px 168px minmax(0, 1fr) 62px 50px 40px; }
+.wl .chev { color: var(--color-text-muted); font-size: 11px; }
+.wl .kw { font-weight: 600; }
+.wl .rg { color: var(--color-text-muted); white-space: nowrap; }
+.wl .rg .tw { color: var(--color-accent-fg); font-weight: 500; font-size: 12px; margin-left: 6px; }
+.wl .bararea { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wl .sb { flex: 1; height: 6px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.wl .sb i { display: block; height: 100%; }
+.wl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wl .n small { color: var(--color-text-muted); font-size: 11px; }
+.wl .none { color: var(--color-text-muted); grid-column: 4 / -1; text-align: right; font-size: 12px; }
+.wl.edge-booked { box-shadow: inset 3px 0 0 var(--color-success-solid); }
+.wl.edge-changed { box-shadow: inset 3px 0 0 var(--color-warning-solid); }
+.wl.edge-partial { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--color-success-solid) 45%, transparent); }
+
+/* ---------------- tooltips, toast, banner, year strip, footer ---------------- */
+.tt { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px; box-shadow: var(--shadow-popover);
+  padding: 8px 10px; font-size: 12px; color: var(--color-text); max-width: 340px; }
+.tt .tl { color: var(--color-text-muted); }
+.tt .row { display: flex; gap: 12px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.tt .row .k { color: var(--color-text-muted); }
+.tt b { font-weight: 600; }
+.toast { display: inline-flex; align-items: center; gap: 12px; background: var(--color-surface-raised); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); padding: 8px 10px 8px 12px; font-size: 13px; }
+.toast .act { color: var(--color-accent-fg); font-weight: 600; }
+.note-line { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 12.5px; background: var(--color-success-bg); color: var(--color-success-fg);
+  border-bottom: 1px solid var(--color-success-border); }
+.dlg { width: 420px; background: var(--color-surface-raised); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); }
+.dlg .t { font-weight: 600; font-size: 15px; padding: 14px 16px 4px; }
+.dlg .m { padding: 0 16px 12px; color: var(--color-text-muted); }
+.dlg .f { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--color-border); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px;
+  border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 500 12px var(--font-sans); color: var(--color-text); white-space: nowrap; }
+.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); font-weight: 600; }
+.ys { display: flex; align-items: center; gap: 4px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 6px 10px; }
+.ys .m { padding: 3px 10px; border-radius: 6px; color: var(--color-text-muted); font-size: 12.5px; display: inline-flex; gap: 4px; align-items: center; }
+.ys .m.on { background: var(--color-accent-bg); color: var(--color-accent-fg); font-weight: 600; box-shadow: inset 0 0 0 1px var(--color-accent-border); }
+.ys .m .d { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .8; }
+.mp { width: 286px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 14px; color: var(--color-text); }
+.mp .fl { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; min-height: 21px; }
+.mp .fl .k { color: var(--color-text-muted); }
+.mp .chg { color: var(--color-warning-fg); font-size: 12px; display: flex; gap: 5px; align-items: center; margin-top: 4px; }
+.mp .chg u { text-decoration: underline dotted; text-underline-offset: 2px; }
+.mp .new { outline: 2px dashed var(--sk-mark); outline-offset: 3px; border-radius: 3px; }
+.cut-r { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+.wtab { border-collapse: collapse; font-size: 13.5px; background: var(--color-surface); color: var(--color-text); }
+.wtab th, .wtab td { padding: 7px 14px; border-bottom: 1px solid var(--color-border); text-align: right; font-variant-numeric: tabular-nums; }
+.wtab th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.wtab td:first-child, .wtab th:first-child { text-align: left; }
+.wtab .grp td { background: var(--color-surface-readonly); font-weight: 600; font-size: 12px; color: var(--color-text-muted); text-align: left; }
+.wtab .gain { color: var(--color-success-fg); }
+.wtab .same { color: var(--color-text-subtle); }
+.zoom75 { zoom: .75; }
+</style>
+</head>
+<body>
+<div class="toggle" role="group" aria-label="Thema">
+  <button data-t="light" class="on">Hell</button><button data-t="dark">Dunkel</button>
+</div>
+
+<div class="page">
+  <h1>Skizze: „Gebucht“ ruhig zeigen · Projektnamen der Zeilen · Spaltenbreiten</h1>
+  <p class="intro">Drei Teile, jeweils mit Varianten und einer Empfehlung (gestrichelt umrandet). Alle Daten sind erfunden.
+    Die Wochen sind so breit gezeichnet wie in der App bei einem 1280 px breiten Fenster (Namensspalte 196 px, Tage 75 px).
+    Oben rechts kannst du zwischen Hell und Dunkel umschalten. Ganz unten: <b>Was du entscheiden musst</b>.</p>
+
+  <!-- =================================================================== -->
+  <section class="part">
+    <h2>Teil 1 – „In SAP gebucht“ ruhig zeigen</h2>
+    <p class="cap">Heute hat jede gebuchte Zelle einen kleinen grünen Punkt. Das ist unruhig, und die Woche selbst sagt nicht, dass sie gebucht ist.
+      Die Idee für alle Varianten: <b>Die Woche sagt ihren Zustand mit einem Wort. Eine Zelle meldet sich nur, wenn sie davon abweicht.</b></p>
+
+    <div class="sec">
+      <h3>So ist es heute</h3>
+      <p class="cap">KW 45 ist ganz gebucht: zehn Punkte, aber kein Wort. Zugeklappt sieht man gar nichts.</p>
+      <div class="stage" id="p1-today"></div>
+    </div>
+
+    <div class="sec">
+      <h3>Die vier Zustände einer Woche</h3>
+      <p class="cap">Ein kurzes Wort mit Zeichen, ohne Kasten. Grün heißt in der App schon „gebucht“, Amber „nach dem Buchen geändert“ – das bleibt so.
+        <b>Nicht gebucht zeigt nichts</b>: Das ist der Normalfall einer neuen Woche und braucht kein Etikett.</p>
+      <div class="stage" id="p1-states"></div>
+    </div>
+
+    <div class="sec">
+      <h3>1.1 Wo steht der Zustand? <span class="tag">3 Ideen</span></h3>
+      <div class="rec" style="margin-top:14px">
+        <div class="stage">
+          <p class="vlabel">A – Etikett in der Wochenzeile und im Wochenkopf <span>· Empfehlung</span></p>
+          <p class="cap" style="color:var(--color-text-muted)">Zugeklappt hat das Etikett einen festen Platz zwischen Balken und Zahlen, damit alle Etiketten untereinander stehen.
+            Aufgeklappt steht es gleich hinter dem Datum, also genau da, wo man beim Aufklappen hinschaut.</p>
+          <div id="p1-a-lines"></div>
+          <div style="height:14px"></div>
+          <div id="p1-a-open"></div>
+          <div class="cols" style="margin-top:14px" id="p1-a-tips"></div>
+        </div>
+      </div>
+      <div class="stage" style="margin-top:26px">
+        <p class="vlabel">B – Haken an den Tagen <span>· statt eines Etiketts</span></p>
+        <p class="cap" style="color:var(--color-text-muted)">Jeder gebuchte Tag bekommt einen kleinen Haken neben dem Datum, „Ganze Woche“ auch. Fünf bis sechs Zeichen statt zehn Punkten –
+          und der Haken steht direkt über der Spalte, in die man tippt. Zugeklappt nur ein Zeichen, das Wort steht im Tooltip.</p>
+        <div id="p1-b"></div>
+      </div>
+      <div class="stage" style="margin-top:18px">
+        <p class="vlabel">C – Farbiger Rand der Woche <span>· am ruhigsten, aber am wenigsten deutlich</span></p>
+        <p class="cap" style="color:var(--color-text-muted)">Eine gebuchte Woche hat links einen schmalen grünen Rand (geändert: amber, teilweise: blasser), dazu nur das Zeichen ohne Wort.
+          Man erkennt gebuchte Wochen schnell in der Liste – muss aber wissen, was der Rand bedeutet.</p>
+        <div id="p1-c"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>1.2 Was zeigen die Zellen noch?</h3>
+      <p class="cap">In einer gebuchten Woche haben die Zellen <b>keinen Punkt mehr</b>. Nur zwei Ausnahmen melden sich, beide nur dort, wo wirklich etwas anders ist:</p>
+      <ul class="why">
+        <li><b>Amber gefüllter Punkt</b> – diese Zelle wurde nach dem Buchen geändert (Tooltip „Gebucht 5,25 h, jetzt 4,25 h“). Gibt es heute schon.</li>
+        <li><b>Leerer Ring</b> – in einer gebuchten oder teilweise gebuchten Woche ist diese Zelle <b>noch nicht gebucht</b> (Tooltip „Noch nicht in SAP gebucht“).
+          In einer ungebuchten Woche gibt es keine Ringe – dort ist ja alles offen.</li>
+      </ul>
+      <p class="cap" style="margin-top:12px">Das sieht man oben schon: KW 46 (geändert) und KW 47 (teilweise). So zeigt jede Woche höchstens ein paar Zeichen,
+        meistens gar keins.</p>
+    </div>
+
+    <div class="sec">
+      <h3>1.3 Wenn du in einer gebuchten Woche etwas änderst</h3>
+      <p class="cap">Du sollst es merken, <b>bevor</b> du etwas änderst – aber nicht aufgehalten werden, wenn du es wirklich willst. Drei Wege:</p>
+      <div class="rec" style="margin-top:14px">
+        <div class="stage">
+          <p class="vlabel">A – Das Etikett spricht <span>· Empfehlung</span></p>
+          <p class="cap" style="color:var(--color-text-muted)">① In Ruhe: „In SAP gebucht“. ② Sobald eine Zelle dieser Woche den Fokus hat, sagt dasselbe Etikett an derselben Stelle mehr
+            (nichts springt, keine neue Zeile). ③ Nach der ersten Änderung wird es amber, die Zelle bekommt ihren amber Punkt, und ein kurzer Hinweis unten bietet Rückgängig an.</p>
+          <div id="p1-speak"></div>
+        </div>
+      </div>
+      <div class="stage" style="margin-top:26px">
+        <p class="vlabel">B – Hinweiszeile unter dem Kopf</p>
+        <p class="cap" style="color:var(--color-text-muted)">Beim Betreten einer gebuchten Woche erscheint unter dem Kopf eine grüne Zeile. Deutlicher – aber die Tabelle rutscht dabei um eine Zeile nach unten,
+          genau in dem Moment, in dem du klickst.</p>
+        <div id="p1-line"></div>
+      </div>
+      <div class="stage" style="margin-top:18px">
+        <p class="vlabel">C – Nachfrage bei der ersten Änderung</p>
+        <p class="cap" style="color:var(--color-text-muted)">Die erste Änderung in einer gebuchten Woche fragt einmal nach (je Woche und Sitzung). Am sichersten, aber du musst jedes Mal klicken.</p>
+        <div class="cols" id="p1-ask"></div>
+      </div>
+      <table class="rating">
+        <tr><th>Weg</th><th>Merkst du es vorher?</th><th>Wie sehr stört es, wenn du wirklich ändern willst?</th><th>Bemerkung</th></tr>
+        <tr><td><b>A</b> Etikett spricht</td><td class="good">ja, beim Klick in die Woche</td><td class="good">gar nicht – kein Klick, nichts verschiebt sich</td><td>Danach amber + Rückgängig: du siehst sofort, was du ausgelöst hast.</td></tr>
+        <tr><td><b>B</b> Hinweiszeile</td><td class="good">ja, deutlich</td><td class="mid">etwas – die Tabelle springt beim ersten Klick</td><td>Deutlicher als A, aber unruhig.</td></tr>
+        <tr><td><b>C</b> Nachfrage</td><td class="good">ja, sicher</td><td class="bad">nervt – ein Klick mehr, jedes Mal</td><td>Passt nicht zu „nichts blockiert“; Rückgängig gibt es ohnehin.</td></tr>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3>1.4 Und der Monat?</h3>
+      <p class="cap">Der Monat zeigt seinen Zustand schon: Haken oder Punkt in der Jahresleiste, „121 h von 162,7 h gebucht“ unten im Monatsbereich.
+        Neu wäre nur eins, das wirklich hilft: <b>Die Fußzeile nennt die Woche, die nach dem Buchen geändert wurde</b> – ein Klick klappt sie auf.
+        Alles andere bleibt, wie es ist.</p>
+      <div class="stage">
+        <div class="cols">
+          <div>
+            <p class="small-cap">Jahresleiste – bleibt wie heute</p>
+            <div class="ys"><span class="m">Aug <span class="ic">✓</span></span><span class="m">Sep <span class="ic">✓</span></span><span class="m">Okt <span class="ic">✓</span></span><span class="m on">Nov <span class="d"></span></span><span class="m">Dez</span></div>
+          </div>
+          <div>
+            <p class="small-cap">Monatsbereich, Fußzeile – neu: die geänderte Woche</p>
+            <div class="mp">
+              <div class="fl"><span class="k">Auf Projekten</span><b>158,4</b></div>
+              <div class="fl"><span class="k">Rest, Kostenstelle</span><span>4,3</span></div>
+              <div class="fl" style="border-top:1px solid var(--color-border);margin-top:6px;padding-top:6px"><span class="k">121 h von 158,4 h gebucht</span><span></span></div>
+              <div class="chg new"><span class="ic" id="mp-alert"></span><span>Nach dem Buchen geändert: <u>KW 46</u></span></div>
+              <div style="margin-top:10px"><span class="btn primary">November buchen</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <section class="part">
+    <h2>Teil 2 – Der Projektname einer Zeile</h2>
+    <p class="cap">Heute: Farbpunkt, Name, dann „· Unterposition“, dann die volle Nummer. Bei einem langen Namen mit Unterposition ist die Nummer weg,
+      und bei einer Unterposition, die beim Import nur ihre Nummer als Namen bekommen hat (z. B. „.3.00.05“), steht dieselbe Nummer zweimal da.
+      Unten immer dieselben sechs Zeilen, links in der breiten Namensspalte (400 px, dein großer Bildschirm), rechts in der schmalen (196 px, Fenster mit 1280 oder 1024 px).</p>
+
+    <div class="sec">
+      <h3>So ist es heute</h3>
+      <div class="stage"><div class="cols" id="p2-today"></div></div>
+      <ul class="why">
+        <li><b>Zeile 3:</b> „Hall 7 Extension · .3.00.05 AF100800.3.00.05“ – die Nummer zweimal.</li>
+        <li><b>Zeilen 2 und 4, schmal:</b> die Nummer verschwindet ganz, und man sieht nur noch „Coolin… · Plant de…“.</li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <h3>2.1 Varianten <span class="tag">immer eine Zeile pro Projekt</span></h3>
+      <div class="rec" style="margin-top:14px">
+        <div class="stage">
+          <p class="vlabel">A – Name links, Nummer rechts in eigener Spalte <span>· Empfehlung</span></p>
+          <p class="cap" style="color:var(--color-text-muted)">Die Nummer steht rechtsbündig am Ende der Namensspalte – alle Nummern stehen untereinander wie in einer Liste und werden
+            <b>nie abgeschnitten</b>; gekürzt wird zuerst der Name. Der Teil der Unterposition (die Endung) ist betont, die Projektnummer leiser.
+            Der Name der Unterposition erscheint <b>nur, wenn er mehr sagt als die Nummer</b> – eine Unterposition, die nur ihre Nummer als Namen hat, zeigt sie also einmal.
+            In der schmalen Spalte zeigt eine Unterposition nur ihre Endung („.3.00.07“) – die Projektnummer steht im Tooltip und beim Projekt tauschen.</p>
+          <div class="cols" id="p2-a"></div>
+          <div class="cols" style="margin-top:14px" id="p2-a-tip"></div>
+        </div>
+      </div>
+      <div class="stage" style="margin-top:26px">
+        <p class="vlabel">B – Name und Nummer, die Unterposition nur über ihre Endung <span>· deine Idee</span></p>
+        <p class="cap" style="color:var(--color-text-muted)">Die Zeile zeigt nur Projektname und Nummer. Die Unterpositionen unterscheiden sich an der betonten Endung.
+          Ihren Namen („Plant design“) sieht man beim Zeigen (Tooltip), beim Hinzufügen und beim Projekt tauschen. Am kürzesten – aber du musst die Endungen kennen.</p>
+        <div class="cols" id="p2-b"></div>
+      </div>
+      <div class="stage" style="margin-top:18px">
+        <p class="vlabel">C – Unterpositionen unter ihrem Projekt gruppiert</p>
+        <p class="cap" style="color:var(--color-text-muted)">Ein Projekt mit Unterpositionen bekommt eine kleine Kopfzeile (Name und Projektnummer), darunter eingerückt die Unterpositionen
+          mit Name und Endung. Sehr aufgeräumt – kostet aber <b>24 px Höhe pro Projekt mit Unterpositionen</b> (hier 3 Projekte = 72 px, fast drei Zeilen),
+          und die Zeilen eines Projekts müssen zusammenbleiben, auch wenn eine andere Zeile mehr Stunden hat.</p>
+        <div class="cols" id="p2-c"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <section class="part">
+    <h2>Teil 3 – „Ganze Woche“ und „Summe“ gleich breit</h2>
+    <p class="cap">Gemessen in der App (Demodaten, Wochenende aus): Bei 1280 und 1024 px sind beide Spalten schon fast gleich breit.
+      Der Unterschied, den du siehst, entsteht auf deinem großen Bildschirm: Dort wird „Ganze Woche“ so breit wie ein Tag (160 px), die Summe bleibt bei 76 px.</p>
+    <div class="stage">
+      <table class="wtab">
+        <tr><th>Fenster</th><th>Namensspalte</th><th>Tag</th><th>Ganze Woche</th><th>Summe</th><th>Tag (Vorschlag)</th><th>Ganze Woche (Vorschlag)</th><th>Summe (Vorschlag)</th></tr>
+        <tr><td>2560 px (dein Bildschirm, maximiert)</td><td>400</td><td>160</td><td>160</td><td>76</td><td class="gain">169 (+9)</td><td>96</td><td>96</td></tr>
+        <tr><td>1920 px</td><td>400</td><td>147</td><td>147</td><td>76</td><td class="gain">153 (+6)</td><td>96</td><td>96</td></tr>
+        <tr><td>1280 px</td><td>196</td><td>75</td><td>75</td><td>76</td><td class="same">75</td><td>76</td><td>76</td></tr>
+        <tr><td>1024 px</td><td>196</td><td>80</td><td>80</td><td>76</td><td class="same">79</td><td>79</td><td>79</td></tr>
+      </table>
+    </div>
+    <p class="cap" style="margin-top:12px"><b>Vorschlag (eine Regel):</b> „Ganze Woche“ und „Summe“ sind immer gleich breit – so breit wie ein Tag, aber höchstens 96 px und mindestens 76 px.
+      Was frei wird, bekommen die Tage. Bei 96 px passt „Ganze Woche“ in eine Zeile, und das Badge „0,5 zu viel“ in der Summe bricht nicht mehr um.</p>
+
+    <div class="sec">
+      <h3>Großer Bildschirm (2560 px, verkleinert dargestellt)</h3>
+      <p class="cap">Geteilte Woche KW 40 (28. Sep – 2. Okt) im Oktober; an einem Tag und in der Woche ist 0,5 h zu viel zugewiesen (Badge im Tag und in der Summe).</p>
+      <div class="stage">
+        <p class="small-cap">Heute</p>
+        <div class="zoom75" id="p3-wide-today"></div>
+        <p class="small-cap" style="margin-top:18px">Vorschlag</p>
+        <div class="rec zoom75" id="p3-wide-new"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>1280 px und 1024 px</h3>
+      <p class="cap">Hier ändert sich fast nichts – die Spalten sind schon gleich breit. „Ganze Woche“ bleibt zweizeilig, das Badge bricht wie heute um.</p>
+      <div class="stage">
+        <p class="small-cap">1280 px (Vorschlag = heute)</p>
+        <div id="p3-1280"></div>
+        <p class="small-cap" style="margin-top:18px">1024 px (Vorschlag: Tage 79, Ganze Woche 79, Summe 79)</p>
+        <div id="p3-1024"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <section class="part">
+    <h2>Was du entscheiden musst</h2>
+    <p class="cap">Antworte einfach z. B. „1A, 2A, 3A, 4A, 5A, 6A, 7A“. Die Empfehlung steht jeweils zuerst.</p>
+    <div class="decide">
+      <ol>
+        <li><b>Wo steht, dass eine Woche gebucht ist?</b>
+          <span class="opt"><b>A</b> – Etikett „Gebucht“ / „Teilweise gebucht“ / „Geändert“ in der zugeklappten Zeile, „In SAP gebucht“ im Wochenkopf (Empfehlung)</span>
+          <span class="opt"><b>B</b> – kleine Haken an den gebuchten Tagen im Wochenkopf</span>
+          <span class="opt"><b>C</b> – schmaler farbiger Rand links an der Woche, nur ein Zeichen</span></li>
+        <li><b>Was zeigen die Zellen?</b>
+          <span class="opt"><b>A</b> – keine grünen Punkte mehr; nur amber = nach dem Buchen geändert und ein leerer Ring = in einer gebuchten Woche noch nicht gebucht (Empfehlung)</span>
+          <span class="opt"><b>B</b> – nur amber; was noch nicht gebucht ist, steht nur im Tooltip des Etiketts</span>
+          <span class="opt"><b>C</b> – grüne Punkte wie heute, zusätzlich das Etikett</span></li>
+        <li><b>Wie merkst du, dass du eine gebuchte Woche änderst?</b>
+          <span class="opt"><b>A</b> – das Etikett sagt beim Klick in die Woche mehr; nach der Änderung wird es amber, mit Rückgängig im Hinweis (Empfehlung)</span>
+          <span class="opt"><b>B</b> – grüne Hinweiszeile unter dem Kopf beim Klick in die Woche</span>
+          <span class="opt"><b>C</b> – einmalige Nachfrage bei der ersten Änderung</span></li>
+        <li><b>Monat:</b>
+          <span class="opt"><b>A</b> – Fußzeile des Monatsbereichs nennt die nach dem Buchen geänderte(n) Woche(n), Klick klappt sie auf; sonst alles wie heute (Empfehlung)</span>
+          <span class="opt"><b>B</b> – alles wie heute</span></li>
+        <li><b>Projektname einer Zeile:</b>
+          <span class="opt"><b>A</b> – Name links, Nummer rechts in eigener Spalte (nie abgeschnitten, Endung betont); Name der Unterposition nur, wenn er mehr sagt als die Nummer (Empfehlung)</span>
+          <span class="opt"><b>B</b> – nur Name und Nummer; Unterposition nur über ihre Endung, ihr Name im Tooltip</span>
+          <span class="opt"><b>C</b> – Unterpositionen gruppiert unter einer Kopfzeile des Projekts (+24 px je Projekt)</span></li>
+        <li><b>Schmale Namensspalte (Fenster 1280 / 1024 px):</b>
+          <span class="opt"><b>A</b> – der Name wird zuerst gekürzt, eine Unterposition zeigt nur ihre Endung, die Nummer bleibt immer sichtbar (Empfehlung)</span>
+          <span class="opt"><b>B</b> – wie heute: die Nummer verschwindet zuerst, der Name bleibt länger lesbar</span></li>
+        <li><b>„Ganze Woche“ und „Summe“:</b>
+          <span class="opt"><b>A</b> – immer gleich breit: wie ein Tag, höchstens 96 px, mindestens 76 px; die Tage bekommen den Rest (Empfehlung)</span>
+          <span class="opt"><b>B</b> – beide fest 96 px, auch bei kleinen Fenstern (die Tage werden dort etwas schmaler)</span>
+          <span class="opt"><b>C</b> – so lassen</span></li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ======================================================================
+   Static sketch helpers. Everything below only builds the pictures.
+   ====================================================================== */
+const $ = (id) => document.getElementById(id)
+const de = (v) => v.toLocaleString('de-DE', { maximumFractionDigits: 2 })
+const OT = (v) => v === 0 ? '<span class="muted">0</span>'
+  : `<span style="color:var(--color-${v > 0 ? 'success' : 'danger'}-fg)">${v > 0 ? '+' : '−'}${de(Math.abs(v))}</span>`
+
+for (const b of document.querySelectorAll('.toggle button')) {
+  b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.t
+    for (const o of document.querySelectorAll('.toggle button')) o.classList.toggle('on', o === b)
+  }
+}
+
+/* icons (lucide-like) */
+const I = {
+  check: (s = 13) => `<span class="ic"><svg width="${s}" height="${s}" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.1L13 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`,
+  half: (s = 13) => `<span class="ic"><svg width="${s}" height="${s}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg></span>`,
+  alert: (s = 14) => `<span class="ic"><svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span>`,
+  tri: (s = 11) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>`
+}
+$('mp-alert').innerHTML = I.alert(13)
+
+/* state labels */
+const ST = {
+  booked: { short: 'Gebucht', long: 'In SAP gebucht', cls: 'booked', icon: () => I.check() },
+  partial: { short: 'Teilweise gebucht', long: 'Teilweise gebucht', more: '· 4,5 h noch nicht', cls: 'partial', icon: () => I.half() },
+  changed: { short: 'Geändert', long: 'Nach dem Buchen geändert', more: '· in SAP umbuchen', cls: 'changed', icon: () => I.alert() }
+}
+function stLabel(state, form = 'short', extra) {
+  if (!state || state === 'none') return ''
+  const s = ST[state]
+  const more = extra ?? (form === 'long' ? s.more : '')
+  return `<span class="st ${s.cls}">${s.icon()}<span>${form === 'long' ? s.long : s.short}</span>${more ? `<span class="more">${more}</span>` : ''}</span>`
+}
+
+/* projects (fictitious, like src/shared/demo) */
+const COL = { aus: '#0891b2', ang: '#d97706', ks: '#64748b', ent: '#7c3aed' }
+const P = {
+  alpha: { name: 'Plant Alpha', code: 'AB100200.010', c: COL.aus },
+  northDesign: { name: 'Cooling Water North', code: 'AF100700', sub: { name: 'Plant design', ending: '.3.00.07' }, c: COL.aus },
+  northLayout: { name: 'Cooling Water North', code: 'AF100700', sub: { name: 'Layout planning', ending: '.3.00.05.02' }, c: COL.aus },
+  hall7: { name: 'Hall 7 Extension', code: 'AF100800', sub: { name: '.3.00.05', ending: '.3.00.05' }, c: COL.aus },
+  longOne: { name: 'Retrofit Compressor Station West', code: 'AF101100', sub: { name: 'Commissioning', ending: '.3.00.09' }, c: COL.aus },
+  unnamed: { name: '', code: 'AG100940.001', c: COL.ang },
+  omega: { name: 'Offer Omega', code: 'OF300100.001', c: COL.ang },
+  meetings: { name: 'Meetings', code: '4711', c: COL.ks },
+  toolLib: { name: 'Tool Library Upgrade', code: 'DE200300.010', c: COL.ent }
+}
+const full = (p) => p.sub ? p.code + p.sub.ending : p.code
+const realSub = (s) => s && !/^[.\d]+$/.test(s.name) && s.name !== s.ending
+const dot = (c) => `<span class="dot" style="background:${c}"></span>`
+
+/* label as today (ProjectRow) */
+function labToday(p) {
+  const unnamed = !p.name
+  const name = unnamed ? p.code : p.name
+  const rcv = unnamed && !p.sub ? '' : full(p)
+  return `<span class="pl">${dot(p.c)}<span class="pn${unnamed ? ' unnamed' : ''}">${name}</span>` +
+    (p.sub ? `<span class="sn">· ${p.sub.name}</span>` : '') + (rcv ? `<span class="cd">${rcv}</span>` : '') + '</span>'
+}
+/* receiver with stressed ending */
+function rcvHtml(p) {
+  if (!p.sub) return `<span class="rcv"><span class="end">${p.code}</span></span>`
+  return `<span class="rcv sub"><span class="base">${p.code}</span><span class="end">${p.sub.ending}</span></span>`
+}
+/* variant A: name (+ real sub-position name) left, receiver right */
+function labA(p) {
+  const unnamed = !p.name
+  if (unnamed && !p.sub) return `<span class="pa">${dot(p.c)}<span class="nm"><span class="pn unnamed">${p.code}</span></span></span>`
+  const sub = realSub(p.sub) ? `<span class="sn">· ${p.sub.name}</span>` : ''
+  return `<span class="pa">${dot(p.c)}<span class="nm"><span class="pn">${p.name}</span>${sub}</span>${rcvHtml(p)}</span>`
+}
+/* variant B: name, receiver right after, no sub-position name */
+function labB(p) {
+  const unnamed = !p.name
+  if (unnamed && !p.sub) return `<span class="pb">${dot(p.c)}<span class="pn unnamed">${p.code}</span></span>`
+  return `<span class="pb">${dot(p.c)}<span class="pn">${p.name}</span>${rcvHtml(p)}</span>`
+}
+
+/* ---------------- the week grid ---------------- */
+/*
+ * o: { w: {label, day, ww, tot}, days: [{d, w, ot, bar, cls, badge, tick}], rows: [{lab, cells[], ww, tot, head}],
+ *      rest: [], restWW, restTot, totHead: {w, ot, share}, wwHead, marks: {'r-c': 'b'|'chg'|'open'}, focus: 'r-c',
+ *      header: {kw, range, state, extra} }
+ */
+function grid(o) {
+  const n = o.days.length
+  const tmpl = `${o.w.label}px repeat(${n}, ${o.w.day}px) ${o.w.ww}px ${o.w.tot}px`
+  const width = o.w.label + n * o.w.day + o.w.ww + o.w.tot + 2
+  let h = `<div class="wk${o.edge ? ' edge-' + o.edge : ''}" style="width:${width}px">`
+  if (o.header) {
+    const hh = o.header
+    h += `<div class="wk-h"><span class="chev">▾</span><span class="kw">${hh.kw}</span><span class="rg">${hh.range}</span>` +
+      (hh.tw ? '<span class="tw">diese Woche</span>' : '') + (hh.html ?? '') + '<span class="sp"></span><span class="menu-dots">⋯</span></div>'
+  }
+  if (o.note) h += o.note
+  h += `<div class="wg" style="grid-template-columns:${tmpl}">`
+  // header row
+  h += `<div class="hd lab"><span></span><span class="l2" style="font-size:12px;font-weight:400">Ist</span><span class="l3" style="font-size:12px">Überstunden</span><span class="l4" style="font-size:12px;align-self:baseline">Auf Projekten</span><span></span></div>`
+  for (const d of o.days) {
+    const bar = d.bar ? `<div class="mb">${d.bar.map(([c, p]) => `<i style="background:${c};width:${p}%"></i>`).join('')}</div>` : ''
+    h += `<div class="hd ${d.cls ?? ''}"><span class="l1">${d.d}${d.tick ? `<span class="tick">${I.check(11)}</span>` : ''}</span><span class="l2">${d.w}</span><span class="l3">${d.ot === undefined ? '' : OT(d.ot)}</span><span class="l4">${bar}</span><span class="l5">${d.badge ?? ''}</span></div>`
+  }
+  h += `<div class="hd"><span class="l1 wh" style="grid-row:1 / span 2">${o.wwHead ?? 'Ganze Woche'}${o.wwTick ? ` <span class="tick" style="color:var(--color-success-fg)">${I.check(11)}</span>` : ''}</span></div>`
+  h += `<div class="hd" style="border-left:1px solid var(--color-border-strong)"><span class="l1">Summe</span><span class="l2">${o.totHead.w}</span><span class="l3">${OT(o.totHead.ot)}</span><span class="l4" style="font-size:11px;align-self:baseline">${o.totHead.share}</span><span></span></div>`
+  // project rows
+  o.rows.forEach((r, ri) => {
+    const head = r.head ? ' head' : ''
+    h += `<div class="pr lab${head}">${r.lab}</div>`
+    for (let ci = 0; ci <= n; ci++) {
+      const v = ci < n ? (r.cells[ci] ?? '') : (r.ww ?? '')
+      const cls = ci < n ? (o.days[ci].cls ?? '') : ''
+      const mk = o.marks?.[`${ri}-${ci}`]
+      const foc = o.focus === `${ri}-${ci}` ? ' cell-focus' : ''
+      h += `<div class="pr${head} ${cls}${foc}">${v}${mk ? `<span class="mk ${mk}"></span>` : ''}</div>`
+    }
+    h += `<div class="pr tot${head}">${r.tot ?? ''}</div>`
+  })
+  // rest row
+  if (o.rest) {
+    h += `<div class="pr lab rest">Rest, bleibt auf Kostenstelle</div>`
+    o.rest.forEach((v, i) => { h += `<div class="pr rest ${o.days[i].cls ?? ''}">${v}</div>` })
+    h += `<div class="pr rest">${o.restWW}</div><div class="pr rest tot">${o.restTot}</div>`
+  }
+  h += '</div>'
+  if (o.add !== false) h += '<div class="addp">+ Projekt hinzufügen</div>'
+  return h + '</div>'
+}
+
+/* ---------------- collapsed week line ---------------- */
+function line(l, opts = {}) {
+  const withState = opts.state !== false
+  const bar = `<div class="sb">${(l.bar ?? []).map(([c, p]) => `<i style="background:${c};width:${p}%"></i>`).join('')}</div>`
+  let stHtml = ''
+  if (withState) {
+    if (opts.form === 'icon') stHtml = l.state && l.state !== 'none' ? `<span class="st ${ST[l.state].cls}" title="${ST[l.state].long}">${ST[l.state].icon()}</span>` : ''
+    else stHtml = stLabel(l.state, 'short')
+  }
+  const edge = opts.edge && l.state && l.state !== 'none' ? ` edge-${l.state}` : ''
+  const style = `width:${opts.width ?? 724}px${opts.stw ? `;--stw:${opts.stw}px` : ''}`
+  if (l.empty) {
+    return `<div class="wl${withState ? '' : ' nostate'}" style="${style}"><span class="chev">›</span><span class="kw">${l.kw}</span><span class="rg">${l.range}</span><span class="none">noch keine Zeiten</span></div>`
+  }
+  return `<div class="wl${withState ? '' : ' nostate'}${edge}" style="${style}"><span class="chev">›</span><span class="kw">${l.kw}</span>` +
+    `<span class="rg">${l.range}${l.tw ? '<span class="tw">diese Woche</span>' : ''}</span>` +
+    `<span class="bararea">${bar}</span>${withState ? `<span>${stHtml}</span>` : ''}` +
+    `<span class="n">${l.worked} <small>h</small></span><span class="n">${OT(l.ot)}</span><span class="n">${l.share}</span></div>`
+}
+
+/* ---------------- Part 1 data: November 2026 ---------------- */
+const A = P.alpha.c, N = COL.aus, O = COL.ang, M = COL.ks, T = COL.ent
+const W = { label: 196, day: 75, ww: 75, tot: 76 }
+const nov = [
+  { kw: 'KW 45', range: '2. – 6. Nov', bar: [[A, 38], [N, 38], [O, 20], [M, 4]], worked: '40', ot: 1.5, share: '100 %', state: 'booked' },
+  { kw: 'KW 46', range: '9. – 13. Nov', bar: [[A, 45], [T, 22], [O, 18], [M, 5]], worked: '41,42', ot: 2.92, share: '90 %', state: 'changed' },
+  { kw: 'KW 47', range: '16. – 20. Nov', bar: [[T, 40], [A, 30], [N, 20], [M, 6]], worked: '38,44', ot: -0.06, share: '96 %', state: 'partial' },
+  { kw: 'KW 48', range: '23. – 27. Nov', tw: true, bar: [[A, 30], [O, 22], [N, 10]], worked: '30,47', ot: 4.97, share: '62 %', state: 'none' },
+  { kw: 'KW 49', range: '30. Nov', empty: true }
+]
+const days45 = (dates) => [
+  { d: dates[0], w: '8,25', ot: 0.55, bar: [[A, 48], [N, 52]] },
+  { d: dates[1], w: '8,5', ot: 0.8, bar: [[A, 62], [O, 38]] },
+  { d: dates[2], w: '8,1', ot: 0.4, bar: [[N, 100]] },
+  { d: dates[3], w: '8,75', ot: 1.05, bar: [[A, 69], [O, 31]] },
+  { d: dates[4], w: '6,4', ot: -1.3, bar: [[N, 47], [M, 23], [O, 30]] }
+]
+const rowsBase = (lab = labToday) => [
+  { lab: lab(P.alpha), cells: ['4', '5,25', '', '6', ''], tot: '15,25' },
+  { lab: lab(P.northDesign), cells: ['4,25', '', '8,1', '', '3'], tot: '15,35' },
+  { lab: lab(P.omega), cells: ['', '3,25', '', '2,75', ''], ww: '1,9', tot: '7,9' },
+  { lab: lab(P.meetings), cells: ['', '', '', '', '1,5'], tot: '1,5' }
+]
+const filled = (rows) => { const m = {}; rows.forEach((r, ri) => { r.cells.forEach((v, ci) => { if (v) m[`${ri}-${ci}`] = 'b' }); if (r.ww) m[`${ri}-5`] = 'b' }); return m }
+const base45 = (extra) => Object.assign({
+  w: W, days: days45(['Mo 2.', 'Di 3.', 'Mi 4.', 'Do 5.', 'Fr 6.']), rows: rowsBase(),
+  rest: ['0', '0', '0', '0', '0'], restWW: '0', restTot: '0', totHead: { w: '40', ot: 1.5, share: '100 %' },
+  header: { kw: 'KW 45', range: '2. – 6. Nov' }
+}, extra)
+
+/* today */
+$('p1-today').innerHTML = `<div class="cols"><div>${line(nov[0], { state: false })}<div style="height:10px"></div>${grid(base45({ marks: filled(rowsBase()) }))}</div></div>`
+
+/* the four states */
+$('p1-states').innerHTML = `<table class="rating" style="margin:0">
+  <tr><th>Zustand</th><th>Zugeklappt</th><th>Wochenkopf (aufgeklappt)</th><th>Tooltip</th></tr>
+  <tr><td>Ganz gebucht</td><td>${stLabel('booked')}</td><td>${stLabel('booked', 'long')}</td><td class="muted">40 h in SAP gebucht · Beleg 100245831</td></tr>
+  <tr><td>Teilweise gebucht</td><td>${stLabel('partial')}</td><td>${stLabel('partial', 'long')}</td><td class="muted">33,94 h gebucht, 4,5 h noch nicht: Fr 20. Cooling Water North 3 h, Meetings 1,5 h</td></tr>
+  <tr><td>Nach dem Buchen geändert</td><td>${stLabel('changed')}</td><td>${stLabel('changed', 'long')}</td><td class="muted">Di 10. Plant Alpha: gebucht 5,25 h, jetzt 4,25 h<br>Di 10. Offer Omega: gebucht 3,25 h, jetzt 4,25 h</td></tr>
+  <tr><td>Nicht gebucht</td><td class="muted">–</td><td class="muted">–</td><td class="muted">–</td></tr>
+</table>`
+
+/* 1.1 A */
+const linesA = (width, opts = {}) => nov.map((l) => line(l, { width, ...opts })).join('')
+$('p1-a-lines').innerHTML = `<p class="small-cap">Zugeklappt, 1280 px</p>${linesA(724)}<p class="small-cap" style="margin-top:14px">Zugeklappt, 1024 px (die Wochen sind dort sogar etwas breiter, der Monatsbereich steht darunter)</p>${linesA(754)}
+  <p class="small-cap" style="margin-top:14px">Sehr schmal (Tagesbereich offen): nur das Zeichen, das Wort im Tooltip</p>${nov.slice(0, 3).map((l) => line(l, { width: 600, form: 'icon', stw: 18 })).join('')}`
+const rows46 = rowsBase()
+rows46[0].cells[1] = '4,25'; rows46[0].tot = '14,25'
+rows46[2].cells[1] = '4,25'; rows46[2].tot = '8,9'
+const rows47 = rowsBase()
+$('p1-a-open').innerHTML = `<div class="cols"><div><p class="small-cap">KW 46 aufgeklappt – geändert (zwei amber Punkte, sonst keine)</p>${grid(base45({
+  days: days45(['Mo 9.', 'Di 10.', 'Mi 11.', 'Do 12.', 'Fr 13.']), rows: rows46,
+  header: { kw: 'KW 46', range: '9. – 13. Nov', html: stLabel('changed', 'long') },
+  marks: { '0-1': 'chg', '2-1': 'chg' }, totHead: { w: '40', ot: 1.5, share: '100 %' }
+}))}</div>
+<div><p class="small-cap">KW 47 aufgeklappt – teilweise gebucht (Ringe = noch nicht gebucht)</p>${grid(base45({
+  days: days45(['Mo 16.', 'Di 17.', 'Mi 18.', 'Do 19.', 'Fr 20.']), rows: rows47,
+  header: { kw: 'KW 47', range: '16. – 20. Nov', html: stLabel('partial', 'long') },
+  marks: { '1-4': 'open', '3-4': 'open' }
+}))}</div></div>`
+$('p1-a-tips').innerHTML = `<div><p class="small-cap">Tooltip auf „Nach dem Buchen geändert“</p><div class="tt"><b>Nach dem Buchen geändert – in SAP umbuchen</b><div style="height:4px"></div>
+  <div class="row"><span>Di 10. Plant Alpha</span><span><span class="tl">gebucht</span> 5,25 h <span class="tl">→ jetzt</span> 4,25 h</span></div>
+  <div class="row"><span>Di 10. Offer Omega</span><span><span class="tl">gebucht</span> 3,25 h <span class="tl">→ jetzt</span> 4,25 h</span></div></div></div>
+  <div><p class="small-cap">Tooltip auf „In SAP gebucht“</p><div class="tt"><b>40 h in SAP gebucht</b><div class="tl">Beleg 100245831 · gebucht am 9. Nov</div></div></div>
+  <div><p class="small-cap">Tooltip auf einem Ring</p><div class="tt">Noch nicht in SAP gebucht</div></div>`
+
+/* 1.1 B: ticks on the days */
+const daysTick = days45(['Mo 2.', 'Di 3.', 'Mi 4.', 'Do 5.', 'Fr 6.']).map((d) => ({ ...d, tick: true }))
+$('p1-b').innerHTML = `<div class="cols"><div>${nov.slice(0, 3).map((l) => line(l, { form: 'icon', stw: 18 })).join('')}<div style="height:10px"></div>${grid(base45({ days: daysTick, wwTick: true }))}</div></div>`
+
+/* 1.1 C: coloured edge */
+$('p1-c').innerHTML = `${nov.slice(0, 4).map((l) => line(l, { form: 'icon', stw: 18, edge: true })).join('')}<div style="height:10px"></div>${grid(base45({ edge: 'booked', header: { kw: 'KW 45', range: '2. – 6. Nov', html: `<span class="st booked">${I.check()}</span>` } }))}`
+
+/* 1.3 A: the label speaks */
+const step = (n, t) => `<p class="small-cap"><span class="note-pin">${n}</span> ${t}</p>`
+const rows45changed = rowsBase(); rows45changed[0].cells[0] = '3,5'; rows45changed[0].tot = '14,75'
+$('p1-speak').innerHTML = `<div class="cols" style="gap:20px">
+  <div>${step('①', 'In Ruhe')}${grid(base45({ rows: rowsBase().slice(0, 2), rest: null, add: false, header: { kw: 'KW 45', range: '2. – 6. Nov', html: stLabel('booked', 'long') } }))}</div>
+  <div>${step('②', 'Klick in eine Zelle dieser Woche')}${grid(base45({ rows: rowsBase().slice(0, 2), rest: null, add: false, focus: '0-0',
+    header: { kw: 'KW 45', range: '2. – 6. Nov', html: `<span class="st booked speak">${I.check()}<span>In SAP gebucht</span><span class="more">· was du änderst, buchst du in SAP um</span></span>` } }))}</div>
+  <div>${step('③', 'Nach der Änderung (4 → 3,5)')}${grid(base45({ rows: rows45changed.slice(0, 2), rest: null, add: false, focus: '0-0', marks: { '0-0': 'chg' },
+    header: { kw: 'KW 45', range: '2. – 6. Nov', html: stLabel('changed', 'long') } }))}
+    <div style="margin-top:12px"><span class="toast">Gebuchte Stunden geändert: Plant Alpha, Mo 2. – 4 → 3,5 h <span class="act">Rückgängig</span></span></div>
+    <p class="cap" style="margin-top:6px;font-size:12px">Der Hinweis kommt nur bei der <b>ersten</b> Änderung einer gebuchten Woche, danach reicht das amber Etikett.</p></div>
+</div>`
+
+/* 1.3 B: note line */
+$('p1-line').innerHTML = grid(base45({ rows: rowsBase().slice(0, 2), rest: null, add: false, focus: '0-0',
+  header: { kw: 'KW 45', range: '2. – 6. Nov', html: stLabel('booked', 'long') },
+  note: `<div class="note-line">${I.check()}<span>Diese Woche ist in SAP gebucht. Was du hier änderst, musst du danach in SAP umbuchen.</span></div>` }))
+
+/* 1.3 C: ask */
+$('p1-ask').innerHTML = `<div class="dlg"><div class="t">KW 45 ist schon in SAP gebucht</div>
+  <div class="m">Wenn du hier Stunden änderst, musst du sie danach in SAP umbuchen.</div>
+  <div class="f"><span class="btn">Abbrechen</span><span class="btn primary">Trotzdem ändern</span></div></div>`
+
+/* ---------------- Part 2 ---------------- */
+const p2rows = [P.alpha, P.northDesign, P.hall7, P.longOne, P.unnamed, P.omega]
+const p2vals = [['6', '4'], ['2', ''], ['', '3,5'], ['', '1'], ['0,5', ''], ['', '2,25']]
+function labelCard(labW, lab, opts = {}) {
+  const day = opts.day ?? 75
+  const days = [{ d: 'Mo 2.', w: '8,5', ot: 0.8 }, { d: 'Di 3.', w: '10,75', ot: 3.05 }]
+  const rows = p2rows.map((p, i) => ({ lab: lab(p), cells: p2vals[i], tot: '' }))
+  return grid({ w: { label: labW, day, ww: 0, tot: 0 }, days, rows, totHead: { w: '', ot: 0, share: '' }, add: false })
+    .replace('class="wk"', 'class="wk cut-r"')
+}
+function pair(lab) {
+  return `<div><p class="small-cap">Namensspalte 400 px (großer Bildschirm)</p>${labelCard(400, lab, { day: 110 })}</div>
+    <div><p class="small-cap">Namensspalte 196 px (1280 / 1024 px)</p>${labelCard(196, lab)}</div>`
+}
+$('p2-today').innerHTML = pair(labToday)
+$('p2-a').innerHTML = pair(labA)
+$('p2-b').innerHTML = pair(labB)
+$('p2-a-tip').innerHTML = `<div><p class="small-cap">Tooltip auf dem Namen (wie heute, alles ausgeschrieben)</p>
+  <div class="tt"><b>Cooling Water North · Plant design</b><div class="tl num">AF100700.3.00.07</div></div></div>
+  <div><p class="small-cap">Unterposition ohne eigenen Namen</p><div class="tt"><b>Hall 7 Extension</b><div class="tl num">AF100800.3.00.05 · Unterposition noch ohne Namen</div></div></div>
+  <div><p class="small-cap">Beim Zeigen auf die Zeile</p><div class="tt" style="max-width:300px">Die Nummer rückt ein Stück nach links und macht dem ⋯-Knopf der Zeile Platz – sie bleibt lesbar.</div></div>`
+
+/* variant C: grouped */
+function groupedCard(labW, day) {
+  const head = (p) => `<span class="pc-head"><span class="pn">${p.name}</span><span class="rcv"><span class="base">${p.code}</span></span></span>`
+  const sub = (p) => `<span class="pc-sub">${dot(p.c)}<span class="sn">${realSub(p.sub) ? p.sub.name : ''}</span><span class="rcv sub" style="margin-left:${realSub(p.sub) ? 'auto' : '0'}"><span class="end">${p.sub.ending}</span></span></span>`
+  const rows = [
+    { lab: labA(P.alpha), cells: ['6', '4'] },
+    { lab: head(P.northDesign), cells: ['', ''], head: true },
+    { lab: sub(P.northDesign), cells: ['2', ''] },
+    { lab: sub(P.northLayout), cells: ['', '1,5'] },
+    { lab: head(P.hall7), cells: ['', ''], head: true },
+    { lab: sub(P.hall7), cells: ['', '3,5'] },
+    { lab: head(P.longOne), cells: ['', ''], head: true },
+    { lab: sub(P.longOne), cells: ['', '1'] },
+    { lab: labA(P.unnamed), cells: ['0,5', ''] },
+    { lab: labA(P.omega), cells: ['', '2,25'] }
+  ]
+  const days = [{ d: 'Mo 2.', w: '8,5', ot: 0.8 }, { d: 'Di 3.', w: '10,75', ot: 3.05 }]
+  return grid({ w: { label: labW, day, ww: 0, tot: 0 }, days, rows, totHead: { w: '', ot: 0, share: '' }, add: false })
+    .replace('class="wk"', 'class="wk cut-r"')
+}
+$('p2-c').innerHTML = `<div><p class="small-cap">Namensspalte 400 px (eine Zeile mehr: Layout planning, damit man die Gruppe sieht)</p>${groupedCard(400, 110)}</div>
+  <div><p class="small-cap">Namensspalte 196 px</p>${groupedCard(196, 75)}</div>`
+
+/* ---------------- Part 3 ---------------- */
+const overBadge = `<span class="over">${I.tri()}<span><span style="white-space:nowrap">0,5</span> <span style="white-space:nowrap">zu viel</span></span></span>`
+const oct = (w, wwHead) => ({
+  w, header: { kw: 'KW 40', range: '1. – 2. Okt' },
+  days: [
+    { d: 'Mo 28. Sep', w: '8,1', ot: 0.4, bar: [[A, 100]], cls: 'c-oth' },
+    { d: 'Di 29. Sep', w: '7,9', ot: 0.2, bar: [[A, 70], [O, 30]], cls: 'c-oth' },
+    { d: 'Mi 30. Sep', w: '8,4', ot: 0.7, bar: [[N, 100]], cls: 'c-oth' },
+    { d: 'Do 1.', w: '8,25', ot: 0.55, bar: [[A, 100]], badge: '<span class="kb f-health">Arztbesuch</span>' },
+    { d: 'Fr 2.', w: '6,06', ot: 0.76, bar: [[A, 100]] }
+  ],
+  wwHead,
+  rows: [
+    { lab: labA(P.alpha), cells: ['8,1', '5,5', '', '8,75', '3'], ww: '', tot: '11,75' },
+    { lab: labA(P.omega), cells: ['', '2,4', '', '', ''], ww: '3,06', tot: '3,06' },
+    { lab: labA(P.northDesign), cells: ['', '', '8,4', '', ''], ww: '', tot: '' }
+  ],
+  rest: ['0', '0', '0', overBadge, '0'],
+  restWW: '0', restTot: overBadge, totHead: { w: '14,31', ot: 1.31, share: '103 %' }
+})
+const wwSplit = 'Ganze Woche<small>1. – 2. Okt</small>'
+$('p3-wide-today').innerHTML = grid(oct({ label: 400, day: 160, ww: 160, tot: 76 }, wwSplit))
+$('p3-wide-new').innerHTML = grid(oct({ label: 400, day: 169, ww: 96, tot: 96 }, wwSplit))
+$('p3-1280').innerHTML = grid(oct({ label: 196, day: 75, ww: 76, tot: 76 }, wwSplit))
+$('p3-1024').innerHTML = grid(oct({ label: 196, day: 79, ww: 79, tot: 79 }, wwSplit))
+</script>
+</body>
+</html>
