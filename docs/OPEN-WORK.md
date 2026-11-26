@@ -103,7 +103,7 @@ line. **0.5.0 released 2026-11-26** (change round 8): program part changed, so e
 copy takes the installer; on the work PC the owner installs the exe by hand (he has a
 way to bring it there - not ours to build). After that, the next screen-only release
 shows whether the small zip gets through the company network. A release only when
-the owner says so.
+the owner says so. **0.5.1 released 2026-11-26** (round 9; installer again because of the booking repair in main).
 
 ### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
 
@@ -323,7 +323,7 @@ Problems found:
   the target already has a row, split weeks this month's days only). Owner chose
   9A, 10A, 11A (in the sketch chat): click the name + row menu + F2; this week's row only; merge.
 
-### 9. Change round 2026-11-26 b - all built (Q1-Q4), not released yet
+### 9. Change round 2026-11-26 b - all built (Q1-Q4), released as 0.5.1 (installer)
 
 - **Q2 sketch** (done, owner chose 1A-7A; 5A with the PSP number all grey; see the sketch's test section 1.1 A for how labels shorten): booked state without a dot in every cell (a week label
   "In SAP gebucht", aware before changing a booked week), the project label of a week
@@ -343,7 +343,7 @@ Problems found:
   the newest booking on top (imported old years are marked at the same moment, so
   sort by the period, newest first, then by when it was marked).
 - **Q3** (done 2026-11-26) styled dropdowns everywhere: app `Select` (`ui/Select/`), 13 fields; date fields still use the browser calendar.
-- **Q4** (done 2026-11-26) built the sketch 1A-7A. Round 9 complete, not released (next release needs the installer: Q1 repair in main).
+- **Q4** (done 2026-11-26) built the sketch 1A-7A. Round 9 complete, released as 0.5.1 (installer: Q1 repair runs in main).
 - Answered, the owner agreed to keep it (2026-11-26): a weekend with target but no
   entries does not lower flextime (rule: a past working day without any time data
   does not count, `noData`; shown dashed in "Das Jahr in Tagen").
