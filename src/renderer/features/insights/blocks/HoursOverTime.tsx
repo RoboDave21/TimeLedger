@@ -11,7 +11,7 @@ import { categoryDisplayName, useFormat, useLanguage, useT } from '@renderer/i18
 import { ChartFrame } from '../charts/ChartFrame'
 import { ChartLegend } from '../charts/ChartLegend'
 import { ChartTooltip, hoveredRow, type TooltipLine } from '../charts/ChartTooltip'
-import { makeTargetMarker, topOf, type MarkedRow } from '../charts/TargetMarker'
+import { makeTargetMarker, TARGET_MARKER_Z, topOf, type MarkedRow } from '../charts/TargetMarker'
 import {
   bucketLabel,
   bucketTitle,
@@ -194,6 +194,7 @@ export function HoursOverTime({
             xAxisId="marker"
             dataKey="topHc"
             shape={marker}
+            zIndex={TARGET_MARKER_Z}
             isAnimationActive={false}
             activeBar={false}
           />

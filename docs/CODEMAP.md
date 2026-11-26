@@ -184,7 +184,7 @@ Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
 | ---- | ----- |
 | Root: load data, theme (incl. the window controls' colours), loading/error screens | `App.tsx`, `StartupScreens.tsx`, `theme.ts` |
 | Layout, banners, toast/confirm hosts | `AppShell.tsx`, `AppShell.module.css` |
-| View registry, navigation state (`params`: `date`, `periodKind`, `section`, `projectId`, `from`, `restore`), back / forward history and view snapshots | `views.ts`, `navStore.ts` (+ test; features may import this one) |
+| View registry, navigation state (`params`: `date`, `periodKind`, `section`, `projectId`, `from`, `restore`), back / forward history and view snapshots; every screen keeps its place for the session (how each screen was last left, scroll position of the content area) | `views.ts`, `navStore.ts` (+ test; features may import this one), `screenMemory.ts`, `useContentScroll.ts` |
 | Back / forward inputs: mouse side buttons, Alt+Left / Alt+Right, the window's app-command | `navInput.ts` (main side: `src/main/window.ts`, preload `onNavigate`) |
 | Sidebar (top strip with the app icon) | `Sidebar/Sidebar.tsx`, `Sidebar/SidebarFooter.tsx`, `Sidebar/LanguageMenu.tsx`, `Sidebar/useSidebarCollapsed.ts` |
 | Top bar (also the window's title bar: drag area, room for the window controls) and status chips | `TopBar/TopBar.tsx`, `TopBar/StatusChips.tsx`, `TopBar/StatusChip.tsx`, `TopBar/useStatusFigures.ts` |

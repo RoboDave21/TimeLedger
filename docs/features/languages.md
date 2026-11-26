@@ -57,7 +57,7 @@ One rule for every range in the UI, one formatter: `fmt.dateRange(from, to)`
 - **Keys** are dotted paths (`timesheet.week.wholeWeek`); `MessageKey` is the union of
   all of them, so a typo in a key does not compile.
 - **Components:** `const t = useT()` then `t('timesheet.week.book')` or
-  `t('day.times.copied', { date })`. `useFormat()` gives the formatters (`hours`,
+  `t('booking.openDay', { date })`. `useFormat()` gives the formatters (`hours`,
   `signedHours`, `percent`, `clock`, `duration`, `minutes`, `dateShort`, `dateLong`,
   `dayAndMonth`, `dayMonthYear`, `weekdayDay`, `dayName`, `dateRange`, `range`,
   `monthName`, `monthShort`, `monthYear`, `weekdayShort`, `weekdayLong`, `weekLabel`). Both re-render the

@@ -28,6 +28,15 @@ The screen always shows **exactly one month** - nothing scrolls endlessly.
   disappears once the user goes elsewhere via the sidebar (`BackLink.tsx`, rules in
   `docs/features/app-shell.md` > Back and forward). Back / Forward bring the Timesheet
   back at the month it showed when it was left.
+- **The screen keeps its place for the session:** opened through the sidebar or
+  Ctrl+1 it comes back exactly as it was left - the month, the expanded weeks, the
+  open day panel with its day, the scroll position (rules in
+  `docs/features/app-shell.md` > "Every screen keeps its place"). The day panel stays
+  open while other screens are visited; only a waiting "delete times?" question in it
+  is dropped. A **link that asks for a day** (`params.date`, from Booking, the SAP
+  check, Insights, an import) still opens that day's month and week, and arrives
+  without the day panel (it showed some other day). **Today** still goes to today's
+  month. After an app start the Timesheet opens at today's month.
 - **No projects yet:** a banner links to the Projects and Import screens.
 
 ### "Target", "Worked", "Absence", "Overtime" on this screen
@@ -459,7 +468,7 @@ badges. From top to bottom:
 **Worked:** the clock-time lines (start, end, kind - Office / Home office / Business
 trip / Passive travel time / Training, then Doctor's visit / Flextime off / Vacation /
 Sick -, note, remove; *Add interval*; Enter in the last end field adds
-the next line; *Copy times from previous working day*; broken clock times - no end
+the next line; broken clock times - no end
 yet, overlap, end before start - are warnings: amber text and an amber end field).
 Below them:
 
@@ -618,7 +627,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ sapMark.ts              tooltip of the "SAP" mark (rules, SAP, reason) - replaces the rule mark
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
-   ├ intervals.ts            new-interval defaults, interval problems, copy source
+   ├ intervals.ts            new-interval defaults, interval problems, intervals as text
    ├ absenceRange.ts         several days: latest allowed end, why an end date is refused, short day names
    ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove (+ the notice sentence)
    ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
@@ -641,10 +650,12 @@ for the picker's "Recent", computed only while the picker is open); `projectColo
 
 - Data (times, allocations, notes) only in the app store; every edit is a store action,
   week-wide edits use `batch` (one undo step). The timesheet keeps no copies.
-- The selected month is local state of `TimesheetView` (reset when the screen opens).
+- The selected month is local state of `TimesheetView`; it comes from `params.restore`
+  (the sidebar, Back / Forward: the month it was left at), else from `params.date`,
+  else today.
 - Session-only UI state in `state/timesheetUi.ts`: expanded week segments per month
   ("2026-10" -> segment starts), rows added per segment start, the day open in the
-  panel, the highlighted day.
+  panel (kept when the screen is left: `leaveTimesheet`), the highlighted day.
 - The month panel's collapsed state: `localStorage` key
   `timeledger.timesheet.monthPanelCollapsed`.
 - Cell positions for keyboard movement in a module-level registry (`gridFocus.ts`);

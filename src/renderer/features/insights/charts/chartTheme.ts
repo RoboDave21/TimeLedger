@@ -16,6 +16,8 @@ export const CHART = {
   rest: 'var(--color-chart-rest)',
   restLine: 'var(--color-chart-rest-line)',
   target: 'var(--color-chart-target)',
+  /** Thin outline in the card colour around the target line, so it reads on any bar. */
+  targetHalo: 'var(--color-surface)',
   balance: 'var(--color-chart-balance)',
   grid: 'var(--color-chart-grid)',
   axis: 'var(--color-chart-axis)',

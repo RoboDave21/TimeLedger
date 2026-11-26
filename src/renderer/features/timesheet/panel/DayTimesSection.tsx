@@ -1,15 +1,15 @@
 /**
- * "Times" in the day panel: the clock intervals of the day, add / remove,
- * copy from the previous working day. Handlers read the latest stored entry
+ * "Times" in the day panel: the clock intervals of the day, add / remove.
+ * Handlers read the latest stored entry
  * (getData) because an Enter in the end field commits and adds in one go.
  */
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Copy, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import type { DayEntry, IsoDate, TimeInterval } from '@shared/types'
 import { entryOf, errorMessage, getData, setIntervals } from '@renderer/data'
-import { useFormat, useLanguage, useT } from '@renderer/i18n'
-import { Button, toast } from '@renderer/ui'
-import { intervalProblems, newInterval, previousDayWithTimes } from '../logic/intervals'
+import { useLanguage, useT } from '@renderer/i18n'
+import { Button } from '@renderer/ui'
+import { intervalProblems, newInterval } from '../logic/intervals'
 import { IntervalLine } from './IntervalLine'
 import styles from './DayPanel.module.css'
 
@@ -24,7 +24,6 @@ export function DayTimesSection({ date, entry, autoFocus }: DayTimesSectionProps
   const intervals = entry?.intervals ?? []
   const lang = useLanguage()
   const t = useT()
-  const fmt = useFormat()
   const problems = intervalProblems(lang, intervals)
   const [error, setError] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -63,16 +62,6 @@ export function DayTimesSection({ date, entry, autoFocus }: DayTimesSectionProps
     if (!save([...list, newInterval(list)])) focusLine.current = null
   }
 
-  const copyPrevious = (): void => {
-    const prev = previousDayWithTimes(date, (d) => entryOf(getData().days, d))
-    if (!prev) {
-      toast.info(t('day.times.noEarlierDay'))
-      return
-    }
-    if (save(prev.intervals))
-      toast.success(t('day.times.copied', { date: fmt.dateShort(prev.date) }))
-  }
-
   return (
     <section className={styles.section}>
       <h4 className={styles.sectionTitle}>{t('day.times.title')}</h4>
@@ -101,9 +90,6 @@ export function DayTimesSection({ date, entry, autoFocus }: DayTimesSectionProps
           data-autofocus={autoFocus && intervals.length === 0 ? '' : undefined}
         >
           {t('day.times.add')}
-        </Button>
-        <Button size="sm" variant="ghost" icon={Copy} onClick={copyPrevious}>
-          {t('day.times.copyPrevious')}
         </Button>
       </div>
     </section>

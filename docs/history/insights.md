@@ -129,3 +129,18 @@ the overtime bars below with the x axis. Decisions:
 - **Easy to adjust:** panel heights (136 / 132 px, total 268 px vs 240 before) and the
   label room are constants at the top of `blocks/OvertimeFlextime.tsx`; the 10 h
   minimum span is `rangeTicks`' third parameter.
+
+## 2026-11-26 - Target line always on top of the bars
+
+The owner saw the target line of "Hours over time" sometimes in front of a bar and
+sometimes behind it. Cause: Recharts 3 (since 3.4) draws every `<Bar>` into one shared
+SVG layer (z-index 300) through a React portal, and inside that layer the order is
+the order the bars were **mounted**, not the order they are written in the chart. The
+target line is an invisible overlay bar written last; a category bar that only
+appears after a period change (a category with no hours in the first period shown)
+mounts later and was appended after it, so its boxes covered the line. Fix: the
+overlay bar gets its own layer `TARGET_MARKER_Z` (bar + 50: above all bars, below
+hover highlights, lines and labels), in Hours over time and Weekdays. The line also
+got a 4 px halo in the card colour (`--color-surface`) under its 2 px stroke: the line
+is the text colour, which on a dark category bar (light theme) or a light one (dark
+theme) was hard to see.

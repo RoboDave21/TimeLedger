@@ -8,6 +8,7 @@ import {
   resetNavForTests,
   useNav
 } from './navStore'
+import { registerContentScroll } from './screenMemory'
 
 const state = () => useNav.getState()
 
@@ -78,5 +79,55 @@ describe('navigation history', () => {
     goTo('timesheet', { date: '2026-10-05', from: 'sapCheck' })
     goBackTo('sapCheck')
     expect(state().view).toBe('check')
+  })
+})
+
+describe('every screen keeps its place for the session', () => {
+  afterEach(() => resetNavForTests())
+
+  it('brings a screen back as it was left when opened without params', () => {
+    let month = '2026-01'
+    registerNavSnapshot('timesheet', () => ({ restore: month }))
+    goTo('import')
+    goTo('timesheet')
+    expect(state().params).toEqual({ restore: '2026-01' })
+    month = '2025-12'
+    goTo('import')
+    goTo('timesheet')
+    expect(state().params).toEqual({ restore: '2025-12' })
+  })
+
+  it('gives a link exactly the place it asks for, and drops the back link via the sidebar', () => {
+    registerNavSnapshot('timesheet', () => ({ restore: '2026-01' }))
+    goTo('booking')
+    goTo('timesheet', { date: '2026-03-02', from: 'booking' })
+    expect(state().params).toEqual({ date: '2026-03-02', from: 'booking' })
+    goTo('booking')
+    goTo('timesheet')
+    expect(state().params).toEqual({ restore: '2026-01' })
+  })
+
+  it('starts a screen without memory at its start position', () => {
+    goTo('insights')
+    expect(state().params).toEqual({})
+    expect(state().arrival).toEqual({ scrollTop: 0 })
+  })
+
+  it('remembers the scroll position per screen; a link starts at the top', () => {
+    let top = 0
+    registerContentScroll(() => top)
+    top = 480
+    goTo('projects')
+    top = 120
+    goTo('import')
+    goTo('timesheet')
+    expect(state().arrival).toEqual({ scrollTop: 480 })
+    goTo('projects')
+    expect(state().arrival).toEqual({ scrollTop: 120 })
+    goTo('timesheet', { date: '2026-03-02' })
+    expect(state().arrival).toEqual({ scrollTop: 0 })
+    goBack()
+    expect(state().view).toBe('projects')
+    expect(state().arrival).toEqual({ scrollTop: 120 })
   })
 })

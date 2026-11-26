@@ -4,7 +4,7 @@
  * month panel "October by project" on the right and the day panel.
  * See docs/features/timesheet.md.
  */
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { monthKey, monthOf, segmentStartOf, shiftMonth, type YearMonth } from '@shared/calendar'
 import { goTo, useNav, useNavSnapshot } from '@renderer/app/navStore'
 import { ensureHolidayYears, useProjects, useSettings, useToday } from '@renderer/data'
@@ -20,6 +20,7 @@ import {
   closeDayPanel,
   expandWeek,
   flashDay,
+  leaveTimesheet,
   NO_IDS,
   setExpandedWeeks,
   useTimesheetUi
@@ -37,7 +38,8 @@ const FLASH_MS = 1700
 export function TimesheetView() {
   const today = useToday()
   const params = useNav((s) => s.params)
-  // Back / Forward bring back the month the screen showed when it was left.
+  // The sidebar, Back and Forward bring back the month the screen showed when
+  // it was left (`restore`); a link asks for a day's month; else today's.
   const [ym, setYm] = useState<YearMonth>(
     () => (params.restore as YearMonth | undefined) ?? monthOf(params.date ?? today)
   )
@@ -85,19 +87,30 @@ export function TimesheetView() {
   }, [params])
 
   // The day in the panel stays in view: on a small window the week list scrolls
-  // sideways next to the panel (after the layout has made room for it).
+  // sideways next to the panel (after the layout has made room for it). When
+  // the screen comes back with the panel open, only sideways: the page keeps
+  // the scroll position it was left with.
+  const returnedTo = useRef(panelDate)
   useEffect(() => {
+    if (panelDate !== returnedTo.current) returnedTo.current = null
+    const sidewaysOnly = panelDate !== null && panelDate === returnedTo.current
     if (!panelDate) return
     const id = window.setTimeout(() => {
-      document
-        .querySelector(`[data-day="${panelDate}"]`)
-        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      const cell = document.querySelector(`[data-day="${panelDate}"]`)
+      const page = cell?.closest('main')
+      const top = page?.scrollTop ?? 0
+      cell?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      if (sidewaysOnly && page) page.scrollTop = top
     }, 50)
     return () => window.clearTimeout(id)
   }, [panelDate])
 
-  // The day panel belongs to this screen: close it when the screen is left.
-  useEffect(() => closeDayPanel, [])
+  // The day panel stays open while other screens are visited, but a link that
+  // asks for a day arrives without it (the panel showed some other day).
+  useLayoutEffect(() => {
+    if (useNav.getState().params.date) closeDayPanel()
+    return leaveTimesheet
+  }, [])
 
   const listStyle = {
     '--ts-day-count': showWeekends ? 7 : 5,

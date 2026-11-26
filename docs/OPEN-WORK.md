@@ -5,7 +5,7 @@ for and what is still open, in the order to do it. **Implementing sub-chats do n
 need it** - it is for the chat that plans, briefs and reviews. Keep it current: remove
 an item when it is committed, add what the owner asks for.
 
-Last updated: 2026-11-25.
+Last updated: 2026-11-26.
 
 ## How the work is organised
 
@@ -284,6 +284,31 @@ Problems found:
   import the SAP time statements (P3) first; without days the hours go by target.
 - The PDF is not imported (no hours); maybe later to fill document numbers of months
   without a file.
+
+### 8. Change round 2026-11-26 (nine wishes; one sub-chat per package, in this order)
+
+- **P1** (done 2026-11-26): removed the day panel's "Copy times from previous working day";
+  Insights "Hours over time" target line always on top of the bars; every screen keeps
+  its position for the session when switching via the sidebar (links and Today still
+  jump; an app start resets).
+- **P2** Rest row with week-level hours. Owner chose (2026-11-26) **"the week covers
+  the days"** - display only, storage unchanged: in the rest row the segment's
+  week-level hours cover first the days without own project hours, then the other
+  days' rests; each day shows only what is really open; the Whole week rest cell shows
+  the segment's open rest (today it is empty). Example: Mon typed exactly, Tue-Fri via
+  Whole week -> rest 0 everywhere; 30 of 32 h -> 0.5 per day, Whole week 2.
+  **Split weeks:** rule stays (Whole week = this month's part; a calendar-week import
+  spreads over both months by worked hours) but is shown directly: the Whole week head
+  of a split week names its part ("Ganze Woche · 1.-4. Okt"), the SAP bookings preview
+  says per calendar week how much goes to which month.
+- **P3** Import errors: every importer / the check must say exactly what it could not
+  read, why and where (file, line, value) instead of silently dropping days or hours;
+  with several files a single file can be removed from the preview before applying.
+- **P4** Sketches (owner wants them first): colours for the kinds of work and absence
+  (day badges, a whole vacation day / week in the grid, the Vacation button in the day
+  panel matching), and a new layout of the Insights page (owner: "complete creative
+  freedom"; the "Overtime and flextime" chart sits oddly with much space above it).
+- **P5** build the chosen colours; **P6** build the chosen Insights page.
 
 ## Later (the owner said "later")
 

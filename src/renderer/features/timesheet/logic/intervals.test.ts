@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { dayEntry, iv } from '@shared/demo'
-import type { DayEntry } from '@shared/types'
+import { iv } from '@shared/demo'
 import {
   DEFAULT_START,
   intervalProblems,
   intervalsText,
-  newInterval,
-  previousDayWithTimes
+  newInterval
 } from './intervals'
 
 describe('newInterval', () => {
@@ -45,17 +43,6 @@ describe('intervalProblems', () => {
       ['Ends before it starts']
     ])
     expect(intervalProblems('en', [iv('07:00', '12:00'), iv('12:00', '15:00')])).toEqual([[], []])
-  })
-})
-
-describe('previousDayWithTimes', () => {
-  const days: Record<string, DayEntry> = {
-    '2026-11-10': dayEntry('2026-11-10', [iv('07:00', '15:00')]),
-    '2026-11-12': dayEntry('2026-11-12', [], { note: 'only a note' })
-  }
-  it('finds the latest earlier day with intervals', () => {
-    expect(previousDayWithTimes('2026-11-13', (d) => days[d])?.date).toBe('2026-11-10')
-    expect(previousDayWithTimes('2026-11-10', (d) => days[d])).toBeUndefined()
   })
 })
 

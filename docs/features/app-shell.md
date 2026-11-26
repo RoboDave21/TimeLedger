@@ -35,8 +35,10 @@ App.tsx              initStore once, theme, language, loading/error/shell
   ├ Banner           when systemInfo.corruptFiles is non-empty
   └ <main>           ViewErrorBoundary key={viewId} > the view component
 views.ts             the view registry (single place where screens are listed)
-navStore.ts          { view, params, past, future, goTo }, goBack / goForward /
-                     goBackTo, useNavSnapshot (Zustand)
+navStore.ts          { view, params, past, future, arrival, goTo }, goBack /
+                     goForward / goBackTo, useNavSnapshot (Zustand)
+screenMemory.ts      how each screen was last left (snapshot params, scroll position)
+useContentScroll.ts  reads / sets the content area's scroll position per screen
 navInput.ts          back / forward: mouse side buttons, Alt+Left / Alt+Right,
                      the desktop window's app-command
 shortcuts.ts         all other global keyboard shortcuts
@@ -82,12 +84,28 @@ they may import (everything else there imports the features).
 - **How a screen is remembered:** a view may register a snapshot with
   `useNavSnapshot(view, () => params)`; it is called whenever the screen is left and
   stored in the entry. Back / Forward navigate with those params (`params.restore`
-  is the view's own opaque state). Today: Booking (period, switch, text, expanded
+  is the view's own opaque state). The same snapshot is what the sidebar brings back
+  (see the next point). Today: Booking (period, switch, text, expanded
   rows, scroll position), Timesheet (month), Insights (period), Settings (section,
   via `params.section`), Import (the tab, also via `params.section`; a link can open
   a tab: `goTo('import', { section: 'projectList' })`). The other screens get no params and simply show their
   in-memory state; one-shot requests such as `projectId` (open a dialog) are never
   replayed.
+- **Every screen keeps its place (until the app is restarted):** opening a screen
+  **without params** - the sidebar, Ctrl+1..7, a plain `goTo('import')` - brings it
+  back exactly as it was last left in this session: navStore hands it the params of
+  its last snapshot (`screenMemory.ts`) and the content area's scroll position
+  (`useContentScroll.ts`). So the Timesheet keeps its month (and, in its own store,
+  expanded weeks and the open day panel), Insights its period and table choices,
+  Booking everything incl. scroll, Import / Check their tab and whatever is loaded or
+  previewed there, Projects its search / filter, Settings its section, and every
+  screen its scroll position. A `goTo` **with params** asks for a specific place
+  (`date`, `section`, `projectId`, ...) and gets exactly that, scrolled to the top;
+  in-screen buttons such as the Timesheet's **Today** are unchanged. Back / Forward
+  bring the entry's snapshot and the screen's last scroll position. Nothing of this
+  is stored on disk or in localStorage: after an app start every screen starts at
+  its start position. A view that restores its own scroll position per entry sets
+  `ownScroll: true` in `views.ts` (Booking); the shell then leaves it alone.
 - **"Back to ..." link:** a link that should offer the way back passes
   `params.from` (`'booking' | 'sapCheck' | 'insights'`). The Timesheet then shows a
   quiet link in its top bar - "Back to Booking" / "Zurück zur SAP-Buchung", "Back to
@@ -106,7 +124,7 @@ they may import (everything else there imports the features).
 1. Create `src/renderer/features/<name>/<Name>View.tsx` exporting `<Name>View`.
 2. Add its id to `ViewId` in `navStore.ts`.
 3. Add one line to `VIEWS` in `views.ts`: `{ id, labelKey, icon, component, shortcut?,
-   devOnly?, fullBleed? }` - `labelKey` is a dictionary key (`shell.views.<id>`, in
+   devOnly?, fullBleed?, ownScroll? }` - `labelKey` is a dictionary key (`shell.views.<id>`, in
    `i18n/en/shell.ts` and `i18n/de/shell.ts`). The sidebar, the title and the
    shortcut follow from it.
 4. Update `docs/CODEMAP.md`.

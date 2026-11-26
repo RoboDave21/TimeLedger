@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { create } from 'zustand'
 import type { IsoDate } from '@shared/types'
+import { lastParamsOf, lastScrollOf, rememberLeft, resetScreenMemory } from './screenMemory'
 
 /**
  * Which screen is shown, and the back / forward history across screens.
@@ -14,6 +15,11 @@ import type { IsoDate } from '@shared/types'
  * around inside a screen (stepping periods, PageDown, choosing a section, a
  * link to the same screen) makes no entry; instead the entry remembers how
  * the screen was left, so Back returns to exactly that.
+ *
+ * Every screen keeps its place for the session: opening a screen without
+ * params (sidebar, Ctrl+1..7, a plain `goTo('import')`) brings it back as it
+ * was last left (its snapshot and scroll position, screenMemory.ts). A goTo
+ * with params asks for a specific place and gets exactly that, from the top.
  */
 
 export type ViewId =
@@ -49,6 +55,14 @@ export interface NavParams {
   restore?: unknown
 }
 
+/**
+ * Where the content area should scroll once a new screen is drawn (a new
+ * object on every change of screen, applied by AppShell).
+ */
+export interface NavArrival {
+  scrollTop: number
+}
+
 interface NavEntry {
   view: ViewId
   params: NavParams
@@ -61,6 +75,8 @@ interface NavState {
   past: NavEntry[]
   /** Screens left by Back, the next one last. */
   future: NavEntry[]
+  /** Set on every change of screen; null before the first one. */
+  arrival: NavArrival | null
   goTo: (view: ViewId, params?: NavParams) => void
 }
 
@@ -73,6 +89,7 @@ const snapshots = new Map<ViewId, () => NavParams>()
 /** The current screen as a history entry: its snapshot, plus the back link it showed. */
 function leaving(s: NavState): NavEntry {
   const snapshot = snapshots.get(s.view)?.() ?? {}
+  rememberLeft(s.view, snapshot)
   const params = s.params.from ? { ...snapshot, from: s.params.from } : snapshot
   return { view: s.view, params }
 }
@@ -82,6 +99,7 @@ export const useNav = create<NavState>()((set, get) => ({
   params: {},
   past: [],
   future: [],
+  arrival: null,
   goTo: (view, params = {}) => {
     const s = get()
     if (view === s.view) {
@@ -91,11 +109,15 @@ export const useNav = create<NavState>()((set, get) => ({
       set({ params: keep ? { ...params, from: s.params.from } : { ...params } })
       return
     }
+    // No params = the sidebar or a shortcut: the screen as it was last left.
+    const entry = leaving(s)
+    const place = Object.keys(params).length > 0
     set({
       view,
-      params: { ...params },
-      past: [...s.past, leaving(s)].slice(-MAX_ENTRIES),
-      future: []
+      params: place ? { ...params } : lastParamsOf(view),
+      past: [...s.past, entry].slice(-MAX_ENTRIES),
+      future: [],
+      arrival: { scrollTop: place ? 0 : lastScrollOf(view) }
     })
   }
 }))
@@ -110,11 +132,13 @@ export function goBack(): boolean {
   const s = useNav.getState()
   const target = s.past[s.past.length - 1]
   if (!target) return false
+  const entry = leaving(s)
   useNav.setState({
     view: target.view,
     params: { ...target.params },
     past: s.past.slice(0, -1),
-    future: [...s.future, leaving(s)]
+    future: [...s.future, entry],
+    arrival: { scrollTop: lastScrollOf(target.view) }
   })
   return true
 }
@@ -124,11 +148,13 @@ export function goForward(): boolean {
   const s = useNav.getState()
   const target = s.future[s.future.length - 1]
   if (!target) return false
+  const entry = leaving(s)
   useNav.setState({
     view: target.view,
     params: { ...target.params },
-    past: [...s.past, leaving(s)],
-    future: s.future.slice(0, -1)
+    past: [...s.past, entry],
+    future: s.future.slice(0, -1),
+    arrival: { scrollTop: lastScrollOf(target.view) }
   })
   return true
 }
@@ -148,7 +174,8 @@ export function goBackTo(origin: BackOrigin): void {
  * Lets a view describe how it looks, so Back / Forward can bring it back like
  * that: `snapshot` returns params (e.g. `{ restore: { month } }`) and is called
  * when the screen is left. Without a snapshot an entry has no params and the
- * view simply shows its in-memory state.
+ * view simply shows its in-memory state. The same snapshot is what the
+ * sidebar brings back (screenMemory.ts).
  */
 export function useNavSnapshot(view: ViewId, snapshot: () => NavParams): void {
   const ref = useRef(snapshot)
@@ -169,5 +196,6 @@ export function registerNavSnapshot(view: ViewId, snapshot: () => NavParams): ()
 /** For tests: start with an empty history on the Timesheet. */
 export function resetNavForTests(): void {
   snapshots.clear()
-  useNav.setState({ view: 'timesheet', params: {}, past: [], future: [] })
+  resetScreenMemory()
+  useNav.setState({ view: 'timesheet', params: {}, past: [], future: [], arrival: null })
 }

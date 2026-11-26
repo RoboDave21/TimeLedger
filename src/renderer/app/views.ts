@@ -41,6 +41,11 @@ export interface ViewDef {
   devOnly?: boolean
   /** The view draws edge to edge; otherwise the content area adds page padding. */
   fullBleed?: boolean
+  /**
+   * The view restores the content area's scroll position itself (per Back /
+   * Forward entry); otherwise the shell keeps it per screen (useContentScroll).
+   */
+  ownScroll?: boolean
 }
 
 export const VIEWS: ViewDef[] = [
@@ -56,7 +61,8 @@ export const VIEWS: ViewDef[] = [
     labelKey: 'shell.views.booking',
     icon: Receipt,
     component: BookingView,
-    shortcut: 'Ctrl+2'
+    shortcut: 'Ctrl+2',
+    ownScroll: true
   },
   {
     id: 'insights',

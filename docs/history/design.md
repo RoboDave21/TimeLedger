@@ -237,3 +237,40 @@ changes what the user entered (a whole-day absence on a day with clock times).
   The month panel grows from 272 to 304 px on a wide frame, so it keeps its share.
 - **Day panel on a wide window:** the screen only gives up what the panel covers
   beyond the frame's right margin, so its left edge stays put.
+
+## 2026-11-26 - Every screen keeps its place until the app is restarted
+
+The owner switches between Import and the Timesheet a lot (import January, look why
+the import shows an error, go back) and the Timesheet always jumped back to today's
+month. Rule now: opening a screen **without params** (sidebar, Ctrl+1..7, a plain
+`goTo(view)`) brings it back as it was last left in this session; a `goTo` **with
+params** is a link that asks for a specific place and gets exactly that. Decisions:
+
+- **One mechanism, in navStore:** the snapshot a view already registered for Back /
+  Forward (`useNavSnapshot`) is also remembered per screen whenever the screen is left
+  (`app/screenMemory.ts`) and handed to the screen when it is opened without params.
+  No view needed a second way to describe itself; the Timesheet already read its
+  month from `params.restore`. Most screens (Insights, Projects, Import, Check,
+  Settings, Booking) already kept their choices in session stores.
+- **Scroll position for every screen in the shell:** the content area (`<main>`)
+  stays mounted across screens, so before this a screen opened at whatever position
+  the previous one had left (clamped). navStore reads the position when a screen is
+  left (synchronously in `goTo`, before React swaps the view - a cleanup effect would
+  run after the old content is gone) and sets `arrival.scrollTop`; AppShell applies it
+  before paint (`useContentScroll.ts`, one retry a frame later for content that is
+  measured late). A link starts at the top. Booking keeps its own per-entry scroll
+  restore (`ownScroll: true`), which is more exact for Back / Forward.
+- **Timesheet day panel stays open** while other screens are visited (it used to close
+  when the screen was left). A waiting "delete times?" question in it is dropped on
+  leaving, and its focus request too. A link that asks for a day closes the panel:
+  it would otherwise show some unrelated day next to the requested month (before, a
+  link never arrived with a panel). When the screen comes back with the panel open,
+  the "keep the panel's day in view" step only scrolls sideways, so the page keeps its
+  vertical position.
+- **Not kept:** small local disclosures inside a screen (e.g. "show the lines that
+  stay the same" in an import preview, a half-typed text in a paste field before it
+  was read) - they live in component state and start closed / empty again. The
+  previews and results themselves are in stores and stay.
+- **In memory only:** nothing is written to disk or localStorage; an app start (a page
+  load) begins every screen at its start position. Things already remembered across
+  starts (collapsed sidebar, collapsed month panel) stay as they were.

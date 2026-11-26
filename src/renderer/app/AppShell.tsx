@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSystemInfo } from '@renderer/data'
 import { TopBarSlotContext } from '@renderer/common'
 import { useT } from '@renderer/i18n'
@@ -10,6 +10,7 @@ import { Sidebar } from './Sidebar/Sidebar'
 import { useSidebarCollapsed } from './Sidebar/useSidebarCollapsed'
 import { TopBar } from './TopBar/TopBar'
 import { UpdatePrompt } from './UpdatePrompt'
+import { useContentScroll } from './useContentScroll'
 import { ViewErrorBoundary } from './ViewErrorBoundary'
 import { getView } from './views'
 import styles from './AppShell.module.css'
@@ -27,6 +28,8 @@ export function AppShell() {
   const View = view.component
   const corrupt = useSystemInfo()?.corruptFiles ?? []
   const t = useT()
+  const content = useRef<HTMLElement>(null)
+  useContentScroll(content)
   useGlobalShortcuts()
   useNavInput()
 
@@ -41,7 +44,11 @@ export function AppShell() {
               {t('shell.corruptText', { files: corrupt.join(', ') })}
             </Banner>
           )}
-          <main className={cx(styles.content, !view.fullBleed && styles.padded)} id="main-content">
+          <main
+            ref={content}
+            className={cx(styles.content, !view.fullBleed && styles.padded)}
+            id="main-content"
+          >
             <ViewErrorBoundary key={viewId} viewLabel={t(view.labelKey)}>
               <View />
             </ViewErrorBoundary>

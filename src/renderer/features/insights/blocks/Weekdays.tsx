@@ -11,7 +11,7 @@ import { ChartFrame } from '../charts/ChartFrame'
 import { ChartLegend } from '../charts/ChartLegend'
 import { ChartTooltip, hoveredRow } from '../charts/ChartTooltip'
 import { CHART, GRID, MAX_BAR_SIZE, X_AXIS, yAxisProps } from '../charts/chartTheme'
-import { makeTargetMarker, topOf, type MarkedRow } from '../charts/TargetMarker'
+import { makeTargetMarker, TARGET_MARKER_Z, topOf, type MarkedRow } from '../charts/TargetMarker'
 import type { InsightsModel } from '../logic/insightsModel'
 import { Block } from '../parts/Block'
 
@@ -103,6 +103,7 @@ export function Weekdays({ model }: { model: InsightsModel }) {
             xAxisId="marker"
             dataKey="topHc"
             shape={marker}
+            zIndex={TARGET_MARKER_Z}
             isAnimationActive={false}
             activeBar={false}
           />

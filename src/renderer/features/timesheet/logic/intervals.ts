@@ -1,14 +1,11 @@
 /**
  * Helpers for editing the clock intervals of a day in the day panel: defaults
- * for a new line, per-line validation messages (language first), and finding
- * the day to copy times from.
+ * for a new line, per-line validation messages (language first) and a
+ * compact text of the intervals.
  */
-import { addDays } from '@shared/calendar'
 import type {
   ClockMinutes,
-  DayEntry,
   IntervalKind,
-  IsoDate,
   Language,
   TimeInterval
 } from '@shared/types'
@@ -57,21 +54,6 @@ export function intervalProblems(lang: Language, intervals: readonly TimeInterva
     }
     return out
   })
-}
-
-/** How far back "Copy times from previous working day" looks. */
-const COPY_LOOKBACK_DAYS = 31
-
-/** The latest day before `date` that has clock intervals (within a month), if any. */
-export function previousDayWithTimes(
-  date: IsoDate,
-  getEntry: (date: IsoDate) => DayEntry | undefined
-): DayEntry | undefined {
-  for (let i = 1; i <= COPY_LOOKBACK_DAYS; i++) {
-    const entry = getEntry(addDays(date, -i))
-    if (entry && entry.intervals.length > 0) return entry
-  }
-  return undefined
 }
 
 /** Compact text of the intervals: "07:10-11:42 / 12:07-16:41" (open end shown as "..."). */

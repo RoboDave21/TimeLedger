@@ -86,6 +86,15 @@ export function closeDayPanel(): void {
   useTimesheetUi.setState({ panelDate: null, panelFocus: 'none', pendingAbsence: null })
 }
 
+/**
+ * The screen is left: the day panel stays open on its day for the return
+ * (every screen keeps its place for the session), but it does not grab the
+ * focus again and a waiting "delete times?" question is dropped.
+ */
+export function leaveTimesheet(): void {
+  useTimesheetUi.setState({ panelFocus: 'none', pendingAbsence: null })
+}
+
 export function setPendingAbsence(pending: TimesheetUiState['pendingAbsence']): void {
   useTimesheetUi.setState({ pendingAbsence: pending })
 }
