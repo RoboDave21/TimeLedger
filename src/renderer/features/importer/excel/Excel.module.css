@@ -110,8 +110,7 @@
 }
 
 .categoryList,
-.projectList,
-.warningList {
+.projectList {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -143,12 +142,6 @@
   flex-direction: column;
   gap: var(--space-1);
   padding-left: var(--space-2);
-}
-
-.warningList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
 }
 
 .footer {

@@ -8,13 +8,97 @@ const row = (cells: string[]): string => cells.join('\t')
 const SAMPLE = [
   'ui-button',
   'Datum\tNr\tTyp\tPersNr\tDatum\tNr\tKommen\tGehen\tName\tVorname\tTag\tBemerkung\tLfd',
-  row(['01.09.2026', '1', '30T', '1234', '01.09.2026', '1', '07:38', '16:50', 'Doe', 'Jane', 'Dienstag', '', '1']),
-  row(['01.09.2026', '2', '30T', '1234', '01.09.2026', '2', '17:15', '19:13', 'Doe', 'Jane', 'Dienstag', 'Homeoffice', '2']),
+  row([
+    '01.09.2026',
+    '1',
+    '30T',
+    '1234',
+    '01.09.2026',
+    '1',
+    '07:38',
+    '16:50',
+    'Doe',
+    'Jane',
+    'Dienstag',
+    '',
+    '1'
+  ]),
+  row([
+    '01.09.2026',
+    '2',
+    '30T',
+    '1234',
+    '01.09.2026',
+    '2',
+    '17:15',
+    '19:13',
+    'Doe',
+    'Jane',
+    'Dienstag',
+    'Homeoffice',
+    '2'
+  ]),
   '',
-  row(['02.09.2026', '1', '30T', '1234', '02.09.2026', '1', '07:05', '08:00', 'Doe', 'Jane', 'Mittwoch', '', '1']),
-  row(['02.09.2026', '2', '30T', '1234', '02.09.2026', '2', '08:00', '08:30', 'Doe', 'Jane', 'Mittwoch', 'Arztbesuch', '2']),
-  row(['02.09.2026', '3', '30T', '1234', '02.09.2026', '3', '08:30', '', 'Doe', 'Jane', 'Mittwoch', '', '3']),
-  row(['02.09.2026', '2', '30T', '1234', '02.09.2026', '2', '08:00', '08:30', 'Doe', 'Jane', 'Mittwoch', 'Arztbesuch', '2'])
+  row([
+    '02.09.2026',
+    '1',
+    '30T',
+    '1234',
+    '02.09.2026',
+    '1',
+    '07:05',
+    '08:00',
+    'Doe',
+    'Jane',
+    'Mittwoch',
+    '',
+    '1'
+  ]),
+  row([
+    '02.09.2026',
+    '2',
+    '30T',
+    '1234',
+    '02.09.2026',
+    '2',
+    '08:00',
+    '08:30',
+    'Doe',
+    'Jane',
+    'Mittwoch',
+    'Arztbesuch',
+    '2'
+  ]),
+  row([
+    '02.09.2026',
+    '3',
+    '30T',
+    '1234',
+    '02.09.2026',
+    '3',
+    '08:30',
+    '',
+    'Doe',
+    'Jane',
+    'Mittwoch',
+    '',
+    '3'
+  ]),
+  row([
+    '02.09.2026',
+    '2',
+    '30T',
+    '1234',
+    '02.09.2026',
+    '2',
+    '08:00',
+    '08:30',
+    'Doe',
+    'Jane',
+    'Mittwoch',
+    'Arztbesuch',
+    '2'
+  ])
 ].join('\r\n')
 
 describe('kindFromNote', () => {
@@ -49,10 +133,8 @@ describe('parseGfosPaste', () => {
       { start: 480, end: 510, kind: 'paidAbsence', note: 'Arztbesuch' },
       { start: 510, end: null, kind: 'office' }
     ])
-    expect(r.skipped.map((s) => [s.lineNo, s.reason])).toEqual([
-      [1, 'noDate'],
-      [2, 'noDate']
-    ])
+    // "ui-button" and the heading have neither a date nor a clock time: left out silently.
+    expect(r.skipped).toEqual([])
   })
   it('handles space-separated variants with keyword fallback', () => {
     const text = [
@@ -68,9 +150,16 @@ describe('parseGfosPaste', () => {
     ])
   })
   it('skips lines without time and invalid values', () => {
-    const r = parseGfosPaste('04.09.2026 nothing here\n31.02.2026 07:00 08:00\n05.09.2026 25:00 26:00\n   \n')
+    const r = parseGfosPaste(
+      '04.09.2026 nothing here\n31.02.2026 07:00 08:00\n05.09.2026 25:00 26:00\n   \n'
+    )
     expect(r.days).toEqual([])
-    expect(r.skipped.map((s) => s.reason)).toEqual(['noClockTime', 'invalidDate', 'invalidClockTime'])
+    expect(r.skipped.map((s) => s.reason)).toEqual([
+      'noClockTime',
+      'invalidDate',
+      'invalidClockTime'
+    ])
+    expect(r.skipped.map((s) => s.value)).toEqual([undefined, '31.02.2026', '25:00'])
     expect(r.skipped[0]!.lineNo).toBe(1)
   })
   it('handles empty input', () => {
@@ -78,7 +167,12 @@ describe('parseGfosPaste', () => {
   })
   it('keeps non-homeoffice notes from short tab rows via fallback', () => {
     const r = parseGfosPaste('07.09.2026\t07:00\t09:00\tBehördenweg')
-    expect(r.days[0]!.intervals[0]).toEqual({ start: 420, end: 540, kind: 'paidAbsence', note: 'Behördenweg' })
+    expect(r.days[0]!.intervals[0]).toEqual({
+      start: 420,
+      end: 540,
+      kind: 'paidAbsence',
+      note: 'Behördenweg'
+    })
   })
 })
 
@@ -111,6 +205,10 @@ describe('diff and apply', () => {
     const next = applyGfosDay(entry, day)
     expect(next).toEqual({ ...entry, intervals: [iv('08:00', '12:00')] })
     expect(next.intervals[0]).not.toBe(day.intervals[0])
-    expect(applyGfosDay(undefined, day)).toEqual({ date: '2026-09-02', intervals: day.intervals, allocations: [] })
+    expect(applyGfosDay(undefined, day)).toEqual({
+      date: '2026-09-02',
+      intervals: day.intervals,
+      allocations: []
+    })
   })
 })

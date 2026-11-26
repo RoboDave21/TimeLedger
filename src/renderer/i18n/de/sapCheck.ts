@@ -202,22 +202,5 @@ export const sapCheck: Messages['sapCheck'] = {
     app: 'TimeLedger',
     hint: 'Zeigt einen Hinweis ({hours} h nicht abgedeckt)',
     noHint: 'Zeigt keinen Hinweis'
-  },
-  warnings: {
-    title: 'Zeilen, die nicht gelesen werden konnten',
-    show: '{count} Zeilen anzeigen',
-    showOne: '1 Zeile anzeigen',
-    hide: 'Zeilen ausblenden',
-    line: 'Zeile {line}',
-    codes: {
-      unreadableLine: 'nicht lesbar',
-      dayOutsidePeriod: 'Tag außerhalb des Auswertungszeitraums',
-      duplicateDay: 'der Tag kommt zweimal vor',
-      noDayValues: 'ein Tag ohne Werte',
-      weekSumMismatch: 'die Wochensumme passt nicht zu den gelesenen Tagen - prüf diese Woche',
-      endBeforeStart: 'ein Zeitraum endet vor seinem Beginn',
-      noColumnHeader:
-        'keine Spaltenüberschrift gefunden; die Werte wurden nach ihrer Reihenfolge gelesen'
-    }
   }
 }

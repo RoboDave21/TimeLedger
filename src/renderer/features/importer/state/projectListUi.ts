@@ -42,6 +42,22 @@ export function setProjectListCategory(kind: ListKind, categoryId: string): void
   setProjectList({ ...list, categories: { ...list.categories, [kind]: categoryId } })
 }
 
+/** Lists added to the read ones (a file already there by name is read again in its place). */
+export function addProjectLists(lists: ParsedProjectList[]): void {
+  const { list } = useProjectListUi.getState()
+  if (list.status !== 'ready') return
+  const names = new Set(lists.map((l) => l.file))
+  setProjectList({ ...list, lists: [...list.lists.filter((l) => !names.has(l.file)), ...lists] })
+}
+
+/** One list taken out of the preview (by its place); the last one gone: the entry again. */
+export function removeProjectList(index: number): void {
+  const { list } = useProjectListUi.getState()
+  if (list.status !== 'ready') return
+  const lists = list.lists.filter((_, i) => i !== index)
+  setProjectList(lists.length === 0 ? { status: 'idle' } : { ...list, lists })
+}
+
 export function setProjectListDone(done: ProjectListDone | null): void {
   useProjectListUi.setState({ done })
 }

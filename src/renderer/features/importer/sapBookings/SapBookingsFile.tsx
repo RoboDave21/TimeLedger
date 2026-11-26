@@ -3,8 +3,9 @@
  * the same period that add up: the file name(s) and size, "Booked for"
  * (period), receivers without a project, the hours already entered in the
  * period (replace / keep; here only when a single file is read - with more,
- * the choice is above for all), notes (corrections, unread lines, another
- * personnel number, no worked hours yet), then how the hours go into the
+ * the choice is above for all), notes (corrections, another personnel
+ * number, no worked hours yet; lines that are no booking lines are in the
+ * problem list below the periods), then how the hours go into the
  * weeks. Also the expanded detail of a row of the many-files list.
  */
 import type { SapFilePlan, SapPeriod } from '@shared/importers'
@@ -57,14 +58,6 @@ export function SapBookingsFile({ file, inputs, showMode, nested, fileLabel }: P
       : file.correctionLines > 1
         ? [t('sapBookings.corrections', { count: file.correctionLines })]
         : []),
-    ...members.flatMap((m) =>
-      m.parsed.unread.length > 0
-        ? [
-            (several ? `${fileLabel(m.parsed.file)}: ` : '') +
-              t('sapBookings.unread', { lines: m.parsed.unread.map((u) => u.line).join(', ') })
-          ]
-        : []
-    ),
     ...(otherPersonnel.length > 0
       ? [t('sapBookings.personnel', { numbers: personnelNos.join(', '), own })]
       : [])

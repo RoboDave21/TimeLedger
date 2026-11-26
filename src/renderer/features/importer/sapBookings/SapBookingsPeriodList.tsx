@@ -12,6 +12,8 @@ import { useFormat, useT } from '@renderer/i18n'
 import { noWorkedCount, overPeriods, periodOrder } from '../logic/sapBookingsMany'
 import type { SapBookingsFile as FileInput } from '../state/sapBookingsUi'
 import { SapBookingsPeriodRow, usePeriodName } from './SapBookingsPeriodRow'
+
+export { usePeriodName }
 import styles from './SapBookingsList.module.css'
 
 interface Props {
@@ -20,8 +22,8 @@ interface Props {
   fileLabel: (file: string) => string
 }
 
-/** A period's row key: its first file's place (stable while choosing its period). */
-const rowKey = (index: number) => `f${index}`
+/** A period's row key: its first file's id (stable while choosing its period or removing files). */
+const rowKey = (inputs: readonly FileInput[], index: number) => `f${inputs[index]?.id ?? index}`
 
 export function SapBookingsPeriodList({ plan, inputs, fileLabel }: Props) {
   const t = useT()
@@ -61,7 +63,7 @@ export function SapBookingsPeriodList({ plan, inputs, fileLabel }: Props) {
           </thead>
           <tbody>
             {periodOrder(plan.files).map((file) => {
-              const key = rowKey(file.sources[0].index)
+              const key = rowKey(inputs, file.sources[0].index)
               return (
                 <SapBookingsPeriodRow
                   key={key}

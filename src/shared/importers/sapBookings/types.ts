@@ -21,10 +21,19 @@ export interface SapBookingLine {
   text: string
 }
 
-/** A non-empty line that is not a booking line (a heading, a cut line). */
+/**
+ * Why a line with digits is no booking line: no unit column ("H" / "STD"),
+ * another unit ("MIN"), hours that are no number, or no receiver before them.
+ */
+export type SapUnreadReason = 'noUnit' | 'unknownUnit' | 'invalidHours' | 'invalidReceiver'
+
+/** A line with digits that is not a booking line (lines without any digit are headings). */
 export interface SapUnreadLine {
   line: number
   text: string
+  reason: SapUnreadReason
+  /** The cell that failed (the unit, the hours, the receiver). */
+  value?: string
 }
 
 /** The period hours were booked for. `month` 1..12; `week` is an ISO week of `year`. */

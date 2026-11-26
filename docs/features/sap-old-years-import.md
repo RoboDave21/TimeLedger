@@ -32,8 +32,9 @@ files, then a preview, then one button.
    (`demo/demoSapHistory.ts`).
 2. **Preview** (planned on the current data with `planSapImport`, re-planned on every
    change):
-   - the head "27 Zeitnachweise · Okt 2023 – Dez 2025" with **Andere Dateien
-     auswählen**, and one lead sentence: days to fill, days already in TimeLedger that
+   - the head "27 Zeitnachweise · Okt 2023 – Dez 2025" with **Dateien hinzufügen…**
+     (more files into this preview; a file of the same name is read again) and
+     **Andere Dateien auswählen**, and one lead sentence: days to fill, days already in TimeLedger that
      stay, and on how many percent of the days SAP calculates like the rules (whole
      percent, rounded down, so a differing day never shows 100 %);
    - the **year table** (read-only, tinted cells): year, the 12-month strip, days with
@@ -62,6 +63,13 @@ files, then a preview, then one button.
      protected years with differences), skipped (provisional, warnings, unknown labels
      with their SAP text, days without a label, missing months, months in two files,
      files that are no statements);
+   - **Dateien (27)** (closed with more than 8): name, month(s), problems per file and
+     an X that removes the file from this import - re-planned without it, open years
+     and the other files stay; the last one removed: the entry card;
+   - **Probleme beim Einlesen** (`import-problems.md`): per file the parser's warnings
+     (a warned day: "Tag übersprungen"), files that are no statements, the provisional
+     days of a period, days with an unknown label or none, a month printed in two files
+     (the print not used);
    - the footer "Ein Schritt - mit Strg+Z rückgängig. Tage, die schon in TimeLedger
      stehen, werden nie überschrieben." and **"<n> Tage übernehmen"**. When nothing
      would change (e.g. the same files again) the lead says so and there is no button;

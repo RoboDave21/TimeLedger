@@ -46,7 +46,17 @@ export type LegacyImportWarning =
   /** An end time without a start time (skipped). */
   | { code: 'endWithoutStart'; date: IsoDate }
   /** A time cell that is neither a time nor empty (skipped); `cell` like "F12". */
-  | { code: 'unreadableTime'; date: IsoDate; cell: string }
+  | { code: 'unreadableTime'; date: IsoDate; cell: string; value?: string }
+  /** A project-hours cell with text instead of a number (skipped). */
+  | { code: 'unreadableHours'; date: IsoDate; cell: string; value: string }
+  /** A project-hours cell with negative hours (skipped). */
+  | { code: 'negativeHours'; date: IsoDate; cell: string; value: string }
+  /** A date-column cell with text that looks like a date but is none (the row is no day). */
+  | { code: 'unreadableDate'; cell: string; value: string }
+  /** The flextime start balance (U3) holds something that is no number (not set). */
+  | { code: 'unreadableFlextimeStart'; cell: string; value: string }
+  /** A row of "Feiertage" with a date but no name (skipped). */
+  | { code: 'holidayWithoutName'; date: IsoDate }
 
 export type LegacyImportWarningCode = LegacyImportWarning['code']
 

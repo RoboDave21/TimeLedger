@@ -1,16 +1,21 @@
 import type { Worksheet } from 'exceljs'
-import type { Holiday, Profile } from '@shared/types'
+import type { Holiday, LegacyImportWarning, Profile } from '@shared/types'
 import { cellAt, dateOf, textOf } from './cellValue'
 import { CONFIG_SHEET, HOLIDAY_SHEET } from './layout'
 
 /** Holidays ("Feiertage") and profile ("Config & SAP buchen") of the old workbook. */
 
-export function readHolidays(ws: Worksheet | undefined): Holiday[] {
+/** A row with a date but no name is skipped and warned (`warnings`). */
+export function readHolidays(
+  ws: Worksheet | undefined,
+  warnings: LegacyImportWarning[] = []
+): Holiday[] {
   if (!ws) return []
   const out: Holiday[] = []
   for (let row = HOLIDAY_SHEET.firstRow; row <= HOLIDAY_SHEET.lastRow; row++) {
     const date = dateOf(cellAt(ws, row, HOLIDAY_SHEET.dateColumn))
     const name = textOf(cellAt(ws, row, HOLIDAY_SHEET.nameColumn))
+    if (date && name === '') warnings.push({ code: 'holidayWithoutName', date })
     if (date && name !== '' && !out.some((h) => h.date === date)) out.push({ date, name })
   }
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))

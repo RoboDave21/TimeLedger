@@ -202,21 +202,5 @@ export const sapCheck = {
     app: 'TimeLedger',
     hint: 'Shows a hint ({hours} h not covered)',
     noHint: 'Shows no hint'
-  },
-  warnings: {
-    title: 'Lines that could not be read',
-    show: 'Show {count} lines',
-    showOne: 'Show 1 line',
-    hide: 'Hide lines',
-    line: 'Line {line}',
-    codes: {
-      unreadableLine: 'could not be read',
-      dayOutsidePeriod: 'day outside the evaluation period',
-      duplicateDay: 'the day appears twice',
-      noDayValues: 'a day without figures',
-      weekSumMismatch: 'the week total does not match the days read - check this week',
-      endBeforeStart: 'an interval ends before it starts',
-      noColumnHeader: 'no column header found; figures were read by their order'
-    }
   }
 }

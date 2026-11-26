@@ -531,3 +531,32 @@ into Import > SAP-Buchungen. Decisions:
   (so the sentence, the square and "Übertrag anpassen" have something to show).
   P3b's note "the demo has none" no longer holds; the storage round-trip test now
   saves `sapBalances.json` too.
+
+## 2026-11-26 - Nothing falls away silently; remove a file before taking over
+
+- **One shared problem shape** (`importers/problems/`) instead of one list per import:
+  file, line / cell, day, the line as found, a reason and what the app did. The
+  readers keep their own warning types (the history analysis counts statement codes);
+  small adapters turn them into the shared shape. Reasons and consequences are
+  dictionary keys; the user's values go in as parameters, never translated.
+- **Noise stays silent**: GFOS lines with neither a date nor a clock time (the
+  "ui-button" line, the heading) and SAP bookings lines without any digit were listed
+  as "skipped" before and drowned the real problems. Considered: keeping them listed -
+  rejected, they say nothing the owner can repair.
+- **A mistyped clock time skips the GFOS line** ("7:6O" as start, "16:5O" as end). Before,
+  a broken start made the parser take the next time as start, and a broken end read as
+  "still clocked in" - both silently wrong. This is the one place where what is read
+  changes; it follows the existing rule for "25:00".
+- **An unreadable "Auswertungszeitraum" leaves that period's pages out** (warned once)
+  instead of letting its days run into the period before. Only the label and its dates
+  are kept of that header line, never name or number.
+- **Excel: negative hours and hours typed as text** were dropped silently ("zero,
+  negative and text are ignored"); now they are warned. Zero stays silent.
+- **The project list keeps its own table**: it already named file, line, text, what
+  happens and why, and also lists numbers seen twice, which are no reading problems.
+- **Remove a file without a confirm**: nothing is applied yet, and "Dateien
+  hinzufügen…" brings it back (a file of the same name is read again in its place).
+  Row keys of the SAP bookings list moved from the file's place to a stable id, so
+  expanded rows stay put when another file goes.
+- **Warnings never block** taking over the rest, as before; the existing blocks stay
+  (a period still to choose, overlapping periods, GFOS days ending before they start).

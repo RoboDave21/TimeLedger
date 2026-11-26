@@ -1,8 +1,8 @@
 /**
  * What the buttons of Import > SAP time statements do: choose files, a whole
  * folder or drop them (read and parsed in main; only the parsed statements
- * arrive here), take everything over (one undo step, confirmed by a toast
- * with "Undo"), start again. Doc: docs/features/sap-old-years-import.md.
+ * arrive here), add more files to the preview, take everything over (one
+ * undo step, confirmed by a toast with "Undo"), start again. Doc: docs/features/sap-old-years-import.md.
  */
 import type { SapStatementBatch } from '@shared/types'
 import {
@@ -16,12 +16,19 @@ import {
 import { useLanguage, useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
 import { sapImportTexts } from './logic/sapImportText'
-import { setSapImport, setSapImportDone, useSapImportUi } from './state/sapImportUi'
+import {
+  addSapImportFiles,
+  setSapImport,
+  setSapImportDone,
+  useSapImportUi
+} from './state/sapImportUi'
 
 export interface SapImportCommands {
   /** The file dialog, or dropped files (drag and drop) instead. */
   pickFiles: (dropped?: File[]) => Promise<void>
   pickFolder: () => Promise<void>
+  /** More files into the preview (the dialog); the read ones stay. */
+  addFiles: () => Promise<void>
   apply: () => void
   /** Back to the entry card. */
   restart: () => void
@@ -53,6 +60,15 @@ export function useSapImportCommands(): SapImportCommands {
       read(() => (dropped ? openDroppedSapStatements(dropped) : pickSapStatements())),
 
     pickFolder: () => read(pickSapStatementFolder),
+
+    addFiles: async () => {
+      try {
+        const batch = await pickSapStatements()
+        if (batch) addSapImportFiles(batch.files, batch.unreadable)
+      } catch (err) {
+        toast.error(t('sapImport.readFailed', { error: errorMessage(err) }))
+      }
+    },
 
     apply: () => {
       const { state } = useSapImportUi.getState()

@@ -8,7 +8,16 @@ import type {
   LegacyImportWarning,
   TimeInterval
 } from '@shared/types'
-import { cellAt, clockOf, columnLetters, dateOf, isBlank, numberOf, textOf } from './cellValue'
+import {
+  cellAt,
+  clockOf,
+  columnLetters,
+  dateOf,
+  isBlank,
+  numberOf,
+  textOf,
+  type Plain
+} from './cellValue'
 import { gfosNoteKey, type GfosNotes } from './readGfosNotes'
 import { columnOfKey, projectKey } from './readProjects'
 import { HOURS_SHEET, MARKERS, PROJECT_BLOCKS } from './layout'
@@ -55,6 +64,21 @@ function markerAbsence(
   return { marker: true }
 }
 
+function unreadableTime(
+  date: IsoDate,
+  column: number,
+  row: number,
+  value: Plain
+): LegacyImportWarning {
+  const text = textOf(value)
+  return {
+    code: 'unreadableTime',
+    date,
+    cell: `${columnLetters(column)}${row}`,
+    ...(text ? { value: text } : {})
+  }
+}
+
 function readIntervals(ctx: Ctx, row: number, date: IsoDate, hasMarker: boolean): TimeInterval[] {
   const out: TimeInterval[] = []
   for (const [startCol, endCol] of HOURS_SHEET.timePairs) {
@@ -64,11 +88,11 @@ function readIntervals(ctx: Ctx, row: number, date: IsoDate, hasMarker: boolean)
     const start = skipStart ? null : clockOf(startValue)
     const end = clockOf(endValue)
     if (!skipStart && start === null && !isBlank(startValue)) {
-      ctx.warnings.push({ code: 'unreadableTime', date, cell: `${columnLetters(startCol)}${row}` })
+      ctx.warnings.push(unreadableTime(date, startCol, row, startValue))
       continue
     }
     if (end === null && !isBlank(endValue)) {
-      ctx.warnings.push({ code: 'unreadableTime', date, cell: `${columnLetters(endCol)}${row}` })
+      ctx.warnings.push(unreadableTime(date, endCol, row, endValue))
       continue
     }
     if (start === null) {
@@ -85,11 +109,18 @@ function readIntervals(ctx: Ctx, row: number, date: IsoDate, hasMarker: boolean)
   return out.sort((a, b) => a.start - b.start)
 }
 
-function readAllocations(ctx: Ctx, row: number): LegacyImportDay['allocations'] {
+function readAllocations(ctx: Ctx, row: number, date: IsoDate): LegacyImportDay['allocations'] {
   const out: LegacyImportDay['allocations'] = []
   for (const block of PROJECT_BLOCKS) {
     for (let column = block.from; column <= block.to; column++) {
-      const value = numberOf(cellAt(ctx.ws, row, column))
+      const raw = cellAt(ctx.ws, row, column)
+      const value = numberOf(raw)
+      const cell = `${columnLetters(column)}${row}`
+      // Text where hours belong ("7,5" typed as text) and negative hours are said, not dropped.
+      if (value === null && typeof raw === 'string' && /\d/.test(raw))
+        ctx.warnings.push({ code: 'unreadableHours', date, cell, value: textOf(raw) })
+      if (value !== null && value < 0)
+        ctx.warnings.push({ code: 'negativeHours', date, cell, value: String(value) })
       if (value === null || value <= 0) continue
       const hc = Math.round(value * 100)
       if (hc <= 0) continue
@@ -103,7 +134,7 @@ function readAllocations(ctx: Ctx, row: number): LegacyImportDay['allocations'] 
 function readDay(ctx: Ctx, row: number, date: IsoDate): LegacyImportDay | null {
   const { absence, marker } = markerAbsence(ctx, row, date)
   const intervals = readIntervals(ctx, row, date, marker)
-  const allocations = readAllocations(ctx, row)
+  const allocations = readAllocations(ctx, row, date)
   const note = textOf(cellAt(ctx.ws, row, HOURS_SHEET.commentColumn))
   if (intervals.length === 0 && allocations.length === 0 && !absence && note === '') return null
   const day: LegacyImportDay = { date, intervals, allocations }
@@ -122,8 +153,18 @@ export function readDays(
   const days: LegacyImportDay[] = []
   const dates: IsoDate[] = []
   for (let row = HOURS_SHEET.firstDayRow; row <= ws.rowCount; row++) {
-    const date = dateOf(cellAt(ws, row, HOURS_SHEET.dateColumn))
-    if (!date) continue
+    const dateCell = cellAt(ws, row, HOURS_SHEET.dateColumn)
+    const date = dateOf(dateCell)
+    if (!date) {
+      // "31.02.2026" typed as text: no day row, but said.
+      if (typeof dateCell === 'string' && /\d{1,2}[./]\d{1,2}[./]\d{2,4}/.test(dateCell))
+        ctx.warnings.push({
+          code: 'unreadableDate',
+          cell: `${columnLetters(HOURS_SHEET.dateColumn)}${row}`,
+          value: textOf(dateCell)
+        })
+      continue
+    }
     dates.push(date)
     const day = readDay(ctx, row, date)
     if (day) days.push(day)

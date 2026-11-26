@@ -301,7 +301,7 @@ Problems found:
   spreads over both months by worked hours) but is shown directly: the Whole week head
   of a split week names its part ("Ganze Woche · 1.-4. Okt"), the SAP bookings preview
   says per calendar week how much goes to which month.
-- **P3** Import errors: every importer / the check must say exactly what it could not
+- **P3** (done 2026-11-26) Import errors: every importer / the check must say exactly what it could not
   read, why and where (file, line, value) instead of silently dropping days or hours;
   with several files a single file can be removed from the preview before applying.
 - **P4** Sketches (owner wants them first): colours for the kinds of work and absence

@@ -1,17 +1,17 @@
 /**
  * Preview of the old workbook: file and year, a compact summary to check at a
- * glance (with the few choices the owner makes once), the translated warnings
- * and one Import button. Planned on the current data (@shared/importers).
+ * glance (with the few choices the owner makes once), what could not be read
+ * (shared problem list: cell, why, what happens) and one Import button. Planned on the current data (@shared/importers).
  */
 import { useMemo } from 'react'
-import { planLegacyImport, type LegacyImportOptions } from '@shared/importers'
+import { legacyProblems, planLegacyImport, type LegacyImportOptions } from '@shared/importers'
 import type { LegacyImportResult } from '@shared/types'
 import { isEmptyLegacyPlan, useAppStore } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Button } from '@renderer/ui'
 import { useImportCommands } from '../useImportCommands'
 import { ExcelSummary } from './ExcelSummary'
-import { ExcelWarnings } from './ExcelWarnings'
+import { ImportProblems } from '../parts/ImportProblems'
 import styles from './Excel.module.css'
 
 interface Props {
@@ -28,6 +28,7 @@ export function ExcelPreview({ result, options }: Props) {
     // Preview ids only; the real ones are assigned when the import is applied.
     return planLegacyImport(data, result, options, { newId: () => `preview-${++n}`, createdAt: '' })
   }, [data, result, options])
+  const problems = useMemo(() => legacyProblems(result), [result])
   const days = plan.entries.length
   const empty = isEmptyLegacyPlan(plan)
 
@@ -42,7 +43,7 @@ export function ExcelPreview({ result, options }: Props) {
         </Button>
       </header>
       <ExcelSummary data={data} result={result} plan={plan} options={options} />
-      {result.warnings.length > 0 && <ExcelWarnings warnings={result.warnings} />}
+      <ImportProblems problems={problems} />
       <div className={styles.footer}>
         {empty && <span className={styles.footerNote}>{t('importer.excel.nothingToDo')}</span>}
         <Button

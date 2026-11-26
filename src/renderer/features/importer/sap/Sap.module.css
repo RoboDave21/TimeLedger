@@ -1,4 +1,4 @@
-/* SAP time statement check: entry, file bar, period cards, tables, warnings. */
+/* SAP time statement check: entry, file bar, period cards, tables. */
 
 .flow {
   display: flex;
@@ -234,48 +234,4 @@
 
 .infoIcon {
   color: var(--color-text-subtle);
-}
-
-/* ---- Warnings ---- */
-
-.warnings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.warnings > button {
-  align-self: flex-start;
-}
-
-.warningList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sunken);
-  list-style: none;
-  font-size: var(--text-sm);
-}
-
-.warningItem {
-  display: grid;
-  grid-template-columns: 5rem minmax(10rem, 18rem) minmax(0, 1fr);
-  gap: var(--space-2);
-  align-items: baseline;
-}
-
-.warningLine,
-.warningReason {
-  color: var(--color-text-muted);
-}
-
-.warningText {
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }

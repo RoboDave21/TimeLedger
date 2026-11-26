@@ -1,10 +1,11 @@
 /**
  * Results of the SAP check: the source with "Check another statement", one
- * card per evaluation period, and the lines that could not be read. The
+ * card per evaluation period, and the lines that could not be read (shared
+ * problem list: where, why, what it means for the check). The
  * comparison runs on the current data, so a fix or an undo shows at once.
  */
 import { useMemo } from 'react'
-import { compareStatement, type DayDiff } from '@shared/importers'
+import { compareStatement, statementProblems, type DayDiff } from '@shared/importers'
 import type { IsoDate, SapStatement } from '@shared/types'
 import { useAppStore } from '@renderer/data'
 import { useT } from '@renderer/i18n'
@@ -12,7 +13,7 @@ import { Button, EmptyState } from '@renderer/ui'
 import { periodKey } from '../logic/sapModel'
 import { useSapCommands } from '../useSapCommands'
 import { SapPeriod } from './SapPeriod'
-import { SapWarnings } from './SapWarnings'
+import { ImportProblems } from '../parts/ImportProblems'
 import styles from './Sap.module.css'
 
 /** Shared empty map so the prop keeps its identity. */
@@ -31,6 +32,10 @@ export function SapResults({ fileName, statement, initial }: SapResultsProps) {
   const today = useAppStore((s) => s.today)
   const checks = useMemo(() => compareStatement(data, statement, today), [data, statement, today])
   const count = statement.periods.length
+  const problems = useMemo(
+    () => statementProblems(fileName ?? '', statement.warnings),
+    [fileName, statement.warnings]
+  )
 
   return (
     <div className={styles.flow}>
@@ -58,7 +63,7 @@ export function SapResults({ fileName, statement, initial }: SapResultsProps) {
           />
         ))
       )}
-      {statement.warnings.length > 0 && <SapWarnings warnings={statement.warnings} />}
+      <ImportProblems problems={problems} context="check" />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 /**
- * What the project list buttons do: choose or drop files (several at once), read
+ * What the project list buttons do: choose or drop files (several at once), add
+ * more files to the preview, read
  * pasted text instead, take the new projects over (one undo step, confirmed
  * by a toast with "Undo"), cancel. Doc: docs/features/project-list-import.md.
  */
@@ -13,11 +14,18 @@ import {
 } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
-import { setProjectList, setProjectListDone, useProjectListUi } from './state/projectListUi'
+import {
+  addProjectLists,
+  setProjectList,
+  setProjectListDone,
+  useProjectListUi
+} from './state/projectListUi'
 
 export interface ProjectListCommands {
   /** The file dialog, or dropped files (drag and drop) instead. */
   pickFiles: (dropped?: File[]) => Promise<void>
+  /** More files into the preview (the dialog); the read ones and the categories stay. */
+  addFiles: () => Promise<void>
   readText: (text: string) => void
   apply: (lists: ParsedProjectList[], categoryByKind: Record<ListKind, string>) => void
   cancel: () => void
@@ -44,6 +52,15 @@ export function useProjectListCommands(): ProjectListCommands {
           status: 'error',
           message: t('projectList.readFailed', { error: errorMessage(err) })
         })
+      }
+    },
+
+    addFiles: async () => {
+      try {
+        const files = await pickTextFiles()
+        if (files) addProjectLists(files.map((f) => parseProjectList(f.text, f.fileName)))
+      } catch (err) {
+        toast.error(t('projectList.readFailed', { error: errorMessage(err) }))
       }
     },
 

@@ -59,7 +59,6 @@ export const sapBookings = {
   corrections: '{count} correction lines with negative hours - netted per receiver',
   correctionsOne: '1 correction line with negative hours - netted per receiver',
   personnel: 'Personnel number in the file: {numbers} - yours (Settings > Profile): {own}',
-  unread: 'Not booking lines, skipped: line {lines}',
   tableTitle: 'How the hours go into the weeks',
   tableHint: {
     worked:

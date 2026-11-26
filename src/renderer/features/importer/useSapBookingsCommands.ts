@@ -1,6 +1,7 @@
 /**
  * What the SAP bookings buttons do: choose or drop files (several at once, each for
- * its own period), read pasted text instead, take everything over (one undo
+ * its own period), add more files to the preview, read pasted text instead,
+ * take everything over (one undo
  * step, confirmed by a toast with "Undo"), cancel. Doc:
  * docs/features/sap-bookings-import.md.
  */
@@ -16,6 +17,7 @@ import {
 import { useFormat, useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
 import {
+  addSapBookingsFiles,
   newSapBookingsFile,
   setSapBookings,
   setSapBookingsDone,
@@ -25,6 +27,8 @@ import {
 export interface SapBookingsCommands {
   /** The file dialog, or dropped files (drag and drop) instead. */
   pickFiles: (dropped?: File[]) => Promise<void>
+  /** More files into the preview (the dialog); the read ones and the choices stay. */
+  addFiles: () => Promise<void>
   readText: (text: string) => void
   apply: (input: SapBookingsInput, markBooked: boolean) => void
   cancel: () => void
@@ -59,6 +63,18 @@ export function useSapBookingsCommands(): SapBookingsCommands {
           status: 'error',
           message: t('sapBookings.readFailed', { error: errorMessage(err) })
         })
+      }
+    },
+
+    addFiles: async () => {
+      try {
+        const files = await pickTextFiles()
+        if (files)
+          addSapBookingsFiles(
+            files.map((f) => newSapBookingsFile(parseSapBookings(f.text, f.fileName)))
+          )
+      } catch (err) {
+        toast.error(t('sapBookings.readFailed', { error: errorMessage(err) }))
       }
     },
 

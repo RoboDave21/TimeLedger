@@ -112,19 +112,34 @@ export interface StatementPeriod {
 /** Why a line could not be used; the screen translates the code. */
 export type StatementWarningCode =
   | 'unreadableLine'
+  /** A stamping's clock time does not exist ("25:10"); `value` = the time as printed. */
+  | 'invalidClockTime'
+  /** A line of "Zeitumbuchungen" / "Zeitlohnarten" that does not fit; `value` = the section title. */
+  | 'unreadableListLine'
   | 'dayOutsidePeriod'
   | 'duplicateDay'
   | 'noDayValues'
   | 'weekSumMismatch'
   | 'endBeforeStart'
   | 'noColumnHeader'
+  /** "Auswertungszeitraum" with dates that cannot be read: that period's pages are not read. */
+  | 'unreadablePeriod'
+  /** A figure of "Summenübersicht" the check uses without a readable value; `value` = its label. */
+  | 'unreadableFigure'
+  /** Lines of a day table before any evaluation period. */
+  | 'noPeriod'
 
 export interface StatementWarning {
   code: StatementWarningCode
   lineNo: number
-  /** The line (only lines of the day table and the lists; header lines are never kept). */
+  /**
+   * The line (only lines of the day table, the totals and the lists; of a
+   * header line only "Auswertungszeitraum" and its dates - never name or number).
+   */
   text?: string
   date?: IsoDate
+  /** The piece that failed (a clock time, a label, a section title). */
+  value?: string
 }
 
 export interface SapStatement {

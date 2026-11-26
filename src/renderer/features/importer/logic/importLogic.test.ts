@@ -3,12 +3,7 @@ import { CATEGORY_IDS } from '@shared/defaults'
 import { dayEntry, iv, testData, testProject, withDays } from '@shared/demo'
 import { diffGfosImport, parseGfosPaste, planLegacyImport } from '@shared/importers'
 import type { LegacyImportResult } from '@shared/types'
-import {
-  existingProjectCount,
-  profileFieldNames,
-  projectsByCategory,
-  warningText
-} from './excelSummary'
+import { existingProjectCount, profileFieldNames, projectsByCategory } from './excelSummary'
 import { gfosEntries, gfosModel, selectionState } from './gfosModel'
 import { importInEffect, writtenDates, type DaysDoc } from './appliedNote'
 
@@ -22,6 +17,7 @@ describe('gfosModel', () => {
   ])
   const text = [
     'header line',
+    '12.09.2026 no clock time',
     row('07.09.2026', '07:30', '15:00'),
     row('08.09.2026', '07:00', '15:00'),
     row('09.09.2026', '07:00', '16:00', 'Homeoffice'),
@@ -63,7 +59,7 @@ describe('gfosModel', () => {
 })
 
 describe('excel summary', () => {
-  it('counts projects per category and translates warnings', () => {
+  it('counts projects per category', () => {
     const data = testData('2026-11-14')
     data.projects.projects = [testProject('alpha', { name: 'Plant Alpha', code: 'AB-1' })]
     const result: LegacyImportResult = {
@@ -98,12 +94,6 @@ describe('excel summary', () => {
       [CATEGORY_IDS.execution, 1, 1]
     ])
     expect(existingProjectCount(plan)).toBe(1)
-    expect(warningText('en', { code: 'endBeforeStart', date: '2026-01-09' })).toContain(
-      'ends before it starts'
-    )
-    expect(warningText('de', { code: 'hoursWithoutProject', column: 'AA', days: 2 })).toContain(
-      'Spalte AA'
-    )
     expect(profileFieldNames('de', ['lastName', 'personnelNo'])).toBe('Nachname, Personalnummer')
   })
 })

@@ -26,8 +26,12 @@ flextime start balance. Nothing is written before the owner has seen a preview.
      filled fields, a tick box "Replace my profile data (...)" offers to overwrite them.
    - **Flextime start:** a tick box to set the start balance and start date from the
      workbook; ticked by default only when the app has no start balance yet (0).
-   - **Warnings** that could not be read cleanly, translated (the first five, the rest
-     on request).
+   - **What could not be read** in the shared problem list (cell, day, why, what
+     happens; `import-problems.md`): unknown marker, hours in a column without a
+     project name, an interval ending before it starts, an end without a start, a cell
+     that is no clock time, text or negative hours in an hours cell, a date typed as
+     text that is none, a flextime start (U3) that is no number, a holiday without a
+     name.
 3. **Import N days** writes everything as one undo step ("Import Excel workbook"),
    shows a toast with Undo and a note "Workbook imported (13 - 17 Jul 2026)" (first to
    last day written) with "Open in Timesheet". Like the GFOS note it shows only while
@@ -46,7 +50,7 @@ Column and row numbers are 1-based as Excel shows them. All of it lives in
 | | Day rows | from row 7; a row is a day when column 3 holds a date |
 | | Marker | column 4: `URL` vacation, `GLZ` flextime day off, `FEI` public holiday (nothing to import); other text -> warning. A marker written by a formula (the workbook does this on public holidays) cannot be read as text and counts as "nothing to import" |
 | | Clock intervals | column pairs 4/5, 6/7, 8/9, 10/11 (start/end); a start without an end is an open interval |
-| | Project hours | decimal hours in the project columns (`Math.round(value * 100)` Hc; zero, negative and text are ignored) |
+| | Project hours | decimal hours in the project columns (`Math.round(value * 100)` Hc; zero is ignored; negative hours and text with digits are skipped with a warning) |
 | | Day comment | column 349 |
 | | Flextime start balance | cell U3 (decimal hours); its date is the first date row |
 | `GFOS` (optional) | Interval notes | from row 5: column 18 date, 20 start time, 25 note; matched by date + start minute, kind from the note like the GFOS paste |

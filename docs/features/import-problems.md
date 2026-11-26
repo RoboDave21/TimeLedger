@@ -1,0 +1,78 @@
+# Problems of imports, and removing a file before taking over
+
+Nothing an import reads may fall away silently. Whatever a reader cannot read, or a
+plan does not take over, becomes one **problem entry** in the preview: which file,
+where in it (line, cell, day), the line as found, why in plain words and what the app
+did. The owner repairs the file and reads it again. Imports with several files list
+their files, and each can be **removed** from the preview before anything is taken
+over.
+
+## The shared shape (`src/shared/importers/problems/`)
+
+```ts
+interface ImportProblem {
+  file: string          // '' = pasted text
+  line?: number         // text files, from 1
+  column?: string       // Excel cell ("F12")
+  date?: IsoDate        // the day it concerns
+  dateTo?: IsoDate      // several days (provisional days of a period)
+  text?: string         // the line / cell as found, cut to 140 characters (`shortText`)
+  reason: ImportProblemReason            // why (translated)
+  params?: Record<string, string | number> // the failing value, a label - never translated
+  consequence: ImportProblemConsequence  // what the app did (translated)
+}
+```
+
+Adapters turn what each reader already reports into this shape (`fromParsers.ts`:
+`gfosProblems`, `statementProblems`, `sapBookingsProblems`, `legacyProblems`;
+`fromSapImport.ts`: `sapImportProblems`); `problemsByFile` groups them per file (in
+the screen's file order, then by line). Tests: `problems/problems.test.ts` (a
+fictitious line for every problem kind).
+
+## What each import reports
+
+| Import | Reasons (dictionary `importProblems.reasons`) | What happens |
+| ------ | ---------------------------------------------- | ------------ |
+| GFOS paste | `invalidClockTime` ("7:6O", "25:00", also a broken end "16:5O"), `invalidDate` (31.02.), `dateFormat` ("1.9.26", "2026-09-01"), `noDate` (times but no date), `noClockTime` (date but no time) | line not taken over |
+| SAP time statement (check, import of old years) | `unrecognisedLine`, `invalidClockTime`, `endBeforeStart`, `unreadableListLine` (Zeitumbuchungen / Zeitlohnarten), `dayOutsidePeriod`, `duplicateDay`, `noDayValues`, `weekSumMismatch`, `noColumnHeader`, `unreadablePeriod`, `unreadableFigure` ("GLZ-Saldo Vorperiode" without a readable value), `noPeriod` | per reason (line / clock time / day skipped, check the week, value missing in the comparison, ...) |
+| Import of old years, besides the parser | `noStatement` (unreadable file or none), `provisionalDays` (one entry per period), `unknownLabel`, `noLabel`, `periodInOtherFile` (the same month in two files: the other print is used); a warned day says "day skipped" | file left out / days skipped / print not used |
+| SAP bookings | `noUnit`, `unknownUnit` ("MIN"), `invalidHours` ("6,2x"), `invalidReceiver` | line not taken over |
+| Old Excel workbook | `unknownMarker`, `hoursWithoutProject`, `endBeforeStart`, `endWithoutStart`, `unreadableTime`, `unreadableHours` (text in an hours cell), `negativeHours`, `unreadableDate` (a date typed as text), `unreadableFlextimeStart` (U3), `holidayWithoutName` | cell / day row / hours / start value / holiday not taken over |
+
+The project list keeps its own table "Lines you should look at" (file, line, text,
+what happens and why, incl. numbers seen twice) - it already said all of this.
+
+**Left silent on purpose** (noise, not data): blank lines; in GFOS a line with neither
+a date nor a clock time (the "ui-button" line, the table heading, footers); in SAP
+bookings a line without any digit (a heading); in the statement the page header (only
+"Auswertungszeitraum" and the print date are read - name and numbers never), decoration
+lines, "Mehrarbeit" headings, the totals the check does not use, the "end" block, the
+lines of a day after a warned day start (that day already has its entry); in the
+workbook rows whose date column holds no date-like text, empty or zero hours, GFOS-sheet
+notes that match no interval. Exact duplicate GFOS intervals (overlapping copies) are
+merged as before.
+
+## The screen (`renderer/features/importer/parts/`)
+
+- **`ImportProblems`**: heading "Probleme beim Einlesen (n)" with **Liste kopieren**
+  (plain text per file, `logic/problemText.ts`), one quiet sentence, then per file a
+  collapsible group ("datei.txt · 3 Probleme"; all open up to 30 problems, else
+  closed; 50 lines per file, then "n weitere zeigen"). Each entry: where ("Zeile 12 ·
+  2. Sep 2026", "Zelle F12", "Ganze Datei"), the reason and, muted, what happened, and
+  the line as found in mono below (cut with "…", the whole line as tooltip). Used by
+  GFOS, Prüfen › SAP-Zeitnachweis (`context="check"`: "the comparison shows everything
+  else"), Import › SAP-Zeitnachweise, SAP-Buchungen and the old Excel workbook.
+  Warnings never block taking over the rest.
+- **`ImportFiles`**: "Dateien (n)" (open up to 8 files), one row per file: name, what
+  it holds (month(s) of a statement, the period of a bookings file), its problem count,
+  and an X button "Datei aus diesem Import entfernen". Removing re-plans the preview
+  without the file and keeps everything else (other files' periods, replace / keep,
+  choices for unknown receivers, categories, open years). No confirm - nothing is
+  applied yet; choose the file again ("Dateien hinzufügen…") to bring it back. The
+  last file removed: the entry card again.
+  - Import › SAP-Zeitnachweise: always (also files that are no statements).
+  - Import › SAP-Buchungen and Import › Projektliste: with two or more files.
+- **"Dateien hinzufügen…"** (next to "Andere Dateien auswählen" in these three
+  previews) reads more files into the current preview; a file of the same name is
+  read again in its place. GFOS and the workbook take one paste / file; Prüfen takes
+  one statement.

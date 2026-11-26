@@ -29,10 +29,13 @@ Per line:
   `GLZ` -> flextime; else office (also in the old Excel workbook's GFOS sheet).
   The note text is kept unless it just names the kind ("Homeoffice",
   "Dienstreise", "Passive Reisezeit", "Schulung").
-- Blank lines are ignored silently. Lines without date or time, invalid dates
-  (31.02.) and invalid times (25:00) are listed in `skipped` with line number and a
-  reason code (`noDate`, `invalidDate`, `noClockTime`, `invalidClockTime`) that the
-  screen translates.
+- Blank lines and lines with neither a date nor a clock time (the "ui-button" line,
+  the table heading) are ignored silently. Every other line that cannot be read is
+  listed in `skipped` with line number, a reason code that the screen translates,
+  the failing cell (`value`) and the day when known: `noDate` (clock times but no
+  date), `dateFormat` ("1.9.26", "2026-09-01"), `invalidDate` (31.02.),
+  `noClockTime`, `invalidClockTime` (25:00, also a mistyped "7:6O" - start or end:
+  a mistyped end is no longer read as "still clocked in"). See `import-problems.md`.
 - `intervalNoteFields(note)` turns a note cell into kind + note; the old-workbook
   import uses it for its "GFOS" sheet.
 
@@ -67,11 +70,11 @@ Import screen, tab **Clock times from GFOS** (the default tab). Code:
   "open". A day with an interval that ends before it starts is marked "End before
   start" and cannot be written; badge and times use the warning (amber) colour, like
   broken clock times everywhere (red is only for over-assignment). Unchanged days are only counted ("Show 3 unchanged
-  days" expands them); skipped lines are behind "Show skipped lines" (line number,
-  reason, text). Pasting again replaces the paste; the paste survives switching
-  screens.
+  days" expands them); lines that could not be read are in the shared problem list
+  (line, day, the line as found, why, "Zeile nicht übernommen"; `import-problems.md`).
+  Pasting again replaces the paste; the paste survives switching screens.
 - **Nothing recognised:** a kind message with a fictitious valid row (the example
-  above) and the skipped lines.
+  above) and the problem list.
 - **Write N days:** builds the entries with `applyGfosDay` (only intervals change)
   and writes them with `applyDayEntries(entries, 'importClockTimes')` as one undo
   step, after generating missing holiday years of those dates (`ensureHolidayYears`,

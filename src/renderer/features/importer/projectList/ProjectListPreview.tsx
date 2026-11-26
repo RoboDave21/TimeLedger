@@ -1,5 +1,6 @@
 /**
- * Preview of the read project lists: the files, a summary (recognised / new /
+ * Preview of the read project lists: the files (with several, each can be
+ * removed; more can be added), a summary (recognised / new /
  * already there / small typos), the lines to look at, and one button that
  * takes the new projects over. Planned on the current projects, exactly like
  * the take-over does (@shared/importers).
@@ -15,6 +16,8 @@ import { useAppStore } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Banner, Button } from '@renderer/ui'
 import { problemRows } from '../logic/projectListModel'
+import { ImportFiles } from '../parts/ImportFiles'
+import { removeProjectList } from '../state/projectListUi'
 import { useProjectListCommands } from '../useProjectListCommands'
 import { ProjectListProblems } from './ProjectListProblems'
 import { ProjectListSummary } from './ProjectListSummary'
@@ -53,6 +56,9 @@ export function ProjectListPreview({ lists, categories }: Props) {
         <h2 id="project-list-preview-title" className={excel.fileLine}>
           {lists.map((l) => fileLabel(l.file)).join(', ')}
         </h2>
+        <Button variant="ghost" size="sm" onClick={() => void commands.addFiles()}>
+          {t('importProblems.files.add')}
+        </Button>
         <Button variant="ghost" size="sm" onClick={() => void commands.pickFiles()}>
           {t('projectList.chooseOther')}
         </Button>
@@ -60,6 +66,16 @@ export function ProjectListPreview({ lists, categories }: Props) {
           {t('projectList.cancel')}
         </Button>
       </header>
+      {lists.length > 1 && (
+        <ImportFiles
+          files={lists.map((l, i) => ({
+            key: String(i),
+            name: fileLabel(l.file),
+            problems: l.skipped.length
+          }))}
+          onRemove={(key) => removeProjectList(Number(key))}
+        />
+      )}
       {plan.recognised === 0 && (
         <Banner tone="warning">{t('projectList.nothingRecognised')}</Banner>
       )}

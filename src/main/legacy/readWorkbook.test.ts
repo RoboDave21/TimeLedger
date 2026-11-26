@@ -82,10 +82,13 @@ describe('readLegacyWorkbook', () => {
   it('collects structured warnings', async () => {
     const r = readLegacyWorkbook(await fictitiousWorkbook(), 'Demo.xlsx')
     expect(r.warnings).toEqual([
+      // Negative hours are skipped, but said.
+      { code: 'negativeHours', date: '2026-01-02', cell: 'AQ8', value: '-1' },
       { code: 'unknownMarker', date: '2026-01-08', marker: 'KRK' },
       { code: 'endBeforeStart', date: '2026-01-09' },
       { code: 'endWithoutStart', date: '2026-01-09' },
-      { code: 'hoursWithoutProject', column: 'AA', days: 2 }
+      { code: 'hoursWithoutProject', column: 'AA', days: 2 },
+      { code: 'holidayWithoutName', date: '2026-01-09' }
     ])
   })
 

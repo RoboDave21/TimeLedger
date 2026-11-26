@@ -70,6 +70,8 @@ export interface DayTableLine {
   end: ClockMinutes | null
   /** A clock time that does not exist ("25:10"). */
   badTime: boolean
+  /** That clock time as printed. */
+  badTimeText?: string
   values: DayValues
   weekSum: boolean
 }
@@ -135,7 +137,7 @@ export function parseDayTableLine(line: string, layout: ColumnLayout | null): Da
 
   const start = times[0] ? parseSapClock(times[0].text) : null
   const end = times[1] ? parseSapClock(times[1].text) : null
-  const badTime = times.some((t) => parseSapClock(t.text) === null)
+  const bad = times.find((t) => parseSapClock(t.text) === null)
 
   const names = (layout ? byPosition(nums, layout) : null) ?? byCount(nums, times.length > 0)
   const values: DayValues = {}
@@ -148,7 +150,8 @@ export function parseDayTableLine(line: string, layout: ColumnLayout | null): Da
     label,
     start,
     end,
-    badTime,
+    badTime: bad !== undefined,
+    ...(bad ? { badTimeText: bad.text } : {}),
     values,
     weekSum: /^wochensumme/i.test(label)
   }

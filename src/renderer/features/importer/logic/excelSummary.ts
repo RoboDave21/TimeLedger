@@ -1,18 +1,11 @@
 /**
  * Figures of the Excel preview that are not in the plan itself: projects per
- * category, the translated warnings and the profile field names. Pure; the
+ * category and the profile field names. Pure; the
  * plan comes from @shared/importers (docs/features/legacy-import.md).
  */
 import type { LegacyImportPlan } from '@shared/importers'
-import type {
-  AppData,
-  Category,
-  Language,
-  LegacyImportResult,
-  LegacyImportWarning,
-  Profile
-} from '@shared/types'
-import { formatFor, translate } from '@renderer/i18n'
+import type { AppData, Category, Language, LegacyImportResult, Profile } from '@shared/types'
+import { translate } from '@renderer/i18n'
 
 export interface CategoryCount {
   category: Category
@@ -50,23 +43,6 @@ export function projectsByCategory(
 /** Distinct existing projects the workbook's projects were matched to. */
 export function existingProjectCount(plan: LegacyImportPlan): number {
   return new Set(plan.projects.matchedKeys.map((k) => plan.projects.idByKey[k])).size
-}
-
-export function warningText(lang: Language, w: LegacyImportWarning): string {
-  const date = 'date' in w ? formatFor(lang).dateShort(w.date) : ''
-  switch (w.code) {
-    case 'unknownMarker':
-      return translate(lang, 'importer.excel.warnings.unknownMarker', { date, marker: w.marker })
-    case 'hoursWithoutProject':
-      return translate(lang, 'importer.excel.warnings.hoursWithoutProject', {
-        column: w.column,
-        days: w.days
-      })
-    case 'unreadableTime':
-      return translate(lang, 'importer.excel.warnings.unreadableTime', { date, cell: w.cell })
-    default:
-      return translate(lang, `importer.excel.warnings.${w.code}`, { date })
-  }
 }
 
 /** "Last name, Personnel number" in the UI language. */

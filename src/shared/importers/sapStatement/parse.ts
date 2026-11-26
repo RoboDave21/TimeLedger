@@ -3,8 +3,7 @@ import type {
   SapStatement,
   StatementDay,
   StatementPeriod,
-  StatementWarning,
-  StatementWarningCode
+  StatementWarning
 } from '../../types'
 import { addLabelOnly, addStamping, applyFigures, completeDay, newDay } from './dayBuild'
 import {
@@ -15,7 +14,14 @@ import {
   type ColumnLayout
 } from './dayLine'
 import { DayCursor, newPeriod, readListLine, readSummaryLine } from './periodBuild'
-import { isDecorLine, periodRange, printedDate, sectionTitle, type SectionName } from './sections'
+import {
+  isDecorLine,
+  periodLabelText,
+  periodRange,
+  printedDate,
+  sectionTitle,
+  type SectionName
+} from './sections'
 import {
   addDayToWeek,
   emptyWeek,
@@ -23,6 +29,7 @@ import {
   type PendingWeekSum,
   type WeekSums
 } from './weekSums'
+import { statementWarning } from './warnings'
 
 /**
  * Reads the SAP time statement ("Zeitnachweisliste") line by line. One file
@@ -35,9 +42,6 @@ import {
  * See docs/features/sap-statement-check.md.
  */
 
-/** Longest line text kept in a warning. */
-const WARNING_TEXT_MAX = 140
-
 type Section = Exclude<SectionName, 'provisional'> | 'none'
 
 class StatementReader {
@@ -47,6 +51,7 @@ class StatementReader {
   private period: StatementPeriod | null = null
   private layout: ColumnLayout | null = null
   private headerWarned = false
+  private noPeriodWarned = false
   private day: StatementDay | null = null
   /** After a day number outside the period: its lines are skipped. */
   private skipping = false
@@ -68,9 +73,8 @@ class StatementReader {
     this.periods.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
   }
 
-  private warn(code: StatementWarningCode, lineNo: number, line?: string, date?: IsoDate): void {
-    const text = line?.trim().slice(0, WARNING_TEXT_MAX)
-    this.warnings.push({ code, lineNo, ...(text ? { text } : {}), ...(date ? { date } : {}) })
+  private warn(...args: Parameters<typeof statementWarning>): void {
+    this.warnings.push(statementWarning(...args))
   }
 
   private readLine(line: string, lineNo: number): void {
@@ -81,17 +85,36 @@ class StatementReader {
       this.section = title
       return
     }
-    if (this.section === 'header') {
-      // Only the print date and the evaluation period are read; name and personnel number never.
-      this.printed = printedDate(line) ?? this.printed
-      const range = periodRange(line)
-      if (range) this.startPeriod(range.from, range.to)
+    if (this.section === 'header') return this.readHeaderLine(line, lineNo)
+    if (this.section === 'none' || this.section === 'end') return
+    if (!this.period) {
+      // A day table before any readable period: its days cannot get a date.
+      if (this.section === 'days' && !isDecorLine(line) && !this.noPeriodWarned) {
+        this.noPeriodWarned = true
+        this.warn('noPeriod', lineNo, line)
+      }
       return
     }
-    if (this.section === 'none' || this.section === 'end' || !this.period) return
     if (this.section === 'days') this.readDayLine(line, lineNo)
-    else if (this.section === 'summary') readSummaryLine(this.period, line)
-    else if (!isDecorLine(line)) this.readListLine(line, lineNo)
+    else if (this.section === 'summary') {
+      for (const label of readSummaryLine(this.period, line))
+        this.warn('unreadableFigure', lineNo, line, undefined, label)
+    } else if (!isDecorLine(line)) this.readListLine(line, lineNo)
+  }
+
+  /** Only the print date and the evaluation period are read; name and personnel number never. */
+  private readHeaderLine(line: string, lineNo: number): void {
+    this.printed = printedDate(line) ?? this.printed
+    const range = periodRange(line)
+    if (range) return this.startPeriod(range.from, range.to)
+    // Only "Auswertungszeitraum" and its dates are kept of a header line.
+    const label = periodLabelText(line)
+    if (!label) return
+    this.warn('unreadablePeriod', lineNo, label)
+    // Its pages must not run into the period before; they are left out (said once).
+    this.finishDay()
+    this.period = null
+    this.noPeriodWarned = true
   }
 
   private startPeriod(from: IsoDate, to: IsoDate): void {
@@ -171,7 +194,7 @@ class StatementReader {
       return this.warn('unreadableLine', lineNo, line)
     }
     if (parsed.badTime) {
-      this.warn('unreadableLine', lineNo, line, day.date)
+      this.warn('invalidClockTime', lineNo, line, day.date, parsed.badTimeText)
     } else if (parsed.start !== null) {
       // An end before the start (a forgotten clock-out over midnight): warned, the rest is read.
       if (parsed.end !== null && parsed.end < parsed.start)
@@ -197,7 +220,14 @@ class StatementReader {
   private readListLine(line: string, lineNo: number): void {
     const section = this.section
     if (section !== 'transfers' && section !== 'wageTypes') return
-    if (!readListLine(this.period!, section, line)) this.warn('unreadableLine', lineNo, line)
+    if (!readListLine(this.period!, section, line))
+      this.warn(
+        'unreadableListLine',
+        lineNo,
+        line,
+        undefined,
+        section === 'transfers' ? 'Zeitumbuchungen' : 'Zeitlohnarten'
+      )
   }
 }
 

@@ -1,7 +1,7 @@
 import type { Workbook } from 'exceljs'
 import { legacyErrorMessage } from '@shared/importers'
 import type { IsoDate, LegacyImportResult } from '@shared/types'
-import { cellAt, numberOf } from './cellValue'
+import { cellAt, columnLetters, isBlank, numberOf, textOf } from './cellValue'
 import { readDays } from './readDays'
 import { readHolidays, readProfile } from './readExtras'
 import { readFirstName, readGfosNotes } from './readGfosNotes'
@@ -41,12 +41,18 @@ export function readLegacyWorkbook(wb: Workbook, fileName: string): LegacyImport
     profile: readProfile(wb.getWorksheet(CONFIG_SHEET.name), readFirstName(gfos)),
     projects,
     days: days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
-    holidays: readHolidays(wb.getWorksheet(HOLIDAY_SHEET.name)),
+    holidays: readHolidays(wb.getWorksheet(HOLIDAY_SHEET.name), warnings),
     warnings
   }
-  const start = numberOf(
-    cellAt(hours, HOURS_SHEET.flextimeStart.row, HOURS_SHEET.flextimeStart.column)
-  )
+  const { row, column } = HOURS_SHEET.flextimeStart
+  const startCell = cellAt(hours, row, column)
+  const start = numberOf(startCell)
+  if (start === null && !isBlank(startCell) && textOf(startCell) !== '')
+    warnings.push({
+      code: 'unreadableFlextimeStart',
+      cell: `${columnLetters(column)}${row}`,
+      value: textOf(startCell)
+    })
   if (start !== null) {
     result.flextimeStartBalanceHc = Math.round(start * 100)
     if (sorted[0]) result.flextimeStartDate = sorted[0]

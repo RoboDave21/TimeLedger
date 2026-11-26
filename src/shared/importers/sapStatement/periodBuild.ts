@@ -1,6 +1,12 @@
 import { isValidIsoDate, toIsoDate } from '../../calendar/dates'
 import type { IsoDate, StatementPeriod } from '../../types'
-import { isShortTimeStatus, summaryValues, transferLine, wageTypeLine } from './sections'
+import {
+  isShortTimeStatus,
+  summaryLabelsWithoutValue,
+  summaryValues,
+  transferLine,
+  wageTypeLine
+} from './sections'
 
 /**
  * The parts of a period that are not the day table: a new period, the
@@ -21,13 +27,14 @@ export function newPeriod(from: IsoDate, to: IsoDate, printed: IsoDate | null): 
   }
 }
 
-/** A line of "Summenübersicht". */
-export function readSummaryLine(p: StatementPeriod, line: string): void {
+/** A line of "Summenübersicht"; returns the labels whose value could not be read. */
+export function readSummaryLine(p: StatementPeriod, line: string): string[] {
   const { flexStartHc, flexEndHc, vacationRemainingHc, shortTimeHc } = summaryValues(line)
   if (flexStartHc !== undefined) p.flexStartHc = flexStartHc
   if (flexEndHc !== undefined) p.flexEndHc = flexEndHc
   if (vacationRemainingHc !== undefined) p.vacationRemainingHc = vacationRemainingHc
   if (shortTimeHc !== undefined) p.shortTimeHc = shortTimeHc
+  return summaryLabelsWithoutValue(line)
 }
 
 /** A line of "Zeitumbuchungen" or "Zeitlohnarten"; false = unreadable. */

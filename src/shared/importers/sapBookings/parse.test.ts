@@ -72,7 +72,10 @@ describe('parseSapBookings', () => {
     ].join('\r\n')
     const parsed = parseSapBookings(text, '')
     expect(parsed.lines.map((l) => [l.code, l.hc])).toEqual([['AG100100.010', 800]])
-    expect(parsed.unread.map((u) => u.line)).toEqual([1, 2, 4])
+    // The two headings have no digit: left out silently.
+    expect(parsed.unread.map((u) => [u.line, u.reason, u.value])).toEqual([
+      [4, 'invalidHours', 'viel']
+    ])
     expect(parsed.guess).toEqual({
       period: { kind: 'month', year: 2025, month: 5 },
       source: 'text'

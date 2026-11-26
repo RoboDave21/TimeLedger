@@ -1,6 +1,6 @@
 import type { Hc } from '../../types'
 import { documentNoOf, guessPeriod } from './guess'
-import type { ParsedSapBookings, SapBookingLine, SapUnreadLine } from './types'
+import type { ParsedSapBookings, SapBookingLine, SapUnreadLine, SapUnreadReason } from './types'
 
 /**
  * Reads the SAP list export of booked hours: tab-separated text, one line
@@ -9,8 +9,9 @@ import type { ParsedSapBookings, SapBookingLine, SapUnreadLine } from './types'
  * older files "STD"), personnel number, the free booking text, an EUR
  * amount, "EUR", a number. The columns are found from the unit: the hours
  * stand right before it and the receiver before them, so an extra or a
- * missing column in front does not matter. Blank lines are ignored; other
- * lines that do not fit are listed. Pure (the bytes are decoded before).
+ * missing column in front does not matter. Blank lines and lines without any
+ * digit (headings) are ignored; other lines that do not fit are listed with
+ * the reason and the failing cell. Pure (the bytes are decoded before).
  */
 export function parseSapBookings(text: string, file: string): ParsedSapBookings {
   const lines: SapBookingLine[] = []
@@ -18,10 +19,10 @@ export function parseSapBookings(text: string, file: string): ParsedSapBookings 
   const personnelNos: string[] = []
   const rows = text.replace(/^﻿/, '').split(/\r\n|\r|\n/)
   rows.forEach((raw, index) => {
-    if (raw.trim() === '') return
+    if (raw.trim() === '' || !/\d/.test(raw)) return
     const parsed = parseLine(raw, index + 1)
     if (!parsed) {
-      unread.push({ line: index + 1, text: raw.trim() })
+      unread.push({ line: index + 1, text: raw.trim(), ...unreadReason(raw) })
       return
     }
     lines.push(parsed)
@@ -62,6 +63,29 @@ function parseLine(raw: string, line: number): SapBookingLine | null {
     }
   }
   return null
+}
+
+const receiverOf = (cell: string): string => cell.replace(/\s+/g, '').toUpperCase()
+
+/** Why a line is no booking line (the first cell that fails, from the unit). */
+function unreadReason(raw: string): { reason: SapUnreadReason; value?: string } {
+  const cells = raw.split('\t').map((c) => c.trim())
+  const unit = cells.findIndex((c, i) => i >= 2 && UNITS.has(c.toUpperCase()))
+  if (unit >= 0) {
+    const hours = cells[unit - 1]
+    if (parseSapHours(hours) === null) return { reason: 'invalidHours', value: hours }
+    return { reason: 'invalidReceiver', value: cells[unit - 2] }
+  }
+  for (let u = 2; u < cells.length; u++) {
+    const looksLikeUnit = /^[A-Za-zÄÖÜäöü]{1,5}$/.test(cells[u])
+    if (
+      looksLikeUnit &&
+      parseSapHours(cells[u - 1]) !== null &&
+      isReceiver(receiverOf(cells[u - 2]))
+    )
+      return { reason: 'unknownUnit', value: cells[u] }
+  }
+  return { reason: 'noUnit' }
 }
 
 /** A PSP element or a cost center: letters, digits and dots, at least one digit. */

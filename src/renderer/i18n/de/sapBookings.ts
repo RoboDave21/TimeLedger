@@ -63,7 +63,6 @@ export const sapBookings: Messages['sapBookings'] = {
   corrections: '{count} Korrekturzeilen mit negativen Stunden - pro Empfänger verrechnet',
   correctionsOne: '1 Korrekturzeile mit negativen Stunden - pro Empfänger verrechnet',
   personnel: 'Personalnummer in der Datei: {numbers} - deine (Einstellungen > Profil): {own}',
-  unread: 'Keine Buchungszeilen, übersprungen: Zeile {lines}',
   tableTitle: 'So kommen die Stunden in die Wochen',
   tableHint: {
     worked:

@@ -55,15 +55,6 @@ export const importer = {
     showSame: 'Show {count} unchanged days',
     showSameOne: 'Show 1 unchanged day',
     hideSame: 'Hide unchanged days',
-    showSkipped: 'Show skipped lines',
-    hideSkipped: 'Hide skipped lines',
-    skippedLine: 'Line {line}',
-    skipReasons: {
-      noDate: 'no date found',
-      invalidDate: 'the date does not exist',
-      noClockTime: 'no clock time found',
-      invalidClockTime: 'the clock time does not exist'
-    },
     nothingTitle: 'No clock times recognised',
     nothingText:
       'The pasted text has no row with a date and a clock time. Copy the booking table in GFOS, with one row per interval. A valid row looks like this:',
@@ -125,16 +116,6 @@ export const importer = {
     flextimeNone: 'not in the workbook',
     flextimeSet: 'Set the start balance to {hours} h on {date}',
     flextimeCurrent: 'Now: {hours} h from {date}',
-    warningsTitle: 'Not everything could be read',
-    warningsMore: 'Show all {count}',
-    warnings: {
-      unknownMarker: '{date}: unknown marker "{marker}", the day was read without it.',
-      hoursWithoutProject:
-        'Column {column}: hours on {days} days, but the column has no project name. Skipped.',
-      endBeforeStart: '{date}: an interval ends before it starts. Skipped.',
-      endWithoutStart: '{date}: an end time without a start time. Skipped.',
-      unreadableTime: '{date}: cell {cell} is not a clock time. Skipped.'
-    },
     apply: 'Import {count} days',
     applyOne: 'Import 1 day',
     applyNoDays: 'Import',

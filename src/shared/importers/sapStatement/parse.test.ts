@@ -112,12 +112,14 @@ describe('parseSapStatement', () => {
 
   it('turns broken lines into warnings, with the week sums still matching', () => {
     expect(result.warnings.map((w) => [w.code, w.date ?? null])).toEqual([
-      ['unreadableLine', '2026-11-11'],
+      ['invalidClockTime', '2026-11-11'],
       ['unreadableLine', null],
       ['noDayValues', '2026-11-12'],
-      ['unreadableLine', null]
+      ['unreadableListLine', null]
     ])
+    expect(result.warnings[0]!.value).toBe('25:10')
     expect(result.warnings[1]!.text).toBe('?? kaputt ??')
+    expect(result.warnings[3]!.value).toBe('Zeitlohnarten')
   })
 
   it('warns when a week sum does not match the days (columns misread)', () => {

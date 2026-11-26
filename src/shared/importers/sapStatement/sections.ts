@@ -49,6 +49,30 @@ function labelled(line: string, label: RegExp): Hc | null {
   return m ? parseSapHc(m[1]!) : null
 }
 
+/** The labels of the figures the check uses, as SAP prints them. */
+const SUMMARY_LABELS: { label: RegExp; name: string }[] = [
+  { label: /GLZ-Saldo\s+Vorperiode/, name: 'GLZ-Saldo Vorperiode' },
+  { label: /GLZ-Saldo\s+akt\.?\s*Periode/, name: 'GLZ-Saldo akt. Periode' },
+  { label: /Resturlaub/, name: 'Resturlaub' }
+]
+
+/** Labels of the line that stand without a readable value ("GLZ-Saldo Vorperiode 12.5x"). */
+export function summaryLabelsWithoutValue(line: string): string[] {
+  return SUMMARY_LABELS.filter(
+    ({ label }) => new RegExp(label.source, 'i').test(line) && labelled(line, label) === null
+  ).map((l) => l.name)
+}
+
+/**
+ * The "Auswertungszeitraum" part of a header line with its (unreadable)
+ * dates - never the rest of the line (name, number). null without digits
+ * after the label (then it is no failed period line).
+ */
+export function periodLabelText(line: string): string | null {
+  const m = /Auswertungszeitraum\s*:?\s*([\d.\s-]{0,30})/i.exec(line)
+  return m && /\d/.test(m[1]!) ? m[0].trim() : null
+}
+
 export interface SummaryValues {
   flexStartHc?: Hc
   flexEndHc?: Hc

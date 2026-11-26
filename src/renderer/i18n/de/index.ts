@@ -16,6 +16,7 @@ import { sapBookings } from './sapBookings'
 import { sapBookingsMany } from './sapBookingsMany'
 import { sapCheck } from './sapCheck'
 import { sapImport } from './sapImport'
+import { importProblems } from './importProblems'
 import { settings } from './settings'
 import { subPositions } from './subPositions'
 import { bookingColumns, categories, days, errors, holidays, undo } from './domain'
@@ -51,6 +52,7 @@ export const de: Messages = {
   sapBookingsMany,
   sapCheck,
   sapImport,
+  importProblems,
   balanceHistory,
   updates
 }

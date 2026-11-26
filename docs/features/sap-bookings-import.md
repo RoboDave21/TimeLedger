@@ -53,7 +53,7 @@ week" / "Ganze Woche"), spread over the weeks by the worked hours. Approved sket
      all files.)
    - **Good to know**: correction lines ("1 correction line with negative hours -
      netted per receiver"), receivers that add up to 0 or less ("nothing to enter"),
-     lines that are not booking lines (by line number), a personnel number other than
+     a personnel number other than
      the one in Settings > Profile, the document number(s), and - when the period has
      no worked hours yet - "Noch keine Arbeitszeiten - erst die SAP-Zeitnachweise
      importieren, sonst wird nach dem Soll verteilt."
@@ -125,7 +125,13 @@ Tab-separated, one line per receiver: line number (`0001`), two org numbers,
 (`H`, older files `STD`), personnel number, the **free booking text**, an EUR amount,
 `EUR`, a number. CRLF, blank lines at the end. The columns are found from the unit
 (hours right before it, receiver before them), so an extra or missing column in front
-does not matter. More than two decimals are rounded half up. Fictitious samples:
+does not matter. More than two decimals are rounded half up. A line with digits that
+is no booking line is listed with its reason and the failing cell (`noUnit`,
+`unknownUnit` "MIN", `invalidHours` "6,2x", `invalidReceiver`) in the shared problem
+list below the periods; lines without any digit (headings) are ignored
+(`import-problems.md`). With two or more files the preview lists them ("Dateien (n)",
+period and problems per file); each can be removed before taking over, and
+"Dateien hinzufügen…" adds more (they take the replace / keep choice of the others). Fictitious samples:
 `src/shared/demo/demoSapBookings.ts`.
 
 ## Matching a receiver

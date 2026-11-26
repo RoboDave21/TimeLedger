@@ -14,6 +14,8 @@ import type {
 import type { AppData, Hc, IsoDate } from '@shared/types'
 
 export interface SapBookingsFile {
+  /** Stable while other files are removed or added (keys of list rows). */
+  id: number
   parsed: ParsedSapBookings
   /** Prefilled from the suggestion; null until chosen when there is none. */
   period: SapPeriod | null
@@ -97,7 +99,39 @@ export function setSapMarkBooked(markBooked: boolean): void {
   if (state.status === 'ready') setSapBookings({ ...state, markBooked })
 }
 
+let nextId = 1
+
 /** A read file starts with its suggested period and "Replace with SAP". */
 export function newSapBookingsFile(parsed: ParsedSapBookings): SapBookingsFile {
-  return { parsed, period: parsed.guess?.period ?? null, mode: 'replace' }
+  return { id: nextId++, parsed, period: parsed.guess?.period ?? null, mode: 'replace' }
+}
+
+/**
+ * Files added to the read ones; they take the replace / keep choice of the
+ * others (it is one choice for all files). A file already there by name is
+ * read again in its place.
+ */
+export function addSapBookingsFiles(files: SapBookingsFile[]): void {
+  const { state } = useSapBookingsUi.getState()
+  if (state.status !== 'ready') return
+  const names = new Set(files.map((f) => f.parsed.file))
+  const mode = state.files[0]?.mode ?? 'replace'
+  setSapBookings({
+    ...state,
+    files: [
+      ...state.files.filter((f) => !names.has(f.parsed.file)),
+      ...files.map((f) => ({ ...f, mode }))
+    ]
+  })
+}
+
+/**
+ * One file taken out of the preview (by its id): the periods, choices and
+ * the other files stay as they were. The last one gone: the entry again.
+ */
+export function removeSapBookingsFile(id: number): void {
+  const { state } = useSapBookingsUi.getState()
+  if (state.status !== 'ready') return
+  const files = state.files.filter((f) => f.id !== id)
+  setSapBookings(files.length === 0 ? { status: 'idle' } : { ...state, files })
 }

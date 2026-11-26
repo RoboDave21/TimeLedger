@@ -59,7 +59,9 @@ balances next to SAP's stored monthly balances over all years, see
 6. Statement days before the first day stored in TimeLedger, TimeLedger days before
    the statement's first or after its last listed day, and periods without any data
    in TimeLedger are named in one line, never listed as differences.
-7. Lines that could not be read are listed at the end (behind a disclosure).
+7. Lines that could not be read are listed at the end in the shared problem list
+   (line, day, the line, why, what it means for the check; "Liste kopieren";
+   `import-problems.md`).
 
 ## The file format
 
@@ -182,9 +184,14 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   belongs to its first date. `KUA` / "Kurzarbeit" is a status (above), not a transfer.
 - **Zeitlohnarten:** code, text, date, hours; `0KZV` (or a text with "Kernzeit") is
   a core-time violation.
-- **Warnings** (codes, translated by the screen): unreadable line, day outside the
-  period, a day twice, a day without figures, week total not matching, an interval
-  ending before it starts, no column header.
+- **Warnings** (codes, translated by the screen through `statementProblems`): unreadable
+  line, a clock time that does not exist (`invalidClockTime`, with the time), a line of
+  the transfers / wage types that does not fit (`unreadableListLine`, with the section),
+  day outside the period, a day twice, a day without figures, week total not matching,
+  an interval ending before it starts, no column header, an "Auswertungszeitraum" whose
+  dates cannot be read (`unreadablePeriod`: that period's pages are left out instead of
+  running into the period before), a figure of "Summenübersicht" the check uses without
+  a readable value (`unreadableFigure`), day lines before any period (`noPeriod`).
 
 ## Comparison rules
 
@@ -362,8 +369,9 @@ file, so it takes no drop.
 - Pasted text stays in the text field until "Check"; only the parsed result is kept
   in the screen's state, and nothing of the statement is saved unless a fix is
   clicked (then only that day's times, value or correction).
-- Warnings keep the text of unreadable lines of the day table and the lists only
-  (never header lines), cut to 140 characters.
+- Warnings keep the text of unreadable lines of the day table, the totals and the
+  lists only, cut to 140 characters; of a header line only "Auswertungszeitraum" and
+  its dates (never name or number).
 - Tests, demo and docs use only the fictitious Jane Doe / 1234 statement.
 
 ## Where the code is

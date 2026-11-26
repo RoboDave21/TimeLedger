@@ -81,8 +81,8 @@ describe('older SAP statements: old column layout and provisional days', () => {
     )
     const parsed = parseSapStatement(text)
     expect(parsed.periods[1]!.days[1]!.labelKinds).toEqual(['businessTrip'])
-    // Before the first day of a period there is no day to note it on.
-    expect(parsed.warnings.filter((w) => w.code === 'unreadableLine')).toHaveLength(4)
+    // Before the first day of a period there is no day to note it on (+ the broken fixture line).
+    expect(parsed.warnings.filter((w) => w.code === 'unreadableLine')).toHaveLength(2)
   })
 
   it('tells labels apart', () => {

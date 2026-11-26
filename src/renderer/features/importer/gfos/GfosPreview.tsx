@@ -1,11 +1,12 @@
 /**
  * Preview of the pasted GFOS days: one summary line, the new / changed days
- * (ticked by default), unchanged days only as a count (expandable), skipped
- * lines, and one button that writes the ticked days.
+ * (ticked by default), unchanged days only as a count (expandable), the
+ * lines that could not be read (shared problem list), and one button that
+ * writes the ticked days.
  */
 import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { diffGfosImport, type GfosParseResult } from '@shared/importers'
+import { diffGfosImport, gfosProblems, type GfosParseResult } from '@shared/importers'
 import { useAppStore } from '@renderer/data'
 import { useT, type Translate } from '@renderer/i18n'
 import { Button } from '@renderer/ui'
@@ -13,7 +14,7 @@ import { gfosModel, type GfosModel } from '../logic/gfosModel'
 import { useImportUi } from '../state/importUi'
 import { useImportCommands } from '../useImportCommands'
 import { GfosDayTable } from './GfosDayTable'
-import { GfosSkipped } from './GfosSkipped'
+import { ImportProblems } from '../parts/ImportProblems'
 import styles from './Gfos.module.css'
 
 function summaryText(t: Translate, c: GfosModel['counts']): string {
@@ -45,6 +46,7 @@ export function GfosPreview({ parsed }: { parsed: GfosParseResult }) {
     () => gfosModel(diffGfosImport(data, parsed), parsed.skipped.length, new Set(deselected)),
     [data, parsed, deselected]
   )
+  const problems = useMemo(() => gfosProblems(parsed), [parsed])
   const selected = model.selectedDates.length
   const sameCount = model.sameRows.length
 
@@ -70,7 +72,7 @@ export function GfosPreview({ parsed }: { parsed: GfosParseResult }) {
           {showSame && <GfosDayTable rows={model.sameRows} />}
         </div>
       )}
-      {parsed.skipped.length > 0 && <GfosSkipped skipped={parsed.skipped} />}
+      <ImportProblems problems={problems} />
       <div className={styles.footer}>
         <Button
           variant="primary"

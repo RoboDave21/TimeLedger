@@ -37,6 +37,9 @@ he already has are never changed. Decisions: `docs/history/import.md`.
    the entry says "978 projects taken over, archived. In Projects, find them with the
    search or the filter "Archived"" with **Open Projects** (gone after undo, back
    after redo, until dismissed). **Choose other files** / **Cancel** leave the preview.
+   **Dateien hinzufügen…** reads more lists into the preview; with two or more lists
+   each one is shown in "Dateien (n)" with an X that removes it from the preview (the
+   categories stay; `import-problems.md`).
 
 ## The line format
 

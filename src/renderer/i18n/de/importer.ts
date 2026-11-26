@@ -59,15 +59,6 @@ export const importer: Messages['importer'] = {
     showSame: '{count} unveränderte Tage anzeigen',
     showSameOne: '1 unveränderten Tag anzeigen',
     hideSame: 'Unveränderte Tage ausblenden',
-    showSkipped: 'Übersprungene Zeilen anzeigen',
-    hideSkipped: 'Übersprungene Zeilen ausblenden',
-    skippedLine: 'Zeile {line}',
-    skipReasons: {
-      noDate: 'kein Datum gefunden',
-      invalidDate: 'das Datum gibt es nicht',
-      noClockTime: 'keine Uhrzeit gefunden',
-      invalidClockTime: 'die Uhrzeit gibt es nicht'
-    },
     nothingTitle: 'Keine Zeiten erkannt',
     nothingText:
       'Der eingefügte Text enthält keine Zeile mit Datum und Uhrzeit. Kopiere die Buchungstabelle in GFOS, mit einer Zeile pro Zeitraum. Eine gültige Zeile sieht so aus:',
@@ -129,16 +120,6 @@ export const importer: Messages['importer'] = {
     flextimeNone: 'nicht in der Arbeitsmappe',
     flextimeSet: 'Startsaldo auf {hours} h am {date} setzen',
     flextimeCurrent: 'Jetzt: {hours} h ab {date}',
-    warningsTitle: 'Nicht alles konnte gelesen werden',
-    warningsMore: 'Alle {count} anzeigen',
-    warnings: {
-      unknownMarker: '{date}: unbekannte Markierung „{marker}“, der Tag wurde ohne sie gelesen.',
-      hoursWithoutProject:
-        'Spalte {column}: Stunden an {days} Tagen, aber die Spalte hat keinen Projektnamen. Übersprungen.',
-      endBeforeStart: '{date}: Ein Zeitraum endet, bevor er beginnt. Übersprungen.',
-      endWithoutStart: '{date}: Endzeit ohne Beginn. Übersprungen.',
-      unreadableTime: '{date}: Zelle {cell} ist keine Uhrzeit. Übersprungen.'
-    },
     apply: '{count} Tage importieren',
     applyOne: '1 Tag importieren',
     applyNoDays: 'Importieren',

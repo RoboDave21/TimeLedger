@@ -4,7 +4,7 @@
  * a text field, which handles its own paste). Parsing happens immediately.
  */
 import { useEffect, useMemo } from 'react'
-import { parseGfosPaste } from '@shared/importers'
+import { gfosProblems, parseGfosPaste } from '@shared/importers'
 import { useT } from '@renderer/i18n'
 import { TextArea } from '@renderer/ui'
 import { setGfosText, useImportUi } from '../state/importUi'
@@ -59,7 +59,7 @@ export function GfosFlow() {
       )}
       {hasText &&
         (parsed.days.length === 0 ? (
-          <GfosNothing skipped={parsed.skipped} />
+          <GfosNothing problems={gfosProblems(parsed)} />
         ) : (
           <GfosPreview parsed={parsed} />
         ))}
