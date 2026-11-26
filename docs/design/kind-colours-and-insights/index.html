@@ -401,8 +401,53 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .ptab .nm { display: flex; align-items: center; gap: 8px; }
 .fold { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--sk-text); pointer-events: none; z-index: 5; }
 .fold span { position: absolute; right: 8px; top: -20px; font-size: 11px; font-weight: 600; background: var(--sk-tag); color: var(--sk-tag-text); padding: 1px 6px; border-radius: 3px; }
-.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-.row3 > .card { display: flex; flex-direction: column; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.row2 > .card { display: flex; flex-direction: column; }
+.ptab .hb { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.ptab .hb .bar { width: 150px; height: 6px; border-radius: 3px; background: var(--color-project-track); overflow: hidden; flex: none; }
+.ptab .hb .bar i { display: block; height: 100%; border-radius: 3px; }
+.ptab .hb .num { width: 56px; text-align: right; }
+/* Part 3: change the project of a row */
+.pr.lab .pick { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; height: 24px; padding: 0 6px;
+  margin-left: -7px; border: 1px solid transparent; border-radius: 4px; white-space: nowrap; overflow: hidden; }
+.pr.lab .pick .chev { color: var(--color-text-muted); font-size: 10px; margin-left: 2px; visibility: hidden; }
+.pr.lab.hover .pick { border-color: var(--color-border-strong); background: var(--color-surface); }
+.pr.lab.hover .pick .chev, .pr.lab.open .pick .chev { visibility: visible; }
+.pr.lab.open .pick { border-color: var(--color-focus); box-shadow: 0 0 0 2px var(--color-accent-border); background: var(--color-surface); }
+.flashrow { background: var(--color-accent-bg) !important; }
+.pop { position: absolute; width: 360px; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px;
+  box-shadow: var(--shadow-popover); z-index: 6; overflow: hidden; color: var(--color-text); }
+.pop .ph2 { padding: 8px 12px 6px; font-size: 12px; color: var(--color-text-muted); }
+.pop .ph2 b { color: var(--color-text); font-weight: 600; }
+.pop .srch { margin: 0 10px 6px; height: 28px; border: 1px solid var(--color-focus); box-shadow: 0 0 0 2px var(--color-accent-border); border-radius: 6px;
+  display: flex; align-items: center; padding: 0 8px; color: var(--color-text-subtle); font-size: 12.5px; background: var(--color-surface); }
+.pop .grp { font-size: 11px; font-weight: 600; color: var(--color-text-muted); padding: 6px 12px 2px; }
+.pop .opt { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
+.pop .opt .code { color: var(--color-text-subtle); font-size: 11.5px; }
+.pop .opt .note { margin-left: auto; font-size: 11px; color: var(--color-text-muted); }
+.pop .opt.hl { background: var(--color-hover); }
+.pop .opt.cur { color: var(--color-text-muted); }
+.pop .opt.cur .note { color: var(--color-accent-fg); font-weight: 600; }
+.pop .opt.head { color: var(--color-text-muted); font-weight: 500; }
+.pop .opt.sub { padding-left: 28px; }
+.pop .foot { border-top: 1px solid var(--color-border); padding: 8px 12px; font-size: 12px; color: var(--color-text-muted); background: var(--color-surface-muted); }
+.pop .foot b { color: var(--color-text); font-weight: 600; }
+.toast { display: inline-flex; align-items: center; gap: 14px; background: var(--color-text); color: var(--color-surface); border-radius: 6px;
+  padding: 8px 12px; font-size: 12.5px; box-shadow: var(--shadow-popover); }
+.toast .u { color: var(--color-accent-border); font-weight: 600; }
+.kbd { display: inline-block; border: 1px solid var(--color-border-strong); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px;
+  font-size: 10.5px; line-height: 14px; color: var(--color-text-muted); background: var(--color-surface); }
+.ttip { position: absolute; background: var(--color-text); color: var(--color-surface); font-size: 11.5px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; z-index: 6; }
+.ttip .kbd { background: transparent; color: var(--color-surface); border-color: rgba(255,255,255,.5); }
+[data-theme='dark'] .ttip .kbd { border-color: rgba(0,0,0,.4); }
+.dlg { width: 460px; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); }
+.dlg .dh { padding: 14px 18px 4px; font-weight: 600; font-size: 15px; }
+.dlg .db { padding: 4px 18px 14px; color: var(--color-text-muted); font-size: 13px; }
+.dlg .db b { color: var(--color-text); }
+.dlg .df { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--color-border); }
+.decided { color: var(--sk-muted); font-size: 14px; padding-left: 20px; }
+.decided li { margin: 4px 0; }
+.decided b { color: var(--sk-text); }
 .vgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .vgrid .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .sidepanel .sec-h { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin: 14px 0 6px; }
@@ -653,8 +698,10 @@ seiner Farbe. Arbeitsarten (Homeoffice, Dienstreise …) bleiben ruhig grau, wei
 <div class="sec">
   <h3>2.2 &nbsp;Variante A · „Eine Zeitachse, darunter die Verteilung“ <span class="tag">Empfehlung</span></h3>
   <p class="cap">Alles, was <b>über die Zeit</b> läuft, steht in <b>einer</b> Karte übereinander: Ist-Stunden, Überstunden, Gleitzeitsaldo –
-  derselbe Monat steht immer in derselben Spalte. Darunter das Jahr in Tagen (mit den Farben aus Teil 1), dann drei <b>gleich hohe</b>
-  Karten nebeneinander, dann die Tabelle. Keine Erklärsätze mehr unter den Titeln – sie stehen im ⓘ-Tooltip.</p>
+  derselbe Monat steht immer in derselben Spalte. Darunter das Jahr in Tagen (mit den Farben aus Teil 1), dann zwei <b>gleich hohe</b>
+  Karten nebeneinander, dann die Tabelle aller Projekte mit Balken. Keine Erklärsätze mehr unter den Titeln – sie stehen im ⓘ-Tooltip.</p>
+  <p class="cap"><b>Überarbeitet nach deiner Rückmeldung:</b> keine Kästchen mehr unter „Abwesenheit“ (das Jahr in Tagen zeigt es direkt darunter),
+  die Karte „Größte Projekte“ ist weg, dafür hat „Alle Projekte“ in der Spalte Stunden einen Balken. „Nach Kategorie“ und „Wochentage“ sind dadurch breiter.</p>
   <div class="frame-wrap rec"><div class="frame" id="fA">
     <aside class="side" data-on="insights"></aside>
     <div class="main">
@@ -672,9 +719,8 @@ seiner Farbe. Arbeitsarten (Homeoffice, Dienstreise …) bleiben ruhig grau, wei
           <div class="card-h"><span class="t">Das Jahr in Tagen</span><span class="s">Mo – Fr</span><span class="info-i">i</span></div>
           <div class="card-b"><div class="calwrap"><div style="display:flex"><div class="calrows"><span></span><span>Mo</span><span></span><span>Mi</span><span></span><span>Fr</span></div><div class="cal" id="calA"></div></div><div class="cnt" id="cntA"></div></div></div>
         </div>
-        <div class="row3">
-          <div class="card"><div class="card-h"><span class="t">Nach Kategorie</span><span class="info-i">i</span></div><div class="card-b"><ul class="bl compact" id="catA"></ul></div></div>
-          <div class="card"><div class="card-h"><span class="t">Größte Projekte</span><span class="info-i">i</span></div><div class="card-b"><ul class="bl compact" id="topA"></ul><div class="more">Alle Projekte ↓</div></div></div>
+        <div class="row2">
+          <div class="card"><div class="card-h"><span class="t">Nach Kategorie</span><span class="info-i">i</span></div><div class="card-b"><ul class="bl" id="catA" style="gap:6px"></ul></div></div>
           <div class="card"><div class="card-h"><span class="t">Wochentage</span><span class="s">Ø an Arbeitstagen</span><span class="info-i">i</span></div><div class="card-b"><div id="wdA"></div></div></div>
         </div>
         <div class="card"><div class="card-h"><span class="t">Alle Projekte</span><span class="s">Jedes Projekt mit Stunden im Zeitraum</span></div>
@@ -691,8 +737,11 @@ seiner Farbe. Arbeitsarten (Homeoffice, Dienstreise …) bleiben ruhig grau, wei
     Überstunden grün/rot, Gleitzeitsaldo als violette Linie). Ein Mauszeiger markiert den Monat in allen drei Streifen, ein Tooltip nennt alle Werte.</li>
     <li><b>Das Jahr in Tagen</b> (neu) ersetzt die stille Zeile: jeder Arbeitstag ein Kästchen, Urlaub blau, Krank rosé, Zeitausgleich violett, Feiertage hohl –
     genau die Farben der Stundenerfassung. Rechts die Zählungen mit Namen. Ein Klick auf ein Kästchen öffnet den Tag. Beim Monat ist es eine Zeile, beim freien Zeitraum nur dessen Wochen.</li>
-    <li>„Wochentage“ wird kleiner (fünf Balken brauchen keine halbe Seite). „Größte Projekte“ zeigt acht statt zehn, damit die drei Karten gleich hoch sind; „Alle Projekte ↓“ führt zur Tabelle.</li>
-    <li>Bei 1024 px: Verlauf und Jahr bleiben volle Breite (die Kästchen werden 9 px), die drei Karten werden zu zwei + eine darunter.</li>
+    <li><b>„Größte Projekte“ weglassen – einverstanden, das ist die gescheiteste Lösung.</b> Die Tabelle ist nach Stunden sortiert, ihre ersten Zeilen
+    <i>sind</i> die größten Projekte. Mit dem Balken (in der Projektfarbe, im Verhältnis zum größten Projekt) sieht man die Größen auf einen Blick,
+    und ein Klick auf eine Zeile öffnet wie bisher den Projektbereich. Es geht nichts verloren: eine Karte weniger, kein abgeschnittener Name mehr.
+    Gefiltert nach Kategorie oder Suche misst der Balken am größten <i>sichtbaren</i> Projekt.</li>
+    <li>Bei 1024 px: Verlauf und Jahr bleiben volle Breite (die Kästchen werden 9 px), die zwei Karten bleiben nebeneinander; in der Tabelle wird der Balken schmaler (80 px), die Namen behalten ihren Platz.</li>
   </ul>
 </div>
 
@@ -728,26 +777,116 @@ seiner Farbe. Arbeitsarten (Homeoffice, Dienstreise …) bleiben ruhig grau, wei
   </ul>
 </div>
 
+</section>
+
+<!-- ================================================================== PART 3 ================================================================== -->
+<section class="part">
+<h2>Teil 3 · Das Projekt einer Zeile tauschen</h2>
+<p class="cap">Du hast Stunden auf das falsche Projekt geschrieben: Die Stunden stimmen, nur das Projekt soll ein anderes sein.
+Der Gedanke: <b>Der Projektname ist selbst das Feld.</b> Ein Klick darauf öffnet dieselbe Projektsuche wie „Projekt hinzufügen“;
+du wählst das richtige Projekt, und alle Stunden der Zeile wandern mit – Tage, Ganze Woche, Notizen. Die Zeile bleibt an ihrem Platz.</p>
+
 <div class="sec">
-  <h3>Was du entscheiden musst</h3>
-  <p class="cap">Antworte einfach mit z. B. „1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A“.</p>
-  <div class="decide"><ol>
-    <li>Arbeitsarten (Homeoffice, Dienstreise, Passive Reisezeit, Schulung):
-      <span class="opt"><b>A</b> bleiben ruhig grau wie heute (Empfehlung) · <b>B</b> bekommen eigene helle Töne (siehe Tabelle, Variante 1B)</span></li>
-    <li>Farbe für Krank und Arztbesuch:
-      <span class="opt"><b>A</b> Rosé (Empfehlung) · <b>B</b> warmes Grau</span></li>
-    <li>Ein ganzer Urlaubs-, Krank-, Zeitausgleichs- oder Kurzarbeitstag in der aufgeklappten Woche:
-      <span class="opt"><b>A</b> ganze Spalte hell in der Farbe, Name statt Stunden (Empfehlung) · <b>B</b> nur ein farbiges Schild im Kopf · <b>C</b> feine Schraffur in der Farbe</span></li>
-    <li>Eine ganze Urlaubswoche, zugeklappt:
-      <span class="opt"><b>A</b> blaues Band „Urlaub“ an der Stelle des Balkens (Empfehlung) · <b>B</b> nur das Wort, wie heute</span></li>
-    <li>Eine Woche mit einzelnen Urlaubstagen, zugeklappt:
-      <span class="opt"><b>A</b> kleines blaues Etikett „2 Tage Urlaub“ neben dem Balken (Empfehlung) · <b>B</b> nichts, erst aufgeklappt sichtbar</span></li>
-    <li>Aufbau der Auswertung:
-      <span class="opt"><b>A</b> eine Zeitachse, darunter die Verteilung (Empfehlung) · <b>B</b> Inhalt links, Zahlen rechts wie in der Stundenerfassung</span></li>
-    <li>Neuer Block „Das Jahr in Tagen“ (jeder Arbeitstag ein Kästchen in seiner Farbe):
-      <span class="opt"><b>A</b> ja (Empfehlung) · <b>B</b> nein, die Zählungen reichen</span></li>
-    <li>Erklärsätze unter den Blocktiteln:
-      <span class="opt"><b>A</b> weg, stattdessen ein kleines ⓘ mit Tooltip (Empfehlung) · <b>B</b> bleiben stehen</span></li>
+  <h3>3.1 &nbsp;So geht es <span class="tag">Empfehlung</span></h3>
+  <div class="stage rec">
+    <div class="vlabel">① Maus über dem Namen <span>– er bekommt den Feldrahmen und ein kleines ▾, wie jedes Feld, in das man klicken kann</span></div>
+    <div class="swap-wrap" style="position:relative"><div id="w-swap1"></div><div class="ttip" id="tt-swap">Projekt tauschen &nbsp;<span class="kbd">F2</span></div></div>
+    <div class="vlabel" style="margin-top:22px">② Klick (oder F2): die Projektsuche öffnet sich direkt am Namen <span>– tippen filtert, Pfeiltasten + Enter wählen, Esc schließt</span></div>
+    <div class="swap-wrap" style="position:relative;height:610px"><div id="w-swap2"></div>
+      <div class="pop" id="pop-swap">
+        <div class="ph2"><b>Projekt tauschen</b> · die Stunden bleiben, wie sie sind</div>
+        <div class="srch">Projekt suchen…</div>
+        <div class="grp">Jetzt</div>
+        <div class="opt cur"><span class="dot" style="background:#0891b2"></span>Plant Alpha<span class="code">AB100200.010</span><span class="note">✓</span></div>
+        <div class="grp">Zuletzt verwendet</div>
+        <div class="opt hl"><span class="dot" style="background:#0891b2"></span>Plant Beta<span class="code">AB100300.010</span></div>
+        <div class="opt"><span class="dot" style="background:#0891b2"></span>Hall 7 Extension<span class="code">AF100800</span></div>
+        <div class="opt"><span class="dot" style="background:#d97706"></span>Offer Omega<span class="code">OF300100.001</span><span class="note">schon in dieser Woche</span></div>
+        <div class="grp">Ausführung</div>
+        <div class="opt head"><span class="dot" style="background:#0891b2"></span>Plant Gamma<span class="code">AB100500</span></div>
+        <div class="opt sub">Montage<span class="code">.3.00.07</span></div>
+        <div class="opt sub">Inbetriebnahme<span class="code">.3.00.08</span></div>
+        <div class="opt"><span class="dot" style="background:#0891b2"></span>Line Gamma Retrofit<span class="code">AB100400.020</span></div>
+        <div class="foot">Verschiebt <b>23,5 h</b>: Mo – Do und Ganze Woche in KW 46. Notizen gehen mit.</div>
+      </div>
+    </div>
+    <div class="vlabel" style="margin-top:6px">③ Gewählt: gleiche Stunden, neues Projekt <span>– die Zeile leuchtet kurz auf, unten eine Meldung mit „Rückgängig“</span></div>
+    <div id="w-swap3"></div>
+    <div style="margin-top:12px"><span class="toast">Plant Alpha → Plant Beta · 23,5 h verschoben <span class="u">Rückgängig</span><span style="opacity:.7">Strg+Z</span></span></div>
+  </div>
+  <ul class="why">
+    <li><b>Warum so:</b> Du hast es selbst so beschrieben – „ins Feld reinklicken und das Projekt ändern“. Der Name verhält sich wie jedes andere Feld der Tabelle:
+    in Ruhe kein Rahmen, beim Darüberfahren der Feldrahmen, beim Klick die Auswahl. Man muss nichts suchen und nichts lernen.</li>
+    <li>Es ist <b>dieselbe Suche</b> wie bei „Projekt hinzufügen“ (Zuletzt verwendet, Kategorien, Unterpositionen, archivierte findet man durch Tippen) – nur oben steht, was gerade gewählt ist, und unten, was genau verschoben wird.</li>
+    <li>Ein Schritt rückgängig (Strg+Z oder der Knopf in der Meldung). Kein Bestätigen im Normalfall – die Meldung zeigt, was passiert ist.</li>
+    <li>Tastatur: Tab auf den Namen, <span class="kbd">F2</span> oder <span class="kbd">Enter</span> öffnet die Suche (F2 heißt in Windows „umbenennen/bearbeiten“). Der Hinweis „F2“ steht im Tooltip, damit man ihn entdeckt.</li>
+  </ul>
+</div>
+
+<div class="sec">
+  <h3>3.2 &nbsp;Die Sonderfälle</h3>
+  <div class="stage">
+    <div class="cols">
+      <div style="max-width:470px">
+        <div class="dp-q">Schon in SAP gebucht → einmal nachfragen</div>
+        <div class="dlg">
+          <div class="dh">Schon gebuchte Stunden tauschen?</div>
+          <div class="db"><b>6 h</b> von Plant Alpha in KW 46 sind schon in SAP gebucht. Nach dem Tausch zeigt die Woche
+          <span class="changed"><i></i>Nach Buchung geändert</span> – dann buchst du in SAP um: Plant Alpha −6 h, Plant Beta +6 h.</div>
+          <div class="df"><span class="btn">Abbrechen</span><span class="btn primary">Trotzdem tauschen</span></div>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:8px 0 0">Das ist die eine Stelle, an der gefragt wird: Hier ändert sich etwas, das du in SAP schon gemacht hast.</p>
+      </div>
+      <div style="max-width:380px">
+        <div class="dp-q">Das neue Projekt hat schon eine Zeile → zusammenlegen</div>
+        <div class="pop" style="position:static;width:360px">
+          <div class="opt hl"><span class="dot" style="background:#d97706"></span>Offer Omega<span class="code">OF300100.001</span><span class="note">schon in dieser Woche</span></div>
+          <div class="foot">Legt die Stunden zu Offer Omega dazu: <b>23,5 h + 4,6 h = 28,1 h</b>. Die Zeile Plant Alpha verschwindet.</div>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:8px 0 0">An einem Tag mit Stunden auf beiden Projekten werden sie addiert. Mehr als gearbeitet kann dadurch nicht entstehen – die Summe des Tages bleibt gleich.</p>
+        <div class="dp-q" style="margin-top:16px">Woche, die über zwei Monate geht</div>
+        <div class="pop" style="position:static;width:360px">
+          <div class="foot">Verschiebt <b>14,5 h</b> vom 1. – 2. Okt und Ganze Woche. Die Tage im September (28. – 30. Sep) bleiben bei Plant Alpha – sie zählen dort.</div>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:8px 0 0">Wie „Zeile leeren“: Der andere Monat ist vielleicht schon gebucht, darum bleibt er, wie er ist.</p>
+      </div>
+      <div>
+        <div class="dp-q">Zweiter Weg: das ···-Menü der Zeile</div>
+        <div class="menu" style="width:280px">
+          <div class="mi hov"><span class="ic">⇄</span>Projekt tauschen…<span style="margin-left:auto" class="kbd">F2</span></div>
+          <div class="msep"></div>
+          <div class="mi"><span class="ic"></span>Rest jedes Tages auffüllen</div>
+          <div class="mi"><span class="ic"></span>Rest als Wochenstunden auffüllen</div>
+          <div class="mi"><span class="ic"></span>Zeile leeren</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================== DECISIONS ================================================================== -->
+<section class="part">
+<h2>Entscheidungen</h2>
+<div class="sec" style="margin-top:12px">
+  <h3>Schon entschieden (deine Rückmeldung)</h3>
+  <ul class="decided">
+    <li><b>Teil 1:</b> alle Empfehlungen – Arbeitsarten grau (1A), Krank/Arztbesuch Rosé (2A), ganzer freier Tag = getönte Spalte (3A),
+    ganze Urlaubswoche zugeklappt = blaues Band (4A), einzelne Urlaubstage zugeklappt = kleines Etikett (5A).</li>
+    <li><b>Teil 2:</b> Variante A (6A), mit „Das Jahr in Tagen“ (7A), Erklärsätze ins ⓘ (8A).
+    Dazu: <b>keine</b> Kästchen unter „Abwesenheit“; <b>„Größte Projekte“ entfällt</b>, „Alle Projekte“ bekommt den Balken; „Nach Kategorie“ und „Wochentage“ teilen sich die Breite.</li>
+  </ul>
+</div>
+<div class="sec">
+  <h3>Was du noch entscheiden musst (Teil 3)</h3>
+  <p class="cap">Antworte einfach mit z. B. „9A, 10A, 11A“.</p>
+  <div class="decide"><ol start="9">
+    <li>Wie öffnest du das Tauschen?
+      <span class="opt"><b>A</b> Klick auf den Projektnamen, zusätzlich im ···-Menü und mit F2 (Empfehlung) · <b>B</b> nur über das ···-Menü</span></li>
+    <li>Was wird getauscht?
+      <span class="opt"><b>A</b> die Zeile dieser Woche (Empfehlung) · <b>B</b> in der Suche zusätzlich wählbar: „auch in den anderen Wochen dieses Monats“</span></li>
+    <li>Das neue Projekt hat schon eine Zeile in der Woche:
+      <span class="opt"><b>A</b> zusammenlegen, Stunden addieren (Empfehlung) · <b>B</b> nicht erlaubt, das Projekt ist in der Suche ausgegraut</span></li>
   </ol></div>
 </div>
 </section>
@@ -868,7 +1007,7 @@ function week(o) {
   const n = o.days.length
   const tmpl = `190px repeat(${n}, minmax(0, 1fr)) 92px 84px`
   const label = (t) => `<span>${t}</span>`
-  let h = `<div class="wk"><div class="wk-h"><span class="kw">${o.kw}</span><span class="rg">${o.range}</span>${o.extra || ''}<span class="sp"></span><span class="menu-dots">···</span></div><div class="wg" style="grid-template-columns:${tmpl}">`
+  let h = `<div class="wk"${o.id ? ` id="${o.id}"` : ''}><div class="wk-h"><span class="kw">${o.kw}</span><span class="rg">${o.range}</span>${o.extra || ''}<span class="sp"></span><span class="menu-dots">···</span></div><div class="wg" style="grid-template-columns:${tmpl}">`
   // head row
   h += `<div class="hd lab"><span></span>${label('Ist')}${label('Überstunden')}${label('Auf Projekten')}<span></span></div>`
   for (const d of o.days) {
@@ -883,9 +1022,10 @@ function week(o) {
   h += `<div class="hd" style="border-left:1px solid var(--color-border-strong)"><span class="l1">Summe</span><span class="l2 num">${o.tot.w}</span><span class="l3 num">${OT(o.tot.ot)}</span><span class="l4" style="font-size:11px" class="muted">${o.tot.share}</span><span></span></div>`
   // project rows
   o.rows.forEach((r, ri) => {
-    h += `<div class="pr lab"><span class="dot" style="background:${r.p.c}"></span><span>${r.p.n}</span><span class="code">${r.p.code}</span></div>`
-    o.days.forEach((d, di) => { h += `<div class="pr ${d.cls || ''}">${(d.cells || [])[ri] ?? ''}</div>` })
-    h += `<div class="pr">${r.week ?? ''}</div><div class="pr tot">${r.total}</div>`
+    const fl = r.flash ? ' flashrow' : ''
+    h += `<div class="pr lab ${r.state || ''}${fl}"><span class="pick"><span class="dot" style="background:${r.p.c}"></span><span>${r.p.n}</span><span class="code">${r.p.code}</span><span class="chev">▾</span></span></div>`
+    o.days.forEach((d, di) => { h += `<div class="pr ${d.cls || ''}${fl}">${(d.cells || [])[ri] ?? ''}</div>` })
+    h += `<div class="pr${fl}">${r.week ?? ''}</div><div class="pr tot">${r.total}</div>`
   })
   // rest row
   h += `<div class="pr lab rest">Rest, bleibt auf Kostenstelle</div>`
@@ -1112,8 +1252,7 @@ panels($('chartB2'), { buckets, w: 660, panels: [{ type: 'line', h: 96, scale: b
 /* figures row (variant A) */
 const H = (v) => `${de(v)}<small> h</small>`
 $('figsA').innerHTML = [
-  ['<span class="tip">Soll</span>', H(T.target)], ['Ist', H(T.worked)], ['<span class="tip">Abwesenheit</span>', H(T.absence),
-    `<span style="display:inline-flex;gap:8px;align-items:center"><span class="sq m-vac"></span>${count.vac} <span class="sq m-sick"></span>${count.sick} <span class="sq m-flex"></span>${count.flex} Tage</span>`],
+  ['<span class="tip">Soll</span>', H(T.target)], ['Ist', H(T.worked)], ['<span class="tip">Abwesenheit</span>', H(T.absence)],
   ['<span class="tip">Überstunden</span>', `<span style="color:var(--color-success-fg)">${signed(+T.ot.toFixed(2))}</span><small> h</small>`],
   ['Auf Projekten', H(T.assigned), `Anteil ${Math.round(T.assigned / T.worked * 100)} %`], ['Rest, Kostenstelle', H(T.rest)]
 ].map(([k, v, u]) => `<div class="fig"><span class="k">${k}</span><span class="v">${v}</span><span class="u">${u || ''}</span></div>`).join('')
@@ -1162,7 +1301,6 @@ const PROJ = [
   ['Meetings', '4711', 'ks', .06], ['Cooling Water North', 'AF100700', 'aus', .05], ['Internal Workshop', '', 'son', .04], ['Plant Epsilon', 'AB100600.010', 'aus', .03]
 ].map(([n, code, k, s]) => ({ n, code, k, h: T.assigned * s }))
 const projLi = (p, max) => `<li><span class="nm"><span class="dot" style="background:${CAT[p.k].c}"></span><span>${p.n}</span><span class="code">${p.code}</span></span><span class="bar"><i style="background:${CAT[p.k].c};width:${p.h / max * 100}%"></i></span><span class="h">${de(p.h, 0)}</span><span class="p">${Math.round(p.h / T.worked * 100)} %</span></li>`
-$('topA').innerHTML = PROJ.slice(0, 7).map((p) => projLi(p, PROJ[0].h)).join('')
 
 /* weekdays: small bars with the target line */
 function weekdays(el, w, h) {
@@ -1180,15 +1318,21 @@ function weekdays(el, w, h) {
   })
   el.innerHTML = `<svg width="${w}" height="${h}" style="display:block">${s}</svg><div class="legend" style="margin-top:6px"><span><span class="sq" style="background:var(--color-chart-worked,#5b7c99)"></span>Ø Ist</span><span><span class="ln"></span>Soll 7,8 h</span></div>`
 }
-weekdays($('wdA'), 290, 176)
+weekdays($('wdA'), 440, 176)
 
 /* project tables */
-function table(el, rows, compact) {
+function table(el, rows, compact, bars) {
+  const max = Math.max(...rows.map((p) => p.h))
   let h = `<tr><th>Projekt</th><th>Kategorie</th>${compact ? '' : '<th>Empfänger</th>'}<th class="n">Stunden ↓</th><th class="n">Anteil</th><th class="n">Tage</th></tr>`
-  for (const p of rows) h += `<tr><td><span class="nm"><span class="dot" style="background:${CAT[p.k].c}"></span>${p.n}</span></td><td>${CAT[p.k].n}</td>${compact ? '' : `<td class="muted">${p.code}</td>`}<td class="n">${de(p.h, 2, 2)}</td><td class="n muted">${Math.round(p.h / T.worked * 100)} %</td><td class="n">${Math.round(p.h / 6.1)}</td></tr>`
+  for (const p of rows) {
+    const hours = bars
+      ? `<span class="hb"><span class="bar"><i style="background:${CAT[p.k].c};width:${p.h / max * 100}%"></i></span><span class="num">${de(p.h, 2, 2)}</span></span>`
+      : de(p.h, 2, 2)
+    h += `<tr><td><span class="nm"><span class="dot" style="background:${CAT[p.k].c}"></span>${p.n}</span></td><td>${CAT[p.k].n}</td>${compact ? '' : `<td class="muted">${p.code}</td>`}<td class="n">${hours}</td><td class="n muted">${Math.round(p.h / T.worked * 100)} %</td><td class="n">${Math.round(p.h / 6.1)}</td></tr>`
+  }
   el.innerHTML = h
 }
-table($('tabA'), PROJ.slice(0, 6))
+table($('tabA'), PROJ.slice(0, 9), false, true)
 table($('tabB'), PROJ.slice(0, 6), true)
 
 /* variant B: side panel like the Timesheet's month panel */
@@ -1231,6 +1375,36 @@ weekdays($('wdB'), 266, 130)
   $('schema').style.width = (Wf + 16) + 'px'
 }
 
+/* ---------------- Part 3: change the project of a row ---------------- */
+function kw46(first) {
+  return week({
+    kw: 'KW 46', range: '9. – 13. Nov',
+    days: [
+      { wd: 'Mo', d: '9.', val: '8,45', ot: 0.65, bar: [[first.p.c, .7], [cg, .2]], badges: ['homeoffice'], cells: ['6', '1,5', ''], rest: '0,95' },
+      { wd: 'Di', d: '10.', val: '6,3', ot: 0, bar: [[first.p.c, .6], [ce, .4]], badges: ['homeoffice', 'doctor'], cells: ['3,8', '', '2,5'], rest: '0' },
+      { wd: 'Mi', d: '11.', val: '8,1', ot: 0.3, bar: [[ce, .55], [first.p.c, .3]], badges: [], cells: ['2,5', '', '4,5'], rest: '1,1' },
+      { wd: 'Do', d: '12.', val: '10,2', ot: 2.4, bar: [[first.p.c, .9]], badges: ['trip', 'passive'], cells: ['9,2', '', ''], rest: '1' },
+      { wd: 'Fr', d: '13.', val: '3,9', ot: 0, bar: [[cg, .8]], badges: ['vac'], cells: ['', '3,1', ''], rest: '0,8' }
+    ],
+    rows: [{ ...first, week: '2', total: '23,5' }, { p: P.omega, total: '4,6' }, { p: P.tool, total: '7' }],
+    tot: { w: '36,95', ot: 3.35, share: '95 %' }, restWeek: '1,85', restTotal: '1,85'
+  })
+}
+P.beta = { n: 'Plant Beta', code: 'AB100300.010', c: CAT.aus.c }
+$('w-swap1').innerHTML = kw46({ p: P.alpha, state: 'hover' })
+$('w-swap2').innerHTML = kw46({ p: P.alpha, state: 'open' })
+$('w-swap3').innerHTML = kw46({ p: P.beta, flash: true })
+function placeNear(wrapId, labSel, el, dx, dy, below) {
+  const wrap = $(wrapId).parentElement, lab = $(wrapId).querySelector(labSel)
+  const a = wrap.getBoundingClientRect(), b = lab.querySelector('.pick').getBoundingClientRect()
+  el.style.left = (b.left - a.left + dx) + 'px'
+  el.style.top = (below ? b.bottom - a.top + dy : b.top - a.top + dy) + 'px'
+}
+function placeSwap() {
+  placeNear('w-swap1', '.pr.lab.hover', $('tt-swap'), 40, -26, false)
+  placeNear('w-swap2', '.pr.lab.open', $('pop-swap'), 0, 4, true)
+}
+
 /* scale the 1280 px frames down when the window is narrower */
 function fit() {
   for (const wrap of document.querySelectorAll('.frame-wrap')) {
@@ -1240,8 +1414,9 @@ function fit() {
     wrap.style.height = f.offsetHeight * s + 'px'
   }
 }
-addEventListener('resize', fit)
+addEventListener('resize', () => { fit(); placeSwap() })
 fit()
+placeSwap()
 fillContrast()
 </script>
 </body>

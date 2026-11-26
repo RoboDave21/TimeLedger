@@ -304,11 +304,20 @@ Problems found:
 - **P3** (done 2026-11-26) Import errors: every importer / the check must say exactly what it could not
   read, why and where (file, line, value) instead of silently dropping days or hours;
   with several files a single file can be removed from the preview before applying.
-- **P4** (sketch done 2026-11-26, `docs/design/kind-colours-and-insights/`, waiting for the owner's answers 1-8) Sketches: colours for the kinds of work and absence
-  (day badges, a whole vacation day / week in the grid, the Vacation button in the day
-  panel matching), and a new layout of the Insights page (owner: "complete creative
-  freedom"; the "Overtime and flextime" chart sits oddly with much space above it).
-- **P5** build the chosen colours; **P6** build the chosen Insights page.
+- **P4** (sketch done 2026-11-26, `docs/design/kind-colours-and-insights/`). Owner's
+  answers (given in the sketch chat): **A everywhere for 1-8** (kinds of work grey;
+  sick / doctor rosé; whole day off = tinted column with its name; collapsed vacation
+  week = blue band; "2 Tage Urlaub" label; Insights variant A = one "Verlauf" card, "Das
+  Jahr in Tagen", explanations as ⓘ). Changes to Insights A: **no small absence
+  squares under the Absence figure** (the year in days shows it); **drop the card
+  "Größte Projekte"** and give the "Alle Projekte" table an hours bar in the project
+  colour; "Nach Kategorie" and "Wochentage" share the width. The sketch shows this.
+- **P5** build the colours (sketch part 1); **P6** build the Insights page (part 2).
+- **P7** new wish: **swap the project of a row** in the week grid, hours stay (sketch
+  part 3: click the project name / F2 / row menu "Projekt tauschen…", same project
+  search, a line what moves, toast with undo, ask only when booked in SAP, merge when
+  the target already has a row, split weeks this month's days only). Open questions
+  9-11 (recommendation A each) - waiting for the owner.
 
 ## Later (the owner said "later")
 
