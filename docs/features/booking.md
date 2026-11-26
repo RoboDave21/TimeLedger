@@ -112,7 +112,9 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   "Everything in this period is booked" (turn the switch off to see the table again).
   Then the text field, **Mark as booked** and **Copy for SAP** are not shown at all -
   the empty state is the reason.
-- **History:** every booking record, newest first: period (with "Beleg 123456789"
+- **History:** every booking record, **newest period first** (by the period's end,
+  then its start, then when it was marked - imported old years appear in calendar
+  order, not in the order they were marked): period (with "Beleg 123456789"
   quietly below it when the record has a document number), *Correction* badge for
   correcting records, when it was marked, lines and total. A click anywhere on the row
   head (or its chevron button, the keyboard control) expands it to the document number
@@ -122,8 +124,16 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   (`history/DocumentNoLine.tsx`) - and the stored lines;
   in a small window the two buttons move to a second line of the row. **Copy again** copies the stored lines with the current format settings.
   **Take back this booking** (confirm) removes the record so its hours count as not
-  booked again; correcting records made for it later are taken back with it (the
-  confirmation says so). One undo step, toast with Undo.
+  booked again; correcting records made for it are taken back with it, or reduced
+  when they also correct other records (the confirmation says so;
+  `takeBackRecords`). When other bookings of the same period would still count as
+  booked afterwards, the question says so ("1 weitere Buchung für Oktober 2026 bleibt
+  bestehen (2 h gebucht).") and offers, ticked, **Alle 2 Buchungen für Oktober 2026
+  zurücknehmen** (every record whose period lies inside this one, with their
+  corrections; `periodTakeBackIds`, `history/TakeBackAllChoice.tsx`). Either way one
+  undo step (`takeBackBookingRecords`), toast with Undo ("2 Buchungen für Oktober
+  2026 zurückgenommen"). Afterwards the period shows its hours as not booked, so
+  **Mark as booked** with a new document number works again.
 
 Sub-positions (`docs/features/projects.md`): an AF project's hours come as one line
 per sub-position - Name "Project · Sub-position" (the sub-position muted), receiver
@@ -141,22 +151,23 @@ project itself keep their own line with the project number.
 | Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
 | Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/BookingTable.module.css` |
 | Period name in the UI language | `usePeriodTitle.ts`, `logic/periodTitle.ts` (+ test) |
-| History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/DocumentNoLine.tsx` (document number: copy, edit, add), `history/BookingHistory.module.css` |
+| History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/DocumentNoLine.tsx` (document number: copy, edit, add), `history/TakeBackAllChoice.tsx` ("take back all bookings of this period" in the question), `history/BookingHistory.module.css` |
 | Document number field of "Mark as booked" | `parts/DocumentNoField.tsx` |
-| What the buttons do (copy, mark, accept, take back) | `useBookingCommands.ts` |
+| What the buttons do (copy, mark, accept, take back) | `useBookingCommands.ts`, `history/takeBackCommand.ts` (the take-back question), `parts/paragraphs.ts` |
 | Model hook (memoised per data change) | `useBookingModel.ts` |
 | Pure logic (+ tests) | `logic/bookingModel.ts` (everything shown for a period), `logic/periodNav.ts` (initial period, switching kinds, posting date), `logic/overAssigned.ts`, `logic/lines.ts` (text override, columns, sources, SAP hours), `logic/history.ts` (history entries, timestamps) |
-| Shared logic used here (+ tests) | `@shared/booking`: `buildBooking`, `createBookingRecord`, `bookingToTsv`, `bookingColumnToText`, `bookingDifferences`, `createCorrectionRecord`, `dependentCorrections`, `defaultBookingPeriod`, `cutSegmentsWithWeekHours` |
+| Shared logic used here (+ tests) | `@shared/booking`: `buildBooking`, `createBookingRecord`, `bookingToTsv`, `bookingColumnToText`, `bookingDifferences`, `createCorrectionRecord`, `takeBackRecords`, `periodTakeBackIds`, `bookedInRange`, `defaultBookingPeriod`, `cutSegmentsWithWeekHours` |
 
 ## Where state lives
 
 - **Data** (saved, undoable): booking records in `bookings.json` via
-  `addBookingRecord` / `removeBookingRecord` / `setBookingDocumentNo`
+  `addBookingRecord` / `takeBackBookingRecords` / `setBookingDocumentNo`
   (`@renderer/data`). The optional `documentNo` (SAP document number, Belegnummer)
   is also written by the SAP bookings import from the file names; the Timesheet's
   booked dot names it in its tooltip ("Gebucht 4 h · Beleg 123456789",
   `bookedDocumentNos` in `@shared/booking`). A correcting record
-  is an ordinary record whose items are all negative (`isCorrectionRecord`).
+  is an ordinary record whose items are all negative (`isCorrectionRecord`); it names
+  the records it corrects (`corrects`).
 - **Screen state** (not saved): `state/bookingUi.ts` - period, the switch, the text
   override, expanded table rows and history records, and the scroll position of the
   content area. All of it survives switching screens while the app runs; a link that

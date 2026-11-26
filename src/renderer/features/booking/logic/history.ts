@@ -1,5 +1,6 @@
 /**
- * The booking history: records newest first with their line count and total,
+ * The booking history: records newest period first (imported old years in
+ * calendar order, not in the order they were marked) with their line count and total,
  * and the parts of a record's timestamp for display.
  */
 import { isCorrectionRecord } from '@shared/booking'
@@ -13,15 +14,21 @@ export interface HistoryEntry {
   correction: boolean
 }
 
+/** Newer first: by the period's end, then its start, then when it was marked. */
+function newerFirst(a: BookingRecord, b: BookingRecord): number {
+  for (const key of ['to', 'from', 'createdAt'] as const) {
+    if (a[key] !== b[key]) return a[key] < b[key] ? 1 : -1
+  }
+  return 0
+}
+
 export function historyEntries(records: readonly BookingRecord[]): HistoryEntry[] {
-  return [...records]
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
-    .map((record) => ({
-      record,
-      lineCount: record.lines.length,
-      totalHc: record.lines.reduce((s, l) => s + l.hc, 0),
-      correction: isCorrectionRecord(record)
-    }))
+  return [...records].sort(newerFirst).map((record) => ({
+    record,
+    lineCount: record.lines.length,
+    totalHc: record.lines.reduce((s, l) => s + l.hc, 0),
+    correction: isCorrectionRecord(record)
+  }))
 }
 
 const pad = (n: number): string => String(n).padStart(2, '0')

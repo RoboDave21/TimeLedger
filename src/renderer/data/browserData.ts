@@ -1,3 +1,4 @@
+import { repairBookingRecords } from '@shared/booking'
 import { todayIso } from '@shared/calendar'
 import { defaultAppData } from '@shared/defaults'
 import { backupErrorMessage } from '@shared/importers'
@@ -21,7 +22,9 @@ export function withDefaults(data: Partial<AppData>): AppData {
   settings.timeRules = { ...defaults.settings.timeRules, ...settings.timeRules }
   settings.flextime = { ...defaults.settings.flextime, ...settings.flextime }
   settings.subPositions = normalizeSubPositionSettings(data.settings?.subPositions)
-  return { ...merged, settings }
+  // Like the desktop app on load: the import's "correction twins" of up to 0.5.0 go.
+  const bookings = { ...merged.bookings, records: repairBookingRecords(merged.bookings.records) }
+  return { ...merged, settings, bookings }
 }
 
 /** Minimal check of a backup file; the desktop app validates more thoroughly in main. */

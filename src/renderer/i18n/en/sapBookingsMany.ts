@@ -38,8 +38,10 @@ export const sapBookingsMany = {
     noWorked: 'no worked hours yet',
     noPeriod: 'choose a period',
     overlaps: 'overlaps',
-    nothing: 'nothing to enter'
+    nothing: 'nothing to enter',
+    skipped: 'already imported'
   },
+  earlierReplaced: 'already imported',
   twoFiles: '{count} files add up',
   expand: 'Show the details of {period}',
   collapse: 'Hide the details of {period}',
@@ -52,5 +54,8 @@ export const sapBookingsMany = {
   nameSaid:
     'The file name says week {week}, the booking texts say another week - the booking texts win.',
   documents: 'Document {numbers}',
-  sources: 'Files: {files}'
+  sources: 'Files: {files}',
+  removeOne: 'Remove the file from this import',
+  removeMany: 'Remove the {count} files from this import: {files}',
+  removeColumn: 'Remove'
 }

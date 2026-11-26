@@ -57,6 +57,10 @@ export const sapBookings = {
   kept: 'They stay; SAP’s hours are added on top.',
   notEntered: '{receiver}: {hours} h in total - nothing to enter',
   corrections: '{count} correction lines with negative hours - netted per receiver',
+  earlierReplace:
+    'Already imported - the earlier import of this period is replaced, without a correcting entry.',
+  earlierKeep:
+    'Already imported - with "Keep" this period stays as it is; nothing is entered twice.',
   correctionsOne: '1 correction line with negative hours - netted per receiver',
   personnel: 'Personnel number in the file: {numbers} - yours (Settings > Profile): {own}',
   tableTitle: 'How the hours go into the weeks',

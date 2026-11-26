@@ -61,6 +61,10 @@ export const sapBookings: Messages['sapBookings'] = {
   kept: 'Sie bleiben; die Stunden aus SAP kommen dazu.',
   notEntered: '{receiver}: insgesamt {hours} h - nichts einzutragen',
   corrections: '{count} Korrekturzeilen mit negativen Stunden - pro Empfänger verrechnet',
+  earlierReplace:
+    'Schon importiert - die frühere Übernahme dieses Zeitraums wird ersetzt, ohne Korrekturbuchung.',
+  earlierKeep:
+    'Schon importiert - mit „Behalten" bleibt dieser Zeitraum, wie er ist; nichts wird doppelt eingetragen.',
   correctionsOne: '1 Korrekturzeile mit negativen Stunden - pro Empfänger verrechnet',
   personnel: 'Personalnummer in der Datei: {numbers} - deine (Einstellungen > Profil): {own}',
   tableTitle: 'So kommen die Stunden in die Wochen',

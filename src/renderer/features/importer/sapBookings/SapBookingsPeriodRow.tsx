@@ -3,8 +3,10 @@
  * document number(s), lines, SAP hours, projects new / known, the hours
  * worked in TimeLedger in that period (a calendar week across two months:
  * how much goes to which month, quietly under the period), and its state (ok / no worked hours
- * yet / the red "over" badge / choose a period / overlaps). A click on the
- * row (or its chevron button) shows the period's full block below it.
+ * yet / the red "over" badge / choose a period / overlaps / already imported;
+ * "already imported - is replaced" quietly under the period), and at the
+ * end the trash button that takes its file(s) out of this import. A click
+ * on the row (or its chevron button) shows the period's full block below it.
  */
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { SapFilePlan, SapPeriod } from '@shared/importers'
@@ -14,6 +16,7 @@ import { Badge, IconButton, cx } from '@renderer/ui'
 import { periodState, projectCounts } from '../logic/sapBookingsMany'
 import type { SapBookingsFile as FileInput } from '../state/sapBookingsUi'
 import { SapBookingsFile } from './SapBookingsFile'
+import { SapBookingsRemove } from './SapBookingsRemove'
 import { useMonthSplitText } from './useMonthSplit'
 import { OverBadge } from './SapBookingsTable'
 import styles from './SapBookingsList.module.css'
@@ -79,6 +82,9 @@ export function SapBookingsPeriodRow({ file, inputs, expanded, onToggle, fileLab
             </span>
           )}
           {monthSplit && <span className={styles.sub}>{monthSplit}</span>}
+          {file.earlierImports.length > 0 && !file.skipped && (
+            <span className={styles.sub}>{t('sapBookingsMany.earlierReplaced')}</span>
+          )}
         </td>
         <td className={styles.document}>{documents.join(', ') || '–'}</td>
         <td className={styles.num}>{lines}</td>
@@ -101,19 +107,24 @@ export function SapBookingsPeriodRow({ file, inputs, expanded, onToggle, fileLab
               tone={
                 state === 'ok'
                   ? 'success'
-                  : state === 'noWorked' || state === 'nothing'
-                    ? 'warning'
-                    : 'danger'
+                  : state === 'skipped'
+                    ? 'neutral'
+                    : state === 'noWorked' || state === 'nothing'
+                      ? 'warning'
+                      : 'danger'
               }
             >
               {t(`sapBookingsMany.state.${state}`)}
             </Badge>
           )}
         </td>
+        <td className={styles.removeCol}>
+          <SapBookingsRemove file={file} inputs={inputs} fileLabel={fileLabel} />
+        </td>
       </tr>
       {expanded && (
         <tr className={styles.detailRow}>
-          <td colSpan={8} id={detailsId}>
+          <td colSpan={9} id={detailsId}>
             <SapBookingsFile
               file={file}
               inputs={inputs}

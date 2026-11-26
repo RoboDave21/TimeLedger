@@ -55,6 +55,11 @@
   gap: var(--space-3);
 }
 
+.fileRemove {
+  margin-left: auto;
+  align-self: center;
+}
+
 .fileName {
   margin: 0;
   font-size: var(--text-lg);

@@ -45,6 +45,11 @@ describe('many SAP bookings files', () => {
     expect(periodOrder(p.files).map((f) => f.period)).toEqual([week(36), week(37), week(42)])
   })
 
+  it('a period imported before and kept says "already imported"', () => {
+    const p = plan([42])
+    expect(periodState({ ...p.files[0], skipped: true, importedHc: 0 })).toBe('skipped')
+  })
+
   it('counts new and known projects and the receivers TimeLedger does not know', () => {
     const p = plan([42, 43])
     expect(projectCounts(p.files[0])).toEqual({ fresh: 1, known: 1 })

@@ -35,6 +35,23 @@ describe('historyEntries', () => {
       ['old', 2, 350, false]
     ])
   })
+
+  it("sorts by the period's end, then start, then when it was marked", () => {
+    const at = (id: string, from: string, to: string, createdAt: string) => ({
+      ...rec(id, createdAt, [100]),
+      from,
+      to
+    })
+    const list = historyEntries([
+      // Old weeks imported today, in any order.
+      at('kw34', '2022-08-22', '2022-08-28', '2026-11-26T10:00:00'),
+      at('oct', '2026-10-01', '2026-10-31', '2026-11-02T09:00:00'),
+      at('kw35', '2022-08-29', '2022-09-04', '2026-11-26T10:00:00'),
+      at('oct-week', '2026-10-26', '2026-10-31', '2026-11-03T09:00:00'),
+      at('oct-later', '2026-10-01', '2026-10-31', '2026-11-05T09:00:00')
+    ])
+    expect(list.map((e) => e.record.id)).toEqual(['oct-week', 'oct-later', 'oct', 'kw35', 'kw34'])
+  })
 })
 
 describe('timestamps', () => {

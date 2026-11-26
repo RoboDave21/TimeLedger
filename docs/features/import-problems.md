@@ -70,8 +70,17 @@ merged as before.
   choices for unknown receivers, categories, open years). No confirm - nothing is
   applied yet; choose the file again ("Dateien hinzufügen…") to bring it back. The
   last file removed: the entry card again.
-  - Import › SAP-Zeitnachweise: always (also files that are no statements).
-  - Import › SAP-Buchungen and Import › Projektliste: with two or more files.
+  - Import › SAP-Zeitnachweise: always (also files that are no statements) - its
+    overview rows are years, not files.
+  - Import › Projektliste: with two or more files - its overview rows are projects
+    of all lists together, not files.
+  - Import › SAP-Buchungen has **no** file list (since 2026-11-26): its overview rows
+    are periods, mostly one file each, so every row of the compact list and every
+    period block ends with a quiet **trash button** "Datei aus diesem Import
+    entfernen" (`sapBookings/SapBookingsRemove.tsx`). A period with several files
+    that add up removes all of them; the tooltip names them ("Die 2 Dateien aus
+    diesem Import entfernen: a.txt, b.txt"). With only one file there is no trash
+    button ("Abbrechen" does the same).
 - **"Dateien hinzufügen…"** (next to "Andere Dateien auswählen" in these three
   previews) reads more files into the current preview; a file of the same name is
   read again in its place. GFOS and the workbook take one paste / file; Prüfen takes

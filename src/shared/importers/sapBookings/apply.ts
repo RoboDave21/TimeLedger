@@ -1,5 +1,6 @@
 import { bookedIndex, bookedOnDate } from '../../booking/booked'
 import { createCorrectionRecord, type BookingDifference } from '../../booking/correction'
+import { takeBackRecords } from '../../booking/takeBack'
 import { bookingLine } from '../../booking/line'
 import { periodLabel } from '../../booking/period'
 import { eachDay } from '../../calendar/dates'
@@ -20,9 +21,12 @@ import type { SapBookingsPlan, SapFilePlan } from './types'
  *   added to a row of the same target that is already there;
  * - "Mark as booked in SAP": one booking record with the SAP hours (so the
  *   SAP Booking screen shows them as booked; with the files' document
- *   numbers) and, when replacing, a
- *   correcting record that takes back what was booked before in the period
+ *   numbers). When replacing, an earlier import of the same booking
+ *   (`earlierImports`) is replaced - removed with its corrections - and
+ *   whatever else was booked in the period (by hand, or a record reaching
+ *   beyond it) is taken back by a correcting record linked to those records
  *   (the SAP file is what SAP has now).
+ * A period imported before with "Keep" is skipped (`skipped`).
  */
 
 export interface SapApplyOptions {
@@ -50,11 +54,16 @@ function applyFile(
   keyOf: (target: SapFilePlan['rows'][number]['target']) => string,
   options: SapApplyOptions
 ): AppData {
+  if (file.skipped) return data
   const range = file.range!
   let next = data
   let correction: BookingRecord | null = null
   if (file.mode === 'replace') {
-    if (options.markBooked) correction = takeBackBooked(next, file, options.nowIso)
+    if (options.markBooked) {
+      const { records } = takeBackRecords(next.bookings.records, file.earlierImports)
+      next = { ...next, bookings: { ...next.bookings, records } }
+      correction = takeBackBooked(next, file, options.nowIso)
+    }
     next = withoutPeriodHours(next, range)
   }
   const week = { ...next.weekAllocations }
@@ -100,9 +109,9 @@ export function withoutPeriodHours(data: AppData, range: { from: IsoDate; to: Is
 }
 
 /**
- * A correcting record (only negative items) for what was booked in the
- * period before: day items of its days, week items of its week parts.
- * Taking back an older record takes this one back too (dependentCorrections).
+ * A correcting record (only negative items) for what is still booked in the
+ * period: day items of its days, week items of its week parts. It names the
+ * records it corrects (`corrects`): taking one of them back takes it back too.
  */
 function takeBackBooked(data: AppData, file: SapFilePlan, nowIso: string): BookingRecord | null {
   const index = bookedIndex(data.bookings)

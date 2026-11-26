@@ -6,7 +6,9 @@
  * the choice is above for all), notes (corrections, another personnel
  * number, no worked hours yet; lines that are no booking lines are in the
  * problem list below the periods), then how the hours go into the
- * weeks. Also the expanded detail of a row of the many-files list.
+ * weeks. With several periods the head ends with the trash button that
+ * takes the period's file(s) out of this import. Also the expanded detail
+ * of a row of the many-files list.
  */
 import type { SapFilePlan, SapPeriod } from '@shared/importers'
 import { useAppStore } from '@renderer/data'
@@ -15,6 +17,7 @@ import { Banner, SegmentedControl } from '@renderer/ui'
 import { SummaryRow } from '../excel/SummaryRow'
 import { setSapModeAll, type SapBookingsFile as FileInput } from '../state/sapBookingsUi'
 import { SapBookingsPeriod } from './SapBookingsPeriod'
+import { SapBookingsRemove } from './SapBookingsRemove'
 import { SapBookingsTable } from './SapBookingsTable'
 import { SapBookingsUnknown } from './SapBookingsUnknown'
 import { useMonthSplitText } from './useMonthSplit'
@@ -29,10 +32,12 @@ interface Props {
   showMode: boolean
   /** Inside a row of the many-files list: no heading of its own. */
   nested?: boolean
+  /** The trash button in the head (more than one file is read). */
+  removable?: boolean
   fileLabel: (file: string) => string
 }
 
-export function SapBookingsFile({ file, inputs, showMode, nested, fileLabel }: Props) {
+export function SapBookingsFile({ file, inputs, showMode, nested, removable, fileLabel }: Props) {
   const t = useT()
   const fmt = useFormat()
   const monthSplitText = useMonthSplitText()
@@ -45,6 +50,11 @@ export function SapBookingsFile({ file, inputs, showMode, nested, fileLabel }: P
   const otherPersonnel = personnelNos.filter((n) => own !== '' && n !== own)
   const documents = file.sources.flatMap((s) => (s.documentNo ? [s.documentNo] : []))
   const notes = [
+    ...(file.skipped
+      ? [t('sapBookings.earlierKeep')]
+      : file.earlierImports.length > 0
+        ? [t('sapBookings.earlierReplace')]
+        : []),
     ...(file.period && file.basis !== 'worked' ? [t('sapBookingsMany.noWorked')] : []),
     ...(several ? [t('sapBookingsMany.twoFiles', { count: members.length })] : []),
     ...(documents.length > 0
@@ -74,6 +84,11 @@ export function SapBookingsFile({ file, inputs, showMode, nested, fileLabel }: P
               ? t('sapBookings.fileSummaryOne', { hours: fmt.hours(totalHc) })
               : t('sapBookings.fileSummary', { count, hours: fmt.hours(totalHc) })}
           </span>
+          {removable && (
+            <span className={styles.fileRemove}>
+              <SapBookingsRemove file={file} inputs={inputs} fileLabel={fileLabel} />
+            </span>
+          )}
         </div>
       )}
       {nested && <p className={styles.muted}>{t('sapBookingsMany.sources', { files: label })}</p>}

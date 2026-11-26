@@ -24,3 +24,19 @@ describe('normalizeAppData: booking records', () => {
     expect('documentNo' in data.bookings.records[1]).toBe(false)
   })
 })
+
+describe('normalizeAppData: the import correction twins of up to 0.5.0', () => {
+  it('drops a record + an older-style correction exactly cancelling it, nothing else', () => {
+    const item = { date: '2026-10-05', projectId: 'prj-x', hc: 800, scope: 'week' as const }
+    const stored = {
+      records: [
+        record({ id: 'A', items: [item] }),
+        record({ id: 'C', createdAt: '2026-11-25T09:00:00', items: [{ ...item, hc: -800 }] }),
+        record({ id: 'B', createdAt: '2026-11-25T09:00:00', items: [item] }),
+        record({ id: 'P', createdAt: '2026-11-26T09:00:00', items: [{ ...item, hc: -100 }] })
+      ]
+    }
+    const data = normalizeAppData(JSON.parse(JSON.stringify({ bookings: stored })), '2026-11-26')
+    expect(data.bookings.records.map((r) => r.id)).toEqual(['B', 'P'])
+  })
+})

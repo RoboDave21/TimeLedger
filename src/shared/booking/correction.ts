@@ -1,9 +1,10 @@
 import { resolveTarget, subPositionPart, targetKey } from '../projects/targets'
 import type { AppData, BookedItem, BookingLine, BookingRecord, Hc, IsoDate } from '../types'
 import { newId } from '../util/id'
-import { bookedHc, bookedIndex, bookedKey, type BookedIndex } from './booked'
+import { bookedHc, bookedIndex, type BookedIndex } from './booked'
 import { collectBookingItems } from './items'
 import { bookingLine } from './line'
+import { correctedRecordIds } from './links'
 import { periodLabel, type BookingPeriod } from './period'
 
 /**
@@ -94,37 +95,11 @@ export function createCorrectionRecord(
     from: period.range.from,
     to: period.range.to,
     periodLabel: label,
+    // The records whose booked hours this lowers (taking them back takes this back too).
+    corrects: correctedRecordIds(data.bookings.records, items),
     lines,
     items
   }
 }
 
-/** A correcting record: only negative items (written by "Accept the current values"). */
-export function isCorrectionRecord(record: BookingRecord): boolean {
-  return record.items.length > 0 && record.items.every((i) => i.hc < 0)
-}
-
-/**
- * Correcting records that depend on `recordId`: created after it and touching
- * one of its (date, target, scope) items. Taking a booking back must take
- * these back too, otherwise their negative hours would make more than the
- * assigned hours count as "not booked yet".
- */
-export function dependentCorrections(
-  records: readonly BookingRecord[],
-  recordId: string
-): string[] {
-  const record = records.find((r) => r.id === recordId)
-  if (!record || isCorrectionRecord(record)) return []
-  const keyOf = (i: BookedItem): string => bookedKey(i.date, targetKey(i), i.scope ?? 'day')
-  const keys = new Set(record.items.map(keyOf))
-  return records
-    .filter(
-      (r) =>
-        r.id !== recordId &&
-        isCorrectionRecord(r) &&
-        r.createdAt >= record.createdAt &&
-        r.items.some((i) => keys.has(keyOf(i)))
-    )
-    .map((r) => r.id)
-}
+export { dependentCorrections, isCorrectionRecord } from './links'

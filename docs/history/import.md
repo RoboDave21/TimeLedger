@@ -560,3 +560,28 @@ into Import > SAP-Buchungen. Decisions:
   expanded rows stay put when another file goes.
 - **Warnings never block** taking over the rest, as before; the existing blocks stay
   (a period still to choose, overlapping periods, GFOS days ending before they start).
+
+## 2026-11-26 - SAP bookings imported again; trash per row instead of "Dateien (n)"
+
+The owner imported the same SAP bookings twice; every period then showed the booking
+twice in the history, once as "Korrektur" (see `docs/history/booking.md`, same day).
+
+- **"Imported before"** = a booking record with exactly the period's dates and an
+  overlapping document number; only when one side has no number, the same hours per
+  project / sub-position. Two different document numbers for one period are two SAP
+  documents, not a re-import (Replace then works as before: correction + new record).
+- **Replace replaces the earlier import's record** (with its corrections) instead of
+  correcting it: what SAP has is the same booking, a correction would only be noise.
+  Hand bookings with other hours, or records reaching beyond the period, still get a
+  correction - that is a real difference to record.
+- **Keep skips an imported-before period completely** (no hours, no record). Keeping
+  and adding again would double the hours in the Timesheet, not only the booked ones.
+  Considered: adding the hours but no record - rejected, the Timesheet would still be
+  doubled.
+- **Trash per row, no "Dateien (n)" in this import.** The owner checks each row of the
+  overview; a row is a period, mostly one file, so removing belongs there. A row of
+  several files of one period removes all of them and names them in the tooltip (the
+  files only make sense together - they add up to one booking; to drop just one, the
+  owner can choose the files again). One file alone has no trash ("Abbrechen").
+  SAP-Zeitnachweise (rows are years) and Projektliste (rows are projects) keep their
+  file list.

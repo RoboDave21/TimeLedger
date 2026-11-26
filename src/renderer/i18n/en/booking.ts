@@ -140,6 +140,10 @@ export const booking = {
     takeBackCorrectionsOne: 'The correcting entry made for it later is taken back too.',
     takeBackCorrections: 'The {count} correcting entries made for it later are taken back too.',
     takenBack: 'Booking {period} taken back',
+    stillBookedOne: '1 other booking for {period} stays ({hours} h booked).',
+    stillBooked: '{count} other bookings for {period} stay ({hours} h booked).',
+    takeBackAll: 'Take back all {count} bookings for {period}',
+    takenBackAll: '{count} bookings for {period} taken back',
     more: 'Booking actions'
   }
 }

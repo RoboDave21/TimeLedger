@@ -149,3 +149,31 @@ new dialog. The history shows it under the period and lets it be added or edited
 later in place (one undo step). The Timesheet's booked dot names it in its tooltip
 ("Gebucht 4 h · Beleg 123456789"), looked up per booked cell from an index built
 once per bookings document.
+
+## 2026-11-26 - Corrections know what they correct; take back per period; history by period
+
+The owner took back "Oktober 2026" to book it again and it stayed booked. Cause: the
+SAP bookings import, run again for a booked month, wrote a correction C (= minus the
+old record A) and the new record B in the same second; taking a record back took the
+corrections created "at or after" it, so taking back B removed C as well and A
+counted again. Taking back A left B.
+
+- **Links instead of timestamps.** A correction stores the ids of the records it
+  lowers (`corrects`). Older ones fall back to "records created strictly before it
+  that touch its items" - this alone already fixes the same-second case.
+- **Partly linked corrections are reduced, not removed.** A correction for two hand
+  bookings stays for the one that remains; removing it would make that one count
+  twice next to the import, keeping it whole would un-book the other's share.
+- **Take back is period-aware.** The question only mentions other bookings when they
+  would still count as booked afterwards (a booking already corrected away is not
+  worth a sentence), and the "take back all" box is ticked: the owner's aim is
+  "this period is not booked any more". "All" = records whose period lies inside the
+  record's period; records reaching beyond it stay (they would un-book other months).
+- **History newest period first** (end, start, then marked): imported old years were
+  listed in the order they were marked, i.e. all on one day in file order.
+- **Repair of the import's twins on load** instead of a format migration: the field is
+  optional, the repair is pure and repeatable and changes no booked hours, so no
+  version bump and no extra backup (the day's start-up backup has the old file).
+  Only older-style corrections (no `corrects`) that exactly cancel one earlier record
+  of the same dates are removed with it; a hand "Accept the current values" that
+  happens to cancel a whole record is removed too - it nets to 0 as well.

@@ -71,7 +71,8 @@ export {
   removeAdjustment,
   addBookingRecord,
   setBookingDocumentNo,
-  removeBookingRecord
+  removeBookingRecord,
+  takeBackBookingRecords
 } from './ledgerActions'
 export type { AdjustmentKind, AdjustmentInput } from './ledgerActions'
 export {

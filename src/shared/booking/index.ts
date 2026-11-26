@@ -54,6 +54,10 @@ export {
   dependentCorrections
 } from './correction'
 export type { BookingDifference } from './correction'
+export { correctionLinks, correctedRecordIds } from './links'
+export { takeBackRecords, periodTakeBackIds, bookedInRange } from './takeBack'
+export type { TakeBackResult, BookedInRange } from './takeBack'
+export { repairBookingRecords } from './repair'
 export { latestUnbookedDate, defaultBookingPeriod } from './defaultPeriod'
 export { cutSegmentsWithWeekHours } from './segmentCuts'
 export type { CutSegment } from './segmentCuts'

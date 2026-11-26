@@ -129,9 +129,11 @@ does not matter. More than two decimals are rounded half up. A line with digits 
 is no booking line is listed with its reason and the failing cell (`noUnit`,
 `unknownUnit` "MIN", `invalidHours` "6,2x", `invalidReceiver`) in the shared problem
 list below the periods; lines without any digit (headings) are ignored
-(`import-problems.md`). With two or more files the preview lists them ("Dateien (n)",
-period and problems per file); each can be removed before taking over, and
-"Dateien hinzufügen…" adds more (they take the replace / keep choice of the others). Fictitious samples:
+(`import-problems.md`). With two or more files every period's row (compact list) or
+block ends with a quiet trash button "Datei aus diesem Import entfernen" that takes
+its file(s) out before taking over (all files of a period that add up, the tooltip
+names them), and "Dateien hinzufügen…" adds more (they take the replace / keep
+choice of the others). Fictitious samples:
 `src/shared/demo/demoSapBookings.ts`.
 
 ## Matching a receiver
@@ -192,10 +194,31 @@ period and problems per file); each can be removed before taking over, and
 Per period one booking record (`bookings.json`) with the period's label, the files'
 document numbers, one line per target and items per week part (`scope: 'week'`), so
 the SAP Booking screen shows the
-period as booked and its history lists it. With Replace, what was booked before in
-the period is taken back by a **correcting record** (only negative items, like
-"Accept the current values"), so the booked hours equal SAP's exactly; taking back
-the older record later takes the correction back too. Unticked: no records.
+period as booked and its history lists it. With Replace, an **earlier import of the
+same booking** (see "Imported before") is replaced: its record and the corrections
+that go with it are removed, no correction is written. Whatever else is still booked
+in the period (marked by hand with other hours or another document number, or a
+record reaching beyond the period) is taken back by a **correcting record** (only
+negative items, like "Accept the current values") that names those records
+(`corrects`), so the booked hours equal SAP's exactly; taking one of them back later
+takes the correction back too. Unticked: no records.
+
+## Imported before
+
+A period counts as **imported before** when a booking record (not a correction) has
+exactly its dates and - when both have document numbers - one of the same numbers;
+without document numbers on either side, the same hours per project / sub-position
+(`earlierImports` in `reimport.ts`). The preview says so quietly: "schon importiert"
+under the period in the compact list, and in a block's "Gut zu wissen":
+
+- **Replace** (default): "Schon importiert - die frühere Übernahme dieses Zeitraums
+  wird ersetzt, ohne Korrekturbuchung." The hours are replaced as always.
+- **Keep**: the period is **skipped** - nothing is added, nothing is booked
+  (`skipped`; state "schon importiert" in the list, "mit „Behalten" bleibt dieser
+  Zeitraum, wie er ist; nichts wird doppelt eingetragen." in the block). Keeping
+  and adding SAP's hours a second time would double them in the Timesheet and in
+  the booked hours. When every period is skipped the button reads "Nichts zu
+  übernehmen".
 
 ## Code
 
@@ -206,9 +229,11 @@ the older record later takes the correction back too. Unticked: no records.
   `receivers.ts`
   (`receiverKey`, `lineKey`, lookups), `match.ts` (`matchReceivers`), `spread.ts`
   (`spreadHc`, `segmentWeights`), `plan.ts` (`planSapBookings`, `existingRows`),
+  `reimport.ts` (`earlierImports`: imported before),
   `applyProjects.ts`, `apply.ts` (`applySapBookingsPlan`, `withoutPeriodHours`),
   `types.ts`, `planTypes.ts`; tests `parse.test.ts`, `spread.test.ts`,
-  `plan.test.ts`, `existing.test.ts`, `apply.test.ts`, `oldYears.test.ts` with
+  `plan.test.ts`, `existing.test.ts`, `apply.test.ts`, `oldYears.test.ts`,
+  `reimport.test.ts` with
   `sapTestData.ts`.
 - Files: IPC `pickTextFiles` (filter "Text" = `.txt`, `.xls`, no limit), decoded in
   main; a drop takes up to 400 (`MAX_TEXT_FILES`).

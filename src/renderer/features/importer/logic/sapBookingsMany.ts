@@ -20,11 +20,14 @@ export function showCompactList(plan: SapBookingsPlan): boolean {
  * the period everything is "over" - the row says why instead (no working
  * times yet: spread by the target hours).
  */
-export type SapPeriodState = 'noPeriod' | 'overlaps' | 'nothing' | 'noWorked' | 'over' | 'ok'
+export type SapPeriodState =
+  'noPeriod' | 'overlaps' | 'skipped' | 'nothing' | 'noWorked' | 'over' | 'ok'
 
 export function periodState(file: SapFilePlan): SapPeriodState {
   if (!file.period) return 'noPeriod'
   if (file.overlapsWith) return 'overlaps'
+  // Imported before and "Keep": left as it is (a quiet state, not a problem).
+  if (file.skipped) return 'skipped'
   if (file.importedHc === 0) return 'nothing'
   if (file.basis !== 'worked') return 'noWorked'
   if (file.overHc.some((hc) => hc > 0)) return 'over'

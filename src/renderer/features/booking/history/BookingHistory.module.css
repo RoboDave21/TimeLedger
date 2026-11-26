@@ -157,3 +157,8 @@
     margin-left: calc(-1 * var(--space-2));
   }
 }
+
+/* "Take back all bookings of this period" in the take-back question. */
+.takeBackAll {
+  margin-top: var(--space-3);
+}

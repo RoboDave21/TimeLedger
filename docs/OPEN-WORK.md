@@ -325,11 +325,11 @@ Problems found:
 
 ### 9. Change round 2026-11-26 b (owner tested 0.5.0, probably on the work PC)
 
-- **Q2 sketch** (running): booked state without a dot in every cell (a week label
+- **Q2 sketch** (done, owner chose 1A-7A; 5A with the PSP number all grey; see the sketch's test section 1.1 A for how labels shorten): booked state without a dot in every cell (a week label
   "In SAP gebucht", aware before changing a booked week), the project label of a week
   row (name + sub-position + PSP too long; a sub-position named by its number shows
   the number twice), Whole week and Total about equally wide.
-- **Q1 SAP booking fixes** (diagnosed 2026-11-26, read-only): (a) a correction is
+- **Q1 SAP booking fixes** (done 2026-11-26; note: the repair runs in main normalize, so the next release needs the installer again): (a) a correction is
   picked by timestamp in `dependentCorrections` (`createdAt >=`), so after a second
   import with Replace (record A, correction C = -A, record B, C and B with the same
   `createdAt`) taking back B also removes C and leaves A -> the month stays booked;

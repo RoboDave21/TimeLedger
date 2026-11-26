@@ -4,14 +4,13 @@
  * booking back. Each data change is one undo step and confirmed by a toast
  * with "Undo".
  */
-import { createElement, type ReactNode } from 'react'
+import { createElement } from 'react'
 import {
   bookingColumnToText,
   bookingToTsv,
   cleanDocumentNo,
   createBookingRecord,
   createCorrectionRecord,
-  dependentCorrections,
   type BookingPeriod
 } from '@shared/booking'
 import { formatDateDe } from '@shared/calendar'
@@ -20,7 +19,6 @@ import {
   addBookingRecord,
   batch,
   getData,
-  removeBookingRecord,
   undo,
   useSettings,
   writeClipboardText
@@ -31,6 +29,8 @@ import { confirm, toast } from '@renderer/ui'
 import type { BookingModel } from './logic/bookingModel'
 import { localTimestamp } from './logic/history'
 import { DocumentNoField, type DocumentNoHolder } from './parts/DocumentNoField'
+import { askTakeBack } from './history/takeBackCommand'
+import { paragraphs } from './parts/paragraphs'
 import { periodTitle } from './logic/periodTitle'
 
 export interface BookingCommands {
@@ -41,14 +41,6 @@ export interface BookingCommands {
   markBooked: (model: BookingModel, title: string) => Promise<void>
   acceptCurrent: (model: BookingModel, period: BookingPeriod) => void
   takeBack: (record: BookingRecord) => Promise<void>
-}
-
-function paragraphs(texts: string[]): ReactNode {
-  return createElement(
-    'div',
-    null,
-    texts.map((text, i) => createElement('p', { key: i }, text))
-  )
 }
 
 export function useBookingCommands(): BookingCommands {
@@ -152,26 +144,6 @@ export function useBookingCommands(): BookingCommands {
         action: undoAction
       })
     },
-    takeBack: async (record) => {
-      const dependents = dependentCorrections(getData().bookings.records, record.id)
-      const texts = [t('booking.history.takeBackText')]
-      if (dependents.length === 1) texts.push(t('booking.history.takeBackCorrectionsOne'))
-      if (dependents.length > 1) {
-        texts.push(t('booking.history.takeBackCorrections', { count: dependents.length }))
-      }
-      const ok = await confirm({
-        title: t('booking.history.takeBackTitle', { period: record.periodLabel }),
-        message: paragraphs(texts),
-        confirmLabel: t('booking.history.takeBack'),
-        tone: 'danger'
-      })
-      if (!ok) return
-      batch('removeBooking', () => {
-        for (const id of [record.id, ...dependents]) removeBookingRecord(id)
-      })
-      toast.success(t('booking.history.takenBack', { period: record.periodLabel }), {
-        action: undoAction
-      })
-    }
+    takeBack: (record) => askTakeBack(record, { t, fmt, undoAction })
   }
 }

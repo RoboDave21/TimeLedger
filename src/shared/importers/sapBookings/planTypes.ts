@@ -52,8 +52,16 @@ export interface SapFilePlan {
   onProjectsHc: Hc[]
   /** More on projects than worked, per week part (0 = fine). */
   overHc: Hc[]
-  /** The hours this file enters. */
+  /** The hours this file enters (0 when skipped). */
   importedHc: Hc
+  /**
+   * Booking records of an earlier import of the same booking (same dates and
+   * document number, or same hours; `earlierImports`). Replace: they are
+   * replaced (no correction). Empty when there is none.
+   */
+  earlierImports: string[]
+  /** Imported before and "Keep": the period is left as it is (nothing added, nothing booked). */
+  skipped: boolean
   unknown: SapUnknownProject[]
   /** Hours of skipped unknown receivers. */
   skippedHc: Hc

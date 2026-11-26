@@ -42,6 +42,7 @@
   --color-success-bg: #e5f4ea;
   --color-success-border: #a6d7b6;
   --color-success-solid: #23804a;
+  --color-info-fg: #1d5ea6; --color-info-bg: #e7f0fb; --color-info-border: #b1cdef;
   --color-holiday-bg: #eceff2;
   --color-dot-ring: rgba(0, 0, 0, 0.12);
   --color-project-track: #e7ebef;
@@ -89,6 +90,7 @@
   --color-success-bg: #13291c;
   --color-success-border: #285a3a;
   --color-success-solid: #3aa763;
+  --color-info-fg: #7fb2f0; --color-info-bg: #15243a; --color-info-border: #2c4b73;
   --color-holiday-bg: #1e242a;
   --color-dot-ring: rgba(255, 255, 255, 0.22);
   --color-project-track: #262d34;
@@ -177,13 +179,6 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .wk + .wk, .wl + .wl, .wl + .wk, .wk + .wl { margin-top: 8px; }
 .wk.edge-booked::before, .wk.edge-changed::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; z-index: 2; background: var(--color-success-solid); }
 .wk.edge-changed::before { background: var(--color-warning-solid); }
-.wk-h { display: flex; align-items: center; gap: 10px; padding: 0 12px; height: 40px; border-bottom: 1px solid var(--color-border); }
-.wk-h .chev { color: var(--color-text-muted); font-size: 11px; width: 12px; }
-.wk-h .kw { font-weight: 600; }
-.wk-h .rg { color: var(--color-text-muted); }
-.wk-h .tw { color: var(--color-accent-fg); font-weight: 500; font-size: 12px; }
-.wk-h .sp { flex: 1; }
-.wk-h .menu-dots { color: var(--color-text-muted); letter-spacing: 1px; }
 .wg { display: grid; }
 .wg > div { min-width: 0; border-left: 1px solid var(--color-border); position: relative; }
 .wg > .lab { border-left: 0; }
@@ -235,7 +230,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .pa .nm .pn.unnamed { color: var(--color-text-muted); }
 .pa .nm .sn { flex: 0 1 auto; min-width: 3em; max-width: 50%; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-muted); }
 .rcv { flex: 0 0 auto; margin-left: auto; padding-left: 6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-text-subtle); white-space: nowrap; }
-.rcv .end { color: var(--color-text); }
+.rcv .end { color: var(--color-text-subtle); } /* owner 2026-11-26: the whole number grey, no stressed ending */
 .rcv .base { color: var(--color-text-subtle); }
 @container (max-width: 250px) { .pa .rcv.sub .base, .pb .rcv.sub .base { display: none; } }
 /* NEW label, variant B: name, then receiver right after (never cut), no sub-position name */
@@ -250,23 +245,47 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .pc-sub { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; overflow: hidden; padding-left: 14px; }
 .pc-sub .sn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------------- collapsed week line ---------------- */
-.wl { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; height: 42px;
-  display: grid; grid-template-columns: 12px 46px 168px minmax(0, 1fr) var(--stw, 124px) 62px 50px 40px; gap: 10px; align-items: center; padding: 0 14px; }
-.wl.nostate { grid-template-columns: 12px 46px 168px minmax(0, 1fr) 62px 50px 40px; }
-.wl .chev { color: var(--color-text-muted); font-size: 11px; }
-.wl .kw { font-weight: 600; }
-.wl .rg { color: var(--color-text-muted); white-space: nowrap; }
-.wl .rg .tw { color: var(--color-accent-fg); font-weight: 500; font-size: 12px; margin-left: 6px; }
-.wl .bararea { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.wl .sb { flex: 1; height: 6px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+/* ---------------- collapsed week line + week header (same grid as WeekLine.module.css) ---------------- */
+.wl, .wk-h { display: grid; grid-template-columns: 16px 4.8em 8.2em minmax(48px, 1fr) 5.4em 4.4em 3.8em; column-gap: 12px;
+  align-items: center; padding: 0 6px 0 4px; min-height: 44px; }
+.wl { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; position: relative; }
+.wk-h { border-bottom: 1px solid var(--color-border); min-height: 42px; }
+.wl .chev, .wk-h .chev { color: var(--color-text-muted); font-size: 12px; }
+.wl .kw, .wk-h .kw { font-weight: 600; white-space: nowrap; }
+.wl .rg, .wk-h .rg { color: var(--color-text-muted); font-size: 12px; white-space: nowrap; }
+.tw { flex-shrink: 0; color: var(--color-accent-fg); font-weight: 500; font-size: 12px; white-space: nowrap; }
+.wl .bararea, .wk-h .main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wk-h .main { grid-column: 4 / -1; gap: 12px; }
+.wk-h .main .menu-dots { margin-left: auto; color: var(--color-text-muted); letter-spacing: 1px; flex: none; padding: 0 4px; }
+.wl .sb { flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
 .wl .sb i { display: block; height: 100%; }
 .wl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wl .n.ot, .wl .n.sh { font-size: 12px; }
+.wl .n.sh { color: var(--color-text-muted); }
 .wl .n small { color: var(--color-text-muted); font-size: 11px; }
-.wl .none { color: var(--color-text-muted); grid-column: 4 / -1; text-align: right; font-size: 12px; }
-.wl.edge-booked { box-shadow: inset 3px 0 0 var(--color-success-solid); }
-.wl.edge-changed { box-shadow: inset 3px 0 0 var(--color-warning-solid); }
-.wl.edge-partial { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--color-success-solid) 45%, transparent); }
+.wl .none { color: var(--color-text-subtle); grid-column: 5 / -1; text-align: right; font-size: 12px; white-space: nowrap; }
+.wl .dash { grid-column: 5; color: var(--color-text-subtle); text-align: right; }
+.wl.edge-booked::before, .wl.edge-changed::before, .wl.edge-partial::before { content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px;
+  border-radius: 8px 0 0 8px; background: var(--color-success-solid); }
+.wl.edge-changed::before { background: var(--color-warning-solid); }
+.wl.edge-partial::before { background: color-mix(in srgb, var(--color-success-solid) 45%, transparent); }
+.vacb { flex: none; display: inline-block; height: 18px; line-height: 16px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--color-info-border);
+  background: var(--color-info-bg); color: var(--color-info-fg); font-size: 11px; white-space: nowrap; }
+.band { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px solid var(--color-info-border);
+  border-radius: 4px; background: var(--color-info-bg); color: var(--color-info-fg); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.band .bn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.band .bc { flex: none; font-weight: 400; }
+.wl .over, .wk-h .over { flex: none; white-space: nowrap; }
+.st { flex-shrink: 0; }
+.wl.fit-bad, .wk-h.fit-bad { outline: 2px solid var(--color-danger-solid); }
+.fitres { font-size: 12.5px; color: var(--sk-muted); margin-top: 10px; }
+.fitres b { color: var(--sk-text); }
+.fitres .ok { color: #1b8a47; font-weight: 700; }
+[data-theme='dark'] .fitres .ok { color: #72cf93; }
+.fitres .bad { color: #c62f39; font-weight: 700; }
+.testgrid { display: grid; grid-template-columns: max-content; gap: 6px; }
+.testcap { font-size: 12px; color: var(--sk-muted); margin: 8px 0 2px; }
+.testcap b { color: var(--sk-text); }
 
 /* ---------------- tooltips, toast, banner, year strip, footer ---------------- */
 .tt { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px; box-shadow: var(--shadow-popover);
@@ -318,6 +337,9 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
   <p class="intro">Drei Teile, jeweils mit Varianten und einer Empfehlung (gestrichelt umrandet). Alle Daten sind erfunden.
     Die Wochen sind so breit gezeichnet wie in der App bei einem 1280 px breiten Fenster (Namensspalte 196 px, Tage 75 px).
     Oben rechts kannst du zwischen Hell und Dunkel umschalten. Ganz unten: <b>Was du entscheiden musst</b>.</p>
+  <p class="intro" style="background:var(--color-success-bg);color:var(--color-text);border:1px solid var(--color-success-border);border-radius:6px;padding:8px 12px;max-width:1000px">
+    <b>Entschieden am 26.11.2026:</b> 1A, 2A, 3A, 4A, 5A (mit einer Änderung: die ganze Nummer grau), 6A, 7A.
+    Nachgereicht: <b>1.1 A im Test</b> – das Etikett passt neben „diese Woche“, „2 Tage Urlaub“, „zu viel“ und das Urlaubsband, in allen Fensterbreiten gemessen.</p>
 
   <!-- =================================================================== -->
   <section class="part">
@@ -363,6 +385,20 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
           Man erkennt gebuchte Wochen schnell in der Liste – muss aber wissen, was der Rand bedeutet.</p>
         <div id="p1-c"></div>
       </div>
+    </div>
+
+    <div class="sec">
+      <h3>1.1 A im Test: passt das Etikett neben die anderen Zusätze? <span class="tag">gemessen</span></h3>
+      <p class="cap">In der zugeklappten Zeile teilen sich der Balken und alle Zusätze einen Platz: „diese Woche“, „2 Tage Urlaub“ (blau),
+        „0,5 zu viel“ (rot), bei einer ganz freien Woche das Band „Urlaub · 5 Tage“ – und jetzt das neue Etikett. Im Wochenkopf stehen
+        „diese Woche“, „zu viel“ und das Etikett nebeneinander. Unten alle Kombinationen, die vorkommen können, in den echten Spaltenbreiten der App:
+        1280 px und 1024 px, jeweils auch mit offenem Tagesbereich (638 px und 534 px breit – in der App gemessen). <b>Die Seite misst selbst nach</b> und schreibt rechts daneben, ob es passt.</p>
+      <p class="cap"><b>Regel, wenn es eng wird</b> (in dieser Reihenfolge, nur so weit wie nötig) – Zeile: ① das Wort wird zum Zeichen (das Wort steht im Tooltip),
+        ② „diese Woche“ fällt weg (der Rahmen in Akzentfarbe zeigt die Woche weiter). <b>Ist der Tagesbereich offen</b> (Wochen schmaler als 720 px), zeigt die Zeile
+        immer nur das Zeichen, direkt hinter dem Datum – dort ist ohnehin etwas Platz frei, und Balken und Zusätze bleiben genau wie heute. Wochenkopf: ① der Zusatz nach „·“ fällt weg (steht im Tooltip),
+        ② das Wort wird zum Zeichen, ③ „diese Woche“ fällt weg. Ein Balken unter 40 px zählt als „zu voll“; „zu viel“ und „2 Tage Urlaub“ werden nie gekürzt.</p>
+      <div class="stage" id="p1-fit"></div>
+      <div class="fitres" id="p1-fit-sum"></div>
     </div>
 
     <div class="sec">
@@ -455,7 +491,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
         <div class="stage">
           <p class="vlabel">A – Name links, Nummer rechts in eigener Spalte <span>· Empfehlung</span></p>
           <p class="cap" style="color:var(--color-text-muted)">Die Nummer steht rechtsbündig am Ende der Namensspalte – alle Nummern stehen untereinander wie in einer Liste und werden
-            <b>nie abgeschnitten</b>; gekürzt wird zuerst der Name. Der Teil der Unterposition (die Endung) ist betont, die Projektnummer leiser.
+            <b>nie abgeschnitten</b>; gekürzt wird zuerst der Name. <b>Die ganze Nummer ist grau</b> (deine Entscheidung): Name schwarz, Nummer grau – einheitlich und ruhig.
             Der Name der Unterposition erscheint <b>nur, wenn er mehr sagt als die Nummer</b> – eine Unterposition, die nur ihre Nummer als Namen hat, zeigt sie also einmal.
             In der schmalen Spalte zeigt eine Unterposition nur ihre Endung („.3.00.07“) – die Projektnummer steht im Tooltip und beim Projekt tauschen.</p>
           <div class="cols" id="p2-a"></div>
@@ -464,7 +500,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
       </div>
       <div class="stage" style="margin-top:26px">
         <p class="vlabel">B – Name und Nummer, die Unterposition nur über ihre Endung <span>· deine Idee</span></p>
-        <p class="cap" style="color:var(--color-text-muted)">Die Zeile zeigt nur Projektname und Nummer. Die Unterpositionen unterscheiden sich an der betonten Endung.
+        <p class="cap" style="color:var(--color-text-muted)">Die Zeile zeigt nur Projektname und Nummer. Die Unterpositionen unterscheiden sich an der Endung der Nummer.
           Ihren Namen („Plant design“) sieht man beim Zeigen (Tooltip), beim Hinzufügen und beim Projekt tauschen. Am kürzesten – aber du musst die Endungen kennen.</p>
         <div class="cols" id="p2-b"></div>
       </div>
@@ -519,8 +555,9 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 
   <!-- =================================================================== -->
   <section class="part">
-    <h2>Was du entscheiden musst</h2>
-    <p class="cap">Antworte einfach z. B. „1A, 2A, 3A, 4A, 5A, 6A, 7A“. Die Empfehlung steht jeweils zuerst.</p>
+    <h2>Was du entscheiden musst – entschieden</h2>
+    <p class="cap"><b>Deine Antwort (26.11.2026): 1A, 2A, 3A, 4A, 5A, 6A, 7A.</b> Bei 5A ist die ganze Nummer grau (nicht nur die Projektnummer).
+      Bei 7A ändert sich an Fenstern mit 1280 / 1024 px praktisch nichts – dort sind die Spalten schon gleich breit; es bleibt eine einzige Regel für alle Breiten.</p>
     <div class="decide">
       <ol>
         <li><b>Wo steht, dass eine Woche gebucht ist?</b>
@@ -539,7 +576,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
           <span class="opt"><b>A</b> – Fußzeile des Monatsbereichs nennt die nach dem Buchen geänderte(n) Woche(n), Klick klappt sie auf; sonst alles wie heute (Empfehlung)</span>
           <span class="opt"><b>B</b> – alles wie heute</span></li>
         <li><b>Projektname einer Zeile:</b>
-          <span class="opt"><b>A</b> – Name links, Nummer rechts in eigener Spalte (nie abgeschnitten, Endung betont); Name der Unterposition nur, wenn er mehr sagt als die Nummer (Empfehlung)</span>
+          <span class="opt"><b>A</b> – Name links, Nummer rechts in eigener Spalte (nie abgeschnitten, ganz grau); Name der Unterposition nur, wenn er mehr sagt als die Nummer (Empfehlung)</span>
           <span class="opt"><b>B</b> – nur Name und Nummer; Unterposition nur über ihre Endung, ihr Name im Tooltip</span>
           <span class="opt"><b>C</b> – Unterpositionen gruppiert unter einer Kopfzeile des Projekts (+24 px je Projekt)</span></li>
         <li><b>Schmale Namensspalte (Fenster 1280 / 1024 px):</b>
@@ -647,11 +684,7 @@ function grid(o) {
   const tmpl = `${o.w.label}px repeat(${n}, ${o.w.day}px) ${o.w.ww}px ${o.w.tot}px`
   const width = o.w.label + n * o.w.day + o.w.ww + o.w.tot + 2
   let h = `<div class="wk${o.edge ? ' edge-' + o.edge : ''}" style="width:${width}px">`
-  if (o.header) {
-    const hh = o.header
-    h += `<div class="wk-h"><span class="chev">▾</span><span class="kw">${hh.kw}</span><span class="rg">${hh.range}</span>` +
-      (hh.tw ? '<span class="tw">diese Woche</span>' : '') + (hh.html ?? '') + '<span class="sp"></span><span class="menu-dots">⋯</span></div>'
-  }
+  if (o.header) h += header(o.header)
   if (o.note) h += o.note
   h += `<div class="wg" style="grid-template-columns:${tmpl}">`
   // header row
@@ -686,24 +719,72 @@ function grid(o) {
   return h + '</div>'
 }
 
-/* ---------------- collapsed week line ---------------- */
+/* ---------------- week header (expanded) and collapsed week line ---------------- */
+const overHtml = (t = '0,5') => `<span class="over">${I.tri()}<span>${t} zu viel</span></span>`
+function header(hh) {
+  return `<div class="wk-h" data-fit="header"><span class="chev">⌄</span><span class="kw">${hh.kw}</span><span class="rg">${hh.range}</span>` +
+    `<span class="main">${hh.tw ? '<span class="tw">diese Woche</span>' : ''}${hh.over ? overHtml(hh.over) : ''}${hh.html ?? ''}<span class="menu-dots">⋯</span></span></div>`
+}
 function line(l, opts = {}) {
   const withState = opts.state !== false
-  const bar = `<div class="sb">${(l.bar ?? []).map(([c, p]) => `<i style="background:${c};width:${p}%"></i>`).join('')}</div>`
-  let stHtml = ''
-  if (withState) {
-    if (opts.form === 'icon') stHtml = l.state && l.state !== 'none' ? `<span class="st ${ST[l.state].cls}" title="${ST[l.state].long}">${ST[l.state].icon()}</span>` : ''
-    else stHtml = stLabel(l.state, 'short')
-  }
-  const edge = opts.edge && l.state && l.state !== 'none' ? ` edge-${l.state}` : ''
-  const style = `width:${opts.width ?? 724}px${opts.stw ? `;--stw:${opts.stw}px` : ''}`
+  const style = `width:${opts.width ?? 724}px`
   if (l.empty) {
-    return `<div class="wl${withState ? '' : ' nostate'}" style="${style}"><span class="chev">›</span><span class="kw">${l.kw}</span><span class="rg">${l.range}</span><span class="none">noch keine Zeiten</span></div>`
+    return `<div class="wl" style="${style}"><span class="chev">›</span><span class="kw">${l.kw}</span><span class="rg">${l.range}</span><span class="none">noch keine Zeiten</span></div>`
   }
-  return `<div class="wl${withState ? '' : ' nostate'}${edge}" style="${style}"><span class="chev">›</span><span class="kw">${l.kw}</span>` +
-    `<span class="rg">${l.range}${l.tw ? '<span class="tw">diese Woche</span>' : ''}</span>` +
-    `<span class="bararea">${bar}</span>${withState ? `<span>${stHtml}</span>` : ''}` +
-    `<span class="n">${l.worked} <small>h</small></span><span class="n">${OT(l.ot)}</span><span class="n">${l.share}</span></div>`
+  let st = ''
+  if (withState && l.state && l.state !== 'none') {
+    st = opts.form === 'icon' ? `<span class="st ${ST[l.state].cls}" title="${ST[l.state].long}">${ST[l.state].icon()}</span>` : stLabel(l.state, 'short')
+  }
+  const bar = l.band
+    ? `<span class="band"><span class="bn">${l.band[0]}</span><span class="bc">· ${l.band[1]}</span></span>`
+    : `<div class="sb">${(l.bar ?? []).map(([c, p]) => `<i style="background:${c};width:${p}%"></i>`).join('')}</div>`
+  const edge = opts.edge && l.state && l.state !== 'none' ? ` edge-${l.state}` : ''
+  const figs = l.band
+    ? '<span class="dash">–</span>'
+    : `<span class="n">${l.worked} <small>h</small></span><span class="n ot">${OT(l.ot)}</span><span class="n sh">${l.share}</span>`
+  // Narrow week list (< 720 px, day panel open): only the icon, right after the date - the bar cell stays as today.
+  const narrow = (opts.width ?? 724) < 720 && st && opts.form !== 'icon'
+  const stIcon = narrow ? `<span class="st ${ST[l.state].cls}" style="margin-left:6px;vertical-align:-2px" title="${ST[l.state].long}">${ST[l.state].icon()}</span>` : ''
+  return `<div class="wl${edge}" style="${style}" data-fit="line"><span class="chev">›</span><span class="kw">${l.kw}</span><span class="rg">${l.range}${stIcon}</span>` +
+    `<span class="bararea">${l.tw && !narrow ? '<span class="tw">diese Woche</span>' : ''}${bar}${l.vac ? `<span class="vacb">${l.vac}</span>` : ''}` +
+    `${l.over ? overHtml(l.over) : ''}${narrow ? '' : st}</span>${figs}</div>`
+}
+
+/*
+ * Fit rule (what the app would do when a line or header is too full), in this order:
+ *  line:   1. the state word becomes its icon (word in the tooltip)  2. "diese Woche" drops (accent border stays)
+ *  header: 1. the addition after "·" drops (it is in the tooltip)   2. the word becomes its icon  3. "diese Woche" drops
+ * A line is "full" when its split bar (or band) would get narrower than 40 px or something overflows.
+ */
+const MIN_BAR = 40
+function tooFull(el) {
+  const rg = el.querySelector('.rg')
+  if (rg && rg.scrollWidth > rg.clientWidth + 0.5) return true
+  const area = el.querySelector('.bararea, .main')
+  if (area.scrollWidth > area.clientWidth + 0.5) return true
+  const bar = [...el.querySelectorAll('.sb, .band')].find((b) => b.style.display !== 'none')
+  return bar ? bar.getBoundingClientRect().width < MIN_BAR : false
+}
+function fit(el) {
+  const steps = []
+  const st = el.querySelector('.st')
+  const more = el.querySelector('.st .more')
+  const tw = el.querySelector('.tw')
+  if (el.dataset.fit === 'header' && more) steps.push(['Zusatz weg', () => { more.style.display = 'none' }])
+  if (st && st.querySelector('span:not(.ic)')) steps.push(['nur Zeichen', () => { for (const s of st.querySelectorAll(':scope > span:not(.ic)')) s.style.display = 'none' }])
+  if (tw) steps.push(['ohne „diese Woche“', () => { tw.style.display = 'none' }])
+  const done = []
+  for (const [name, apply] of steps) {
+    if (!tooFull(el)) break
+    apply(); done.push(name)
+  }
+  const bad = tooFull(el)
+  el.classList.toggle('fit-bad', bad)
+  const bar = [...el.querySelectorAll('.sb, .band')].find((b) => b.style.display !== 'none')
+  return { done, bad, bar: bar ? Math.round(bar.getBoundingClientRect().width) : null }
+}
+function resetFit(root) {
+  for (const el of root.querySelectorAll('.st span, .tw')) el.style.display = ''
 }
 
 /* ---------------- Part 1 data: November 2026 ---------------- */
@@ -751,7 +832,7 @@ $('p1-states').innerHTML = `<table class="rating" style="margin:0">
 /* 1.1 A */
 const linesA = (width, opts = {}) => nov.map((l) => line(l, { width, ...opts })).join('')
 $('p1-a-lines').innerHTML = `<p class="small-cap">Zugeklappt, 1280 px</p>${linesA(724)}<p class="small-cap" style="margin-top:14px">Zugeklappt, 1024 px (die Wochen sind dort sogar etwas breiter, der Monatsbereich steht darunter)</p>${linesA(754)}
-  <p class="small-cap" style="margin-top:14px">Sehr schmal (Tagesbereich offen): nur das Zeichen, das Wort im Tooltip</p>${nov.slice(0, 3).map((l) => line(l, { width: 600, form: 'icon', stw: 18 })).join('')}`
+  <p class="small-cap" style="margin-top:14px">1024 px mit offenem Tagesbereich (534 px): nur das Zeichen, das Wort im Tooltip</p>${nov.slice(0, 3).map((l) => line(l, { width: 534 })).join('')}`
 const rows46 = rowsBase()
 rows46[0].cells[1] = '4,25'; rows46[0].tot = '14,25'
 rows46[2].cells[1] = '4,25'; rows46[2].tot = '8,9'
@@ -772,12 +853,46 @@ $('p1-a-tips').innerHTML = `<div><p class="small-cap">Tooltip auf „Nach dem Bu
   <div><p class="small-cap">Tooltip auf „In SAP gebucht“</p><div class="tt"><b>40 h in SAP gebucht</b><div class="tl">Beleg 100245831 · gebucht am 9. Nov</div></div></div>
   <div><p class="small-cap">Tooltip auf einem Ring</p><div class="tt">Noch nicht in SAP gebucht</div></div>`
 
+
+/* ---------------- 1.1 A test: the label next to the other additions ---------------- */
+const fitLines = [
+  ['Gebucht + Urlaubstage', { kw: 'KW 45', range: '2. – 6. Nov', bar: [[A, 50], [N, 30], [O, 20]], vac: '2 Tage Urlaub', worked: '24,8', ot: 0.4, share: '100 %', state: 'booked' }],
+  ['Geändert + zu viel', { kw: 'KW 46', range: '9. – 13. Nov', bar: [[A, 45], [T, 25], [O, 30]], over: '0,5', worked: '41,42', ot: 2.92, share: '101 %', state: 'changed' }],
+  ['Teilweise + diese Woche', { kw: 'KW 48', range: '23. – 27. Nov', tw: true, bar: [[A, 40], [O, 30], [N, 20]], worked: '38,44', ot: -0.06, share: '96 %', state: 'partial' }],
+  ['Teilweise + diese Woche + Urlaubstag', { kw: 'KW 48', range: '23. – 27. Nov', tw: true, bar: [[A, 40], [O, 30], [N, 20]], vac: '1 Tag Urlaub', worked: '30,7', ot: 0.25, share: '96 %', state: 'partial' }],
+  ['Ganze Woche Urlaub, vorher gebuchte Stunden → geändert', { kw: 'KW 44', range: '26. – 30. Okt', band: ['Urlaub', '5 Tage'], state: 'changed' }],
+  ['Alles auf einmal: diese Woche + Urlaubstag + zu viel + geändert', { kw: 'KW 48', range: '23. – 27. Nov', tw: true, bar: [[A, 50], [O, 50]], vac: '1 Tag Urlaub', over: '0,5', worked: '30,7', ot: 0.25, share: '102 %', state: 'changed' }]
+]
+const speakHtml = `<span class="st booked speak">${I.check()}<span>In SAP gebucht</span><span class="more">· was du änderst, buchst du in SAP um</span></span>`
+const fitHeads = [
+  ['Kopf: gebucht + diese Woche', { kw: 'KW 48', range: '23. – 27. Nov', tw: true, html: stLabel('booked', 'long') }],
+  ['Kopf: teilweise + diese Woche', { kw: 'KW 48', range: '23. – 27. Nov', tw: true, html: stLabel('partial', 'long') }],
+  ['Kopf: geändert + diese Woche + zu viel', { kw: 'KW 48', range: '23. – 27. Nov', tw: true, over: '0,5', html: stLabel('changed', 'long') }],
+  ['Kopf beim Klick in die Woche (spricht) + diese Woche + zu viel', { kw: 'KW 48', range: '23. – 27. Nov', tw: true, over: '0,5', html: speakHtml }]
+]
+const fitWidths = [[724, '1280 px'], [754, '1024 px'], [638, '1280 px mit offenem Tagesbereich'], [534, '1024 px mit offenem Tagesbereich (das Schmalste)']]
+let fitHtml = ''
+for (const [w, name] of fitWidths) {
+  fitHtml += `<p class="small-cap" style="margin-top:${w === 724 ? 0 : 18}px">${name}</p><div class="testgrid" style="grid-template-columns:${w}px 1fr;column-gap:14px;align-items:center">`
+  for (const [cap, l] of fitLines) {
+    const ll = w < 720 ? { ...l, tw: false } : l
+    const twin = line(ll, { width: w, state: false }).replace('data-fit="line"', 'data-twin')
+    fitHtml += `<div>${line(ll, { width: w })}</div><div class="fitres" data-cap="${cap}" style="margin:0;position:relative"><div style="position:absolute;visibility:hidden;left:-9999px;top:0;font-size:13px">${twin}</div></div>`
+  }
+  for (const [cap, hh] of fitHeads) {
+    const h2 = w < 720 ? { ...hh, tw: false } : hh
+    fitHtml += `<div class="wk" style="width:${w}px">${header(h2)}</div><div class="fitres" data-cap="${cap}" style="margin:0"></div>`
+  }
+  fitHtml += '</div>'
+}
+$('p1-fit').innerHTML = fitHtml
+
 /* 1.1 B: ticks on the days */
 const daysTick = days45(['Mo 2.', 'Di 3.', 'Mi 4.', 'Do 5.', 'Fr 6.']).map((d) => ({ ...d, tick: true }))
-$('p1-b').innerHTML = `<div class="cols"><div>${nov.slice(0, 3).map((l) => line(l, { form: 'icon', stw: 18 })).join('')}<div style="height:10px"></div>${grid(base45({ days: daysTick, wwTick: true }))}</div></div>`
+$('p1-b').innerHTML = `<div class="cols"><div>${nov.slice(0, 3).map((l) => line(l, { form: 'icon' })).join('')}<div style="height:10px"></div>${grid(base45({ days: daysTick, wwTick: true }))}</div></div>`
 
 /* 1.1 C: coloured edge */
-$('p1-c').innerHTML = `${nov.slice(0, 4).map((l) => line(l, { form: 'icon', stw: 18, edge: true })).join('')}<div style="height:10px"></div>${grid(base45({ edge: 'booked', header: { kw: 'KW 45', range: '2. – 6. Nov', html: `<span class="st booked">${I.check()}</span>` } }))}`
+$('p1-c').innerHTML = `${nov.slice(0, 4).map((l) => line(l, { form: 'icon', edge: true })).join('')}<div style="height:10px"></div>${grid(base45({ edge: 'booked', header: { kw: 'KW 45', range: '2. – 6. Nov', html: `<span class="st booked">${I.check()}</span>` } }))}`
 
 /* 1.3 A: the label speaks */
 const step = (n, t) => `<p class="small-cap"><span class="note-pin">${n}</span> ${t}</p>`
@@ -872,6 +987,39 @@ $('p3-wide-today').innerHTML = grid(oct({ label: 400, day: 160, ww: 160, tot: 76
 $('p3-wide-new').innerHTML = grid(oct({ label: 400, day: 169, ww: 96, tot: 96 }, wwSplit))
 $('p3-1280').innerHTML = grid(oct({ label: 196, day: 75, ww: 76, tot: 76 }, wwSplit))
 $('p3-1024').innerHTML = grid(oct({ label: 196, day: 79, ww: 79, tot: 79 }, wwSplit))
+
+/* run the fit rule on every line and header of the page, report the test block */
+function runFit() {
+  let n = 0, bad = 0, minBar = Infinity, sameAsToday = 0
+  for (const el of document.querySelectorAll('[data-fit]')) {
+    const r = fit(el)
+    if (el.closest('#p1-fit')) {
+      n++
+      if (r.bar !== null) minBar = Math.min(minBar, r.bar)
+      const cell = (el.closest('.wk') ?? el.parentElement).nextElementSibling
+      const short = r.done.length ? `gekürzt: ${r.done.join(', ')}` : 'alles ausgeschrieben'
+      const twin = cell.querySelector('[data-twin]')
+      let today = ''
+      if (twin) {
+        const tb = twin.querySelector('.sb, .band').getBoundingClientRect().width
+        const area = twin.querySelector('.bararea')
+        const over = area.scrollWidth > area.clientWidth + 0.5
+        today = ` <span style="font-size:11.5px">· heute ohne Etikett: ${over ? '<span class="bad">läuft über</span>' : `Balken ${Math.round(tb)} px`}</span>`
+      }
+      let verdict = r.bad ? '<span class="bad">✗ zu voll</span>' : '<span class="ok">✓ passt</span>'
+      if (r.bad && twin) {
+        const tArea = twin.querySelector('.bararea')
+        const tBar = twin.querySelector('.sb, .band').getBoundingClientRect().width
+        const notWorse = (tArea.scrollWidth > tArea.clientWidth + 0.5 || tBar < MIN_BAR) && (r.bar ?? 0) >= Math.round(tBar) - 1
+        if (notWorse) { verdict = '<span class="ok">✓ nicht enger als heute</span>'; r.bad = false; el.classList.remove('fit-bad'); sameAsToday++ }
+      }
+      if (r.bad) bad++
+      cell.innerHTML = `${verdict} · ${short}${r.bar !== null ? ` · Balken ${r.bar} px` : ''}${today}<br><span style="font-size:11.5px">${cell.dataset.cap}</span>`
+    }
+  }
+  $('p1-fit-sum').innerHTML = `<b>Ergebnis:</b> ${n} Zeilen und Köpfe gemessen – ${bad === 0 ? '<span class="ok">nichts überlappt</span>' : `<span class="bad">${bad} zu voll</span>`}, ${sameAsToday ? ` ${sameAsToday} Zeilen mit offenem Tagesbereich sind eng – <b>genau so eng wie heute ohne Etikett</b>: dort drücken „2 Tage Urlaub“ und „0,5 zu viel“ den Balken schon heute auf unter 40 px. Das Etikett nimmt dort keinen Platz weg, weil es nur als Zeichen hinter dem Datum steht.` : ''}`
+}
+runFit()
 </script>
 </body>
 </html>

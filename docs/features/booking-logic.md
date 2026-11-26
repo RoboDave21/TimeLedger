@@ -111,10 +111,32 @@ afterwards `createCorrectionRecord(data, period, differences, nowIso)` builds a
 difference and one negative line per (known) project, labelled with the period.
 Added to the booked index it lowers the booked hours to the current values, so the
 status becomes `booked` again. `isCorrectionRecord` = all items negative.
-`dependentCorrections(records, id)` finds correcting records created after a record
-that touch one of its items: taking that record back must take them back too,
-otherwise their negative hours would count as "not booked yet" on top of the
-allocation.
+
+**What a correction corrects (`links.ts`).** Since the version after 0.5.0 a correcting record stores
+the ids of the records it lowers in `corrects` (`correctedRecordIds`: the ordinary
+records with booked hours on one of its keys) - written by "Accept the current
+values" and by the SAP bookings import. Older corrections have no links; for them
+(`correctionLinks`) the ordinary records created **strictly before** the correction
+that touch one of its items count as corrected. (Before, "at or after" was used, so
+the import's new record - written in the same second as the correction for the old
+one - took that correction with it when taken back, and the old booking counted
+again.) `dependentCorrections(records, id)` = the corrections linked to a record.
+
+## Taking a booking back (`takeBack.ts`)
+
+- `takeBackRecords(records, ids)` removes the records and every correction whose
+  links are all among them (or gone). A correction that also corrects records that
+  stay is **reduced**: each item rises by the hours of the records taken back on its
+  key, at most to 0; its lines follow, `corrects` keeps the others. So taking back a
+  record that was already corrected away does not change what counts as booked.
+- `periodTakeBackIds(records, record)` - "all bookings of this period": every
+  ordinary record whose period lies inside the record's period, and the corrections
+  inside it that correct nothing else.
+- `bookedInRange(records, range)` - what counts as booked on dates in a range (hours
+  above 0 per key) and how many ordinary records still contribute: the take-back
+  question names them.
+- `repairBookingRecords(records)` (`repair.ts`) - the one-off repair on load, see
+  `docs/features/data-storage.md`.
 
 ## Default period and cut week segments
 

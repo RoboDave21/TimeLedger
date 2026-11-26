@@ -41,7 +41,16 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
 - `bookings.json`: a record may carry an optional `documentNo` (the SAP document
   number(s), "123456789" or "123456789, 123456790"; typed on the SAP Booking screen
   or taken from the file names of the SAP bookings import). Older records have none
-  and load unchanged (checked in `src/main/storage/normalize.test.ts`); no version
+  and load unchanged (checked in `src/main/storage/normalize.test.ts`). A correcting
+  record may carry `corrects` (the ids of the records it corrects, after 0.5.0; older
+  ones have none and are read by the timestamp rule, `docs/features/booking-logic.md`).
+  **Repair on load** (`repairBookingRecords`, in `normalize.ts` and the browser
+  preview's `withDefaults`): a pair "ordinary record X + an older-style correction
+  without `corrects`, created after X, same from / to, items exactly X's negated" is
+  dropped - the import's "Korrektur" twins of up to 0.5.0. Together they count 0
+  hours, so nothing booked changes; every other correction stays. Pure and
+  repeatable, so no format version and no extra backup: the files keep the pair until
+  `bookings.json` is saved next (the start-up backup of that day has them); no version
   bump.
 - `weekAllocations.json` holds hours assigned to a project for a whole **week
   segment** (the days of an ISO week inside one calendar month), keyed by the

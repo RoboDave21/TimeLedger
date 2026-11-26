@@ -126,12 +126,12 @@ export function addSapBookingsFiles(files: SapBookingsFile[]): void {
 }
 
 /**
- * One file taken out of the preview (by its id): the periods, choices and
+ * Files taken out of the preview (by their ids; the trash button of a period's row or block): the periods, choices and
  * the other files stay as they were. The last one gone: the entry again.
  */
-export function removeSapBookingsFile(id: number): void {
+export function removeSapBookingsFiles(ids: readonly number[]): void {
   const { state } = useSapBookingsUi.getState()
   if (state.status !== 'ready') return
-  const files = state.files.filter((f) => f.id !== id)
+  const files = state.files.filter((f) => !ids.includes(f.id))
   setSapBookings(files.length === 0 ? { status: 'idle' } : { ...state, files })
 }

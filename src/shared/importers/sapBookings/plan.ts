@@ -6,6 +6,7 @@ import { matchReceivers, type SapMatching } from './match'
 import { lineKey, receiverKey } from './receivers'
 import { groupFiles, markOverlaps, type SapFileGroup } from './groups'
 import { isValidPeriod, periodRange, periodSegments } from './period'
+import { earlierImports } from './reimport'
 import { segmentWeights, spreadHc } from './spread'
 import type {
   SapBookingsFileInput,
@@ -109,9 +110,12 @@ function planFile(
   const existing = range ? existingRows(data, range, segments) : []
   const existingHc = existing.reduce((s, r) => s + r.totalHc, 0)
   const keep = file.mode === 'keep'
+  const earlier = range ? earlierImports(data.bookings.records, range, group.sources, rows) : []
+  // Imported before and kept: nothing is added, so nothing counts twice.
+  const skipped = keep && earlier.length > 0
   const onProjectsHc = segments.map(
     (_, i) =>
-      rows.reduce((s, r) => s + r.perSegmentHc[i], 0) +
+      (skipped ? 0 : rows.reduce((s, r) => s + r.perSegmentHc[i], 0)) +
       (keep ? existing.reduce((s, r) => s + r.perSegmentHc[i], 0) : 0)
   )
   return {
@@ -129,7 +133,9 @@ function planFile(
     basis,
     onProjectsHc,
     overHc: onProjectsHc.map((hc, i) => Math.max(0, hc - istHc[i])),
-    importedHc: period ? rows.reduce((s, r) => s + r.totalHc, 0) : 0,
+    importedHc: period && !skipped ? rows.reduce((s, r) => s + r.totalHc, 0) : 0,
+    earlierImports: earlier,
+    skipped,
     unknown: matching.unknown
       .filter((u) => unknownHc.has(u.key))
       .map((u) => ({ ...u, hc: unknownHc.get(u.key)! })),

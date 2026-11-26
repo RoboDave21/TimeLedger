@@ -44,6 +44,12 @@
   padding-right: 0 !important;
 }
 
+.removeCol {
+  width: 2.5rem;
+  padding-left: 0 !important;
+  text-align: right !important;
+}
+
 .num {
   text-align: right !important;
   white-space: nowrap;
@@ -63,8 +69,10 @@
   white-space: nowrap;
 }
 
+/* May wrap, so the trash column still fits at 1024 px. */
 .sub {
   display: block;
+  white-space: normal;
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
   font-weight: var(--weight-regular);

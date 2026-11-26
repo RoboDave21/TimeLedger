@@ -1,3 +1,4 @@
+import { repairBookingRecords } from '@shared/booking'
 import { defaultAppData } from '@shared/defaults'
 import { cleanSapBalances } from '@shared/importers/sapImport/sapBalances'
 import { normalizeSubPositionSettings } from '@shared/projects'
@@ -58,7 +59,7 @@ export function normalizeAppData(raw: RawAppData, today: IsoDate): AppData {
       ? (raw.holidays as AppData['holidays'])
       : defaults.holidays,
     adjustments: shallowFill(defaults.adjustments, raw.adjustments),
-    bookings: shallowFill(defaults.bookings, raw.bookings),
+    bookings: repairedBookings(shallowFill(defaults.bookings, raw.bookings)),
     // Added after format version 1 shipped; older folders simply have no file (= {}).
     weekAllocations: isPlainObject(raw.weekAllocations)
       ? (raw.weekAllocations as AppData['weekAllocations'])
@@ -67,4 +68,14 @@ export function normalizeAppData(raw: RawAppData, today: IsoDate): AppData {
     sapBalances: cleanSapBalances(raw.sapBalances),
     days
   }
+}
+
+/**
+ * Booking records with the import's "correction twins" of up to 0.5.0
+ * removed (a record + a correction exactly cancelling it; see
+ * `repairBookingRecords`). Damaged documents (no list) stay as they are.
+ */
+function repairedBookings(doc: AppData['bookings']): AppData['bookings'] {
+  if (!Array.isArray(doc.records)) return doc
+  return { ...doc, records: repairBookingRecords(doc.records) }
 }

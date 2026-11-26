@@ -59,6 +59,9 @@ export function SapBookingsPeriodList({ plan, inputs, fileLabel }: Props) {
                 {t('sapBookingsMany.columns.worked')}
               </th>
               <th scope="col">{t('sapBookingsMany.columns.state')}</th>
+              <th scope="col" className={styles.removeCol}>
+                <span className="sr-only">{t('sapBookingsMany.removeColumn')}</span>
+              </th>
             </tr>
           </thead>
           <tbody>

@@ -1,4 +1,4 @@
-import { cleanDocumentNo } from '@shared/booking'
+import { cleanDocumentNo, takeBackRecords } from '@shared/booking'
 import { austrianHolidays, ensureHolidayYear } from '@shared/calendar'
 import type { Adjustment, AppData, BookingRecord, Hc, Holiday, IsoDate } from '@shared/types'
 import { newId } from '@shared/util'
@@ -174,5 +174,17 @@ export function removeBookingRecord(id: string): boolean {
     const records = data.bookings.records
     if (!records.some((r) => r.id === id)) return data
     return { ...data, bookings: { ...data.bookings, records: records.filter((r) => r.id !== id) } }
+  })
+}
+
+/**
+ * Takes booking records back in one undo step: the corrections that go with
+ * them are removed or reduced (`takeBackRecords` in @shared/booking).
+ */
+export function takeBackBookingRecords(ids: readonly string[]): boolean {
+  return commit('removeBooking', (data) => {
+    const { records, removed, reduced } = takeBackRecords(data.bookings.records, ids)
+    if (removed.length === 0 && reduced.length === 0) return data
+    return { ...data, bookings: { ...data.bookings, records } }
   })
 }

@@ -36,8 +36,10 @@ export const sapBookingsMany: Messages['sapBookingsMany'] = {
     noWorked: 'noch keine Arbeitszeiten',
     noPeriod: 'Zeitraum wählen',
     overlaps: 'überschneidet sich',
-    nothing: 'nichts einzutragen'
+    nothing: 'nichts einzutragen',
+    skipped: 'schon importiert'
   },
+  earlierReplaced: 'schon importiert',
   twoFiles: '{count} Dateien werden addiert',
   expand: 'Einzelheiten zu {period} zeigen',
   collapse: 'Einzelheiten zu {period} ausblenden',
@@ -50,5 +52,8 @@ export const sapBookingsMany: Messages['sapBookingsMany'] = {
   nameSaid:
     'Der Dateiname nennt KW {week}, die Buchungstexte eine andere Woche - die Buchungstexte gelten.',
   documents: 'Beleg {numbers}',
-  sources: 'Dateien: {files}'
+  sources: 'Dateien: {files}',
+  removeOne: 'Datei aus diesem Import entfernen',
+  removeMany: 'Die {count} Dateien aus diesem Import entfernen: {files}',
+  removeColumn: 'Entfernen'
 }

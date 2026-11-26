@@ -106,6 +106,14 @@ export interface BookingRecord {
    * have none.
    */
   documentNo?: string
+  /**
+   * Only on a correcting record (all items negative): the ids of the records
+   * whose booked hours it lowers ("Accept the current values", or the SAP
+   * bookings import replacing what was booked before). Taking those back
+   * takes this one back too. Records written up to 0.5.0 have none; then
+   * the timestamps decide (`correctionLinks` in @shared/booking).
+   */
+  corrects?: string[]
   /** Snapshot of the exported table. */
   lines: BookingLine[]
   /** Per-day detail used to compute what is still unbooked. */

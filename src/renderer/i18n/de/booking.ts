@@ -147,6 +147,10 @@ export const booking: Messages['booking'] = {
     takeBackCorrections:
       'Die {count} später dafür gespeicherten Korrekturbuchungen werden mit zurückgenommen.',
     takenBack: 'Buchung {period} zurückgenommen',
+    stillBookedOne: '1 weitere Buchung für {period} bleibt bestehen ({hours} h gebucht).',
+    stillBooked: '{count} weitere Buchungen für {period} bleiben bestehen ({hours} h gebucht).',
+    takeBackAll: 'Alle {count} Buchungen für {period} zurücknehmen',
+    takenBackAll: '{count} Buchungen für {period} zurückgenommen',
     more: 'Buchungsaktionen'
   }
 }
