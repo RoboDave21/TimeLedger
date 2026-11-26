@@ -50,10 +50,12 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
   const flashWeek = useTimesheetUi((s) => s.flash?.wholeWeek === true && inSegment(s.flash.date))
 
   // Rows keep their place while the week stays open (no jumping while typing).
+  // A row whose project changed takes the old one's place (logic/weekRows.ts).
   const order = useRef<string[]>([])
+  const place = useTimesheetUi((s) => s.rowPlace[start])
   const rows = useMemo(
-    () => (order.current = stableOrder(order.current, model.rowIds)),
-    [model.rowIds]
+    () => (order.current = stableOrder(order.current, model.rowIds, place)),
+    [model.rowIds, place]
   )
 
   // A split week: the range of this month's part, named by Whole week and Total.
@@ -63,14 +65,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
 
   const colClasses = useMemo(
     () =>
-      columnClasses(
-        visible,
-        model.visibleEntries,
-        visibleInSegment,
-        model.today,
-        selected,
-        flash
-      ),
+      columnClasses(visible, model.visibleEntries, visibleInSegment, model.today, selected, flash),
     [visible, model.visibleEntries, visibleInSegment, model.today, selected, flash]
   )
   const template = [
@@ -133,6 +128,7 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
           colClasses={colClasses}
           booked={booked}
           first={i === 0}
+          rowIds={rows}
         />
       ))}
       <RestRow

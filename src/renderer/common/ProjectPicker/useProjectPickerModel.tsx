@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Check, Plus } from 'lucide-react'
 import { fullReceiver, isUnnamed, projectName } from '@shared/projects'
 import { setProjectStatus, useCategories, useCategoriesById, useProjects } from '@renderer/data'
 import { useLanguage, useT } from '@renderer/i18n'
@@ -32,6 +32,13 @@ export interface ProjectPickerOptions {
   /** When set and nothing matches, offers "Create project "<query>"". */
   onCreate?: (query: string) => void
   placeholder?: string
+  /**
+   * The target chosen now (changing a row's project): shown in a "Now" group
+   * on top with a check mark, not pickable, and left out of the other groups.
+   */
+  currentKey?: string
+  /** A short quiet note at the end of a row, e.g. "already in this week". */
+  noteFor?: (key: string) => string | undefined
 }
 
 /** Builds the Combobox props (groups, rows, footer) for picking a project or sub-position. */
@@ -52,6 +59,7 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
       recentIds: opts.recentIds,
       excludeIds: opts.excludeIds,
       includeArchived: opts.includeArchived,
+      currentKey: opts.currentKey,
       searchArchived: opts.searchArchived ?? true,
       hidePinned: opts.hidePinned,
       language
@@ -64,16 +72,32 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
     const archivedMark = archived && (
       <span className={styles.archived}>{t('ui.projects.archived')}</span>
     )
+    const note = item.kind !== 'heading' && opts.noteFor?.(item.key)
+    const end = (
+      <>
+        {note && <span className={styles.note}>{note}</span>}
+        {item.kind !== 'heading' && item.current && (
+          <Check size={14} className={styles.check} aria-hidden />
+        )}
+      </>
+    )
     if (item.kind === 'sub' && !item.alone) {
       return (
         <span className={cx(styles.row, styles.subRow)}>
           <span className={styles.name}>{item.sub.name}</span>
           <span className={styles.code}>{item.sub.ending}</span>
+          {end}
         </span>
       )
     }
     return (
-      <span className={cx(styles.row, item.kind === 'heading' && styles.heading)}>
+      <span
+        className={cx(
+          styles.row,
+          item.kind === 'heading' && styles.heading,
+          item.kind !== 'heading' && item.current && styles.current
+        )}
+      >
         {dot}
         <span className={archived || isUnnamed(p) ? styles.nameArchived : styles.name}>
           {projectName(p)}
@@ -85,6 +109,7 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
             {item.kind === 'sub' ? fullReceiver(p, item.sub) : p.code}
           </span>
         )}
+        {end}
       </span>
     )
   }
@@ -102,7 +127,7 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
     : undefined
 
   const onSelect = (item: PickerItem): void => {
-    if (item.kind === 'heading') return
+    if (item.kind === 'heading' || item.current) return
     // An archived project found by the search becomes active again when picked.
     if (item.project.status === 'archived') setProjectStatus(item.project.id, 'active')
     opts.onSelect(item.key)
@@ -113,7 +138,7 @@ export function useProjectPickerModel(opts: ProjectPickerOptions) {
     getKey: (item: PickerItem) => item.key,
     renderItem,
     onSelect,
-    isHeading: (item: PickerItem) => item.kind === 'heading',
+    isHeading: (item: PickerItem) => item.kind === 'heading' || item.current === true,
     footerAction,
     placeholder: opts.placeholder ?? t('ui.projects.search'),
     emptyText: t('ui.projects.noMatch'),

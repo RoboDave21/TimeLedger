@@ -34,7 +34,18 @@ describe('weekRowIds', () => {
 
 describe('stableOrder', () => {
   it('keeps existing rows in place and appends new ones', () => {
-    expect(stableOrder(['a', 'b', 'c'], ['c', 'a', 'd'])).toEqual(['a', 'c', 'd'])
+    expect(stableOrder(['a', 'b', 'c'], ['c', 'a', 'd', 'e'])).toEqual(['a', 'c', 'd', 'e'])
+    expect(stableOrder(['a', 'b', 'c'], ['c'])).toEqual(['c'])
+  })
+  it('puts a row that replaces another one at its place (change project, undo)', () => {
+    expect(stableOrder(['a', 'b', 'c'], ['c', 'a', 'd'])).toEqual(['a', 'd', 'c'])
+    expect(stableOrder(['a', 'd', 'c'], ['b', 'c', 'a'])).toEqual(['a', 'b', 'c'])
+  })
+  it('puts a new row right below the one it was changed from when that one stays', () => {
+    const place = { id: 'd', after: 'b' }
+    expect(stableOrder(['a', 'b', 'c'], ['a', 'b', 'c', 'd'], place)).toEqual(['a', 'b', 'd', 'c'])
+    // Merged into a row that is there already: the old row just goes.
+    expect(stableOrder(['a', 'b', 'c'], ['a', 'c'], { id: 'c', after: 'b' })).toEqual(['a', 'c'])
   })
   it('returns the same array when nothing changed', () => {
     const prev = ['a', 'b']

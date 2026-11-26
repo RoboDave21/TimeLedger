@@ -55,6 +55,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `setWeekAllocationNote(segmentStart, projectId, note)` | Note of a week-level row |
 | `clearWeekAllocations(segmentStart)` | Removes the segment's week-level rows (day hours stay) |
 | `fillWeekRemaining(segmentStart, projectId)` | Adds the segment's whole rest as week-level hours; returns the hours added |
+| `swapRowTarget(segment, from, to)` | "Change project" of a week row: the segment's own days and its week-level hours of `from` move to `to` with their notes (added up where `to` has hours; both notes kept); the other month's days and the booking records stay; one undo step |
 | `applyDayEntries(entries, label)` | Bulk replace for imports; one undo step, any years |
 | `applyLegacyImport(result, options)` -> plan or null | Old Excel workbook: projects, days, holidays, profile, flextime start as one undo step (`importWorkbook`); `planLegacyImportNow`, `defaultLegacyImportOptions`, `isEmptyLegacyPlan` for the preview |
 | `addProject(input)` -> id, `updateProject`, `setProjectStatus`, `togglePinned` | Projects |

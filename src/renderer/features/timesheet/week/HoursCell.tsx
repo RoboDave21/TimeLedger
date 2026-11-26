@@ -4,7 +4,7 @@
  * Both look and behave alike. Keyboard: Enter/arrows/Tab move (also into the
  * next expanded week), R / Space / double-click fill the rest (of the day, or
  * of the week segment), Delete on the selected value clears it, Escape
- * reverts. Right-click offers Fill the rest, Clear and (day cells) Note. A
+ * reverts, F2 changes the row's project (the search of RowProjectSwap). Right-click offers Fill the rest, Clear and (day cells) Note. A
  * focused empty cell shows "Rest 0.8" and a small R key hint, so the shortcut
  * can be discovered. See docs/features/timesheet.md.
  */
@@ -15,6 +15,7 @@ import { useFormat, useT, type Format, type Translate } from '@renderer/i18n'
 import { HoursInput, toast, Tooltip, cx } from '@renderer/ui'
 import { cellKey, weekColumnKey, type GridMove } from '../logic/gridNav'
 import { moveFocus } from '../state/gridFocus'
+import { openRowSwap } from '../state/timesheetUi'
 import { setWeekHours } from '../state/weekEdits'
 import { useTimesheetMenu } from '../state/TimesheetMenuProvider'
 import { CellNotePopover } from './CellNotePopover'
@@ -99,7 +100,12 @@ function HoursCellImpl(p: HoursCellProps) {
     const end = el.selectionEnd ?? 0
     const allSelected = start === 0 && end === el.value.length
     const nav = NAV_KEYS[e.key]
-    if (nav) {
+    // The card's segment start names the row (a split week shows a day in two cards).
+    const card = el.closest('[data-week]')?.getAttribute('data-week')
+    if (e.key === 'F2' && card) {
+      e.preventDefault()
+      openRowSwap(card, projectId, pos)
+    } else if (nav) {
       e.preventDefault()
       moveFocus(pos, nav)
     } else if (e.key === 'Enter') {

@@ -1,8 +1,9 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { Placement } from '../internal/position'
 import { usePopupTrigger, type PopupTriggerProps } from '../internal/usePopupTrigger'
 import { Popover } from '../Popover/Popover'
 import { ComboboxPanel, type ComboboxPanelProps } from './ComboboxPanel'
+import styles from './Combobox.module.css'
 
 export interface ComboboxProps<T> extends ComboboxPanelProps<T> {
   /** Renders the button that opens the list: `(p) => <Button {...p}>Add project</Button>`. */
@@ -15,6 +16,10 @@ export interface ComboboxProps<T> extends ComboboxPanelProps<T> {
   width?: number
   /** Close after a pick (default true). */
   closeOnSelect?: boolean
+  /** A quiet line above the search field (e.g. "Change project - the hours stay as they are"). */
+  header?: ReactNode
+  /** A quiet note below the list, read out when it changes (e.g. what a pick will move). */
+  footerNote?: ReactNode
 }
 
 /**
@@ -31,6 +36,8 @@ export function Combobox<T>({
   closeOnSelect = true,
   onSelect,
   footerAction,
+  header,
+  footerNote,
   ...panel
 }: ComboboxProps<T>) {
   const { open, setOpen, anchor, triggerProps } = usePopupTrigger('listbox', {
@@ -47,6 +54,7 @@ export function Combobox<T>({
         placement={placement}
         style={{ width }}
       >
+        {header && <div className={styles.header}>{header}</div>}
         <ComboboxPanel<T>
           {...panel}
           onSelect={(item) => {
@@ -68,6 +76,11 @@ export function Combobox<T>({
             })
           }
         />
+        {footerNote && (
+          <div className={styles.footerNote} aria-live="polite">
+            {footerNote}
+          </div>
+        )}
       </Popover>
     </>
   )

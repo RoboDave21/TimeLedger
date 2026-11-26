@@ -35,6 +35,7 @@ export const ui = {
   projects: {
     pinned: 'Pinned',
     recent: 'Recent',
+    now: 'Now',
     noCategory: 'Other',
     search: 'Search name or receiver...',
     noMatch: 'No matching project',

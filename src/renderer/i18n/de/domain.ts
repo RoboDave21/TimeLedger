@@ -81,6 +81,7 @@ export const undo: Messages['undo'] = {
   editWeekNote: 'Wochennotiz bearbeiten',
   clearWeekHours: 'Wochenstunden entfernen',
   clearRow: 'Zeile leeren',
+  swapRowProject: 'Projekt einer Zeile tauschen',
   // Same wording as the row menu entries that record them.
   fillEveryDay: 'Rest jedes Tages auffüllen',
   fillAsWeekHours: 'Rest als Wochenstunden auffüllen',

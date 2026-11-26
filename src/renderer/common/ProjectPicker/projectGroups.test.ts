@@ -134,4 +134,30 @@ describe('buildProjectGroups with sub-positions', () => {
     const byProject = buildProjectGroups({ projects: list, categories, query: 'cooling' })
     expect(labels(byProject)).toEqual(['Development: dev:f,f/s1,f/s2'])
   })
+
+  it('shows the current target in "Now" (empty query only) and nowhere else', () => {
+    const groups = buildProjectGroups({
+      projects: list,
+      categories,
+      query: '',
+      currentKey: 'f/s1',
+      recentIds: ['f/s1', 'a'],
+      hidePinned: true
+    })
+    expect(labels(groups)).toEqual([
+      'Now: now:f/s1',
+      'Recent: a',
+      'Cost centers: t',
+      'Development: b,dev:f,f/s2',
+      'Other: x'
+    ])
+    expect(groups[0]!.items[0]).toMatchObject({ kind: 'sub', alone: true, current: true })
+    const typed = buildProjectGroups({
+      projects: list,
+      categories,
+      query: 'cool',
+      currentKey: 'f/s1'
+    })
+    expect(labels(typed)).toEqual(['Development: dev:f,f/s2'])
+  })
 })

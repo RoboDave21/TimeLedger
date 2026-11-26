@@ -22,7 +22,7 @@ function assertSegmentStart(date: IsoDate): void {
 }
 
 /** Replaces the list of a segment; an empty list removes the key. Same object when unchanged. */
-function withWeekList(data: AppData, start: IsoDate, list: Allocation[]): AppData {
+export function withWeekList(data: AppData, start: IsoDate, list: Allocation[]): AppData {
   const current = data.weekAllocations[start] ?? []
   if (sameJson(current, list)) return data
   const next = { ...data.weekAllocations }

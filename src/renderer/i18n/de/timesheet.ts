@@ -98,6 +98,28 @@ export const timesheet: Messages['timesheet'] = {
     badge: '{hours} zu viel',
     tip: 'Mehr Stunden zugewiesen als gearbeitet'
   },
+  swap: {
+    menu: 'Projekt tauschen...',
+    nameLabel: 'Projekt dieser Zeile tauschen: {name}',
+    tip: 'Projekt tauschen',
+    title: 'Projekt tauschen',
+    subtitle: 'die Stunden bleiben, wie sie sind',
+    inWeek: 'schon in dieser Woche',
+    moves: 'Verschiebt {hours}: {what} in {week}.',
+    and: '{a} und {b}',
+    wholeWeek: 'Ganze Woche',
+    merge: 'Legt die Stunden zu {to} dazu: {moved} + {existing} = {sum}.',
+    rowGoes: 'Die Zeile {from} verschwindet.',
+    notes: 'Notizen gehen mit.',
+    stays: 'Die Tage im {month} ({range}) bleiben bei {from} - sie zählen dort.',
+    empty: 'Die Zeile hat hier noch keine Stunden - sie bekommt nur das neue Projekt.',
+    bookedTitle: 'Schon gebuchte Stunden tauschen?',
+    bookedMessage:
+      '{booked} von {from} in {week} sind schon in SAP gebucht. Nach dem Tausch zeigt die Woche „Nach dem Buchen geändert“ - dann buchst du in SAP um: {from} −{booked}, {to} +{booked}.',
+    bookedConfirm: 'Trotzdem tauschen',
+    done: '{from} → {to} · {hours} verschoben',
+    undo: 'Rückgängig'
+  },
   row: {
     actions: 'Zeilenaktionen',
     actionsLabel: '{name}: Aktionen',

@@ -57,15 +57,42 @@ export function weekRowIds(
   return [...allocated, ...added]
 }
 
+/** A new row that goes right below another one (a row whose project changed in a split week). */
+export interface RowPlace {
+  id: string
+  after: string
+}
+
 /**
  * Keeps the previous order for rows that are still there and appends new
- * rows in their sorted order; rows that disappeared are dropped.
+ * rows in their sorted order; rows that disappeared are dropped. A row that
+ * replaces another one takes its place ("Change project", its undo): when
+ * exactly one row disappeared and one is new, or as `place` says (the new
+ * row `place.id` goes right below `place.after`, or to its old place).
  */
-export function stableOrder(previous: readonly string[], sorted: readonly string[]): string[] {
+export function stableOrder(
+  previous: readonly string[],
+  sorted: readonly string[],
+  place?: RowPlace
+): string[] {
   const now = new Set(sorted)
-  const kept = previous.filter((id) => now.has(id))
-  const keptSet = new Set(kept)
-  const next = [...kept, ...sorted.filter((id) => !keptSet.has(id))]
+  const before = new Set(previous)
+  const fresh = sorted.filter((id) => !before.has(id))
+  const gone = previous.filter((id) => !now.has(id))
+  const next: string[] = []
+  const placed = new Set<string>()
+  const put = (id: string): void => {
+    if (!placed.has(id)) next.push(id)
+    placed.add(id)
+  }
+  const swapped = gone.length === 1 && fresh.length === 1 ? fresh[0] : null
+  for (const id of previous) {
+    const placeHere = place && place.after === id && fresh.includes(place.id) ? place.id : null
+    if (now.has(id)) put(id)
+    else if (id === gone[0] && swapped) put(swapped)
+    if (placeHere) put(placeHere)
+  }
+  for (const id of sorted) put(id)
   const same = next.length === previous.length && next.every((id, i) => id === previous[i])
   return same ? (previous as string[]) : next
 }

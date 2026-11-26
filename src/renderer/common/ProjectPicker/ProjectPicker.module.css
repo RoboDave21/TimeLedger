@@ -53,3 +53,21 @@
 .subName {
   color: var(--color-text-muted);
 }
+
+/* A short quiet note at the end of a row ("already in this week"). */
+.note {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* "Now": the target chosen now (changing a row's project) - muted, with a check mark. */
+.current .name,
+.current .code {
+  color: var(--color-text-muted);
+}
+
+.check {
+  flex-shrink: 0;
+  color: var(--color-accent-fg);
+}

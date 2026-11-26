@@ -8,12 +8,14 @@
  * week) are editable like the others but not counted in Total; their "fill
  * the rest" is capped by their own segment's rest. A day cell's "fill the
  * rest" (and its "Rest" hint) is the day's open rest - what the week-level
- * hours of its part do not cover - as the rest row shows it. The row menu's actions
- * (fill every day, clear) touch only this month's days and the segment's
- * week-level hours (state/weekEdits.ts).
+ * hours of its part do not cover - as the rest row shows it. The name is a
+ * field: a click (or F2, or the row menu) changes the row's project
+ * (RowProjectSwap). The row menu's actions (change project, fill every day,
+ * clear) touch only this month's days and the segment's week-level hours
+ * (state/weekEdits.ts, state/rowSwap.ts).
  */
 import { memo } from 'react'
-import { MoreHorizontal } from 'lucide-react'
+import { ArrowLeftRight, MoreHorizontal } from 'lucide-react'
 import { bookedDocumentNos, bookedHc, type BookedIndex } from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
@@ -30,9 +32,11 @@ import { useLanguage, useT } from '@renderer/i18n'
 import { cx, DropdownMenu, IconButton } from '@renderer/ui'
 import { dayName } from '../logic/weekLabel'
 import { projectHcIn, projectHcOn, projectNoteOn } from '../logic/weekSummary'
+import { openRowSwap, useTimesheetUi } from '../state/timesheetUi'
 import { clearProjectRow, fillEveryDay } from '../state/weekEdits'
 import { GridRow } from './GridRow'
 import { HoursCell } from './HoursCell'
+import { RowProjectSwap } from './RowProjectSwap'
 import grid from './WeekGrid.module.css'
 import styles from './ProjectRow.module.css'
 
@@ -58,6 +62,8 @@ export interface ProjectRowProps {
   colClasses: string[]
   booked: BookedIndex
   first: boolean
+  /** The week's rows (the "Change project" search marks them "already in this week"). */
+  rowIds: readonly string[]
 }
 
 function ProjectRowImpl(p: ProjectRowProps) {
@@ -76,26 +82,42 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
+  const flash = useTimesheetUi((s) => s.rowFlash?.start === start && s.rowFlash.id === id)
 
   const label = (
     <>
-      <span className={styles.name} title={`${name} ${receiver}`.trim()}>
-        <CategoryDot color={p.color} />
-        <span
-          className={cx(
-            styles.projectName,
-            (project?.status === 'archived' || unnamed) && styles.archived
-          )}
-        >
-          {projectName}
+      <RowProjectSwap
+        segment={segment}
+        id={id}
+        name={name}
+        title={`${name} ${receiver}`.trim()}
+        rowIds={p.rowIds}
+      >
+        <span className={styles.name}>
+          <CategoryDot color={p.color} />
+          <span
+            className={cx(
+              styles.projectName,
+              (project?.status === 'archived' || unnamed) && styles.archived
+            )}
+          >
+            {projectName}
+          </span>
+          {sub && <span className={styles.subName}>· {sub.name}</span>}
+          {receiver && <span className={styles.code}>{receiver}</span>}
         </span>
-        {sub && <span className={styles.subName}>· {sub.name}</span>}
-        {receiver && <span className={styles.code}>{receiver}</span>}
-      </span>
+      </RowProjectSwap>
       <span className={styles.actions}>
         <DropdownMenu
           aria-label={t('timesheet.row.actionsLabel', { name })}
           items={[
+            {
+              label: t('timesheet.swap.menu'),
+              icon: ArrowLeftRight,
+              shortcut: 'F2',
+              onSelect: () => openRowSwap(start, id)
+            },
+            { type: 'separator' },
             { label: t('timesheet.row.fillEveryDay'), onSelect: () => fillEveryDay(segment, id) },
             {
               label: t('timesheet.row.fillAsWeek'),
@@ -123,7 +145,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
   return (
     <GridRow
       label={label}
-      className={cx(grid.projectRow, p.first && grid.firstProject)}
+      className={cx(grid.projectRow, p.first && grid.firstProject, flash && grid.flashRow)}
       week={
         <HoursCell
           date={start}

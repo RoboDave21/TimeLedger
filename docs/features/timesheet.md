@@ -269,7 +269,7 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     and booked dot works per target (the dot's tooltip "Gebucht 4 h", with the SAP
     document number when the booking has one: "Gebucht 4 h · Beleg 123456789"). Label:
     colour dot, name, SAP code (muted, cut off when narrow; full text in the tooltip; a
-    project without a name shows its receiver once, muted, in the name's place); row menu: *Fill the rest of every day*, *Fill the
+    project without a name shows its receiver once, muted, in the name's place); row menu: *Change project...* (F2; see "Change the project of a row"), *Fill the rest of every day*, *Fill the
     rest as week hours*, *Clear row* (days and week-level). They act on this month's
     days and the segment's week-level hours only: in a split week the other month's
     days are never filled or cleared by them (that month may already be booked, and
@@ -324,6 +324,44 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     picking one makes it active again (one undo step, owner's decision 2026-11-23).
     "Create project" stays; a new project with sub-positions adds a row for its first
     one. The new row is focused on today, else on the first day with free hours.
+- **Change the project of a row** (owner's decisions 9A-11A, 2026-11-26; sketch
+  `docs/design/kind-colours-and-insights/` part 3): the hours are right, only the
+  project is wrong. **The name is itself the field:** calm at rest; on hover (and
+  keyboard focus) it gets the field frame and a small ▾, tooltip "Projekt tauschen
+  [F2]". A **click** on it, **Enter / F2** on it, **F2** in any hour cell of the row
+  and the row menu's **Projekt tauschen... F2** open the same project search as Add
+  project (Recent, categories, sub-positions under their project, a search also finds
+  archived projects - picking one restores it). It says on top "**Projekt tauschen**
+  · die Stunden bleiben, wie sie sind" and, under "Jetzt", the target chosen now (✓,
+  not pickable); rows of the week are marked "schon in dieser Woche". Below the list
+  a note says what the highlighted pick does: "Verschiebt 23,5 h: Mo – Do und Ganze
+  Woche in KW 46. Notizen gehen mit." or, for a target with hours this week, "Legt
+  die Stunden zu Offer Omega dazu: 23,5 h + 4,6 h = 28,1 h. Die Zeile Plant Alpha
+  verschwindet." (`logic/rowSwapText.ts`). Escape closes it unchanged; the focus goes
+  back to the name, or to the cell F2 was pressed in.
+  - **What moves (10A):** this week row only - the row's hours on **this month's days**
+    of the segment and its **Whole week** hours, cell by cell, with their notes
+    (`swapRowTarget`, `@shared/projects` `swapInList`). In a split week the other
+    month's days stay with the old project, like Clear row ("Die Tage im September
+    (28. – 30. Sep) bleiben bei Plant Alpha - sie zählen dort."); the new row then
+    goes right below the old one. A row without hours here just gets the new project.
+  - **Target already has a row (11A):** both are merged - hours added per cell, both
+    notes kept (the target's first, then the moved one on a new line; one when equal).
+    A day pushed over its worked hours shows the normal over badge; nothing blocks.
+  - **The row keeps its place** (a row that replaces another takes its place in the
+    stable order, also on undo; when merged the target row stays where it is), flashes
+    briefly, and a toast says "Plant Alpha → Plant Beta · 23,5 h verschoben" with
+    **Rückgängig**; Ctrl+Z works too - one undo step ("Projekt einer Zeile tauschen").
+    The focus goes to the new row's name (or the same cell of the new row).
+  - **Booked in SAP:** only when moved cells are already booked, it asks once
+    ("Schon gebuchte Stunden tauschen?" - "6 h von Plant Alpha in KW 46 sind schon in
+    SAP gebucht. Nach dem Tausch zeigt die Woche „Nach dem Buchen geändert“ - dann
+    buchst du in SAP um: Plant Alpha −6 h, Plant Beta +6 h.", **Trotzdem tauschen**).
+    Booking records are not touched - the same as clearing the row and typing the
+    hours in again: the old project's booked hours now count as changed after booking
+    (amber mark on the week, "changed" in the month footer and Booking), the moved
+    hours are not booked yet for the new project (Booking offers them; a merged cell
+    shows its amber dot when it now differs from what was booked).
 - **Split weeks** (owner's decision 2026-11-17): an expanded split week shows all its
   weekdays - weekend days under the usual rule (Weekends switch, or the day holds
   data). The days of the neighbouring month are **the same stored days** as in their
@@ -434,6 +472,7 @@ rule is in `docs/DESIGN.md` ("Project colours").
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... (no note on Whole week) |
 | right-click a day header | Office, Home office, Business trip, Training, Vacation, Sick, Flextime off, Clear absence, Open details |
+| F2 (in a cell or on the row name) | change the row's project (the project search; Escape closes it) |
 | Ctrl+Z / Ctrl+Y | undo / redo (every change, also clearing a row or a vacation week, is one step) |
 
 - Values are free decimals ("8", "8,5", "8.25", "7:30"); 0 or empty removes the allocation.
@@ -674,6 +713,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
 │  ├ DayHeadCell.tsx (+ .module.css), dayMenu.ts   one day of the header rows (incl. the one rule mark; other month: "28. Sep", tooltip); its right-click menu
 │  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures; split week: tooltips naming this month's part)
+│  ├ RowProjectSwap.tsx      the row's name as a field: "Change project" search (Now, notes, what moves)
 │  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; no frame at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx (open rest per day, Whole week, Total)
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
 ├ panel/                     day panel: DayPanel; DayChoiceSection ("What was this day?"), DayTimesSection,
@@ -685,13 +725,15 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
 │  ├ weekEdits.ts            week-level hours; fill every day, clear row, clear week (this month's days only)
+│  ├ rowSwap.ts              "Change project": booked question, data change, toast with Undo, focus
 │  ├ dayChoice.ts            answers "What was this day?" (on a day with times: the waiting choice, confirm / cancel)
 │  ├ useMonthKeys.ts         PageUp / PageDown
 │  ├ gridFocus.ts            registry of week layouts + focus movement between cells
 │  └ TimesheetMenuProvider.tsx  one shared right-click menu
 └ logic/                     pure functions with tests
    ├ expandedWeeks.ts        which weeks start expanded
-   ├ weekRows.ts             row ids, stable order, "Recent" ids of the Add project picker
+   ├ weekRows.ts             row ids, stable order (a row that replaces another takes its place), "Recent" ids of the Add project picker
+   ├ rowSwapText.ts          "Change project": what a pick moves, the booked question, the toast
    ├ weekSummary.ts          segment summary + an off week (kinds "Vacation, Holiday", most frequent kind, days), whole vacation days, project hours of a day / week-level row
    ├ ruleNotes.ts            break, uncredited-time and core-time sentences ("No break clocked - ...")
    ├ dayMark.ts              the one quiet mark of a day head: cup (break only) or clock, tooltip lines
@@ -727,7 +769,9 @@ for the picker's "Recent", computed only while the picker is open); `projectColo
   else today.
 - Session-only UI state in `state/timesheetUi.ts`: expanded week segments per month
   ("2026-10" -> segment starts), rows added per segment start, the day open in the
-  panel (kept when the screen is left: `leaveTimesheet`), the highlighted day.
+  panel (kept when the screen is left: `leaveTimesheet`), the highlighted day, the row
+  whose "Change project" search is open (and the cell F2 came from), the row that
+  flashes after a change, where a new row goes (`rowPlace`).
 - The month panel's collapsed state: `localStorage` key
   `timeledger.timesheet.monthPanelCollapsed`.
 - Cell positions for keyboard movement in a module-level registry (`gridFocus.ts`);

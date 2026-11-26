@@ -612,3 +612,33 @@ taller and the range broke into two lines at 1280 px. The SAP bookings preview s
 for a calendar week across two months how much goes to which month ("KW 40 →
 September 17,66 h · Oktober 62,34 h"; a month that gets nothing is left out).
 
+
+## 2026-11-26 - Change the project of a row (sketch part 3: 9A, 10A, 11A)
+
+Owner: "When I booked hours on the wrong project and only the project must change,
+I want to click into the field and change it." Decided in the sketch
+`docs/design/kind-colours-and-insights/`: the name is itself the field (9A: click,
+F2, row menu), only this week row moves - this month's days and Whole week (10A),
+a target with a row is merged (11A).
+
+**Details decided while building:**
+- **Booked hours:** booking records are never changed. After the move the old
+  target's booked items stand against 0 h, so the week / month / Booking show
+  "changed after booking" exactly as if the row had been cleared and the hours
+  typed again for the new project; the new project's hours count as not booked.
+  The one question before the move names the rebooking ("Plant Alpha −6 h, Plant
+  Beta +6 h"). Booked hours of the merge target do not trigger the question (its
+  booked hours stay; it only gets hours added).
+- **Merged notes:** both kept, the target's note first, the moved one on a new line
+  (cell notes are multi-line text); equal notes are kept once.
+- **Row place:** the stable row order now lets a row that replaces exactly one other
+  row take its place (`stableOrder`), which also makes undo / redo of a swap keep
+  the place. In a split week the old row stays (the other month's hours), so the
+  timesheet UI remembers where the new row goes (right below it, `rowPlace`).
+- The old row is not kept as an empty row with its amber booked dots: the week's
+  "Nach dem Buchen geändert" mark and Booking already say what to rebook, and an
+  extra empty row would contradict "the row stays at its place".
+- The "Now" line (the target chosen now) sits under the search like the sketch, as
+  a group of the shared picker (`currentKey`), shown only while nothing is typed.
+- Picking an archived project restores it first (separate undo step, as in Add
+  project); Undo of the swap leaves it active.

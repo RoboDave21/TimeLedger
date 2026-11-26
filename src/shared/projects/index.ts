@@ -26,3 +26,5 @@ export {
 export { convertSubPositionCodes, migrateDataToSubPositions } from './convert'
 export type { SubPositionDocs, SubPositionConversion, ConvertedProject } from './convert'
 export { projectName, isUnnamed, lacksNameAndCode } from './names'
+export { swapInList, planRowSwap, joinNotes } from './rowSwap'
+export type { RowSwapPlan } from './rowSwap'

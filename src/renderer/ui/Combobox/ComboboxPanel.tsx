@@ -38,6 +38,8 @@ export interface ComboboxPanelProps<T> {
   'aria-label': string
   /** Max height of the list in px (default 320). */
   maxListHeight?: number
+  /** Told which item is highlighted (null: none or the footer action), e.g. for a note below. */
+  onActiveChange?: (item: T | null) => void
 }
 
 /**
@@ -73,6 +75,15 @@ export function ComboboxPanel<T>(props: ComboboxPanelProps<T>) {
   useEffect(() => {
     setActive(0)
   }, [query])
+
+  const activeItem = active >= 0 && active < flat.length ? flat[active]! : null
+  const activeKey = activeItem === null ? null : getKey(activeItem)
+  // Told only when the highlighted row changes (items are rebuilt on every render).
+  const onActive = useRef(props.onActiveChange)
+  onActive.current = props.onActiveChange
+  useEffect(() => {
+    onActive.current?.(activeItem)
+  }, [activeKey])
 
   useEffect(() => {
     listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' })

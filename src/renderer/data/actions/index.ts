@@ -116,3 +116,4 @@ export {
   takeSapStartValue,
   takeSapCarryOver
 } from './sapStatementActions'
+export { swapRowTarget } from './rowSwapActions'

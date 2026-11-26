@@ -24,10 +24,17 @@ import { matchesAllWords, queryWords } from '@renderer/ui/Combobox/matchWords'
  */
 
 export type PickerItem =
-  | { kind: 'project'; key: string; project: Project }
+  | { kind: 'project'; key: string; project: Project; current?: boolean }
   | { kind: 'heading'; key: string; project: Project }
   /** `alone`: shown without its heading (Recent), so the project name goes with it. */
-  | { kind: 'sub'; key: string; project: Project; sub: SubPosition; alone: boolean }
+  | {
+      kind: 'sub'
+      key: string
+      project: Project
+      sub: SubPosition
+      alone: boolean
+      current?: boolean
+    }
 
 export interface ProjectGroupsInput {
   projects: Project[]
@@ -42,6 +49,8 @@ export interface ProjectGroupsInput {
   searchArchived?: boolean
   /** Leave out the "Pinned" group (pinned projects then appear in their category). */
   hidePinned?: boolean
+  /** The target chosen now: a "Now" group on top (empty query only), hidden elsewhere. */
+  currentKey?: string
   /** Language of the group names (default English). */
   language?: Language
 }
@@ -53,6 +62,7 @@ export function buildProjectGroups(input: ProjectGroupsInput): ComboboxGroup<Pic
   const words = queryWords(input.query)
   const lang = input.language ?? 'en'
   const excluded = new Set(input.excludeIds ?? [])
+  if (input.currentKey) excluded.add(input.currentKey)
   const archivedOk = input.includeArchived || (input.searchArchived && words.length > 0)
   const candidates = input.projects.filter((p) => p.status === 'active' || archivedOk)
   const byId = new Map(candidates.map((p) => [p.id, p]))
@@ -83,6 +93,8 @@ export function buildProjectGroups(input: ProjectGroupsInput): ComboboxGroup<Pic
   }
 
   const groups: ComboboxGroup<PickerItem>[] = []
+  const now = words.length === 0 && input.currentKey ? currentItem(input) : null
+  if (now) groups.push({ key: 'now', label: translate(lang, 'ui.projects.now'), items: [now] })
   if (!input.hidePinned) {
     const pinned = candidates.filter((p) => p.pinned).sort(byName)
     groups.push({
@@ -127,4 +139,16 @@ export function buildProjectGroups(input: ProjectGroupsInput): ComboboxGroup<Pic
     items: [...candidates].sort(byName).flatMap((p) => itemsOf(p, 'other'))
   })
   return groups.filter((g) => g.items.length > 0)
+}
+
+/** The "Now" item: the current target, also when archived (the row exists). */
+function currentItem(input: ProjectGroupsInput): PickerItem | null {
+  const key = input.currentKey ?? ''
+  const { projectId, subPositionId } = splitTargetKey(key)
+  const project = input.projects.find((p) => p.id === projectId)
+  if (!project) return null
+  if (!subPositionId) return { kind: 'project', key: `now:${key}`, project, current: true }
+  const sub = project.subPositions?.find((s) => s.id === subPositionId)
+  if (!sub) return null
+  return { kind: 'sub', key: `now:${key}`, project, sub, alone: true, current: true }
 }

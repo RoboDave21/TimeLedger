@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import type { PickerItem } from './projectGroups'
 import {
@@ -17,6 +17,14 @@ export interface ProjectPickerProps extends ProjectPickerOptions {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   placement?: Placement
+  /** Popover width in px (default 340). */
+  width?: number
+  /** A quiet line above the search field. */
+  header?: ReactNode
+  /** A quiet note below the list (read out when it changes). */
+  footerNote?: ReactNode
+  /** Told which target key is highlighted (null: none), e.g. for the footer note. */
+  onActiveChange?: (key: string | null) => void
 }
 
 /**
@@ -28,6 +36,10 @@ export function ProjectPicker({
   open,
   onOpenChange,
   placement,
+  width,
+  header,
+  footerNote,
+  onActiveChange,
   ...opts
 }: ProjectPickerProps) {
   const model = useProjectPickerModel(opts)
@@ -38,6 +50,10 @@ export function ProjectPicker({
       open={open}
       onOpenChange={onOpenChange}
       placement={placement}
+      width={width}
+      header={header}
+      footerNote={footerNote}
+      onActiveChange={onActiveChange && ((item) => onActiveChange(item?.key ?? null))}
       trigger={
         trigger ??
         ((p) => (

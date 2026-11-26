@@ -147,7 +147,9 @@
 }
 
 .flash,
-.flashWeek .cell.weekCol {
+.flashWeek .cell.weekCol,
+.flashRow,
+.flashRow .label {
   animation: flash 1.6s var(--ease-standard);
 }
 

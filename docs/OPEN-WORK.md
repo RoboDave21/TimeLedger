@@ -285,7 +285,7 @@ Problems found:
 - The PDF is not imported (no hours); maybe later to fill document numbers of months
   without a file.
 
-### 8. Change round 2026-11-26 (nine wishes; one sub-chat per package, in this order)
+### 8. Change round 2026-11-26 - all built (P1-P7), not released yet; the owner to try it
 
 - **P1** (done 2026-11-26): removed the day panel's "Copy times from previous working day";
   Insights "Hours over time" target line always on top of the bars; every screen keeps
@@ -313,7 +313,7 @@ Problems found:
   "Größte Projekte"** and give the "Alle Projekte" table an hours bar in the project
   colour; "Nach Kategorie" and "Wochentage" share the width. The sketch shows this.
 - **P5** (done 2026-11-26) build the colours (sketch part 1); **P6** (done 2026-11-26) build the Insights page (part 2).
-- **P7** new wish: **swap the project of a row** in the week grid, hours stay (sketch
+- **P7** (done 2026-11-26) new wish: **swap the project of a row** in the week grid, hours stay (sketch
   part 3: click the project name / F2 / row menu "Projekt tauschen…", same project
   search, a line what moves, toast with undo, ask only when booked in SAP, merge when
   the target already has a row, split weeks this month's days only). Owner chose

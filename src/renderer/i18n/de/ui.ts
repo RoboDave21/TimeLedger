@@ -37,6 +37,7 @@ export const ui: Messages['ui'] = {
   projects: {
     pinned: 'Angeheftet',
     recent: 'Zuletzt verwendet',
+    now: 'Jetzt',
     noCategory: 'Ohne Kategorie',
     search: 'Name oder Empfänger suchen...',
     noMatch: 'Kein passendes Projekt',

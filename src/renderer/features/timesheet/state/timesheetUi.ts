@@ -2,12 +2,15 @@
  * UI state of the timesheet that is not data, kept for the session only:
  * which weeks are expanded per month, project rows added to a week (until
  * they get hours), the day open in the day panel and the day briefly
- * highlighted after a jump, and a whole-day absence waiting for "delete
- * times" in the day panel. Components subscribe to their own slice so a
+ * highlighted after a jump, a whole-day absence waiting for "delete
+ * times" in the day panel, and the "Change project" search of a row (which
+ * row, the row that flashes after a change, where a new row goes). Components subscribe to their own slice so a
  * change in one week does not re-render the others.
  */
 import { create } from 'zustand'
 import type { AbsenceType, IsoDate } from '@shared/types'
+import type { CellPos } from '../logic/gridNav'
+import type { RowPlace } from '../logic/weekRows'
 
 /** Section of the day panel that should get the focus when it opens. */
 export type PanelFocus = 'times' | 'none'
@@ -32,6 +35,15 @@ interface TimesheetUiState {
    * and "Cancel" (state/dayChoice.ts). Cleared when the panel shows another day.
    */
   pendingAbsence: { date: IsoDate; type: AbsenceType } | null
+  /**
+   * The row whose "Change project" search is open (segment start + row id);
+   * `cell` is the cell F2 was pressed in (the focus goes back there).
+   */
+  rowSwap: { start: IsoDate; id: string; cell?: CellPos } | null
+  /** A row that flashes briefly (after its project was changed); `token` restarts it. */
+  rowFlash: { start: IsoDate; id: string; token: number } | null
+  /** Segment start -> a new row that goes right below another one (logic/weekRows.ts). */
+  rowPlace: Record<IsoDate, RowPlace>
 }
 
 export const useTimesheetUi = create<TimesheetUiState>()(() => ({
@@ -40,7 +52,10 @@ export const useTimesheetUi = create<TimesheetUiState>()(() => ({
   panelDate: null,
   panelFocus: 'none',
   flash: null,
-  pendingAbsence: null
+  pendingAbsence: null,
+  rowSwap: null,
+  rowFlash: null,
+  rowPlace: {}
 }))
 
 /** Shared empty list so selectors return a stable value. */
@@ -103,4 +118,36 @@ export function flashDay(date: IsoDate, wholeWeek = false): void {
   useTimesheetUi.setState((s) => ({
     flash: { date, token: (s.flash?.token ?? 0) + 1, ...(wholeWeek ? { wholeWeek } : {}) }
   }))
+}
+
+export function openRowSwap(start: IsoDate, id: string, cell?: CellPos): void {
+  useTimesheetUi.setState({ rowSwap: { start, id, ...(cell ? { cell } : {}) } })
+}
+
+export function closeRowSwap(): void {
+  useTimesheetUi.setState({ rowSwap: null })
+}
+
+/**
+ * A row's project changes (call it before the data change): the row flashes,
+ * the old id leaves the added rows - an empty row (`empty`: nothing moved)
+ * becomes the new one there - and a new row goes right below the old one if
+ * that one stays (a split week). Rows with hours need no entry; undo then
+ * brings the old row back at the same place (logic/weekRows.ts).
+ */
+export function rowSwapped(start: IsoDate, from: string, to: string, empty: boolean): void {
+  const token = (useTimesheetUi.getState().rowFlash?.token ?? 0) + 1
+  // The flash ends (a row shown again later must not flash again).
+  window.setTimeout(() => {
+    if (useTimesheetUi.getState().rowFlash?.token === token)
+      useTimesheetUi.setState({ rowFlash: null })
+  }, 2000)
+  useTimesheetUi.setState((s) => {
+    const added = (s.added[start] ?? NO_IDS).filter((id) => id !== from && id !== to)
+    return {
+      added: { ...s.added, [start]: empty ? [...added, to] : added },
+      rowFlash: { start, id: to, token },
+      rowPlace: { ...s.rowPlace, [start]: { id: to, after: from } }
+    }
+  })
 }

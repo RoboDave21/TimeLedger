@@ -96,6 +96,28 @@ export const timesheet = {
     badge: '{hours} over',
     tip: 'More hours assigned than worked'
   },
+  swap: {
+    menu: 'Change project...',
+    nameLabel: 'Change the project of this row: {name}',
+    tip: 'Change project',
+    title: 'Change project',
+    subtitle: 'the hours stay as they are',
+    inWeek: 'already in this week',
+    moves: 'Moves {hours}: {what} in {week}.',
+    and: '{a} and {b}',
+    wholeWeek: 'Whole week',
+    merge: 'Adds the hours to {to}: {moved} + {existing} = {sum}.',
+    rowGoes: 'The row {from} goes.',
+    notes: 'Notes go with them.',
+    stays: 'The days in {month} ({range}) stay with {from} - they count there.',
+    empty: 'This row has no hours here yet - it just gets the new project.',
+    bookedTitle: 'Change hours already booked?',
+    bookedMessage:
+      '{booked} of {from} in {week} are already booked in SAP. After the change the week shows "Changed after booking" - then rebook in SAP: {from} −{booked}, {to} +{booked}.',
+    bookedConfirm: 'Change anyway',
+    done: '{from} → {to} · {hours} moved',
+    undo: 'Undo'
+  },
   row: {
     actions: 'Row actions',
     actionsLabel: '{name} actions',
