@@ -119,10 +119,10 @@ button.cells:focus-visible {
 
 .actions {
   display: flex;
+  flex-shrink: 0;
   justify-content: flex-end;
   align-items: center;
   gap: var(--space-1);
-  min-width: 0;
   margin-left: auto;
 }
 
@@ -198,23 +198,47 @@ button.cells:focus-visible {
   text-align: right;
 }
 
-/* Changed after booking: the one week-level booking state that is shown (amber). */
-.changed {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-warning-fg);
+/*
+ * The booked state (BookingState.tsx). Line: in the bar cell, after the
+ * alarms. When the line is too full (useFit.ts sets data-fit): 1. only its
+ * icon, 2. without "this week". Header: 1. without the addition after "·",
+ * 2. only the icon, 3. without "this week". "too much" and "2 days vacation"
+ * are never shortened.
+ */
+.barCell:is([data-fit='1'], [data-fit='2']) [data-part='word'],
+.headerMain:is([data-fit='1'], [data-fit='2'], [data-fit='3']) [data-part='more'],
+.headerMain:is([data-fit='2'], [data-fit='3']) [data-part='word'] {
+  display: none;
 }
 
-.changedText {
-  font-size: var(--text-sm);
-  white-space: nowrap;
+.barCell[data-fit='2'] .thisWeek,
+.headerMain[data-fit='3'] .thisWeek {
+  display: none;
+}
+
+/* The icon after the range: only in a narrow week list (below). */
+.range .rangeState {
+  display: none;
+  margin-left: var(--space-1-5);
+  vertical-align: -2px;
 }
 
 /* Narrow weeks drop "this week" first (the accent border still marks the week). */
 @container ts-weeks (max-width: 720px) {
   .thisWeek {
+    display: none;
+  }
+
+  /*
+   * With the day panel open the line shows only the state's icon, right
+   * after the range (that column has a little room left); the bar cell stays
+   * as it is without the label.
+   */
+  .range .rangeState {
+    display: inline-flex;
+  }
+
+  .barCell .lineState {
     display: none;
   }
 }

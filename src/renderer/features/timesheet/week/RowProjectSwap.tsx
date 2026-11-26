@@ -35,7 +35,7 @@ export interface RowProjectSwapProps {
   /** "Plant Alpha · Design" (accessible name, tooltip). */
   name: string
   /** Name and receiver, for the tooltip. */
-  title: string
+  title: ReactNode
   /** The week's rows: marked "already in this week" (picking one merges). */
   rowIds: readonly string[]
   /** The visible label: colour dot, name, receiver. */
@@ -106,8 +106,7 @@ export function RowProjectSwap(p: RowProjectSwapProps) {
           content={
             <>
               {p.title}
-              <br />
-              {t('timesheet.swap.tip')}
+              <div className={styles.tipAction}>{t('timesheet.swap.tip')}</div>
             </>
           }
           shortcut="F2"

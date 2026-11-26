@@ -136,9 +136,9 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 | Tone | Means | Typical use |
 | ---- | ----- | ----------- |
 | `accent` | selected, primary | active nav item, selected row, primary button |
-| `warning` (amber) | needs attention | changed after booking in SAP, broken clock times (never for hours not on a project) |
+| `warning` (amber) | needs attention | changed after booking in SAP (the week's "Geändert", a cell's amber dot), broken clock times (never for hours not on a project) |
 | `danger` (red) | over-assigned, invalid, destructive, negative overtime | filled badge: more assigned than worked (only use of the fill); text: input error, minus overtime; Delete |
-| `success` (green) | complete, booked, positive balance | booked in SAP, +flextime, plus overtime (text colour) |
+| `success` (green) | complete, booked, positive balance | booked in SAP (the week's "✓ Gebucht" - a word with an icon, no box; cells get no mark while they match), +flextime, plus overtime (text colour) |
 | `info` (blue) | vacation | vacation days and balance (the vacation kind's colour, see below) |
 | `flextime` (violet) | flextime / time off in lieu | flextime balance; the colour of the flextime kinds (see below) |
 | `holiday` (quiet neutral) | holidays and weekends | calendar cells (backgrounds via `--color-holiday-bg`) |

@@ -99,7 +99,14 @@
  *  - then the day columns shrink: first to 68 px while the
  *    label column keeps 196 px, then the label column gives up room down to
  *    144 px, then the days shrink down to 52 px ("12.34" still fits).
- * The Total column keeps its fixed width. Only below that minimum (day panel
+ * The label column is worked out as if Whole week were a day and Total had
+ * 76 px. Then "Whole week" and "Total" always get the same width (owner's
+ * decision 7A, 2026-11-26): as wide as a day would be, at least 76 px and at
+ * most 96 px (--ts-pair-w; at 96 px "Ganze Woche" and the "0.5 over" badge
+ * fit on one line); the day columns get what is left. Only where the days
+ * are down to 52 px (day panel open on a small window) the two follow them
+ * down to 64 px - so the list needs no more room than before (the old
+ * minimum: a 52 px Whole week and a 76 px Total). Only below that minimum (day panel
  * open on a small window) the list scrolls sideways; the label column stays in
  * place (sticky, WeekGrid.module.css) and the day open in the panel is
  * scrolled into view (TimesheetView.tsx).
@@ -115,6 +122,8 @@
   --ts-day-comfort: 68px;
   --ts-day-floor: 52px;
   --ts-total-w: 76px;
+  --ts-pair-max: 96px;
+  --ts-pair-floor: calc((var(--ts-total-w) + var(--ts-day-floor)) / 2);
   /* The two side borders of a week card: the grid inside is that much narrower. */
   --ts-card-chrome: 2px;
 }
@@ -145,8 +154,8 @@
   min-width: max(
     var(--ts-line-min),
     calc(
-      var(--ts-label-floor) + (var(--ts-day-count, 5) + 1) * var(--ts-day-floor) +
-        var(--ts-total-w) + var(--ts-reserve, 0px) + var(--ts-card-chrome)
+      var(--ts-label-floor) + var(--ts-day-count, 5) * var(--ts-day-floor) + 2 *
+        var(--ts-pair-floor) + var(--ts-reserve, 0px) + var(--ts-card-chrome)
     )
   );
 }
@@ -164,9 +173,18 @@
     calc(var(--ts-room) - var(--ts-cols-n) * var(--ts-day-full)),
     var(--ts-label-max)
   );
+  /* What the days, Whole week and Total share. */
+  --ts-rest: calc(var(--ts-room) + var(--ts-total-w) - var(--ts-label-w));
+  --ts-pair-w: max(
+    var(--ts-pair-floor),
+    min(
+      clamp(var(--ts-total-w), calc(var(--ts-rest) / (var(--ts-cols-n) + 1)), var(--ts-pair-max)),
+      calc((var(--ts-rest) - var(--ts-day-count, 5) * var(--ts-day-floor)) / 2)
+    )
+  );
   --ts-day-w: max(
     var(--ts-day-floor),
-    calc((var(--ts-room) - var(--ts-label-w)) / var(--ts-cols-n))
+    calc((var(--ts-rest) - 2 * var(--ts-pair-w)) / var(--ts-day-count, 5))
   );
 }
 

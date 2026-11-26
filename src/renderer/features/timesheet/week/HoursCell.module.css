@@ -88,7 +88,10 @@
   margin-right: var(--space-1);
 }
 
-/* Small corner markers: note (top right), booked in SAP (bottom left). */
+/*
+ * Small corner markers: note (top right), booked state (bottom left; only
+ * where the cell differs from its week's label - cellBooking.tsx).
+ */
 .noteMark {
   position: absolute;
   top: 0;
@@ -105,15 +108,18 @@
   position: absolute;
   bottom: 4px;
   left: 4px;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: var(--radius-full);
-  background: var(--color-success-solid);
-  opacity: 0.7;
   pointer-events: none;
 }
 
+/* Changed after booking: a filled amber dot. */
 .bookedChanged {
   background: var(--color-warning-solid);
-  opacity: 1;
+}
+
+/* Not booked yet inside a booked week: an empty ring. */
+.bookedOpen {
+  border: 1.4px solid var(--color-text-subtle);
 }

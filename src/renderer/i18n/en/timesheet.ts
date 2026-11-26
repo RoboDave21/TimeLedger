@@ -90,7 +90,25 @@ export const timesheet = {
   },
   booking: {
     changed: 'Changed after booking - book again',
-    changedShort: 'Changed after booking'
+    changedShort: 'Changed after booking',
+    booked: 'Booked',
+    bookedLong: 'Booked in SAP',
+    partial: 'Partly booked',
+    changedWord: 'Changed',
+    openMore: '· {hours} h not yet',
+    changedMore: '· rebook in SAP',
+    speak: '· anything you change, you rebook in SAP',
+    tipBooked: '{hours} h booked in SAP',
+    tipPartial: '{booked} h booked, {open} h not yet',
+    tipChanged: 'Changed after booking - rebook in SAP',
+    tipChangedLine: '{day} {name}: booked {booked} h → now {now} h',
+    tipOpenLine: '{day} {name}: {hours} h',
+    tipMore: '… and {count} more',
+    cellOpen: 'Not booked in SAP yet',
+    edited: 'Booked hours changed: {name}, {day} – {from} → {to} h',
+    undo: 'Undo',
+    changedWeeks: 'changed after booking - book again',
+    openWeek: 'Open {week}'
   },
   over: {
     badge: '{hours} over',
@@ -126,7 +144,8 @@ export const timesheet = {
     clearRow: 'Clear row',
     dayCell: '{name}, {day}, hours',
     weekCell: '{name}, whole week, hours',
-    total: '{name}, total of the week'
+    total: '{name}, total of the week',
+    subUnnamed: 'Sub-position without a name yet'
   },
   cell: {
     fillRest: 'Fill the rest',

@@ -11,6 +11,7 @@
  */
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { segmentBookingStatusOf, type DayBookingStatus } from '@shared/booking'
 import { addDays, otherSegmentOf, type WeekSegment } from '@shared/calendar'
 import { computeDay, type DayComputed } from '@shared/rules'
 import type { WeekCover } from '@shared/stats'
@@ -24,6 +25,7 @@ import {
   useSettings,
   useToday
 } from '@renderer/data'
+import { weekBookingDetails, type WeekBookingDetails } from '../logic/weekBooking'
 import { partCover, partRestHc, restCapsHc, shownCover } from '../logic/splitWeek'
 import { hasExtraWeekend, visibleDays } from '../logic/visibleDays'
 import { weekRowIds } from '../logic/weekRows'
@@ -59,6 +61,10 @@ export interface WeekModel {
   saturdayHasData: boolean
   sundayHasData: boolean
   summary: WeekSummary
+  /** What lies behind the segment's booked state (summary.booking): hours, open and changed cells. */
+  booking: WeekBookingDetails
+  /** Booked state of the other part of a split week ('none' when not split). */
+  otherBooking: DayBookingStatus
   weekAllocations: Allocation[]
   /** Project rows, sorted (most hours first, then added rows). */
   rowIds: string[]
@@ -99,6 +105,16 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
       weekAllocations,
       booked
     )
+    const booking = weekBookingDetails(start, segment.dates, segEntries, weekAllocations, booked)
+    const otherBooking = other
+      ? segmentBookingStatusOf(
+          other.range.from,
+          other.dates,
+          other.dates.map((d) => entries[dates.indexOf(d)]),
+          otherAllocations,
+          booked
+        )
+      : 'none'
     const otherRestHc = other ? partRestHc(other, days, entries, otherAllocations) : 0
     const cover = partCover(segment, days, weekAllocations)
     const parts = [{ part: segment, cover }]
@@ -124,6 +140,8 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
       saturdayHasData: days[5].hasData && inSegment(days[5].date),
       sundayHasData: days[6].hasData && inSegment(days[6].date),
       summary,
+      booking,
+      otherBooking,
       weekAllocations,
       // Rows: projects with hours on any shown day (the other month's too).
       rowIds: weekRowIds(visibleEntries, added, projectsById, weekAllocations),

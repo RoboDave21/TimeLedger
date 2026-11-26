@@ -159,7 +159,7 @@ export function MonthPanel({ model }: MonthPanelProps) {
 
       <MonthBookingFooter
         summary={summary}
-        changed={model.changedAfterBooking}
+        changedWeeks={model.changedWeeks}
         from={from}
         monthLabel={monthLabel}
       />

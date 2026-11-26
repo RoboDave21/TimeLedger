@@ -2,7 +2,10 @@
  * A collapsed week: one line with chevron, "Week 40", the working-day range,
  * "this week" for the current week, a split bar of the worked hours by
  * project (with the filled over-assignment badge when more is on projects
- * than worked, and the amber mark when the week changed after booking), then
+ * than worked), the week's booked state in SAP ("✓ Booked", "◐ Partly
+ * booked", amber "Changed"; BookingState - shortened to its icon, then
+ * without "this week" when the line is too full: useFit; with the day panel
+ * open only the icon right after the range), then
  * the figures as plain numbers (worked, overtime, share on projects; names
  * in tooltips). A week with single whole vacation days (also planned ones in
  * a week still without times) adds a small blue badge ("2 days vacation"). A
@@ -12,6 +15,7 @@
  * over-assigned); a week without times says so in one quiet text instead.
  * The whole line is a button that expands it.
  */
+import { useRef } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
@@ -19,11 +23,12 @@ import { cx, SplitBar } from '@renderer/ui'
 import { offKindTone } from '../logic/kindTones'
 import { segmentRangeLabel, weekTitle } from '../logic/weekLabel'
 import type { WeekSummary } from '../logic/weekSummary'
-import { ChangedMark } from './ChangedMark'
+import { BookingState, bookingWord } from './BookingState'
 import { KindBadge } from './DayKindBadges'
 import { toneClass } from './kindTone'
 import { OverBadge } from './OverBadge'
 import type { WeekModel } from './useWeekModel'
+import { useFit, tooFull } from './useFit'
 import { WeekFigures } from './WeekFigures'
 import styles from './WeekLine.module.css'
 
@@ -71,7 +76,12 @@ export function WeekLine({ model, colors, current, onToggle }: WeekLineProps) {
         share: fmt.percent(summary.sharePct ?? 0)
       })
     : t('timesheet.week.lineLabel', { week: title, range })
-  const label = spoken ? `${base}, ${spoken}` : base
+  const state = bookingWord(t, summary.booking)
+  const label = [base, spoken, state].filter(Boolean).join(', ')
+  const barCell = useRef<HTMLSpanElement>(null)
+  // 1. the state's word becomes its icon, 2. "this week" goes.
+  useFit(barCell, 2, (el) => tooFull(el, `.${styles.bar}, .${styles.band}`))
+  const stateProps = { status: summary.booking, details: model.booking, start } as const
   return (
     <div className={styles.line} data-week={start}>
       <button
@@ -83,8 +93,11 @@ export function WeekLine({ model, colors, current, onToggle }: WeekLineProps) {
       >
         <ChevronRight size={16} className={styles.chevron} aria-hidden />
         <span className={styles.title}>{title}</span>
-        <span className={styles.range}>{range}</span>
-        <span className={styles.barCell}>
+        <span className={styles.range}>
+          {range}
+          <BookingState {...stateProps} form="icon" className={styles.rangeState} />
+        </span>
+        <span ref={barCell} className={styles.barCell}>
           {current && <span className={styles.thisWeek}>{t('timesheet.week.thisWeek')}</span>}
           {hasHours && !off && (
             <SplitBar
@@ -105,7 +118,7 @@ export function WeekLine({ model, colors, current, onToggle }: WeekLineProps) {
             </span>
           )}
           {summary.overAssignedHc > 0 && <OverBadge hc={summary.overAssignedHc} />}
-          <ChangedMark status={summary.booking} />
+          <BookingState {...stateProps} form="line" className={styles.lineState} />
         </span>
         {hasHours ? (
           <WeekFigures summary={summary} />

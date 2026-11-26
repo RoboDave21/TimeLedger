@@ -22,6 +22,11 @@
   cursor: pointer;
 }
 
+/* Room for the chevron at the right end (the receiver moves left a little). */
+.pick:is(:hover, :focus-visible, [aria-expanded='true']) {
+  padding-right: 20px;
+}
+
 .pick:hover,
 .pick:focus-visible {
   border-color: var(--color-border-strong);
@@ -51,4 +56,9 @@
 .pick:focus-visible .chevron,
 .pick[aria-expanded='true'] .chevron {
   visibility: visible;
+}
+
+/* "Change project" below the name in the tooltip. */
+.tipAction {
+  margin-top: var(--space-1);
 }

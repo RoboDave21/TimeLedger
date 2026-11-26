@@ -642,3 +642,38 @@ a target with a row is merged (11A).
   a group of the shared picker (`currentKey`), shown only while nothing is typed.
 - Picking an archived project restores it first (separate undo step, as in Add
   project); Undo of the swap leaves it active.
+
+## 2026-11-26 - Booked state per week, row labels, Whole week = Total (sketch 1A-7A)
+
+Owner: the green dots in every booked cell are restless, and the week itself does not
+say it is booked; a sub-position named by its number showed the number twice and a
+narrow column lost the receiver; Whole week and Total had different widths on a large
+screen. Decided in the sketch `docs/design/booked-and-row-labels/` (1A-7A, 5A with the
+whole receiver grey).
+
+**Details decided while building:**
+- The week's word sits in the bar cell after the alarms (not in a separate grid
+  column): the bar takes the rest, so the words still end at the same right edge in
+  every line, and the line's grid (and `--ts-line-min`) stays as it was.
+- Shortening is measured (`useFit.ts`: after every render and on size changes,
+  `data-fit` steps in CSS), because what fits depends on which additions a week has;
+  a pure container query could not know that.
+- The "speaking" header uses one text for booked and partly booked weeks ("· was du
+  änderst, buchst du in SAP um") - a longer text for partly booked weeks was dropped
+  by the fit rule at 1280 px most of the time. When the header is too full the
+  addition drops first (the sketch's rule), the green tint stays.
+- The toast after changing booked hours comes only when a booked cell first moves
+  away from its booked hours and the week does not say "Geändert" yet
+  (`isFirstBookedEdit`); typing on, or more changes in an amber week, stay quiet.
+  Raising a booked cell (5 h booked, now 6 h) makes the week "Teilweise gebucht" by
+  the shared rules (the extra hour can be booked on top) - the cell still gets the
+  amber dot ("Gebucht 5 h, jetzt 6 h"), because it differs from what was booked.
+- A cell's ring needs its own segment to have bookings (a day of the neighbouring
+  month uses that month's segment).
+- A project without a name but with a sub-position shows its full receiver once, in
+  the name's place (as before), plus the sub-position's name when it says more.
+- Whole week = Total = clamp(76, day, 96) px - except where the days are already at
+  their 52 px floor (day panel open on a small window): there the pair follows down
+  to 64 px, so the week list needs exactly the room it needed before (52 + 76 =
+  2 x 64) and scrolls sideways no more than before.
+- `ChangedMark.tsx` was replaced by `BookingState.tsx`.

@@ -92,7 +92,25 @@ export const timesheet: Messages['timesheet'] = {
   },
   booking: {
     changed: 'Nach dem Buchen geändert - neu buchen',
-    changedShort: 'Nach dem Buchen geändert'
+    changedShort: 'Nach dem Buchen geändert',
+    booked: 'Gebucht',
+    bookedLong: 'In SAP gebucht',
+    partial: 'Teilweise gebucht',
+    changedWord: 'Geändert',
+    openMore: '· {hours} h noch nicht',
+    changedMore: '· in SAP umbuchen',
+    speak: '· was du änderst, buchst du in SAP um',
+    tipBooked: '{hours} h in SAP gebucht',
+    tipPartial: '{booked} h gebucht, {open} h noch nicht',
+    tipChanged: 'Nach dem Buchen geändert - in SAP umbuchen',
+    tipChangedLine: '{day} {name}: gebucht {booked} h → jetzt {now} h',
+    tipOpenLine: '{day} {name}: {hours} h',
+    tipMore: '… und {count} weitere',
+    cellOpen: 'Noch nicht in SAP gebucht',
+    edited: 'Gebuchte Stunden geändert: {name}, {day} – {from} → {to} h',
+    undo: 'Rückgängig',
+    changedWeeks: 'nach dem Buchen geändert - neu buchen',
+    openWeek: '{week} aufklappen'
   },
   over: {
     badge: '{hours} zu viel',
@@ -128,7 +146,8 @@ export const timesheet: Messages['timesheet'] = {
     clearRow: 'Zeile leeren',
     dayCell: '{name}, {day}, Stunden',
     weekCell: '{name}, ganze Woche, Stunden',
-    total: '{name}, Summe der Woche'
+    total: '{name}, Summe der Woche',
+    subUnnamed: 'Unterposition noch ohne Namen'
   },
   cell: {
     fillRest: 'Rest auffüllen',

@@ -164,7 +164,7 @@ project itself keep their own line with the project number.
   `addBookingRecord` / `takeBackBookingRecords` / `setBookingDocumentNo`
   (`@renderer/data`). The optional `documentNo` (SAP document number, Belegnummer)
   is also written by the SAP bookings import from the file names; the Timesheet's
-  booked dot names it in its tooltip ("Gebucht 4 h · Beleg 123456789",
+  booked cells name it in their tooltip (and so does the week's "Gebucht" label) ("Gebucht 4 h · Beleg 123456789",
   `bookedDocumentNos` in `@shared/booking`). A correcting record
   is an ordinary record whose items are all negative (`isCorrectionRecord`); it names
   the records it corrects (`corrects`).

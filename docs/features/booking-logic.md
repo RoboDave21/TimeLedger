@@ -68,6 +68,9 @@ Status compared with the current allocations (`compareBooked`), for a day
 covers a week segment: its days' allocations plus its week-level hours. Only parts
 with hours or bookings count: `changed` if any part changed after booking, `booked`
 if all match, `partial` if some are booked, else `none` (`combineBookingStatuses`).
+The Timesheet shows it per week as a quiet word ("Gebucht", "Teilweise gebucht",
+"Geändert"); the hours and cells behind it (booked, open, changed) are listed by
+`features/timesheet/logic/weekBooking.ts` (`docs/features/timesheet.md`, "Booked in SAP").
 
 ## Aggregation (`aggregate.ts`)
 

@@ -1,0 +1,62 @@
+/*
+ * The booked state of a week (BookingState.tsx): text with an icon, no box.
+ * Green means booked, amber changed after booking - as everywhere in the app.
+ */
+.state {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.state svg {
+  display: block;
+  flex: none;
+}
+
+.booked {
+  color: var(--color-success-fg);
+}
+
+.partial {
+  color: var(--color-text-muted);
+}
+
+.partial svg {
+  color: var(--color-success-fg);
+}
+
+.changed {
+  color: var(--color-warning-fg);
+}
+
+/* The addition after "·" (header only). */
+.more {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+.changed .more {
+  color: var(--color-warning-fg);
+}
+
+/*
+ * Header form: the padding of the "speaking" tint is always there (pulled
+ * back by the negative margin), so the text does not move when it appears.
+ */
+.header {
+  margin-left: -5px;
+  padding: 1px 7px 1px 5px;
+  border-radius: var(--radius-sm);
+}
+
+.speak {
+  background: var(--color-success-bg);
+}
+
+.speak .more {
+  color: var(--color-success-fg);
+}

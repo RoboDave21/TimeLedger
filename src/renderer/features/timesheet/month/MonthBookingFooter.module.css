@@ -31,6 +31,28 @@
   margin-top: 1px;
 }
 
+/* A week named in the changed line: opens it. */
+.weekLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.weekLink:hover {
+  text-decoration-style: solid;
+}
+
+.weekLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
 /* Lets the tooltip show on the disabled button (the wrapper gets the hover). */
 .tipWrap {
   display: inline-flex;

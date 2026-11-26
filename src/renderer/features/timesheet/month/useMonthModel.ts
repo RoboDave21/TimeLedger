@@ -56,8 +56,8 @@ export interface MonthModel {
    * neighbouring month shown in a split week included (narrow extra columns).
    */
   weekendData: boolean
-  /** Some week segment of the month was changed after booking in SAP (amber mark). */
-  changedAfterBooking: boolean
+  /** Starts of the shown week segments changed after booking in SAP (amber label). */
+  changedWeeks: IsoDate[]
   /** Work outside the frame time that was not credited, per day (empty: nothing cut). */
   uncredited: UncreditedSummary
   /** Days that keep SAP's value where it differs from the rules (empty: none). */
@@ -114,10 +114,12 @@ export function useMonthModel(year: number, month: number): MonthModel {
         fullyBooked: s.booking === 'booked'
       }))
     const weekendData = weeksComputed.some((d) => d.isWeekend && d.hasData)
-    const changedAfterBooking = list.some((s) => s.booking === 'changed')
+    const changedWeeks = list
+      .filter((s) => s.booking === 'changed' && shownStarts.has(s.segment.range.from))
+      .map((s) => s.segment.range.from)
     const uncredited = collectUncredited(computed, (d) => entryOf(days, d)?.intervals ?? [])
     const sapDiffs = collectSapDifferences(computed, (d) => entryOf(days, d), ctx)
-    return { summary, weekStates, weekendData, shown, changedAfterBooking, uncredited, sapDiffs }
+    return { summary, weekStates, weekendData, shown, changedWeeks, uncredited, sapDiffs }
   }, [computed, weeksComputed, days, weekDoc, booked, segments, showWeekends, ctx])
   const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
 
@@ -130,7 +132,7 @@ export function useMonthModel(year: number, month: number): MonthModel {
     colors,
     weekStates: figures.weekStates,
     weekendData: figures.weekendData,
-    changedAfterBooking: figures.changedAfterBooking,
+    changedWeeks: figures.changedWeeks,
     uncredited: figures.uncredited,
     sapDiffs: figures.sapDiffs
   }

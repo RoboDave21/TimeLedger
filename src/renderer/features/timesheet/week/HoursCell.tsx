@@ -9,15 +9,18 @@
  * can be discovered. See docs/features/timesheet.md.
  */
 import { memo, useRef, useState, type KeyboardEvent } from 'react'
+import type { DayBookingStatus } from '@shared/booking'
 import type { Hc, IsoDate } from '@shared/types'
 import { fillRemaining, fillWeekRemaining, setAllocation } from '@renderer/data'
-import { useFormat, useT, type Format, type Translate } from '@renderer/i18n'
-import { HoursInput, toast, Tooltip, cx } from '@renderer/ui'
+import { useFormat, useT } from '@renderer/i18n'
+import { HoursInput, toast, Tooltip } from '@renderer/ui'
 import { cellKey, weekColumnKey, type GridMove } from '../logic/gridNav'
+import { cellBookingMark, isFirstBookedEdit } from '../logic/weekBooking'
 import { moveFocus } from '../state/gridFocus'
 import { openRowSwap } from '../state/timesheetUi'
 import { setWeekHours } from '../state/weekEdits'
 import { useTimesheetMenu } from '../state/TimesheetMenuProvider'
+import { bookedText, CellBookingDot, toastBookedEdit } from './cellBooking'
 import { CellNotePopover } from './CellNotePopover'
 import { RestHint } from './RestHint'
 import styles from './HoursCell.module.css'
@@ -35,6 +38,10 @@ export interface HoursCellProps {
   bookedHc: Hc
   /** SAP document number(s) of that booking ('' or omitted = none known). */
   bookedDocs?: string
+  /** Booked state of the week segment the cell belongs to (its mark, the toast). */
+  weekState: DayBookingStatus
+  /** "Plant Alpha · Design" (the toast after changing booked hours). */
+  rowName: string
   /** What "fill the rest" would add ("Rest 0.8" placeholder when the cell is empty). */
   remainingHc: Hc
   /** Day cell: the day has a rest, but the week segment has none (R explains why nothing happens). */
@@ -52,16 +59,6 @@ const NAV_KEYS: Record<string, GridMove> = { ArrowUp: 'up', ArrowDown: 'down' }
 /** Week-level hours may be larger than a day (7 x 24 h). */
 const MAX_WEEK_HC: Hc = 7 * 2400
 
-function bookedText(t: Translate, fmt: Format, bookedHc: Hc, hc: Hc, docs = ''): string | null {
-  if (bookedHc === 0) return null
-  const hours = (v: Hc) => fmt.hours(v, { trimZeros: true })
-  const text =
-    bookedHc === hc
-      ? t('timesheet.cell.booked', { hours: hours(bookedHc) })
-      : t('timesheet.cell.bookedChanged', { booked: hours(bookedHc), now: hours(hc) })
-  return docs ? `${text} · ${t('timesheet.cell.bookedDocument', { number: docs })}` : text
-}
-
 function HoursCellImpl(p: HoursCellProps) {
   const { date, weekStart, projectId, hc } = p
   const openMenu = useTimesheetMenu()
@@ -71,15 +68,22 @@ function HoursCellImpl(p: HoursCellProps) {
   const [noteOpen, setNoteOpen] = useState(false)
   const pos = { date: weekStart ? weekColumnKey(weekStart) : date, projectId }
 
+  const changedBooked = (v: Hc): void => {
+    if (isFirstBookedEdit(hc, v, p.bookedHc, p.weekState))
+      toastBookedEdit(p.rowName, weekStart ? null : date, hc, v)
+  }
   const set = (v: Hc): void => {
     if (weekStart) setWeekHours(weekStart, projectId, v)
     else setAllocation(date, projectId, v)
+    changedBooked(v)
   }
   const fill = (): void => {
-    if (weekStart) {
-      if (fillWeekRemaining(weekStart, projectId) === 0)
-        toast.info(t('timesheet.cell.nothingLeftWeek'))
-    } else if (fillRemaining(date, projectId) === 0) {
+    const added = weekStart
+      ? fillWeekRemaining(weekStart, projectId)
+      : fillRemaining(date, projectId)
+    if (added > 0) changedBooked(hc + added)
+    else if (weekStart) toast.info(t('timesheet.cell.nothingLeftWeek'))
+    else {
       toast.info(
         t(
           p.weekCovered
@@ -130,10 +134,10 @@ function HoursCellImpl(p: HoursCellProps) {
     }
   }
 
-  const tooltip = [p.note, bookedText(t, fmt, p.bookedHc, hc, p.bookedDocs)]
+  const mark = cellBookingMark(hc, p.bookedHc, p.weekState !== 'none')
+  const tooltip = [p.note, bookedText(t, fmt, p.bookedHc, hc, mark, p.bookedDocs)]
     .filter(Boolean)
     .join(' · ')
-  const bookedChanged = p.bookedHc > 0 && p.bookedHc !== hc
 
   return (
     <div role="gridcell" className={p.className}>
@@ -177,12 +181,7 @@ function HoursCellImpl(p: HoursCellProps) {
           />
           {p.remainingHc > 0 && hc === 0 && <RestHint hc={p.remainingHc} />}
           {p.note && <span className={styles.noteMark} aria-hidden />}
-          {p.bookedHc > 0 && (
-            <span
-              className={cx(styles.bookedMark, bookedChanged && styles.bookedChanged)}
-              aria-hidden
-            />
-          )}
+          <CellBookingDot mark={mark} />
         </div>
       </Tooltip>
       {noteOpen && (

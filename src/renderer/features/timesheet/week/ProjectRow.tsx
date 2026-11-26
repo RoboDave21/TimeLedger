@@ -1,7 +1,6 @@
 /**
- * A project row of an expanded week segment: colour dot, name ("Project ·
- * Sub-position" for a sub-position, the sub-position muted) and receiver
- * (with a row menu), one hour cell per visible day, the "Whole week" cell -
+ * A project row of an expanded week segment: its label (RowLabel: colour dot,
+ * name left, receiver right) with a row menu, one hour cell per visible day, the "Whole week" cell -
  * the project's week-level hours, an ordinary hour cell that is not tied to a
  * day and never spread over the days - and the read-only "Total" (day hours
  * of this segment + week-level hours). Days of the neighbouring month (split
@@ -16,26 +15,28 @@
  */
 import { memo } from 'react'
 import { ArrowLeftRight, MoreHorizontal } from 'lucide-react'
-import { bookedDocumentNos, bookedHc, type BookedIndex } from '@shared/booking'
+import {
+  bookedDocumentNos,
+  bookedHc,
+  type BookedIndex,
+  type DayBookingStatus
+} from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
-import {
-  fullReceiver,
-  isUnnamed,
-  projectName as nameOf,
-  type ResolvedTarget
-} from '@shared/projects'
+import { fullReceiver, type ResolvedTarget } from '@shared/projects'
 import type { Allocation, DayEntry, Hc } from '@shared/types'
 import { batch, fillWeekRemaining, useAppStore } from '@renderer/data'
-import { CategoryDot, HoursValue } from '@renderer/common'
+import { HoursValue } from '@renderer/common'
 import { useLanguage, useT } from '@renderer/i18n'
 import { cx, DropdownMenu, IconButton } from '@renderer/ui'
+import { rowLabelParts } from '../logic/rowLabel'
 import { dayName } from '../logic/weekLabel'
 import { projectHcIn, projectHcOn, projectNoteOn } from '../logic/weekSummary'
 import { openRowSwap, useTimesheetUi } from '../state/timesheetUi'
 import { clearProjectRow, fillEveryDay } from '../state/weekEdits'
 import { GridRow } from './GridRow'
 import { HoursCell } from './HoursCell'
+import { RowLabel } from './RowLabel'
 import { RowProjectSwap } from './RowProjectSwap'
 import grid from './WeekGrid.module.css'
 import styles from './ProjectRow.module.css'
@@ -60,6 +61,10 @@ export interface ProjectRowProps {
   /** Parallel to `visible`: hours of the day's rest covered by its part's week-level hours. */
   coveredHc: Hc[]
   colClasses: string[]
+  /** Parallel to `visible`: booked state of the segment each day belongs to. */
+  colStates: DayBookingStatus[]
+  /** Booked state of this segment (its Whole week cell). */
+  weekState: DayBookingStatus
   booked: BookedIndex
   first: boolean
   /** The week's rows (the "Change project" search marks them "already in this week"). */
@@ -74,11 +79,11 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const t = useT()
   const lang = useLanguage()
   const bookings = useAppStore((s) => s.data.bookings)
-  const unnamed = project !== undefined && isUnnamed(project)
-  const projectName = project ? nameOf(project) : t('common.unknownProject')
-  const name = sub ? `${projectName} · ${sub.name}` : projectName
-  // A project with only its number shows it once (as its name).
-  const receiver = project && !(unnamed && !sub) ? fullReceiver(project, sub) : ''
+  const parts = rowLabelParts(project, sub, t('common.unknownProject'))
+  // Accessible name and tooltip: "Project · Sub-position" (a number-only one by its number).
+  const name = sub ? `${parts.name} · ${parts.subName ?? sub.name}` : parts.name
+  const tipName = parts.subName ? `${parts.name} · ${parts.subName}` : parts.name
+  const receiver = project && !parts.nameIsCode ? fullReceiver(project, sub) : ''
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
@@ -90,22 +95,18 @@ function ProjectRowImpl(p: ProjectRowProps) {
         segment={segment}
         id={id}
         name={name}
-        title={`${name} ${receiver}`.trim()}
+        title={
+          <>
+            <b>{tipName}</b>
+            {receiver && <div className="num">{receiver}</div>}
+            {sub && !parts.subName && !parts.nameIsCode && (
+              <div>{t('timesheet.row.subUnnamed')}</div>
+            )}
+          </>
+        }
         rowIds={p.rowIds}
       >
-        <span className={styles.name}>
-          <CategoryDot color={p.color} />
-          <span
-            className={cx(
-              styles.projectName,
-              (project?.status === 'archived' || unnamed) && styles.archived
-            )}
-          >
-            {projectName}
-          </span>
-          {sub && <span className={styles.subName}>· {sub.name}</span>}
-          {receiver && <span className={styles.code}>{receiver}</span>}
-        </span>
+        <RowLabel parts={parts} color={p.color} muted={project?.status === 'archived'} />
       </RowProjectSwap>
       <span className={styles.actions}>
         <DropdownMenu
@@ -154,6 +155,8 @@ function ProjectRowImpl(p: ProjectRowProps) {
           hc={weekHc}
           bookedHc={bookedHc(p.booked, start, id, 'week')}
           bookedDocs={bookedDocumentNos(bookings, start, id, 'week')}
+          weekState={p.weekState}
+          rowName={name}
           remainingHc={p.segmentRestHc}
           ariaLabel={t('timesheet.row.weekCell', { name })}
           className={cx(grid.cell, grid.weekCol)}
@@ -173,6 +176,8 @@ function ProjectRowImpl(p: ProjectRowProps) {
           note={projectNoteOn(p.visibleEntries[i], id)}
           bookedHc={bookedHc(p.booked, d.date, id)}
           bookedDocs={bookedDocumentNos(bookings, d.date, id)}
+          weekState={p.colStates[i]}
+          rowName={name}
           remainingHc={Math.max(0, Math.min(p.openHc[i], p.restCapHc[i]))}
           weekFull={p.openHc[i] > 0 && p.restCapHc[i] <= 0}
           weekCovered={p.coveredHc[i] > 0 && p.openHc[i] === 0}

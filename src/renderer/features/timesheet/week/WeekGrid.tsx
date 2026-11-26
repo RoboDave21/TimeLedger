@@ -68,13 +68,21 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
       columnClasses(visible, model.visibleEntries, visibleInSegment, model.today, selected, flash),
     [visible, model.visibleEntries, visibleInSegment, model.today, selected, flash]
   )
+  // Booked state of the segment each shown day belongs to (a split week has two).
+  const weekState = model.summary.booking
+  const colStates = useMemo(
+    () => visibleInSegment.map((own) => (own ? weekState : model.otherBooking)),
+    [visibleInSegment, weekState, model.otherBooking]
+  )
+  // Whole week and Total always share one width (--ts-pair-w); room the
+  // reserve for extra weekend columns leaves free goes to both alike.
   const template = [
     'var(--ts-label-w)',
     ...visible.map((d) =>
       d.isWeekend && model.extraWeekend ? 'var(--ts-extra-w)' : 'var(--ts-day-w)'
     ),
-    'var(--ts-day-w)',
-    'minmax(var(--ts-total-w), 1fr)'
+    'minmax(var(--ts-pair-w), 1fr)',
+    'minmax(var(--ts-pair-w), 1fr)'
   ].join(' ')
 
   // All shown days take part in the keyboard navigation (the other month's too).
@@ -126,6 +134,8 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
           openHc={model.openHc}
           coveredHc={model.coveredHc}
           colClasses={colClasses}
+          colStates={colStates}
+          weekState={weekState}
           booked={booked}
           first={i === 0}
           rowIds={rows}

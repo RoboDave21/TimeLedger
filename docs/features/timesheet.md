@@ -147,8 +147,8 @@ when the list is narrow).
 - **Collapsed week = one line:** "Week 40", the segment's real range ("1 - 2 Oct";
   through the weekend only if it has data), "this week" for the current week, a
   **split bar** of the week's worked hours by project (rest in the neutral track
-  colour; the over badge next to it when the segment is over-assigned; the amber mark
-  when it changed after booking), then **only the numbers**: "39.2 h   +0.7   91%" -
+  colour; the over badge next to it when the segment is over-assigned; then the
+  week's **booked state**, see below), then **only the numbers**: "39.2 h   +0.7   91%" -
   worked hours, overtime and the share on projects (hours on projects / worked
   hours). Each has a tooltip with its name ("Worked", "Overtime: Worked 39.2 h,
   target 38.5 h (absences ... deducted)", "On projects"); the unit "h" and the sign
@@ -163,18 +163,55 @@ when the list is narrow).
   "2 days vacation" after it (also a future week with planned vacation and no times
   yet; only vacation gets this badge). Click (or Enter / Space)
   expands it; several weeks can be open. All texts of the line share one baseline.
-- **No per-week booking state:** booked / not booked is not shown per week (the owner
-  books by hand and checks himself; the month panel and the year strip show the
-  month's state). The one exception is the amber **changed after booking** mark
-  (`week/ChangedMark.tsx`; tooltip "Changed after booking - book again"), because it
-  asks for action.
+- **Booked in SAP** (owner's decisions 1A-4A, 2026-11-26; sketch
+  `docs/design/booked-and-row-labels/`): **the week says its state with one word, a
+  cell speaks up only where it differs.** (Until then only the amber "changed" mark was
+  shown per week, and every booked cell had a green dot.) The state is the segment's
+  (`segmentBookingStatusOf` in `@shared/booking`; day hours and Whole week hours count
+  alike) and is shown by `week/BookingState.tsx` - text with an icon, no box:
+  - collapsed line, after the alarms in the bar cell: **✓ Gebucht** (green), **◐
+    Teilweise gebucht** (muted, green icon), **Geändert** (amber, alert icon);
+  - expanded header, right after the range (and "this week" / the over badge): **In SAP
+    gebucht**, **Teilweise gebucht · 4,5 h noch nicht**, **Nach dem Buchen geändert · in
+    SAP umbuchen**;
+  - not booked: nothing (the normal case of a new week).
+  - Tooltip (`week/BookingStateTip.tsx`, details from `logic/weekBooking.ts`): booked -
+    "40 h in SAP gebucht" and the SAP document numbers; partly booked - "33,94 h gebucht,
+    4,5 h noch nicht" and the open cells ("Fr 20. Cooling Water North: 3 h"); changed -
+    every cell that differs ("Di 10. Plant Alpha: gebucht 5,25 h → jetzt 4,25 h"); at
+    most six lines, then "… und 3 weitere".
+  - **When it gets tight** (`week/useFit.ts` measures after every render and on every
+    size change and sets `data-fit`; only as far as needed): line - 1. the word becomes
+    its icon (word in the tooltip), 2. "this week" drops (the accent border still marks
+    the week); a line is too full when the split bar / band gets narrower than 40 px or
+    something sticks out. Header - 1. the addition after "·" drops, 2. the word becomes
+    the icon, 3. "this week" drops. "zu viel" and "2 Tage Urlaub" are never shortened.
+    **With the day panel open** (week list below 720 px) the line shows only the icon,
+    right after the range; the bar cell stays as it was without the label.
+  - **Cells (2A):** no mark while a cell matches its week's word. An **amber dot** when
+    it was booked and its hours differ now (tooltip "Gebucht 5,25 h, jetzt 4,25 h");
+    an **empty ring** when it has hours that were never booked although its week has
+    booked hours (tooltip "Noch nicht in SAP gebucht"; in a week without bookings there
+    are no rings). A booked cell's tooltip keeps "Gebucht 4 h · Beleg 123456789"
+    (`week/cellBooking.tsx`, `cellBookingMark`). A day of the neighbouring month uses
+    its own segment's state.
+  - **Changing a booked week (3A):** while the focus is in an hour cell of a booked or
+    partly booked week, the header's label says more in the same place, on a soft green
+    tint: "In SAP gebucht **· was du änderst, buchst du in SAP um**" (the tint's padding
+    is always there, so nothing moves; no confirm; when the header is too full the
+    addition is the first thing to drop, the tint stays). After a change it turns amber,
+    the cell gets its amber dot, and a short toast says "Gebuchte Stunden geändert:
+    Plant Alpha, Mo 2. – 4 → 3,5 h" with **Rückgängig**. Not on every change
+    (`isFirstBookedEdit`): only when a booked cell first moves away from its booked
+    hours, and not at all while the week already says "Geändert" - typing on in the
+    same cell or changing more cells of an amber week stays quiet. Undo brings it back.
 - **Which weeks start expanded** when a month is first opened in a session: the week
   containing today if it is in this month, otherwise the earliest week with worked
   hours that is not fully booked. Expanded weeks are remembered for the session.
 - **Expanded week**
   - Header line: "Week 40", the real range of this month's part (click collapses);
     "this week"; the over badge when the
-    segment is over-assigned; the amber "Changed after booking" (icon and short text);
+    segment is over-assigned; the booked state ("In SAP gebucht", see "Booked in SAP");
     and a menu (*Clear all allocations of this week* - asks first, naming the range:
     "Clear all project hours of Week 40 (1 – 2 Oct)?"; in a split week it adds "Hours
     on days in September stay - they count there." It clears this month's days and the
@@ -263,14 +300,21 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     stays put while the week is open, so rows do not jump while typing), then projects
     added with **Add project**. A project with **sub-positions** (`docs/features/projects.md`
     "Sub-positions") has one row per sub-position that has hours: label "Project ·
-    Sub-position" (the sub-position muted; when the column is narrow the project name
-    is cut first, the sub-position keeps up to half the room), its receiver is the full
-    receiver ("AF100001.3.00.07"). Each row is a *target* (row id = `targetKey`:
+    Sub-position". Each row is a *target* (row id = `targetKey`:
     project id, or project id + "/" + sub-position id); every hour cell, note, fill
-    and booked dot works per target (the dot's tooltip "Gebucht 4 h", with the SAP
-    document number when the booking has one: "Gebucht 4 h · Beleg 123456789"). Label:
-    colour dot, name, SAP code (muted, cut off when narrow; full text in the tooltip; a
-    project without a name shows its receiver once, muted, in the name's place); row menu: *Change project...* (F2; see "Change the project of a row"), *Fill the rest of every day*, *Fill the
+    and booked mark works per target. **Label** (owner's decisions 5A / 6A,
+    2026-11-26; `week/RowLabel.tsx`, `logic/rowLabel.ts`): colour dot, the **name
+    left** in the normal text colour, the **receiver right-aligned** at the end of the
+    label column, all grey, so the numbers stand one below the other; the receiver is
+    **never cut** - the name is cut first. A sub-position adds "· its name" (muted) only
+    when the name says more than its number; one named only by its number (the SAP
+    bookings import names new ones by their ending) shows the number once. In a narrow
+    column (below 250 px) a sub-position's receiver shows only its ending (".3.00.07").
+    A project without a name shows its receiver once, muted, in the name's place. At
+    rest the row's ⋯ button takes no room; on hover the receiver moves left a little
+    for it and for the ▾ of the name field. Tooltip: the full name, the full receiver,
+    "Unterposition noch ohne Namen" for a number-only one, then "Projekt tauschen [F2]";
+    row menu: *Change project...* (F2; see "Change the project of a row"), *Fill the rest of every day*, *Fill the
     rest as week hours*, *Clear row* (days and week-level). They act on this month's
     days and the segment's week-level hours only: in a split week the other month's
     days are never filled or cleared by them (that month may already be booked, and
@@ -285,8 +329,8 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     focused empty cell shows "[R] Rest 4.3" (the segment's rest) - in a narrow column
     first the key cap, then the word "Rest" drop out, the amount always stays and
     nothing overlaps (`week/RestHint.tsx`); R /
-    Space / double-click call `fillWeekRemaining`; it takes part in the keyboard grid; a
-    small dot marks week-level hours booked in SAP.
+    Space / double-click call `fillWeekRemaining`; it takes part in the keyboard grid;
+    its booked marks follow the day cells' rules (amber dot, empty ring).
   - **Total** (read-only, muted text on the read-only tint): the project's day hours
     of the segment + its week-level hours (never the other month's days).
   - **Rest row** "Rest, stays on cost center" (plain read-only text on a muted row):
@@ -367,8 +411,8 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
   weekdays - weekend days under the usual rule (Weekends switch, or the day holds
   data). The days of the neighbouring month are **the same stored days** as in their
   own month and **fully editable**: hour cells, click / right-click on the day head,
-  day panel, keyboard grid, fill the rest, badges, today tint, over badges, booked dots
-  (also amber "changed"). A change shows in both months. They are **set apart, calmly**:
+  day panel, keyboard grid, fill the rest, badges, today tint, over badges, booked marks
+  (amber dot, empty ring - by the state of their own month's segment). A change shows in both months. They are **set apart, calmly**:
   - fine diagonal lines over the whole column (`--color-other-month-hatch`, on top of
     the column's own tint - weekend, holiday, a whole day off, today, header) and muted
     text;
@@ -443,9 +487,10 @@ projects by hours with a bar, **On projects**, **Rest, cost center**, **Assigned
 much** with the filled over badge (only when the month is over-assigned), **Share on
 projects** with a plain neutral bar (no goal - the owner reads the share himself),
 "121 h of 162.7 h booked" and **Book October** (opens Booking with the 1st of the
-month; `month/MonthBookingFooter.tsx`). When a week of the month was changed after
-booking (the amber mark of the week lines and headers), the footer says so in amber ("Changed after
-booking - book again") and the "booked" sentence is left out whenever more is booked
+month; `month/MonthBookingFooter.tsx`). When weeks of the month were changed after
+booking (the amber label of the week lines and headers), the footer names them in amber
+("**KW 46** nach dem Buchen geändert - neu buchen"; owner's decision 4A, 2026-11-26) -
+a click on a week opens it and brings it into view - and the "booked" sentence is left out whenever more is booked
 than is now on projects. With no hours on projects and nothing booked, **Book
 October** is disabled; its tooltip says "Nothing to book - no hours on projects in
 this month". Labels and numbers of a line share one baseline. The panel can be
@@ -478,8 +523,9 @@ rule is in `docs/DESIGN.md` ("Project colours").
 
 - Values are free decimals ("8", "8,5", "8.25", "7:30"); 0 or empty removes the allocation.
 - Hours are shown without needless zeros ("6", "5.2", "8.37"); percentages are whole.
-- Cells with a note have a small corner mark (tooltip shows the note). Cells booked in
-  SAP have a small green dot ("Booked 4 h"); amber when the value changed since.
+- Cells with a note have a small corner mark (tooltip shows the note). Booked cells
+  have no mark while they match; an amber dot when the value changed since booking, an
+  empty ring when a booked week has hours not booked yet (see "Booked in SAP").
 
 ### Week-level hours
 
@@ -696,14 +742,16 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ MonthHeader.tsx         "October 2026  Weeks 40 - 44", Expand all / Collapse all toggle
 │  ├ useMonthModel.ts        week segments of the month, month summary (combineSegments), colours, week states
 │  ├ MonthPanel.tsx, MonthProjectList.tsx   "October by project"
-│  ├ MonthBookingFooter.tsx  "121 h of 162.7 h booked" / changed after booking, Book October
+│  ├ MonthBookingFooter.tsx  "121 h of 162.7 h booked" / "KW 46 changed after booking" (opens it), Book October
 │  ├ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel (+ the Uncredited time line)
 │  └ MonthPayoutLine.tsx     the month's flextime payout and its "not paid out this month" switch
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
 │  ├ useWeekModel.ts         narrow store subscription (own 7 days, week-level rows of both parts of a split week); segment summary, rest caps per day, each shown day's open rest after its part's week cover
 │  ├ WeekLine.tsx, WeekHeader.tsx ("this week"), WeekFigures.tsx (numbers of a collapsed line, names in tooltips), WeekLine.module.css
-│  ├ ChangedMark.tsx         amber "changed after booking" (the only per-week booking state)
+│  ├ BookingState.tsx (+ .module.css), BookingStateTip.tsx (+ .module.css)   the week's booked state ("✓ Gebucht", "◐ Teilweise gebucht", amber "Geändert"; header form, "speaking", tooltip)
+│  ├ useFit.ts               shortens the line / header step by step when too full (data-fit)
+│  ├ cellBooking.tsx         a cell's booked mark (amber dot, empty ring), its tooltip text, the toast after changing booked hours
 │  ├ OvertimeValue.tsx       signed overtime, green plus / red minus (also month panel, day panel)
 │  ├ OverBadge.tsx           filled danger badge "0.5 over" (more assigned than worked)
 │  ├ DayKindBadges.tsx       quiet badges "Home office", "Vacation", ... (also day panel); KindBadge ("2 days vacation")
@@ -714,6 +762,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
 │  ├ DayHeadCell.tsx (+ .module.css), dayMenu.ts   one day of the header rows (incl. the one rule mark; other month: "28. Sep", tooltip); its right-click menu
 │  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures; split week: tooltips naming this month's part)
+│  ├ RowLabel.tsx            the row's label: name left, receiver right (never cut)
 │  ├ RowProjectSwap.tsx      the row's name as a field: "Change project" search (Now, notes, what moves)
 │  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; no frame at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx (open rest per day, Whole week, Total)
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
@@ -798,7 +847,17 @@ with weekends shown; with the day panel open, where the month panel goes below t
 weeks, about 190 px). With less room the days stay at 120 px while the label column
 gives up room down to 196 px; then the days shrink to 68 px, then the
 label column gives up room (196 -> 144 px), then the days shrink to 52 px ("12.34"
-still fits). Total stays 76 px. (Until 2026-11-25 the days stopped at 128 px and the
+still fits). The label column is worked out as if Whole week were one more day and
+Total had 76 px. **Whole week and Total always have the same width** (owner's decision
+7A, 2026-11-26; `--ts-pair-w`): as wide as a day would be, at least 76 px and at most
+96 px - at 96 px "Ganze Woche" / "1. – 2. Okt" and the badge "0,5 zu viel" stay on one
+line (a two-decimal "0,54 zu viel" still wraps); the days get what is freed (2560 px
+window: days 169, pair 96; 1920: 154 / 96; 1280: 74.5 / 76; 1024: 79 / 79). Only where
+the days are down to 52 px (day panel open on a small window) the pair follows them
+down to 64 px, so the list needs no more room than before (the old minimum: Whole week
+52 px, Total 76 px). Room reserved for extra weekend columns that a week does not use
+goes to both alike. (Until 2026-11-26 Whole week was as wide as a day and Total 76 px.
+Until 2026-11-25 the days stopped at 128 px and the
 label column took everything left over, which tore a large window apart.) The month
 panel beside the weeks is 272 px and grows smoothly to 304 px as the screen gets
 wider than 1650 px (`.body`, `--ts-side-w`). All columns fit
@@ -838,8 +897,8 @@ split week included), room for two narrow weekend columns is reserved
   (colours; + tests), the tokens `--color-kind-*` in `ui/styles/tokens.css` and the table
   in `docs/DESIGN.md`.
 - **Column widths:** `TimesheetView.module.css` (`--ts-label-min`, `--ts-label-floor`,
-  `--ts-day-comfort`, `--ts-day-floor`, `--ts-total-w`; `--ts-day-w` is used by the
-  Whole week column too); the figure columns of the week lines:
+  `--ts-day-comfort`, `--ts-day-floor`, `--ts-total-w`, `--ts-pair-max`,
+  `--ts-pair-floor`; `--ts-pair-w` is the width of Whole week and Total); the figure columns of the week lines:
   `--ts-fig-*` on `.weeksInner` in `TimesheetView.module.css`, used by
   `grid-template-columns` of `.line` in `week/WeekLine.module.css` (keep `--ts-line-min`
   in sync with that template; "this week" drops out below the `@container ts-weeks`
