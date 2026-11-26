@@ -1,6 +1,7 @@
 /**
  * File helpers for the browser preview: download a text file and let the user
- * pick or drop files to read. Used only by browserApi.ts.
+ * pick or drop files to read. Used by browserApi.ts; `pickTextFile` also by
+ * the area file import of Settings › Data (in the desktop app too).
  */
 import {
   decodeStatementBytes,

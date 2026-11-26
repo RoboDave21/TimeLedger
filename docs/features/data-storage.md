@@ -118,6 +118,12 @@ $env:TIMELEDGER_SANDBOX = "$env:TEMP\timeledger-sandbox"; npx electron .
   exportedAt, data }`. **Import backup** validates that shape, fills missing parts
   with defaults and returns the data *without applying it*; the UI asks first and
   then calls `replaceAllData`.
+- **Area files** (Settings > Data > Your data) hold one part only - projects, times or
+  SAP bookings - as `{ app: 'TimeLedger', area, appVersion, formatVersion, exportedAt,
+  content }`; `content` instead of `data`, so the backup import refuses them. They are
+  written and read in the renderer (`@shared/dataAreas`), not by the main process.
+  Deleting an area makes a backup with `createBackup` first. See
+  `docs/features/data-areas.md`.
 
 ## Moving the data folder
 

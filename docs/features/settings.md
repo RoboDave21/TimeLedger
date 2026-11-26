@@ -148,13 +148,16 @@ the note stays a few seconds or until the next keystroke).
    switch.
 10. **Data** - the data folder path, **Open folder**, **Move data folder...** (a confirm
    explains first: an existing TimeLedger folder at the target is adopted, otherwise the
-   files are copied; the old folder is never deleted), **Create backup now**, **Export
+   files are copied; the old folder is never deleted), **Your data** (one row each for
+   Projects, Times and SAP bookings with its counts and **Export...**, **Import...**,
+   **Delete...**; details `docs/features/data-areas.md`), **Create backup now**, **Export
    everything to a file...**, **Import from a backup file...** (a dialog shows whose
    data, how many projects / days / SAP bookings and which period the file holds, then
    **Replace all data** calls `replaceAllData`; not undoable, said so; a file that is
    not a backup, from a newer version or damaged gives a plain translated message -
    the error travels as a code, `backupErrorMessage` / `backupErrorCode` in
-   `@shared/importers`), the app
+   `@shared/importers`), **Delete everything...** (backup first, the typed word, one undo
+   step; `docs/features/data-areas.md`), the app
    version, and - only in development and the browser preview - **Load demo data**
    (confirm). In the browser preview the folder path reads "(browser preview - demo
    data, no folder)", the folder buttons and "Create backup now" are disabled, each
@@ -186,6 +189,7 @@ the note stays a few seconds or until the next keystroke).
 | `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, core time fields (`CoreTimeFields.tsx` + `.module.css`), worked example |
 | `logic/timeRulesCheck.ts`, `logic/workedExample.ts` (test: `timeRules.test.ts`)                                                                                                                                                                                                                    | Validation, worked example; editing core time windows (`logic/coreTimeEdit.ts` + test)  |
 | `logic/vacationYears.ts` (+ test)                                                                                                                                                                                                                                                                  | Years listed for carry-over, hours in days                                              |
+| `sections/data/YourDataGroup.tsx`, `AreaRow.tsx`, `AreaImportDialog.tsx`, `AreaDeleteDialog.tsx`, `useDataAreaCommands.ts`, `DataAreas.module.css`; `logic/areaText.ts` (+ test) | Settings > Data > Your data (`docs/features/data-areas.md`) |
 | `logic/backupSummary.ts`, `logic/sapPreview.ts` (test: `settingsLogic.test.ts`)                                                                                                                                                                                                                    | Import summary, copied-line preview, column toggling                                    |
 
-Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`; Sub-positions: `i18n/en/subPositions.ts`, `i18n/de/subPositions.ts`; Updates: `i18n/en/updates.ts`, `i18n/de/updates.ts`.
+Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`; Your data: `i18n/en/dataAreas.ts`, `i18n/de/dataAreas.ts`; Sub-positions: `i18n/en/subPositions.ts`, `i18n/de/subPositions.ts`; Updates: `i18n/en/updates.ts`, `i18n/de/updates.ts`.

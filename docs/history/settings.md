@@ -2,6 +2,44 @@
 
 Why the Settings screen is built the way it is. Newest entries at the top.
 
+## 2026-11-26 - Your data: export, import and delete one area
+
+The owner wanted to export, import and delete projects, times and SAP bookings each
+on their own, in Settings › Data (the Import screen stays as it is). Decisions
+(`docs/features/data-areas.md`):
+
+- **What "Times" holds:** what the Timesheet shows and the owner types there - days
+  (clock times, absences, taken-over values, notes, day project hours) and Whole week
+  hours. Holidays, flextime / vacation corrections, payouts and start values live in
+  Settings, SAP's monthly balances in Prüfen, so they stay out (and stay when times
+  are deleted). Project hours go with the times: they are cells of the Timesheet.
+- **Deleting times keeps the booking records:** they say what SAP has, which deleting
+  TimeLedger's times does not change; booked weeks then show "Changed" until the
+  times come back (e.g. from the file). They have their own delete.
+- **Deleting projects resets the categories to the built-in ones** (the area holds
+  categories); the hours on the projects and their booking records / items go too,
+  as the owner asked - nothing may point to a missing project.
+- **Replace for projects is "the list becomes the file"**, not "delete, then add":
+  delete-then-add would wipe the hours of every project even when the same project
+  comes straight back. Projects that are not in the file go with their hours.
+- **"Delete everything" leaves all settings** (incl. holidays); it removes the three
+  areas, corrections and SAP's balances, and wants the word typed.
+- **The file uses `content`, not `data`:** the old backup reader takes any
+  `{ app: 'TimeLedger', data }` as a full backup; an area file there would have
+  replaced everything with defaults plus one area. With `content` it is refused,
+  without a change to the main process.
+- **No main-process change:** export goes through the existing `saveTextFile`
+  (Documents, a JSON filter; it writes a byte order mark, which the reader skips),
+  import through the window's own file picker (`<input type="file">`, also in
+  Electron) because the file is only read. So this ships as a screen update. A
+  dedicated IPC open dialog would show a title and start in Documents, but needs the
+  installer.
+- **Backups before a delete are ordinary timestamped backups** (like "Create backup
+  now"), so the start-up pruning (14 kept) treats them like the others.
+- **Identity** like the other imports: receiver with / without "M" (`matchKey`), name
+  only when a receiver is missing; booking records by period + document number. A
+  matched item keeps its id here and the file's references are translated.
+
 ## 2026-11-14 - Refused input says why (one shared note)
 
 Fields that rejected a value restored the old one silently. Now the commit inputs can

@@ -24,6 +24,7 @@ import { ui } from './ui'
 import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
 import { updates } from './updates'
+import { dataAreas } from './dataAreas'
 
 export const en = {
   common,
@@ -52,5 +53,6 @@ export const en = {
   sapImport,
   importProblems,
   balanceHistory,
-  updates
+  updates,
+  dataAreas
 }

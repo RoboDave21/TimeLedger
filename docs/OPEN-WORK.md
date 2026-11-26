@@ -353,7 +353,7 @@ Problems found:
 
 - **R1** (done 2026-11-26): "Passive Reisezeit" out of the kind drop-down; stored / imported
   `passiveTravel` stays (SAP check needs it) and is shown as "Dienstreise".
-- **R2** Settings > Daten "Deine Daten": per area (Projekte, Zeiten, SAP-Buchungen)
+- **R2** (done 2026-11-26; main unchanged -> a screen-only update; not yet tried in the real window: the file picker and the backup before a delete) Settings > Daten "Deine Daten": per area (Projekte, Zeiten, SAP-Buchungen)
   export / import / delete, plus "Alles exportieren" (exists) and "Alles löschen".
   The Import page stays for external sources. Owner's decisions (2026-11-26):
   import = preview, default **add** (new added, same updated, nothing deleted), a tick

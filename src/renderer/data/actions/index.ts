@@ -118,3 +118,10 @@ export {
   takeSapCarryOver
 } from './sapStatementActions'
 export { swapRowTarget } from './rowSwapActions'
+export {
+  exportDataArea,
+  pickDataAreaFile,
+  backupBeforeChange,
+  importDataArea,
+  deleteDataArea
+} from './dataAreaActions'

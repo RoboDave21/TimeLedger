@@ -116,7 +116,14 @@ export const undo: Messages['undo'] = {
   skipPayout: 'Keine Auszahlung in diesem Monat',
   unskipPayout: 'Auszahlung in diesem Monat wieder abziehen',
   changeVacation: 'Urlaubseinstellungen ändern',
-  changeTargets: 'Sollstunden ändern'
+  changeTargets: 'Sollstunden ändern',
+  importProjectsFile: 'Projekte aus Datei importieren',
+  importTimesFile: 'Zeiten aus Datei importieren',
+  importBookingsFile: 'SAP-Buchungen aus Datei importieren',
+  deleteProjectsArea: 'Alle Projekte löschen',
+  deleteTimesArea: 'Alle Zeiten löschen',
+  deleteBookingsArea: 'Alle SAP-Buchungen löschen',
+  deleteEverything: 'Alles löschen'
 }
 
 /** The field names SAP itself uses in its German screens. */

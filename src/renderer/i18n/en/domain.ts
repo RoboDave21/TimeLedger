@@ -116,7 +116,14 @@ export const undo = {
   skipPayout: 'No payout this month',
   unskipPayout: 'Payout this month again',
   changeVacation: 'Change vacation settings',
-  changeTargets: 'Change target hours'
+  changeTargets: 'Change target hours',
+  importProjectsFile: 'Import projects from a file',
+  importTimesFile: 'Import times from a file',
+  importBookingsFile: 'Import SAP bookings from a file',
+  deleteProjectsArea: 'Delete all projects',
+  deleteTimesArea: 'Delete all times',
+  deleteBookingsArea: 'Delete all SAP bookings',
+  deleteEverything: 'Delete everything'
 }
 
 /** Column names of the SAP booking table (shown as headers and in the copied header row). */

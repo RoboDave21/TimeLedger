@@ -69,6 +69,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `addBookingRecord(record)`, `removeBookingRecord(id)` | "Entered in SAP" records (also correcting records; the Booking screen wraps them in `batch('acceptBookingChanges' / 'removeBooking', ...)`) |
 | `initStore()` | Load, generate holiday years, start saving and the date watch (safe to call twice) |
 | `replaceAllData(data)` | Replace everything (backup import); clears history |
+| `exportDataArea(area, fileName)`, `pickDataAreaFile()`, `importDataArea(file, replace)` -> preview, `deleteDataArea(scope)`, `backupBeforeChange()` | Settings > Data > Your data: the file of one area, the window's file picker, apply a file (one undo step), delete an area or everything (one undo step), the backup before (folder name, null in the browser preview); `docs/features/data-areas.md` |
 | `reloadFromDisk()` | Re-read the data folder (after moving it) |
 | `openDataFolder`, `moveDataFolder`, `createBackupNow`, `exportBackupFile`, `importBackupFile`, `readClipboardText`, `writeClipboardText`, `saveTextFile`, `pickLegacyExcel`, `pickSapStatement` | OS features; flush saves first where it matters |
 

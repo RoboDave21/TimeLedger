@@ -1,6 +1,7 @@
 /**
- * Settings > Data: where the data is stored (open, move), backups (create
- * now, export to a file, import from a file), the app version, and in
+ * Settings > Data: where the data is stored (open, move), "Your data" (each
+ * area on its own: export, import, delete), backups (create now, export to a
+ * file, import from a file, delete everything), the app version, and in
  * development / the browser preview "Load demo data". Folder actions are
  * disabled in the browser preview (there is no folder).
  */
@@ -11,8 +12,10 @@ import {
   FolderInput,
   FolderOpen,
   HardDriveDownload,
+  Trash2,
   Upload
 } from 'lucide-react'
+import { summarizeData } from '@shared/dataAreas'
 import type { AppData } from '@shared/types'
 import { createDemoData } from '@shared/demo'
 import { backupErrorCode } from '@shared/importers'
@@ -32,7 +35,10 @@ import {
 import { useT } from '@renderer/i18n'
 import { Button, confirm, toast } from '@renderer/ui'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
+import { hasContent } from '../logic/areaText'
 import { BackupImportDialog } from './data/BackupImportDialog'
+import { useDataAreaCommands } from './data/useDataAreaCommands'
+import { YourDataGroup } from './data/YourDataGroup'
 import blocks from '../parts/blocks.module.css'
 import styles from '../parts/settings.module.css'
 
@@ -42,6 +48,8 @@ export function DataSection() {
   const today = useToday()
   const preview = isBrowserPreview()
   const [pending, setPending] = useState<AppData | null>(null)
+  const areas = useDataAreaCommands()
+  const anyData = useAppStore((s) => hasContent('everything', summarizeData(s.data)))
 
   /** Runs an OS action; errors become a toast (backup file errors translated by their code). */
   const run = async (action: () => Promise<void>): Promise<void> => {
@@ -103,6 +111,7 @@ export function DataSection() {
           {preview ? t('settings.data.previewOnly') : t('settings.data.moveHint')}
         </p>
       </SettingsGroup>
+      <YourDataGroup commands={areas} />
       <SettingsGroup title={t('settings.data.backups')} hint={t('settings.data.backupsHint')}>
         <div className={styles.actions}>
           <Button
@@ -144,6 +153,18 @@ export function DataSection() {
           </Button>
         </div>
         {preview && <p className={styles.muted}>{t('settings.data.backupPreviewOnly')}</p>}
+        <div className={styles.inlineRow}>
+          <Button
+            size="sm"
+            variant="danger"
+            icon={Trash2}
+            disabled={!anyData || areas.busy}
+            onClick={() => void areas.startDelete('everything')}
+          >
+            {t('dataAreas.deleteAll')}
+          </Button>
+          <span className={styles.muted}>{t('dataAreas.deleteAllHint')}</span>
+        </div>
       </SettingsGroup>
       <SettingsGroup title={t('settings.data.version')}>
         <span className={styles.mono}>{info?.appVersion}</span>
