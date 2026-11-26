@@ -3,6 +3,7 @@
  * from the file name or the booking text with "please check"; empty (and
  * nothing can be taken over) when nothing was recognised. When the file name
  * named another week than the booking texts, a line says the texts won.
+ * A calendar week across two months says how much goes to which month.
  * Changes apply to every file of the period.
  */
 import { isValidPeriod, periodKey, periodSegments, type SapPeriod } from '@shared/importers'
@@ -20,10 +21,12 @@ interface Props {
   /** The first of them. */
   input: SapBookingsFile
   overlapsWith?: string
+  /** A calendar week across two months: how much goes to which month (else null). */
+  monthSplit?: string | null
   fileLabel: (file: string) => string
 }
 
-export function SapBookingsPeriod({ indices, input, overlapsWith, fileLabel }: Props) {
+export function SapBookingsPeriod({ indices, input, overlapsWith, monthSplit, fileLabel }: Props) {
   const t = useT()
   const fmt = useFormat()
   const thisYear = Number(useAppStore((s) => s.today).slice(0, 4))
@@ -53,11 +56,14 @@ export function SapBookingsPeriod({ indices, input, overlapsWith, fileLabel }: P
     <SummaryRow
       label={t('sapBookings.rows.period')}
       detail={
-        overlapsWith !== undefined
-          ? undefined
-          : split
-            ? t('sapBookings.weekSplit')
-            : t('sapBookings.weekHint')
+        overlapsWith !== undefined ? undefined : split ? (
+          <>
+            {t('sapBookings.weekSplit')}
+            {monthSplit && <span className={styles.monthSplit}>{monthSplit}</span>}
+          </>
+        ) : (
+          t('sapBookings.weekHint')
+        )
       }
     >
       <div className={styles.controls}>

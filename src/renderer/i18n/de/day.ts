@@ -116,7 +116,8 @@ export const day: Messages['day'] = {
     resetOverrideLabel: 'Auf das Regelergebnis zurücksetzen ({hours} h)',
     afterAbsence: 'nach {hours} h Abwesenheit',
     flextimeChange: 'Änderung Gleitzeitsaldo',
-    assigned: 'Projekten zugewiesen'
+    assigned: 'Projekten zugewiesen',
+    coveredByWeek: 'Über Ganze Woche abgedeckt'
   },
   note: {
     title: 'Notiz',

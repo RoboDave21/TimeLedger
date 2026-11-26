@@ -1,7 +1,8 @@
 /**
  * Small decisions of the SAP bookings preview: which week parts are over
- * and why, the years offered, the period after switching month / week, and
- * whether the "taken over" note still describes the data.
+ * and why, the years offered, the period after switching month / week, how
+ * a calendar week across two months splits between them, and whether the
+ * "taken over" note still describes the data.
  * Doc: docs/features/sap-bookings-import.md.
  */
 import {
@@ -13,7 +14,31 @@ import {
   weekdayIndex
 } from '@shared/calendar'
 import type { SapFilePlan, SapPeriod } from '@shared/importers'
-import type { AppData } from '@shared/types'
+import type { AppData, Hc } from '@shared/types'
+
+/** What one month gets of a calendar week that spans two months. */
+export interface MonthShare {
+  year: number
+  month: number
+  /** SAP hours spread onto that month's part of the week. */
+  hc: Hc
+}
+
+/**
+ * A calendar week across two months: the SAP hours each month's part gets,
+ * in date order ("KW 40 -> September 12 h · Oktober 28 h"); a month that
+ * gets nothing (its part is only a Sunday) is left out. Null for any other
+ * period or when nothing is entered.
+ */
+export function monthSplit(file: SapFilePlan): MonthShare[] | null {
+  if (file.period?.kind !== 'week' || file.segments.length < 2) return null
+  const shares = file.segments.map((segment, i) => {
+    const { year, month } = parseIsoDate(segment.range.from)
+    return { year, month, hc: file.rows.reduce((sum, r) => sum + (r.perSegmentHc[i] ?? 0), 0) }
+  })
+  const withHours = shares.filter((s) => s.hc > 0)
+  return withHours.length > 0 ? withHours : null
+}
 
 /** Places of the week parts with more on projects than worked. */
 export function overParts(file: SapFilePlan): number[] {

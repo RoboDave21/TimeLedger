@@ -16,6 +16,7 @@ import { setSapModeAll, type SapBookingsFile as FileInput } from '../state/sapBo
 import { SapBookingsPeriod } from './SapBookingsPeriod'
 import { SapBookingsTable } from './SapBookingsTable'
 import { SapBookingsUnknown } from './SapBookingsUnknown'
+import { useMonthSplitText } from './useMonthSplit'
 import excel from '../excel/Excel.module.css'
 import styles from './SapBookings.module.css'
 
@@ -33,6 +34,7 @@ interface Props {
 export function SapBookingsFile({ file, inputs, showMode, nested, fileLabel }: Props) {
   const t = useT()
   const fmt = useFormat()
+  const monthSplitText = useMonthSplitText()
   const own = useAppStore((s) => s.data.settings.profile.personnelNo.replace(/^0+(?=\d)/, ''))
   const members = file.sources.map((s) => inputs[s.index])
   const several = members.length > 1
@@ -88,6 +90,7 @@ export function SapBookingsFile({ file, inputs, showMode, nested, fileLabel }: P
           indices={file.sources.map((s) => s.index)}
           input={members[0]}
           overlapsWith={file.overlapsWith}
+          monthSplit={monthSplitText(file)}
           fileLabel={fileLabel}
         />
         {file.unknown.length > 0 && (

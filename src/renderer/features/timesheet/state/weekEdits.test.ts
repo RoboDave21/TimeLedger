@@ -34,12 +34,29 @@ beforeEach(() => {
 describe("bulk edits of a split week touch only this month's days", () => {
   it('fill the rest of every day', () => {
     fillEveryDay(OCTOBER, 'prj-b')
-    // October's part: 8 h worked, 2 h on prj-a = rest 6 h: 3 h on 1 Oct, 3 h on 2 Oct.
+    // October's part: 8 h worked, 2 h on prj-a = rest 6 h. The 1 h week-level hours
+    // cover 2 Oct first (no own hours): 3 h open on 1 Oct, 3 h on 2 Oct.
     expect(hoursOn('2026-10-01', 'prj-b')).toBe(300)
     expect(hoursOn('2026-10-02', 'prj-b')).toBe(300)
     expect(hoursOn('2026-09-30', 'prj-b')).toBe(0)
     undo()
     expect(hoursOn('2026-10-01', 'prj-b')).toBe(0)
+  })
+
+  it('fill the rest of every day fills what each day shows before the fill', () => {
+    // 1 and 2 Oct: 4 h worked each, no own project hours; 4 h week-level hours
+    // cover half of each, so each shows 2 h open. Filled one after the other,
+    // 1 Oct would get own hours and the week would then cover 2 Oct alone.
+    setupStore((data) => {
+      withDays(data, [
+        dayEntry('2026-10-01', [iv('08:00', '12:00')]),
+        dayEntry('2026-10-02', [iv('08:00', '12:00')])
+      ])
+      data.weekAllocations = { '2026-10-01': [{ projectId: 'prj-a', hc: 400 }] }
+    })
+    fillEveryDay(OCTOBER, 'prj-b')
+    expect(hoursOn('2026-10-01', 'prj-b')).toBe(200)
+    expect(hoursOn('2026-10-02', 'prj-b')).toBe(200)
   })
 
   it('clear row', () => {

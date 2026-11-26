@@ -291,7 +291,7 @@ Problems found:
   Insights "Hours over time" target line always on top of the bars; every screen keeps
   its position for the session when switching via the sidebar (links and Today still
   jump; an app start resets).
-- **P2** Rest row with week-level hours. Owner chose (2026-11-26) **"the week covers
+- **P2** (done 2026-11-26) Rest row with week-level hours. Owner chose (2026-11-26) **"the week covers
   the days"** - display only, storage unchanged: in the rest row the segment's
   week-level hours cover first the days without own project hours, then the other
   days' rests; each day shows only what is really open; the Whole week rest cell shows

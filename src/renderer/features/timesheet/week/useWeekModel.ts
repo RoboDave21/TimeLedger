@@ -5,11 +5,15 @@
  * that include that day. A split week also shows the days of the
  * neighbouring month (fully editable, but not part of this segment's sums);
  * their "fill the rest" is capped by the rest of their own segment.
+ * The rest row shows each day's open rest: what is left after the week-level
+ * hours of the day's own part covered what they cover (@shared/stats
+ * weekCover - display only, nothing is stored on the days).
  */
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { addDays, otherSegmentOf, type WeekSegment } from '@shared/calendar'
 import { computeDay, type DayComputed } from '@shared/rules'
+import type { WeekCover } from '@shared/stats'
 import type { Allocation, DayEntry, Hc, IsoDate } from '@shared/types'
 import {
   entryOf,
@@ -20,7 +24,7 @@ import {
   useSettings,
   useToday
 } from '@renderer/data'
-import { partRestHc, restCapsHc } from '../logic/splitWeek'
+import { partCover, partRestHc, restCapsHc, shownCover } from '../logic/splitWeek'
 import { hasExtraWeekend, visibleDays } from '../logic/visibleDays'
 import { weekRowIds } from '../logic/weekRows'
 import { summarizeWeek, type WeekSummary } from '../logic/weekSummary'
@@ -44,6 +48,12 @@ export interface WeekModel {
   visibleInSegment: boolean[]
   /** Parallel to `visible`: the rest of the segment the day belongs to (caps "fill the rest"). */
   restCapHc: Hc[]
+  /** Parallel to `visible`: the day's rest still open after its part's week-level hours covered it. */
+  openHc: Hc[]
+  /** Parallel to `visible`: hours of the day's rest covered by its part's week-level hours. */
+  coveredHc: Hc[]
+  /** This segment's cover (its open rest in total, week-level hours beyond it). */
+  cover: WeekCover
   /** A weekend column is shown only because it holds data (narrow column). */
   extraWeekend: boolean
   saturdayHasData: boolean
@@ -90,6 +100,13 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
       booked
     )
     const otherRestHc = other ? partRestHc(other, days, entries, otherAllocations) : 0
+    const cover = partCover(segment, days, weekAllocations)
+    const parts = [{ part: segment, cover }]
+    if (other) parts.push({ part: other, cover: partCover(other, days, otherAllocations) })
+    const shown = shownCover(
+      visible.map((d) => d.date),
+      parts
+    )
     return {
       segment,
       start,
@@ -100,6 +117,9 @@ export function useWeekModel(segment: WeekSegment): WeekModel {
       visibleEntries,
       visibleInSegment,
       restCapHc: restCapsHc(visibleInSegment, summary.restHc, otherRestHc),
+      openHc: shown.openHc,
+      coveredHc: shown.coveredHc,
+      cover,
       extraWeekend: hasExtraWeekend(days, showWeekends),
       saturdayHasData: days[5].hasData && inSegment(days[5].date),
       sundayHasData: days[6].hasData && inSegment(days[6].date),

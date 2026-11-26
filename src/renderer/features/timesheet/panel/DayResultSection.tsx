@@ -17,13 +17,16 @@
  * SAP that differs from the rules carries the "SAP" mark and its reason
  * (`TakenLine`). Then the
  * flextime balance change where it differs, the plain sentences on what the
- * rules did, and the project hours with the rest (or the over badge).
+ * rules did, and the project hours with the rest (or the over badge). When
+ * the week-level hours of the day's week part cover part of its rest ("the
+ * week covers the days", display only), a line "Covered by Whole week" says
+ * how much, so the rest here equals the rest row of the week grid.
  */
 import { Fragment } from 'react'
 import { Info } from 'lucide-react'
 import type { DayComputed } from '@shared/rules'
 import type { IsoDate, TimeInterval } from '@shared/types'
-import { useSapDifference, useSettings } from '@renderer/data'
+import { useDayCover, useSapDifference, useSettings } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
@@ -54,6 +57,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
   const calc = calculationLines(day, intervals)
   const minus = t('timesheet.figures.minus')
   const sapDiff = useSapDifference(day)
+  const cover = useDayCover(date)
 
   const calcLine = (line: CalcLine) => {
     switch (line.kind) {
@@ -140,11 +144,16 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         <ResultLine label={t('day.result.assigned')}>
           <HoursValue hc={day.allocatedHc} unit dimZero={false} />
         </ResultLine>
+        {cover.coveredHc > 0 && (
+          <ResultLine label={t('day.result.coveredByWeek')}>
+            <HoursValue hc={cover.coveredHc} unit dimZero={false} />
+          </ResultLine>
+        )}
         <ResultLine label={t('timesheet.figures.restStays')}>
           {day.overAllocatedHc > 0 ? (
             <OverBadge hc={day.overAllocatedHc} />
           ) : (
-            <HoursValue hc={day.unassignedHc} unit dimZero={false} />
+            <HoursValue hc={cover.openHc} unit dimZero={false} />
           )}
         </ResultLine>
       </div>

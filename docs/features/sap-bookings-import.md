@@ -29,7 +29,12 @@ week" / "Ganze Woche"), spread over the weeks by the worked hours. Approved sket
      andere Woche - die Buchungstexte gelten."). Nothing recognised: "not recognised -
      please choose", and nothing can be taken over until a period is chosen. Switching
      month <-> week keeps the place (the week of the month's first Thursday; the month
-     of the week's Thursday). A week that spans two months says so. **Several files
+     of the week's Thursday). A week that spans two months says so, and one quiet line
+     below says how much goes to which month: "KW 40 → September 17,66 h · Oktober
+     62,34 h" (the SAP hours spread onto each month's part; a month whose part gets
+     nothing - only a Sunday - is left out; `monthSplit` in `logic/sapBookingsModel.ts`).
+     The Timesheet shows the same split: Whole week of a split week is that month's
+     part only and names its range in the column head. **Several files
      for the same period add up** (two SAP documents for one week): one block / row
      for the period, "2 Dateien werden addiert", their lines netted per receiver
      together; choosing a period there changes it for all of them. Different periods
@@ -87,7 +92,7 @@ Zeiträume · 853,00 h", then
 Up to three periods keep one full block each (as for one file, without their own
 replace / keep). More periods: a **compact list**, one row per period in date order
 (`SapBookingsPeriodList`): period ("KW 34 2022", "Oktober 2024"; "2 Dateien werden
-addiert"), document number(s), lines, SAP hours, projects "1 neu · 3 bekannt", hours
+addiert"; a week across two months "→ September 17,66 h · Oktober 62,34 h"), document number(s), lines, SAP hours, projects "1 neu · 3 bekannt", hours
 worked in TimeLedger in that period, and the state: *ok*, *noch keine
 Arbeitszeiten* (spread by target), the filled red "0,55 zu viel" badge (more on
 projects than worked - taken over anyway), *Zeitraum wählen*, *überschneidet sich*,

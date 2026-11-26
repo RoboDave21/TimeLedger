@@ -72,6 +72,7 @@ export const timesheet = {
     wholeWeekLabel: 'Whole week: {tip}',
     totalPartTip: "Sum of {range} - the other month's days count in their own month",
     restOfWeek: 'Rest of the week',
+    restOpenWeek: 'Whole week: rest still open',
     actions: 'Week actions',
     actionsLabel: '{week} actions',
     clearAll: 'Clear all allocations of this week',
@@ -113,6 +114,7 @@ export const timesheet = {
     bookedDocument: 'Document {number}',
     nothingLeftDay: 'Nothing left to assign on this day',
     nothingLeftWeek: 'Nothing left to assign in this week',
+    coveredByWeek: 'Already covered by Whole week',
     weekFull: 'Nothing to fill - this week is already fully assigned',
     notePlaceholder: 'Note for these hours'
   },

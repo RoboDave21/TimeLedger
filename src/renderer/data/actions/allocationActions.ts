@@ -1,6 +1,7 @@
+import type { WeekSegment } from '@shared/calendar'
 import { splitTargetKey, subPositionPart, targetKey } from '@shared/projects'
 import { getDayEntry } from '@shared/rules'
-import { fillDayAmount } from '@shared/stats'
+import { dayCoverOf, fillDayAmount, fillWeekAmount } from '@shared/stats'
 import type { Allocation, Hc, IsoDate } from '@shared/types'
 import { getData, useAppStore } from '../store'
 import { updateDay } from './dayActions'
@@ -74,19 +75,43 @@ export function setAllocationNote(date: IsoDate, key: string, note: string): boo
   )
 }
 
+const targetHcOn = (date: IsoDate, key: string): Hc =>
+  getDayEntry(getData(), date)
+    ?.allocations.filter(isTarget(key))
+    .reduce((s, a) => s + a.hc, 0) ?? 0
+
 /**
- * Adds the day's still unassigned hours to a target, but never more than its
- * week segment's rest (week-level hours already cover part of the segment).
- * Returns the hours added (0 = nothing to do).
+ * Adds the day's open rest (what the week-level hours of its segment leave
+ * open - the rest row's figure) to a target, but never more than the
+ * segment's rest. Returns the hours added (0 = nothing to do).
  */
 export function fillRemaining(date: IsoDate, key: string): Hc {
   assertDate(date)
   const { data, today } = useAppStore.getState()
-  const entry = getDayEntry(data, date)
   const remaining = fillDayAmount(data, date, today)
   if (remaining <= 0) return 0
-  const current = entry?.allocations.filter(isTarget(key)).reduce((s, a) => s + a.hc, 0) ?? 0
-  return setAllocation(date, key, current + remaining) ? remaining : 0
+  return setAllocation(date, key, targetHcOn(date, key) + remaining) ? remaining : 0
+}
+
+/**
+ * "Fill the rest of every day" of a week segment: each day gets the open rest
+ * it shows before the fill, all together never more than the segment's rest.
+ * Worked out up front - each fill gives a day own project hours, which would
+ * move the week's cover onto the other days. Returns the hours added.
+ */
+export function fillSegmentDays(segment: WeekSegment, key: string): Hc {
+  const { data, today } = useAppStore.getState()
+  const open = segment.dates.map((d) => dayCoverOf(data, d, today).openHc)
+  let left = fillWeekAmount(data, segment.range.from, today)
+  let added = 0
+  segment.dates.forEach((date, i) => {
+    const add = Math.min(open[i], left)
+    if (add > 0 && setAllocation(date, key, targetHcOn(date, key) + add)) {
+      left -= add
+      added += add
+    }
+  })
+  return added
 }
 
 /** Removes every project row of a day. */

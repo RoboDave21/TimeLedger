@@ -3,7 +3,7 @@ import { dayEntry, iv, testProject, withDays } from '@shared/demo'
 import { undo } from '../history'
 import { getData } from '../store'
 import { setupStore } from '../testSetup'
-import { fillRemaining } from './allocationActions'
+import { fillRemaining, setAllocation } from './allocationActions'
 import { deleteProject } from './projectActions'
 import {
   clearWeekAllocations,
@@ -71,10 +71,18 @@ describe('week-level allocation actions', () => {
     expect(fillWeekRemaining(WEEK, 'prj-b')).toBe(0)
   })
 
-  it('caps "fill the rest" of a day by the segment rest', () => {
+  it('fills a day only with what the week-level hours leave open', () => {
     setWeekAllocation(WEEK, 'prj-b', 1200)
-    // Monday has 8 h of its own rest, the segment only 3 h.
-    expect(fillRemaining('2026-11-09', 'prj-a')).toBe(300)
+    // 12 h cover Monday first (no own project hours), then 4 of Tuesday's 7 h.
+    expect(fillRemaining('2026-11-09', 'prj-a')).toBe(0)
+    expect(fillRemaining('2026-11-10', 'prj-a')).toBe(300)
+    expect(fillRemaining('2026-11-10', 'prj-a')).toBe(0)
+  })
+
+  it('caps "fill the rest" of a day by the segment rest', () => {
+    // Tuesday is 2 h over by its own hours: Monday has 8 h open, the segment only 6 h.
+    setAllocation('2026-11-10', 'prj-a', 1000)
+    expect(fillRemaining('2026-11-09', 'prj-a')).toBe(600)
     expect(fillRemaining('2026-11-09', 'prj-a')).toBe(0)
   })
 

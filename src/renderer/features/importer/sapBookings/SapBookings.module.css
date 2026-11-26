@@ -143,3 +143,10 @@
   flex-direction: column;
   gap: var(--space-3);
 }
+
+/* "KW 40 → September 12,00 h · Oktober 28,00 h": its own quiet line under the split sentence. */
+.monthSplit {
+  display: block;
+  margin-top: var(--space-0-5);
+  font-variant-numeric: tabular-nums;
+}

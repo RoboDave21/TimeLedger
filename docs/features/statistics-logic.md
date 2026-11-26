@@ -44,11 +44,30 @@ days (worked hours, no absence of any kind, no holiday), their worked hours, the
 average (whole Hc) and the weekday's schedule. Saturday / Sunday only when scheduled
 or worked.
 
+## The week covers the days (`weekCover.ts`)
+
+Display only - nothing is stored on the days. `weekCover(days, weekHc)` takes a
+segment's days (`workOnlyHc`, `allocatedHc`) and its week-level hours (all projects,
+`weekHcOf`): each day's own rest = max(0, worked - own project hours); the week-level
+hours cover the positive rests, first of the days without own project hours, then of
+the others, each group in proportion to the rests (`spreadHc`: largest remainder, no
+hundredth lost). Result per day `coveredHc` and `openHc` (what the Timesheet's rest
+row shows), `openTotalHc` (their sum) and `weekOverHc` (week-level hours beyond all
+open rests). An over-assigned day is never covered and stays over by its own hours.
+`dayCoverOf(data, date, today)` = one day's cover within its own segment (a day of
+a split week always uses its own month's part). Segment and month sums
+(`summarizeSegment`, `combineSegments`) are unchanged.
+
 ## Fill the rest (`fill.ts`)
 
-- `fillDayAmount(data, date, today)` = min(the day's own rest, its segment's rest):
-  filling a day never pushes the segment over its worked hours.
+- `fillDayAmount(data, date, today)` = min(the day's open rest after the week's
+  cover, its segment's rest): filling a day never pushes the segment over its worked
+  hours (another day may be over-assigned).
   `fillWeekAmount(data, segmentStart, today)` = the segment's rest.
+- "Fill the rest of every day" (`fillSegmentDays` in the renderer's allocation
+  actions) works out every day's open rest **before** filling and adds those, together
+  at most the segment's rest - one after the other, each fill would give a day own
+  project hours and move the cover onto the other days.
 
 "Like last week" (`likeLastWeek.ts`) was removed on 2026-11-14 - the owner never
 books his hours like last week.

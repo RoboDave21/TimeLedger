@@ -116,6 +116,28 @@
   text-align: right;
 }
 
+/*
+ * Whole week of a split week names its part ("1. – 4. Okt"): right below the
+ * name, on the Worked line (empty in this column), smaller and quieter. It
+ * may use the column's left padding (it is right-aligned) and breaks only
+ * at spaces in a narrow column.
+ */
+.partRange {
+  align-self: start;
+  min-width: 0;
+  margin-left: calc(-1 * var(--space-1-5));
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Worked line's zero-width space is not needed here (it would add a line box). */
+.partRange::before {
+  content: none;
+}
+
 .colName[tabindex] {
   cursor: help;
   text-decoration: underline dotted var(--color-text-subtle);

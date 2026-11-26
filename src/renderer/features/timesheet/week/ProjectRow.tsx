@@ -6,7 +6,9 @@
  * day and never spread over the days - and the read-only "Total" (day hours
  * of this segment + week-level hours). Days of the neighbouring month (split
  * week) are editable like the others but not counted in Total; their "fill
- * the rest" is capped by their own segment's rest. The row menu's actions
+ * the rest" is capped by their own segment's rest. A day cell's "fill the
+ * rest" (and its "Rest" hint) is the day's open rest - what the week-level
+ * hours of its part do not cover - as the rest row shows it. The row menu's actions
  * (fill every day, clear) touch only this month's days and the segment's
  * week-level hours (state/weekEdits.ts).
  */
@@ -49,6 +51,10 @@ export interface ProjectRowProps {
   segmentRestHc: Hc
   /** Parallel to `visible`: rest of the segment each day belongs to (caps "fill the rest"). */
   restCapHc: Hc[]
+  /** Parallel to `visible`: the day's open rest after the week's cover (the rest row's figure). */
+  openHc: Hc[]
+  /** Parallel to `visible`: hours of the day's rest covered by its part's week-level hours. */
+  coveredHc: Hc[]
   colClasses: string[]
   booked: BookedIndex
   first: boolean
@@ -145,8 +151,9 @@ function ProjectRowImpl(p: ProjectRowProps) {
           note={projectNoteOn(p.visibleEntries[i], id)}
           bookedHc={bookedHc(p.booked, d.date, id)}
           bookedDocs={bookedDocumentNos(bookings, d.date, id)}
-          remainingHc={Math.max(0, Math.min(d.unassignedHc, p.restCapHc[i]))}
-          weekFull={d.unassignedHc > 0 && p.restCapHc[i] <= 0}
+          remainingHc={Math.max(0, Math.min(p.openHc[i], p.restCapHc[i]))}
+          weekFull={p.openHc[i] > 0 && p.restCapHc[i] <= 0}
+          weekCovered={p.coveredHc[i] > 0 && p.openHc[i] === 0}
           ariaLabel={t('timesheet.row.dayCell', { name, day: dayName(lang, d.date) })}
           className={p.colClasses[i]}
         />

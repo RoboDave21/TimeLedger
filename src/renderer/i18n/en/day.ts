@@ -117,7 +117,8 @@ export const day = {
     resetOverrideLabel: 'Reset to the rule result ({hours} h)',
     afterAbsence: 'after {hours} h absence',
     flextimeChange: 'Flextime balance change',
-    assigned: 'Assigned to projects'
+    assigned: 'Assigned to projects',
+    coveredByWeek: 'Covered by Whole week'
   },
   note: {
     title: 'Note',

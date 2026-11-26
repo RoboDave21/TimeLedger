@@ -4,12 +4,15 @@
  * belongs to the other part of the week - the other month's week segment -
  * so "fill the rest" on it is capped by that part's rest, never by this
  * one's: the same amount as in its own month (@shared/stats fillDayAmount).
+ * Likewise its open rest in the rest row comes from its own part's
+ * week-level hours (@shared/stats weekCover), so a day shows the same rest
+ * in both months' cards.
  */
 import { bookedIndex } from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
-import { summarizeSegmentDays } from '@shared/stats'
-import type { Allocation, DayEntry, Hc } from '@shared/types'
+import { summarizeSegmentDays, weekCover, weekHcOf, type WeekCover } from '@shared/stats'
+import type { Allocation, DayEntry, Hc, IsoDate } from '@shared/types'
 
 // The rest does not depend on the booking state.
 const NO_BOOKINGS = bookedIndex({ records: [] })
@@ -40,4 +43,43 @@ export function partRestHc(
  */
 export function restCapsHc(inSegment: readonly boolean[], ownRestHc: Hc, otherRestHc: Hc): Hc[] {
   return inSegment.map((own) => (own ? ownRestHc : otherRestHc))
+}
+
+/** The cover of a week part ("the week covers the days"), from the 7 computed days of its ISO week. */
+export function partCover(
+  part: WeekSegment,
+  weekDays: readonly DayComputed[],
+  weekAllocations: readonly Allocation[]
+): WeekCover {
+  // Same order as part.dates (both Monday first).
+  const days = weekDays.filter((d) => part.dates.includes(d.date))
+  return weekCover(days, weekHcOf(weekAllocations))
+}
+
+export interface ShownCover {
+  /** Parallel to the shown days: the rest still open after the week's cover. */
+  openHc: Hc[]
+  /** Parallel to the shown days: what the week-level hours of the day's part cover. */
+  coveredHc: Hc[]
+}
+
+/**
+ * Per shown day: its open rest and covered hours, each from the cover of the
+ * part the day belongs to (`parts`: a part's dates with its cover).
+ */
+export function shownCover(
+  shown: readonly IsoDate[],
+  parts: readonly { part: WeekSegment; cover: WeekCover }[]
+): ShownCover {
+  const of = (date: IsoDate, pick: (c: WeekCover) => Hc[]): Hc => {
+    for (const { part, cover } of parts) {
+      const i = part.dates.indexOf(date)
+      if (i >= 0) return pick(cover)[i] ?? 0
+    }
+    return 0
+  }
+  return {
+    openHc: shown.map((d) => of(d, (c) => c.openHc)),
+    coveredHc: shown.map((d) => of(d, (c) => c.coveredHc))
+  }
 }

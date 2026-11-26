@@ -3,9 +3,12 @@
  * "Whole week" (an input column: only its name, with a tooltip) and "Total"
  * (read-only sums: its name, then the segment's Worked - large -, Overtime
  * and share on projects, each on the line of the matching day values). In a
- * split week both names get a tooltip saying they cover this month's part
- * only ("Total of 1 – 2 Oct"); the shown days of the neighbouring month count
- * in their own month.
+ * split week Whole week names its part right in the head: the range ("1 – 4
+ * Oct") on the next line, smaller and quieter (the Worked line, empty in
+ * this column - so the head grows no taller), and both
+ * names get a tooltip saying they cover this month's part only ("Total of 1
+ * – 2 Oct"); the shown days of the neighbouring month count in their own
+ * month.
  */
 import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
@@ -44,6 +47,11 @@ export function WeekHeadFigures({ summary, part }: WeekHeadFiguresProps) {
             {t('timesheet.figures.wholeWeek')}
           </span>
         </Tooltip>
+        {part && (
+          <span className={cx(styles.lineValue, styles.partRange)} aria-hidden>
+            {part}
+          </span>
+        )}
       </div>
       <div role="columnheader" className={cx(grid.total, styles.colHead)}>
         {totalTip ? (

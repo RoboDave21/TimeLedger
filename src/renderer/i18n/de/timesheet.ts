@@ -74,6 +74,7 @@ export const timesheet: Messages['timesheet'] = {
     wholeWeekLabel: 'Ganze Woche: {tip}',
     totalPartTip: 'Summe {range} - die Tage des anderen Monats zählen in ihrem Monat',
     restOfWeek: 'Rest der Woche',
+    restOpenWeek: 'Ganze Woche: noch offener Rest',
     actions: 'Wochenaktionen',
     actionsLabel: '{week}: Aktionen',
     clearAll: 'Alle Zuweisungen dieser Woche entfernen',
@@ -115,6 +116,7 @@ export const timesheet: Messages['timesheet'] = {
     bookedDocument: 'Beleg {number}',
     nothingLeftDay: 'An diesem Tag ist nichts mehr zuzuweisen',
     nothingLeftWeek: 'In dieser Woche ist nichts mehr zuzuweisen',
+    coveredByWeek: 'Schon über Ganze Woche abgedeckt',
     weekFull: 'Nichts aufzufüllen - diese Woche ist schon voll zugewiesen',
     notePlaceholder: 'Notiz zu diesen Stunden'
   },

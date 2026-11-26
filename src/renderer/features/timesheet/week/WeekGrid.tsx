@@ -120,6 +120,8 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
           weekAllocations={model.weekAllocations}
           segmentRestHc={model.summary.restHc}
           restCapHc={model.restCapHc}
+          openHc={model.openHc}
+          coveredHc={model.coveredHc}
           colClasses={colClasses}
           booked={booked}
           first={i === 0}
@@ -128,6 +130,8 @@ export function WeekGrid({ model, colors }: WeekGridProps) {
       <RestRow
         visible={visible}
         entries={model.visibleEntries}
+        openHc={model.openHc}
+        cover={model.cover}
         summary={model.summary}
         colClasses={colClasses}
         today={model.today}

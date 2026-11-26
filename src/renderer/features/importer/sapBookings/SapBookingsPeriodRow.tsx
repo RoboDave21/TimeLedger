@@ -1,7 +1,8 @@
 /**
  * One period in the compact list of many SAP bookings files: period,
  * document number(s), lines, SAP hours, projects new / known, the hours
- * worked in TimeLedger in that period, and its state (ok / no worked hours
+ * worked in TimeLedger in that period (a calendar week across two months:
+ * how much goes to which month, quietly under the period), and its state (ok / no worked hours
  * yet / the red "over" badge / choose a period / overlaps). A click on the
  * row (or its chevron button) shows the period's full block below it.
  */
@@ -13,6 +14,7 @@ import { Badge, IconButton, cx } from '@renderer/ui'
 import { periodState, projectCounts } from '../logic/sapBookingsMany'
 import type { SapBookingsFile as FileInput } from '../state/sapBookingsUi'
 import { SapBookingsFile } from './SapBookingsFile'
+import { useMonthSplitText } from './useMonthSplit'
 import { OverBadge } from './SapBookingsTable'
 import styles from './SapBookingsList.module.css'
 
@@ -39,6 +41,7 @@ interface Props {
 export function SapBookingsPeriodRow({ file, inputs, expanded, onToggle, fileLabel }: Props) {
   const t = useT()
   const periodName = usePeriodName()
+  const monthSplit = useMonthSplitText()(file, false)
   const members = file.sources.map((s) => inputs[s.index])
   const lines = members.reduce((n, m) => n + m.parsed.lines.length, 0)
   const sapHc = members.reduce((n, m) => n + m.parsed.totalHc, 0)
@@ -75,6 +78,7 @@ export function SapBookingsPeriodRow({ file, inputs, expanded, onToggle, fileLab
               {t('sapBookingsMany.twoFiles', { count: members.length })}
             </span>
           )}
+          {monthSplit && <span className={styles.sub}>{monthSplit}</span>}
         </td>
         <td className={styles.document}>{documents.join(', ') || '–'}</td>
         <td className={styles.num}>{lines}</td>

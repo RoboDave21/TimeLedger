@@ -40,6 +40,8 @@ export const sapBookings: Messages['sapBookings'] = {
   weekHint: 'Bei „Kalenderwoche“: KW und Jahr; die Stunden kommen dann ganz in diese Woche.',
   weekSplit:
     'Diese Woche liegt in zwei Monaten: Die Stunden werden nach deinen Ist-Stunden auf ihre beiden Teile verteilt.',
+  monthSplit: '{week} → {parts}',
+  monthSplitPart: '{month} {hours}',
   overlaps:
     'Dieser Zeitraum betrifft zum Teil dieselben Tage wie {file}. Wähle für eine der beiden Dateien einen anderen Zeitraum.',
   unknownChoiceLabel: 'Was mit {receiver} passiert',

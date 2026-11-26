@@ -14,6 +14,7 @@ export {
   setAllocationNote,
   assertTarget,
   fillRemaining,
+  fillSegmentDays,
   clearAllocations
 } from './allocationActions'
 export {

@@ -567,3 +567,48 @@ than running into the next day; the day tooltip still names SAP. The day panel k
 the calculation and adds "Nach deinen Regeln" + "[SAP] Aus SAP-Zeitnachweis
 übernommen" with the reason and "zurücksetzen" directly below (variant A of the
 sketch; variant B with two columns was not chosen).
+
+## 2026-11-26 - The week covers the days (rest row), split weeks name their part
+
+**Problem (owner):** booking a week only in "Ganze Woche" left the full hours in the
+rest row under every day, although they were booked; with Monday exact and the rest
+in the week column, Monday should stand on its own and only Tuesday - Friday be
+covered; and the week column had no rest of its own.
+
+**Decision (owner, 2026-11-26): "the week covers the days" - display only.** Storage
+does not change: week-level hours stay week-level hours, nothing is written onto the
+days. In the rest row the segment's week-level hours (all projects) cover the days'
+positive rests - first the days without any own project hours, then the others, in
+proportion to the rests (largest remainder in hundredths) - and every day shows what
+is really still open; the Whole week cell of the rest row shows the segment's open
+rest. Over-assignment rules stay: a day is "over" only by its own project hours; week
+hours beyond all open rests are the week's excess (badge in Whole week and Total).
+Fill the rest, the "Rest" hint and the day panel ("Über Ganze Woche abgedeckt") use
+the same open rest, so they never contradict the grid; month panel, Booking and
+Insights are per segment / month and unchanged.
+
+**Rejected:** really spreading the week hours onto the days - it loses "I don't know
+which day" and fits SAP imports badly (a calendar-week import is spread over week
+parts, not days).
+
+**Details decided while building:**
+- The Whole week rest cell shows the over badge only for week hours beyond everything
+  the days have open (its own excess); a day over by its own hours keeps its badge
+  on the day, Total shows the segment's net over-assignment as before.
+- A day of a split week uses its own part's week hours, also in the other month's
+  card, so it shows the same rest in both.
+- "Fill the rest of every day" works out each day's open rest before filling: filled
+  one after the other, the first day would get own hours and the week would move
+  its cover onto the others, leaving hours unfilled.
+- Filling a single partly covered day gives it own project hours; the cover then
+  moves to the days without own hours (by the rule above). Accepted: it follows the
+  owner's "Monday stands on its own" rule.
+
+**Split weeks, made visible (owner: "keep it, show it more clearly"):** Whole week of
+a split week stays this month's part only. Its column head now names the part below
+the name ("Ganze Woche" / "1. – 4. Okt"), small and quiet, on the Worked line, which
+is empty in that column - a second line inside the title line made the whole header
+taller and the range broke into two lines at 1280 px. The SAP bookings preview says
+for a calendar week across two months how much goes to which month ("KW 40 →
+September 17,66 h · Oktober 62,34 h"; a month that gets nothing is left out).
+

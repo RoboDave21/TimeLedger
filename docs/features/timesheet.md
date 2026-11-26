@@ -64,7 +64,8 @@ badge** (light text on the solid danger fill, medium weight, alert icon) reading
 "0.5 over", tooltip "More hours assigned than worked" (`week/OverBadge.tsx`). It is
 never cut off: in a narrow column (Total, a day) it wraps between the number and the
 words ("123.45" / "over", "9,73" / "zu viel"). It
-appears in a day's rest cell (day over-assigned), in the Total rest cell, the expanded
+appears in a day's rest cell (day over-assigned), in the Whole week rest cell (more
+week-level hours than the days have open), in the Total rest cell, the expanded
 week header and the collapsed week line (segment `overAssignedHc > 0`), in the month
 panel ("Assigned too much", month over-assigned) and in the day panel's result. In the
 expanded week header it never shrinks or wraps (the actions give way). In a
@@ -192,7 +193,7 @@ when the list is narrow).
                     Home office                                             |
 * Plant Alpha       [  6 ]   [5.2 ]   [    ]   [    ]   [    ]   [  12 ]    |  23.2
 * Offer Omega       [    ]   [  4 ]   [    ]   [    ]   [    ]   [   8 ]    |    12
-Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   4.3
+Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   4.3
 [+ Add project]
 ```
 
@@ -251,10 +252,12 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     days and the segment's week-level hours only: in a split week the other month's
     days are never filled or cleared by them (that month may already be booked, and
     the sums count only this month's part); a row that keeps hours there after *Clear
-    row* simply stays. Hours on a shown day of the other month also give a project its
+    row* simply stays. *Fill the rest of every day* adds what each day's rest cell
+    shows before the fill (together at most the segment's rest). Hours on a shown day of the other month also give a project its
     row.
   - **Whole week** cell: the project's **week-level hours** - hours for the week segment
-    as a whole, not tied to a day and never spread over the days (`setWeekAllocation`).
+    as a whole, not tied to a day and never stored on the days (`setWeekAllocation`);
+    in the rest row they *cover* what the days have open (see "Week-level hours").
     It is an ordinary hour cell with the same look and behaviour as a day cell: the
     focused empty cell shows "[R] Rest 4.3" (the segment's rest) - in a narrow column
     first the key cap, then the word "Rest" drop out, the amount always stays and
@@ -264,18 +267,27 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
   - **Total** (read-only, muted text on the read-only tint): the project's day hours
     of the segment + its week-level hours (never the other month's days).
   - **Rest row** "Rest, stays on cost center" (plain read-only text on a muted row):
-    each day's own rest (worked minus the
-    day's project hours) in muted neutral text, nothing under Whole week, and in Total
-    the rest of the whole segment (week-level hours included). A day or segment with
-    more on projects than worked shows the filled over badge instead.
-  - **Fill the rest** of a day cell (R / Space / double-click) adds min(the day's rest,
-    the rest of the segment the day belongs to), so it never pushes a segment over its
-    worked hours. For a day of the neighbouring month that is the other month's
-    segment (its own week-level hours count, this month's do not) - exactly what the
-    same cell adds in its own month (`logic/splitWeek.ts`, `fillDayAmount`); the empty
-    cell's "Rest" hint shows the same amount. When nothing can be added, a short quiet
-    toast says why ("Nothing left to assign on this day", or "Nothing to fill - this
-    week is already fully assigned" when the day has a rest but the week has none).
+    each day shows what is **really still open** - its own rest (worked minus the
+    day's project hours) less what the segment's week-level hours cover of it (see
+    "Week-level hours"; 0 where fully covered) - in muted neutral text; under **Whole
+    week** the segment's open rest (the sum of the shown day rests of this month's
+    days; the same figure as Total when nothing is over-assigned); in Total the rest of
+    the whole segment (week-level hours included). A day with more of its **own**
+    project hours than worked shows the filled over badge (week-level hours never make
+    a day "over"); Whole week shows it when the week-level hours exceed everything the
+    days have open (by that excess); Total when the segment is over-assigned.
+  - **Fill the rest** of a day cell (R / Space / double-click) adds min(the day's open
+    rest as the rest row shows it, the rest of the segment the day belongs to), so it
+    never pushes a segment over its worked hours (another day may be over-assigned).
+    For a day of the neighbouring month that is the other month's segment (its own
+    week-level hours count, this month's do not) - exactly what the same cell adds in
+    its own month (`logic/splitWeek.ts`, `fillDayAmount`); the empty cell's "Rest" hint
+    shows the same amount, so it always matches the rest row. When nothing can be
+    added, a short quiet toast says why ("Already covered by Whole week" when the
+    week-level hours cover the day's rest, "Nothing left to assign on this day", or
+    "Nothing to fill - this week is already fully assigned" when the day has a rest
+    but the week has none). Filling a day gives it own project hours, so the cover may
+    then move to the other days (see "Week-level hours").
   - **Add project** below the rows: one quiet button that opens the project search.
     The list starts with **Recent** - the five projects or sub-positions used most
     recently up to the end of this week (most recent first, active only, not rows of
@@ -302,11 +314,16 @@ Rest, stays on c...  2.3      0        8.3      8.3      5.4                |   
     column the weekday drops out first: "28. Sep");
   - the day's tooltip starts with "Belongs to September - counts there".
   They **do not count** in this card: Total, Whole week, the rest in Total, the header
-  figures in Total and the collapsed line are this month's part only. In a split week
-  the column names say so in their tooltips: Total "Sum of 1 - 2 Oct - the other
-  month's days count in their own month", Whole week "Hours for 1 - 2 Oct without a
-  specific day" (dotted underline like Whole week). The rest row shows each day's own
-  rest for every day. The collapsed line is unchanged (this month's part and range).
+  figures in Total and the collapsed line are this month's part only. The **Whole
+  week head names its part** right below the name, smaller and quieter: "Ganze Woche"
+  / "1. – 4. Okt" ("Whole week" / "1 – 4 Oct"; on the Worked line, which is empty in
+  that column, so the head grows no taller; in a very narrow column the range breaks
+  at a space, never mid-word). Unsplit weeks keep plain "Ganze Woche". The tooltips
+  say it too: Total "Sum of 1 - 2 Oct - the other month's days count in their own
+  month", Whole week "Hours for 1 - 2 Oct without a specific day" (dotted underline
+  like Whole week). The rest row shows every day's open rest with the cover of the
+  day's **own** part: a September day uses September's week-level hours, also in the
+  October card, so a day shows the same rest in both months. The collapsed line is unchanged (this month's part and range).
   Bulk actions (row menu, week menu) leave the other month's days alone; only
   single-cell edits and a cell's own fill reach them.
   The earlier link to the other part ("28 - 30 Sep in September") was removed - the
@@ -388,7 +405,7 @@ rule is in `docs/DESIGN.md` ("Project colours").
 | Tab / Shift+Tab | commit and move right / left; after the last day comes Whole week (wraps to the next row, then into the next expanded week) |
 | Arrow Up / Down | move between rows (into the neighbouring expanded week, same weekday or Whole week) |
 | Arrow Left / Right | move between days when the text is fully selected or the caret is at the edge |
-| **R** or Space, double-click | add the rest to this cell (day cell: the day's rest; Whole week: the segment's rest) - an empty focused cell shows "Rest 0.8" and an `R` key cap; a short toast when there is nothing to add |
+| **R** or Space, double-click | add the rest to this cell (day cell: the day's open rest, as the rest row shows it; Whole week: the segment's rest) - an empty focused cell shows "Rest 0.8" and an `R` key cap; a short toast when there is nothing to add |
 | Delete / Backspace | clear the cell when the value is fully selected |
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... (no note on Whole week) |
@@ -402,8 +419,32 @@ rule is in `docs/DESIGN.md` ("Project colours").
 
 ### Week-level hours
 
-Hours for the week as a whole live in the **Whole week** column; nothing is ever spread
-over the days.
+Hours for the week as a whole live in the **Whole week** column. They are **stored**
+only as week-level hours of the segment - nothing is ever written onto the days, so
+"I don't know which day" stays true and SAP imports fit. But for the rest the **week
+covers the days** (owner's decision 2026-11-26; display only, `@shared/stats`
+`weekCover`):
+
+1. Each day's own rest = worked - the day's own project hours.
+2. The segment's week-level hours (all projects together) cover the days' positive
+   rests: first the days **without any own project hours**, then - if hours are left -
+   the other days' rests. Within each group in proportion to the rests (largest
+   remainder in hundredths, none lost).
+3. What is left per day is what the rest row, the "Rest" hint, fill the rest and the
+   day panel show. Week-level hours beyond all open rests are the week's
+   over-assignment (Whole week and Total show the over badge).
+
+```
+            Mo   Di   Mi   Do   Fr | Ganze Woche | Summe       (Mon-Fri 8 h each)
+Projekt A    8                    |     32      |  40
+Rest         0    0    0    0    0 |      0      |   0
+                     with only 30 h in Ganze Woche:
+Rest         0   0,5  0,5  0,5  0,5|      2      |   2
+```
+
+So "Monday exact, the rest of the week in Whole week" covers Tuesday to Friday and
+leaves Monday on its own; a week booked only in Whole week shows rest 0 everywhere.
+The month panel, Booking and Insights add up per segment / month and are unchanged.
 
 ### Day panel (right side, non-modal)
 
@@ -445,8 +486,10 @@ badges. From top to bottom:
    has a rule above it and bold text. "Target" is subtracted ("− 8.00 h"; "0.00 h"
    without a minus when there is none) and names the absences already taken off it.
    Below: "Flextime balance change" where it differs from the overtime, the plain
-   sentences on what the rules did, then **Assigned to projects** and **Rest, stays on
-   cost center** (or the over badge). A day with a **taken-over worked value**
+   sentences on what the rules did, then **Assigned to projects**, when the
+   week-level hours of the day's week part cover some of its rest **Covered by Whole
+   week 4.00 h** ("Über Ganze Woche abgedeckt"), and **Rest, stays on cost center**
+   (or the over badge) - the same open rest as the day's cell in the rest row. A day with a **taken-over worked value**
    (`workedOverrideHc`) shows, after the deductions, "Credited by the rules
    10.45 h" as a sum and then the value named by where it came from
    (`workedOverrideSource`): "Taken from the SAP time statement 5.00 h" ("Aus
@@ -591,7 +634,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  └ MonthPayoutLine.tsx     the month's flextime payout and its "not paid out this month" switch
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
-│  ├ useWeekModel.ts         narrow store subscription (own 7 days, week-level rows of both parts of a split week); segment summary, rest caps per day
+│  ├ useWeekModel.ts         narrow store subscription (own 7 days, week-level rows of both parts of a split week); segment summary, rest caps per day, each shown day's open rest after its part's week cover
 │  ├ WeekLine.tsx, WeekHeader.tsx ("this week"), WeekFigures.tsx (numbers of a collapsed line, names in tooltips), WeekLine.module.css
 │  ├ ChangedMark.tsx         amber "changed after booking" (the only per-week booking state)
 │  ├ OvertimeValue.tsx       signed overtime, green plus / red minus (also month panel, day panel)
@@ -603,7 +646,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
 │  ├ DayHeadCell.tsx (+ .module.css), dayMenu.ts   one day of the header rows (incl. the one rule mark; other month: "28. Sep", tooltip); its right-click menu
 │  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures; split week: tooltips naming this month's part)
-│  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; no frame at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx
+│  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; no frame at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx (open rest per day, Whole week, Total)
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
 ├ panel/                     day panel: DayPanel; DayChoiceSection ("What was this day?"), DayTimesSection,
 │                            PartDayAbsence (part-day line, missing-hours note), WholeDayAbsence (meaning,
@@ -633,7 +676,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
    ├ dayKinds.ts             the labels: names, tones, interval/absence options (+ "More" choices), day badges, absence lines, kinds the day menu switches
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
-   ├ splitWeek.ts            split week: rest of the part a shown day belongs to (caps "fill the rest" of the other month's days)
+   ├ splitWeek.ts            split week: rest and week cover of the part a shown day belongs to (caps "fill the rest" of the other month's days; their open rest)
    └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), "October 2026", "Weeks 40 - 44"
 ```
 

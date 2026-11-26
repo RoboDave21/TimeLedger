@@ -3,7 +3,7 @@ import { otherSegmentOf, weekSegmentOf } from '@shared/calendar'
 import { dayEntry, iv, testData, withDays } from '@shared/demo'
 import { computeRange } from '@shared/rules'
 import { fillDayAmount } from '@shared/stats'
-import { partRestHc, restCapsHc } from './splitWeek'
+import { partCover, partRestHc, restCapsHc, shownCover } from './splitWeek'
 
 // Week 40 of 2026: Mon 28 Sep - Sun 4 Oct. October shows it as 1 - 4 Oct and
 // also shows 28 - 30 Sep (they count in September).
@@ -51,8 +51,24 @@ describe("split week: fill the rest of the other month's days", () => {
   it("is not affected by week-level hours of this month's part", () => {
     const { data } = setup()
     data.weekAllocations['2026-10-01'] = [{ projectId: 'b', hc: 400 }]
-    // October's part is fully assigned; 28 Sep still gets its 2 h.
+    // October's part is fully assigned; 30 Sep still gets its 2 h open.
     expect(fillDayAmount(data, '2026-10-01', TODAY)).toBe(0)
-    expect(fillDayAmount(data, '2026-09-28', TODAY)).toBe(200)
+    expect(fillDayAmount(data, '2026-09-30', TODAY)).toBe(200)
+  })
+
+  it("shows each day's open rest from its own part's week-level hours", () => {
+    const { data, days } = setup()
+    const october = weekSegmentOf('2026-10-01')
+    const september = otherSegmentOf(october)!
+    data.weekAllocations['2026-10-01'] = [{ projectId: 'b', hc: 300 }]
+    const parts = [
+      { part: october, cover: partCover(october, days, data.weekAllocations['2026-10-01']) },
+      { part: september, cover: partCover(september, days, data.weekAllocations['2026-09-28']) }
+    ]
+    // September: 9 h cover 28 + 29 Sep (no own hours) fully, then 1 of 30 Sep's 3 h.
+    // October: 3 of 1 Oct's 4 h.
+    const shown = shownCover(['2026-09-28', '2026-09-29', '2026-09-30', '2026-10-01'], parts)
+    expect(shown.openHc).toEqual([0, 0, 200, 100])
+    expect(shown.coveredHc).toEqual([400, 400, 100, 300])
   })
 })

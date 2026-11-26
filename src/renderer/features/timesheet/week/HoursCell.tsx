@@ -38,6 +38,8 @@ export interface HoursCellProps {
   remainingHc: Hc
   /** Day cell: the day has a rest, but the week segment has none (R explains why nothing happens). */
   weekFull?: boolean
+  /** Day cell: the day's rest is covered by the Whole week column (R explains why nothing happens). */
+  weekCovered?: boolean
   /** "Plant Alpha, Tuesday 10 November, hours" */
   ariaLabel: string
   /** Column classes (today, weekend, ...). */
@@ -77,7 +79,15 @@ function HoursCellImpl(p: HoursCellProps) {
       if (fillWeekRemaining(weekStart, projectId) === 0)
         toast.info(t('timesheet.cell.nothingLeftWeek'))
     } else if (fillRemaining(date, projectId) === 0) {
-      toast.info(t(p.weekFull ? 'timesheet.cell.weekFull' : 'timesheet.cell.nothingLeftDay'))
+      toast.info(
+        t(
+          p.weekCovered
+            ? 'timesheet.cell.coveredByWeek'
+            : p.weekFull
+              ? 'timesheet.cell.weekFull'
+              : 'timesheet.cell.nothingLeftDay'
+        )
+      )
     }
   }
 

@@ -142,8 +142,9 @@ describe('summarizeMonth', () => {
 describe('fill the rest', () => {
   it('never fills a day beyond the rest of its segment', () => {
     const data = sample()
-    // Tuesday has 8 h of its own rest, the segment only 5 h.
-    expect(fillDayAmount(data, '2026-11-03', TODAY)).toBe(500)
+    // Tuesday has 8 h of its own rest; the 4 h week-level hours cover half of
+    // it first (it has no own project hours), so 4 h are open (segment: 5 h).
+    expect(fillDayAmount(data, '2026-11-03', TODAY)).toBe(400)
     expect(fillDayAmount(data, '2026-11-02', TODAY)).toBe(100)
     expect(fillDayAmount(data, '2026-11-04', TODAY)).toBe(0)
   })

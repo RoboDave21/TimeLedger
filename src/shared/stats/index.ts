@@ -12,6 +12,8 @@ export type { SegmentSummary, SegmentDaysInput, SegmentProjectHours } from './se
 export { combineSegments, summarizeMonth, monthMark } from './allocationSummary'
 export type { PeriodSummary, MonthSummary, MonthMark } from './allocationSummary'
 export { fillDayAmount, fillWeekAmount } from './fill'
+export { dayCoverOf, weekCover, weekHcOf } from './weekCover'
+export type { CoverDay, DayCover, WeekCover } from './weekCover'
 export { projectColor, projectColorMap } from './projectColors'
 export type { ColorProject } from './projectColors'
 export { segmentsInRange, summarizeRangeSegments } from './rangeSegments'

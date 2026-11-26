@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SapFilePlan } from '@shared/importers'
 import {
+  monthSplit,
   overParts,
   overReason,
   sapImportInEffect,
@@ -67,5 +68,44 @@ describe('the "taken over" note', () => {
     expect(sapImportInEffect(written, written, [])).toBe(true)
     expect(sapImportInEffect(written, later, [{ data: { weekAllocations: written } }])).toBe(true)
     expect(sapImportInEffect(written, later, [{ data: { weekAllocations: {} } }])).toBe(false)
+  })
+})
+
+describe('a calendar week across two months', () => {
+  const plan = (kind: 'week' | 'month', starts: string[], rows: number[][]) =>
+    ({
+      period: kind === 'week' ? { kind, year: 2026, week: 40 } : { kind, year: 2026, month: 9 },
+      segments: starts.map((from) => ({ range: { from, to: from } })),
+      rows: rows.map((perSegmentHc) => ({ perSegmentHc }))
+    }) as unknown as SapFilePlan
+
+  it('says how much goes to which month', () => {
+    expect(
+      monthSplit(
+        plan(
+          'week',
+          ['2026-09-28', '2026-10-01'],
+          [
+            [1000, 2000],
+            [200, 800]
+          ]
+        )
+      )
+    ).toEqual([
+      { year: 2026, month: 9, hc: 1200 },
+      { year: 2026, month: 10, hc: 2800 }
+    ])
+  })
+
+  it('leaves out a month that gets nothing', () => {
+    expect(monthSplit(plan('week', ['2026-08-27', '2026-09-01'], [[4000, 0]]))).toEqual([
+      { year: 2026, month: 8, hc: 4000 }
+    ])
+  })
+
+  it('stays quiet for one part, a month or nothing entered', () => {
+    expect(monthSplit(plan('week', ['2026-10-05'], [[4000]]))).toBeNull()
+    expect(monthSplit(plan('month', ['2026-09-28', '2026-10-01'], [[1, 2]]))).toBeNull()
+    expect(monthSplit(plan('week', ['2026-09-28', '2026-10-01'], []))).toBeNull()
   })
 })

@@ -36,6 +36,8 @@ export const sapBookings = {
   weekHint: 'For a calendar week: week and year; the hours then all go into this week.',
   weekSplit:
     'This week spans two months: the hours are split between its two parts by your worked hours.',
+  monthSplit: '{week} → {parts}',
+  monthSplitPart: '{month} {hours}',
   overlaps:
     'This period covers some of the same days as {file}. Choose another period for one of the two files.',
   unknownChoiceLabel: 'What happens with {receiver}',

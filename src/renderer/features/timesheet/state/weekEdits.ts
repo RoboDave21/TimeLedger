@@ -1,8 +1,8 @@
 /**
  * Edits that change a week segment at once: its week-level hours for a
  * project (the Whole week column), filling or clearing a row and clearing
- * the whole week. Each is one undo step. Week-level hours are not spread over
- * the days. A split week also shows the neighbouring month's days, but these
+ * the whole week. Each is one undo step. Week-level hours are not stored on
+ * the days (in the rest row they cover what the days have open). A split week also shows the neighbouring month's days, but these
  * bulk edits touch only the segment's own days (the selected month): the
  * other month may already be booked, and the week's sums count only this
  * month's part.
@@ -13,7 +13,7 @@ import {
   batch,
   clearAllocations,
   clearWeekAllocations,
-  fillRemaining,
+  fillSegmentDays,
   setAllocation,
   setWeekAllocation
 } from '@renderer/data'
@@ -25,10 +25,10 @@ export function setWeekHours(segmentStart: IsoDate, projectId: string, hc: Hc): 
   setWeekAllocation(segmentStart, projectId, hc)
 }
 
-/** Fills the rest of every day of the segment for a project (one undo step). */
+/** Fills the open rest every day of the segment shows, for a project (one undo step). */
 export function fillEveryDay(segment: WeekSegment, projectId: string): void {
   batch('fillEveryDay', () => {
-    for (const date of segment.dates) fillRemaining(date, projectId)
+    fillSegmentDays(segment, projectId)
   })
 }
 
