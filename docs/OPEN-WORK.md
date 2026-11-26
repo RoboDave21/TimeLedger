@@ -99,7 +99,11 @@ installed app: a small screen-files-only update.** **0.4.1 released 2026-11-25**
 (`ac111a7d39f9`), so a 0.4.0 install should take only `TimeLedger-Screen-0.4.1.zip`
 - the first real screen-files-only update. Ask the owner for `update.log` (in
 `%APPDATA%\TimeLedger`): expect "no installer download" and the screen files 0.4.1
-line. A release only when the owner says so.
+line. **0.5.0 released 2026-11-26** (change round 8): program part changed, so every
+copy takes the installer; on the work PC the owner installs the exe by hand (he has a
+way to bring it there - not ours to build). After that, the next screen-only release
+shows whether the small zip gets through the company network. A release only when
+the owner says so.
 
 ### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
 
@@ -285,7 +289,7 @@ Problems found:
 - The PDF is not imported (no hours); maybe later to fill document numbers of months
   without a file.
 
-### 8. Change round 2026-11-26 - all built (P1-P7), not released yet; the owner to try it
+### 8. Change round 2026-11-26 - all built (P1-P7), released as 0.5.0 (installer: P3 changed the program part - statement and Excel readers run in main; without P3 the fingerprint equalled 0.4.1)
 
 - **P1** (done 2026-11-26): removed the day panel's "Copy times from previous working day";
   Insights "Hours over time" target line always on top of the bars; every screen keeps
