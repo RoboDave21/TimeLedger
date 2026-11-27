@@ -184,3 +184,25 @@ receiver beginnings as chips ("AF", "MAF"), its own default sub-positions, its o
 - **Format-2 conversion** (old data with "AF...ending" receivers) still names
   sub-positions after the defaults: it now takes the defaults of all kinds (each
   ending once), reading either settings shape.
+
+## 2026-11-27 - Sub-positions in plain words; lists instead of "project kinds"
+
+The owner read "Projektart hinzufügen" as his categories (AF / AG / EN) and was not
+asked whether projects should get sub-positions. His verdict: a layperson must get it
+at once. So the page speaks only of lists: "Unterpositionen für AF / MAF" (all
+beginnings), "Weitere Liste hinzufügen (z. B. für EN-Projekte)", an intro that says
+what sub-positions are and that categories are something else. "Projektart", "kind"
+and "Gruppe" are gone from the UI (internal names stay: `SubPositionKind`).
+Decisions:
+- Adding an entry asks in place "Auch bei deinen 37 bestehenden AF-Projekten
+  anlegen?" - a separate undo step after the entry itself, so "Nur für neue
+  Projekte" needs no undo at all. **Archived projects count** (the project list
+  import creates ~1000 archived ones that become active once used; they should look
+  like the others then); the question says "(davon 30 archiviert)" when there are
+  some.
+- Projects of the list **without any sub-positions are not part of that question**:
+  giving them a single sub-position would switch them from "booked on the project"
+  to "booked on sub-positions" by the way. They keep their own line, now worded
+  "4 AF-Projekte haben noch keine Unterpositionen · Alle anlegen" (whole list).
+- Name repair is offered as a quiet line per entry, never automatically, and only
+  for names that are just the number (empty, ending, full receiver).

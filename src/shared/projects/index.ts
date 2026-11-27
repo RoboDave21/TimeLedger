@@ -23,6 +23,19 @@ export {
   defaultSubPositionSettings,
   normalizeSubPositionSettings
 } from './subPositionKinds'
+export {
+  sameEnding,
+  isUnnamedSubPosition,
+  unnamedSubPositions,
+  hasUnnamedSubPositions,
+  projectsOfList,
+  projectsLackingEnding,
+  withEntryAdded,
+  nameRepairs,
+  withNamesRepaired,
+  listNameForEnding
+} from './subPositionLists'
+export type { NameRepair } from './subPositionLists'
 export { convertSubPositionCodes, migrateDataToSubPositions } from './convert'
 export type { SubPositionDocs, SubPositionConversion, ConvertedProject } from './convert'
 export { projectName, isUnnamed, lacksNameAndCode } from './names'

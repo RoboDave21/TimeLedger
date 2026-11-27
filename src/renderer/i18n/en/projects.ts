@@ -10,6 +10,10 @@ export const projects = {
     showOnly: 'Show only these',
     showAll: 'Show all again'
   },
+  unnamedSubs: {
+    countOne: '1 project has sub-positions without a name.',
+    count: '{count} projects have sub-positions without a name.'
+  },
   newProject: 'New project',
   categoriesButton: 'Categories',
   listLabel: 'Projects',

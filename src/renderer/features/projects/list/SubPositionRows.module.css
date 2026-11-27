@@ -30,3 +30,9 @@ tr:has(+ .sub) > td {
   color: var(--color-text);
   font-weight: var(--weight-medium);
 }
+
+/* A sub-position with only its number as name: fainter, still to be named. */
+.unnamed {
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}

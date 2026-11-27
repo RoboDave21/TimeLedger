@@ -15,6 +15,11 @@ export type ProjectListState =
       lists: ParsedProjectList[]
       /** Categories the user picked; a kind without one uses the suggestion. */
       categories: Partial<Record<ListKind, string>>
+      /**
+       * Yes / No per list of Settings > Sub-positions (kind id): do its new
+       * projects get the list's sub-positions? Nothing preselected.
+       */
+      subPositions: Record<string, boolean>
     }
 
 /** The projects taken over last (for the note; hidden once they are gone again by undo). */
@@ -40,6 +45,12 @@ export function setProjectListCategory(kind: ListKind, categoryId: string): void
   const { list } = useProjectListUi.getState()
   if (list.status !== 'ready') return
   setProjectList({ ...list, categories: { ...list.categories, [kind]: categoryId } })
+}
+
+export function setProjectListSubPositions(kindId: string, yes: boolean): void {
+  const { list } = useProjectListUi.getState()
+  if (list.status !== 'ready') return
+  setProjectList({ ...list, subPositions: { ...list.subPositions, [kindId]: yes } })
 }
 
 /** Lists added to the read ones (a file already there by name is read again in its place). */

@@ -15,7 +15,7 @@ import {
 import { useAppStore } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Banner, Button } from '@renderer/ui'
-import { problemRows } from '../logic/projectListModel'
+import { allAnswered, problemRows, subPositionQuestions } from '../logic/projectListModel'
 import { ImportFiles } from '../parts/ImportFiles'
 import { removeProjectList } from '../state/projectListUi'
 import { useProjectListCommands } from '../useProjectListCommands'
@@ -26,9 +26,11 @@ import excel from '../excel/Excel.module.css'
 interface Props {
   lists: ParsedProjectList[]
   categories: Partial<Record<ListKind, string>>
+  /** Yes / No per list of Settings > Sub-positions (see ProjectListSubQuestions). */
+  subPositions: Record<string, boolean>
 }
 
-export function ProjectListPreview({ lists, categories }: Props) {
+export function ProjectListPreview({ lists, categories, subPositions }: Props) {
   const t = useT()
   const commands = useProjectListCommands()
   const projectsDoc = useAppStore((s) => s.data.projects)
@@ -37,6 +39,8 @@ export function ProjectListPreview({ lists, categories }: Props) {
     [lists, projectsDoc.projects]
   )
   const problems = useMemo(() => problemRows(plan), [plan])
+  const subSettings = useAppStore((s) => s.data.settings.subPositions)
+  const answered = allAnswered(subPositionQuestions(plan, subSettings), subPositions)
   const categoryByKind = useMemo(() => {
     const pick = (kind: ListKind): string => {
       const chosen = categories[kind]
@@ -84,11 +88,13 @@ export function ProjectListPreview({ lists, categories }: Props) {
         <ProjectListProblems rows={problems} fileLabel={fileLabel} showFile={lists.length > 1} />
       )}
       <div className={excel.footer}>
-        <span className={excel.footerNote}>{t('projectList.footerNote')}</span>
+        <span className={excel.footerNote}>
+          {count > 0 && !answered ? t('projectList.answerFirst') : t('projectList.footerNote')}
+        </span>
         <Button
           variant="primary"
-          disabled={count === 0}
-          onClick={() => commands.apply(lists, categoryByKind)}
+          disabled={count === 0 || !answered}
+          onClick={() => commands.apply(lists, categoryByKind, subPositions)}
         >
           {count === 0
             ? t('projectList.applyNone')

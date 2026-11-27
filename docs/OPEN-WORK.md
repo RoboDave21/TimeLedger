@@ -365,6 +365,25 @@ Problems found:
   the question names the amounts; export = **one TimeLedger file per area**,
   re-importable (reading in Excel: the Insights CSV).
 
+
+### 11. Change round 2026-11-27 - sub-positions understandable - built (S1), not released (main unchanged: screen-only)
+
+Owner (after a confusing explanation): "It must be intuitive and logical - anyone who
+never used the software must understand it at once." Decisions:
+- The word "Projektart" (kind) goes; no "Gruppe" either. Each block in Settings >
+  Unterpositionen is "Unterpositionen für AF / MAF"; the button "Weitere Liste
+  hinzufügen (z. B. für EN-Projekte)". His setup: one list for AF/MAF, one for EN/MEN
+  (different sub-positions); AG projects have none. Categories are unrelated.
+- Project list import asks "Sollen die neuen AF-Projekte diese Unterpositionen
+  bekommen?" Ja / Nein, nothing preselected. SAP bookings import: new projects get
+  only the endings booked (named from the list).
+- Adding a sub-position to a list asks "Auch bei allen bestehenden AF-Projekten
+  anlegen?" Bei allen / Nur für neue.
+- Name repair: existing sub-positions with the same ending but no name (only the
+  number) get the list's name on one click.
+- Projects page filter "Unterpositionen ohne Namen" next to "Projekte ohne Namen".
+- Removing / renaming in Settings never changes projects except through the repair.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).

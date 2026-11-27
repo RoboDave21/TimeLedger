@@ -17,8 +17,12 @@ he already has are never changed. Decisions: `docs/history/import.md`.
    - **In the files:** "995 projects recognised", per file "AG.txt: 759 · AF.txt: 236".
    - **New:** "978 projects - created as archived", where to find them, one
      category picker per kind that gets new projects ("Category for AG" / "for AF"),
-     and which sub-positions the AF projects get (from Settings > Sub-positions; when
-     there are no defaults it says so).
+     and per list of Settings > Sub-positions with entries that gets new projects the
+     question "Sollen die 23 neuen AF-Projekte diese Unterpositionen bekommen:
+     Konstruktion, Anlagendesign?" with **Ja** / **Nein**, nothing preselected
+     (`ProjectListSubQuestions.tsx`). Until each is answered **Take over** stays off
+     and the footer says "Wähle erst oben Ja oder Nein zu den Unterpositionen." A
+     list without entries asks nothing (it says the projects are created without).
    - **Already there:** "14 projects - stay as they are (name, receiver, category)",
      "of them 3 found with or without an "M" at the start", and **Show matches** with
      "AG309901.012 in the list is your MAG309901.012 Pump station".
@@ -71,11 +75,11 @@ he already has are never changed. Decisions: `docs/history/import.md`.
   sub-positions holds only its project number as receiver, so it matches too. The
   existing project keeps its name, receiver, status, colour and category.
 - **New:** a project with the list's receiver and name, **archived**, in the category
-  picked for its kind. Projects whose receiver belongs to a kind of Settings >
-  Sub-positions (by default "AF", "MAF") get a copy of that kind's default
-  sub-positions (`withDefaultSubPositions`, as every new project does). The New line
-  says it per kind: "AF projects get these sub-positions: Plant design, Layout" (or
-  that the kind has none yet).
+  picked for its kind. Projects whose receiver belongs to a list of Settings >
+  Sub-positions (by default "AF", "MAF") get a copy of that list's entries only when
+  the user answered **Ja** for it (`subPositionAnswers`, `subPositionQuestions` /
+  `allAnswered` in `logic/projectListModel.ts`); **Nein** creates them without
+  (Settings can still give them the list later: "Alle anlegen").
 - **Category preselection** (`suggestedCategory`): the category most of the user's
   projects of that kind are in (by number, with or without "M"); otherwise the
   built-in Offers / Execution category (also when renamed); otherwise one named like

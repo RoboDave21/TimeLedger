@@ -13,7 +13,11 @@ import {
   removeSubPositionKind,
   removeSubPositionPrefix
 } from './subPositionKindActions'
-import { giveDefaultSubPositions } from './subPositionActions'
+import {
+  addEntryToProjects,
+  giveDefaultSubPositions,
+  repairSubPositionNames
+} from './subPositionActions'
 
 const kinds = () => getData().settings.subPositions.kinds
 const project = (id: string) => getData().projects.projects.find((p) => p.id === id)
@@ -72,5 +76,46 @@ describe('kinds of projects with sub-positions', () => {
     expect(kinds()).toEqual([])
     undo()
     expect(kinds()[0]!.defaults.map((d) => d.name)).toEqual(['Plant design'])
+  })
+})
+
+describe('list entries and existing projects', () => {
+  beforeEach(() => {
+    setupStore((d) => {
+      d.settings.subPositions = {
+        kinds: [{ id: 'k-af', prefixes: ['AF', 'MAF'], defaults: [] }]
+      }
+      const sub = (id: string, name: string, ending: string) => ({ id, name, ending })
+      d.projects.projects.push(
+        testProject('prj-1', { code: 'AF100', subPositions: [sub('a', '.3.00.05', '.3.00.05')] }),
+        testProject('prj-2', {
+          code: 'MAF200',
+          status: 'archived',
+          subPositions: [sub('b', 'Design', '.3.00.07')]
+        }),
+        testProject('prj-3', { code: 'AF300' })
+      )
+    })
+  })
+
+  it('adds a new entry to the projects that lack it, in one undo step', () => {
+    const id = addDefaultSubPosition('k-af', 'Construction', '.3.00.05')
+    expect(addEntryToProjects('k-af', id)).toBe(1)
+    expect(project('prj-2')!.subPositions!.map((s) => s.name)).toEqual(['Design', 'Construction'])
+    // prj-1 has the ending (kept as it is), prj-3 has no sub-positions at all.
+    expect(project('prj-1')!.subPositions!.map((s) => s.name)).toEqual(['.3.00.05'])
+    expect(project('prj-3')!.subPositions).toBeUndefined()
+    undo()
+    expect(project('prj-2')!.subPositions).toHaveLength(1)
+    expect(kinds()[0]!.defaults).toHaveLength(1)
+  })
+
+  it('names sub-positions that have only their number, in one undo step', () => {
+    const id = addDefaultSubPosition('k-af', 'Construction', '.3.00.05')
+    expect(repairSubPositionNames('k-af', id)).toBe(1)
+    expect(project('prj-1')!.subPositions![0]!.name).toBe('Construction')
+    expect(repairSubPositionNames('k-af', id)).toBe(0)
+    undo()
+    expect(project('prj-1')!.subPositions![0]!.name).toBe('.3.00.05')
   })
 })

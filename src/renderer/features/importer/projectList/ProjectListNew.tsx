@@ -1,8 +1,8 @@
 /**
  * The "New" line of the project list preview: how many projects are created
  * (archived), where to find them, one category picker per kind that gets new
- * projects (preselected, see suggestedCategory), and per kind with
- * sub-positions (Settings > Sub-positions) which sub-positions its new projects get.
+ * projects (preselected, see suggestedCategory), and per list of Settings >
+ * Sub-positions the question whether its new projects get its entries.
  */
 import { defaultCategories } from '@shared/defaults'
 import type { ListKind, ProjectListPlan } from '@shared/importers'
@@ -10,10 +10,13 @@ import type { Category } from '@shared/types'
 import { useAppStore } from '@renderer/data'
 import { categoryDisplayName, subPositionKindName, useLanguage, useT } from '@renderer/i18n'
 import { Select } from '@renderer/ui'
-import { newBySubPositionKind, newKinds } from '../logic/projectListModel'
-import { setProjectListCategory } from '../state/projectListUi'
+import { newBySubPositionKind, newKinds, subPositionQuestions } from '../logic/projectListModel'
+import { setProjectListCategory, useProjectListUi } from '../state/projectListUi'
 import { SummaryRow } from '../excel/SummaryRow'
+import { ProjectListSubQuestions } from './ProjectListSubQuestions'
 import styles from './ProjectList.module.css'
+
+const NO_ANSWERS: Record<string, boolean> = {}
 
 /** The number prefix that names a kind ("AG" / "AF" are written as they are in both languages). */
 const KIND_PREFIX: Record<ListKind, string> = { offer: 'AG', execution: 'AF' }
@@ -31,6 +34,10 @@ export function ProjectListNew({ plan, categoryByKind }: Props) {
   const count = plan.newProjects.length
   const kinds = newKinds(plan)
   const withSubs = newBySubPositionKind(plan, subSettings)
+  const questions = subPositionQuestions(plan, subSettings)
+  const answers = useProjectListUi((s) =>
+    s.list.status === 'ready' ? s.list.subPositions : NO_ANSWERS
+  )
 
   const options = (kind: ListKind) => {
     const list: Category[] = [...categories].sort((a, b) => a.sortIndex - b.sortIndex)
@@ -41,17 +48,13 @@ export function ProjectListNew({ plan, categoryByKind }: Props) {
     return list.map((c) => ({ value: c.id, label: categoryDisplayName(c, lang), dot: c.color }))
   }
 
-  const subNotes = withSubs.map(({ kind }) => {
-    const name = subPositionKindName(kind, lang)
-    const text =
-      kind.defaults.length === 0
-        ? t('projectList.noSubPositions', { kind: name })
-        : t('projectList.subPositions', {
-            kind: name,
-            names: kind.defaults.map((d) => d.name).join(', ')
-          })
-    return { id: kind.id, text }
-  })
+  // Lists with entries ask (ProjectListSubQuestions); an empty list only says so.
+  const subNotes = withSubs
+    .filter(({ kind }) => kind.defaults.length === 0)
+    .map(({ kind }) => ({
+      id: kind.id,
+      text: t('projectList.noSubPositions', { kind: subPositionKindName(kind, lang) })
+    }))
 
   return (
     <SummaryRow
@@ -80,6 +83,7 @@ export function ProjectListNew({ plan, categoryByKind }: Props) {
                 </label>
               ))}
             </div>
+            <ProjectListSubQuestions questions={questions} answers={answers} />
             {subNotes.map((n) => (
               <p key={n.id} className={styles.muted}>
                 {n.text}

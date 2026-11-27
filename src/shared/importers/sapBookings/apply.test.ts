@@ -110,16 +110,35 @@ describe('applySapBookingsPlan', () => {
     )
     expect(created).toHaveLength(1)
     expect(created[0]).toMatchObject({ name: 'Cooling tower', code: 'AF100977', status: 'active' })
-    expect(created[0].subPositions!.map((s) => s.ending)).toEqual([
-      '.3.00.07',
-      '.3.00.05.02',
-      '.3.00.09'
+    // Only the sub-positions booked (no list defaults); an ending not in the list keeps its number.
+    expect(created[0].subPositions!.map((s) => [s.name, s.ending])).toEqual([
+      ['.3.00.09', '.3.00.09']
     ])
     expect(after.projects.projects.some((p) => p.code === 'AG100940.001')).toBe(false)
     const total = Object.values(after.weekAllocations)
       .flat()
       .reduce((s, a) => s + a.hc, 0)
     expect(total).toBe(400)
+  })
+
+  it('gives a new project only the sub-positions booked, named from the list', () => {
+    const { after } = run(
+      sapData(),
+      [
+        fileInput([
+          { code: 'AF100988.3.00.07', hours: '1' },
+          { code: 'AF100988.3.00.07', hours: '2' },
+          { code: 'AF100988.3.00.09', hours: '1' }
+        ])
+      ],
+      { unknown: { AF100988: { create: true, name: '' } } }
+    )
+    const created = after.projects.projects.find((p) => p.code === 'AF100988')!
+    expect(created.name).toBe('')
+    expect(created.subPositions!.map((s) => [s.name, s.ending])).toEqual([
+      ['Plant design', '.3.00.07'],
+      ['.3.00.09', '.3.00.09']
+    ])
   })
 
   it('marks the hours as booked so the SAP Booking screen has nothing open', () => {

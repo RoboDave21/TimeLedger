@@ -1,8 +1,9 @@
 /**
- * "Add project kind" below the kinds in Settings > Sub-positions: opens one
- * small field for the first receiver beginning ("EN"); Enter or leaving the
- * field creates the kind (one undo step), Escape or leaving it empty closes
- * it. A beginning that is already listed is refused with the usual note.
+ * "Add another list (e.g. for EN projects)" below the lists in Settings >
+ * Sub-positions: opens one small field for the first receiver beginning
+ * ("EN"); Enter or leaving the field creates the list (one undo step), Escape
+ * or leaving it empty closes it. A beginning that is already listed is
+ * refused with the usual note.
  */
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
@@ -35,7 +36,7 @@ export function AddKind() {
   }
   return (
     <div className={styles.newKind}>
-      <span className={styles.partLabel}>{t('subPositions.settings.prefixes')}</span>
+      <span className={styles.partLabel}>{t('subPositions.settings.newKindLabel')}</span>
       <CommitTextInput
         size="sm"
         className={styles.prefixInput}
@@ -56,7 +57,7 @@ export function AddKind() {
         }}
         refusedReason={
           owner
-            ? t('errors.subPositionPrefixTaken', { prefix, kind: owner.prefixes[0] })
+            ? t('errors.subPositionPrefixTaken', { prefix, kind: owner.prefixes.join(' / ') })
             : undefined
         }
         spellCheck={false}

@@ -31,7 +31,10 @@ export const projectList = {
     'You find them in Projects with the search, and under "Add project" in the Timesheet: picking one makes it active again.',
   categoryFirst: 'Category for {kind}',
   categoryNext: 'for {kind}',
-  subPositions: '{kind} get these sub-positions: {names}',
+  subQuestion: 'Should the {count} new {prefix} projects get these sub-positions: {names}?',
+  subQuestionOne: 'Should the new {prefix} project get these sub-positions: {names}?',
+  subYes: 'Yes',
+  subNo: 'No',
   noSubPositions:
     '{kind} have no sub-positions in Settings > Sub-positions yet: they are created without.',
   existingValue: '{count} projects - stay as they are (name, receiver, category)',
@@ -74,6 +77,7 @@ export const projectList = {
   apply: 'Take over {count} projects',
   applyOne: 'Take over 1 project',
   applyNone: 'Nothing to take over',
+  answerFirst: 'First choose Yes or No for the sub-positions above.',
   applied: '{count} projects taken over',
   appliedOne: '1 project taken over',
   doneBanner:

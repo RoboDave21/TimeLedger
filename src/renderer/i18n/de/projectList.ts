@@ -33,7 +33,11 @@ export const projectList: Messages['projectList'] = {
     'Du findest sie in Projekte über die Suche und beim „Projekt hinzufügen“ in der Stundenerfassung: Wählst du eins aus, ist es wieder aktiv.',
   categoryFirst: 'Kategorie für {kind}',
   categoryNext: 'für {kind}',
-  subPositions: '{kind} bekommen diese Unterpositionen: {names}',
+  subQuestion:
+    'Sollen die {count} neuen {prefix}-Projekte diese Unterpositionen bekommen: {names}?',
+  subQuestionOne: 'Soll das neue {prefix}-Projekt diese Unterpositionen bekommen: {names}?',
+  subYes: 'Ja',
+  subNo: 'Nein',
   noSubPositions:
     'Für {kind} sind noch keine Unterpositionen eingetragen (Einstellungen > Unterpositionen) - sie werden ohne angelegt.',
   existingValue: '{count} Projekte - bleiben, wie sie sind (Name, Empfänger, Kategorie)',
@@ -78,6 +82,7 @@ export const projectList: Messages['projectList'] = {
   apply: '{count} Projekte übernehmen',
   applyOne: '1 Projekt übernehmen',
   applyNone: 'Nichts zu übernehmen',
+  answerFirst: 'Wähle erst oben Ja oder Nein zu den Unterpositionen.',
   applied: '{count} Projekte übernommen',
   appliedOne: '1 Projekt übernommen',
   doneBanner:

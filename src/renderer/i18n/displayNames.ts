@@ -30,13 +30,23 @@ export function categoryDisplayName(category: Category, lang: Language): string 
 }
 
 /**
- * The heading of a kind of projects with sub-positions, from its first
- * receiver beginning ("AF projects" / "AF-Projekte"); "New project kind"
- * while it has none. The beginning itself is user data and stays as it is.
+ * The projects of one list of Settings > Sub-positions (internally a "kind"),
+ * from its first receiver beginning ("AF projects" / "AF-Projekte"); "New
+ * list" while it has none. The beginning itself is user data and stays as it is.
  */
 export function subPositionKindName(kind: SubPositionKind, lang: Language): string {
   const prefix = kind.prefixes[0]
   return prefix
     ? translate(lang, 'subPositions.settings.kindName', { prefix })
     : translate(lang, 'subPositions.settings.kindNameEmpty')
+}
+
+/**
+ * The heading of one list in Settings > Sub-positions, from all its receiver
+ * beginnings: "Sub-positions for AF / MAF" ("New list" while it has none).
+ */
+export function subPositionListTitle(kind: SubPositionKind, lang: Language): string {
+  return kind.prefixes.length > 0
+    ? translate(lang, 'subPositions.settings.listTitle', { prefixes: kind.prefixes.join(' / ') })
+    : translate(lang, 'subPositions.settings.listTitleEmpty')
 }

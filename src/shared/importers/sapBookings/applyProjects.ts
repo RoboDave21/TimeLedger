@@ -1,6 +1,6 @@
 import { CATEGORY_IDS, defaultCategories } from '../../defaults'
-import { kindForReceiver } from '../../projects/subPositionKinds'
-import { subPositionsFromTemplates, targetKey } from '../../projects/targets'
+import { listNameForEnding } from '../../projects/subPositionLists'
+import { targetKey } from '../../projects/targets'
 import type { AppData, Category, Project, ProjectsDoc, SubPosition } from '../../types'
 import { newId } from '../../util/id'
 import { suggestedCategory } from '../projectList/apply'
@@ -9,7 +9,7 @@ import type { SapProjectChanges, SapTarget } from './types'
 
 /**
  * The project side of taking over SAP bookings: new projects (active, with
- * their kind's default sub-positions + the endings booked, see match.ts),
+ * only the sub-positions booked, named from the list in Settings, see match.ts),
  * new sub-positions of existing projects, receivers changed to the SAP
  * spelling, archived projects made active. Returns the new projects document
  * and a function that turns a plan target into a target key.
@@ -53,14 +53,17 @@ export function applyProjectChanges(
       createdAt
     }
     if (u.withSubPositions) {
-      const kind = kindForReceiver(u.code, data.settings.subPositions)
-      const subs = subPositionsFromTemplates(kind?.defaults ?? [])
+      // Only the sub-positions booked, named from the list entry with that ending.
+      const subs: SubPosition[] = []
       for (const receiver of u.receivers) {
-        const ending = receiver.slice(receiver.indexOf('.'))
-        if (!subs.some((s) => s.ending === ending))
-          subs.push({ id: newId('sub'), name: ending, ending })
+        const dot = receiver.indexOf('.')
+        if (dot < 0) continue
+        const ending = receiver.slice(dot)
+        if (subs.some((s) => s.ending === ending)) continue
+        const name = listNameForEnding(data.settings.subPositions, receiver, ending)
+        subs.push({ id: newId('sub'), name, ending })
       }
-      project.subPositions = subs
+      if (subs.length > 0) project.subPositions = subs
     }
     created.set(u.key, project)
     projects.push(project)

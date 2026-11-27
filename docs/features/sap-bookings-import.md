@@ -144,10 +144,11 @@ choice of the others). Fictitious samples:
 - **Receivers with sub-positions** (they belong to a kind of Settings >
   Sub-positions, by default "AF" / "MAF"): the project by its number before the
   first dot (with or without "M"), the sub-position by the **ending**. A missing
-  sub-position is created - named like the kind's default sub-position with that
-  ending (else any kind's), else the ending itself. A new project gets its kind's
-  defaults plus the endings booked. A project that still holds the full receiver matches as a
-  whole.
+  sub-position is created - named like the list entry with that ending (else any
+  list's), else the ending itself (`listNameForEnding`; such a number-only name can
+  be repaired later in Settings > Sub-positions). A **new project gets only the
+  sub-positions booked** - no other entries of its list. A project that still holds
+  the full receiver matches as a whole.
 - **Other receivers** (offers, EN, cost centers): by the whole code, with or without
   a leading "M". When **several projects share a receiver** (meetings and training
   on one cost center), the project whose name the booking text contains wins (the
@@ -159,7 +160,7 @@ choice of the others). Fictitious samples:
 - An **archived** project that gets hours becomes active.
 - **New projects** are active, in the category of the user's other offer / execution
   projects (like the project list import), a cost center for a number only, else
-  "Other". Execution ones get the default sub-positions plus the endings booked.
+  "Other". Execution ones get only the sub-positions booked (see above).
 
 ## Spreading the hours
 

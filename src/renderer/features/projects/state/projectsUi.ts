@@ -12,6 +12,8 @@ interface ProjectsUiState {
   status: StatusFilter
   /** Show only projects without a name ("still to be named"). */
   onlyUnnamed: boolean
+  /** Show only projects with sub-positions without a name (only their number). */
+  onlyUnnamedSubs: boolean
   sort: SortState
   /** Category ids of collapsed groups ('' = projects without a known category). */
   collapsed: ReadonlySet<string>
@@ -23,6 +25,7 @@ export const useProjectsUi = create<ProjectsUiState>()(() => ({
   query: '',
   status: 'active',
   onlyUnnamed: false,
+  onlyUnnamedSubs: false,
   sort: DEFAULT_SORT,
   collapsed: new Set<string>(),
   showAll: new Set<string>()
@@ -37,8 +40,21 @@ export function setStatus(status: StatusFilter): void {
   useProjectsUi.setState({ status, showAll: new Set<string>() })
 }
 
+/** The two "Show only these" filters exclude each other: switching one on ends the other. */
 export function setOnlyUnnamed(onlyUnnamed: boolean): void {
-  useProjectsUi.setState({ onlyUnnamed, showAll: new Set<string>() })
+  useProjectsUi.setState({
+    onlyUnnamed,
+    ...(onlyUnnamed ? { onlyUnnamedSubs: false } : {}),
+    showAll: new Set<string>()
+  })
+}
+
+export function setOnlyUnnamedSubs(onlyUnnamedSubs: boolean): void {
+  useProjectsUi.setState({
+    onlyUnnamedSubs,
+    ...(onlyUnnamedSubs ? { onlyUnnamed: false } : {}),
+    showAll: new Set<string>()
+  })
 }
 
 export function setSort(sort: SortState): void {

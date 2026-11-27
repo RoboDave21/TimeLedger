@@ -91,8 +91,10 @@ export const undo: Messages['undo'] = {
   deleteProject: 'Projekt löschen',
   changeSubPositions: 'Unterpositionen ändern',
   giveSubPositions: 'Projekten die Unterpositionen geben',
-  addSubPositionKind: 'Projektart hinzufügen',
-  removeSubPositionKind: 'Projektart entfernen',
+  addSubPositionToProjects: 'Unterposition bei Projekten anlegen',
+  nameSubPositions: 'Unterpositionen benennen',
+  addSubPositionKind: 'Unterpositionen-Liste hinzufügen',
+  removeSubPositionKind: 'Unterpositionen-Liste entfernen',
   addCategory: 'Kategorie hinzufügen',
   editCategory: 'Kategorie bearbeiten',
   deleteCategory: 'Kategorie löschen',
@@ -145,5 +147,5 @@ export const errors: Messages['errors'] = {
   subPositionEndingTwice: 'Die Endung {ending} kommt zweimal vor.',
   subPositionInUse: '„{name}“ hat Stunden oder Buchungen und kann nicht entfernt werden.',
   subPositionPrefixMissing: 'Gib ein, womit der Empfänger beginnt, z. B. AF.',
-  subPositionPrefixTaken: '{prefix} steht schon bei den {kind}-Projekten.'
+  subPositionPrefixTaken: '{prefix} steht schon bei „Unterpositionen für {kind}“.'
 }

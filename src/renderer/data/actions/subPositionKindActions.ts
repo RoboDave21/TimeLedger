@@ -41,7 +41,10 @@ function checkedPrefix(text: string): string {
   if (prefix === '') throw new UserError('errors.subPositionPrefixMissing')
   const owner = kindWithPrefix(getData().settings.subPositions, prefix)
   if (owner)
-    throw new UserError('errors.subPositionPrefixTaken', { prefix, kind: owner.prefixes[0] })
+    throw new UserError('errors.subPositionPrefixTaken', {
+      prefix,
+      kind: owner.prefixes.join(' / ')
+    })
   return prefix
 }
 

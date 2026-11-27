@@ -130,3 +130,23 @@
     grid-template-columns: max-content minmax(0, 1fr);
   }
 }
+
+/* ---- New: "Should the new AF projects get these sub-positions?" ---- */
+
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.questionText {
+  min-width: 0;
+}
+
+.answers {
+  display: inline-flex;
+  gap: var(--space-2);
+}

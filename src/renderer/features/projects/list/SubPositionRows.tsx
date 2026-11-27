@@ -2,11 +2,12 @@
  * The sub-positions of a project, as quiet indented rows under its row: name,
  * full receiver (project number muted, ending stressed), hours and last use of
  * that sub-position. Hours still on the project itself (from before it had
- * sub-positions) get a "Without sub-position" row. A click opens the
+ * sub-positions) get a "Without sub-position" row. A sub-position without a
+ * name (only its number) is shown fainter, with a tooltip. A click opens the
  * project dialog, where sub-positions are edited; the rows are no Tab stops
  * (the project row is, see ProjectList).
  */
-import { hasSubPositions, targetKey } from '@shared/projects'
+import { fullReceiver, hasSubPositions, isUnnamedSubPosition, targetKey } from '@shared/projects'
 import type { ProjectUsage } from '@shared/stats'
 import type { Project } from '@shared/types'
 import { HoursValue } from '@renderer/common'
@@ -28,6 +29,8 @@ interface SubRow {
   /** null for the "Without sub-position" row. */
   ending: string | null
   usage?: ProjectUsage
+  /** Only its number as name: shown fainter, "AF100001.3.00.05 - no name yet". */
+  unnamedTip?: string
 }
 
 export function SubPositionRows({ project, usage, onOpen }: SubPositionRowsProps) {
@@ -39,7 +42,10 @@ export function SubPositionRows({ project, usage, onOpen }: SubPositionRowsProps
     key: s.id,
     name: s.name,
     ending: s.ending,
-    usage: usage.get(targetKey({ projectId: project.id, subPositionId: s.id }))
+    usage: usage.get(targetKey({ projectId: project.id, subPositionId: s.id })),
+    unnamedTip: isUnnamedSubPosition(project, s)
+      ? t('ui.projects.unnamedTitle', { code: fullReceiver(project, s) })
+      : undefined
   }))
   const own = usage.get(project.id)
   if (own && own.totalHc > 0) {
@@ -56,8 +62,13 @@ export function SubPositionRows({ project, usage, onOpen }: SubPositionRowsProps
         >
           <td className={list.nameCell}>
             <span
-              className={cx(list.name, styles.name, r.ending === null && styles.own)}
-              title={r.ending === null ? t('subPositions.list.withoutSubTip') : undefined}
+              className={cx(
+                list.name,
+                styles.name,
+                r.ending === null && styles.own,
+                r.unnamedTip && styles.unnamed
+              )}
+              title={r.ending === null ? t('subPositions.list.withoutSubTip') : r.unnamedTip}
             >
               {r.name}
             </span>

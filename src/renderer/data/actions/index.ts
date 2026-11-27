@@ -35,7 +35,9 @@ export type { NewProjectInput, ProjectPatch } from './projectActions'
 export {
   cleanSubPositions,
   isSubPositionReferenced,
-  giveDefaultSubPositions
+  giveDefaultSubPositions,
+  addEntryToProjects,
+  repairSubPositionNames
 } from './subPositionActions'
 export {
   addSubPositionKind,

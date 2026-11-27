@@ -12,6 +12,10 @@ export const projects: Messages['projects'] = {
     showOnly: 'Nur diese zeigen',
     showAll: 'Wieder alle zeigen'
   },
+  unnamedSubs: {
+    countOne: '1 Projekt hat Unterpositionen ohne Namen.',
+    count: '{count} Projekte haben Unterpositionen ohne Namen.'
+  },
   newProject: 'Neues Projekt',
   categoriesButton: 'Kategorien',
   listLabel: 'Projekte',

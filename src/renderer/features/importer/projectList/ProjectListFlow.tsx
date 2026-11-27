@@ -14,7 +14,13 @@ import { ProjectListPreview } from './ProjectListPreview'
 export function ProjectListFlow() {
   const list = useProjectListUi((s) => s.list)
   if (list.status === 'ready')
-    return <ProjectListPreview lists={list.lists} categories={list.categories} />
+    return (
+      <ProjectListPreview
+        lists={list.lists}
+        categories={list.categories}
+        subPositions={list.subPositions}
+      />
+    )
   return (
     <>
       <DoneNote />

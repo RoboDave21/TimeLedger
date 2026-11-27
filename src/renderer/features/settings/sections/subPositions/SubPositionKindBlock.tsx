@@ -1,17 +1,19 @@
 /**
- * One kind of project with sub-positions in Settings > Sub-positions: its
- * heading ("AF projects", from the first beginning) with remove, the receiver
- * beginnings, its default sub-positions with the live receiver example, and
- * the quiet "N of these projects have no sub-positions yet" line.
+ * One list in Settings > Sub-positions (internally a "kind" of project): its
+ * heading "Sub-positions for AF / MAF" (from the receiver beginnings) with
+ * remove, the receiver beginnings, its entries with the live receiver
+ * example, and the quiet lines about existing projects (sub-positions still
+ * without a name, projects without any sub-positions).
  */
 import { Trash } from 'lucide-react'
 import { kindForReceiver } from '@shared/projects'
 import type { SubPositionKind } from '@shared/types'
 import { removeSubPositionKind, undo, useProjects, useSettings } from '@renderer/data'
-import { subPositionKindName, useLanguage, useT } from '@renderer/i18n'
+import { subPositionListTitle, useLanguage, useT } from '@renderer/i18n'
 import { IconButton, toast } from '@renderer/ui'
 import { DefaultSubPositionList } from './DefaultSubPositionList'
 import { GiveDefaultsLine } from './GiveDefaultsLine'
+import { NameRepairLines } from './NameRepairLines'
 import { PrefixChips } from './PrefixChips'
 import styles from './SubPositions.module.css'
 
@@ -26,7 +28,8 @@ export function SubPositionKindBlock({ kind, showPrefixHint }: SubPositionKindBl
   const lang = useLanguage()
   const settings = useSettings().subPositions
   const projects = useProjects()
-  const name = subPositionKindName(kind, lang)
+  const name = subPositionListTitle(kind, lang)
+  const prefix = kind.prefixes[0] ?? ''
   // The live example uses one of the user's own project numbers of this kind when there is one.
   const sample =
     projects.find((p) => p.status === 'active' && kindForReceiver(p.code, settings)?.id === kind.id)
@@ -34,7 +37,7 @@ export function SubPositionKindBlock({ kind, showPrefixHint }: SubPositionKindBl
 
   const remove = (): void => {
     if (!removeSubPositionKind(kind.id)) return
-    toast.success(t('subPositions.settings.kindRemoved', { kind: name }), {
+    toast.success(t('subPositions.settings.kindRemoved'), {
       action: { label: t('projects.undo'), onClick: () => void undo() }
     })
   }
@@ -46,13 +49,13 @@ export function SubPositionKindBlock({ kind, showPrefixHint }: SubPositionKindBl
         <IconButton
           size="sm"
           icon={Trash}
-          label={t('subPositions.settings.removeKind', { kind: name })}
+          label={t('subPositions.settings.removeKind')}
           onClick={remove}
         />
       </div>
       <div className={styles.kindPart}>
         <span className={styles.partLabel}>{t('subPositions.settings.prefixes')}</span>
-        <PrefixChips kind={kind} kindName={name} />
+        <PrefixChips kind={kind} listName={name} />
         {showPrefixHint && <p className={styles.hint}>{t('subPositions.settings.prefixesHint')}</p>}
       </div>
       <div className={styles.kindPart}>
@@ -61,9 +64,11 @@ export function SubPositionKindBlock({ kind, showPrefixHint }: SubPositionKindBl
           kindId={kind.id}
           defaults={kind.defaults}
           sampleCode={sample.trim()}
+          prefix={prefix}
         />
       </div>
-      <GiveDefaultsLine kind={kind} kindName={name} />
+      <NameRepairLines kind={kind} />
+      <GiveDefaultsLine kind={kind} prefix={prefix} />
     </section>
   )
 }

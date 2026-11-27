@@ -130,3 +130,16 @@ Measured with a fictitious list: "All" ~0.1 s. Virtual scrolling was not used - 
 table, its sticky header and keyboard handling stay as they are, and searching (the
 usual way to find an archived project) narrows the list anyway. The "Add project"
 search with ~1250 matches stays under 0.1 s per keystroke and was left unchanged.
+
+## 2026-11-27 - Sub-positions without a name; only booked ones for SAP imports
+
+Many of the owner's sub-positions were created by the SAP bookings import while
+Settings > Sub-positions was empty, so they carry only their ending as name. One pure
+rule decides "without a real name" (`isUnnamedSubPosition`: empty, the ending with or
+without the dot, the full receiver with or without "M") for the Settings repair line
+and the Projects filter "Unterpositionen ohne Namen". A real name is never
+overwritten - a name like "Phase 2" or another ending's number counts as real.
+The SAP bookings import now gives a **new project only the sub-positions booked**:
+his AF / EN projects use different subsets, and a full default list on every new
+project created rows nobody books on. The project list import asks Yes / No per list
+instead of giving the list silently.

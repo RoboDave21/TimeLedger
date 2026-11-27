@@ -15,6 +15,7 @@ import { Button, EmptyState } from '@renderer/ui'
 import { CategoriesDialog } from './categories/CategoriesDialog'
 import { ProjectList } from './list/ProjectList'
 import { UnnamedLine } from './list/UnnamedLine'
+import { UnnamedSubsLine } from './list/UnnamedSubsLine'
 import { duplicateHints } from './logic/duplicateHints'
 import { buildProjectGroups } from './logic/projectList'
 import { ProjectsTopBar } from './ProjectsTopBar'
@@ -35,6 +36,7 @@ export function ProjectsView() {
   const status = useProjectsUi((s) => s.status)
   const sort = useProjectsUi((s) => s.sort)
   const onlyUnnamed = useProjectsUi((s) => s.onlyUnnamed)
+  const onlyUnnamedSubs = useProjectsUi((s) => s.onlyUnnamedSubs)
   const commands = useProjectCommands()
   const [form, setForm] = useState<FormState>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
@@ -48,8 +50,18 @@ export function ProjectsView() {
   }, [params])
 
   const groups = useMemo(
-    () => buildProjectGroups({ projects, categories, usage, status, query, sort, onlyUnnamed }),
-    [projects, categories, usage, status, query, sort, onlyUnnamed]
+    () =>
+      buildProjectGroups({
+        projects,
+        categories,
+        usage,
+        status,
+        query,
+        sort,
+        onlyUnnamed,
+        onlyUnnamedSubs
+      }),
+    [projects, categories, usage, status, query, sort, onlyUnnamed, onlyUnnamedSubs]
   )
   const hints = useMemo(() => duplicateHints(projects, costCenter), [projects, costCenter])
 
@@ -108,6 +120,7 @@ export function ProjectsView() {
     <div className={styles.view}>
       <ProjectsTopBar onNewProject={newProject} onCategories={() => setCategoriesOpen(true)} />
       {projects.length > 0 && <UnnamedLine projects={projects} />}
+      {projects.length > 0 && <UnnamedSubsLine projects={projects} />}
       {content}
       {form && (
         <ProjectFormDialog

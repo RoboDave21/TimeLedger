@@ -1,5 +1,5 @@
 import { CATEGORY_IDS, defaultCategories } from '../../defaults'
-import { withDefaultSubPositions } from '../../projects'
+import { kindForReceiver, withDefaultSubPositions } from '../../projects'
 import type { AppData, Category, Project, ProjectsDoc } from '../../types'
 import type { ListKind, ProjectListPlan } from './types'
 import { matchKey } from './plan'
@@ -7,8 +7,9 @@ import { matchKey } from './plan'
 /**
  * Creating the planned projects: all archived (found by search, active again
  * once they get hours), in the category chosen per kind; the ones whose
- * receiver matches the sub-position prefix ("AF") get the default
- * sub-positions from Settings. Existing projects are not touched.
+ * receiver belongs to a list of Settings > Sub-positions get that list's
+ * sub-positions when the user answered "Yes" for it (`subPositionAnswers`).
+ * Existing projects are not touched.
  */
 
 export interface ProjectListApplyOptions {
@@ -18,6 +19,11 @@ export interface ProjectListApplyOptions {
   createdAt: string
   /** The notes text for other names the same number has in the list (UI language). */
   otherNamesNote: (names: string[]) => string
+  /**
+   * Per list of Settings > Sub-positions (kind id): true = its new projects
+   * get the list's sub-positions. Missing or false = none.
+   */
+  subPositionAnswers: Readonly<Record<string, boolean>>
 }
 
 /** The new projects of the plan. */
@@ -37,6 +43,8 @@ export function projectsFromPlan(
       createdAt: options.createdAt
     }
     if (otherNames.length > 0) project.notes = options.otherNamesNote(otherNames)
+    const kind = kindForReceiver(project.code, data.settings.subPositions)
+    if (!kind || options.subPositionAnswers[kind.id] !== true) return project
     return withDefaultSubPositions(project, data.settings.subPositions)
   })
 }

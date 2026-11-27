@@ -1,4 +1,5 @@
-import { allDefaultTemplates, kindForReceiver } from '../../projects/subPositionKinds'
+import { kindForReceiver } from '../../projects/subPositionKinds'
+import { listNameForEnding } from '../../projects/subPositionLists'
 import type { AppData, IsoDate, SubPositionSettings } from '../../types'
 import {
   lastHoursByProject,
@@ -14,7 +15,8 @@ import type { SapProjectChanges, SapTarget, SapUnknownChoice, SapUnknownProject 
  * - a receiver of a kind with sub-positions ("AF100100.3.00.07", kinds from
  *   Settings > Sub-positions) by its project number (with or without a leading "M") and
  *   the sub-position by its ending; a missing sub-position is created (named
- *   like the kind's default with that ending, else any kind's, else the ending);
+ *   like the list entry with that ending, else any list's, else the ending; a
+ *   new project gets only the sub-positions booked);
  * - any other receiver (offer, cost center) by the whole code, with or
  *   without a leading "M";
  * - the spelling of the newest file wins: a project stored as "MAG..." gets
@@ -59,15 +61,12 @@ export function matchReceivers(
   choices: Readonly<Record<string, SapUnknownChoice>>
 ): SapMatching {
   const settings = data.settings.subPositions
-  const anyKind = allDefaultTemplates(settings)
   const byKey = projectsByKey(data.projects.projects)
   const newest = newestSpelling(seen)
   const lastHours = lastHoursByProject(data)
-  /** Name of a new sub-position: the receiver kind's default with that ending, else any kind's. */
+  /** Name of a new sub-position: the list entry with that ending (see listNameForEnding). */
   const defaultName = (ending: string, receiver: string) =>
-    (kindForReceiver(receiver, settings)?.defaults ?? []).find((d) => d.ending === ending)?.name ??
-    anyKind.find((d) => d.ending === ending)?.name ??
-    ending
+    listNameForEnding(settings, receiver, ending)
 
   const targets = new Map<string, SapTarget>()
   const unknown = new Map<string, SapUnknownProject>()

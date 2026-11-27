@@ -1,8 +1,8 @@
 /**
- * Settings > Sub-positions: one block per kind of project that is booked on
- * sub-positions ("AF projects": receiver beginnings, default sub-positions,
- * projects still without them), then "Add project kind".
- * Docs: docs/features/settings.md.
+ * Settings > Sub-positions: one block per list of sub-positions ("Sub-positions
+ * for AF / MAF": receiver beginnings, entries, the lines about existing
+ * projects), then "Add another list". Internally a list is a "kind"
+ * (SubPositionKind). Docs: docs/features/settings.md.
  */
 import { useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'

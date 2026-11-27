@@ -80,3 +80,23 @@ export function newBySubPositionKind(
     return count > 0 ? [{ kind, count }] : []
   })
 }
+
+/**
+ * The questions of the preview "Should the 23 new AF projects get these
+ * sub-positions: ...?" - one per list (kind) of Settings > Sub-positions that
+ * gets new projects and has entries. A list without entries asks nothing.
+ */
+export function subPositionQuestions(
+  plan: ProjectListPlan,
+  settings: SubPositionSettings
+): { kind: SubPositionKind; count: number }[] {
+  return newBySubPositionKind(plan, settings).filter((x) => x.kind.defaults.length > 0)
+}
+
+/** True when every question has a Yes or No (nothing is preselected). */
+export function allAnswered(
+  questions: readonly { kind: SubPositionKind }[],
+  answers: Readonly<Record<string, boolean>>
+): boolean {
+  return questions.every((q) => answers[q.kind.id] !== undefined)
+}

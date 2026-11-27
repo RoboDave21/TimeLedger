@@ -585,3 +585,12 @@ twice in the history, once as "Korrektur" (see `docs/history/booking.md`, same d
   owner can choose the files again). One file alone has no trash ("Abbrechen").
   SAP-Zeitnachweise (rows are years) and Projektliste (rows are projects) keep their
   file list.
+
+## 2026-11-27 - Sub-positions: the project list import asks; SAP import only booked ones
+
+The project list import used to give new AF projects the list's sub-positions
+silently. It now asks per list "Sollen die 23 neuen AF-Projekte diese
+Unterpositionen bekommen: ...?" with nothing preselected, and "Übernehmen" waits for
+the answer - the owner's AG projects have none and he must decide for each list. The
+SAP bookings import gives a new project only the endings it booked (named from the
+list). See `docs/history/projects.md`.

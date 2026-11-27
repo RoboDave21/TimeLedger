@@ -1,8 +1,8 @@
 /**
- * The receiver beginnings of one kind: one small chip per beginning ("AF ×")
+ * The receiver beginnings of one list: one small chip per beginning ("AF ×")
  * and a small field "+ Beginning" that adds one on Enter or when leaving it.
- * A beginning that is empty or already listed (in any kind) is refused with
- * "Not saved. ..." saying which kind has it.
+ * A beginning that is empty or already listed (in any list) is refused with
+ * "Not saved. ..." saying which list has it.
  */
 import { useState } from 'react'
 import { X } from 'lucide-react'
@@ -13,7 +13,7 @@ import { useT } from '@renderer/i18n'
 import { CommitTextInput, IconButton } from '@renderer/ui'
 import styles from './SubPositions.module.css'
 
-export function PrefixChips({ kind, kindName }: { kind: SubPositionKind; kindName: string }) {
+export function PrefixChips({ kind, listName }: { kind: SubPositionKind; listName: string }) {
   const t = useT()
   const settings = useSettings().subPositions
   const [typed, setTyped] = useState('')
@@ -23,7 +23,7 @@ export function PrefixChips({ kind, kindName }: { kind: SubPositionKind; kindNam
     prefix === ''
       ? t('errors.subPositionPrefixMissing')
       : owner
-        ? t('errors.subPositionPrefixTaken', { prefix, kind: owner.prefixes[0] })
+        ? t('errors.subPositionPrefixTaken', { prefix, kind: owner.prefixes.join(' / ') })
         : undefined
 
   return (
@@ -44,7 +44,7 @@ export function PrefixChips({ kind, kindName }: { kind: SubPositionKind; kindNam
         className={styles.prefixInput}
         value=""
         placeholder={t('subPositions.settings.addPrefix')}
-        aria-label={t('subPositions.settings.addPrefixTo', { kind: kindName })}
+        aria-label={t('subPositions.settings.addPrefixTo', { list: listName })}
         validate={(text) => cleanPrefix(text) !== '' && !kindWithPrefix(settings, text)}
         onCommit={(text) => {
           if (text !== '') addSubPositionPrefix(kind.id, text)

@@ -1,10 +1,12 @@
 /**
- * The default sub-positions of one kind of project: one row per sub-position (name, number
- * ending, how the full receiver looks, move up / down, remove). Every field
- * saves on Enter or leaving it (one undo step). "Add sub-position" opens an
- * empty row that is stored once both fields are filled.
+ * The entries of one list in Settings > Sub-positions: one row per
+ * sub-position (name, number ending, how the full receiver looks, move up /
+ * down, remove). Every field saves on Enter or leaving it (one undo step).
+ * "Add sub-position" opens an empty row that is stored once both fields are
+ * filled; under the stored row the question whether existing projects get it
+ * too (AddToProjectsQuestion).
  */
-import { useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { Fragment, useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import { normalizeEnding } from '@shared/projects'
 import type { SubPositionTemplate } from '@shared/types'
@@ -16,24 +18,30 @@ import {
 } from '@renderer/data'
 import { useT } from '@renderer/i18n'
 import { Button, CommitTextInput, IconButton, TextInput } from '@renderer/ui'
+import { AddToProjectsQuestion } from './AddToProjectsQuestion'
 import { ReceiverExample } from './ReceiverExample'
 import styles from './SubPositions.module.css'
 
 export interface DefaultSubPositionListProps {
-  /** The kind of project these defaults belong to. */
+  /** The list (kind) these entries belong to. */
   kindId: string
   defaults: SubPositionTemplate[]
   /** A project number for the example column ("AF123456"). */
   sampleCode: string
+  /** The list's first receiver beginning ("AF"), for the question about existing projects. */
+  prefix: string
 }
 
 export function DefaultSubPositionList({
   kindId,
   defaults,
-  sampleCode
+  sampleCode,
+  prefix
 }: DefaultSubPositionListProps) {
   const t = useT()
   const [draft, setDraft] = useState<{ name: string; ending: string } | null>(null)
+  /** The entry just added: existing projects may get it too. */
+  const [asked, setAsked] = useState<string | null>(null)
 
   const endingFree = (text: string, ownId?: string): boolean => {
     const ending = normalizeEnding(text).toUpperCase()
@@ -44,7 +52,7 @@ export function DefaultSubPositionList({
 
   const tryAdd = (): void => {
     if (!draft || !draft.name.trim() || !endingFree(draft.ending)) return
-    addDefaultSubPosition(kindId, draft.name, draft.ending)
+    setAsked(addDefaultSubPosition(kindId, draft.name, draft.ending))
     setDraft(null)
   }
   // Leaving the empty row (focus outside it) stores it when both fields are filled.
@@ -67,53 +75,63 @@ export function DefaultSubPositionList({
         </div>
       )}
       {defaults.map((d, i) => (
-        <div key={d.id} className={styles.row}>
-          {/* Each field in its own cell: a "Not saved" note stays below it. */}
-          <div>
-            <CommitTextInput
-              value={d.name}
-              onCommit={(name) => updateDefaultSubPosition(kindId, d.id, { name })}
-              allowEmpty={false}
-              refusedReason={t('errors.subPositionNameMissing')}
-              aria-label={t('subPositions.settings.name')}
-            />
+        <Fragment key={d.id}>
+          <div className={styles.row}>
+            {/* Each field in its own cell: a "Not saved" note stays below it. */}
+            <div>
+              <CommitTextInput
+                value={d.name}
+                onCommit={(name) => updateDefaultSubPosition(kindId, d.id, { name })}
+                allowEmpty={false}
+                refusedReason={t('errors.subPositionNameMissing')}
+                aria-label={t('subPositions.settings.name')}
+              />
+            </div>
+            <div>
+              <CommitTextInput
+                className={styles.ending}
+                value={d.ending}
+                validate={(text) => endingFree(text, d.id)}
+                onCommit={(ending) => updateDefaultSubPosition(kindId, d.id, { ending })}
+                allowEmpty={false}
+                refusedReason={t('subPositions.settings.endingRefused')}
+                aria-label={t('subPositions.settings.endingOf', { name: d.name })}
+                spellCheck={false}
+              />
+            </div>
+            <ReceiverExample code={sampleCode} ending={d.ending} />
+            <span className={styles.rowActions}>
+              <IconButton
+                size="sm"
+                icon={ArrowUp}
+                label={t('subPositions.settings.moveUp')}
+                disabled={i === 0}
+                onClick={() => moveDefaultSubPosition(kindId, d.id, -1)}
+              />
+              <IconButton
+                size="sm"
+                icon={ArrowDown}
+                label={t('subPositions.settings.moveDown')}
+                disabled={i === defaults.length - 1}
+                onClick={() => moveDefaultSubPosition(kindId, d.id, 1)}
+              />
+              <IconButton
+                size="sm"
+                icon={X}
+                label={t('subPositions.settings.remove', { name: d.name })}
+                onClick={() => removeDefaultSubPosition(kindId, d.id)}
+              />
+            </span>
           </div>
-          <div>
-            <CommitTextInput
-              className={styles.ending}
-              value={d.ending}
-              validate={(text) => endingFree(text, d.id)}
-              onCommit={(ending) => updateDefaultSubPosition(kindId, d.id, { ending })}
-              allowEmpty={false}
-              refusedReason={t('subPositions.settings.endingRefused')}
-              aria-label={t('subPositions.settings.endingOf', { name: d.name })}
-              spellCheck={false}
+          {asked === d.id && (
+            <AddToProjectsQuestion
+              kindId={kindId}
+              entry={d}
+              prefix={prefix}
+              onDone={() => setAsked(null)}
             />
-          </div>
-          <ReceiverExample code={sampleCode} ending={d.ending} />
-          <span className={styles.rowActions}>
-            <IconButton
-              size="sm"
-              icon={ArrowUp}
-              label={t('subPositions.settings.moveUp')}
-              disabled={i === 0}
-              onClick={() => moveDefaultSubPosition(kindId, d.id, -1)}
-            />
-            <IconButton
-              size="sm"
-              icon={ArrowDown}
-              label={t('subPositions.settings.moveDown')}
-              disabled={i === defaults.length - 1}
-              onClick={() => moveDefaultSubPosition(kindId, d.id, 1)}
-            />
-            <IconButton
-              size="sm"
-              icon={X}
-              label={t('subPositions.settings.remove', { name: d.name })}
-              onClick={() => removeDefaultSubPosition(kindId, d.id)}
-            />
-          </span>
-        </div>
+          )}
+        </Fragment>
       ))}
       {draft && (
         <div className={styles.row} onBlur={onDraftBlur}>

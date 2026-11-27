@@ -101,13 +101,20 @@ hint: "Darf leer bleiben, wenn der Empfänger angegeben ist").
   usual edit in the project dialog.
 - Data: `name: ""` - older data always has a name and loads unchanged; nothing is
   converted.
+- **Sub-positions without a name:** a second quiet line "3 Projekte haben
+  Unterpositionen ohne Namen." with **Nur diese zeigen** / **Wieder alle zeigen**
+  (`list/UnnamedSubsLine.tsx`, `onlyUnnamedSubs`; the two filters exclude each
+  other). It shows those projects; their sub-position rows are always visible under
+  them, the unnamed ones fainter. Same rule as the name repair in Settings
+  (`hasUnnamedSubPositions`); naming one is the usual edit in the project dialog or
+  "Take over ..." in Settings > Sub-positions.
 
 ## Sub-positions
 
 Some projects - execution projects ("AF100001"), maybe development projects
 ("EN...") - are booked in SAP not on the project itself but on **sub-positions** of
 its PSP structure: the project number + an ending ("AF100001.3.00.07" = plant
-design). The ending is the same for all projects of a kind. Offer projects
+design). The ending is the same for all projects of one number beginning. Offer projects
 ("AG100100.010") and everything else are booked on their own receiver, as before.
 
 - **Data:** `Project.subPositions: { id, name, ending }[]` (omitted = none). Hours,
@@ -116,19 +123,34 @@ design). The ending is the same for all projects of a kind. Offer projects
   "prj-x/sub-y"). The full receiver is always derived (`fullReceiver`: project code +
   ending), never stored. Wherever a project is shown with its hours (charts, top
   projects, table, CSV, month panel, project usage), its sub-positions add up into it.
-- **Which projects get them:** Settings > Sub-positions holds **kinds of projects**
-  (`settings.subPositions.kinds`, `@shared/projects` `subPositionKinds.ts`). Each kind
-  has **receiver beginnings** (upper case, e.g. "AF" and "MAF") and its own **default
-  sub-positions** (name + ending). A receiver belongs to a kind when it starts with
-  one of its beginnings (case ignored, `kindForReceiver`); when beginnings of several
-  kinds fit, the **longest wins** ("AF1" before "AF"). There is no hidden "M" rule:
-  what is listed is what matches. A beginning can be in one kind only (refused with
-  "Not saved. MAF is already listed for the AF projects."). New users get one kind
-  "AF", "MAF" without sub-positions. Every new project of a kind - created in the
-  project dialog (it starts with the kind's defaults, editable before saving) or
-  later by an import through `addProject` - gets a copy of that kind's defaults
-  (`withDefaultSubPositions`). A project's own sub-positions never follow later
-  changes of the defaults.
+- **Which projects get them:** Settings > Sub-positions holds **lists**, one per
+  number beginning (internally "kinds", `settings.subPositions.kinds`,
+  `@shared/projects` `subPositionKinds.ts`; the UI never says "kind"). Each list has
+  **receiver beginnings** (upper case, e.g. "AF" and "MAF") and its own **entries**
+  (name + ending, `defaults`). A receiver belongs to a list when it starts with one
+  of its beginnings (case ignored, `kindForReceiver`); when beginnings of several
+  lists fit, the **longest wins** ("AF1" before "AF"). There is no hidden "M" rule:
+  what is listed is what matches. A beginning can be in one list only. New users get
+  one list "AF", "MAF" without entries. A new project of a list gets a copy of its
+  entries when it is created in the project dialog (it starts with them, editable
+  before saving) or by `addProject`; the **project list import asks** per list
+  (Yes / No); the **SAP bookings import** gives a new project **only the
+  sub-positions booked**, named from the list entry with that ending
+  (`listNameForEnding`, else the ending itself). A project's own sub-positions never
+  follow later changes of the list by themselves.
+- **The list and existing projects** (`@shared/projects` `subPositionLists.ts`; all
+  count archived projects too):
+  - a new entry can be added to the projects of the list that have sub-positions
+    but lack its ending (`projectsLackingEnding`, `withEntryAdded`) - asked under
+    the new row in Settings, one undo step;
+  - projects of the list without any sub-positions get the whole list on "Add all"
+    (`projectsWithoutSubPositions`);
+  - a sub-position **without a real name** is one whose name is empty, its ending
+    (with or without the dot) or its full receiver (with or without a leading "M"):
+    `isUnnamedSubPosition`. Per named entry, the projects of the list with such a
+    sub-position of the same ending (`nameRepairs`) can be named from the list in
+    one undo step (`withNamesRepaired`); a real name is never overwritten;
+  - renaming or removing an entry changes no project.
 - **Old settings** (0.3.0 stored `{ prefix, defaults }`) are converted on load
   (`normalizeSubPositionSettings`, in main's `normalizeAppData` and the browser
   preview): prefix "AF" becomes one kind with "AF" and "MAF" (exactly what matched
@@ -136,7 +158,8 @@ design). The ending is the same for all projects of a kind. Offer projects
   beginnings that keeps the defaults when there were some.
 - **The list:** under a project with sub-positions one quiet indented row per
   sub-position: name, full receiver (project number muted, ending stressed), its hours
-  and last use (`targetUsage`). Hours still on the project itself (from before it had
+  and last use (`targetUsage`). A sub-position without a real name is fainter, with the
+  tooltip "AF100977.3.00.07 - noch ohne Namen". Hours still on the project itself (from before it had
   sub-positions) get a row "Without sub-position". The project row shows the sum. A
   click on such a row opens the project dialog; the rows are no Tab stops. The search
   also matches sub-position names and full receivers.

@@ -27,7 +27,11 @@ export interface ProjectListCommands {
   /** More files into the preview (the dialog); the read ones and the categories stay. */
   addFiles: () => Promise<void>
   readText: (text: string) => void
-  apply: (lists: ParsedProjectList[], categoryByKind: Record<ListKind, string>) => void
+  apply: (
+    lists: ParsedProjectList[],
+    categoryByKind: Record<ListKind, string>,
+    subPositionAnswers: Record<string, boolean>
+  ) => void
   cancel: () => void
 }
 
@@ -45,7 +49,7 @@ export function useProjectListCommands(): ProjectListCommands {
           return
         }
         const lists = files.map((f) => parseProjectList(f.text, f.fileName))
-        setProjectList({ status: 'ready', lists, categories: {} })
+        setProjectList({ status: 'ready', lists, categories: {}, subPositions: {} })
         setProjectListDone(null)
       } catch (err) {
         setProjectList({
@@ -65,14 +69,19 @@ export function useProjectListCommands(): ProjectListCommands {
     },
 
     readText: (text) => {
-      setProjectList({ status: 'ready', lists: [parseProjectList(text, '')], categories: {} })
+      setProjectList({
+        status: 'ready',
+        lists: [parseProjectList(text, '')],
+        categories: {},
+        subPositions: {}
+      })
       setProjectListDone(null)
     },
 
-    apply: (lists, categoryByKind) => {
+    apply: (lists, categoryByKind, subPositionAnswers) => {
       let ids: string[]
       try {
-        ids = importProjectLists(lists, categoryByKind, (names) =>
+        ids = importProjectLists(lists, categoryByKind, subPositionAnswers, (names) =>
           t('projectList.otherNamesNote', { names: names.join('; ') })
         )
       } catch (err) {

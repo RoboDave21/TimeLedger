@@ -199,6 +199,8 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Copy for SAP | Für SAP kopieren |
 | Sub-position (of a PSP element) | Unterposition |
 | Ending (of a sub-position, ".3.00.07") | Endung |
+| List of sub-positions (Settings; internally a "kind" - never "Projektart" or "Gruppe" in the UI) | Liste ("Unterpositionen für AF / MAF") |
+| Sub-position without a name (only its number) | Unterposition ohne Namen |
 | Period | Zeitraum |
 | Month / Week / Day / Custom range | Monat / Woche / Tag / Freier Zeitraum |
 | To book now | Jetzt zu buchen |

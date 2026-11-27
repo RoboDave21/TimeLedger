@@ -110,37 +110,57 @@ the note stays a few seconds or until the next keystroke).
    " - <project>" suffix), 8.5 h and this month (`logic/sapPreview.ts`).
    Other screens can open this section directly: `goTo('settings', { section: 'booking' })`
    (the Booking screen's **Change format**); `SettingsView` reacts to `params.section`.
-8. **Sub-positions** ("Unterpositionen", `sections/SubPositionsSection.tsx`) - a short
-   intro (some projects are booked on sub-positions = project number + ending; here
-   you set which projects and which sub-positions; Projects can give a single project
-   more), then **one block per kind of project**
-   (`sections/subPositions/SubPositionKindBlock.tsx`). Its heading is derived from the
-   first beginning: "AF projects" / "AF-Projekte" ("New project kind" while it has
-   none), with a remove button (one undo step, a toast "AF projects removed." with
-   Undo; projects keep their sub-positions). Inside:
+8. **Sub-positions** ("Unterpositionen", `sections/SubPositionsSection.tsx`) - an
+   intro in two sentences a newcomer gets: some projects are booked in SAP not on
+   the project number but on sub-positions (project number + ending, e.g.
+   AF123456.3.00.07); here you list them once per number beginning - this has
+   nothing to do with the categories. The page never says "kind", "Projektart" or
+   "group" (internally a list is a `SubPositionKind`). Then **one block per list**
+   (`sections/subPositions/SubPositionKindBlock.tsx`). Its heading names all its
+   beginnings: "Sub-positions for AF / MAF" / "Unterpositionen für AF / MAF" ("New
+   list" while it has none, `subPositionListTitle`), with a remove button "Remove this
+   list" (one undo step, a toast "List removed. Your projects keep their
+   sub-positions." with Undo). Inside:
    - **Receiver begins with** (`PrefixChips.tsx`): one small chip per beginning
      ("AF ×", "MAF ×"; × removes it, one undo step) and a small field "+ Beginning"
      that adds one on Enter or leaving it (stored upper case). Empty, or already in
-     any kind, is refused: "Not saved. MAF is already listed for the AF projects."
-     The first block has the hint that old spellings with an M in front count only
-     when listed too.
-   - **Sub-positions**: one row per default sub-position of the kind with name,
-     ending (a missing dot is added) and **How the receiver looks** (one of the
-     user's own numbers of this kind, else first beginning + "123456", muted, + the
-     ending stressed), move up / down and remove. Every field saves on Enter or
-     leaving it (one undo step; an empty name or an ending used twice in the kind is
-     refused with "Not saved. ..."). **Add sub-position** opens an empty row that is
-     stored once name and ending are filled (Enter or leaving the row; Escape drops
-     it).
-   - When projects of the kind have no sub-positions yet, a quiet line "4 of your AF
-     projects have no sub-positions yet" with **Give them these sub-positions** (one
-     undo step, a toast with Undo; `GiveDefaultsLine.tsx`).
+     any list, is refused: "Not saved. MAF is already in "Sub-positions for AF /
+     MAF"." The first block has the hint that new projects whose receiver begins so
+     get the sub-positions below, and that old spellings with an M in front count
+     only when listed too.
+   - **Sub-positions**: one row per entry with name, ending (a missing dot is added)
+     and **How the receiver looks** (one of the user's own numbers of this list, else
+     first beginning + "123456", muted, + the ending stressed), move up / down and
+     remove. Every field saves on Enter or leaving it (one undo step; an empty name
+     or an ending used twice in the list is refused with "Not saved. ...").
+     **Add sub-position** opens an empty row that is stored once name and ending are
+     filled (Enter or leaving the row; Escape drops it).
+   - **Right after adding an entry**, under its row (`AddToProjectsQuestion.tsx`):
+     "Also add it to your 37 existing AF projects?" ("(of them 30 archived)" when
+     some are) with **Add to all** / **Only for new projects**. Counted are the
+     projects of the list that have sub-positions but not this ending (archived
+     ones too); projects that already have the ending are skipped, projects without
+     any sub-positions are left to the line below. Nothing to count: no question.
+     "Add to all" is one undo step with a toast ""Construction" added to 37
+     projects." and Undo.
+   - **Sub-positions still without a name** (`NameRepairLines.tsx`): per entry with a
+     real name whose ending projects of the list have with only their number as name
+     (empty, the ending with or without dot, or the full receiver - the SAP bookings
+     import names them so while the list has no such entry): "12 projects have the
+     sub-position .3.00.05 still without a name" with **Take over "Construction"**
+     (one undo step, a toast with Undo). It shows as soon as an entry is named or
+     added. A real name the user gave is never changed.
+   - When projects of the list have no sub-positions at all and the list has
+     entries: "4 AF projects have no sub-positions yet" with **Add all** - they get
+     the whole list (one undo step, a toast with Undo; `GiveDefaultsLine.tsx`).
 
-   Below the blocks **Add project kind** (`AddKind.tsx`) opens one small field
-   "Receiver begins with" for the first beginning; Enter or leaving creates the kind
-   (one undo step), Escape or leaving it empty closes it. Then a hint on endings.
-   Without any kind a line says no project gets sub-positions automatically. New
-   users start with one kind "AF", "MAF" without sub-positions. Details:
+   Below the blocks **Add another list (e.g. for EN projects)** (`AddKind.tsx`) opens
+   one small field "The new list is for receivers beginning with"; Enter or leaving
+   creates the list (one undo step), Escape or leaving it empty closes it. Then a
+   hint: the ending follows the project number and starts with a dot; renaming or
+   removing an entry does not change the projects - they keep their sub-positions.
+   Without any list a line says no project gets sub-positions automatically. New
+   users start with one list "AF", "MAF" without entries. Details:
    `docs/features/projects.md` "Sub-positions".
 9. **Appearance** - theme (System / Light / Dark), language (System (Deutsch) / English /
    Deutsch; "Applies to the whole app. The SAP booking text has its own setting"),
@@ -182,7 +202,7 @@ the note stays a few seconds or until the next keystroke).
 | `sections/flextime/PayoutList.tsx` | Monthly payout rows (Settings > Flextime) |
 | `sections/flextime/PayoutSummary.tsx`, `sections/flextime/PayoutSkips.tsx` | The rows in plain words; months without payout (Settings > Flextime) |
 | `sections/vacation/YearStartField.tsx` | "Vacation year starts on" (Settings > Vacation) |
-| `sections/SubPositionsSection.tsx`, `sections/subPositions/SubPositionKindBlock.tsx`, `PrefixChips.tsx`, `DefaultSubPositionList.tsx`, `ReceiverExample.tsx`, `GiveDefaultsLine.tsx`, `AddKind.tsx`, `SubPositions.module.css` | Settings > Sub-positions: one block per kind of project (beginnings, default list, "projects without sub-positions" line), "Add project kind" |
+| `sections/SubPositionsSection.tsx`, `sections/subPositions/SubPositionKindBlock.tsx`, `PrefixChips.tsx`, `DefaultSubPositionList.tsx`, `AddToProjectsQuestion.tsx`, `NameRepairLines.tsx`, `ReceiverExample.tsx`, `GiveDefaultsLine.tsx`, `AddKind.tsx`, `SubPositions.module.css` | Settings > Sub-positions: one block per list (beginnings, entries, "also for existing projects?" under a new entry, sub-positions still without a name, projects without sub-positions), "Add another list" |
 | `sections/UpdatesSection.tsx`, `sections/updates/UpdatesPreview.tsx`, `sections/updates/updates.module.css`, `logic/updateText.ts` (+ test) | Settings > Updates, its greyed browser version, the state and last-check texts |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |

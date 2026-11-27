@@ -123,3 +123,22 @@ describe('projects without a name', () => {
     expect(ids({ ...input, onlyUnnamed: true })).toEqual([['n']])
   })
 })
+
+describe('projects with sub-positions without a name', () => {
+  const sub = (id: string, name: string) => ({ id, name, ending: '.3.00.05' })
+  const numbered = testProject('s1', {
+    code: 'AF100100',
+    categoryId: C.offer,
+    subPositions: [sub('x', '.3.00.05')]
+  })
+  const named = testProject('s2', {
+    code: 'AF100200',
+    categoryId: C.offer,
+    subPositions: [sub('y', 'Construction')]
+  })
+  const input = { ...base, projects: [...base.projects, numbered, named] }
+
+  it('can be shown alone', () => {
+    expect(ids({ ...input, onlyUnnamedSubs: true })).toEqual([['s1']])
+  })
+})

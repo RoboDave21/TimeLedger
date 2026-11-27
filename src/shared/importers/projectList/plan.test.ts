@@ -19,9 +19,10 @@ function plan(data: AppData, ...files: [string, string][]) {
   return planProjectListImport(lists, data.projects.projects)
 }
 
-function options(): ProjectListApplyOptions {
+function options(subPositionAnswers: Record<string, boolean> = {}): ProjectListApplyOptions {
   let n = 0
   return {
+    subPositionAnswers,
     categoryByKind: { offer: CATEGORY_IDS.offer, execution: CATEGORY_IDS.execution },
     newId: () => `prj-new-${++n}`,
     createdAt: '2026-11-23T10:00:00.000Z',
@@ -112,7 +113,7 @@ describe('planProjectListImport', () => {
 })
 
 describe('applyProjectListPlan', () => {
-  it('adds archived projects in the chosen categories, AF ones with the default sub-positions', () => {
+  it('adds archived projects in the chosen categories, AF ones with the sub-positions on "Yes"', () => {
     const data = dataWith(testProject('prj-a', { code: 'AG100100.010', name: 'Mine' }))
     data.settings.subPositions = {
       kinds: [
@@ -127,7 +128,7 @@ describe('applyProjectListPlan', () => {
       ]
     }
     const p = plan(data, ['list.txt', 'AG100100_010_A\nAG100100_020_B\nAF200200_C\nAF200200_D'])
-    const after = applyProjectListPlan(data, p, options())
+    const after = applyProjectListPlan(data, p, options({ 'kind-af': true }))
     const added = after.projects.projects.slice(1)
     expect(after.projects.projects[0]).toBe(data.projects.projects[0])
     expect(added.map((x) => [x.id, x.code, x.name, x.status, x.categoryId])).toEqual([
@@ -140,6 +141,12 @@ describe('applyProjectListPlan', () => {
       ['Layout', '.3.00.08']
     ])
     expect(added[1]!.notes).toBe('Also: D')
+
+    // "No" (or no answer): the new AF project gets no sub-positions.
+    for (const answers of [{ 'kind-af': false }, {}] as Record<string, boolean>[]) {
+      const without = applyProjectListPlan(data, p, options(answers)).projects.projects
+      expect(without.map((x) => x.subPositions)).toEqual([undefined, undefined, undefined])
+    }
   })
 
   it('returns the same data when there is nothing new', () => {

@@ -1,10 +1,11 @@
 /**
  * The project list of the Projects screen as pure functions: filter by status
- * and search text (optionally only projects without a name), sort (name,
+ * and search text (optionally only projects without a name, or only those
+ * with sub-positions without a name), sort (name,
  * hours or last used; a project without a name sorts by its receiver) and
  * group by category in category order. Components only render the result.
  */
-import { fullReceiver, isUnnamed, projectName } from '@shared/projects'
+import { fullReceiver, hasUnnamedSubPositions, isUnnamed, projectName } from '@shared/projects'
 import type { ProjectUsage } from '@shared/stats'
 import type { Category, Hc, IsoDate, Project } from '@shared/types'
 
@@ -84,6 +85,8 @@ export interface ProjectListInput {
   sort: SortState
   /** Only projects without a name. */
   onlyUnnamed?: boolean
+  /** Only projects with sub-positions without a name (`hasUnnamedSubPositions`). */
+  onlyUnnamedSubs?: boolean
 }
 
 /** Filtered, sorted projects grouped by category (empty groups left out). */
@@ -93,6 +96,7 @@ export function buildProjectGroups(input: ProjectListInput): ProjectGroup[] {
   for (const project of input.projects) {
     if (!matchesStatus(project, input.status) || !matchesSearch(project, input.query)) continue
     if (input.onlyUnnamed && !isUnnamed(project)) continue
+    if (input.onlyUnnamedSubs && !hasUnnamedSubPositions(project)) continue
     const u = input.usage.get(project.id)
     const row: ProjectRow = { project, totalHc: u?.totalHc ?? 0, lastUsed: u?.lastDate ?? null }
     const key = known.has(project.categoryId) ? project.categoryId : null

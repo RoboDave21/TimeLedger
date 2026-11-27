@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { parseProjectList, planProjectListImport } from '@shared/importers'
 import { testProject } from '@shared/demo/fixtures'
-import { newBySubPositionKind, newKinds, problemRows } from './projectListModel'
+import {
+  allAnswered,
+  newBySubPositionKind,
+  newKinds,
+  problemRows,
+  subPositionQuestions
+} from './projectListModel'
 
 /** Fictitious lists only. */
 
@@ -46,5 +52,21 @@ describe('newKinds and newBySubPositionKind', () => {
     ])
     expect(counts([af])).toEqual([['k-af', 2]])
     expect(counts([])).toEqual([])
+  })
+})
+
+describe('subPositionQuestions', () => {
+  it('asks once per list with entries that gets new projects, until answered', () => {
+    const p = plan([['l', 'AF200200_A\nAF210200_E\nAF300300_B\nAG100100_010_C']], [])
+    const entry = { id: 't', name: 'Design', ending: '.3.00.07' }
+    const af = { id: 'k-af', prefixes: ['AF'], defaults: [entry] }
+    const af3 = { id: 'k-af3', prefixes: ['AF3'], defaults: [] }
+    const ag = { id: 'k-ag', prefixes: ['XX'], defaults: [entry] }
+    const questions = subPositionQuestions(p, { kinds: [af, af3, ag] })
+    // AF3 has no entries, XX gets no new projects: no question for them.
+    expect(questions.map((q) => [q.kind.id, q.count])).toEqual([['k-af', 2]])
+    expect(allAnswered(questions, {})).toBe(false)
+    expect(allAnswered(questions, { 'k-af': false })).toBe(true)
+    expect(allAnswered([], {})).toBe(true)
   })
 })

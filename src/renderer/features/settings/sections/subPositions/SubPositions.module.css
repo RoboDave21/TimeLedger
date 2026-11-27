@@ -1,5 +1,5 @@
-/* Settings > Sub-positions: one block per kind (beginnings, default list,
-   "projects without sub-positions" line), "Add project kind". */
+/* Settings > Sub-positions: one block per list (receiver beginnings, entries,
+   the quiet lines about existing projects), "Add another list". */
 
 .kind {
   display: flex;
@@ -72,7 +72,7 @@
   border-top: var(--border-hairline);
 }
 
-/* "Add project kind" opened: label, field for the first beginning, cancel. */
+/* "Add another list" opened: label, field for the first beginning, cancel. */
 .newKind {
   display: flex;
   flex-wrap: wrap;
@@ -157,4 +157,30 @@
   min-width: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* "Also add it to your 37 existing AF projects?" under a new entry (spans the grid). */
+.ask {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.askText {
+  flex: 1 1 16rem;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.askButtons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
