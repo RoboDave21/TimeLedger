@@ -1,3 +1,4 @@
+import { appDataProblem } from '@shared/dataCheck'
 import { backupErrorMessage } from '@shared/importers'
 import { migrateDataToSubPositions } from '@shared/projects'
 import { DATA_FORMAT_VERSION, type AppData, type IsoDate } from '@shared/types'
@@ -27,6 +28,8 @@ export function buildBackupFile(data: AppData, now: Date = new Date()): BackupFi
 
 /**
  * Validates a parsed backup file and returns its data (completed with defaults).
+ * Every part that is there must pass the shared data check (@shared/dataCheck);
+ * otherwise the whole file is refused with the place of the first problem.
  * Throws an error carrying a code (`backupErrorMessage`) the UI translates.
  */
 export function parseBackupFile(value: unknown, today: IsoDate): AppData {
@@ -41,9 +44,8 @@ export function parseBackupFile(value: unknown, today: IsoDate): AppData {
     throw new Error(backupErrorMessage('newerVersion'))
   }
   const raw = value.data as RawAppData
-  if (raw.days !== undefined && !isPlainObject(raw.days)) {
-    throw new Error(backupErrorMessage('damaged'))
-  }
+  const problem = appDataProblem(raw)
+  if (problem) throw new Error(backupErrorMessage('invalid', problem))
   const data = normalizeAppData(raw, today)
   // Format 1 -> 2: the same conversion as the data folder (migrate.ts).
   return version < 2 ? migrateDataToSubPositions(data) : data

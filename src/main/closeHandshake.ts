@@ -1,48 +1,59 @@
 import { ipcMain, type BrowserWindow, type IpcMainEvent } from 'electron'
 import { BEFORE_CLOSE_CHANNEL, BEFORE_CLOSE_DONE_CHANNEL } from '@shared/ipc'
+import type { CloseAnswer } from '@shared/saving'
 
 /**
- * Save-on-close: when the window is about to close, ask the renderer to flush
- * its pending saves and wait for the acknowledgement (at most 3 seconds) before
- * really closing. The renderer side is `onBeforeClose` in the preload.
+ * Save-on-close (docs/features/data-storage.md "Save on close"): when the
+ * window is about to close, ask the renderer and wait for its answer. The
+ * renderer commits the input being typed in, saves, and answers 'close' when
+ * everything is on disk - or, when saving failed, asks the user (Retry /
+ * Save a rescue copy / Close anyway / keep working) and answers 'stay' or
+ * 'close'. There is no time limit: a slow save (a network drive, OneDrive) is
+ * never cut off. Only a renderer that is gone or hangs closes without an
+ * answer - there is nothing left to save from it.
  */
 
-const FLUSH_TIMEOUT_MS = 3000
-
-/** Resolves when the renderer acknowledged, or after the timeout. */
-function requestFlush(win: BrowserWindow): Promise<void> {
+function askRenderer(win: BrowserWindow): Promise<CloseAnswer> {
   return new Promise((resolve) => {
     const contents = win.webContents
-    const finish = (): void => {
-      clearTimeout(timer)
+    const finish = (answer: CloseAnswer): void => {
       ipcMain.removeListener(BEFORE_CLOSE_DONE_CHANNEL, onDone)
-      resolve()
+      contents.removeListener('render-process-gone', onGone)
+      win.removeListener('unresponsive', onGone)
+      resolve(answer)
     }
-    const onDone = (event: IpcMainEvent): void => {
-      if (event.sender === contents) finish()
+    const onDone = (event: IpcMainEvent, answer: unknown): void => {
+      if (event.sender === contents) finish(answer === 'stay' ? 'stay' : 'close')
     }
-    const timer = setTimeout(finish, FLUSH_TIMEOUT_MS)
+    const onGone = (): void => finish('close')
     ipcMain.on(BEFORE_CLOSE_DONE_CHANNEL, onDone)
+    contents.once('render-process-gone', onGone)
+    win.once('unresponsive', onGone)
     contents.send(BEFORE_CLOSE_CHANNEL)
   })
 }
 
 /**
  * Installs the close guard. `beforeClose` runs first (e.g. saving the window
- * state); then the renderer is asked to flush; then the window closes for real.
+ * state); then the renderer is asked; then the window closes for real - or
+ * stays open when the renderer answered 'stay'.
  */
 export function installCloseHandshake(win: BrowserWindow, beforeClose: () => Promise<void>): void {
   let allowClose = false
-  let closing = false
+  let asking = false
   win.on('close', (event) => {
     if (allowClose) return
     event.preventDefault()
-    if (closing) return
-    closing = true
+    // A second click on X while the renderer is still answering changes nothing.
+    if (asking) return
+    asking = true
     void (async () => {
       await beforeClose().catch((err) => console.error('[window] before close failed', err))
-      // A crashed renderer never answers; the timeout covers that case.
-      if (!win.webContents.isDestroyed()) await requestFlush(win)
+      const contents = win.webContents
+      const gone = contents.isDestroyed() || contents.isCrashed()
+      const answer = gone ? 'close' : await askRenderer(win)
+      asking = false
+      if (answer === 'stay') return
       allowClose = true
       if (!win.isDestroyed()) win.close()
     })()

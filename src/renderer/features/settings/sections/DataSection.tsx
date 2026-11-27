@@ -18,7 +18,7 @@ import {
 import { summarizeData } from '@shared/dataAreas'
 import type { AppData } from '@shared/types'
 import { createDemoData } from '@shared/demo'
-import { backupErrorCode } from '@shared/importers'
+import { backupErrorCode, backupErrorPlace } from '@shared/importers'
 import {
   createBackupNow,
   errorMessage,
@@ -28,6 +28,7 @@ import {
   moveDataFolder,
   openDataFolder,
   replaceAllData,
+  replaceAllWithBackup,
   useAppStore,
   useSystemInfo,
   useToday
@@ -58,7 +59,8 @@ export function DataSection() {
     } catch (err) {
       const text = errorMessage(err)
       const code = backupErrorCode(text)
-      toast.error(code ? t(`settings.data.backupErrors.${code}`) : text)
+      const place = backupErrorPlace(text)
+      toast.error(code ? t(`settings.data.backupErrors.${code}`, { place }) : text)
     }
   }
 
@@ -132,7 +134,7 @@ export function DataSection() {
             icon={Download}
             onClick={() =>
               void run(async () => {
-                const path = await exportBackupFile()
+                const path = await exportBackupFile(`TimeLedger-backup-${today}.json`)
                 if (path) toast.success(t('settings.data.exported', { path }))
               })
             }
@@ -182,11 +184,17 @@ export function DataSection() {
         <BackupImportDialog
           data={pending}
           onClose={() => setPending(null)}
-          onConfirm={() => {
-            replaceAllData(pending)
-            setPending(null)
-            toast.success(t('settings.data.imported'))
-          }}
+          onConfirm={() =>
+            // A backup of the folder first; when it fails nothing changes.
+            void replaceAllWithBackup(pending).then(
+              (backup) => {
+                setPending(null)
+                const made = backup ? ' ' + t('dataAreas.backup.made', { name: backup }) : ''
+                toast.success(t('settings.data.imported') + made)
+              },
+              (err) => toast.error(t('dataAreas.backup.failed', { error: errorMessage(err) }))
+            )
+          }
         />
       )}
     </SettingsSection>

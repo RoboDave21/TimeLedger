@@ -80,7 +80,8 @@ describe('area files', () => {
     expect(parseAreaFile(variant({ formatVersion: 'x' }), 'projects').ok).toBe(false)
     expect(parseAreaFile(variant({ content: { projects: 'x' } }), 'projects')).toEqual({
       ok: false,
-      error: 'damaged'
+      error: 'damaged',
+      place: 'content › categories'
     })
   })
 
@@ -95,10 +96,42 @@ describe('area files', () => {
     fractional.content.days['2026']['2026-10-05'].allocations[0].hc = 4.5
     expect(parseAreaFile(JSON.stringify(fractional), 'times')).toEqual({
       ok: false,
-      error: 'damaged'
+      error: 'damaged',
+      place: 'days › 2026 › 2026-10-05 › allocations › 1 › hc'
     })
     const missing = structuredClone(file)
     missing.content.projects.projects = []
-    expect(parseAreaFile(JSON.stringify(missing), 'times')).toEqual({ ok: false, error: 'damaged' })
+    expect(parseAreaFile(JSON.stringify(missing), 'times')).toMatchObject({
+      ok: false,
+      error: 'damaged'
+    })
+  })
+
+  it('refuses a times file with negative absence hours, an impossible date or a CSS colour', () => {
+    // Review findings: such files were accepted (NaN balances, url(...) as a colour).
+    const file = JSON.parse(textOf('times')) as {
+      content: { days: Record<string, Record<string, Record<string, unknown>>> }
+    }
+    const negative = structuredClone(file)
+    negative.content.days['2026']['2026-10-05'].absence = { type: 'vacation', hc: -200 }
+    expect(parseAreaFile(JSON.stringify(negative), 'times')).toEqual({
+      ok: false,
+      error: 'damaged',
+      place: 'days › 2026 › 2026-10-05 › absence › hc'
+    })
+    const impossible = structuredClone(file)
+    impossible.content.days['2026']['2026-02-30'] = { date: '2026-02-30', intervals: [], allocations: [] }
+    expect(parseAreaFile(JSON.stringify(impossible), 'times')).toMatchObject({
+      place: 'days › 2026 › 2026-02-30'
+    })
+    const projectsFile = JSON.parse(textOf('projects')) as {
+      content: { categories: { color: string }[] }
+    }
+    projectsFile.content.categories[0].color = 'url(file://127.0.0.1/test/x.png)'
+    expect(parseAreaFile(JSON.stringify(projectsFile), 'projects')).toEqual({
+      ok: false,
+      error: 'damaged',
+      place: 'content › categories › 1 › color'
+    })
   })
 })

@@ -211,10 +211,10 @@ export const settings: Messages['settings'] = {
     openFolder: 'Ordner öffnen',
     moveFolder: 'Datenordner verschieben...',
     moveHint:
-      'Wähle einen neuen Ordner. Enthält er schon TimeLedger-Daten, werden ab dann diese verwendet; sonst werden deine Dateien dorthin kopiert. Der alte Ordner wird nie gelöscht.',
+      'Wähle einen neuen Ordner. Enthält er schon TimeLedger-Daten, werden ab dann diese verwendet; ist er leer, werden deine Dateien dorthin kopiert; ein Ordner mit anderen Dateien wird abgelehnt. Der alte Ordner wird nie gelöscht.',
     moveConfirmTitle: 'Datenordner verschieben?',
     moveConfirmMessage:
-      'Als Nächstes wählst du den neuen Ordner. Enthält er schon TimeLedger-Daten, werden diese statt der aktuellen verwendet; sonst werden deine Dateien dorthin kopiert. Der alte Ordner bleibt unverändert.',
+      'Als Nächstes wählst du den neuen Ordner. Enthält er schon TimeLedger-Daten, werden diese statt der aktuellen verwendet; ist er leer, werden deine Dateien dorthin kopiert; ein Ordner mit anderen Dateien wird abgelehnt. Der alte Ordner bleibt unverändert.',
     moveConfirm: 'Ordner wählen',
     moved: 'Datenordner geändert: {path}',
     previewOnly:
@@ -232,7 +232,7 @@ export const settings: Messages['settings'] = {
     importFile: 'Aus einer Sicherungsdatei importieren...',
     importTitle: 'Alle Daten durch diese Sicherung ersetzen?',
     importIntro:
-      'Alle aktuellen Daten werden durch den Inhalt der Datei ersetzt. Leg vorher eine Sicherung an, wenn du unsicher bist. Das kann in der App nicht rückgängig gemacht werden.',
+      'Alle aktuellen Daten werden durch den Inhalt der Datei ersetzt. Vorher wird eine Sicherung des Datenordners angelegt (in seinem Ordner „backups“); in der App selbst kann das nicht rückgängig gemacht werden.',
     importName: 'Person',
     importProjects: 'Projekte',
     importProjectsValue: '{count} ({archived} archiviert)',
@@ -245,7 +245,9 @@ export const settings: Messages['settings'] = {
       notABackup: 'Diese Datei ist keine TimeLedger-Sicherung.',
       newerVersion:
         'Diese Sicherung stammt von einer neueren TimeLedger-Version. Bitte aktualisiere zuerst TimeLedger.',
-      damaged: 'Diese Sicherungsdatei ist beschädigt und kann nicht importiert werden.'
+      damaged: 'Diese Sicherungsdatei ist beschädigt und kann nicht importiert werden.',
+      invalid:
+        'Diese Sicherungsdatei enthält einen Wert, den TimeLedger nie schreibt, bei: {place}. Es wurde nichts importiert.'
     },
     nothing: '-',
     version: 'App-Version',

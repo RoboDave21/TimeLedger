@@ -52,7 +52,6 @@ export const dataAreas = {
     'Deletes projects, times, SAP bookings, corrections and SAP balances in one go. Your settings stay.',
   backup: {
     made: 'A backup was made first: {name} (in the "backups" folder of your data folder).',
-    preview: 'Browser preview: there is no data folder, so no backup was made.',
     failed: 'The backup could not be made, so nothing was changed: {error}',
     before: 'A backup is made first.',
     previewBefore: 'Browser preview: there is no data folder, so no backup is made.'
@@ -139,6 +138,8 @@ export const dataAreas = {
     otherArea: 'This file holds {area}. Import it in the row "{area}".',
     newerVersion:
       'This file was written by a newer TimeLedger version. Please update TimeLedger first.',
-    damaged: 'This file is damaged and cannot be imported.'
+    damaged: 'This file is damaged and cannot be imported.',
+    damagedAt:
+      'This file contains a value TimeLedger never writes, at: {place}. Nothing was imported.'
   }
 }

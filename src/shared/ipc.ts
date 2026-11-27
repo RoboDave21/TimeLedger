@@ -1,13 +1,18 @@
 import type {
+  CloseAnswer,
+  DataFileProblem,
+  FolderSwitch,
+  SaveChanges,
+  SaveOptions
+} from './saving/types'
+import type {
   AppData,
   DocName,
-  DocTypes,
   LegacyImportResult,
   SapStatementBatch,
   SapStatementFile,
   UpdatePrefsPatch,
-  UpdateState,
-  YearDays
+  UpdateState
 } from './types'
 import type { DroppedFile, PickedTextFile } from './ipcFiles'
 
@@ -37,25 +42,45 @@ export interface SystemInfo {
    * `<name>.corrupt-<timestamp>` and replaced by defaults; the UI should warn.
    */
   corruptFiles?: string[]
+  /**
+   * Data files of the last load that hold something TimeLedger never writes
+   * (the data check). They were opened anyway; the UI shows a notice and main
+   * backs the folder up before the next save.
+   */
+  dataProblems?: DataFileProblem[]
 }
 
 export interface TimeLedgerApi {
-  /** Reads every data file. Missing files are returned as defaults. */
+  /**
+   * Reads every data file. Missing files are returned as defaults. A folder
+   * that cannot be used throws a coded storage error (@shared/saving); a file
+   * that fails the data check is opened anyway and reported in
+   * `getSystemInfo().dataProblems`.
+   */
   loadAll(): Promise<AppData>
-  /** Replaces one named document (settings, projects, ...). */
-  saveDoc<K extends DocName>(name: K, value: DocTypes[K]): Promise<void>
-  /** Replaces all day entries of one year ("2026"). */
-  saveDays(year: string, days: YearDays): Promise<void>
+  /**
+   * Saves one change (the documents and years that differ from the disk) as
+   * one batch: all or nothing, days first, settings and bookings last. Files
+   * changed on disk since they were read stop the save ('conflict') unless
+   * `options.overwrite`.
+   */
+  saveChanges(changes: SaveChanges, options?: SaveOptions): Promise<void>
 
   getSystemInfo(): Promise<SystemInfo>
   /** Opens the data folder in the file explorer. */
   openDataFolder(): Promise<void>
-  /** Lets the user pick a new data folder and moves the data there. null = cancelled. */
-  chooseDataFolder(): Promise<SystemInfo | null>
+  /**
+   * Lets the user pick a new data folder; checks and loads it before switching.
+   * Returns the new folder's data, null when cancelled; a refused folder throws.
+   */
+  chooseDataFolder(): Promise<FolderSwitch | null>
   /** Copies all data files into a timestamped backup folder. Returns its path. */
   createBackup(): Promise<string>
-  /** Save dialog: writes all data into one JSON file. Returns the path or null if cancelled. */
-  exportBackupFile(): Promise<string | null>
+  /**
+   * Save dialog: writes `data` (the data in memory, saved or not) into one JSON
+   * file named `fileName` by default. Returns the path or null if cancelled.
+   */
+  exportBackupFile(data: AppData, fileName: string): Promise<string | null>
   /** Open dialog: reads a file written by exportBackupFile. null = cancelled. Does not apply it. */
   importBackupFile(): Promise<AppData | null>
 
@@ -126,10 +151,12 @@ export interface TimeLedgerApi {
 
   /**
    * Event, not a request: `handler` runs when the window is about to close so the
-   * renderer can flush unsaved changes. Main waits for it (at most 3 s).
+   * renderer can save. Its answer decides: 'close', or 'stay' (saving failed and
+   * the user keeps working). Main waits for the answer without a time limit (a
+   * slow save is never cut off); only a crashed renderer closes without one.
    * Returns a function that removes the handler.
    */
-  onBeforeClose(handler: () => Promise<void>): () => void
+  onBeforeClose(handler: () => Promise<CloseAnswer>): () => void
 
   /**
    * Event: the mouse back / forward buttons (or a keyboard's browser keys) were
@@ -169,7 +196,7 @@ export type ApiInvokeMethod = Exclude<keyof TimeLedgerApi, ApiEventMethod>
 
 /** Main -> renderer: "the window is closing, flush your saves". */
 export const BEFORE_CLOSE_CHANNEL = 'timeledger:event:before-close'
-/** Renderer -> main: "saves are flushed, you may close". */
+/** Renderer -> main: the answer to before-close, a CloseAnswer ('close' | 'stay'). */
 export const BEFORE_CLOSE_DONE_CHANNEL = 'timeledger:event:before-close-done'
 /** Main -> renderer: the mouse back / forward button was pressed ('back' | 'forward'). */
 export const NAVIGATE_CHANNEL = 'timeledger:event:navigate'
@@ -203,8 +230,7 @@ export function channelFor(method: ApiInvokeMethod): string {
 /** All request/response method names; used by preload and main to wire the channels. */
 export const API_METHODS: ApiInvokeMethod[] = [
   'loadAll',
-  'saveDoc',
-  'saveDays',
+  'saveChanges',
   'getSystemInfo',
   'openDataFolder',
   'chooseDataFolder',

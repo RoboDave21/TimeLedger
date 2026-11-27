@@ -26,6 +26,7 @@ import { ui } from './ui'
 import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
 import { updates } from './updates'
+import { saving } from './saving'
 import { dataAreas } from './dataAreas'
 import { holidaySettings } from './holidaySettings'
 
@@ -57,6 +58,7 @@ export const de: Messages = {
   importProblems,
   balanceHistory,
   updates,
+  saving,
   dataAreas,
   holidaySettings
 }

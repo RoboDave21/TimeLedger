@@ -12,6 +12,7 @@ import {
   type NavigateDirection,
   type TimeLedgerApi
 } from '@shared/ipc'
+import type { CloseAnswer } from '@shared/saving'
 import type { UpdateState } from '@shared/types'
 
 /**
@@ -28,15 +29,18 @@ const invokeMethods = Object.fromEntries(
   ])
 )
 
-// Save-on-close: main announces the close, we run every handler, then acknowledge.
-const closeHandlers = new Set<() => Promise<void>>()
+// Save-on-close: main announces the close, we run every handler and answer.
+// 'stay' when any handler says so (saving failed and the user keeps working);
+// no handler (still loading, load error screen) or a failing one = 'close'.
+const closeHandlers = new Set<() => Promise<CloseAnswer>>()
 ipcRenderer.on(BEFORE_CLOSE_CHANNEL, () => {
-  void Promise.allSettled([...closeHandlers].map((handler) => handler())).then(() =>
-    ipcRenderer.send(BEFORE_CLOSE_DONE_CHANNEL)
-  )
+  void Promise.allSettled([...closeHandlers].map((handler) => handler())).then((results) => {
+    const stay = results.some((r) => r.status === 'fulfilled' && r.value === 'stay')
+    ipcRenderer.send(BEFORE_CLOSE_DONE_CHANNEL, stay ? 'stay' : 'close')
+  })
 })
 
-function onBeforeClose(handler: () => Promise<void>): () => void {
+function onBeforeClose(handler: () => Promise<CloseAnswer>): () => void {
   closeHandlers.add(handler)
   return () => {
     closeHandlers.delete(handler)

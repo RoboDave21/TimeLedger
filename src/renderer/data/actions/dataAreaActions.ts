@@ -16,8 +16,10 @@ import {
 import { sameJson } from '@shared/util'
 import { isBrowserPreview } from '../api'
 import { pickTextFile } from '../browserFiles'
+import type { AppData } from '@shared/types'
 import { commit, type UndoLabel } from '../history'
 import { getData, useAppStore } from '../store'
+import { replaceAllData } from './dataActions'
 import { createBackupNow, saveTextFile } from './systemActions'
 
 const IMPORT_LABELS: Record<AreaKind, UndoLabel> = {
@@ -58,6 +60,17 @@ export async function backupBeforeChange(): Promise<string | null> {
   if (isBrowserPreview()) return null
   const path = await createBackupNow()
   return path.split(/[\\/]/).filter(Boolean).pop() ?? path
+}
+
+/**
+ * "Import from a backup file": a backup of the data folder first, then all
+ * data is replaced. Returns the backup's folder name (null in the browser
+ * preview); throws - and changes nothing - when the backup fails.
+ */
+export async function replaceAllWithBackup(data: AppData): Promise<string | null> {
+  const backup = await backupBeforeChange()
+  replaceAllData(data)
+  return backup
 }
 
 /** Applies an area file (add, or with `replace` the area becomes the file) as one undo step. */

@@ -12,12 +12,14 @@ export interface SaveIndicatorProps {
 
 /**
  * Quiet save status: "Saved" (normal), "Saving..." (briefly after each edit),
- * or a red "Not saved" with Retry when writing the files failed.
+ * a red "Not saved" with Retry when writing the files failed, or "Changed
+ * elsewhere" when files changed on disk (Retry asks the conflict question again).
  */
 export function SaveIndicator({ compact, className }: SaveIndicatorProps) {
   const state = useSaveState()
   const t = useT()
-  const kind = state === 'error' ? 'error' : state === 'saved' ? 'saved' : 'busy'
+  const conflict = state === 'conflict'
+  const kind = state === 'error' || conflict ? 'error' : state === 'saved' ? 'saved' : 'busy'
   const icon =
     kind === 'saved' ? (
       <Check size={14} aria-hidden />
@@ -31,13 +33,17 @@ export function SaveIndicator({ compact, className }: SaveIndicatorProps) {
       ? t('ui.save.saved')
       : kind === 'busy'
         ? t('ui.save.saving')
-        : t('ui.save.notSaved')
+        : conflict
+          ? t('saving.indicator.conflict')
+          : t('ui.save.notSaved')
   const tip =
     kind === 'saved'
       ? t('ui.save.savedTip')
       : kind === 'busy'
         ? t('ui.save.saving')
-        : t('ui.save.errorTip')
+        : conflict
+          ? t('saving.indicator.conflictTip')
+          : t('ui.save.errorTip')
 
   return (
     <div className={cx(styles.root, styles[kind], className)} role="status" aria-live="polite">

@@ -28,6 +28,24 @@ describe('backup file', () => {
     ).toThrow(backupErrorMessage('newerVersion'))
   })
 
+  it('refuses invalid content as a whole, naming the place (nothing half-accepted)', () => {
+    // Review findings: a year map as a list was dropped silently, wrong inner types accepted.
+    const file = JSON.parse(JSON.stringify(buildBackupFile(createDemoData(TODAY))))
+    const bad = (change: (data: Record<string, any>) => void) => {
+      const copy = structuredClone(file)
+      change(copy.data)
+      return () => parseBackupFile(copy, TODAY)
+    }
+    expect(bad((d) => (d.days['2026'] = []))).toThrow(backupErrorMessage('invalid', 'days › 2026'))
+    expect(bad((d) => (d.projects.projects = 'not-an-array'))).toThrow(
+      backupErrorMessage('invalid', 'projects › projects')
+    )
+    expect(bad((d) => (d.adjustments.flextime = 'corrupt'))).toThrow(
+      backupErrorMessage('invalid', 'adjustments › flextime')
+    )
+    expect(bad((d) => (d.days = []))).toThrow(backupErrorMessage('invalid', 'days'))
+  })
+
   it('fills missing documents with defaults', () => {
     const data = parseBackupFile({ app: 'TimeLedger', formatVersion: 1, data: {} }, TODAY)
     expect(data.projects.categories.length).toBeGreaterThan(0)

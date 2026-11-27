@@ -198,16 +198,23 @@ the note stays a few seconds or until the next keystroke).
    show weekends. The same settings as the sidebar buttons and the timesheet
    switch.
 10. **Data** - the data folder path, **Open folder**, **Move data folder...** (a confirm
-   explains first: an existing TimeLedger folder at the target is adopted, otherwise the
-   files are copied; the old folder is never deleted), **Your data** (one row each for
+   explains first: an existing TimeLedger folder at the target is adopted, an empty one
+   gets a copy of the files, a folder with other files, a partial or newer one is
+   refused with a message; the old folder is never deleted; refused while saving
+   fails; `docs/features/data-storage.md` "Moving the data folder"), **Your data** (one row each for
    Projects, Times and SAP bookings with its counts and **Export...**, **Import...**,
-   **Delete...**; details `docs/features/data-areas.md`), **Create backup now**, **Export
-   everything to a file...**, **Import from a backup file...** (a dialog shows whose
-   data, how many projects / days / SAP bookings and which period the file holds, then
-   **Replace all data** calls `replaceAllData`; not undoable, said so; a file that is
-   not a backup, from a newer version or damaged gives a plain translated message -
-   the error travels as a code, `backupErrorMessage` / `backupErrorCode` in
-   `@shared/importers`), **Delete everything...** (backup first, the typed word, one undo
+   **Delete...**; details `docs/features/data-areas.md`), **Create backup now** (saves
+   first; refused with a message while saving fails - the copy would miss the latest
+   changes), **Export everything to a file...** (the data in memory, saved or not, so it
+   also rescues changes when saving fails; written atomically), **Import from a backup
+   file...** (a dialog shows whose data, how many projects / days / SAP bookings and
+   which period the file holds, then **Replace all data** makes a folder backup first -
+   if that fails nothing changes - and calls `replaceAllData`; not undoable in the app,
+   said so; a file that is not a backup, from a newer version, damaged, or with a value
+   TimeLedger never writes (the shared data check, naming the place, e.g. "days › 2026 ›
+   2026-02-31") gives a plain translated message - the error travels as a code,
+   `backupErrorMessage` / `backupErrorCode` / `backupErrorPlace` in `@shared/importers`),
+   **Delete everything...** (the question, then a backup, the typed word, one undo
    step; `docs/features/data-areas.md`), the app
    version, and - only in development and the browser preview - **Load demo data**
    (confirm). In the browser preview the folder path reads "(browser preview - demo

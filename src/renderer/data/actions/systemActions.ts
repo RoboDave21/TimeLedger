@@ -10,14 +10,17 @@ import type {
   SapStatementBatch,
   SapStatementFile
 } from '@shared/types'
+import { UserError } from '../errors'
 import { flushNow } from '../persistence'
-import { useAppStore } from '../store'
-import { reloadFromDisk, storeApi } from './dataActions'
+import { getData } from '../store'
+import { applyFolderSwitch, initStore, storeApi } from './dataActions'
 
 /**
  * OS features for screens (data folder, backups, clipboard, files). Screens
- * call these instead of the API so pending saves are flushed first where the
- * result depends on what is on disk.
+ * call these instead of the API. What copies the data folder (a backup, a
+ * move) saves first and refuses when saving fails - the copy would miss the
+ * latest changes. "Export everything" writes the data in memory instead, so it
+ * works (and rescues the changes) even then.
  */
 
 export async function openDataFolder(): Promise<void> {
@@ -25,28 +28,42 @@ export async function openDataFolder(): Promise<void> {
 }
 
 /**
- * Lets the user pick a new data folder. If that folder already holds TimeLedger
- * data it is adopted, so the store reloads from disk. Returns false when cancelled.
+ * Lets the user pick a new data folder. Main checks and loads it first; a
+ * folder with TimeLedger data is adopted, an empty one gets a copy of ours,
+ * anything else is refused (an error, nothing changes). Returns false when
+ * cancelled. Refuses while saving fails.
  */
 export async function moveDataFolder(): Promise<boolean> {
-  await flushNow()
-  const info = await storeApi().chooseDataFolder()
-  if (!info) return false
-  useAppStore.setState({ systemInfo: info })
-  await reloadFromDisk()
+  if (!(await flushNow())) throw new UserError('saving.refused.move')
+  const result = await storeApi().chooseDataFolder()
+  if (!result) return false
+  applyFolderSwitch(result)
   return true
 }
 
-/** Copies the data files into a new backup folder; returns its path. */
+/**
+ * The load error screen's "Choose another folder...": the folder could not
+ * be used, so nothing of it is copied; then the app loads again. false = cancelled.
+ */
+export async function chooseFolderAfterLoadError(): Promise<boolean> {
+  const result = await storeApi().chooseDataFolder()
+  if (!result) return false
+  await initStore()
+  return true
+}
+
+/** Copies the data files into a new backup folder; returns its path. Refuses while saving fails. */
 export async function createBackupNow(): Promise<string> {
-  await flushNow()
+  if (!(await flushNow())) throw new UserError('saving.refused.backup')
   return storeApi().createBackup()
 }
 
-/** Save dialog for a single-file backup. Returns the path or null if cancelled. */
-export async function exportBackupFile(): Promise<string | null> {
-  await flushNow()
-  return storeApi().exportBackupFile()
+/**
+ * Save dialog for a single-file backup of the data in memory (saved or not).
+ * Returns the path or null if cancelled.
+ */
+export function exportBackupFile(fileName: string): Promise<string | null> {
+  return storeApi().exportBackupFile(getData(), fileName)
 }
 
 /** Open dialog for a backup file. Returns its data WITHOUT applying it (use replaceAllData). */

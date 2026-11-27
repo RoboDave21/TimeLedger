@@ -70,9 +70,9 @@ One folder with human-readable JSON files:
 ```
 user action -> store action (src/renderer/data/actions) -> commit() -> new `data` + undo step
                                                                    └-> persistence: ~400 ms later
-                                                                       saveDoc/saveDays for every
+                                                                       one saveChanges with every
                                                                        document/year whose object
-                                                                       identity changed
+                                                                       identity changed (one batch)
 components <- derived-data hooks (src/renderer/data/derived, pure functions from src/shared) <- state
 ```
 

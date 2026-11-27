@@ -16,8 +16,12 @@ import type { AppData, IsoDate } from '@shared/types'
 
 export type LoadStatus = 'loading' | 'ready' | 'error'
 
-/** saved: on disk; pending: change waits for the save delay; saving: write running; error: last save failed. */
-export type SaveState = 'saved' | 'pending' | 'saving' | 'error'
+/**
+ * saved: on disk; pending: change waits for the save delay; saving: write
+ * running; error: last save failed; conflict: files changed on disk since they
+ * were read (another PC, OneDrive) - nothing is saved until the user decides.
+ */
+export type SaveState = 'saved' | 'pending' | 'saving' | 'error' | 'conflict'
 
 export interface AppState {
   status: LoadStatus
@@ -27,6 +31,8 @@ export interface AppState {
   /** Today's date; kept current by initStore (survives midnight). */
   today: IsoDate
   saveState: SaveState
+  /** The error message of the last failed save (a coded storage error or plain text). */
+  saveProblem?: string
 }
 
 function initialState(): AppState {

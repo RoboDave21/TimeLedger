@@ -94,6 +94,7 @@ export { initStore, replaceAllData, reloadFromDisk, refreshToday } from './dataA
 export {
   openDataFolder,
   moveDataFolder,
+  chooseFolderAfterLoadError,
   createBackupNow,
   exportBackupFile,
   importBackupFile,
@@ -128,6 +129,7 @@ export {
   exportDataArea,
   pickDataAreaFile,
   backupBeforeChange,
+  replaceAllWithBackup,
   importDataArea,
   deleteDataArea
 } from './dataAreaActions'

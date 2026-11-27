@@ -209,10 +209,10 @@ export const settings = {
     openFolder: 'Open folder',
     moveFolder: 'Move data folder...',
     moveHint:
-      'Pick a new folder. If it already contains TimeLedger data, that data is used from then on; otherwise your files are copied there. The old folder is never deleted.',
+      'Pick a new folder. If it already contains TimeLedger data, that data is used from then on; if it is empty, your files are copied there; a folder with other files is refused. The old folder is never deleted.',
     moveConfirmTitle: 'Move the data folder?',
     moveConfirmMessage:
-      'Next you pick the new folder. If it already contains TimeLedger data, that data is used instead of the current data; otherwise your files are copied there. The old folder stays as it is.',
+      'Next you pick the new folder. If it already contains TimeLedger data, that data is used instead of the current data; if it is empty, your files are copied there; a folder with other files is refused. The old folder stays as it is.',
     moveConfirm: 'Pick folder',
     moved: 'Data folder changed to {path}.',
     previewOnly:
@@ -230,7 +230,7 @@ export const settings = {
     importFile: 'Import from a backup file...',
     importTitle: 'Replace all data with this backup?',
     importIntro:
-      'All your current data is replaced by the content of the file. Make a backup first if you are unsure. This cannot be undone in the app.',
+      'All your current data is replaced by the content of the file. A backup of the data folder is made first (in its "backups" folder); in the app itself this cannot be undone.',
     importName: 'Person',
     importProjects: 'Projects',
     importProjectsValue: '{count} ({archived} archived)',
@@ -243,7 +243,9 @@ export const settings = {
       notABackup: 'This file is not a TimeLedger backup.',
       newerVersion:
         'This backup was written by a newer TimeLedger version. Please update TimeLedger first.',
-      damaged: 'This backup file is damaged and cannot be imported.'
+      damaged: 'This backup file is damaged and cannot be imported.',
+      invalid:
+        'This backup file contains a value TimeLedger never writes, at: {place}. Nothing was imported.'
     },
     nothing: '-',
     version: 'App version',

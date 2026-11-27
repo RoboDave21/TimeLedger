@@ -1,7 +1,9 @@
 import { todayIso, yearOf } from '@shared/calendar'
 import type { TimeLedgerApi } from '@shared/ipc'
+import type { FolderSwitch } from '@shared/saving'
 import type { AppData, IsoDate } from '@shared/types'
 import { getApi } from '../api'
+import { watchWindowClose } from '../closeGuard'
 import { errorMessage } from '../errors'
 import { clearHistory, commitSilently } from '../history'
 import { markSaved, startPersistence, type Persistence } from '../persistence'
@@ -23,6 +25,7 @@ export function holidayYearsNeeded(data: AppData, today: IsoDate): number[] {
 let initPromise: Promise<void> | null = null
 let api: TimeLedgerApi | null = null
 let persistence: Persistence | null = null
+let stopCloseWatch: (() => void) | null = null
 
 /**
  * Loads all data and starts automatic saving. Safe to call more than once
@@ -46,6 +49,8 @@ async function load(useApi: TimeLedgerApi): Promise<void> {
     useAppStore.setState({ status: 'ready', data, systemInfo, today, saveState: 'saved' })
     // `loaded` is what is on disk; generated holiday years are saved right away.
     persistence = startPersistence(useApi, loaded)
+    stopCloseWatch?.()
+    stopCloseWatch = watchWindowClose(useApi)
     startTodayWatch()
   } catch (err) {
     useAppStore.setState({ status: 'error', errorMessage: errorMessage(err) })
@@ -63,16 +68,31 @@ export function replaceAllData(data: AppData): void {
   setData(withHolidayYears(data, holidayYearsNeeded(data, today)))
 }
 
-/** Reads the data folder again (after switching folders). Pending changes must be flushed first. */
+/**
+ * Reads the data folder again ("Reload from disk" after a conflict). Changes
+ * not saved yet are dropped, so the caller asks first.
+ */
 export async function reloadFromDisk(): Promise<void> {
   const useApi = api ?? getApi()
   const loaded = await useApi.loadAll()
   const systemInfo = await useApi.getSystemInfo()
+  takeLoaded(loaded, systemInfo)
+}
+
+/** Uses the data of a newly chosen folder (main loaded it before switching). */
+export function applyFolderSwitch(result: FolderSwitch): void {
+  takeLoaded(result.data, result.info)
+}
+
+function takeLoaded(loaded: AppData, systemInfo: FolderSwitch['info']): void {
   clearHistory()
   markSaved(loaded)
   const today = useAppStore.getState().today
   useAppStore.setState({
     systemInfo,
+    // A conflict or error was about the files that were just read again.
+    saveState: 'saved',
+    saveProblem: undefined,
     data: withHolidayYears(loaded, holidayYearsNeeded(loaded, today))
   })
 }
@@ -102,6 +122,8 @@ export function resetInitForTests(): void {
   api = null
   persistence?.stop()
   persistence = null
+  stopCloseWatch?.()
+  stopCloseWatch = null
   if (todayTimer !== undefined) clearInterval(todayTimer)
   todayTimer = undefined
 }

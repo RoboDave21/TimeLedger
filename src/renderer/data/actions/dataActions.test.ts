@@ -18,8 +18,10 @@ function fakeApi(overrides: Partial<TimeLedgerApi> = {}): TimeLedgerApi & { save
   return {
     saved,
     loadAll: async () => defaultAppData(todayIso()),
-    saveDoc: async (name) => void saved.push(name),
-    saveDays: async (year) => void saved.push(`days-${year}`),
+    saveChanges: async (changes) => {
+      saved.push(...Object.keys(changes.docs))
+      saved.push(...Object.keys(changes.days).map((y) => `days-${y}`))
+    },
     getSystemInfo: async () => ({ appVersion: 'test', dataDir: '/tmp/x', isDev: true }),
     openDataFolder: notUsed,
     chooseDataFolder: notUsed,

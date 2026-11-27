@@ -51,10 +51,9 @@ export function YourDataGroup({ commands: c }: YourDataGroupProps) {
       {c.deleting && (
         <AreaDeleteDialog
           scope={c.deleting.scope}
-          backup={c.deleting.backup}
           summary={summary}
           onClose={c.cancelDelete}
-          onConfirm={c.confirmDelete}
+          onConfirm={() => void c.confirmDelete()}
         />
       )}
     </SettingsGroup>

@@ -4,6 +4,7 @@
  * A times or bookings file carries the projects its hours refer to, so it can
  * be imported into a TimeLedger that does not know them yet.
  */
+import { problemOf } from '../dataCheck'
 import { DATA_FORMAT_VERSION, type AppData, type IsoDate, type ProjectsDoc } from '../types'
 import { readBookingsContent, readProjectsDoc, readTimesContent } from './readContent'
 import {
@@ -104,12 +105,16 @@ export function parseAreaFile(text: string, expected: AreaKind): ParsedAreaFile 
   if (!area) return { ok: false, error: 'damaged' }
   if (area !== expected) return { ok: false, error: 'otherArea', area }
   const readers = {
-    projects: readProjectsDoc,
+    projects: (v: unknown) => readProjectsDoc(v, ['content']),
     times: readTimesContent,
     bookings: readBookingsContent
   }
-  const content = readers[area](value.content)
-  if (!content) return { ok: false, error: 'damaged' }
+  let content: unknown
+  // The whole file or nothing: the first problem names its place.
+  const place = problemOf(() => {
+    content = readers[area](value.content)
+  })
+  if (place !== null) return { ok: false, error: 'damaged', place }
   return {
     ok: true,
     file: {

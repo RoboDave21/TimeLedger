@@ -83,15 +83,14 @@ export function createBrowserApi(): TimeLedgerApi {
 
   return {
     loadAll: async () => copy(disk),
-    saveDoc: async (name, value) => {
-      disk = { ...disk, [name]: copy(value) }
-      persist(disk)
-    },
-    saveDays: async (year, days) => {
+    // One change at once, like the desktop app's batch.
+    saveChanges: async (changes) => {
       const next = { ...disk.days }
-      if (Object.keys(days).length === 0) delete next[year]
-      else next[year] = copy(days)
-      disk = { ...disk, days: next }
+      for (const [year, days] of Object.entries(changes.days)) {
+        if (Object.keys(days).length === 0) delete next[year]
+        else next[year] = copy(days)
+      }
+      disk = { ...disk, ...copy(changes.docs), days: next }
       persist(disk)
     },
 
@@ -99,13 +98,13 @@ export function createBrowserApi(): TimeLedgerApi {
     openDataFolder: async () => undefined,
     chooseDataFolder: async () => null,
     createBackup: async () => '(backups are not available in the browser preview)',
-    exportBackupFile: async () => {
-      const fileName = `TimeLedger-backup-${todayIso()}.json`
+    // The data in memory (like the desktop app), not the stored copy.
+    exportBackupFile: async (data, fileName) => {
       const file = {
         app: 'TimeLedger',
         formatVersion: DATA_FORMAT_VERSION,
         exportedAt: new Date().toISOString(),
-        data: disk
+        data
       }
       downloadText(fileName, JSON.stringify(file, null, 2), 'application/json')
       return fileName

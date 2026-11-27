@@ -8,7 +8,6 @@ import { create } from 'zustand'
 import type { UpdateState } from '@shared/types'
 import { storeApi } from './actions/dataActions'
 import { flushNow } from './persistence'
-import { useAppStore } from './store'
 
 export const useUpdateStore = create<{ state: UpdateState | null }>()(() => ({ state: null }))
 
@@ -53,7 +52,6 @@ export async function setAutoUpdateCheck(autoCheck: boolean): Promise<void> {
  * saved first, exactly like closing does; when saving fails nothing restarts.
  */
 export async function restartForUpdate(): Promise<'restarting' | 'saveFailed' | 'nothing'> {
-  await flushNow()
-  if (useAppStore.getState().saveState === 'error') return 'saveFailed'
+  if (!(await flushNow())) return 'saveFailed'
   return (await storeApi().restartForUpdate()) ? 'restarting' : 'nothing'
 }

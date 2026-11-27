@@ -22,11 +22,13 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', focusMainWindow)
 
   void app.whenReady().then(async () => {
-    const dataDir = await resolveStartupDataDir()
-    const ctx = createMainContext(userDataDir(), dataDir, isDev)
+    const { dataDir, problem } = await resolveStartupDataDir()
+    const ctx = createMainContext(userDataDir(), dataDir, isDev, problem)
 
-    // A failed backup must not stop the app from starting.
-    await autoBackup(dataDir).catch((err) => console.error('[backup] startup backup failed', err))
+    // A failed backup must not stop the app from starting. No backup of a folder
+    // that cannot be used (the load error screen explains it).
+    if (!problem)
+      await autoBackup(dataDir).catch((err) => console.error('[backup] startup backup failed', err))
 
     // Updates never touch the data folder: their files live in userData.
     const screens = initUpdates(ctx.userDataDir)

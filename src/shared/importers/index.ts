@@ -4,7 +4,7 @@ export type { GfosParsedDay, GfosParseResult, GfosSkippedLine, GfosSkipReason } 
 export { diffGfosImport, applyGfosDay } from './gfosDiff'
 export type { GfosDiffRow } from './gfosDiff'
 export { legacyErrorMessage, legacyErrorCode } from './legacyError'
-export { backupErrorMessage, backupErrorCode } from './backupError'
+export { backupErrorMessage, backupErrorCode, backupErrorPlace } from './backupError'
 export type { BackupErrorCode } from './backupError'
 export { planLegacyImport, defaultLegacyOptions } from './legacyPlan'
 export type { LegacyImportOptions, LegacyImportPlan } from './legacyPlan'

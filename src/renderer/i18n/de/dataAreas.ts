@@ -57,7 +57,6 @@ export const dataAreas: Messages['dataAreas'] = {
     'Löscht Projekte, Zeiten, SAP-Buchungen, Korrekturen und SAP-Salden auf einmal. Deine Einstellungen bleiben.',
   backup: {
     made: 'Vorher wurde eine Sicherung angelegt: {name} (im Ordner „backups“ deines Datenordners).',
-    preview: 'Browser-Vorschau: Es gibt keinen Datenordner, darum wurde keine Sicherung angelegt.',
     failed: 'Die Sicherung konnte nicht angelegt werden, darum wurde nichts geändert: {error}',
     before: 'Vorher wird eine Sicherung angelegt.',
     previewBefore:
@@ -145,6 +144,8 @@ export const dataAreas: Messages['dataAreas'] = {
     otherArea: 'In dieser Datei sind {area}. Importiere sie in der Zeile „{area}“.',
     newerVersion:
       'Diese Datei stammt von einer neueren TimeLedger-Version. Bitte zuerst TimeLedger aktualisieren.',
-    damaged: 'Diese Datei ist beschädigt und kann nicht importiert werden.'
+    damaged: 'Diese Datei ist beschädigt und kann nicht importiert werden.',
+    damagedAt:
+      'Diese Datei enthält einen Wert, den TimeLedger nie schreibt, bei: {place}. Es wurde nichts importiert.'
   }
 }

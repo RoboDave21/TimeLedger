@@ -1,30 +1,36 @@
 import { app } from 'electron'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { todayIso } from '@shared/calendar'
 import { backupErrorMessage } from '@shared/importers'
-import type { MainContext } from '../mainContext'
 import { buildBackupFile, parseBackupFile } from '../storage/backupFile'
-import { loadAll } from '../storage/dataStore'
+import { jsonText, writeTextAtomic } from '../storage/jsonFile'
 import { askOpenPath, askSavePath } from './dialogs'
 import type { HandlerMap } from './types'
-import { expectString } from './validate'
+import { expectAppData, expectString } from './validate'
 
-/** Single-file backup export/import and "save as" for text files such as CSV. */
-export function fileHandlers(
-  ctx: MainContext
-): Pick<HandlerMap, 'exportBackupFile' | 'importBackupFile' | 'saveTextFile'> {
+const BOM = '﻿'
+
+/**
+ * Single-file backup export/import and "save as" for text files such as CSV.
+ * Exported files are written atomically (temp file, fsync, rename).
+ */
+export function fileHandlers(): Pick<
+  HandlerMap,
+  'exportBackupFile' | 'importBackupFile' | 'saveTextFile'
+> {
   return {
-    exportBackupFile: async () => {
+    // The data comes from the renderer's memory, never from the disk: it includes
+    // changes not saved yet, so it is also the rescue copy when saving fails.
+    exportBackupFile: async (data, fileName) => {
+      const checked = expectAppData(data)
+      const name = expectString(fileName, 'File name')
       const path = await askSavePath({
-        title: 'Export backup',
-        defaultPath: join(app.getPath('documents'), `TimeLedger-backup-${todayIso()}.json`),
-        filters: [{ name: 'TimeLedger backup', extensions: ['json'] }]
+        defaultPath: join(app.getPath('documents'), name),
+        filters: [{ name: 'TimeLedger', extensions: ['json'] }]
       })
       if (!path) return null
-      // Reads what is on disk; the renderer flushes pending saves before calling this.
-      const data = await loadAll(ctx.dataDir, todayIso())
-      await writeFile(path, JSON.stringify(buildBackupFile(data), null, 2) + '\n', 'utf8')
+      await writeTextAtomic(path, jsonText(buildBackupFile(checked)))
       return path
     },
 
@@ -55,7 +61,7 @@ export function fileHandlers(
       })
       if (!path) return null
       // UTF-8 with byte order mark: Excel then opens CSV with the right characters (ä, ö, ü).
-      await writeFile(path, '﻿' + text, 'utf8')
+      await writeTextAtomic(path, BOM + text)
       return path
     }
   }

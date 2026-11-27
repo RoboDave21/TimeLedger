@@ -6,6 +6,8 @@ import { Banner, ConfirmHost, ToastViewport, cx } from '@renderer/ui'
 import { useNavInput } from './navInput'
 import { useNav } from './navStore'
 import { useGlobalShortcuts } from './shortcuts'
+import { CloseGuardDialog } from './CloseGuardDialog'
+import { ConflictDialog } from './ConflictDialog'
 import { Sidebar } from './Sidebar/Sidebar'
 import { useSidebarCollapsed } from './Sidebar/useSidebarCollapsed'
 import { TopBar } from './TopBar/TopBar'
@@ -17,7 +19,8 @@ import styles from './AppShell.module.css'
 
 /**
  * The window layout once data is loaded: sidebar | (top bar, warnings, view).
- * Also mounts the toast viewport and the confirm dialog host, and installs the
+ * Also mounts the toast viewport, the confirm dialog host and the saving
+ * questions (files changed elsewhere, closing with unsaved changes), and installs the
  * global keyboard shortcuts and the back / forward inputs.
  */
 export function AppShell() {
@@ -26,7 +29,10 @@ export function AppShell() {
   const viewId = useNav((s) => s.view)
   const view = getView(viewId)
   const View = view.component
-  const corrupt = useSystemInfo()?.corruptFiles ?? []
+  const info = useSystemInfo()
+  const corrupt = info?.corruptFiles ?? []
+  // Files that failed the data check on load: opened anyway, shown here (not blocking).
+  const problems = info?.dataProblems ?? []
   const t = useT()
   const content = useRef<HTMLElement>(null)
   useContentScroll(content)
@@ -44,6 +50,11 @@ export function AppShell() {
               {t('shell.corruptText', { files: corrupt.join(', ') })}
             </Banner>
           )}
+          {problems.length > 0 && (
+            <Banner tone="warning" title={t('saving.loaded.title')} className={styles.banner}>
+              {t('saving.loaded.text', { places: problems.map((p) => p.place).join('; ') })}
+            </Banner>
+          )}
           <main
             ref={content}
             className={cx(styles.content, !view.fullBleed && styles.padded)}
@@ -58,6 +69,8 @@ export function AppShell() {
       <ToastViewport />
       <ConfirmHost />
       <UpdatePrompt />
+      <ConflictDialog />
+      <CloseGuardDialog />
     </div>
   )
 }

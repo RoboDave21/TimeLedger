@@ -1,8 +1,8 @@
 /**
  * The flows of "Your data": export an area, pick a file and preview it,
  * apply it (a backup first when it replaces), and delete an area or
- * everything (a backup first, then the question). Wrong files and failed
- * backups become a toast; nothing changes then.
+ * everything (the question first; the backup only after "Delete", then the
+ * delete). Wrong files and failed backups become a toast; nothing changes then.
  */
 import { useState } from 'react'
 import {
@@ -28,7 +28,6 @@ import { changesAnything, importedText } from '../../logic/areaText'
 
 export interface PendingDelete {
   scope: DeleteScope
-  backup: string | null
 }
 
 export function useDataAreaCommands() {
@@ -65,6 +64,7 @@ export function useDataAreaCommands() {
     if (text === null) return
     const parsed = parseAreaFile(text, area)
     if (parsed.ok) setImporting(parsed.file)
+    else if (parsed.place) toast.error(t('dataAreas.errors.damagedAt', { place: parsed.place }))
     else {
       const name = parsed.area ? t(`dataAreas.areas.${parsed.area}.name`) : ''
       toast.error(t(`dataAreas.errors.${parsed.error}`, { area: name }))
@@ -87,19 +87,22 @@ export function useDataAreaCommands() {
     else toast.info(t('dataAreas.importDialog.nothing'))
   }
 
-  const startDelete = async (scope: DeleteScope) => {
-    setBusy(true)
-    const made = await backup()
-    setBusy(false)
-    if (made !== undefined) setDeleting({ scope, backup: made })
-  }
+  // Nothing is written before the user confirmed: no backup for a cancelled question.
+  const startDelete = async (scope: DeleteScope) => setDeleting({ scope })
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     const pending = deleting
     if (!pending) return
     setDeleting(null)
+    setBusy(true)
+    const made = await backup()
+    setBusy(false)
+    if (made === undefined) return
     deleteDataArea(pending.scope)
-    toast.success(t(`dataAreas.deleteDialog.deleted.${pending.scope}`), { action: undoAction })
+    const backupLine = made ? ' ' + t('dataAreas.backup.made', { name: made }) : ''
+    toast.success(t(`dataAreas.deleteDialog.deleted.${pending.scope}`) + backupLine, {
+      action: undoAction
+    })
   }
 
   return {

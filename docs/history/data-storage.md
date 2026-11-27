@@ -107,3 +107,70 @@ format bump, no migration. It is its own document (not part of settings or adjus
 because it is read data, never edited, and grows by one entry per month. Loading drops
 damaged entries (`cleanSapBalances`) instead of rejecting the file; backups and the
 backup export include it automatically (every `*.json`, every `DOC_NAMES` document).
+
+## 2026-11-27 - Saving safely (W1, after the two AI reviews of 0.5.2)
+
+Both reviews found that the numbers are right but saving had gaps where data could be
+lost. Changed (details `docs/features/data-storage.md`):
+
+- **Close never loses data silently.** `flushNow()` says true / false. The close
+  handshake waits for the renderer's answer without a time limit (the 3 s timeout
+  could close over a slow OneDrive save); the renderer blurs the focused input first,
+  saves, and when that failed keeps the window open with Retry / Save a rescue copy...
+  / Close anyway / Keep working. Main closes without an answer only for a renderer
+  that is gone or hangs. The dialog lives in the renderer because it has the
+  translations; a native dialog in main would have needed its own texts.
+- **No copy of stale disk data.** "Export everything" (and the rescue copy) now writes
+  the renderer's data in memory - the one export that works while saving fails.
+  Folder backups (Create backup now, before deleting an area, before "Replace all
+  data") and moving the folder copy the disk, so they save first and refuse while
+  saving fails, with a message saying why. "Replace all data" makes a backup first
+  (it had none). The backup before deleting an area is made only after "Delete" (a
+  cancelled question wrote a full plaintext backup before).
+- **Moving the folder:** the target is checked without changing it (format version,
+  every TimeLedger document valid), then copied / adopted and loaded, and only then
+  the pointer and `ctx.dataDir` change - a refused folder never receives writes. A
+  folder with other files and no TimeLedger data is refused rather than mixed (the
+  dialog can create a new folder); one with TimeLedger files but no `meta.json` is
+  "partial" and refused (every folder saved since meta.json existed has one).
+  `hasAppData` now knows every document, so a projects-only folder gets its startup
+  backup and is adopted, not overwritten.
+- **Backups complete or not at all:** copied into `.incomplete-<name>` (a name the
+  backup list never counts) and renamed when done.
+- **One change, one save:** one IPC call (`saveChanges`) replaced `saveDoc` /
+  `saveDays`; main writes temp files (fsync), a journal, then renames days first and
+  settings / bookings last, and finishes an interrupted journal at the next load or
+  save. Chosen over "order only" because no order is safe for every change (new
+  projects + new days vs. removed projects + old days); the journal makes it
+  all-or-nothing, the order only shortens the window. `fsync` before every rename;
+  exported files are written atomically too.
+- **Changed on disk:** per file mtime / size / text hash from the last read or write
+  (in memory). A file changed since (or one that appeared) is not overwritten: the
+  save writes nothing, keeps our version as `<name>.conflict-<time>.json` and the
+  renderer stops saving and asks Reload from disk / Keep my version / Decide later.
+  Chosen over merging (a merge of day files can silently pick wrong hours) and over a
+  lock file (OneDrive syncs lock files late, and the owner never has two PCs open at
+  once). A same-text touch by the sync client is no conflict.
+- **Missing folder / damaged pointer:** reported with the path on the load error
+  screen (Try again, Choose another folder...), no silent empty start in the default
+  folder, no startup backup; the damaged pointer file is no longer renamed aside. A
+  folder that disappears while running is not recreated by a save.
+- **One validator** (`@shared/dataCheck`) for the data folder on load, backup files,
+  area files and the browser preview's backup import. Invalid data is refused as a
+  whole with the place named (on load: see the follow-up below); the check accepts
+  everything TimeLedger writes (the demo data and every test fixture pass), and an
+  interval ending before it starts stays allowed because the rules already show it as
+  an issue (stored data may hold one). Colours only "#hex" (a `url(...)` colour could
+  make Windows contact a network share).
+- Not done here (other packages): spellcheck, URL schemes of external links,
+  import and number findings.
+- **Follow-up the same day: the check on load does not block.** First the data folder
+  was strict too (a file failing the check stopped the start). The planning chat ran
+  `loadAll` on copies of every real folder and backup on this PC - all passed - but
+  the owner's large data set (old SAP years, bookings) is on another PC and could not
+  be tried. The risk of the app refusing the owner's own data after an update was
+  judged worse than opening a file with an odd value as before. So on load the check
+  now only reports: the data is opened as before, a notice names file and place, and
+  the folder is backed up before the first save. Unreadable JSON (moved aside) and a
+  newer format version still stop as before; backup files, area files and the
+  move-folder target stay strict.

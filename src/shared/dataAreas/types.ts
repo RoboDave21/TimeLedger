@@ -65,7 +65,14 @@ export type AreaFileError =
 
 export type ParsedAreaFile =
   | { ok: true; file: AreaFile }
-  | { ok: false; error: AreaFileError; /** The file's area for 'otherArea'. */ area?: AreaKind }
+  | {
+      ok: false
+      error: AreaFileError
+      /** The file's area for 'otherArea'. */
+      area?: AreaKind
+      /** For 'damaged' content: where the first problem is ("days › 2026 › 2026-02-31"). */
+      place?: string
+    }
 
 /** New / updated / unchanged / removed items of one kind in an import. */
 export interface ImportCounts {

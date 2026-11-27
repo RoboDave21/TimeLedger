@@ -21,7 +21,7 @@ export function registerIpcHandlers(ctx: MainContext): void {
   const handlers: HandlerMap = {
     ...dataHandlers(ctx),
     ...systemHandlers(ctx),
-    ...fileHandlers(ctx),
+    ...fileHandlers(),
     ...legacyHandlers(),
     ...sapStatementHandlers(),
     ...sapStatementsHandlers(),

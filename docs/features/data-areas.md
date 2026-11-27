@@ -80,16 +80,22 @@ missing sub-positions.
 
 **Wrong files** give a plain message: not a TimeLedger file, a full backup (use
 "Import from a backup file"), another area ("This file holds Times. Import it in the
-row Times."), a newer format version, damaged (unreadable JSON of ours, wrong shapes,
-fractional hours, hours on a project the file does not carry).
+row Times."), a newer format version, damaged (unreadable JSON of ours, hours on a
+project the file does not carry), or a value TimeLedger never writes - the content is
+checked with the shared data check (`@shared/dataCheck`, the same as backups and the
+data folder: types, real calendar dates, whole non-negative hours, interval kinds and
+0-24 h times, absence types, colours only "#hex"); the message names the place
+("days › 2026 › 2026-10-05 › absence › hc") and nothing of the file is imported.
 
 ## Delete
 
-Clicking **Delete...** first makes a **backup** of the data folder
-(`backups/<timestamp>/`, the same as "Create backup now"; in the browser preview there
-is no folder, the dialog says so). If the backup fails, nothing is deleted. Then a
-question names exactly what goes and what stays, with the backup's folder name and
-"Ctrl+Z undoes it afterwards". One undo step, toast with Undo.
+Clicking **Delete...** opens a question that names exactly what goes and what stays,
+says "A backup is made first." and "Ctrl+Z undoes it afterwards". Only after
+**Delete** the **backup** of the data folder is made (`backups/<timestamp>/`, the same
+as "Create backup now"; in the browser preview there is no folder, the dialog says so)
+- a cancelled question writes nothing. If the backup fails (or saving fails, so the
+backup would miss changes), nothing is deleted. One undo step; the toast names the
+backup and has Undo.
 
 | Delete | Goes | Stays |
 | ------ | ---- | ----- |

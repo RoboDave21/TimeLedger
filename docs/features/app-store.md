@@ -22,7 +22,8 @@ useAppStore: {
   data: AppData              // settings, projects, holidays, adjustments, bookings, weekAllocations, days
   systemInfo: SystemInfo | null
   today: IsoDate             // kept current (checked every minute and on window focus)
-  saveState: 'saved' | 'pending' | 'saving' | 'error'
+  saveState: 'saved' | 'pending' | 'saving' | 'error' | 'conflict'
+  saveProblem?: string       // message of the last failed save (coded storage error or text)
 }
 ```
 
@@ -68,10 +69,11 @@ a call that would change nothing returns `false` and records no undo step.
 | `addAdjustment(kind, input)` -> id, `updateAdjustment(kind, id, patch)`, `removeAdjustment(kind, id)` | Flextime/vacation corrections |
 | `addBookingRecord(record)`, `removeBookingRecord(id)` | "Entered in SAP" records (also correcting records; the Booking screen wraps them in `batch('acceptBookingChanges' / 'removeBooking', ...)`) |
 | `initStore()` | Load, generate holiday years, start saving and the date watch (safe to call twice) |
-| `replaceAllData(data)` | Replace everything (backup import); clears history |
+| `replaceAllData(data)` | Replace everything; clears history |
+| `replaceAllWithBackup(data)` -> backup name | "Import from a backup file": a folder backup first (throws and changes nothing when it fails), then `replaceAllData` |
 | `exportDataArea(area, fileName)`, `pickDataAreaFile()`, `importDataArea(file, replace)` -> preview, `deleteDataArea(scope)`, `backupBeforeChange()` | Settings > Data > Your data: the file of one area, the window's file picker, apply a file (one undo step), delete an area or everything (one undo step), the backup before (folder name, null in the browser preview); `docs/features/data-areas.md` |
 | `reloadFromDisk()` | Re-read the data folder (after moving it) |
-| `openDataFolder`, `moveDataFolder`, `createBackupNow`, `exportBackupFile`, `importBackupFile`, `readClipboardText`, `writeClipboardText`, `saveTextFile`, `pickLegacyExcel`, `pickSapStatement` | OS features; flush saves first where it matters |
+| `openDataFolder`, `moveDataFolder`, `chooseFolderAfterLoadError`, `createBackupNow`, `exportBackupFile(fileName)`, `importBackupFile`, `readClipboardText`, `writeClipboardText`, `saveTextFile`, `pickLegacyExcel`, `pickSapStatement` | OS features. `moveDataFolder` / `createBackupNow` save first and refuse (`saving.refused.*`) while saving fails; `exportBackupFile` writes the data in memory (works then too); `moveDataFolder` takes the new folder's data as main loaded it (`applyFolderSwitch`) |
 
 Also exported: `undo()`, `redo()`, `batch(label, fn)` (several actions as one undo
 step), `flushNow()`.
@@ -109,12 +111,20 @@ Pure versions for tests and non-React code: `entryOf`, `dayContextOf`,
 ## How saving works (`persistence.ts`)
 
 - Remembers the `data` object that is on disk. ~400 ms after the last change it
-  compares each document and each year with it **by identity** and saves only the
-  ones that differ (`saveDoc` / `saveDays`; an emptied year deletes its file).
+  compares each document and each year with it **by identity** and sends the ones
+  that differ as **one change** (`saveChanges`; main writes it as one batch, an
+  emptied year deletes its file; `docs/features/data-storage.md`).
 - Only one save runs at a time; changes made during a save are saved right after.
+- `flushNow()` resolves **true** when everything is on disk and **false** when saving
+  failed - callers that copy the folder (backup, move) or close the window check it.
 - On error `saveState` becomes `'error'`; the next change (or `flushNow()`) retries.
-- Flushes on window close (`onBeforeClose`), on `beforeunload` and when the page
-  becomes hidden (best effort).
+- Files changed on disk since they were read (the other PC via OneDrive) give
+  `'conflict'`: nothing is saved automatically until the user picks "Keep my
+  version" (`keepMyVersion()`, overwrite) or "Reload from disk" (`reloadFromDisk()`)
+  in `app/ConflictDialog.tsx`.
+- Window close: `closeGuard.ts` (registered by `initStore`) commits the focused
+  input, saves and answers main; see "Save on close" in `docs/features/data-storage.md`.
+  Also flushes on `beforeunload` and when the page becomes hidden (best effort).
 
 ## How undo works (`history.ts`)
 

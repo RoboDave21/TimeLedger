@@ -1,5 +1,6 @@
 import { repairBookingRecords } from '@shared/booking'
 import { todayIso } from '@shared/calendar'
+import { appDataProblem } from '@shared/dataCheck'
 import { defaultAppData } from '@shared/defaults'
 import { backupErrorMessage } from '@shared/importers'
 import { migrateDataToSubPositions, normalizeSubPositionSettings } from '@shared/projects'
@@ -27,7 +28,7 @@ export function withDefaults(data: Partial<AppData>): AppData {
   return { ...merged, settings, bookings }
 }
 
-/** Minimal check of a backup file; the desktop app validates more thoroughly in main. */
+/** Check of a backup file: the same data check as the desktop app (@shared/dataCheck). */
 export function parseBackup(text: string): AppData {
   let file: { app?: unknown; formatVersion?: unknown; data?: Partial<AppData> } | null
   try {
@@ -42,6 +43,8 @@ export function parseBackup(text: string): AppData {
   if (file.formatVersion > DATA_FORMAT_VERSION) {
     throw new Error(backupErrorMessage('newerVersion'))
   }
+  const problem = appDataProblem(file.data as Record<string, unknown>)
+  if (problem) throw new Error(backupErrorMessage('invalid', problem))
   const data = withDefaults(file.data)
   return file.formatVersion < 2 ? migrateDataToSubPositions(data) : data
 }

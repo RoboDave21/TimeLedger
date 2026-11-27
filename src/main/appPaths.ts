@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { isAbsolute, join } from 'node:path'
-import { resolveDataDir } from './storage/paths'
+import { resolveDataDir, type ResolvedDataDir } from './storage/paths'
 
 /**
  * The Electron-dependent part of finding folders. Everything else about the
@@ -39,9 +39,10 @@ export function userDataDir(): string {
 
 /**
  * Data folder at startup: pointer file, else <userData>/data, in development
- * <project>/.dev-data, in the sandbox <sandbox>/data.
+ * <project>/.dev-data, in the sandbox <sandbox>/data. A damaged pointer or a
+ * missing configured folder comes back as `problem` (storage/paths.ts).
  */
-export function resolveStartupDataDir(): Promise<string> {
+export function resolveStartupDataDir(): Promise<ResolvedDataDir> {
   const sandbox = sandboxDir()
   return resolveDataDir({
     userDataDir: userDataDir(),

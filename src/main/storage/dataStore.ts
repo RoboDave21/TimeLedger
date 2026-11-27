@@ -1,6 +1,8 @@
-import { readdir, stat } from 'node:fs/promises'
+import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { docProblem, yearProblem } from '@shared/dataCheck'
 import { DOC_NAMES } from '@shared/ipc'
+import type { DataFileProblem, SaveChanges, SaveOptions } from '@shared/saving'
 import {
   DATA_FORMAT_VERSION,
   type AppData,
@@ -9,75 +11,77 @@ import {
   type IsoDate,
   type YearDays
 } from '@shared/types'
-import {
-  isErrno,
-  readJson,
-  removeFile,
-  writeJsonAtomic,
-  type CorruptFileListener
-} from './jsonFile'
+import { daysFile, docFile, hasAppData, listDayYears, saveOrder } from './dataFiles'
+import { noteFile } from './diskStamps'
+import { jsonText, readJsonFile, type CorruptFileListener } from './jsonFile'
 import { checkAndMigrate, META_FILE, readFormatVersion, writeMeta } from './migrate'
 import { normalizeAppData, type RawAppData } from './normalize'
+import { finishJournal, writeBatch, type BatchFile } from './saveBatch'
 
 /**
  * Loading and saving the data folder. All functions take the folder path, so
  * they can be tested without Electron. File layout: docs/features/data-storage.md.
  */
 
-const DAYS_FILE_RE = /^days-(\d{4})\.json$/
+export { daysFile, docFile, hasAppData, listDayYears, listFiles } from './dataFiles'
 
-export function docFile(dataDir: string, name: DocName): string {
-  return join(dataDir, `${name}.json`)
-}
+/** Called for a data file that fails the data check (it is loaded anyway). */
+export type DataProblemListener = (problem: DataFileProblem) => void
 
-export function daysFile(dataDir: string, year: string): string {
-  return join(dataDir, `days-${year}.json`)
-}
-
-/** File names in a folder; empty when the folder does not exist. */
-export async function listFiles(dir: string): Promise<string[]> {
-  try {
-    return await readdir(dir)
-  } catch (err) {
-    if (isErrno(err, 'ENOENT')) return []
-    throw err
-  }
-}
-
-/** Years that have a days-<year>.json file, ascending. */
-export async function listDayYears(dataDir: string): Promise<string[]> {
-  const years: string[] = []
-  for (const name of await listFiles(dataDir)) {
-    const m = DAYS_FILE_RE.exec(name)
-    if (m) years.push(m[1])
-  }
-  return years.sort()
-}
-
-/** True when the folder holds TimeLedger data (settings.json or any days-*.json). */
-export async function hasAppData(dir: string): Promise<boolean> {
-  const names = await listFiles(dir)
-  return names.includes('settings.json') || names.some((n) => DAYS_FILE_RE.test(n))
+/** Reads one data file, remembers it for "changed on disk?" and checks it. */
+async function readChecked(
+  file: string,
+  name: string,
+  check: (value: unknown) => string | null,
+  onCorrupt?: CorruptFileListener,
+  onProblem?: DataProblemListener
+): Promise<unknown> {
+  const read = await readJsonFile(file, onCorrupt)
+  if (!read) return undefined
+  await noteFile(file, read.text)
+  // The owner's own folder is never refused for this: the file is used as before
+  // the check existed, and the problem is reported (notice, backup before saving).
+  const place = check(read.value)
+  if (place) onProblem?.({ file: name, place })
+  return read.value
 }
 
 /**
  * Reads the whole data folder. Missing documents come from the defaults.
- * Throws NewerDataFormatError for data written by a newer app version.
+ * Throws NewerDataFormatError for data written by a newer app version. A file
+ * that does not pass the data check is loaded anyway and passed to `onProblem`
+ * (unreadable JSON is moved aside by `onCorrupt`'s handling, as before).
  */
 export async function loadAll(
   dataDir: string,
   today: IsoDate,
-  onCorrupt?: CorruptFileListener
+  onCorrupt?: CorruptFileListener,
+  onProblem?: DataProblemListener
 ): Promise<AppData> {
   const version = await readFormatVersion(dataDir)
   await checkAndMigrate(dataDir, version)
+  // A change cut off after its journal was written is finished first.
+  await finishJournal(dataDir)
 
   const raw: RawAppData = { days: {} }
   for (const name of DOC_NAMES) {
-    raw[name] = await readJson(docFile(dataDir, name), onCorrupt)
+    raw[name] = await readChecked(
+      docFile(dataDir, name),
+      `${name}.json`,
+      (v) => docProblem(name, v, [`${name}.json`]),
+      onCorrupt,
+      onProblem
+    )
   }
   for (const year of await listDayYears(dataDir)) {
-    const days = await readJson(daysFile(dataDir, year), onCorrupt)
+    const name = `days-${year}.json`
+    const days = await readChecked(
+      daysFile(dataDir, year),
+      name,
+      (v) => yearProblem(year, v, [name]),
+      onCorrupt,
+      onProblem
+    )
     if (days !== undefined) raw.days![year] = days
   }
   const data = normalizeAppData(raw, today)
@@ -98,25 +102,45 @@ async function metaExists(dataDir: string): Promise<boolean> {
   }
 }
 
-export async function saveDoc<K extends DocName>(
+async function ensureMeta(dataDir: string): Promise<void> {
+  if (!(await metaExists(dataDir))) await writeMeta(dataDir)
+}
+
+/** The files of one change, in save order. A year without any entry removes its file. */
+export function changeFiles(changes: SaveChanges): BatchFile[] {
+  const files: BatchFile[] = []
+  for (const [name, value] of Object.entries(changes.docs))
+    if (value !== undefined) files.push({ name: `${name}.json`, text: jsonText(value) })
+  for (const [year, days] of Object.entries(changes.days))
+    files.push({
+      name: `days-${year}.json`,
+      text: Object.keys(days).length === 0 ? null : jsonText(days)
+    })
+  return files.sort((a, b) => saveOrder(a.name, b.name))
+}
+
+/** Saves one change (several documents and years) as one batch (see saveBatch.ts). */
+export async function saveChanges(
+  dataDir: string,
+  changes: SaveChanges,
+  options: SaveOptions = {}
+): Promise<void> {
+  const files = changeFiles(changes)
+  if (files.length === 0) return
+  // The format marker comes first, so data never lies in a folder without it.
+  if (files.some((f) => f.text !== null)) await ensureMeta(dataDir)
+  await writeBatch(dataDir, files, options)
+}
+
+export function saveDoc<K extends DocName>(
   dataDir: string,
   name: K,
   value: DocTypes[K]
 ): Promise<void> {
-  await writeJsonAtomic(docFile(dataDir, name), value)
-  await ensureMeta(dataDir)
+  return saveChanges(dataDir, { docs: { [name]: value }, days: {} })
 }
 
 /** Writes days-<year>.json; a year without any entry removes the file instead. */
-export async function saveDays(dataDir: string, year: string, days: YearDays): Promise<void> {
-  if (Object.keys(days).length === 0) {
-    await removeFile(daysFile(dataDir, year))
-    return
-  }
-  await writeJsonAtomic(daysFile(dataDir, year), days)
-  await ensureMeta(dataDir)
-}
-
-async function ensureMeta(dataDir: string): Promise<void> {
-  if (!(await metaExists(dataDir))) await writeMeta(dataDir)
+export function saveDays(dataDir: string, year: string, days: YearDays): Promise<void> {
+  return saveChanges(dataDir, { docs: {}, days: { [year]: days } })
 }

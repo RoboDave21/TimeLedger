@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultAppData } from '@shared/defaults'
 import { createDemoData } from '@shared/demo'
 import { DATA_FORMAT_VERSION } from '@shared/types'
-import { loadAll, saveDays, saveDoc } from './dataStore'
+import { hasAppData, loadAll, saveDays, saveDoc } from './dataStore'
 import { NewerDataFormatError } from './migrate'
 import { deepMerge } from './normalize'
 import { useTempDirs } from './testDir'
@@ -147,5 +147,30 @@ describe('dataStore', () => {
     await writeFile(join(dir, 'settings.json'), '{}')
     await loadAll(dir, TODAY)
     expect(await readdir(dir)).toContain('meta.json')
+  })
+
+  it('opens a file with something TimeLedger never writes anyway and reports file and place', async () => {
+    // The owner's own folder is never refused for this (only newer formats are).
+    const dir = await tempDir()
+    await saveDoc(dir, 'settings', defaultAppData(TODAY).settings)
+    const day = { date: '2026-11-10', intervals: [{ start: 480, end: 600, kind: 'nap' }], allocations: [] }
+    await writeFile(join(dir, 'days-2026.json'), JSON.stringify({ '2026-11-10': day }))
+    const problems: unknown[] = []
+    const data = await loadAll(dir, TODAY, undefined, (p) => problems.push(p))
+    expect(data.days['2026']['2026-11-10']).toEqual(day)
+    expect(problems).toEqual([
+      { file: 'days-2026.json', place: 'days-2026.json › 2026-11-10 › intervals › 1 › kind' }
+    ])
+  })
+
+  it('counts every TimeLedger document as data (meta.json, projects, week hours ...)', async () => {
+    for (const name of ['meta.json', 'projects.json', 'weekAllocations.json', 'bookings.json']) {
+      const dir = await tempDir()
+      await writeFile(join(dir, name), '{}')
+      expect(await hasAppData(dir)).toBe(true)
+    }
+    const other = await tempDir()
+    await writeFile(join(other, 'notes.json'), '{}')
+    expect(await hasAppData(other)).toBe(false)
   })
 })

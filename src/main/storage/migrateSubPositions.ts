@@ -7,7 +7,7 @@ import {
 } from '@shared/projects'
 import type { YearDays } from '@shared/types'
 import { createBackup } from './backup'
-import { daysFile, docFile, listDayYears } from './dataStore'
+import { daysFile, docFile, listDayYears } from './dataFiles'
 import { readJson, writeJsonAtomic } from './jsonFile'
 import { isPlainObject } from './normalize'
 

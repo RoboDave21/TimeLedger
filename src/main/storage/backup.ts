@@ -1,12 +1,15 @@
 import { copyFile, mkdir, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { hasAppData, listFiles } from './dataStore'
+import { hasAppData, listFiles } from './dataFiles'
+import { renameWithRetry } from './jsonFile'
 import { fileTimestamp, parseFileTimestamp } from './timestamp'
 
 /**
  * Backups inside the data folder: <dataDir>/backups/<YYYY-MM-DD_HHmmss>/ holds
  * a copy of every *.json file. One is made automatically at startup (at most
- * every 20 hours) and the newest 14 are kept.
+ * every 20 hours) and the newest 14 are kept. A backup is complete or not
+ * there at all: it is copied into a folder ".incomplete-<name>" (which never
+ * counts as a backup) and renamed to its name only when every file is in.
  */
 
 export const BACKUP_DIR = 'backups'
@@ -31,15 +34,23 @@ export async function createBackup(
   let name = base
   for (let i = 2; existing.has(name); i++) name = `${base}-${i}`
   const target = join(root, name)
-  await mkdir(target)
-  for (const file of await listFiles(dataDir)) {
-    if (file.toLowerCase().endsWith('.json'))
-      await copyFile(join(dataDir, file), join(target, file))
+  const temp = join(root, `.incomplete-${name}`)
+  try {
+    await rm(temp, { recursive: true, force: true })
+    await mkdir(temp)
+    for (const file of await listFiles(dataDir)) {
+      if (file.toLowerCase().endsWith('.json'))
+        await copyFile(join(dataDir, file), join(temp, file))
+    }
+    await renameWithRetry(temp, target)
+  } catch (err) {
+    await rm(temp, { recursive: true, force: true }).catch(() => undefined)
+    throw err
   }
   return target
 }
 
-/** Backup folder names, oldest first (only names written by createBackup). */
+/** Complete backup folder names, oldest first (only names written by createBackup). */
 export async function listBackups(dataDir: string): Promise<string[]> {
   const root = join(dataDir, BACKUP_DIR)
   let entries
@@ -63,8 +74,9 @@ export async function pruneBackups(dataDir: string, keep: number = BACKUPS_TO_KE
 }
 
 /**
- * Startup backup: only if there is data and the newest backup is older than
- * 20 hours. Returns the new backup path, or null when none was needed.
+ * Startup backup: only if there is data (any TimeLedger document) and the
+ * newest complete backup is older than 20 hours. Returns the new backup path,
+ * or null when none was needed.
  */
 export async function autoBackup(dataDir: string, now: Date = new Date()): Promise<string | null> {
   if (!(await hasAppData(dataDir))) return null

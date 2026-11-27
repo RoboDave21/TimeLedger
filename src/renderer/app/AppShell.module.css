@@ -89,3 +89,18 @@
     animation-duration: 1ms;
   }
 }
+
+/* Text of the close and conflict questions: paragraphs with a little room between them. */
+.dialogText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Buttons of the load error screen side by side. */
+.loadErrorActions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  flex-wrap: wrap;
+}
