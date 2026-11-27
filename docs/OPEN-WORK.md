@@ -106,6 +106,8 @@ shows whether the small zip gets through the company network. A release only whe
 the owner says so. **0.5.1 released 2026-11-26** (round 9; installer again because of the booking repair in main).
 **0.5.2 released 2026-11-26** (round 10, R1 + R2): program part equals 0.5.1, so a 0.5.1 install should take only `TimeLedger-Screen-0.5.2.zip` - the first screen-only update to watch, at home and on the work PC (does the company network let the zip through?). Ask the owner for `update.log`: expect "no installer download" and the screen files 0.5.2 line.
 
+**0.5.4 released 2026-11-27** (rounds 14 + 15: U1, V1, W1-W4): installer needed (W1, W3, W4 change main; Electron 45.5 with fuses incl. asar integrity - first release with them and with pinned actions, the build passed). Ask the owner whether the installed app starts and updates normally afterwards.
+
 **0.5.3 released 2026-11-27** (rounds 11 + 12: S1, T1, T2): program part differs from 0.5.2 (T1 changed the statement reader in main), so installed copies download the installer; on the work PC the owner brings the exe in by his detour. Still worth asking for `update.log` from 0.5.2 (screen-only update) if he has it.
 
 ### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
@@ -494,8 +496,8 @@ Planned packages, in this order (each one sub-chat, then review):
   stricter CSP, update downloader (relative redirect crash behind proxies, https only,
   size caps), zip caps and Windows device names, GitHub Actions pinned to SHAs, Electron
   45.5 + fuses, CSV export guards formula-looking text.
-- **Status 2026-11-27:** V1, W1, W2, W3, W4 all built, reviewed and pushed (not
-  released; the next release needs the installer: W1, W3 and W4 change main, W4 also
+- **Status 2026-11-27:** V1, W1, W2, W3, W4 all built, reviewed and pushed (released
+  as 0.5.4; the next release needs the installer: W1, W3 and W4 change main, W4 also
   Electron 45.5 + fuses). W3 re-checked on the real files (`private/tools/w3check.mts`):
   1,516 booking lines read, imported hours = sum of all lines, no new warnings; 111
   statements, flextime chain 131 months, none unclear. W1: every data folder and backup
