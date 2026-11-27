@@ -500,6 +500,14 @@ Planned packages, in this order (each one sub-chat, then review):
   doctor visits over 6 h.
 - **V1 colours** (sketch round running) can be built between W1 and W2 (screen only).
 
+Owner answers 2026-11-27: Q1 only one PC has the app open at a time; he may put the
+data folder into OneDrive (W1: warn when a file changed on disk since it was read - a
+lagging sync - instead of overwriting it). Q2 vacation is managed in hours only (any
+amount, even 1 h): W2 drops the days conversion ("22,6 Tage") and shows hours. Q3 not
+important (an imported SAP statement gives the credited hours anyway) - no change. Q4 no
+EN project lists - no change. Order: V1, W1, W2, W3, W4, one after another without
+waiting for the owner; releases only when he says so.
+
 Owner questions (asked 2026-11-27): Q1 home and work PC - one shared data folder
 (OneDrive / network) or separate, ever open at the same time? Q2 vacation days per year
 and hours of a vacation day on Friday (the top bar shows 192,50 h as 22,6 days with
