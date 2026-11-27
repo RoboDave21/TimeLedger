@@ -494,6 +494,16 @@ Planned packages, in this order (each one sub-chat, then review):
   stricter CSP, update downloader (relative redirect crash behind proxies, https only,
   size caps), zip caps and Windows device names, GitHub Actions pinned to SHAs, Electron
   45.5 + fuses, CSV export guards formula-looking text.
+- **Status 2026-11-27:** V1, W1, W2, W3, W4 all built, reviewed and pushed (not
+  released; the next release needs the installer: W1, W3 and W4 change main, W4 also
+  Electron 45.5 + fuses). W3 re-checked on the real files (`private/tools/w3check.mts`):
+  1,516 booking lines read, imported hours = sum of all lines, no new warnings; 111
+  statements, flextime chain 131 months, none unclear. W1: every data folder and backup
+  on the home PC passes the new data check (`private/tools/loadcheck.mts`); on load the
+  check only warns. Left open from W3: Excel hours like 1.005 round to 1.00 (manual entry
+  gives 1.01); the latest month in Check > Flextime still uses the old payout rule;
+  text dates on the workbook's GFOS / Feiertage sheets are ignored. From W4: DevTools
+  off in the packaged app and the refusal of foreign IPC callers checked by reading only.
 - **Later / not planned:** signed update manifests (Ed25519; only useful with an offline
   key and a manual signing step - owner to decide), multi-file journaling beyond the
   write order, replacing exceljs, WPAD (Windows itself), spellcheck (local on Windows),
