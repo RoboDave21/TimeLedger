@@ -84,6 +84,9 @@ export const booking = {
     allBookedTitle: 'Everything in this period is booked',
     allBookedText:
       'All hours on projects are marked as booked. Turn off "Only hours not booked yet" to see the whole table again.',
+    unknownOnlyTitle: 'Nothing here can be booked',
+    unknownOnlyText:
+      'The hours left in this period are on projects that are no longer in your project list (see above). Move them to a project in the Timesheet.',
     openTimesheet: 'Open Timesheet'
   },
   attention: {
@@ -92,6 +95,11 @@ export const booking = {
     missingReceiverText:
       '"{name}" has no receiver (PSP element or cost center), so SAP cannot book its {hours} h.',
     editProject: 'Edit project',
+    unknownTitle: 'Hours on a project that no longer exists',
+    unknownText:
+      'These hours are on a project or sub-position that is not in your project list any more. They are left out of the table, because SAP has no receiver for them: move them to a project in the Timesheet.',
+    unknownProject: '{hours} h on a deleted project',
+    unknownSub: '{hours} h on a deleted sub-position of "{name}"',
     overTitle: 'More hours assigned than worked',
     overText:
       'More hours are on projects than were worked. Such hours must not be booked: correct them in the Timesheet.',

@@ -38,6 +38,11 @@ const DATE_RE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/
 const TIME_RE = /^(\d{1,2}):(\d{2})$/
 /** A cell meant as a clock time, also a mistyped one ("7:6O", "25:00", "07:5"). */
 const TIME_LIKE_RE = /^[0-9OoIl]{1,2}:[0-9OoIl]{1,3}$/
+/**
+ * A clock-out typed with another separator ("16.30", "16,30"): meant as a
+ * time, so it is a problem line - not "still clocked in".
+ */
+const TIME_TYPO_RE = /^\d{1,2}[.,;]\d{2}$/
 /** A cell meant as a date in another form ("1.9.26", "2026-09-01", "01/09/2026"). */
 const DATE_LIKE_RE = /^\d{1,4}[./-]\d{1,2}[./-]\d{1,4}$/
 /** In tab-separated rows the note cell is this many cells after the start-time cell. */
@@ -142,14 +147,26 @@ function parseLine(line: string): LineResult {
   if (start === null) return { reason: 'invalidClockTime', value: startCell, date }
   const endCell = cells[startIdx + 1]
   const end = parseTime(endCell)
-  // A mistyped end ("16:5O") would otherwise read as "still clocked in".
-  if (end === null && endCell !== undefined && isTimeLike(endCell))
+  // A mistyped end ("16:5O", "16.30") would otherwise read as "still clocked in".
+  if (end === null && endCell !== undefined && (isTimeLike(endCell) || TIME_TYPO_RE.test(endCell)))
     return { reason: 'invalidClockTime', value: endCell, date }
   return { date, interval: { start, end, ...noteAndKind(cells, startIdx, tabbed) } }
 }
 
+/** Same start and end = the same stamping (pasted twice, maybe with another note). */
 function intervalKey(iv: TimeInterval): string {
-  return `${iv.start}|${iv.end ?? ''}|${iv.kind}|${iv.note ?? ''}`
+  return `${iv.start}|${iv.end ?? ''}`
+}
+
+/**
+ * One stamping pasted twice counts once: the notes are joined ("A; B"), and
+ * a kind named by a note wins over plain office time.
+ */
+function mergeStamping(a: TimeInterval, b: TimeInterval): TimeInterval {
+  const kind = a.kind === 'office' ? b.kind : a.kind
+  const notes = [a.note, b.note].filter((n): n is string => !!n)
+  const note = [...new Set(notes)].join('; ')
+  return note ? { start: a.start, end: a.end, kind, note } : { start: a.start, end: a.end, kind }
 }
 
 export function compareIntervals(a: TimeInterval, b: TimeInterval): number {
@@ -171,7 +188,9 @@ export function parseGfosPaste(text: string): GfosParseResult {
     }
     let day = byDate.get(r.date)
     if (!day) byDate.set(r.date, (day = new Map()))
-    day.set(intervalKey(r.interval), r.interval)
+    const key = intervalKey(r.interval)
+    const known = day.get(key)
+    day.set(key, known ? mergeStamping(known, r.interval) : r.interval)
   })
   const days = [...byDate.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))

@@ -65,6 +65,20 @@ export const subPositions: Messages['subPositions'] = {
     add: 'Unterposition hinzufügen',
     remove: '{name} entfernen'
   },
+  bare: {
+    title: 'Stunden auf dem Projekt selbst',
+    text: 'Auf diesem Projekt liegen schon {hours} h direkt auf dem Projekt, aus der Zeit vor den Unterpositionen. Wohin sollen sie?',
+    booked:
+      'Davon sind {hours} h als in SAP gebucht markiert: Nach dem Verschieben zeigt SAP-Buchung sie als „Nach dem Buchen geändert“.',
+    moveTo: 'Stunden verschieben auf',
+    placeholder: 'Bitte wählen ...',
+    keep: 'Auf „Ohne Unterposition“ lassen',
+    missing: 'Wähle, wohin die Stunden auf dem Projekt selbst sollen.',
+    giveOne: '1 dieser Projekte hat schon {hours} h direkt auf dem Projekt. Wohin sollen sie?',
+    giveMany:
+      '{count} dieser Projekte haben schon {hours} h direkt auf dem Projekt. Wohin sollen sie?',
+    giveMoveTo: 'Stunden jedes Projekts verschieben auf'
+  },
   list: {
     withoutSub: 'Ohne Unterposition',
     withoutSubTip: 'Stunden direkt auf dem Projekt (aus der Zeit vor den Unterpositionen)'

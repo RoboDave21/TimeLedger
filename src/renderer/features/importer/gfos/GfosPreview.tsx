@@ -1,6 +1,7 @@
 /**
  * Preview of the pasted GFOS days: one summary line, the new / changed days
- * (ticked by default), unchanged days only as a count (expandable), the
+ * (ticked by default) and the days with a whole-day absence or a taken-over
+ * value (unticked, with a line that says what writing them does), unchanged days only as a count (expandable), the
  * lines that could not be read (shared problem list), and one button that
  * writes the ticked days.
  */
@@ -27,6 +28,7 @@ function summaryText(t: Translate, c: GfosModel['counts']): string {
   if (c.changed > 0) parts.push(t('importer.gfos.summaryChanged', { count: c.changed }))
   if (c.same > 0) parts.push(t('importer.gfos.summarySame', { count: c.same }))
   if (c.invalid > 0) parts.push(t('importer.gfos.summaryInvalid', { count: c.invalid }))
+  if (c.conflict > 0) parts.push(t('importer.gfos.summaryConflict', { count: c.conflict }))
   const line = `${head}: ${parts.join(', ')}.`
   if (c.skipped === 0) return line
   const skipped =
@@ -40,11 +42,11 @@ export function GfosPreview({ parsed }: { parsed: GfosParseResult }) {
   const t = useT()
   const commands = useImportCommands()
   const data = useAppStore((s) => s.data)
-  const deselected = useImportUi((s) => s.deselected)
+  const toggled = useImportUi((s) => s.toggled)
   const [showSame, setShowSame] = useState(false)
   const model = useMemo(
-    () => gfosModel(diffGfosImport(data, parsed), parsed.skipped.length, new Set(deselected)),
-    [data, parsed, deselected]
+    () => gfosModel(diffGfosImport(data, parsed), parsed.skipped.length, new Set(toggled)),
+    [data, parsed, toggled]
   )
   const problems = useMemo(() => gfosProblems(parsed), [parsed])
   const selected = model.selectedDates.length
@@ -54,6 +56,9 @@ export function GfosPreview({ parsed }: { parsed: GfosParseResult }) {
     <section className={styles.preview} aria-label={t('importer.gfos.tableLabel')}>
       <p className={styles.summary}>{summaryText(t, model.counts)}</p>
       {model.rows.length > 0 && <GfosDayTable rows={model.rows} />}
+      {model.counts.conflict > 0 && (
+        <p className={styles.conflictHint}>{t('importer.gfos.conflictHint')}</p>
+      )}
       {sameCount > 0 && (
         <div className={styles.disclosure}>
           <Button

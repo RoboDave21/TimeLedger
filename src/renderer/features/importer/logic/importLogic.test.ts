@@ -29,7 +29,15 @@ describe('gfosModel', () => {
 
   it('sorts days into new, changed, unchanged and invalid', () => {
     const m = gfosModel(diff, parsed.skipped.length, new Set())
-    expect(m.counts).toEqual({ days: 5, new: 2, changed: 1, same: 1, invalid: 1, skipped: 1 })
+    expect(m.counts).toEqual({
+      days: 5,
+      new: 2,
+      changed: 1,
+      same: 1,
+      invalid: 1,
+      conflict: 0,
+      skipped: 1
+    })
     expect(m.rows.map((r) => [r.date, r.status, r.selected])).toEqual([
       ['2026-09-07', 'changed', true],
       ['2026-09-09', 'new', true],
@@ -45,6 +53,26 @@ describe('gfosModel', () => {
     expect(m.selectedDates).toEqual(['2026-09-09', '2026-09-11'])
     expect(selectionState(m.rows)).toBe('some')
     expect(selectionState(gfosModel(diff, 0, new Set()).rows)).toBe('all')
+  })
+
+  it('a day with a whole-day absence is a conflict: unticked until the user ticks it', () => {
+    const withVacation = withDays(testData('2026-09-10'), [
+      dayEntry('2026-09-09', [], { absence: { type: 'vacation' } })
+    ])
+    const d = diffGfosImport(withVacation, parsed)
+    const m = gfosModel(d, 0, new Set())
+    const row = m.rows.find((r) => r.date === '2026-09-09')!
+    expect(row).toMatchObject({ status: 'conflict', selectable: true, selected: false })
+    expect(m.counts.conflict).toBe(1)
+    expect(m.selectedDates).not.toContain('2026-09-09')
+    const ticked = gfosModel(d, 0, new Set(['2026-09-09']))
+    expect(ticked.selectedDates).toContain('2026-09-09')
+    const [entry] = gfosEntries(withVacation, parsed, ['2026-09-09'])
+    expect(entry).toEqual({
+      date: '2026-09-09',
+      intervals: [iv('07:00', '16:00', 'homeoffice')],
+      allocations: []
+    })
   })
 
   it('builds entries that keep everything but the intervals', () => {

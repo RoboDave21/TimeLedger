@@ -148,6 +148,7 @@ export const errors = {
   subPositionEndingMissing: 'The sub-position "{name}" needs a number ending.',
   subPositionEndingTwice: 'The ending {ending} is used twice.',
   subPositionInUse: '"{name}" has hours or bookings and cannot be removed.',
+  subPositionMissing: 'The sub-position to move the hours to is not part of the project.',
   subPositionPrefixMissing: 'Enter how the receiver begins, e.g. AF.',
   subPositionPrefixTaken: '{prefix} is already in "Sub-positions for {kind}".'
 }

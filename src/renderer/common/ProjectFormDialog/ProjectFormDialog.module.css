@@ -74,3 +74,19 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+/* "This project already has 12.00 h on the project itself" (first sub-positions). */
+.bare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.bareText {
+  margin: 0;
+  font-size: var(--text-sm);
+}

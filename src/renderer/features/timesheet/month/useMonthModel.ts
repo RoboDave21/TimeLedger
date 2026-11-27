@@ -28,6 +28,7 @@ import {
 } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
 import { useProjectColors } from '@renderer/common'
+import { isSegmentShown } from '../logic/shownSegments'
 import {
   entryOf,
   useAppStore,
@@ -94,16 +95,14 @@ export function useMonthModel(year: number, month: number): MonthModel {
       })
     )
     const summary = combineSegments(list)
-    // A segment that holds only weekend days (e.g. a month starting on a Sunday)
-    // is hidden unless weekends are shown or it holds data.
-    const shown = segments.filter((segment) => {
-      const segDays = segment.dates.map((d) => byDate.get(d)!)
-      return (
-        showWeekends ||
-        segDays.some((d) => !d.isWeekend || d.hasData) ||
-        (weekDoc[segment.range.from]?.length ?? 0) > 0
+    const shown = segments.filter((segment, i) =>
+      isSegmentShown(
+        segment.dates.map((d) => byDate.get(d)!),
+        list[i],
+        weekDoc[segment.range.from]?.length ?? 0,
+        showWeekends
       )
-    })
+    )
     const shownStarts = new Set(shown.map((s) => s.range.from))
     const weekStates: WeekState[] = list
       .filter((s) => shownStarts.has(s.segment.range.from))

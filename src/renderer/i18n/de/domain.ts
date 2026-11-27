@@ -147,6 +147,7 @@ export const errors: Messages['errors'] = {
   subPositionEndingMissing: 'Die Unterposition „{name}“ braucht eine Endung.',
   subPositionEndingTwice: 'Die Endung {ending} kommt zweimal vor.',
   subPositionInUse: '„{name}“ hat Stunden oder Buchungen und kann nicht entfernt werden.',
+  subPositionMissing: 'Die Unterposition, auf die die Stunden sollen, gehört nicht zum Projekt.',
   subPositionPrefixMissing: 'Gib ein, womit der Empfänger beginnt, z. B. AF.',
   subPositionPrefixTaken: '{prefix} steht schon bei „Unterpositionen für {kind}“.'
 }

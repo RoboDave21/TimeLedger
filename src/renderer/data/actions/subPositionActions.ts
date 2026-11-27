@@ -2,8 +2,6 @@ import {
   nameRepairs,
   normalizeEnding,
   projectsLackingEnding,
-  projectsWithoutSubPositions,
-  subPositionsFromTemplates,
   withEntryAdded,
   withNamesRepaired
 } from '@shared/projects'
@@ -13,10 +11,11 @@ import { commit } from '../history'
 import { getData } from '../store'
 
 /**
- * Sub-positions (docs/features/projects.md "Sub-positions"): giving projects
- * the list's entries, naming sub-positions from the list, and the checks
- * shared with the project actions. The kinds in
- * Settings are changed in subPositionKindActions.ts.
+ * Sub-positions (docs/features/projects.md "Sub-positions"): adding a list
+ * entry to projects, naming sub-positions from the list, and the checks
+ * shared with the project actions. Giving projects their first sub-positions
+ * (with the question where their hours go) is in bareHoursActions.ts; the
+ * kinds in Settings are changed in subPositionKindActions.ts.
  */
 
 /**
@@ -47,31 +46,6 @@ export function isSubPositionReferenced(data: AppData, projectId: string, subId:
   }
   for (const list of Object.values(data.weekAllocations)) if (list.some(hit)) return true
   return data.bookings.records.some((r) => r.items.some(hit) || r.lines.some(hit))
-}
-
-/**
- * Gives every project of the kind that has no sub-positions yet a copy of the
- * kind's defaults (one undo step). Returns how many.
- */
-export function giveDefaultSubPositions(kindId: string): number {
-  const data = getData()
-  const settings = data.settings.subPositions
-  const kind = settings.kinds.find((k) => k.id === kindId)
-  if (!kind || kind.defaults.length === 0) return 0
-  const ids = new Set(
-    projectsWithoutSubPositions(data.projects.projects, settings, kindId).map((p) => p.id)
-  )
-  if (ids.size === 0) return 0
-  commit('giveSubPositions', (d) => ({
-    ...d,
-    projects: {
-      ...d.projects,
-      projects: d.projects.projects.map((p) =>
-        ids.has(p.id) ? { ...p, subPositions: subPositionsFromTemplates(kind.defaults) } : p
-      )
-    }
-  }))
-  return ids.size
 }
 
 function entryOf(kindId: string, entryId: string): SubPositionTemplate | undefined {

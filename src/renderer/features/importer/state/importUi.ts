@@ -52,8 +52,8 @@ interface ImportUiState {
   gfosText: string
   /** The text field is shown (fallback when the clipboard cannot be read, or to edit). */
   textFieldOpen: boolean
-  /** Days the user unticked. */
-  deselected: IsoDate[]
+  /** Days whose tick the user changed (new / changed days start ticked, conflicts unticked). */
+  toggled: IsoDate[]
   excel: ExcelState
   sap: SapState
   applied: AppliedNote | null
@@ -63,7 +63,7 @@ export const useImportUi = create<ImportUiState>()(() => ({
   source: 'gfos',
   gfosText: '',
   textFieldOpen: false,
-  deselected: [],
+  toggled: [],
   excel: { status: 'idle' },
   sap: { status: 'idle' },
   applied: null
@@ -73,17 +73,17 @@ export function setSource(source: ImportSource): void {
   useImportUi.setState({ source })
 }
 
-/** A new paste starts with every day ticked. */
+/** A new paste starts with the default ticks. */
 export function setGfosText(gfosText: string): void {
-  useImportUi.setState({ gfosText, deselected: [], applied: null })
+  useImportUi.setState({ gfosText, toggled: [], applied: null })
 }
 
 export function setTextFieldOpen(textFieldOpen: boolean): void {
   useImportUi.setState({ textFieldOpen })
 }
 
-export function setDeselected(deselected: IsoDate[]): void {
-  useImportUi.setState({ deselected })
+export function setToggled(toggled: IsoDate[]): void {
+  useImportUi.setState({ toggled })
 }
 
 export function setExcel(excel: ExcelState): void {

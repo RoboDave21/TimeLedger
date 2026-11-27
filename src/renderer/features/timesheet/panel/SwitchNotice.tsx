@@ -57,7 +57,11 @@ export function SwitchNotice({ entry, type, onDone }: SwitchNoticeProps) {
       </p>
       <div className={styles.actions}>
         <Button variant="danger" size="sm" onClick={() => answer(true)}>
-          {work.times ? t('day.absence.deleteTimes') : t('day.absence.deleteProjects')}
+          {work.times
+            ? t('day.absence.deleteTimes')
+            : work.projectHc === 0 && work.takenHc !== null
+              ? t('day.absence.deleteTaken')
+              : t('day.absence.deleteProjects')}
         </Button>
         <Button ref={cancelRef} size="sm" onClick={() => answer(false)}>
           {t('common.cancel')}

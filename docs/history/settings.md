@@ -233,3 +233,11 @@ statutory holidays, "frei laut Firma / KV" for 24 / 31 Dec and own days. Decisio
   own years, but keeps what SAP showed (SAP is binding for the past; undo exists).
 - Removing 24 / 31 Dec of one year keeps a struck-through row "2019: Arbeitstag"
   with "Doch frei" instead of the row just vanishing, so a newcomer sees why.
+
+## 2026-11-27 - Vacation in hours only
+
+The top bar's tooltip ("about 22.6 days ... 1 day = 8.50 h") and Settings > Vacation
+("= 22.6 days of 8.5 h (Monday)") converted hours to days with the Monday target. The
+owner manages vacation purely in hours (192.50 h a year, any amount, even 1 h); the
+conversion was misleading (Friday is shorter, so 192.50 h are 25 working days, not
+22.6) and is removed with its texts and `daysTenths`.

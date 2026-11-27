@@ -76,7 +76,8 @@ the note stays a few seconds or until the next keystroke).
    today, Remaining). Every tile shows hours with the unit and two decimals, exactly
    like the top-bar Vacation chip ("143.50 h"); the tiles share the row in even
    columns (wrapping on small windows). Then the yearly
-   entitlement in hours with "= 22.6 days of 8.5 h (Monday)" next to it; **Vacation
+   entitlement in hours (vacation is managed in hours only - no conversion to days;
+   any amount can be taken, even 1 h); **Vacation
    year starts on** - a day and a month select (default 1 January; 29 February is not
    offered; switching the month clamps the day, e.g. 31 -> 30), with the hint that
    the entitlement is granted on this day and it differs per employee
@@ -246,7 +247,7 @@ the note stays a few seconds or until the next keystroke).
 | `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/CompanyDaySwitches.tsx`, `HolidayYearList.tsx`, `HolidayKindTag.tsx`, `HolidayAddRow.tsx`; rows `logic/holidayRows.ts` + test), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
 | `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, core time fields (`CoreTimeFields.tsx` + `.module.css`), worked example |
 | `logic/timeRulesCheck.ts`, `logic/workedExample.ts` (test: `timeRules.test.ts`)                                                                                                                                                                                                                    | Validation, worked example; editing core time windows (`logic/coreTimeEdit.ts` + test)  |
-| `logic/vacationYears.ts` (+ test)                                                                                                                                                                                                                                                                  | Years listed for carry-over, hours in days                                              |
+| `logic/vacationYears.ts` (+ test)                                                                                                                                                                                                                                                                  | Years listed for carry-over                                                             |
 | `sections/data/YourDataGroup.tsx`, `AreaRow.tsx`, `AreaImportDialog.tsx`, `AreaDeleteDialog.tsx`, `useDataAreaCommands.ts`, `DataAreas.module.css`; `logic/areaText.ts` (+ test) | Settings > Data > Your data (`docs/features/data-areas.md`) |
 | `logic/backupSummary.ts`, `logic/sapPreview.ts` (test: `settingsLogic.test.ts`)                                                                                                                                                                                                                    | Import summary, copied-line preview, column toggling                                    |
 

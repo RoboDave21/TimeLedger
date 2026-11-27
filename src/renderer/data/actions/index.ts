@@ -35,10 +35,10 @@ export type { NewProjectInput, ProjectPatch } from './projectActions'
 export {
   cleanSubPositions,
   isSubPositionReferenced,
-  giveDefaultSubPositions,
   addEntryToProjects,
   repairSubPositionNames
 } from './subPositionActions'
+export { giveDefaultSubPositions, updateProjectMovingBareHours } from './bareHoursActions'
 export {
   addSubPositionKind,
   removeSubPositionKind,

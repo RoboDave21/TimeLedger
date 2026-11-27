@@ -696,3 +696,22 @@ texts still say "Passive Reisezeit" where they describe what SAP printed.
   otherwise "set the day to Office" would leave lines that still read "Dienstreise".
 - The import preview's `labelDays.businessTrip` counts days with only passive travel
   too (each day once); `labelDays.passiveTravel` stays as data and is no longer shown.
+
+## 2026-11-27 - Whole-day absence vs. a taken-over worked value; vacation year in "several days"
+
+From two independent reviews of 0.5.2:
+
+- **A taken-over worked value is work.** A day from the old workbook with 8.50 h
+  taken over and no clock times could be switched to a whole-day vacation without a
+  question; the value stayed and gave +8.50 h phantom flextime. `hasWorkEntries` now
+  includes `workedOverrideHc` (also for training: the taken-over value replaces the
+  training credit, both cannot stand). Single day: the same notice as for clock times
+  ("... the 8.50 h worked that were taken over will be deleted", "Delete hours taken
+  over"); several days: such days are skipped and named, like days with times.
+- **"then X h left" uses the vacation year.** The preview read the calendar year of
+  the open day and summed the vacation change only for that calendar year. With the
+  owner's vacation year from 1 September a July range showed the next vacation year's
+  balance. `planAbsenceRange` now returns the change per vacation year
+  (`vacationYears`); a range across 1 September names both years.
+- **A weekend-only week segment "changed after booking" stays visible** even with
+  weekends hidden (`logic/shownSegments.ts`), so its amber note is not lost.

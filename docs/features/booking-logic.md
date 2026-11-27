@@ -92,8 +92,10 @@ The Timesheet shows it per week as a quiet word ("Gebucht", "Teilweise gebucht",
 5. Period totals (`periodTotals.ts`: `workedHc`, `allocatedHc`, `unassignedHc`,
    `unassignedDates`; plus `alreadyBookedHc`) do not depend on `onlyUnbooked`.
    Worked is the owner's Worked (without doctor's visits). Allocated includes the
-   week-level hours dated in the period. Unassigned hours count only days up to
-   today and are computed **per week segment**: worked - day allocations - the
+   week-level hours dated in the period. Unassigned hours count every day of the
+   period, also after today (a planned whole day of training is worked time), the same
+   way as the rest of a week in the Timesheet (`summarizeSegment`), and are computed
+   **per week segment**: worked - day allocations - the
    segment's week-level hours (if its start is in the period), not below 0;
    `unassignedDates` lists the days with their own rest in segments that still have
    a rest.
@@ -130,8 +132,13 @@ again.) `dependentCorrections(records, id)` = the corrections linked to a record
 - `takeBackRecords(records, ids)` removes the records and every correction whose
   links are all among them (or gone). A correction that also corrects records that
   stay is **reduced**: each item rises by the hours of the records taken back on its
-  key, at most to 0; its lines follow, `corrects` keeps the others. So taking back a
-  record that was already corrected away does not change what counts as booked.
+  key, at most to 0; its lines follow, `corrects` keeps the others. The hours taken
+  back are **one pool** per record and key that all linked corrections draw from in
+  order (oldest first): the same hours never lift two corrections. What the pool
+  cannot cover stays on the correction (also when none of its records is left). So
+  taking back a positive booking **never raises** what counts as booked (invariant
+  test over generated sequences, `takeBackPool.test.ts`), and taking back a record
+  that was already corrected away does not change it.
 - `periodTakeBackIds(records, record)` - "all bookings of this period": every
   ordinary record whose period lies inside the record's period, and the corrections
   inside it that correct nothing else.

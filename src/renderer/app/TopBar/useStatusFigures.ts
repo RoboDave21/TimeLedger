@@ -1,27 +1,20 @@
 import { useMemo } from 'react'
 import type { Hc } from '@shared/types'
-import { useFlextimeBalance, useSettings, useVacationSummary } from '@renderer/data'
+import { useFlextimeBalance, useVacationSummary } from '@renderer/data'
 
 export interface StatusFigures {
   /** Flextime balance at the end of today. */
   flextimeHc: Hc
-  /** Vacation left in the current vacation year (after taken and planned). */
+  /** Vacation left in the current vacation year in hours (after taken and planned). */
   vacationRemainingHc: Hc
-  /** Hours of one vacation day = the Monday target (0 if Monday has no target). */
-  vacationDayHc: Hc
 }
 
 /** The always-visible numbers of the top bar, from the data hooks. */
 export function useStatusFigures(): StatusFigures {
-  const settings = useSettings()
   const flextimeHc = useFlextimeBalance()
   const vacation = useVacationSummary()
   return useMemo(
-    () => ({
-      flextimeHc,
-      vacationRemainingHc: vacation.remainingHc,
-      vacationDayHc: settings.targetHcByWeekday[0]
-    }),
-    [flextimeHc, vacation.remainingHc, settings.targetHcByWeekday]
+    () => ({ flextimeHc, vacationRemainingHc: vacation.remainingHc }),
+    [flextimeHc, vacation.remainingHc]
   )
 }

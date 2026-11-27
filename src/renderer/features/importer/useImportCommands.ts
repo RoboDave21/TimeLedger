@@ -11,7 +11,6 @@ import {
   applyDayEntries,
   applyLegacyImport,
   defaultLegacyImportOptions,
-  ensureHolidayYears,
   errorMessage,
   getData,
   openDroppedLegacyExcel,
@@ -62,8 +61,7 @@ export function useImportCommands(): ImportCommands {
     applyGfos: (parsed, dates) => {
       const entries = gfosEntries(getData(), parsed, dates)
       if (entries.length === 0) return
-      // Target hours depend on the holidays; make sure the affected years have them.
-      ensureHolidayYears([...new Set(entries.map((e) => Number(e.date.slice(0, 4))))])
+      // applyDayEntries also generates missing holiday years (targets depend on them).
       try {
         applyDayEntries(entries, 'importClockTimes')
       } catch (err) {

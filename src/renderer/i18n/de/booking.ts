@@ -87,6 +87,9 @@ export const booking: Messages['booking'] = {
     allBookedTitle: 'In diesem Zeitraum ist alles gebucht',
     allBookedText:
       'Alle Stunden auf Projekten sind als gebucht markiert. „Nur noch nicht gebuchte Stunden“ ausschalten, um die ganze Tabelle wieder zu sehen.',
+    unknownOnlyTitle: 'Hier lässt sich nichts buchen',
+    unknownOnlyText:
+      'Die übrigen Stunden dieses Zeitraums liegen auf Projekten, die nicht mehr in deiner Projektliste sind (siehe oben). Verschiebe sie in der Stundenerfassung auf ein Projekt.',
     openTimesheet: 'Stundenerfassung öffnen'
   },
   attention: {
@@ -95,6 +98,11 @@ export const booking: Messages['booking'] = {
     missingReceiverText:
       '„{name}“ hat keinen Empfänger (PSP-Element oder Kostenstelle), daher kann SAP die {hours} h nicht buchen.',
     editProject: 'Projekt bearbeiten',
+    unknownTitle: 'Stunden auf einem Projekt, das es nicht mehr gibt',
+    unknownText:
+      'Diese Stunden liegen auf einem Projekt oder einer Unterposition, die nicht mehr in deiner Projektliste ist. Sie fehlen in der Tabelle, weil SAP keinen Empfänger dafür hat: Verschiebe sie in der Stundenerfassung auf ein Projekt.',
+    unknownProject: '{hours} h auf einem gelöschten Projekt',
+    unknownSub: '{hours} h auf einer gelöschten Unterposition von „{name}“',
     overTitle: 'Mehr Stunden zugewiesen als gearbeitet',
     overText:
       'Auf Projekten liegen mehr Stunden als gearbeitet wurden. Solche Stunden dürfen nicht gebucht werden: bitte in der Stundenerfassung korrigieren.',

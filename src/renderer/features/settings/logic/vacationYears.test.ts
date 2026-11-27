@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dayEntry, testData, withDays } from '@shared/demo'
-import { daysTenths, vacationYears } from './vacationYears'
+import { vacationYears } from './vacationYears'
 
 describe('vacationYears', () => {
   it('lists the current and next year when there is nothing else', () => {
@@ -25,12 +25,5 @@ describe('vacationYears', () => {
     data = withDays(data, [dayEntry('2024-02-05', [], { absence: { type: 'vacation' } })])
     // 31 Aug 2023 -> vacation year 2022; 5 Feb 2024 -> vacation year 2023.
     expect(vacationYears(data, 2026)).toEqual([2022, 2023, 2026, 2027])
-  })
-})
-
-describe('daysTenths', () => {
-  it('converts hours to tenths of a day', () => {
-    expect(daysTenths(19250, 850)).toBe(226)
-    expect(daysTenths(850, 0)).toBeNull()
   })
 })

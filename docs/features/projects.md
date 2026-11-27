@@ -160,7 +160,13 @@ design). The ending is the same for all projects of one number beginning. Offer 
     but lack its ending (`projectsLackingEnding`, `withEntryAdded`) - asked under
     the new row in Settings, one undo step;
   - projects of the list without any sub-positions get the whole list on "Add all"
-    (`projectsWithoutSubPositions`);
+    (`projectsWithoutSubPositions`). When some of them already have hours on the
+    project itself, "Add all" first asks in place where those hours go ("2 of these
+    projects already have 12.00 h on the project itself. Where should they go?"): one
+    of the list's sub-positions (by ending, for each project) or "Keep them on
+    "Without sub-position"". Nothing moves without that choice; giving and moving
+    are one undo step (`giveDefaultSubPositions(kindId, moveToEnding)` in
+    `actions/bareHoursActions.ts`);
   - a sub-position **without a real name** is one whose name is empty, its ending
     (with or without the dot) or its full receiver (with or without a leading "M"):
     `isUnnamedSubPosition`. Per named entry, the projects of the list with such a
@@ -190,6 +196,17 @@ design). The ending is the same for all projects of one number beginning. Offer 
   hours or bookings refer to cannot be removed (the X is off, a tooltip says why;
   `updateProject` refuses too). "Add sub-position" adds an empty row. Saving checks:
   every row needs a name and an ending, no ending twice. Saving is one undo step.
+- **First sub-positions for a project with hours on itself:** when an edit gives a
+  project its first sub-positions and it already has day or "Whole week" hours on the
+  project itself, the dialog asks below the rows: "This project already has 12.00 h
+  on the project itself, from before it had sub-positions. Where should they go?"
+  with a choice of its sub-positions or "Keep them on "Without sub-position"" (and,
+  when some are marked as booked, that SAP Booking will then show them as changed
+  after booking). Nothing is chosen at first and saving waits for a choice. Moving
+  adds them cell by cell to the sub-position (notes kept, like "Change project" of a
+  week row); booking records are not touched. Saving and moving are one undo step
+  (`updateProjectMovingBareHours`; pure logic `bareHoursOf`, `withBareHoursMoved` in
+  `@shared/projects/bareHours.ts`).
 - **Deleting a sub-position** is only possible while nothing refers to it
   (`isSubPositionReferenced`), like deleting a project.
 

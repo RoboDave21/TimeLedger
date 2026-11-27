@@ -65,12 +65,8 @@ export function BookingTableCard({
         <EmptyState
           size="sm"
           icon={empty === 'allBooked' ? CalendarCheck : Inbox}
-          title={t(
-            empty === 'allBooked' ? 'booking.empty.allBookedTitle' : 'booking.empty.noHoursTitle'
-          )}
-          text={t(
-            empty === 'allBooked' ? 'booking.empty.allBookedText' : 'booking.empty.noHoursText'
-          )}
+          title={t(`booking.empty.${empty}Title`)}
+          text={t(`booking.empty.${empty}Text`)}
           action={
             empty === 'noHours' ? (
               <Button

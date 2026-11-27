@@ -177,3 +177,25 @@ counted again. Taking back A left B.
   Only older-style corrections (no `corrects`) that exactly cancel one earlier record
   of the same dates are removed with it; a hand "Accept the current values" that
   happens to cancel a whole record is removed too - it nets to 0 as well.
+
+## 2026-11-27 - Taking back never raises what is booked; unknown projects; future days
+
+From two independent reviews of 0.5.2:
+
+- **One pool for a take-back.** Each linked correction was reduced by the full hours
+  of the record taken back, so with two corrections the same hours lifted both (book
+  2 h, then 8 h more, lower twice, take back the 2 h: 6 h booked became 8 h). Now the
+  positive hours of each record taken back are one pool per key that the corrections
+  draw from in order. Invariant tested over generated sequences: taking back a
+  positive booking never increases what stays booked. What the pool cannot cover
+  stays on the correction (conservative: it never raises the booked total), also
+  when none of its records is left.
+- **Hours on projects that no longer exist** were left out of the table silently and
+  a period with only such hours said "Everything in this period is booked". They are
+  now an attention banner, the empty state says "Nothing here can be booked" and the
+  period state stays "partly booked".
+- **Future days count like in the Timesheet.** `periodTotals` left days after today
+  out of the rest but not out of Worked, so a planned whole day of training made
+  Worked = Assigned + Rest false and disagreed with the month panel. The rest now
+  counts every day of the period, like `summarizeSegment` (Insights follows, it uses
+  the same function).

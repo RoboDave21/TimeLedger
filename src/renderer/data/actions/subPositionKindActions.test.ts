@@ -13,11 +13,8 @@ import {
   removeSubPositionKind,
   removeSubPositionPrefix
 } from './subPositionKindActions'
-import {
-  addEntryToProjects,
-  giveDefaultSubPositions,
-  repairSubPositionNames
-} from './subPositionActions'
+import { addEntryToProjects, repairSubPositionNames } from './subPositionActions'
+import { giveDefaultSubPositions } from './bareHoursActions'
 
 const kinds = () => getData().settings.subPositions.kinds
 const project = (id: string) => getData().projects.projects.find((p) => p.id === id)

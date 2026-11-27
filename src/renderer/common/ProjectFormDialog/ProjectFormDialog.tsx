@@ -4,7 +4,9 @@
  * project whose receiver belongs to a kind with sub-positions ("AF...") or
  * that has sub-positions - its sub-positions; a new such project starts with
  * its kind's default sub-positions from Settings, following the receiver
- * typed until the rows are edited). The
+ * typed until the rows are edited). When a project with hours on the
+ * project itself gets its first sub-positions, the dialog asks where those
+ * hours go before it saves (BareHoursChoice). The
  * stored `pinned` flag is left as it is (the owner asked for fewer concepts).
  * Used by the timesheet ("Create project" in the picker) and the Projects screen.
  * Mount it only while open (`{open && <ProjectFormDialog ... />}`) so the
@@ -24,7 +26,7 @@ import {
   errorMessage,
   getData,
   isSubPositionReferenced,
-  updateProject,
+  updateProjectMovingBareHours,
   useCategories,
   useSettings,
   useTargetUsage
@@ -32,6 +34,8 @@ import {
 import { categoryDisplayName, subPositionKindName, useLanguage, useT } from '@renderer/i18n'
 import { Button, Field, Modal, Select, TextInput } from '@renderer/ui'
 import { ColourPicker } from '../ColourPicker/ColourPicker'
+import { BareHoursChoice } from './BareHoursChoice'
+import { useBareHours } from './useBareHours'
 import { SubPositionEditor } from './SubPositionEditor'
 import styles from './ProjectFormDialog.module.css'
 
@@ -88,6 +92,8 @@ export function ProjectFormDialog({
     }
     return ids
   }, [project])
+  // Hours on the project itself, when this edit gives it its first sub-positions.
+  const bare = useBareHours(project, showSubs, subs)
   const category = categories.find((c) => c.id === categoryId)
   const [nameError, setNameError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -100,11 +106,20 @@ export function ProjectFormDialog({
       setNameError(t('ui.projects.nameMissing'))
       return
     }
+    const moveTo = bare.moveTo()
+    if (moveTo === 'missing') {
+      setError(t('subPositions.bare.missing'))
+      return
+    }
     try {
       let id: string
       const subPositions = showSubs ? subs : undefined
       if (project) {
-        updateProject(project.id, { name, code, categoryId, color, subPositions })
+        updateProjectMovingBareHours(
+          project.id,
+          { name, code, categoryId, color, subPositions },
+          moveTo
+        )
         id = project.id
       } else {
         id = addProject({ name, code, categoryId, color, subPositions })
@@ -200,6 +215,18 @@ export function ProjectFormDialog({
               inUse={(id) => used.has(id)}
             />
           </Field>
+        )}
+        {bare.asks && bare.bare && (
+          <BareHoursChoice
+            bare={bare.bare}
+            subs={subs}
+            value={bare.choice}
+            onChange={(v) => {
+              bare.setChoice(v)
+              setError(null)
+            }}
+            invalid={error !== null && bare.choice === ''}
+          />
         )}
         {error && <p className={styles.error}>{error}</p>}
       </form>

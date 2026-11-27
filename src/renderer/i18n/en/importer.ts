@@ -34,6 +34,7 @@ export const importer = {
     summaryChanged: '{count} changed',
     summarySame: '{count} unchanged',
     summaryInvalid: '{count} with an error',
+    summaryConflict: '{count} with an absence or hours taken over',
     summarySkipped: '{count} lines skipped',
     summarySkippedOne: '1 line skipped',
     tableLabel: 'Days found in the pasted text',
@@ -44,8 +45,16 @@ export const importer = {
       new: 'New',
       changed: 'Changes stored times',
       same: 'Unchanged',
-      invalid: 'End before start'
+      invalid: 'End before start',
+      conflictAbsence: 'Replaces {kind}, whole day',
+      conflictOverride: 'Replaces hours taken over'
     },
+    conflictTip:
+      'Not ticked: this day is stored as a whole-day absence or with hours taken over. Ticked, the clock times from GFOS replace them, so the day does not count twice.',
+    conflictHint:
+      'Days with a whole-day absence or hours taken over are not ticked. If you tick one, its clock times from GFOS replace the absence or the hours: the day then counts only what you clocked (a vacation day goes back to your vacation account).',
+    storedAbsence: '{kind}, whole day',
+    storedOverride: '{hours} taken over',
     changedTip:
       'Writing this day replaces the clock times stored now, including any you corrected by hand.',
     invalidTip: 'An interval ends before it starts. Correct it in GFOS or enter the day by hand.',

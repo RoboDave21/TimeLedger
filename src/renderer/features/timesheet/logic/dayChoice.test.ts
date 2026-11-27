@@ -75,30 +75,44 @@ describe('workEntriesOf', () => {
   it('names times and project hours', () => {
     const e = dayEntry(DAY, [iv('07:12', '16:15')], { allocations: [{ projectId: 'p', hc: 400 }] })
     const work = workEntriesOf('de', e)
-    expect(work).toEqual({ times: '07:12-16:15', projectHc: 400 })
+    expect(work).toEqual({ times: '07:12-16:15', projectHc: 400, takenHc: null })
     expect(workEntriesSentence('de', work)).toBe(
       'An diesem Tag sind Zeiten (07:12-16:15) und 4,00 h auf Projekten eingetragen.'
     )
-    expect(workEntriesSentence('en', { times: null, projectHc: 150 })).toBe(
+    expect(workEntriesSentence('en', { times: null, projectHc: 150, takenHc: null })).toBe(
       '1.50 h on projects are entered on this day.'
     )
   })
 
   it('a whole day of training keeps the project hours: only times are named', () => {
     const e = dayEntry(DAY, [iv('07:12', '16:15')], { allocations: [{ projectId: 'p', hc: 400 }] })
-    expect(workEntriesOf('de', e, 'training')).toEqual({ times: '07:12-16:15', projectHc: 0 })
+    expect(workEntriesOf('de', e, 'training')).toEqual({
+      times: '07:12-16:15',
+      projectHc: 0,
+      takenHc: null
+    })
   })
 
   it('says in one sentence what a whole-day absence deletes', () => {
-    const both = { times: '07:12-16:15', projectHc: 400 }
+    const both = { times: '07:12-16:15', projectHc: 400, takenHc: null }
     expect(switchSentence('de', 'vacation', both)).toBe(
       'Ganzer Tag Urlaub: Die Zeiten 07:12-16:15 und 4,00 h auf Projekten werden gelöscht.'
     )
-    expect(switchSentence('en', 'sick', { times: '07:12-16:15', projectHc: 0 })).toBe(
-      'Whole day Sick: the times 07:12-16:15 will be deleted.'
-    )
-    expect(switchSentence('de', 'flextime', { times: null, projectHc: 150 })).toBe(
+    expect(
+      switchSentence('en', 'sick', { times: '07:12-16:15', projectHc: 0, takenHc: null })
+    ).toBe('Whole day Sick: the times 07:12-16:15 will be deleted.')
+    expect(switchSentence('de', 'flextime', { times: null, projectHc: 150, takenHc: null })).toBe(
       'Ganzer Tag Zeitausgleich: 1,50 h auf Projekten werden gelöscht.'
     )
+  })
+
+  it('names worked hours taken over on a day without clock times', () => {
+    const e = dayEntry(DAY, [], { workedOverrideHc: 850, workedOverrideSource: 'legacyExcel' })
+    const work = workEntriesOf('de', e, 'vacation')
+    expect(work).toEqual({ times: null, projectHc: 0, takenHc: 850 })
+    expect(switchSentence('de', 'vacation', work)).toBe(
+      'Ganzer Tag Urlaub: Der übernommene Ist-Wert von 8,50 h wird gelöscht.'
+    )
+    expect(workEntriesSentence('en', work)).toBe('8.50 h worked are taken over on this day.')
   })
 })

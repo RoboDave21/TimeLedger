@@ -51,6 +51,11 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
     "Mark as booked" confirmation repeats the warning.
   - *Project without a receiver* - one banner per project, with **Edit project**
     (`ProjectFormDialog`).
+  - *Hours on a project that no longer exists* - hours on a deleted project or on a
+    sub-position the project no longer has (warning `unknownProject`; left out of the
+    table, SAP has no receiver for them): one line per target ("3.00 h on a deleted
+    project", "1.00 h on a deleted sub-position of "Alpha"") and **Show in Timesheet**
+    (`attention/UnknownTargetsBanner.tsx`).
   - *Changed after booking* - per project and date (or whole week) the booked value,
     the current value and the difference, the sentence that SAP needs a manual
     correction, and **Accept the current values**: it records a correcting booking
@@ -108,8 +113,11 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   toast with **Undo**. It always
   records only the hours not booked yet, with the text override applied. Disabled
   when nothing is left to book.
-- **Empty table:** "No hours on projects in this period" (with **Open Timesheet**) or
-  "Everything in this period is booked" (turn the switch off to see the table again).
+- **Empty table:** "No hours on projects in this period" (with **Open Timesheet**),
+  "Everything in this period is booked" (turn the switch off to see the table again),
+  or - when the only hours left are on projects that no longer exist - "Nothing here
+  can be booked" (never "everything booked"; `empty: 'unknownOnly'`). Such hours also
+  keep the period's state at "partly booked".
   Then the text field, **Mark as booked** and **Copy for SAP** are not shown at all -
   the empty state is the reason.
 - **History:** every booking record, **newest period first** (by the period's end,
@@ -148,7 +156,7 @@ project itself keep their own line with the project number.
 | Screen, period choice on open | `BookingView.tsx`, `BookingView.module.css` |
 | Top-bar period controls | `BookingTopBar.tsx` |
 | Header, figures, notes, text field, custom range | `parts/BookingHeader.tsx`, `parts/BookingFigures.tsx`, `parts/PeriodNotes.tsx`, `parts/BookingTextField.tsx`, `parts/CustomRangeFields.tsx`, `parts/parts.module.css` |
-| Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
+| Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/UnknownTargetsBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
 | Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/BookingTable.module.css` |
 | Period name in the UI language | `usePeriodTitle.ts`, `logic/periodTitle.ts` (+ test) |
 | History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/DocumentNoLine.tsx` (document number: copy, edit, add), `history/TakeBackAllChoice.tsx` ("take back all bookings of this period" in the question), `history/BookingHistory.module.css` |

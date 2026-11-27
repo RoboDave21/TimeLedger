@@ -65,7 +65,7 @@ export function seriesByBucket(
 
   const close = (): void => {
     if (!current) return
-    current.unassignedHc = periodTotalsOf(data, current.range, days, today).unassignedHc
+    current.unassignedHc = periodTotalsOf(data, current.range, days).unassignedHc
     for (const [id, hc] of byCategoryTotals(data, perProject)) current.byCategory[id] = hc
     out.push(current)
   }

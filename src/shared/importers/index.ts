@@ -1,8 +1,8 @@
 /** Public exports of the importers (GFOS paste, old Excel workbook planning, project lists, SAP statement). */
 export { parseGfosPaste, kindFromNote, intervalNoteFields, compareIntervals } from './gfosPaste'
 export type { GfosParsedDay, GfosParseResult, GfosSkippedLine, GfosSkipReason } from './gfosPaste'
-export { diffGfosImport, applyGfosDay } from './gfosDiff'
-export type { GfosDiffRow } from './gfosDiff'
+export { diffGfosImport, applyGfosDay, gfosReplaced } from './gfosDiff'
+export type { GfosDiffRow, GfosReplaced } from './gfosDiff'
 export { legacyErrorMessage, legacyErrorCode } from './legacyError'
 export { backupErrorMessage, backupErrorCode, backupErrorPlace } from './backupError'
 export type { BackupErrorCode } from './backupError'

@@ -47,12 +47,14 @@ export function missingHoursChoices(entry: DayEntry | undefined): ('vacation' | 
   return current === 'vacation' || current === 'sick' ? [current] : []
 }
 
-/** What a whole-day absence would remove from a day: its clock times and project hours. */
+/** What a whole-day absence would remove from a day: clock times, project hours, taken-over hours. */
 export interface WorkEntries {
   /** "07:12-16:15, 17:00-..." or null without clock times. */
   times: string | null
   /** Hours on projects that day (0 = none). */
   projectHc: Hc
+  /** Worked hours taken over (old workbook, time statement), null when none. */
+  takenHc: Hc | null
 }
 
 /** What a whole-day `type` would remove (a whole day of training keeps the project hours). */
@@ -71,7 +73,7 @@ export function workEntriesOf(
           .join(', ')
   const projectHc =
     type === 'training' ? 0 : (entry?.allocations ?? []).reduce((sum, a) => sum + a.hc, 0)
-  return { times, projectHc }
+  return { times, projectHc, takenHc: entry?.workedOverrideHc ?? null }
 }
 
 /** "Times (07:12-16:15) and 4.00 h on projects are entered on this day." */
@@ -80,6 +82,10 @@ export function workEntriesSentence(lang: Language, work: WorkEntries): string {
   if (work.times && work.projectHc > 0)
     return translate(lang, 'day.absence.conflictBoth', { times: work.times, hours })
   if (work.times) return translate(lang, 'day.absence.conflictTimes', { times: work.times })
+  if (work.projectHc === 0 && work.takenHc !== null)
+    return translate(lang, 'day.absence.conflictTaken', {
+      hours: formatFor(lang).hours(work.takenHc)
+    })
   return translate(lang, 'day.absence.conflictProjects', { hours })
 }
 
@@ -96,6 +102,11 @@ export function switchSentence(lang: Language, type: AbsenceType, work: WorkEntr
   }
   if (work.times && work.projectHc > 0) return translate(lang, 'day.absence.switchBoth', params)
   if (work.times) return translate(lang, 'day.absence.switchTimes', params)
+  if (work.projectHc === 0 && work.takenHc !== null)
+    return translate(lang, 'day.absence.switchTaken', {
+      ...params,
+      hours: formatFor(lang).hours(work.takenHc)
+    })
   return translate(lang, 'day.absence.switchProjects', params)
 }
 

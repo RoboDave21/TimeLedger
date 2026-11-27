@@ -295,9 +295,15 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 | `rules/vacation.ts` | `vacationSummary`, `vacationSummaryAt`, `vacationRemainingAt`, `MAX_VACATION_HC` |
 | `rules/vacationYear.ts` | vacation year: `vacationYearStart`, `isValidYearStart`, `vacationYearOf`, `vacationYearRange` (+ `vacationYear.test.ts`) |
 
-Holidays are read from `holidays.json` only. The store must call
-`ensureHolidayYear` (`src/shared/calendar/holidayLookup.ts`) for every year it shows,
-so that new years get the built-in Austrian calendar.
+Holidays are read from `holidays.json`. The store generates every year it shows or
+that gets data (`ensureHolidayYear` / `withHolidayYears`): on load, when a screen shows
+a year, and in the same undo step as a Times area import or GFOS days
+(`applyDayEntries`), so the public holidays of imported earlier years count at once.
+As a safety net the day rules fall back to the generated list for a year that has no
+stored list at all (`holidayMap(doc, companyDays)` in
+`src/shared/calendar/holidayLookup.ts`, used by `makeDayContext`): Insights, SAP
+Booking and every other range see public holidays in any year. A stored year (also an
+edited or empty one) is always taken as it is.
 
 ## Which days are free
 

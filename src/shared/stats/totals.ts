@@ -25,7 +25,7 @@ export interface RangeSummary {
   flexDeltaHc: Hc
   /** day allocations + week-level allocations dated in the range */
   allocatedHc: Hc
-  /** rest per week segment of days <= today (see booking/periodTotals.ts) */
+  /** rest per week segment (see booking/periodTotals.ts) */
   unassignedHc: Hc
   vacationHc: Hc
   /** days with an absence of that type on a day with a target (partial absences count as 1) */
@@ -52,7 +52,7 @@ export interface RangeSummary {
 
 export function summarizeRange(data: AppData, range: DateRange, today: IsoDate): RangeSummary {
   const days = computeRange(data, range, today)
-  const totals = periodTotalsOf(data, range, days, today)
+  const totals = periodTotalsOf(data, range, days)
   const s: RangeSummary = {
     range,
     workedHc: totals.workedHc,

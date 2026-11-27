@@ -149,7 +149,9 @@ both months.
 ### Month header and weeks
 
 "October 2026  Weeks 40 - 44" (the first and last week actually listed - a hidden
-weekend-only week is not named), with one toggle on the right: **Expand all** while at
+weekend-only week is not named; such a week is hidden only while weekends are off and
+it has no data, no "Whole week" hours and no booking state - one "changed after
+booking" always stays visible, `logic/shownSegments.ts`), with one toggle on the right: **Expand all** while at
 least one week is collapsed, otherwise **Collapse all**. Below, **each week is its own
 card** (surface, hairline border, large radius) with a gap to the next one on the page
 background - collapsed and expanded alike. There is no column header: every figure
@@ -665,7 +667,8 @@ Below them:
 
 **Vacation / Sick / Flextime off / Training / Short-time work (whole day):**
 
-- On a day **without clock times and project hours** one click sets it. The content
+- On a day **without clock times, project hours and worked hours taken over** one
+  click sets it. The content
   says what it means in one line: "Whole day vacation · 8.50 h from the vacation
   account" (Flextime off: "... from the flextime account"; Sick: no account; a day
   without target: "there is no target on this day"). No clock-time fields.
@@ -683,25 +686,30 @@ Below them:
   [date]" (preset to the same day; then "For several days, choose a later day." and
   the button is disabled), a preview "5 working days · 38.50 h from the vacation
   account · then 105.00 h left" (short-time work: "... from the flextime account",
-  training: "... count as worked"; the balance only for vacation: the open day's year,
-  after this range), "1 of them already has another absence - it is replaced",
+  training: "... count as worked"; the balance only for vacation: what is left in the
+  **vacation year** the days belong to (it starts 1 September for the owner), after
+  this range; a range across the start of the vacation year names both: "then 20.00 h
+  left in 1 Sep 2025 - 31 Aug 2026 · then 180.50 h left in 1 Sep 2026 - 31 Aug 2027"
+  (`plan.vacationYears`), "1 of them already has another absence - it is replaced",
   "Skipped, times are entered there: Tue 10 Nov, Wed 11 Nov", and a button **Enter
   vacation** (Enter sick days / Enter flextime off). Weekends and public holidays are
-  left out; working days with clock times or project hours are **skipped** (nothing
-  is deleted there); a day with another absence (another kind or a part-day one) gets
+  left out; working days with clock times, worked hours taken over (old workbook,
+  time statement) or project hours are **skipped** (nothing is deleted there); a day with another absence (another kind or a part-day one) gets
   the new one. One undo step ("Set absence for several days"); the toast says
   "Vacation: 4 days entered. 1 day skipped, times are entered there: Wed 18 Nov" and
   offers Undo. An end before the open day or a range over 42 calendar days is refused
   with a plain message ("Choose Mon 16 Nov or a later day.", "At most 42 days at once
   - choose Sun 27 Dec or earlier."). One rule for preview and action:
   `planAbsenceRange` (`@shared/rules`).
-- On a day **with clock times or project hours** it never switches silently, and
-  there is no dialog: the chosen absence is selected and a short notice appears right
+- On a day **with clock times, project hours or worked hours taken over** it never
+  switches silently, and there is no dialog: the chosen absence is selected and a short notice appears right
   below the choice (`panel/SwitchNotice.tsx`; the clock-time lines stay visible
   below it): one sentence, "Whole day Vacation: the times 07:12-16:15 and 4.00 h on
   projects will be deleted." (German "Ganzer Tag Urlaub: Die Zeiten ... werden
   gelöscht."), two compact buttons **Delete times** (danger; "Delete project hours"
-  when there are no times) and **Cancel**, and one quiet line pointing to the
+  when there are no times; "Delete hours taken over" for a day that only has a
+  taken-over value: "Whole day Vacation: the 8.50 h worked that were taken over will
+  be deleted.") and **Cancel**, and one quiet line pointing to the
   alternative for part of a day: "Only part of the day? Choose Vacation as the kind of
   a time line." (not for short-time work: it has no interval kind). The focus moves to Cancel; Escape cancels (the panel stays open);
   afterwards the focus is back on the day's choice. Confirming removes the clock
@@ -802,6 +810,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ dayMark.ts              the one quiet mark of a day head: cup (break only) or clock, tooltip lines
    ├ sapMark.ts              tooltip of the "SAP" mark (rules, SAP, reason) - replaces the rule mark
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
+   ├ shownSegments.ts        which week segments of a month are shown (+ test)
    ├ gridNav.ts              keyboard target cell across weeks (Whole week = column after Sunday); focus day for a new row
    ├ intervals.ts            new-interval defaults, interval problems, intervals as text
    ├ absenceRange.ts         several days: latest allowed end, why an end date is refused, short day names

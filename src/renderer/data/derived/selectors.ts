@@ -28,7 +28,7 @@ export function dayContextOf(
   holidays: HolidaysDoc,
   today: IsoDate
 ): DayContext {
-  return { settings, holidays: holidayMap(holidays), today }
+  return { settings, holidays: holidayMap(holidays, settings.companyDays), today }
 }
 
 /** Every day of the range computed with the rules (days without entry included). */

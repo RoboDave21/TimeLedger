@@ -36,19 +36,28 @@ Per line:
   the failing cell (`value`) and the day when known: `noDate` (clock times but no
   date), `dateFormat` ("1.9.26", "2026-09-01"), `invalidDate` (31.02.),
   `noClockTime`, `invalidClockTime` (25:00, also a mistyped "7:6O" - start or end:
-  a mistyped end is no longer read as "still clocked in"). See `import-problems.md`.
+  a mistyped end, also one typed with a dot or comma like "16.30", is never read as
+  "still clocked in"; only an empty end cell is). See `import-problems.md`.
 - `intervalNoteFields(note)` turns a note cell into kind + note; the old-workbook
   import uses it for its "GFOS" sheet.
 
-Days are grouped by date and sorted; intervals are sorted and exact duplicates
-(same start, end, kind, note) dropped, so pasting overlapping copies is harmless.
+Days are grouped by date and sorted; intervals are sorted. The same stamping (same
+start and end) counts **once**, also when it was pasted twice with different notes:
+the notes are joined ("A; B") and a kind named by a note wins over plain office time.
+So pasting overlapping copies is harmless and never credits the same time twice.
 
 ### Diff and apply (`gfosDiff.ts`)
 
 - `diffGfosImport(data, parsed)` - per parsed day: `new` (no stored intervals),
-  `same` (same start/end/kind set; notes ignored) or `changed`, with before/after.
-- `applyGfosDay(entry, parsedDay)` - replaces only the intervals; absence, note,
-  override and allocations stay.
+  `same` (same start/end/kind set; notes ignored) or `changed`, with before/after,
+  and `replaces` when the stored day holds what stampings contradict
+  (`gfosReplaced`): a **whole-day absence** (any kind, also a whole day of training)
+  or **worked hours taken over** (`workedOverrideHc`) on a day without clock times.
+- `applyGfosDay(entry, parsedDay)` - replaces the intervals and removes what
+  `replaces` names (the whole-day absence; the taken-over value with its source), so
+  the day does not count twice (no +8.50 h phantom flextime next to a vacation day).
+  Note, allocations, a part-day absence and a taken-over value next to clock times
+  (from the SAP check) stay.
 
 ## UI
 
@@ -65,7 +74,15 @@ Import screen, tab **Clock times from GFOS** (the default tab). Code:
 - **Preview:** one summary line (days found: new, changed, unchanged, with an error;
   lines skipped), then a table of the new, changed and broken days: tick box, day,
   status, clock times stored now and from GFOS. New and changed days are ticked by
-  default and can be unticked one by one or all at once. A changed day carries the
+  default and can be unticked one by one or all at once. A day with a whole-day
+  absence or hours taken over is a **conflict**: amber badge "Replaces Vacation, whole
+  day" / "Replaces hours taken over" (tooltip: ticked, the clock times replace them so
+  the day does not count twice), "Stored now" names it ("Vacation, whole day", "8.50 h
+  taken over"; struck through while ticked), it starts **unticked**, the summary
+  counts it ("1 with an absence or hours taken over") and a line under the table says
+  what writing it does (the day then counts only what was clocked; a vacation day goes
+  back to the vacation account). Ticks are kept as "changed from the default"
+  (`toggled` in `state/importUi.ts`, `tickedByDefault` in `logic/gfosModel.ts`). A changed day carries the
   amber badge "Changes stored times" (tooltip: hand corrections are replaced too) and
   its stored times are struck through. An interval without an end is shown as
   "open". A day with an interval that ends before it starts is marked "End before
@@ -76,10 +93,10 @@ Import screen, tab **Clock times from GFOS** (the default tab). Code:
   Pasting again replaces the paste; the paste survives switching screens.
 - **Nothing recognised:** a kind message with a fictitious valid row (the example
   above) and the problem list.
-- **Write N days:** builds the entries with `applyGfosDay` (only intervals change)
-  and writes them with `applyDayEntries(entries, 'importClockTimes')` as one undo
-  step, after generating missing holiday years of those dates (`ensureHolidayYears`,
-  so targets are right). Then a toast with Undo, the paste is cleared and a note
+- **Write N days:** builds the entries with `applyGfosDay` (intervals, and on a ticked
+  conflict the whole-day absence / taken-over value) and writes them with
+  `applyDayEntries(entries, 'importClockTimes')` as one undo step, which also
+  generates missing holiday years of those dates (so targets are right at once). Then a toast with Undo, the paste is cleared and a note
   offers "Open in Timesheet" (first written day). The note names exactly what was
   written: up to three days one by one ("Clock times written for 9 Nov, 17 Nov, 19 Nov
   2026."), more as a count ("... for 12 days within 2 - 19 Nov 2026."), never a range

@@ -16,7 +16,8 @@ shortcuts and theming. Code: `src/renderer/app/`. Decisions: `docs/history/desig
   corner, in the colours of the theme; snapping and snap layouts work as usual.
 - At the top is the **top bar**: the screen title, room for the screen's own
   controls, and two always-visible figures: **Flextime** balance today and
-  **Vacation** left in the current vacation year (Settings > Vacation sets its start). (There is no "To assign" figure: hours not on a
+  **Vacation** hours left in the current vacation year (Settings > Vacation sets its
+  start; in hours only, the tooltip names no days). (There is no "To assign" figure: hours not on a
   project are a normal remainder that stays on the own cost center, see
   `docs/features/timesheet.md`.)
 - Below is the current screen. If a screen crashes, only that screen shows an

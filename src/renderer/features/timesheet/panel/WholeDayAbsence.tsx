@@ -56,7 +56,9 @@ export function WholeDayAbsence({ date, entry, day, type }: WholeDayAbsenceProps
       ? 'day.absence.removeBoth'
       : work.times
         ? 'day.absence.removeTimes'
-        : 'day.absence.removeProjects'
+        : work.projectHc === 0 && work.takenHc !== null
+          ? 'day.absence.removeTaken'
+          : 'day.absence.removeProjects'
   return (
     <section className={styles.section}>
       <p className={styles.meaning}>{meaning}</p>
@@ -65,7 +67,8 @@ export function WholeDayAbsence({ date, entry, day, type }: WholeDayAbsenceProps
         <div className={styles.missing} role="note">
           <p className={styles.missingText}>
             {workEntriesSentence(lang, work)} {noWorkSentence(lang, type)}{' '}
-            {work.times && t('day.absence.oldConflictEffect')}
+            {(work.times || (work.projectHc === 0 && work.takenHc !== null)) &&
+              t('day.absence.oldConflictEffect')}
           </p>
           <div className={styles.sectionActions}>
             <Button variant="danger" size="sm" onClick={() => removeWorkForAbsence(date, type)}>

@@ -37,6 +37,7 @@ export const importer: Messages['importer'] = {
     summaryChanged: '{count} geändert',
     summarySame: '{count} unverändert',
     summaryInvalid: '{count} mit Fehler',
+    summaryConflict: '{count} mit Abwesenheit oder übernommenen Stunden',
     summarySkipped: '{count} Zeilen übersprungen',
     summarySkippedOne: '1 Zeile übersprungen',
     tableLabel: 'Im eingefügten Text gefundene Tage',
@@ -47,8 +48,16 @@ export const importer: Messages['importer'] = {
       new: 'Neu',
       changed: 'Ändert gespeicherte Zeiten',
       same: 'Unverändert',
-      invalid: 'Ende vor Beginn'
+      invalid: 'Ende vor Beginn',
+      conflictAbsence: 'Ersetzt {kind}, ganzer Tag',
+      conflictOverride: 'Ersetzt übernommene Stunden'
     },
+    conflictTip:
+      'Nicht angehakt: Dieser Tag ist als ganztägige Abwesenheit oder mit übernommenen Stunden gespeichert. Angehakt ersetzen die Zeiten aus GFOS diese, damit der Tag nicht doppelt zählt.',
+    conflictHint:
+      'Tage mit einer ganztägigen Abwesenheit oder übernommenen Stunden sind nicht angehakt. Hakst du einen an, ersetzen seine Zeiten aus GFOS die Abwesenheit bzw. die Stunden: Der Tag zählt dann nur, was du gestempelt hast (ein Urlaubstag geht zurück auf dein Urlaubskonto).',
+    storedAbsence: '{kind}, ganzer Tag',
+    storedOverride: '{hours} übernommen',
     changedTip:
       'Beim Schreiben werden die jetzt gespeicherten Zeiten dieses Tages ersetzt, auch von Hand korrigierte.',
     invalidTip:

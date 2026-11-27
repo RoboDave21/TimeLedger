@@ -9,29 +9,31 @@ import type { AppData, DateRange, Hc, IsoDate } from '../types'
  * Worked / allocated / unassigned figures of a booking period. "Worked" is
  * the owner's figure (without doctor's visits). Week-level hours count for
  * the period that contains their segment start. Unassigned hours are
- * computed per week segment (days up to today): worked minus day allocations
- * minus the segment's week-level hours (if its start is in the period), so
- * week-level hours fill the rest of the days they belong to.
+ * computed per week segment: worked minus day allocations minus the
+ * segment's week-level hours (if its start is in the period), so week-level
+ * hours fill the rest of the days they belong to. Days after today count
+ * like the others (a planned whole day of training is worked time), the same
+ * way as the rest of a week in the Timesheet (`summarizeSegment`), so both
+ * screens show the same figures.
  */
 
 export interface PeriodTotals {
   workedHc: Hc
   allocatedHc: Hc
   unassignedHc: Hc
-  /** Days <= today with hours not on a project, in segments that still have a rest. */
+  /** Days with hours not on a project, in segments that still have a rest. */
   unassignedDates: IsoDate[]
 }
 
 export function periodTotals(data: AppData, range: DateRange, today: IsoDate): PeriodTotals {
-  return periodTotalsOf(data, range, computeRange(data, range, today), today)
+  return periodTotalsOf(data, range, computeRange(data, range, today))
 }
 
 /** Same, for callers that already computed the days of `range` (in order). */
 export function periodTotalsOf(
   data: AppData,
   range: DateRange,
-  days: readonly DayComputed[],
-  today: IsoDate
+  days: readonly DayComputed[]
 ): PeriodTotals {
   const out: PeriodTotals = { workedHc: 0, allocatedHc: 0, unassignedHc: 0, unassignedDates: [] }
   for (const w of weekAllocationsInRange(data, range.from, range.to)) {
@@ -41,7 +43,6 @@ export function periodTotalsOf(
   for (const d of days) {
     out.workedHc += d.workOnlyHc
     out.allocatedHc += d.allocatedHc
-    if (d.date > today) continue
     const start = segmentStartOf(d.date)
     let seg = segments.get(start)
     if (!seg) {

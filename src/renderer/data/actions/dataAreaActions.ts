@@ -19,7 +19,8 @@ import { pickTextFile } from '../browserFiles'
 import type { AppData } from '@shared/types'
 import { commit, type UndoLabel } from '../history'
 import { getData, useAppStore } from '../store'
-import { replaceAllData } from './dataActions'
+import { holidayYearsNeeded, replaceAllData } from './dataActions'
+import { withHolidayYears } from './holidayActions'
 import { createBackupNow, saveTextFile } from './systemActions'
 
 const IMPORT_LABELS: Record<AreaKind, UndoLabel> = {
@@ -73,13 +74,19 @@ export async function replaceAllWithBackup(data: AppData): Promise<string | null
   return backup
 }
 
-/** Applies an area file (add, or with `replace` the area becomes the file) as one undo step. */
+/**
+ * Applies an area file (add, or with `replace` the area becomes the file) as
+ * one undo step. Holiday years of imported days are generated in the same
+ * step, so targets on their public holidays are right at once.
+ */
 export function importDataArea(file: AreaFile, replace: boolean): ImportPreview {
   let preview: ImportPreview | undefined
+  const { today } = useAppStore.getState()
   commit(IMPORT_LABELS[file.area], (data) => {
     const result = planAreaImport(data, file, replace)
     preview = result.preview
-    return result.data
+    if (result.data === data) return data
+    return withHolidayYears(result.data, holidayYearsNeeded(result.data, today))
   })
   if (!preview) throw new Error('import not applied')
   return preview

@@ -15,11 +15,20 @@ import { withHolidayYears } from './holidayActions'
  * Loading or replacing all data clears the undo history.
  */
 
-/** Years whose holidays must exist: every year with day entries, plus today's year and its neighbours. */
+/**
+ * Years whose holidays must exist: every year with day entries or "Whole
+ * week" hours, plus today's year and its neighbours.
+ */
 export function holidayYearsNeeded(data: AppData, today: IsoDate): number[] {
   const year = yearOf(today)
-  const years = new Set([year - 1, year, year + 1, ...Object.keys(data.days).map(Number)])
-  return [...years].sort((a, b) => a - b)
+  const years = new Set([
+    year - 1,
+    year,
+    year + 1,
+    ...Object.keys(data.days).map(Number),
+    ...Object.keys(data.weekAllocations).map(yearOf)
+  ])
+  return [...years].filter((y) => Number.isInteger(y)).sort((a, b) => a - b)
 }
 
 let initPromise: Promise<void> | null = null

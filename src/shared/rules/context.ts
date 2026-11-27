@@ -7,14 +7,22 @@ import type { Allocation, AppData, DayEntry, Holiday, IsoDate, Settings } from '
  */
 export interface DayContext {
   settings: Settings
-  /** Stored holidays only; the store must call ensureHolidayYear for shown years. */
+  /**
+   * Stored holidays; a year without a stored list falls back to its generated
+   * list (`holidayMap` with the company days). The store still generates the
+   * years it shows, so they can be edited.
+   */
   holidays: Map<IsoDate, Holiday>
   /** Reference "today" for issues like noData/unassigned (never read from the clock here). */
   today: IsoDate
 }
 
 export function makeDayContext(data: AppData, today: IsoDate): DayContext {
-  return { settings: data.settings, holidays: holidayMap(data.holidays), today }
+  return {
+    settings: data.settings,
+    holidays: holidayMap(data.holidays, data.settings.companyDays),
+    today
+  }
 }
 
 /** The stored entry of a date (looked up in data.days[year]), if any. */

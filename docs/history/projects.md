@@ -165,3 +165,17 @@ The SAP bookings import now gives a **new project only the sub-positions booked*
 his AF / EN projects use different subsets, and a full default list on every new
 project created rows nobody books on. The project list import asks Yes / No per list
 instead of giving the list silently.
+
+## 2026-11-27 - First sub-positions for a project with hours on itself
+
+A review found that giving a project its first sub-positions (project dialog, "Add
+all" in Settings) left its existing hours on the bare receiver: SAP Booking then
+booked them on the project number without an ending, and the picker no longer
+offered the project itself. Both places now ask where those hours go - one of the
+sub-positions or "Keep them on 'Without sub-position'" - with nothing chosen at
+first, so nothing moves unasked (the owner may want some on the bare number). Moving
+works like "Change project" of a week row (cell by cell, notes kept, booking records
+untouched); when some hours are marked as booked the question says that SAP Booking
+will show them as changed after booking. Saving and moving are one undo step.
+Only for the *first* sub-positions: a project that already has some and still has
+bare hours shows them as "Without sub-position", as before.

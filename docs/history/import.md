@@ -653,3 +653,27 @@ Liste" with the list on request; the button says "n Namen übernehmen" when ther
 only names, just "Übernehmen" when there are new projects and names.
 **Not done, on purpose:** filling a missing receiver from the list by matching names.
 Names are not unique, and a wrong match would book hours to a wrong receiver.
+
+## 2026-11-27 - GFOS: a day stored as a whole-day absence, stampings pasted twice, "16.30"
+
+Two independent reviews of 0.5.2 found that GFOS could credit the same time twice.
+
+- **A whole-day absence or a taken-over value is a conflict, not "New".** Writing
+  stampings onto a vacation day kept the vacation: 8.50 h worked plus 8.50 h vacation,
+  +8.50 h phantom flextime. Now the preview names what is stored ("Vacation, whole
+  day", "8.50 h taken over"), the day starts unticked and, when the user ticks it,
+  the stampings replace the absence / value. Unticked by default because the owner
+  may have entered the vacation on purpose (the GFOS row could be wrong); ticking is
+  the explicit decision. A taken-over value counts as a conflict only on a day
+  without clock times: next to clock times it is SAP's credit from the SAP check and
+  stays (as before).
+- **One stamping counts once.** Exact duplicates were already dropped, but the key
+  included the note, so the same 09:00-11:00 with two notes became two intervals
+  (overlap, 4 h). The key is now start + end; the notes are joined and a kind named
+  by a note wins over plain office time.
+- **"16.30" is a problem line.** A clock-out typed with a dot or comma was not seen as
+  a time and the interval read as "still clocked in". Only an empty end cell means
+  open now.
+- **Holidays in the same undo step.** `applyDayEntries` (GFOS) and the Times area
+  import generate the holiday years of their dates themselves; the GFOS command no
+  longer does it separately.

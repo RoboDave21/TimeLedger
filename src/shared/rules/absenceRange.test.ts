@@ -3,6 +3,9 @@ import { dayEntry, iv, testData, withDays } from '../demo/fixtures'
 import { hasWorkEntries, planAbsenceRange } from './absenceRange'
 
 const TODAY = '2026-11-13'
+/** The whole vacation change of a plan, over all vacation years. */
+const delta = (plan: { vacationYears: { deltaHc: number }[] }): number =>
+  plan.vacationYears.reduce((sum, y) => sum + y.deltaHc, 0)
 
 describe('planAbsenceRange', () => {
   it('takes working days only: weekends and public holidays are left out', () => {
@@ -17,7 +20,7 @@ describe('planAbsenceRange', () => {
     expect(plan.skipped).toEqual([])
     // Mon, Wed, Thu 8.5 h + Fri 4.5 h
     expect(plan.hc).toBe(3 * 850 + 450)
-    expect(plan.vacationDeltaHc).toBe(plan.hc)
+    expect(delta(plan)).toBe(plan.hc)
   })
 
   it('skips days with clock times or project hours and names them', () => {
@@ -40,7 +43,7 @@ describe('planAbsenceRange', () => {
     const plan = planAbsenceRange(data, { from: '2026-11-16', to: '2026-11-18' }, 'vacation', TODAY)
     expect(plan.replaced).toEqual(['2026-11-16', '2026-11-18'])
     // 3 x 8.5 h new, minus 8.5 h + 2 h that were vacation already.
-    expect(plan.vacationDeltaHc).toBe(3 * 850 - 850 - 200)
+    expect(delta(plan)).toBe(3 * 850 - 850 - 200)
   })
 
   it('a sick range changes no vacation, except vacation it replaces', () => {
@@ -48,12 +51,49 @@ describe('planAbsenceRange', () => {
       dayEntry('2026-11-16', [], { absence: { type: 'vacation' } })
     ])
     const plan = planAbsenceRange(data, { from: '2026-11-16', to: '2026-11-17' }, 'sick', TODAY)
-    expect(plan.vacationDeltaHc).toBe(-850)
+    expect(delta(plan)).toBe(-850)
   })
 
-  it('hasWorkEntries: clock times or project hours, nothing else', () => {
+  it('hasWorkEntries: clock times, taken-over hours or project hours, nothing else', () => {
     expect(hasWorkEntries(undefined)).toBe(false)
     expect(hasWorkEntries(dayEntry('2026-11-16', [], { note: 'x' }))).toBe(false)
     expect(hasWorkEntries(dayEntry('2026-11-16', [iv('08:00', null)]))).toBe(true)
+    const taken = dayEntry('2026-11-16', [], { workedOverrideHc: 850 })
+    expect(hasWorkEntries(taken, 'vacation')).toBe(true)
+    expect(hasWorkEntries(taken, 'training')).toBe(true)
+  })
+
+  it('skips a day with worked hours taken over and no clock times (no phantom flextime)', () => {
+    const data = withDays(testData(TODAY), [
+      dayEntry('2026-11-16', [], { workedOverrideHc: 850, workedOverrideSource: 'legacyExcel' })
+    ])
+    const plan = planAbsenceRange(data, { from: '2026-11-16', to: '2026-11-17' }, 'vacation', TODAY)
+    expect(plan.skipped).toEqual(['2026-11-16'])
+    expect(plan.days).toEqual(['2026-11-17'])
+  })
+
+  it('counts vacation per vacation year (start 1 September)', () => {
+    const data = testData(TODAY)
+    data.settings.vacation.yearStart = { month: 9, day: 1 }
+    // 28 Dec 2026 - 8 Jan 2027 lies wholly in the vacation year 2026/27.
+    const newYear = planAbsenceRange(
+      data,
+      { from: '2026-12-28', to: '2027-01-08' },
+      'vacation',
+      TODAY
+    )
+    expect(newYear.vacationYears).toEqual([{ startYear: 2026, deltaHc: newYear.hc }])
+    // 27 Aug - 4 Sep 2026 crosses into the next vacation year: two parts.
+    const cross = planAbsenceRange(
+      data,
+      { from: '2026-08-27', to: '2026-09-04' },
+      'vacation',
+      TODAY
+    )
+    // Thu 27, Fri 28, Mon 31 Aug | Tue 1 - Fri 4 Sep.
+    expect(cross.vacationYears).toEqual([
+      { startYear: 2025, deltaHc: 850 + 450 + 850 },
+      { startYear: 2026, deltaHc: 3 * 850 + 450 }
+    ])
   })
 })

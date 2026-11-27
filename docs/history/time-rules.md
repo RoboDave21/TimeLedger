@@ -290,3 +290,15 @@ rules is marked and names the reason in plain words, and can be reset.
   nothing stale is kept.
 - **Old Excel values are not marked**: they mean "the old workbook had this value",
   with no statement behind it to explain.
+
+## 2026-11-27 - Holidays of every year with data, at once
+
+A review found that after importing earlier years (Times area file, GFOS paste) their
+public holidays were missing until the next start, so each counted 8.50 h target
+(up to ~100 h flextime a year). Two layers now: the import actions generate the
+missing holiday years in the same undo step, and as a safety net the day rules fall
+back to the generated list for a year that has no stored list at all
+(`holidayMap(doc, companyDays)`, lazily per year). The fallback only covers a year
+that is completely missing - a stored year, also one the user emptied, is taken as it
+is, so edits and "Doch frei" stay the user's word. `holidayYearsNeeded` also counts
+the years of "Whole week" hours.

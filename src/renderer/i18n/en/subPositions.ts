@@ -67,6 +67,21 @@ export const subPositions = {
     add: 'Add sub-position',
     remove: 'Remove {name}'
   },
+  bare: {
+    title: 'Hours on the project itself',
+    text: 'This project already has {hours} h on the project itself, from before it had sub-positions. Where should they go?',
+    booked:
+      '{hours} h of them are marked as booked in SAP: once moved, SAP Booking shows them as changed after booking.',
+    moveTo: 'Move the hours to',
+    placeholder: 'Choose...',
+    keep: 'Keep them on "Without sub-position"',
+    missing: 'Choose where the hours on the project itself should go.',
+    giveOne:
+      '1 of these projects already has {hours} h on the project itself. Where should they go?',
+    giveMany:
+      '{count} of these projects already have {hours} h on the project itself. Where should they go?',
+    giveMoveTo: 'Move the hours of each project to'
+  },
   list: {
     withoutSub: 'Without sub-position',
     withoutSubTip: 'Hours on the project itself (from before it had sub-positions)'

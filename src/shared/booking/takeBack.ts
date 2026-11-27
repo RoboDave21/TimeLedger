@@ -8,7 +8,10 @@ import { correctionLinks, isCorrectionRecord, itemKey } from './links'
  * screen, and the SAP bookings import replacing an earlier import of the
  * same booking). A correcting record goes with the records it corrects; one
  * that also corrects records that stay is reduced by the hours of those
- * taken back (`corrects` keeps the others). Also: which records "all
+ * taken back (`corrects` keeps the others). The hours taken back form one
+ * pool that the linked corrections draw from in order, so the same hours
+ * never lift two corrections: taking back a positive booking never raises
+ * what stays booked. Also: which records "all
  * bookings of this period" are, and what stays booked in a period.
  * Doc: docs/features/booking-logic.md ("Taking a booking back").
  */
@@ -31,6 +34,10 @@ export function takeBackRecords(
   const removed = [...gone]
   const reduced: string[] = []
   const out: BookingRecord[] = []
+  const pool = new Map<string, Map<string, Hc>>()
+  for (const record of records)
+    if (gone.has(record.id) && !isCorrectionRecord(record))
+      pool.set(record.id, positiveByKey(record))
   for (const record of records) {
     if (gone.has(record.id)) continue
     if (!isCorrectionRecord(record)) {
@@ -44,14 +51,8 @@ export function takeBackRecords(
       continue
     }
     const left = links.filter((id) => !gone.has(id) && exists.has(id))
-    const smaller =
-      left.length > 0
-        ? reduceCorrection(
-            record,
-            records.filter((r) => hit.includes(r.id)),
-            left
-          )
-        : null
+    const pools = hit.flatMap((id) => pool.get(id) ?? [])
+    const smaller = reduceCorrection(record, pools, left)
     if (smaller) {
       out.push(smaller)
       reduced.push(record.id)
@@ -60,26 +61,36 @@ export function takeBackRecords(
   return { records: out, removed, reduced }
 }
 
+/** The positive hours of a record per item key (what taking it back gives back). */
+function positiveByKey(record: BookingRecord): Map<string, Hc> {
+  const map = new Map<string, Hc>()
+  for (const item of record.items)
+    if (item.hc > 0) map.set(itemKey(item), (map.get(itemKey(item)) ?? 0) + item.hc)
+  return map
+}
+
 /**
  * A correction without the part that lowered the records taken back: each
- * item rises by their hours on its key, at most to 0 (0 = dropped). Null
- * when nothing is left.
+ * item rises by what is still in their pools on its key, at most to 0
+ * (0 = dropped), and takes that out of the pools (shared by all corrections
+ * of one take-back). Null when nothing is left. What the pools cannot cover
+ * stays, also when no linked record is left (`corrects` then empty).
  */
 function reduceCorrection(
   correction: BookingRecord,
-  takenBack: readonly BookingRecord[],
+  pools: Map<string, Hc>[],
   left: string[]
 ): BookingRecord | null {
-  const back = new Map<string, Hc>()
-  for (const item of takenBack.flatMap((r) => r.items)) {
-    if (item.hc > 0) back.set(itemKey(item), (back.get(itemKey(item)) ?? 0) + item.hc)
-  }
   const items: BookedItem[] = []
   for (const item of correction.items) {
     const key = itemKey(item)
-    const available = back.get(key) ?? 0
-    const hc = Math.min(0, item.hc + available)
-    back.set(key, available - (hc - item.hc))
+    let hc = item.hc
+    for (const pool of pools) {
+      const take = Math.min(-hc, pool.get(key) ?? 0)
+      if (take <= 0) continue
+      pool.set(key, (pool.get(key) ?? 0) - take)
+      hc += take
+    }
     if (hc < 0) items.push({ ...item, hc })
   }
   if (items.length === 0) return null

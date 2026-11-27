@@ -12,6 +12,7 @@ import { UserError } from '../errors'
 import { commit, type UndoLabel } from '../history'
 import { useAppStore } from '../store'
 import { applyDayUpdate, cleanDay, sortIntervals, withDayEntry } from './dayData'
+import { withHolidayYears } from './holidayActions'
 import {
   assertClock,
   assertDate,
@@ -153,7 +154,8 @@ export function setDayNote(date: IsoDate, note: string): boolean {
 
 /**
  * Bulk replace for imports: every given entry replaces the stored one of its
- * date (an empty entry removes it). One undo step, may span several years.
+ * date (an empty entry removes it). One undo step, may span several years;
+ * missing holiday years of those dates are generated in the same step.
  */
 export function applyDayEntries(entries: DayEntry[], label: UndoLabel = 'importDays'): boolean {
   for (const e of entries) assertDate(e.date)
@@ -167,6 +169,8 @@ export function applyDayEntries(entries: DayEntry[], label: UndoLabel = 'importD
       if (current && sameJson(current, entry)) continue
       next = withDayEntry(next, entry.date, entry)
     }
-    return next
+    if (next === data) return data
+    const years = new Set(checked.map((e) => Number(e.date.slice(0, 4))))
+    return withHolidayYears(next, [...years])
   })
 }

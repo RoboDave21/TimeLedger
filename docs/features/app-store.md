@@ -42,7 +42,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `updateDay(date, updater, label?)` | General day update; an entry that ends up empty is removed |
 | `setIntervals(date, intervals)` | Clock intervals, stored sorted by start |
 | `setAbsence(date, absence?)` | Whole/partial day absence; `undefined` clears |
-| `setAbsenceRange(range, type)` -> plan | Whole-day absence on the working days of a range (`planAbsenceRange`: weekends and holidays left out, days with clock times or project hours skipped, another absence replaced); one undo step; returns the applied plan (`days`, `skipped`, `replaced`, `hc`) |
+| `setAbsenceRange(range, type)` -> plan | Whole-day absence on the working days of a range (`planAbsenceRange`: weekends and holidays left out, days with clock times, taken-over worked hours or project hours skipped, another absence replaced); one undo step; returns the applied plan (`days`, `skipped`, `replaced`, `hc`, `vacationYears`) |
 | `setWholeDayAbsence(date, type)` | Makes a day a whole-day absence: removes its clock times, project hours and worked hours from the time system; one undo step (`wholeDayAbsence`) that restores everything |
 | `setWorkedOverride(date, hc?)` | Worked hours as the time system credited them; `undefined` returns to the rules (the day panel only offers the reset) |
 | `takeSapTimes(days)`, `takeSapValue(date, workedHc)`, `takeSapTransfer(transfer)` | Fixes of the SAP time statement check: replace clock intervals (`sapTakeTimes` / `sapTakeAllTimes`), set `workedOverrideHc` (`sapTakeValue`), add a flextime correction (`sapTakeTransfer`); each one undo step (`actions/sapStatementActions.ts`) |
@@ -57,7 +57,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `clearWeekAllocations(segmentStart)` | Removes the segment's week-level rows (day hours stay) |
 | `fillWeekRemaining(segmentStart, projectId)` | Adds the segment's whole rest as week-level hours; returns the hours added |
 | `swapRowTarget(segment, from, to)` | "Change project" of a week row: the segment's own days and its week-level hours of `from` move to `to` with their notes (added up where `to` has hours; both notes kept); the other month's days and the booking records stay; one undo step |
-| `applyDayEntries(entries, label)` | Bulk replace for imports; one undo step, any years |
+| `applyDayEntries(entries, label)` | Bulk replace for imports; one undo step, any years; missing holiday years of those dates are generated in the same step |
 | `applyLegacyImport(result, options)` -> plan or null | Old Excel workbook: projects, days, holidays, profile, flextime start as one undo step (`importWorkbook`); `planLegacyImportNow`, `defaultLegacyImportOptions`, `isEmptyLegacyPlan` for the preview |
 | `addProject(input)` -> id, `updateProject`, `setProjectStatus`, `togglePinned` | Projects |
 | `deleteProject(id)` | Refuses (`false`) while a day, week-level row or booking refers to it |
@@ -71,7 +71,7 @@ a call that would change nothing returns `false` and records no undo step.
 | `initStore()` | Load, generate holiday years, start saving and the date watch (safe to call twice) |
 | `replaceAllData(data)` | Replace everything; clears history |
 | `replaceAllWithBackup(data)` -> backup name | "Import from a backup file": a folder backup first (throws and changes nothing when it fails), then `replaceAllData` |
-| `exportDataArea(area, fileName)`, `pickDataAreaFile()`, `importDataArea(file, replace)` -> preview, `deleteDataArea(scope)`, `backupBeforeChange()` | Settings > Data > Your data: the file of one area, the window's file picker, apply a file (one undo step), delete an area or everything (one undo step), the backup before (folder name, null in the browser preview); `docs/features/data-areas.md` |
+| `exportDataArea(area, fileName)`, `pickDataAreaFile()`, `importDataArea(file, replace)` -> preview, `deleteDataArea(scope)`, `backupBeforeChange()` | Settings > Data > Your data: the file of one area, the window's file picker, apply a file (one undo step, with the holiday years of its days), delete an area or everything (one undo step), the backup before (folder name, null in the browser preview); `docs/features/data-areas.md` |
 | `reloadFromDisk()` | Re-read the data folder (after moving it) |
 | `openDataFolder`, `moveDataFolder`, `chooseFolderAfterLoadError`, `createBackupNow`, `exportBackupFile(fileName)`, `importBackupFile`, `readClipboardText`, `writeClipboardText`, `saveTextFile`, `pickLegacyExcel`, `pickSapStatement` | OS features. `moveDataFolder` / `createBackupNow` save first and refuse (`saving.refused.*`) while saving fails; `exportBackupFile` writes the data in memory (works then too); `moveDataFolder` takes the new folder's data as main loaded it (`applyFolderSwitch`) |
 

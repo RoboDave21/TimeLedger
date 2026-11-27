@@ -5,14 +5,15 @@
  * only for vacation; replaced and skipped days named) and a button "Enter
  * vacation". Weekends and holidays are left out; days with clock times or
  * project hours are skipped and named, nothing is deleted there; another
- * absence is replaced. One rule for preview and action (`planAbsenceRange`),
+ * absence is replaced. "Left" is the vacation year the days belong to (it
+ * starts 1 September for the owner); a range across its start names both. One rule for preview and action (`planAbsenceRange`),
  * one undo step; the toast offers Undo.
  */
 import { useMemo, useState } from 'react'
-import { yearOf } from '@shared/calendar'
-import { planAbsenceRange, type AbsenceRangePlan } from '@shared/rules'
-import type { AbsenceType, Hc, IsoDate } from '@shared/types'
-import { setAbsenceRange, undo, useAppStore, useToday, useVacationSummary } from '@renderer/data'
+import { planAbsenceRange, vacationSummary, type AbsenceRangePlan } from '@shared/rules'
+import type { AbsenceType, IsoDate } from '@shared/types'
+import { useVacationYearLabel } from '@renderer/common'
+import { setAbsenceRange, undo, useAppStore, useToday } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Button, DateInput, toast } from '@renderer/ui'
 import {
@@ -36,7 +37,6 @@ export function AbsenceRange({ date, type }: AbsenceRangeProps) {
   const [until, setUntil] = useState<IsoDate | null>(date)
   const data = useAppStore((s) => s.data)
   const today = useToday()
-  const vacation = useVacationSummary(yearOf(date))
   const t = useT()
   const fmt = useFormat()
   const lang = useLanguage()
@@ -117,7 +117,7 @@ export function AbsenceRange({ date, type }: AbsenceRangeProps) {
       </div>
       {error && <p className={styles.error}>{error}</p>}
       {!error && !plan && <p className={styles.hint}>{t('day.absence.rangeSameDay')}</p>}
-      {plan && <RangePreview plan={plan} type={type} remainingHc={vacation.remainingHc} />}
+      {plan && <RangePreview plan={plan} type={type} />}
       <div className={styles.sectionActions}>
         <Button size="sm" disabled={!plan || plan.days.length === 0} onClick={apply}>
           {applyLabel}
@@ -130,15 +130,36 @@ export function AbsenceRange({ date, type }: AbsenceRangeProps) {
 interface RangePreviewProps {
   plan: AbsenceRangePlan
   type: AbsenceType
-  /** Vacation left in the open day's year now (before applying). */
-  remainingHc: Hc
+}
+
+/**
+ * "then 105.00 h left": per vacation year the range touches, what is left
+ * there now minus what the range takes. Two years name the year.
+ */
+function remainingTexts(
+  plan: AbsenceRangePlan,
+  remainingOf: (startYear: number) => number,
+  t: ReturnType<typeof useT>,
+  fmt: ReturnType<typeof useFormat>,
+  yearLabel: (startYear: number) => string
+): string[] {
+  const years = plan.vacationYears
+  return years.map(({ startYear, deltaHc }) => {
+    const hours = fmt.hours(remainingOf(startYear) - deltaHc)
+    return years.length === 1
+      ? t('day.absence.rangeRemaining', { hours })
+      : t('day.absence.rangeRemainingYear', { hours, year: yearLabel(startYear) })
+  })
 }
 
 /** "5 working days · 38.50 h from the vacation account · then 105.00 h left" and the notes below. */
-function RangePreview({ plan, type, remainingHc }: RangePreviewProps) {
+function RangePreview({ plan, type }: RangePreviewProps) {
   const t = useT()
   const fmt = useFormat()
   const lang = useLanguage()
+  const data = useAppStore((s) => s.data)
+  const today = useToday()
+  const yearLabel = useVacationYearLabel()
   const hours = fmt.hours(plan.hc)
   const parts = [
     plan.days.length === 1
@@ -152,10 +173,10 @@ function RangePreview({ plan, type, remainingHc }: RangePreviewProps) {
           ? t('day.absence.rangeHoursTraining', { hours })
           : t('day.absence.rangeHours', { hours })
   ]
-  if (type === 'vacation')
-    parts.push(
-      t('day.absence.rangeRemaining', { hours: fmt.hours(remainingHc - plan.vacationDeltaHc) })
-    )
+  if (type === 'vacation') {
+    const remainingOf = (y: number): number => vacationSummary(data, y, today).remainingHc
+    parts.push(...remainingTexts(plan, remainingOf, t, fmt, yearLabel))
+  }
   return (
     <div className={styles.preview}>
       {plan.days.length > 0 ? (
