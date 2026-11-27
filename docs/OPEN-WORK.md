@@ -445,8 +445,8 @@ the questions for the owner, then plan packages as usual.
 
 ### 15. Independent AI review 2026-11-27 - findings and planned rounds
 
-Reports (outside the repo, not to be copied in): `Documents\TimeLedger-Pruefung\KI-1eview\REPORT-Codex-GPT-6.md`
-and `KI-2eview\REPORT-antigravity-gemini-4-carbon-high.md` (reviewed 0.5.2). Their
+Reports (outside the repo, not to be copied in): `Documents\TimeLedger-Pruefung\KI-1\review\REPORT-Codex-GPT-6.md`
+and `KI-2\review\REPORT-antigravity-gemini-4-carbon-high.md` (reviewed 0.5.2). Their
 reproduction tests (`review/*.test.ts`, 64 tests) were re-run by the planning chat and
 confirm the behaviour. Both found the core numbers correct (Hc maths, calendar 1970-2100,
 Easter, day rules, cross-screen totals, spreading, undo, no telemetry, Electron sandbox).
