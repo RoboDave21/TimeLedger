@@ -80,15 +80,23 @@ export class DayCursor {
     this.month = Number(period.from.slice(5, 7))
   }
 
-  /** The date, or null when it is not a date inside the period. */
+  /**
+   * The date, or null when it is not a date inside the period. Only a good
+   * date moves the cursor: one bad day number ("32") does not push the
+   * following days into the next month.
+   */
   dateOf(dayNo: number): IsoDate | null {
+    let { year, month } = this
     if (dayNo < this.lastDay) {
-      this.month = this.month === 12 ? 1 : this.month + 1
-      if (this.month === 1) this.year++
+      month = month === 12 ? 1 : month + 1
+      if (month === 1) year++
     }
-    this.lastDay = dayNo
-    const date = toIsoDate(this.year, this.month, dayNo)
+    const date = toIsoDate(year, month, dayNo)
     const p = this.period
-    return isValidIsoDate(date) && date >= p.from && date <= p.to ? date : null
+    if (!isValidIsoDate(date) || date < p.from || date > p.to) return null
+    this.year = year
+    this.month = month
+    this.lastDay = dayNo
+    return date
   }
 }

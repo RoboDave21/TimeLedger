@@ -21,6 +21,8 @@ export function SapImportFlow() {
   if (done && sapImportInEffect(done, { days, sapBalances }, past))
     return <SapImportDone done={done} />
   if (state.status === 'ready')
-    return <SapImportPreview files={state.files} unreadable={state.unreadable} />
+    return (
+      <SapImportPreview files={state.files} unreadable={state.unreadable} tooMany={state.tooMany} />
+    )
   return <SapImportEntry />
 }

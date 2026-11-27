@@ -7,7 +7,7 @@ import type { LegacyReadErrorCode } from '../types'
  */
 
 const PREFIX = 'TimeLedgerLegacyError:'
-const CODES: readonly LegacyReadErrorCode[] = ['notAWorkbook', 'noHoursSheet']
+const CODES: readonly LegacyReadErrorCode[] = ['notAWorkbook', 'noHoursSheet', 'tooLarge']
 
 export function legacyErrorMessage(code: LegacyReadErrorCode): string {
   return PREFIX + code

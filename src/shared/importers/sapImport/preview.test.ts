@@ -4,7 +4,8 @@ import { buildPreview } from './preview'
 import { existingData, importFiles, TODAY } from './sapImportTestData'
 import { importSource } from './source'
 
-const plan = planSapImport(existingData(), importFiles(), TODAY)
+const SAP_START = { vacationYearStart: { month: 9, day: 1 } }
+const plan = planSapImport(existingData(), importFiles(), TODAY, SAP_START)
 const preview = plan.preview
 const month = (m: string) => preview.years.flatMap((y) => y.months).find((x) => x.month === m)!
 

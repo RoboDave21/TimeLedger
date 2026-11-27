@@ -63,6 +63,11 @@ export const sapBookings: Messages['sapBookings'] = {
   modes: { replace: 'Durch SAP ersetzen', keep: 'Behalten' },
   removed: 'Diese {hours} fallen weg; dafür kommen die Stunden aus SAP.',
   kept: 'Sie bleiben; die Stunden aus SAP kommen dazu.',
+  idleKept: 'Sie bleiben – es wurde keine Buchungszeile gelesen, also wird nichts ersetzt.',
+  copyOf: '{file} ist derselbe Beleg wie {other} – wird nur einmal gezählt.',
+  conflict:
+    '{file} hat die Belegnummer {documentNo} von {other}, aber andere Zeilen. Die falsche Datei entfernen – bis dahin lässt sich nichts übernehmen.',
+  knownKept: 'Schon importiert, bleibt: {files}. Nur die neuen Belege daneben werden übernommen.',
   notEntered: '{receiver}: insgesamt {hours} h - nichts einzutragen',
   corrections: '{count} Korrekturzeilen mit negativen Stunden - pro Empfänger verrechnet',
   earlierReplace:

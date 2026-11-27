@@ -3,12 +3,7 @@
  * pick or drop files to read. Used by browserApi.ts; `pickTextFile` also by
  * the area file import of Settings › Data (in the desktop app too).
  */
-import {
-  decodeStatementBytes,
-  decodeTextBytes,
-  parseSapStatement,
-  sapStatementErrorMessage
-} from '@shared/importers'
+import { decodeTextBytes, parseSapStatement, sapStatementErrorMessage } from '@shared/importers'
 import type { DroppedFile, PickedTextFile } from '@shared/ipc'
 import type { SapStatementBatch, SapStatementFile } from '@shared/types'
 
@@ -91,7 +86,7 @@ export async function readDroppedStatement(file: DroppedFile): Promise<SapStatem
   } catch {
     throw new Error(sapStatementErrorMessage('unreadableFile'))
   }
-  return { fileName: file.name, statement: parseSapStatement(decodeStatementBytes(bytes)) }
+  return { fileName: file.name, statement: parseSapStatement(decodeTextBytes(bytes)) }
 }
 
 /** Dropped statements of old years: a file that cannot be read or holds no period is only named (as main does). */

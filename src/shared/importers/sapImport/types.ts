@@ -155,8 +155,13 @@ export interface VacationYearPlan {
 }
 
 export interface VacationPlan {
-  /** Proposed change of the vacation year start (SAP: 1 September), or null. */
+  /** The change of the vacation year start the user confirmed (`chosenStart`), or null. */
   yearStart: { old: MonthDay; new: MonthDay } | null
+  /**
+   * The start SAP's figures suggest (`suggestedYearStart`) when it differs
+   * from the user's setting - shown in the preview, applied only when confirmed.
+   */
+  suggestedStart: MonthDay | null
   entitlementHc: Hc
   years: VacationYearPlan[]
   /** Vacation corrections "laut SAP" (one per year with an extra credit). */

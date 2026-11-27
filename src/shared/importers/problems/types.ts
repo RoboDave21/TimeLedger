@@ -42,7 +42,15 @@ export type ImportProblemReason =
   | 'unknownUnit'
   | 'invalidHours'
   | 'invalidReceiver'
+  | 'ambiguousHours'
+  | 'subtotalLine'
+  | 'noBookingLines'
+  | 'documentCopy'
+  | 'documentConflict'
+  // Many files at once (import of old years)
+  | 'tooManyFiles'
   // SAP time statement
+  | 'noDayTable'
   | 'unreadableListLine'
   | 'dayOutsidePeriod'
   | 'duplicateDay'
@@ -68,6 +76,9 @@ export type ImportProblemReason =
   | 'unreadableDate'
   | 'unreadableFlextimeStart'
   | 'holidayWithoutName'
+  | 'duplicateDate'
+  | 'formulaError'
+  | 'formulaWithoutResult'
 
 /** What the app did about it (`importProblems.consequences`). */
 export type ImportProblemConsequence =
@@ -89,3 +100,11 @@ export type ImportProblemConsequence =
   | 'hoursSkipped'
   | 'startNotSet'
   | 'holidaySkipped'
+  /** SAP bookings: a period whose files have no readable booking line. */
+  | 'nothingRemoved'
+  /** SAP bookings: a copy of a document read in another file. */
+  | 'countedOnce'
+  /** SAP bookings: one document number with two contents. */
+  | 'nothingTakenOver'
+  /** Old Excel workbook: two rows of one date. */
+  | 'rowsMerged'

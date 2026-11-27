@@ -113,9 +113,10 @@ describe('remaining vacation in late reprints', () => {
     expect(isLateReprint('2019-01-31', undefined)).toBe(false)
   })
 
-  it('takes a balance the kept print lacks or shows as 0,00 from the other print', () => {
+  it('takes a balance the kept print lacks from the other print; a 0,00 it shows wins', () => {
     expect(pickBalance(null, 500)).toBe(500)
-    expect(pickBalance(0, 500)).toBe(500)
+    // Review finding (W3): a real 0,00 in a newer print is no "missing" value.
+    expect(pickBalance(0, 500)).toBe(0)
     expect(pickBalance(0, null)).toBe(0)
     expect(pickBalance(300, 500)).toBe(300)
     const kept = withBalancesOfOtherPrints(jan, [janThen!])

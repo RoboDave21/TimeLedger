@@ -26,6 +26,18 @@ export const importProblems: Messages['importProblems'] = {
     unrecognisedLine: 'Zeile passt zu keinem bekannten Aufbau.',
     noUnit: 'Keine Spalte mit der Einheit H oder STD gefunden.',
     unknownUnit: 'Einheit „{value}“ unbekannt – erwartet H oder STD.',
+    ambiguousHours:
+      'Stunden „{value}“ lassen sich zweifach lesen (7,5 oder 7.500 h) – erwartet mit Dezimalkomma („7,500“).',
+    subtotalLine: 'Eine Zwischensumme der SAP-Liste („*“ am Anfang), keine Buchung.',
+    noBookingLines: 'Die Datei hat keine lesbare Buchungszeile.',
+    documentCopy: 'Derselbe Beleg {documentNo} mit denselben Zeilen wie {other}.',
+    documentConflict: 'Beleg {documentNo} steht auch in {other}, aber mit anderen Zeilen.',
+    tooManyFiles: 'Mehr als {max} Dateien auf einmal.',
+    noDayTable: 'Der Druck hat keine Tageszeilen („Einzelergebnisse“ fehlen) – unvollständig?',
+    duplicateDate: 'Dasselbe Datum steht auch in Zeile {other}.',
+    formulaError: 'Die Formel ergibt einen Fehler ({value}).',
+    formulaWithoutResult:
+      'Die Formel hat kein gespeichertes Ergebnis (in Excel neu berechnen und speichern).',
     invalidHours: 'Stunden „{value}“ sind keine Zahl.',
     invalidReceiver: '„{value}“ ist weder ein PSP-Element noch eine Kostenstelle.',
     unreadableListLine: 'Eine Zeile unter „{section}“ passt nicht zum erwarteten Aufbau.',
@@ -70,7 +82,11 @@ export const importProblems: Messages['importProblems'] = {
     markerIgnored: 'Tag ohne das Kennzeichen gelesen.',
     hoursSkipped: 'Diese Stunden werden nicht übernommen.',
     startNotSet: 'Startwert nicht übernommen.',
-    holidaySkipped: 'Feiertag nicht übernommen.'
+    holidaySkipped: 'Feiertag nicht übernommen.',
+    nothingRemoved: 'Für diesen Zeitraum wird nichts übernommen und nichts entfernt.',
+    countedOnce: 'Wird nur einmal gezählt.',
+    nothingTakenOver: 'Nichts lässt sich übernehmen, bis eine der beiden Dateien entfernt ist.',
+    rowsMerged: 'Beide Zeilen werden ein Tag (Zeiten und Stunden zusammen).'
   },
   files: {
     add: 'Dateien hinzufügen…',

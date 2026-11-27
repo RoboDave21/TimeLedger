@@ -30,6 +30,38 @@ export function cellAt(ws: Worksheet, row: number, column: number): Plain {
   return plain(ws.getRow(row).getCell(column).value)
 }
 
+/**
+ * A formula cell that gives no value: an Excel error ("#DIV/0!", "#REF!") or
+ * a formula without a saved result (the file was not calculated before it
+ * was saved). `plain` reads both as empty, so they are asked here and said.
+ */
+export type FormulaProblem = { kind: 'error'; error: string } | { kind: 'noResult' }
+
+export function formulaProblemAt(
+  ws: Worksheet,
+  row: number,
+  column: number
+): FormulaProblem | null {
+  const value = ws.getRow(row).getCell(column).value
+  if (value === null || typeof value !== 'object' || value instanceof Date) return null
+  if ('error' in value) return { kind: 'error', error: String(value.error) }
+  if (!('formula' in value) && !('sharedFormula' in value)) return null
+  const result = 'result' in value ? value.result : undefined
+  if (result === undefined) return { kind: 'noResult' }
+  if (result !== null && typeof result === 'object' && 'error' in result)
+    return { kind: 'error', error: String(result.error) }
+  return null
+}
+
+/** The row numbers of a sheet that hold something, from `first` on (empty rows are never created). */
+export function usedRows(ws: Worksheet, first: number): number[] {
+  const rows: number[] = []
+  ws.eachRow({ includeEmpty: false }, (_row, n) => {
+    if (n >= first) rows.push(n)
+  })
+  return rows
+}
+
 /** Text with runs of whitespace collapsed; numbers become their digits; else ''. */
 export function textOf(value: Plain): string {
   if (typeof value === 'string') return value.replace(/\s+/g, ' ').trim()
@@ -78,6 +110,18 @@ export function clockOf(value: Plain): ClockMinutes | null {
     if (m && Number(m[1]) <= 23 && Number(m[2]) <= 59) return Number(m[1]) * 60 + Number(m[2])
   }
   return null
+}
+
+/**
+ * An end time: like `clockOf`, but "24:00" - typed as text, or stored by
+ * Excel as one whole day (1.0, a date on 1899-12-31 00:00) - is the end of
+ * the day (1440).
+ */
+export function endClockOf(value: Plain): ClockMinutes | null {
+  if (value instanceof Date && value.getTime() === EXCEL_EPOCH_MS + DAY_MS) return 24 * 60
+  if (value === 1) return 24 * 60
+  if (typeof value === 'string' && /^24:00(:00)?$/.test(value.trim())) return 24 * 60
+  return clockOf(value)
 }
 
 /** True when a cell holds nothing (null or only whitespace). */

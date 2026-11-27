@@ -10,7 +10,8 @@ import {
   parseAreaFile,
   type AreaFile,
   type AreaKind,
-  type DeleteScope
+  type DeleteScope,
+  type ProjectChoices
 } from '@shared/dataAreas'
 import {
   backupBeforeChange,
@@ -71,7 +72,7 @@ export function useDataAreaCommands() {
     }
   }
 
-  const confirmImport = async (replace: boolean) => {
+  const confirmImport = async (replace: boolean, choices: ProjectChoices = {}) => {
     const file = importing
     if (!file) return
     setImporting(null)
@@ -81,7 +82,7 @@ export function useDataAreaCommands() {
       setBusy(false)
       if (made === undefined) return
     }
-    const preview = importDataArea(file, replace)
+    const preview = importDataArea(file, replace, choices)
     if (changesAnything(preview))
       toast.success(importedText(language, preview), { action: undoAction })
     else toast.info(t('dataAreas.importDialog.nothing'))

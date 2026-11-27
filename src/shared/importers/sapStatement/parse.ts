@@ -16,6 +16,7 @@ import {
 import { DayCursor, finishPeriods, newPeriod, readListLine, readSummaryLine } from './periodBuild'
 import {
   isDecorLine,
+  isOvertimeSubheader,
   periodLabelText,
   periodRange,
   printedDate,
@@ -38,7 +39,9 @@ import { statementWarning } from './warnings'
  * "Auswertungszeitraum" and the print date are read (name, personnel number
  * and cost center are never looked at). Days of "Vorläufige Einzelergebnisse"
  * (a statement printed before the month end) are read but marked
- * provisional. Lines that cannot be read become warnings, never errors.
+ * provisional. A page header repeating the current period continues the
+ * section it interrupted. A period without any day line (a cut-off print)
+ * is warned about. Lines that cannot be read become warnings, never errors.
  * See docs/features/sap-statement-check.md.
  */
 
@@ -48,7 +51,11 @@ class StatementReader {
   readonly periods: StatementPeriod[] = []
   readonly warnings: StatementWarning[] = []
   private section: Section = 'none'
+  /** The section a page header interrupted: it continues on the next page of the same period. */
+  private resume: Section = 'none'
   private period: StatementPeriod | null = null
+  /** The line of each period's "Auswertungszeitraum". */
+  private periodLines = new Map<StatementPeriod, number>()
   private layout: ColumnLayout | null = null
   private headerWarned = false
   private noPeriodWarned = false
@@ -69,6 +76,9 @@ class StatementReader {
     for (const w of this.weekSums) {
       if (weekSumMismatch(w)) this.warn('weekSumMismatch', w.lineNo, w.line, w.sums.last!)
     }
+    // A period without any day line: the print was cut off (or its day table is unreadable).
+    for (const p of this.periods)
+      if (p.days.length === 0) this.warn('noDayTable', this.periodLines.get(p) ?? 0, periodText(p))
     finishPeriods(this.periods)
   }
 
@@ -81,6 +91,7 @@ class StatementReader {
     if (title === 'provisional') return this.startProvisional()
     if (title) {
       if (title !== 'header' && title !== 'days') this.finishDay()
+      if (title === 'header' && this.section !== 'header') this.resume = this.section
       this.section = title
       return
     }
@@ -105,7 +116,7 @@ class StatementReader {
   private readHeaderLine(line: string, lineNo: number): void {
     this.printed = printedDate(line) ?? this.printed
     const range = periodRange(line)
-    if (range) return this.startPeriod(range.from, range.to)
+    if (range) return this.startPeriod(range.from, range.to, lineNo)
     // Only "Auswertungszeitraum" and its dates are kept of a header line.
     const label = periodLabelText(line)
     if (!label) return
@@ -116,13 +127,19 @@ class StatementReader {
     this.noPeriodWarned = true
   }
 
-  private startPeriod(from: IsoDate, to: IsoDate): void {
-    // The same period again = its next page.
-    if (this.period && this.period.from === from && this.period.to === to) return
+  private startPeriod(from: IsoDate, to: IsoDate, lineNo: number): void {
+    // The same period again = its next page: the interrupted section goes on.
+    if (this.period && this.period.from === from && this.period.to === to) {
+      this.section = this.resume
+      return
+    }
     this.finishDay()
     const existing = this.periods.find((p) => p.from === from && p.to === to)
     this.period = existing ?? newPeriod(from, to, this.printed)
-    if (!existing) this.periods.push(this.period)
+    if (!existing) {
+      this.periods.push(this.period)
+      this.periodLines.set(this.period, lineNo)
+    }
     this.layout = null
     this.headerWarned = false
     this.skipping = false
@@ -142,7 +159,7 @@ class StatementReader {
   }
 
   private readDayLine(line: string, lineNo: number): void {
-    if (isDecorLine(line) || /mehrarbeit/i.test(line)) return
+    if (isDecorLine(line) || isOvertimeSubheader(line)) return
     const layout = layoutFromHeader(line)
     if (layout) {
       this.layout = layout
@@ -228,6 +245,12 @@ class StatementReader {
         section === 'transfers' ? 'Zeitumbuchungen' : 'Zeitlohnarten'
       )
   }
+}
+
+/** "Auswertungszeitraum 01.10.2026 31.10.2026", built from the dates (never the header line itself). */
+function periodText(p: StatementPeriod): string {
+  const dots = (d: IsoDate) => `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(0, 4)}`
+  return `Auswertungszeitraum ${dots(p.from)} ${dots(p.to)}`
 }
 
 export function parseSapStatement(text: string): SapStatement {

@@ -81,15 +81,26 @@ up, so every month end equals what Settings and the top-bar chips show for that 
   the shared logic holds no user text. Tested against `flextimeBalance` at every
   month end (`balanceChain.test.ts`).
 - **Which SAP figure** a TimeLedger month end is compared with (`flexChainSap.ts`
-  `sapMonthEnd`): TimeLedger's month end is after the monthly payout; SAP prints its
-  end ("GLZ-Saldo akt. Periode") before a payout it does not print, and the next
+  `readSapMonthEnd`): TimeLedger's month end is after the monthly payout; SAP prints
+  its end ("GLZ-Saldo akt. Periode") before a payout it does not print, and the next
   statement's start ("GLZ-Saldo Vorperiode") after it - and after a reset at the
-  month change, which TimeLedger books on the next month's first day. Candidates: the
-  next month's start, the printed end, and the printed end less TimeLedger's payout
-  (only when SAP's next start is not simply the printed end). The candidate closest to
-  TimeLedger's end plus the difference carried from the month before counts: a payout
-  SAP did not print is no difference, and a difference carried on is not hidden by a
-  payout. Tolerance 0,01 h.
+  month change, which TimeLedger books on the next month's first day. When SAP has
+  both figures:
+  - they agree: that value;
+  - the next start is the printed end less TimeLedger's payout of the month: the
+    next start (SAP paid out the same);
+  - the printed end less the payout plus TimeLedger's corrections dated on the next
+    month's first day (a reset) is the next start: the printed end less the payout;
+  - else nothing TimeLedger knows explains SAP's step: the month is **unclear**
+    (`sapUnclear` with both figures) - the SAP cell shows the printed end and below
+    it "Folgemonat beginnt …", the difference cell says "unklar" (tooltip: look at
+    both statements; the month is not compared), the row gets the warning tint and
+    the year row says "1 Monat unklar". No value is picked to agree with TimeLedger
+    (two different TimeLedger month ends must not both "agree").
+  With only one figure (the latest month has no next start) the printed end or the
+  printed end less TimeLedger's payout counts, whichever is closer to TimeLedger's
+  end plus the difference carried from the month before (`sapMonthEnd`). Tolerance
+  0,01 h.
 - **Where a difference arose:** the difference is cumulative (a day that differs in
   July keeps every later month different until a correction). Each month's **step**
   (its difference minus the last compared month's) names the months where something

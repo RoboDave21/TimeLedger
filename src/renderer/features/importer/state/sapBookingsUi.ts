@@ -5,6 +5,7 @@
  * while switching screens during a session.
  */
 import { create } from 'zustand'
+import { mergeReadFiles, originOf } from '@shared/importers'
 import type {
   ParsedSapBookings,
   SapExistingMode,
@@ -22,6 +23,8 @@ export interface SapBookingsFile {
   mode: SapExistingMode
   /** Kind and year picked while no period is chosen yet. */
   draft?: { kind: SapPeriod['kind']; year: number }
+  /** Where it was read (desktop app): files of the same name from other folders stay apart. */
+  path?: string
 }
 
 export type SapBookingsState =
@@ -102,26 +105,47 @@ export function setSapMarkBooked(markBooked: boolean): void {
 let nextId = 1
 
 /** A read file starts with its suggested period and "Replace with SAP". */
-export function newSapBookingsFile(parsed: ParsedSapBookings): SapBookingsFile {
-  return { id: nextId++, parsed, period: parsed.guess?.period ?? null, mode: 'replace' }
+export function newSapBookingsFile(parsed: ParsedSapBookings, path?: string): SapBookingsFile {
+  return {
+    id: nextId++,
+    parsed,
+    period: parsed.guess?.period ?? null,
+    mode: 'replace',
+    ...(path ? { path } : {})
+  }
 }
 
 /**
- * Files added to the read ones; they take the replace / keep choice of the
- * others (it is one choice for all files). A file already there by name is
- * read again in its place.
+ * `added` after `before` (`mergeReadFiles`): a file from the same place is
+ * read again in its place; one of the same name from another folder is kept
+ * and both are named with their folder.
+ */
+export function mergeSapBookingsFiles(
+  before: readonly SapBookingsFile[],
+  added: readonly SapBookingsFile[]
+): SapBookingsFile[] {
+  return mergeReadFiles(
+    before,
+    added,
+    (f) => originOf(f.parsed.file, f.path),
+    (f, file) => (f.parsed.file === file ? f : { ...f, parsed: { ...f.parsed, file } })
+  )
+}
+
+/**
+ * Files added to the read ones (`mergeSapBookingsFiles`); they take the
+ * replace / keep choice of the others (it is one choice for all files).
  */
 export function addSapBookingsFiles(files: SapBookingsFile[]): void {
   const { state } = useSapBookingsUi.getState()
   if (state.status !== 'ready') return
-  const names = new Set(files.map((f) => f.parsed.file))
   const mode = state.files[0]?.mode ?? 'replace'
   setSapBookings({
     ...state,
-    files: [
-      ...state.files.filter((f) => !names.has(f.parsed.file)),
-      ...files.map((f) => ({ ...f, mode }))
-    ]
+    files: mergeSapBookingsFiles(
+      state.files,
+      files.map((f) => ({ ...f, mode }))
+    )
   })
 }
 

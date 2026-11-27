@@ -168,7 +168,9 @@ describe('SAP import preview: sentences', () => {
 describe('SAP import preview: the browser example end to end', () => {
   const data = createDemoData(TODAY)
   const files = demoSapHistoryFiles(TODAY)
-  const plan = planSapImport(data, files, TODAY)
+  // The user confirmed SAP's vacation year start (1 September) in the preview.
+  const SAP_START = { vacationYearStart: { month: 9, day: 1 } }
+  const plan = planSapImport(data, files, TODAY, SAP_START)
 
   it('describes flextime, vacation and the skipped days in words', () => {
     const sections = otherSections('de', plan.preview, [], ['notiz.txt'])
@@ -184,7 +186,7 @@ describe('SAP import preview: the browser example end to end', () => {
   it('changes something the first time and nothing when the same files come again', () => {
     expect(importChangesSomething(data, plan)).toBe(true)
     const after = applySapImport(data, plan, sapImportTexts('en'))
-    expect(importChangesSomething(after, planSapImport(after, files, TODAY))).toBe(false)
+    expect(importChangesSomething(after, planSapImport(after, files, TODAY, SAP_START))).toBe(false)
   })
 
   it('knows whether the take-over is still in effect (undo hides the done state)', () => {

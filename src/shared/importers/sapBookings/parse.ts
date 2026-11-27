@@ -20,6 +20,11 @@ export function parseSapBookings(text: string, file: string): ParsedSapBookings 
   const rows = text.replace(/^﻿/, '').split(/\r\n|\r|\n/)
   rows.forEach((raw, index) => {
     if (raw.trim() === '' || !/\d/.test(raw)) return
+    // "*" / "**" in front: a subtotal of SAP's list, no booking (it would count twice).
+    if (raw.trimStart().startsWith('*')) {
+      unread.push({ line: index + 1, text: raw.trim(), reason: 'subtotalLine' })
+      return
+    }
     const parsed = parseLine(raw, index + 1)
     if (!parsed) {
       unread.push({ line: index + 1, text: raw.trim(), ...unreadReason(raw) })
@@ -73,6 +78,7 @@ function unreadReason(raw: string): { reason: SapUnreadReason; value?: string } 
   const unit = cells.findIndex((c, i) => i >= 2 && UNITS.has(c.toUpperCase()))
   if (unit >= 0) {
     const hours = cells[unit - 1]
+    if (isAmbiguousHours(hours)) return { reason: 'ambiguousHours', value: hours }
     if (parseSapHours(hours) === null) return { reason: 'invalidHours', value: hours }
     return { reason: 'invalidReceiver', value: cells[unit - 2] }
   }
@@ -95,12 +101,16 @@ function isReceiver(code: string): boolean {
 
 /**
  * Hours as SAP writes them, German format: "30", "42,500", "1.234,5", with a
- * minus in front or behind ("2,5-") for a correction. A dot is a thousands
- * separator when it is followed by exactly three digits and no comma comes
- * (otherwise "42.5" is read as a decimal point). More than two decimals are
- * rounded half up (away from zero). null when it is not a number.
+ * minus in front or behind ("2,5-") for a correction. Dots before a comma,
+ * or several dots ("12.345.678"), are thousands separators; a single dot
+ * with one, two or four and more digits after it is a decimal point
+ * ("42.5"). A single dot with exactly three digits and no comma ("7.500") is
+ * ambiguous - 7.5 h from an English SAP session or 7,500 h - and refused
+ * (`isAmbiguousHours`). More than two decimals are rounded half up (away
+ * from zero). null when it is not a number.
  */
 export function parseSapHours(text: string): Hc | null {
+  if (isAmbiguousHours(text)) return null
   let s = text.replace(/\s+/g, '').replace(/−/g, '-')
   let negative = false
   if (s.startsWith('-')) {
@@ -128,4 +138,9 @@ export function parseSapHours(text: string): Hc | null {
     Number(whole || '0') * 100 + Number(padded.slice(0, 2)) + (Number(padded[2]) >= 5 ? 1 : 0)
   if (!Number.isSafeInteger(hc)) return null
   return negative && hc !== 0 ? -hc : hc
+}
+
+/** "7.500", "1.234-": one dot, exactly three digits after it, no comma - decimal point or thousands? */
+export function isAmbiguousHours(text: string): boolean {
+  return /^[-−]?\d{1,3}\.\d{3}-?$/.test(text.replace(/\s+/g, ''))
 }

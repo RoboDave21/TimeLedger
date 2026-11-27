@@ -4,7 +4,7 @@
  * while switching screens during a session.
  */
 import { create } from 'zustand'
-import type { ListKind, ParsedProjectList } from '@shared/importers'
+import { mergeReadFiles, originOf, type ListKind, type ParsedProjectList } from '@shared/importers'
 
 export type ProjectListState =
   | { status: 'idle' }
@@ -57,12 +57,36 @@ export function setProjectListSubPositions(kindId: string, yes: boolean): void {
   setProjectList({ ...list, subPositions: { ...list.subPositions, [kindId]: yes } })
 }
 
-/** Lists added to the read ones (a file already there by name is read again in its place). */
+/**
+ * `added` after `before` (`mergeReadFiles`): a list from the same place is
+ * read again in its place; one of the same name from another folder is kept
+ * and both are named with their folder (in its lines too).
+ */
+export function mergeProjectLists(
+  before: readonly ParsedProjectList[],
+  added: readonly ParsedProjectList[]
+): ParsedProjectList[] {
+  return mergeReadFiles(
+    before,
+    added,
+    (l) => originOf(l.file, l.path),
+    (l, file) =>
+      l.file === file
+        ? l
+        : {
+            ...l,
+            file,
+            projects: l.projects.map((p) => ({ ...p, file })),
+            skipped: l.skipped.map((s) => ({ ...s, file }))
+          }
+  )
+}
+
+/** Lists added to the read ones (`mergeProjectLists`). */
 export function addProjectLists(lists: ParsedProjectList[]): void {
   const { list } = useProjectListUi.getState()
   if (list.status !== 'ready') return
-  const names = new Set(lists.map((l) => l.file))
-  setProjectList({ ...list, lists: [...list.lists.filter((l) => !names.has(l.file)), ...lists] })
+  setProjectList({ ...list, lists: mergeProjectLists(list.lists, lists) })
 }
 
 /** One list taken out of the preview (by its place); the last one gone: the entry again. */

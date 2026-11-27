@@ -23,9 +23,12 @@ export interface SapBookingLine {
 
 /**
  * Why a line with digits is no booking line: no unit column ("H" / "STD"),
- * another unit ("MIN"), hours that are no number, or no receiver before them.
+ * another unit ("MIN"), hours that are no number, hours that read two ways
+ * ("7.500"), no receiver before them, or a subtotal line of SAP's list ("*"
+ * or "**" in front).
  */
-export type SapUnreadReason = 'noUnit' | 'unknownUnit' | 'invalidHours' | 'invalidReceiver'
+export type SapUnreadReason =
+  'noUnit' | 'unknownUnit' | 'invalidHours' | 'ambiguousHours' | 'invalidReceiver' | 'subtotalLine'
 
 /** A line with digits that is not a booking line (lines without any digit are headings). */
 export interface SapUnreadLine {
@@ -171,3 +174,4 @@ export interface SapProjectChanges {
 }
 
 export type * from './planTypes'
+export type { SapDocumentIssue } from './documents'

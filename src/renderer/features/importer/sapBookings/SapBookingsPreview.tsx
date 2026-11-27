@@ -13,7 +13,11 @@
  * (@shared/importers).
  */
 import { useMemo } from 'react'
-import { planSapBookings, sapBookingsProblems, type SapBookingsInput } from '@shared/importers'
+import {
+  planSapBookings,
+  sapBookingsImportProblems,
+  type SapBookingsInput
+} from '@shared/importers'
 import { useAppStore } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { Button, Checkbox } from '@renderer/ui'
@@ -42,10 +46,7 @@ export function SapBookingsPreview({ state }: { state: Ready }) {
   const plan = useMemo(() => planSapBookings(data, input, today), [data, input, today])
   const fileLabel = (file: string) => file || t('sapBookings.pasted')
   const several = state.files.length > 1
-  const problems = useMemo(
-    () => state.files.flatMap((f) => sapBookingsProblems(f.parsed)),
-    [state.files]
-  )
+  const problems = useMemo(() => sapBookingsImportProblems(state.files, plan), [state.files, plan])
 
   return (
     <section className={excel.flow} aria-label={t('sapBookings.title')}>

@@ -25,7 +25,10 @@ interface ImportProblem {
 
 Adapters turn what each reader already reports into this shape (`fromParsers.ts`:
 `gfosProblems`, `statementProblems`, `sapBookingsProblems`, `legacyProblems`;
-`fromSapImport.ts`: `sapImportProblems`); `problemsByFile` groups them per file (in
+`fromSapImport.ts`: `sapImportProblems` - a day's problem belongs to the file of the
+print kept, by its file index, also when the month is in two prints;
+`fromSapBookings.ts`: `sapBookingsImportProblems`, the lines plus empty files and
+documents twice); `problemsByFile` groups them per file (in
 the screen's file order, then by line). Tests: `problems/problems.test.ts` (a
 fictitious line for every problem kind).
 
@@ -34,10 +37,10 @@ fictitious line for every problem kind).
 | Import | Reasons (dictionary `importProblems.reasons`) | What happens |
 | ------ | ---------------------------------------------- | ------------ |
 | GFOS paste | `invalidClockTime` ("7:6O", "25:00", also a broken end "16:5O"), `invalidDate` (31.02.), `dateFormat` ("1.9.26", "2026-09-01"), `noDate` (times but no date), `noClockTime` (date but no time) | line not taken over |
-| SAP time statement (check, import of old years) | `unrecognisedLine`, `invalidClockTime`, `endBeforeStart`, `unreadableListLine` (Zeitumbuchungen / Zeitlohnarten), `dayOutsidePeriod`, `duplicateDay`, `noDayValues`, `weekSumMismatch`, `noColumnHeader`, `unreadablePeriod`, `unreadableFigure` ("GLZ-Saldo Vorperiode" without a readable value), `noPeriod` | per reason (line / clock time / day skipped, check the week, value missing in the comparison, ...) |
-| Import of old years, besides the parser | `noStatement` (unreadable file or none), `provisionalDays` (one entry per period), `unknownLabel`, `noLabel`, `periodInOtherFile` (the same month in two files: the other print is used; when that one is a late reprint without remaining vacation, "only its remaining vacation is used", `onlyVacationUsed`); a warned day says "day skipped" | file left out / days skipped / print not used / only its remaining vacation used |
-| SAP bookings | `noUnit`, `unknownUnit` ("MIN"), `invalidHours` ("6,2x"), `invalidReceiver` | line not taken over |
-| Old Excel workbook | `unknownMarker`, `hoursWithoutProject`, `endBeforeStart`, `endWithoutStart`, `unreadableTime`, `unreadableHours` (text in an hours cell), `negativeHours`, `unreadableDate` (a date typed as text), `unreadableFlextimeStart` (U3), `holidayWithoutName` | cell / day row / hours / start value / holiday not taken over |
+| SAP time statement (check, import of old years) | `unrecognisedLine`, `invalidClockTime`, `endBeforeStart`, `unreadableListLine` (Zeitumbuchungen / Zeitlohnarten), `dayOutsidePeriod`, `duplicateDay`, `noDayValues`, `weekSumMismatch`, `noColumnHeader`, `unreadablePeriod`, `unreadableFigure` ("GLZ-Saldo Vorperiode" without a readable value), `noPeriod`, `noDayTable` (a print cut off before its day table) | per reason (line / clock time / day skipped, check the week, value missing in the comparison, ...) |
+| Import of old years, besides the parser | `noStatement` (unreadable file or none), `tooManyFiles` (beyond 400 at once, picked or in the folder), `provisionalDays` (one entry per period), `unknownLabel`, `noLabel`, `periodInOtherFile` (the same month in two files: the other print is used; when that one is a late reprint without remaining vacation, "only its remaining vacation is used", `onlyVacationUsed`); a warned day says "day skipped" | file left out / days skipped / print not used / only its remaining vacation used |
+| SAP bookings | `noUnit`, `unknownUnit` ("MIN"), `invalidHours` ("6,2x"), `ambiguousHours` ("7.500"), `invalidReceiver`, `subtotalLine` ("*" in front); `noBookingLines` (a file without a readable booking line); `documentCopy` (same document number and lines as another file), `documentConflict` (same number, other lines) | line not taken over / nothing taken over or removed for the period (or: file left out) / counted once / nothing can be taken over until one file is removed |
+| Old Excel workbook | `unknownMarker`, `hoursWithoutProject`, `endBeforeStart`, `endWithoutStart`, `unreadableTime`, `unreadableHours` (text in an hours cell), `negativeHours`, `unreadableDate` (a date typed as text), `unreadableFlextimeStart` (U3), `holidayWithoutName`, `formulaError` ("#DIV/0!"), `formulaWithoutResult`, `duplicateDate` (a second row of a date) | cell / day row / hours / start value / holiday not taken over; both rows become one day / counted once |
 
 The project list keeps its own table "Lines you should look at" (file, line, text,
 what happens and why, incl. numbers seen twice) - it already said all of this.
@@ -46,7 +49,7 @@ what happens and why, incl. numbers seen twice) - it already said all of this.
 a date nor a clock time (the "ui-button" line, the table heading, footers); in SAP
 bookings a line without any digit (a heading); in the statement the page header (only
 "Auswertungszeitraum" and the print date are read - name and numbers never), decoration
-lines, "Mehrarbeit" headings, the totals the check does not use, the "end" block, the
+lines, the "Mehrarbeit" subheader (only that line), the totals the check does not use, the "end" block, the
 lines of a day after a warned day start (that day already has its entry); in the
 workbook rows whose date column holds no date-like text, empty or zero hours, GFOS-sheet
 notes that match no interval. Exact duplicate GFOS intervals (overlapping copies) are
@@ -82,6 +85,17 @@ merged as before.
     diesem Import entfernen: a.txt, b.txt"). With only one file there is no trash
     button ("Abbrechen" does the same).
 - **"Dateien hinzufügen…"** (next to "Andere Dateien auswählen" in these three
-  previews) reads more files into the current preview; a file of the same name is
+  previews) reads more files into the current preview; a file from the same place is
   read again in its place. GFOS and the workbook take one paste / file; Prüfen takes
   one statement.
+
+### Same file name
+
+Files with the same name from different folders (two "Zeitnachweis.txt" in "2024-01"
+and "2024-02") are different files (`importers/fileNames.ts`, `mergeReadFiles`): in
+the desktop app every read file carries its path (`PickedTextFile.path`,
+`SapStatementFile.path`), so a file from the **same place** is read again in its
+place while one of the same name from **another folder** is kept next to it; every
+file sharing a name is then shown with its folder ("2024-01/Zeitnachweis.txt") in the
+preview and the problem list. Used by Import › SAP-Zeitnachweise, SAP-Buchungen and
+Projektliste. In the browser preview (no paths) the name decides, as before.

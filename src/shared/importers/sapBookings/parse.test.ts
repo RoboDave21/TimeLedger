@@ -21,7 +21,9 @@ describe('parseSapHours', () => {
     ['7,5049', 750],
     ['   8,000', 800],
     ['42.5', 4250],
-    ['1.234', 123400],
+    ['7.5000', 750],
+    ['1.234,000', 123400],
+    ['12.345.678', 1234567800],
     ['2,5-', -250],
     ['-2,500', -250],
     ['−1,25', -125],
@@ -31,6 +33,11 @@ describe('parseSapHours', () => {
   })
 
   it.each(['', 'H', 'abc', '1,2,3', '12.34.5', '-'])('refuses %j', (text) => {
+    expect(parseSapHours(text)).toBeNull()
+  })
+
+  // Review finding (W3): "7.500" was read as 7,500 h - from an English SAP session it is 7.5 h.
+  it.each(['7.500', '1.234', '1.200-', '-7.500'])('refuses the ambiguous %j', (text) => {
     expect(parseSapHours(text)).toBeNull()
   })
 })

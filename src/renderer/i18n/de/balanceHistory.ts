@@ -56,6 +56,12 @@ export const balanceHistory: Messages['balanceHistory'] = {
     },
     monthsDiffer: '{count} Monate anders',
     monthDiffersOne: '1 Monat anders',
+    monthsUnclear: '{count} Monate unklar',
+    monthUnclearOne: '1 Monat unklar',
+    unclear: 'unklar',
+    nextStart: 'Folgemonat beginnt',
+    unclearHint:
+      'Das Monatsende bei SAP und der Beginn des Folgemonats weichen ab, und keine Auszahlung oder Korrektur in TimeLedger erklärt es. Beide Zeitnachweise ansehen; dieser Monat wird nicht verglichen.',
     payoutNone: 'keine',
     payoutNoneTip: 'Monat ohne Auszahlung (Einstellungen › Gleitzeit)',
     openMonthRow: '{month} in der Stundenerfassung öffnen',

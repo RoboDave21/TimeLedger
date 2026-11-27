@@ -231,3 +231,11 @@
   color: var(--color-text-subtle);
   font-size: var(--text-sm);
 }
+
+/* An unclear month: SAP's next opening below its printed month end. */
+.nextStart {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}

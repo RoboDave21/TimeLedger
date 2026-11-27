@@ -11,7 +11,8 @@ import {
   type AreaFile,
   type AreaKind,
   type DeleteScope,
-  type ImportPreview
+  type ImportPreview,
+  type ProjectChoices
 } from '@shared/dataAreas'
 import { sameJson } from '@shared/util'
 import { isBrowserPreview } from '../api'
@@ -76,14 +77,19 @@ export async function replaceAllWithBackup(data: AppData): Promise<string | null
 
 /**
  * Applies an area file (add, or with `replace` the area becomes the file) as
- * one undo step. Holiday years of imported days are generated in the same
- * step, so targets on their public holidays are right at once.
+ * one undo step, with the user's choices for file projects on a shared
+ * receiver (`choices`). Holiday years of imported days are generated in the
+ * same step, so targets on their public holidays are right at once.
  */
-export function importDataArea(file: AreaFile, replace: boolean): ImportPreview {
+export function importDataArea(
+  file: AreaFile,
+  replace: boolean,
+  choices: ProjectChoices = {}
+): ImportPreview {
   let preview: ImportPreview | undefined
   const { today } = useAppStore.getState()
   commit(IMPORT_LABELS[file.area], (data) => {
-    const result = planAreaImport(data, file, replace)
+    const result = planAreaImport(data, file, replace, choices)
     preview = result.preview
     if (result.data === data) return data
     return withHolidayYears(result.data, holidayYearsNeeded(result.data, today))

@@ -6,20 +6,23 @@ import type { AppData, Hc, IsoDate, MonthDay, StatementPeriod } from '../../type
 import { hasAnyData } from './days'
 import { TOL_HC } from './flexSap'
 import type { VacationPlan, VacationYearPlan } from './types'
+import { sameMonthDay, suggestedYearStart } from './vacationStart'
 
 /**
- * The vacation account of the imported years. SAP grants the entitlement on
- * 1 September (the plan proposes that start when the setting says otherwise).
- * The entitlement is the same every year (the setting's). For each vacation
+ * The vacation account of the imported years. The vacation year starts as
+ * the user set it; when SAP's figures show another start
+ * (`suggestedYearStart`), the plan names it and the user may confirm it -
+ * only a confirmed start (`chosenStart`) changes the setting, never a
+ * silent one. The entitlement is the same every year (the setting's). For each vacation
  * year the stored carry-over is set so that TimeLedger's remaining vacation
  * at the year's first statement equals SAP's "Resturlaub"; when SAP's rest at
  * the end of August is known, the carry-over is that rest and anything SAP
  * credited beyond the entitlement on 1 September becomes one vacation
  * correction ("laut SAP"). A year that already has TimeLedger days or a
- * stored carry-over is never changed - only compared.
+ * stored carry-over is never changed - only compared; a year set by the
+ * import stores its carry-over even when it is 0, so importing again leaves
+ * it alone.
  */
-
-export const SAP_VACATION_START: MonthDay = { month: 9, day: 1 }
 
 function withVacation(
   data: AppData,
@@ -28,7 +31,7 @@ function withVacation(
   extra: { date: IsoDate; hc: Hc } | null
 ): AppData {
   const carry = { ...data.settings.vacation.carryOverHcByYear }
-  if (carryHc === null || carryHc === 0) delete carry[String(startYear)]
+  if (carryHc === null) delete carry[String(startYear)]
   else carry[String(startYear)] = carryHc
   const adjustments = extra
     ? {
@@ -56,28 +59,33 @@ function differences(data: AppData, list: readonly StatementPeriod[], today: Iso
   return out
 }
 
-/** `after`: the data with the imported days and holidays. */
+/**
+ * `after`: the data with the imported days and holidays; `chosenStart`: the
+ * vacation year start the user confirmed in the preview (none: their setting).
+ */
 export function planVacation(
   old: AppData,
   after: AppData,
   periods: readonly StatementPeriod[],
-  today: IsoDate
+  today: IsoDate,
+  chosenStart?: MonthDay
 ): VacationPlan {
   const current = vacationYearStart(old.settings.vacation)
-  const changes = current.month !== 9 || current.day !== 1
+  const start = chosenStart ?? current
   const base: AppData = {
     ...after,
     settings: {
       ...after.settings,
-      vacation: { ...after.settings.vacation, yearStart: SAP_VACATION_START }
+      vacation: { ...after.settings.vacation, yearStart: start }
     }
   }
   const entitlementHc = old.settings.vacation.entitlementHcPerYear
-  const yearsOf = [...new Set(periods.map((p) => vacationYearOf(p.to, SAP_VACATION_START)))].sort()
+  const suggested = suggestedYearStart(periods, entitlementHc)
+  const yearsOf = [...new Set(periods.map((p) => vacationYearOf(p.to, start)))].sort()
   const years: VacationYearPlan[] = []
   const corrections: VacationPlan['corrections'] = []
   for (const startYear of yearsOf) {
-    const { from, to } = vacationYearRange(startYear, SAP_VACATION_START)
+    const { from, to } = vacationYearRange(startYear, start)
     const list = periods.filter((p) => p.to >= from && p.to <= to && p.vacationRemainingHc !== null)
     const oldCarry = old.settings.vacation.carryOverHcByYear[String(startYear)]
     const plan: VacationYearPlan = {
@@ -118,7 +126,8 @@ export function planVacation(
     )
   }
   return {
-    yearStart: changes ? { old: current, new: SAP_VACATION_START } : null,
+    yearStart: sameMonthDay(start, current) ? null : { old: current, new: start },
+    suggestedStart: suggested && !sameMonthDay(suggested, current) ? suggested : null,
     entitlementHc,
     years,
     corrections

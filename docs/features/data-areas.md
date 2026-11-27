@@ -65,10 +65,20 @@ here and are added"), sub-positions added, categories added.
 
 **Identity**
 
-- Project: id, else receiver (with / without the leading "M", `matchKey` of the
-  project list import), else name (only when one of the two has no receiver). A
+- Project (`projectMatch.ts`), in steps, each project here claimed once: the same
+  id; else the same receiver (with / without the leading "M", `matchKey` of the
+  project list import) **and** the same name; else the same receiver when it is
+  unique (one project here has it and one still unmatched project of the file - a
+  renamed project); else the same name (only when one of the two has no receiver). A
   matched project keeps its id here; hours and bookings from the file are moved onto
   it.
+- **Which project is which** when several projects here share the receiver
+  (meetings and training on one cost center) and the file project's name matches
+  none of them: nothing is guessed. The preview lists it ("Diese Projekte in der
+  Datei haben einen Empfänger, den sich hier mehrere Projekte teilen …") with a
+  choice per project - one of the projects here, or "Als neues Projekt anlegen"
+  (`AreaProjectChoices.tsx`, `ImportPreview.ambiguous`, `ProjectChoices`); the
+  import button waits until every one is chosen.
 - Category: id, else name. Sub-position: id, else ending, else name; sub-positions are
   only ever added, never removed.
 - Day: date (the file's day replaces the day here). Whole week: segment start.

@@ -1,21 +1,23 @@
 /**
  * Bringing projects from a file into this TimeLedger. Identity: a project by
- * id, else by receiver (with / without the leading "M", like the project list
- * import), else by name (only when one of the two has no receiver); a
- * category by id, else by name; a sub-position by id, else by ending, else by
- * name. A matched project keeps its own id here, so hours already on it stay;
- * the returned maps translate the file's ids into the ids used here.
+ * id, else by receiver and name, else by a unique receiver, else by name
+ * (only when one of the two has no receiver); a receiver several projects
+ * share is never guessed - the user chooses (projectMatch.ts); a category by
+ * id, else by name; a sub-position by id, else by ending, else by name. A
+ * matched project keeps its own id here, so hours already on it stay; the
+ * returned maps translate the file's ids into the ids used here.
  *
  *  - 'update' (the projects file): matched projects and categories take the
  *    file's values, the rest is added. Sub-positions are only ever added.
  *  - 'addMissing' (the projects a times / bookings file carries): only missing
  *    projects, categories and sub-positions are added; nothing else changes.
  */
-import { matchKey } from '../importers/projectList/plan'
 import { normalizeEnding } from '../projects/targets'
 import type { Category, Project, ProjectsDoc, SubPosition } from '../types'
 import { newId } from '../util/id'
 import { sameJson } from '../util/sameJson'
+import { matchProjects, nameKey } from './projectMatch'
+import type { AmbiguousProject, ProjectChoices } from './types'
 
 export type MergeMode = 'update' | 'addMissing'
 
@@ -31,28 +33,15 @@ export interface ProjectMerge {
   updated: number
   unchanged: number
   categoriesAdded: number
+  /** File projects on a shared receiver: the user chooses (`choice`); without a choice they are new. */
+  ambiguous: AmbiguousProject[]
 }
 
 export const subKey = (projectId: string, subId: string): string => `${projectId}\u0000${subId}`
 
-const nameKey = (name: string): string => name.trim().toLowerCase().replace(/\s+/g, ' ')
-
 /** `id` when it is free, else a new one. */
 const freeId = (id: string, taken: ReadonlySet<string>, prefix: string): string =>
   taken.has(id) ? newId(prefix) : id
-
-function matchProject(p: Project, free: readonly Project[]): Project | undefined {
-  const byId = free.find((l) => l.id === p.id)
-  if (byId) return byId
-  const code = matchKey(p.code)
-  if (code) {
-    const byCode = free.find((l) => matchKey(l.code) === code)
-    if (byCode) return byCode
-  }
-  const name = nameKey(p.name)
-  if (!name) return undefined
-  return free.find((l) => nameKey(l.name) === name && (!code || !matchKey(l.code)))
-}
 
 function matchSub(s: SubPosition, free: readonly SubPosition[]): SubPosition | undefined {
   return (
@@ -128,9 +117,9 @@ function mergeCategories(
 export function mergeProjects(
   local: ProjectsDoc,
   incoming: ProjectsDoc,
-  mode: MergeMode
+  mode: MergeMode,
+  choices: ProjectChoices = {}
 ): ProjectMerge {
-  const free = [...local.projects]
   const taken = new Set(local.projects.map((p) => p.id))
   const projectIds = new Map<string, string>()
   const subIds = new Map<string, string>()
@@ -140,11 +129,7 @@ export function mergeProjects(
   let unchanged = 0
 
   // Which file projects match, first: 'addMissing' adds only the categories of the others.
-  const pairs = incoming.projects.map((p) => {
-    const hit = matchProject(p, free)
-    if (hit) free.splice(free.indexOf(hit), 1)
-    return { p, hit }
-  })
+  const pairs = matchProjects(local.projects, incoming.projects, choices)
   const neededCategories =
     mode === 'update'
       ? incoming.categories
@@ -188,6 +173,7 @@ export function mergeProjects(
     added: added.length,
     updated,
     unchanged,
-    categoriesAdded: cats.added
+    categoriesAdded: cats.added,
+    ambiguous: pairs.flatMap((x) => (x.ambiguous ? [x.ambiguous] : []))
   }
 }

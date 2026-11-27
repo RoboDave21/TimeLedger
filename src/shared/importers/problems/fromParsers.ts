@@ -48,7 +48,8 @@ const STATEMENT: Record<
   noColumnHeader: { reason: 'noColumnHeader', consequence: 'readByOrder' },
   unreadablePeriod: { reason: 'unreadablePeriod', consequence: 'periodSkipped' },
   unreadableFigure: { reason: 'unreadableFigure', consequence: 'valueMissing', param: 'label' },
-  noPeriod: { reason: 'noPeriod', consequence: 'periodSkipped' }
+  noPeriod: { reason: 'noPeriod', consequence: 'periodSkipped' },
+  noDayTable: { reason: 'noDayTable', consequence: 'periodSkipped' }
 }
 
 /** The warnings of one SAP time statement file. */
@@ -120,6 +121,15 @@ function legacyProblem(file: string, w: LegacyImportWarning): ImportProblem {
       }
     case 'holidayWithoutName':
       return problem(file, w, 'holidaySkipped')
+    case 'duplicateDate':
+      return {
+        ...problem(file, w, w.merged ? 'rowsMerged' : 'countedOnce', { other: w.otherRow }),
+        column: w.cell
+      }
+    case 'formulaError':
+      return { ...problem(file, w, 'cellSkipped', { value: w.value }), column: w.cell }
+    case 'formulaWithoutResult':
+      return { ...problem(file, w, 'cellSkipped'), column: w.cell }
   }
 }
 

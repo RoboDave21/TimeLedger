@@ -103,6 +103,30 @@ export function SapCell({ hc }: { hc: Hc | null }) {
   )
 }
 
+/**
+ * A month whose SAP month end and next opening disagree with nothing known
+ * to explain it: both of SAP's figures, and "unclear" instead of a difference.
+ */
+export function UnclearCells({ unclear }: { unclear: { printedHc: Hc; nextStartHc: Hc } }) {
+  const t = useT()
+  return (
+    <>
+      <td className={cx(styles.num, styles.sap)}>
+        <HoursValue hc={unclear.printedHc} dimZero={false} />
+        <span className={styles.nextStart}>
+          {t('balanceHistory.flex.nextStart')}{' '}
+          <HoursValue hc={unclear.nextStartHc} dimZero={false} />
+        </span>
+      </td>
+      <td className={styles.num}>
+        <Tooltip content={t('balanceHistory.flex.unclearHint')}>
+          <span>{t('balanceHistory.flex.unclear')}</span>
+        </Tooltip>
+      </td>
+    </>
+  )
+}
+
 /** "agrees" (muted), the signed difference, or a text such as "2 months differ". */
 export function DiffCell({ diffHc, text }: { diffHc: Hc | null; text?: string }) {
   const t = useT()

@@ -33,11 +33,17 @@ function summarize(index: number, statement: SapStatement): FileSummary {
   }
 }
 
-/** Which of two prints of the same period to keep, and why. */
+/**
+ * Which of two prints of the same period to keep, and why. A print without
+ * any day (cut off) never wins over one with days, however new it is.
+ */
 function better(
   a: Candidate,
   b: Candidate
 ): { keep: Candidate; reason: DuplicatePeriod['reason'] } {
+  const da = a.period.days.length > 0
+  const db = b.period.days.length > 0
+  if (da !== db) return { keep: da ? a : b, reason: 'withDays' }
   const pa = a.period.printed ?? ''
   const pb = b.period.printed ?? ''
   if (pa !== pb) return { keep: pa > pb ? a : b, reason: 'laterPrint' }

@@ -45,7 +45,7 @@ export function YourDataGroup({ commands: c }: YourDataGroupProps) {
         <AreaImportDialog
           file={c.importing}
           onClose={c.cancelImport}
-          onConfirm={(replace) => void c.confirmImport(replace)}
+          onConfirm={(replace, choices) => void c.confirmImport(replace, choices)}
         />
       )}
       {c.deleting && (

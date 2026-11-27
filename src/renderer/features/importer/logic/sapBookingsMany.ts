@@ -24,6 +24,7 @@ export type SapPeriodState =
   'noPeriod' | 'overlaps' | 'skipped' | 'nothing' | 'noWorked' | 'over' | 'ok'
 
 export function periodState(file: SapFilePlan): SapPeriodState {
+  if (file.idle) return 'nothing'
   if (!file.period) return 'noPeriod'
   if (file.overlapsWith) return 'overlaps'
   // Imported before and "Keep": left as it is (a quiet state, not a problem).

@@ -57,6 +57,16 @@ export type LegacyImportWarning =
   | { code: 'unreadableFlextimeStart'; cell: string; value: string }
   /** A row of "Feiertage" with a date but no name (skipped). */
   | { code: 'holidayWithoutName'; date: IsoDate }
+  /**
+   * A second row of a date (`cell` its date cell, `otherRow` the first row):
+   * the same content is read once (`merged` false), other content becomes one
+   * day with both rows' clock times and hours (`merged` true).
+   */
+  | { code: 'duplicateDate'; date: IsoDate; cell: string; otherRow: number; merged: boolean }
+  /** A time or hours cell whose formula gives an Excel error (skipped); `value` = "#DIV/0!". */
+  | { code: 'formulaError'; date: IsoDate; cell: string; value: string }
+  /** A time or hours cell whose formula has no saved result (skipped). */
+  | { code: 'formulaWithoutResult'; date: IsoDate; cell: string }
 
 export type LegacyImportWarningCode = LegacyImportWarning['code']
 
@@ -75,4 +85,4 @@ export interface LegacyImportResult {
 }
 
 /** Why a workbook could not be read at all (sent from the main process as an error). */
-export type LegacyReadErrorCode = 'notAWorkbook' | 'noHoursSheet'
+export type LegacyReadErrorCode = 'notAWorkbook' | 'noHoursSheet' | 'tooLarge'

@@ -100,6 +100,18 @@ export function isDecorLine(line: string): boolean {
   return text === '' || /^[=\-.|_\s]+$/.test(text) || /^\|?\s*beginn\s+ende/i.test(text)
 }
 
+/**
+ * The subheader over the overtime columns ("====  Mehrarbeit  Üstd. 50 %
+ * Üstd. 100 %"): "Mehrarbeit" on a line without a leading day number and
+ * without a clock time. A day or stamping line that holds the word (a label
+ * or note) is read like any other.
+ */
+export function isOvertimeSubheader(line: string): boolean {
+  return (
+    /mehrarbeit/i.test(line) && !/^\s*\|?\s*\d{1,2}\b/.test(line) && !/\d{1,2}:\d{2}/.test(line)
+  )
+}
+
 /** " 11.11.2026 11.11.2026  0005 Umbuchung: GLZ-Saldo   10,00-" */
 export function transferLine(line: string): StatementTransfer | null {
   const m = new RegExp(

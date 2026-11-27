@@ -25,7 +25,7 @@ import { newId } from '../util/id'
 import { sameJson } from '../util/sameJson'
 import { mergeProjects, subKey, type ProjectMerge } from './projectMerge'
 import { isEmptyDayEntry, projectImpact, withoutProjectRefs } from './remove'
-import type { AreaFile, ImportCounts, ImportPreview } from './types'
+import type { AreaFile, ImportCounts, ImportPreview, ProjectChoices } from './types'
 
 export interface AreaImport {
   data: AppData
@@ -50,13 +50,15 @@ const remapRows = (rows: readonly Allocation[], m: ProjectMerge): Allocation[] =
 function importProjects(
   data: AppData,
   file: AreaFile & { area: 'projects' },
-  replace: boolean
+  replace: boolean,
+  choices: ProjectChoices
 ): AreaImport {
-  const m = mergeProjects(data.projects, file.content, 'update')
+  const m = mergeProjects(data.projects, file.content, 'update', choices)
   const projects = { added: m.added, updated: m.updated, unchanged: m.unchanged, removed: 0 }
   const preview: ImportPreview = {
     area: 'projects',
     replace,
+    ambiguous: m.ambiguous,
     projects,
     categoriesAdded: m.categoriesAdded
   }
@@ -82,9 +84,10 @@ function importProjects(
 function importTimes(
   data: AppData,
   file: AreaFile & { area: 'times' },
-  replace: boolean
+  replace: boolean,
+  choices: ProjectChoices
 ): AreaImport {
-  const m = mergeProjects(data.projects, file.content.projects, 'addMissing')
+  const m = mergeProjects(data.projects, file.content.projects, 'addMissing', choices)
   const days = counts()
   const weeks = counts()
   const next: Record<string, YearDays> = replace ? {} : { ...data.days }
@@ -122,6 +125,7 @@ function importTimes(
     preview: {
       area: 'times',
       replace,
+      ambiguous: m.ambiguous,
       projects: { added: m.added, updated: m.updated, unchanged: m.unchanged, removed: 0 },
       categoriesAdded: m.categoriesAdded,
       days,
@@ -139,9 +143,10 @@ const docKey = (r: BookingRecord): string | null => {
 function importBookings(
   data: AppData,
   file: AreaFile & { area: 'bookings' },
-  replace: boolean
+  replace: boolean,
+  choices: ProjectChoices
 ): AreaImport {
-  const m = mergeProjects(data.projects, file.content.projects, 'addMissing')
+  const m = mergeProjects(data.projects, file.content.projects, 'addMissing', choices)
   const records = counts()
   const local = data.bookings.records
   const free = [...local]
@@ -199,6 +204,7 @@ function importBookings(
     preview: {
       area: 'bookings',
       replace,
+      ambiguous: m.ambiguous,
       projects: { added: m.added, updated: m.updated, unchanged: m.unchanged, removed: 0 },
       categoriesAdded: m.categoriesAdded,
       records
@@ -206,13 +212,19 @@ function importBookings(
   }
 }
 
-export function planAreaImport(data: AppData, file: AreaFile, replace: boolean): AreaImport {
+/** `choices`: the user's answers for file projects on a shared receiver (`ProjectChoices`). */
+export function planAreaImport(
+  data: AppData,
+  file: AreaFile,
+  replace: boolean,
+  choices: ProjectChoices = {}
+): AreaImport {
   switch (file.area) {
     case 'projects':
-      return importProjects(data, file, replace)
+      return importProjects(data, file, replace, choices)
     case 'times':
-      return importTimes(data, file, replace)
+      return importTimes(data, file, replace, choices)
     case 'bookings':
-      return importBookings(data, file, replace)
+      return importBookings(data, file, replace, choices)
   }
 }

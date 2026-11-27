@@ -93,9 +93,29 @@ export interface ProjectImpact {
   recordsChanged: number
 }
 
+/**
+ * A file project whose receiver several projects here share and whose name
+ * matches none of them: the user chooses which one it is, or a new project.
+ */
+export interface AmbiguousProject {
+  /** The project's id in the file. */
+  fileId: string
+  name: string
+  code: string
+  /** The projects here with that receiver, not taken by another file project. */
+  candidates: { id: string; name: string }[]
+  /** The user's choice: a candidate's id, or '' for a new project; missing = not chosen yet. */
+  choice?: string
+}
+
+/** File project id -> project id here, or '' = a new project (the preview's choices). */
+export type ProjectChoices = Record<string, string>
+
 export interface ImportPreview {
   area: AreaKind
   replace: boolean
+  /** File projects to choose for (shared receiver); an unchosen one blocks the import. */
+  ambiguous: AmbiguousProject[]
   /** Projects of a projects file, or the projects a times / bookings file carries. */
   projects: ImportCounts
   categoriesAdded: number

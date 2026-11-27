@@ -139,6 +139,8 @@ export type StatementWarningCode =
   | 'unreadableFigure'
   /** Lines of a day table before any evaluation period. */
   | 'noPeriod'
+  /** A period without any day line (a cut-off print); `text` = its "Auswertungszeitraum". */
+  | 'noDayTable'
 
 export interface StatementWarning {
   code: StatementWarningCode
@@ -160,8 +162,11 @@ export interface SapStatement {
 
 /** What the main process returns after the file dialog. */
 export interface SapStatementFile {
+  /** The file's name; with its folder when another read file has the same name (`mergeReadFiles`). */
   fileName: string
   statement: SapStatement
+  /** Where it was read (desktop app only). */
+  path?: string
 }
 
 /** Error codes of reading a statement file (sent across IPC, translated by the screen). */
@@ -175,4 +180,6 @@ export type SapStatementReadErrorCode = 'unreadableFile'
 export interface SapStatementBatch {
   files: SapStatementFile[]
   unreadable: string[]
+  /** Files beyond the limit of one import (`MAX_SAP_STATEMENT_FILES`): not read, only named. */
+  tooMany?: string[]
 }

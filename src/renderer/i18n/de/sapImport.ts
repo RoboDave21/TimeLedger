@@ -162,6 +162,13 @@ export const sapImport: Messages['sapImport'] = {
   applied: '{count} Tage aus SAP-Zeitnachweisen übernommen',
   appliedOne: '1 Tag aus SAP-Zeitnachweisen übernommen',
   appliedOther: 'SAP-Zeitnachweise übernommen',
+  yearStart: {
+    suggest:
+      'Bei SAP beginnt das Urlaubsjahr am {sap} – dort steigt der Resturlaub. Deine Einstellung bleibt, wie sie ist, außer du wählst diesen Beginn.',
+    use: 'Beginn am {sap}',
+    chosen: 'Das Urlaubsjahr beginnt künftig am {sap} statt am {own}, wie bei SAP.',
+    keep: '{own} behalten'
+  },
   done: {
     title: '{count} Tage übernommen',
     titleOne: '1 Tag übernommen',

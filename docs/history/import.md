@@ -677,3 +677,61 @@ Two independent reviews of 0.5.2 found that GFOS could credit the same time twic
 - **Holidays in the same undo step.** `applyDayEntries` (GFOS) and the Times area
   import generate the holiday years of their dates themselves; the GFOS command no
   longer does it separately.
+
+## 2026-11-27 - W3 Imports: what two reviews of 0.5.2 found
+
+Package W3 after two independent reviews; every refused or skipped input is now in the
+import's problem list.
+
+- **SAP bookings: only read lines may replace.** A period whose files have no readable
+  booking line (empty file, only broken lines) does nothing - not even "Replace"
+  removes hours there (`idle`). Lines netting to 0 are read lines: a booking and its
+  cancellation may still clear a period. Considered: refusing the whole import -
+  rejected, the other periods are fine.
+- **One document has one content.** Same document number and the same booking lines
+  (a copy, `.txt` + `.xls`) count once; same number with other lines blocks the
+  import until one file is removed (we cannot know which is right). Answered for the
+  owner's real files: 4 periods legitimately have two different documents - they
+  have different numbers and still add up.
+- **Keep decides per document**, not per period: a new document next to an imported
+  one is taken over and its record names only it. A pasted supplement without a
+  number is never taken for a numbered record by equal hours; a record without a
+  number (older imports) is still recognised by hours.
+- **A week booked before keeps its edge days** when its month comes later (stored
+  Monday-Sunday records join `monthEdges`): same result as importing both together,
+  re-import recognised.
+- **"7.500" is refused, "*" lines skipped.** A single dot with exactly three digits
+  reads two ways (7.5 h from an English session, 7,500 h); a value that size is never
+  real, so the line is refused with a problem rather than guessed. "1.234,5" and
+  "12.345.678" stay readable.
+- **Statements: a newer 0,00 is real.** The general "newer zero = missing" rule is
+  gone; only a late reprint's vacation 0,00 is unknown (`markLateReprint`, already
+  null). A print without any day (cut off) never wins over a complete print and is
+  warned (`noDayTable`). Page breaks continue the interrupted section; a bad day
+  number does not move the day cursor; "Mehrarbeit" is skipped only as the
+  subheader; UTF-16 is read via `decodeTextBytes`; problems of a month in two prints
+  belong to the kept file by index (no object identity).
+- **Files beyond 400 and same names.** The picker path reports files beyond the limit
+  like the folder path (`tooMany`, problem `tooManyFiles`, not "no statement"). Files
+  carry their path so same-named files from different folders stay apart and are
+  shown with their folder; without a path (browser) the name decides.
+- **Old years: nothing changes by itself.** A correction already on the 1st counts
+  before the boundary gap (no duplicate reset, no opposite recalculation). The
+  vacation year start stays the user's; the start SAP's figures show (where
+  "Resturlaub" rises) is suggested in the preview and used only after "Beginn am …".
+  A year set by the import stores a carry-over of 0 too, so a re-import leaves it.
+- **Check › Flextime: unclear instead of closest.** When SAP's printed month end and
+  the next opening disagree and neither TimeLedger's payout nor its correction on
+  the next 1st explains it, the month shows both figures and "unklar" and is not
+  compared. Picking the value closest to TimeLedger let two different month ends
+  both "agree".
+- **Excel: same date twice - merged, said.** The app stores one day per date, so the
+  reader merges the rows (identical rows once; otherwise clock times side by side,
+  hours added) and says so; preview totals are what is written. Considered: asking
+  per date - rejected for a one-time import of a whole year; the problem list names
+  both rows. Formula errors and formulas without a saved result are said with their
+  cell; 24:00 is the end of the day; only used rows are visited; files over 30 MB
+  are refused.
+- **Area import: no guessing on a shared receiver.** Id, then receiver + name, then
+  a receiver only one project has, then name; otherwise the user chooses (or "new
+  project") and the import waits for the choice.

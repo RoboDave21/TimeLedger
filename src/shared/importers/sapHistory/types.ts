@@ -48,8 +48,11 @@ export interface DuplicatePeriod {
   to: IsoDate
   files: number[]
   kept: number
-  /** Why that one: the later print, fewer planned days, or (same print) the later file. */
-  reason: 'laterPrint' | 'fewerProvisional' | 'laterFile'
+  /**
+   * Why that one: the only print with days (the other is cut off), the later
+   * print, fewer planned days, or (same print) the later file.
+   */
+  reason: 'withDays' | 'laterPrint' | 'fewerProvisional' | 'laterFile'
 }
 
 export interface Coverage {

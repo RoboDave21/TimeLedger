@@ -73,6 +73,13 @@ export function FlexChart({ chain }: { chain: FlexChain }) {
         ? `${names.abbrev(key)} ${key.slice(2, 4)}`
         : names.abbrev(key)
   const hours = (hc: Hc): string => fmt.hours(hc, { unit: true })
+  // An unclear month (SAP's month end and next opening disagree) has no SAP point.
+  const sapText = (r: Row): string =>
+    r.m.sapUnclear
+      ? t('balanceHistory.flex.unclear')
+      : r.sap === null
+        ? t('balanceHistory.noStatement')
+        : hours(r.sap)
 
   const tooltip = (props: { active?: boolean; payload?: readonly unknown[] }) => {
     const row = hoveredRow<Row>(props)
@@ -87,7 +94,7 @@ export function FlexChart({ chain }: { chain: FlexChain }) {
       {
         key: 'sap',
         label: t('balanceHistory.flex.chart.sap'),
-        value: row.sap === null ? t('balanceHistory.noStatement') : hours(row.sap)
+        value: sapText(row)
       }
     ]
     if (row.m.diffHc)
@@ -116,11 +123,7 @@ export function FlexChart({ chain }: { chain: FlexChain }) {
       t('balanceHistory.flex.columns.app'),
       t('balanceHistory.flex.chart.sap')
     ],
-    rows: rows.map((r) => [
-      names.long(r.key),
-      hours(r.m.endHc),
-      r.sap === null ? t('balanceHistory.noStatement') : hours(r.sap)
-    ])
+    rows: rows.map((r) => [names.long(r.key), hours(r.m.endHc), sapText(r)])
   }
 
   return (

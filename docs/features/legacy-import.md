@@ -9,8 +9,10 @@ flextime start balance. Nothing is written before the owner has seen a preview.
 
 1. "Choose Excel file..." opens a file dialog (`.xlsx`), or the workbook is **dropped
    onto the card** (drag and drop, `.xlsx` / `.xlsm`, see `sap-statement-check.md`
-   "Drag and drop"). The workbook is read in the main process; a wrong file or a workbook without the sheet "Stunden" gives a clear,
-   translated message.
+   "Drag and drop"). The workbook is read in the main process; a wrong file, a file
+   over 30 MB (`MAX_WORKBOOK_BYTES`, refused before it is opened) or a workbook
+   without the sheet "Stunden" gives a clear, translated message. Only rows that hold
+   something are visited (a stray cell far down creates no empty rows).
 2. The preview shows file and year, then one line per topic:
    - **Period** of the day rows.
    - **Projects:** new / already there, per category; the new ones on request
@@ -31,7 +33,19 @@ flextime start balance. Nothing is written before the owner has seen a preview.
      project name, an interval ending before it starts, an end without a start, a cell
      that is no clock time, text or negative hours in an hours cell, a date typed as
      text that is none, a flextime start (U3) that is no number, a holiday without a
-     name.
+     name, a time or hours cell whose formula gives an Excel error ("#DIV/0!",
+     `formulaError`) or has no saved result (`formulaWithoutResult`: the file was not
+     calculated before it was saved), and a date on a second row (`duplicateDate`,
+     below).
+   - **24:00** as an end time (typed "24:00", or Excel's whole day 1,0) is the end of
+     the day (1440), not 00:00 (`endClockOf`).
+   - **Same date twice:** the app stores one day per date, so two rows of one date
+     become one day before anything is planned (`main/legacy/sameDate.ts`): a row with
+     the same content as the first is read once ("Wird nur einmal gezählt."), a row
+     with other content is merged into it - clock times side by side, hours per
+     project added, the first marker, both comments ("Beide Zeilen werden ein Tag
+     (Zeiten und Stunden zusammen)."). The problem names the date cell of the second
+     row and the first row. So the preview's totals are exactly what is written.
 3. **Import N days** writes everything as one undo step ("Import Excel workbook"),
    shows a toast with Undo and a note "Workbook imported (13 - 17 Jul 2026)" (first to
    last day written) with "Open in Timesheet". Like the GFOS note it shows only while
@@ -87,7 +101,7 @@ are left out. The year is the year most date rows belong to.
 
 | What | Files |
 | ---- | ----- |
-| Reader (main process, exceljs) | `src/main/legacy/layout.ts`, `cellValue.ts` (formula / rich text / UTC dates and times), `readProjects.ts`, `readDays.ts`, `readGfosNotes.ts`, `readExtras.ts` (holidays, profile), `readWorkbook.ts`; test `readWorkbook.test.ts` with an in-memory fictitious workbook (`testWorkbook.ts`) |
+| Reader (main process, exceljs) | `src/main/legacy/layout.ts`, `cellValue.ts` (formula / rich text / UTC dates and times, formulas without a value, 24:00, used rows), `readProjects.ts`, `readDays.ts`, `sameDate.ts` (one date on two rows), `readGfosNotes.ts`, `readExtras.ts` (holidays, profile), `readWorkbook.ts`; tests `readWorkbook.test.ts` with an in-memory fictitious workbook (`testWorkbook.ts`), `readEdges.test.ts` (same date twice, formula errors, 24:00, a stray cell; real XLSX bytes) |
 | Dialog + IPC | `src/main/ipc/legacyHandlers.ts` |
 | Result type, warnings | `src/shared/types/legacyImport.ts` |
 | Error codes across IPC | `src/shared/importers/legacyError.ts` |

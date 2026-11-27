@@ -59,6 +59,11 @@ export const sapBookings = {
   modes: { replace: 'Replace with SAP', keep: 'Keep' },
   removed: 'These {hours} go; SAP’s hours take their place.',
   kept: 'They stay; SAP’s hours are added on top.',
+  idleKept: 'They stay - no booking line was read, so nothing is replaced.',
+  copyOf: '{file} is the same document as {other} - counted once.',
+  conflict:
+    '{file} has the document number {documentNo} of {other}, but other lines. Remove the wrong file - until then nothing can be taken over.',
+  knownKept: 'Imported before, kept: {files}. Only the new documents next to them are taken over.',
   notEntered: '{receiver}: {hours} h in total - nothing to enter',
   corrections: '{count} correction lines with negative hours - netted per receiver',
   earlierReplace:

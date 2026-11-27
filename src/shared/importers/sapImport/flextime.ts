@@ -34,7 +34,10 @@ import type { FlexCorrectionPlan, FlexMonthStep, FlextimePlan } from './types'
  * transfers SAP prints become corrections unless a payout row or an existing
  * correction covers them. At `protectedFrom` (the old start date) one
  * correction meets the old start balance, so every balance from there on
- * stays exactly as it was. See docs/features/sap-old-years-import.md.
+ * stays exactly as it was. A correction already stored on a month's first
+ * day counts before that month's gap is measured, so it is never made a
+ * second time (nor undone by a "recalculation" next month).
+ * See docs/features/sap-old-years-import.md.
  */
 
 interface ChainInput {
@@ -96,6 +99,8 @@ export function planFlextime(input: ChainInput): FlextimePlan | null {
     const to = minDate(endOfMonth(from), addDays(end, -1))
     const p = periodOfMonth(periods, month)
     const before = corrections.length
+    // Corrections stored on the first day (a reset to 40 h typed earlier) are part of the start.
+    for (const a of after.adjustments.flextime) if (a.date === from) tl += a.hc
     if (!p) missing.push(month)
     if (i > 0 && p && p.flexStartHc !== null) {
       const gap = p.flexStartHc - tl
@@ -116,7 +121,7 @@ export function planFlextime(input: ChainInput): FlextimePlan | null {
       })
     }
     for (const e of entriesInRange(after, from, to)) tl += computeDay(e.date, e, ctx).flexDeltaHc
-    for (const a of after.adjustments.flextime) if (a.date >= from && a.date <= to) tl += a.hc
+    for (const a of after.adjustments.flextime) if (a.date > from && a.date <= to) tl += a.hc
     if (!paysOut) return
     const payout = monthPayout(flex, month)
     if (payout && !payout.skipped) tl -= payout.hc

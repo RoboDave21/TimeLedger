@@ -3,7 +3,8 @@ import type { DayOutcome } from './types'
 import { planSapImport } from './plan'
 import { existingData, importFiles, TODAY } from './sapImportTestData'
 
-const plan = planSapImport(existingData(), importFiles(), TODAY)
+const SAP_START = { vacationYearStart: { month: 9, day: 1 } }
+const plan = planSapImport(existingData(), importFiles(), TODAY, SAP_START)
 const outcome = (date: string): DayOutcome | undefined => plan.days.find((d) => d.date === date)
 
 describe('import of old SAP statements: days', () => {
@@ -104,11 +105,16 @@ describe('import of old SAP statements: days', () => {
 
 describe('import of old SAP statements: vacation', () => {
   const years = plan.vacation.years
-  it('proposes the vacation year start of SAP (1 September)', () => {
+  it('suggests the vacation year start SAP shows (1 September); only a confirmed one changes it', () => {
+    // Review finding (W3): the start was changed silently to 1 September.
+    const unconfirmed = planSapImport(existingData(), importFiles(), TODAY)
+    expect(unconfirmed.vacation.yearStart).toBeNull()
+    expect(unconfirmed.vacation.suggestedStart).toEqual({ month: 9, day: 1 })
     expect(plan.vacation.yearStart).toEqual({
       old: { month: 1, day: 1 },
       new: { month: 9, day: 1 }
     })
+    expect(plan.vacation.suggestedStart).toEqual({ month: 9, day: 1 })
   })
 
   it('sets the carry-over so the remaining vacation matches SAP', () => {

@@ -42,13 +42,13 @@ export function markLateReprint(p: StatementPeriod): void {
 }
 
 /**
- * One balance of a month from two prints: the newer one's, unless it has none
- * or shows 0,00 while the older one has a value.
+ * One balance of a month from two prints: the newer one's, unless it has
+ * none. A 0,00 in the newer print is a real balance and wins - only a late
+ * reprint's remaining vacation 0,00 is unknown, and that is null already
+ * (`markLateReprint`).
  */
 export function pickBalance(newer: Hc | null, older: Hc | null): Hc | null {
-  if (newer === null) return older
-  if (newer === 0 && older !== null && older !== 0) return older
-  return newer
+  return newer ?? older
 }
 
 /**

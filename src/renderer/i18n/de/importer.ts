@@ -88,6 +88,7 @@ export const importer: Messages['importer'] = {
     reading: 'Arbeitsmappe wird gelesen...',
     errors: {
       notAWorkbook: 'Diese Datei konnte nicht als Excel-Arbeitsmappe (.xlsx) gelesen werden.',
+      tooLarge: 'Diese Datei ist größer als 30 MB – zu groß für die Arbeitsmappe eines Jahres.',
       noHoursSheet:
         'Diese Arbeitsmappe hat kein Blatt namens „Stunden“. Wähle die Arbeitsmappe, in der du deine Stunden erfasst hast.',
       other: 'Die Arbeitsmappe konnte nicht gelesen werden: {error}'

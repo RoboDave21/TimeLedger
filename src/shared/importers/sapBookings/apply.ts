@@ -25,7 +25,9 @@ import type { SapBookingsPlan, SapFilePlan } from './types'
  *   whatever else was booked in the period (by hand, or a record reaching
  *   beyond it) is taken back by a correcting record linked to those records
  *   (the SAP file is what SAP has now).
- * A period imported before with "Keep" is skipped (`skipped`).
+ * A period imported before with "Keep" is skipped (`skipped`), and so is
+ * an idle one (no readable booking line, or only copies: `idle`) - it never
+ * removes hours.
  */
 
 export interface SapApplyOptions {
@@ -42,7 +44,9 @@ export function applySapBookingsPlan(
   if (!plan.ready) throw new Error('The SAP bookings import is not ready')
   const { projects, keyOf } = applyProjectChanges(data, plan.changes, options.nowIso)
   let next: AppData = { ...data, projects }
-  const files = [...plan.files].sort((a, b) => (a.range!.from < b.range!.from ? -1 : 1))
+  const files = plan.files
+    .filter((f) => !f.skipped && !f.idle)
+    .sort((a, b) => (a.range!.from < b.range!.from ? -1 : 1))
   for (const file of files) next = applyFile(next, file, keyOf, options)
   return next
 }
@@ -53,7 +57,6 @@ function applyFile(
   keyOf: (target: SapFilePlan['rows'][number]['target']) => string,
   options: SapApplyOptions
 ): AppData {
-  if (file.skipped) return data
   const range = file.range!
   let next = data
   let correction: BookingRecord | null = null

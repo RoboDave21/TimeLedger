@@ -84,6 +84,7 @@ export const importer = {
     reading: 'Reading the workbook...',
     errors: {
       notAWorkbook: 'This file could not be read as an Excel workbook (.xlsx).',
+      tooLarge: 'This file is larger than 30 MB - too large for the workbook of a year.',
       noHoursSheet:
         'This workbook has no sheet named "Stunden". Choose the workbook you recorded your hours in.',
       other: 'Reading the workbook failed: {error}'

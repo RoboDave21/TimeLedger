@@ -18,6 +18,7 @@ import { toast } from '@renderer/ui'
 import { sapImportTexts } from './logic/sapImportText'
 import {
   addSapImportFiles,
+  readyState,
   setSapImport,
   setSapImportDone,
   useSapImportUi
@@ -46,7 +47,7 @@ export function useSapImportCommands(): SapImportCommands {
       if (!batch) setSapImport(before.status === 'reading' ? { status: 'idle' } : before)
       else if (batch.files.length === 0)
         setSapImport({ status: 'error', message: t('sapImport.noStatements') })
-      else setSapImport({ status: 'ready', files: batch.files, unreadable: batch.unreadable })
+      else setSapImport(readyState(batch))
     } catch (err) {
       setSapImport({
         status: 'error',
@@ -64,17 +65,21 @@ export function useSapImportCommands(): SapImportCommands {
     addFiles: async () => {
       try {
         const batch = await pickSapStatements()
-        if (batch) addSapImportFiles(batch.files, batch.unreadable)
+        if (batch) addSapImportFiles(batch)
       } catch (err) {
         toast.error(t('sapImport.readFailed', { error: errorMessage(err) }))
       }
     },
 
     apply: () => {
-      const { state } = useSapImportUi.getState()
+      const { state, vacationYearStart } = useSapImportUi.getState()
       if (state.status !== 'ready') return
       try {
-        const done = importSapStatements(state.files, sapImportTexts(lang))
+        const done = importSapStatements(
+          state.files,
+          sapImportTexts(lang),
+          vacationYearStart ? { vacationYearStart } : {}
+        )
         setSapImportDone(done)
         const text =
           done.days === 0

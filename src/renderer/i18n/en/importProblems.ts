@@ -28,6 +28,18 @@ export const importProblems = {
     unrecognisedLine: 'The line fits no known layout.',
     noUnit: 'No column with the unit H or STD found.',
     unknownUnit: 'Unit "{value}" is unknown - expected H or STD.',
+    ambiguousHours:
+      'Hours "{value}" can be read two ways (7.5 or 7,500 h) - expected with a decimal comma ("7,500").',
+    subtotalLine: 'A subtotal of the SAP list ("*" in front), no booking.',
+    noBookingLines: 'The file has no readable booking line.',
+    documentCopy: 'Same document {documentNo} with the same lines as {other}.',
+    documentConflict: 'Document {documentNo} is also in {other}, but with other lines.',
+    tooManyFiles: 'More than {max} files at once.',
+    noDayTable: 'The print has no day lines ("Einzelergebnisse" missing) - incomplete?',
+    duplicateDate: 'The same date is also in row {other}.',
+    formulaError: 'The formula gives an error ({value}).',
+    formulaWithoutResult:
+      'The formula has no saved result (recalculate and save the file in Excel).',
     invalidHours: 'Hours "{value}" are not a number.',
     invalidReceiver: '"{value}" is neither a PSP element nor a cost center.',
     unreadableListLine: 'A line under "{section}" does not fit the expected layout.',
@@ -71,7 +83,11 @@ export const importProblems = {
     markerIgnored: 'Day read without the marker.',
     hoursSkipped: 'These hours are not taken over.',
     startNotSet: 'Start balance not taken over.',
-    holidaySkipped: 'Public holiday not taken over.'
+    holidaySkipped: 'Public holiday not taken over.',
+    nothingRemoved: 'Nothing is taken over or removed for this period.',
+    countedOnce: 'Counted once.',
+    nothingTakenOver: 'Nothing can be taken over until one of the two files is removed.',
+    rowsMerged: 'Both rows become one day (clock times and hours together).'
   },
   files: {
     add: 'Add files…',

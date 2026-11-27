@@ -15,7 +15,8 @@ const texts: SapImportTexts = {
 }
 
 const before = existingData()
-const plan = planSapImport(before, importFiles(), TODAY)
+const SAP_START = { vacationYearStart: { month: 9, day: 1 } }
+const plan = planSapImport(before, importFiles(), TODAY, SAP_START)
 let n = 0
 const after = applySapImport(before, plan, texts, (p) => `${p}-${++n}`)
 
@@ -65,7 +66,7 @@ describe('applying the import of old SAP statements', () => {
   })
 
   it('changes nothing when the same files are imported again', () => {
-    const again = planSapImport(after, importFiles(), TODAY)
+    const again = planSapImport(after, importFiles(), TODAY, SAP_START)
     expect(again.days.filter((d) => d.kind === 'times' || d.kind === 'absence')).toEqual([])
     expect(again.holidays).toEqual([])
     expect(again.flextime).toBeNull()
@@ -94,7 +95,7 @@ describe("SAP's stored monthly balances", () => {
     ).toBe(1234)
   })
 
-  it('takes a balance a later print lacks or shows as 0,00 from the other print', () => {
+  it('takes a balance a later print lacks from the other print; a 0,00 it shows wins', () => {
     const then = { ...march, vacationRemainingHc: 12000 }
     const doc = { '2019-03': then }
     const reprint = {
@@ -105,7 +106,7 @@ describe("SAP's stored monthly balances", () => {
     }
     const merged = mergeSapBalances(doc, [reprint])['2019-03']!
     expect(merged).toMatchObject({
-      flexEndHc: 478,
+      flexEndHc: 0,
       vacationRemainingHc: 12000,
       printed: '2026-11-27',
       vacationPrinted: '2019-03-22'

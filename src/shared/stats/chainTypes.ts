@@ -37,6 +37,12 @@ export interface FlexChainMonth {
   diffHc: Hc | null
   /** How much the difference changed in this month against the month before it (0 = none). */
   stepHc: Hc
+  /**
+   * SAP's printed month end and the next month's opening disagree and no
+   * payout or correction TimeLedger knows explains it: both figures, and the
+   * month is not compared (`readSapMonthEnd`).
+   */
+  sapUnclear?: { printedHc: Hc; nextStartHc: Hc }
 }
 
 /** A calendar year of the chain: sums of its months. */
@@ -53,6 +59,8 @@ export interface FlexChainYear {
   last: FlexChainMonth | null
   /** Months whose balance differs from SAP's. */
   differingMonths: number
+  /** Months where SAP's month end and next opening disagree (`sapUnclear`). */
+  unclearMonths: number
 }
 
 /** A month in which the difference to SAP arose or changed. */

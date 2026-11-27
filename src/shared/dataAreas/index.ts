@@ -9,6 +9,8 @@ export type {
   ParsedAreaFile,
   ImportCounts,
   ImportPreview,
+  AmbiguousProject,
+  ProjectChoices,
   ProjectImpact,
   TimesContent,
   BookingsContent

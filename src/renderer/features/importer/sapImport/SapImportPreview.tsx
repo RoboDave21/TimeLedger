@@ -17,26 +17,33 @@ import { agreementPercent, importChangesSomething, unknownLabels } from '../logi
 import { otherSections } from '../logic/sapImportOther'
 import { ImportFiles } from '../parts/ImportFiles'
 import { ImportProblems } from '../parts/ImportProblems'
-import { removeSapImportFile } from '../state/sapImportUi'
+import { removeSapImportFile, useSapImportUi } from '../state/sapImportUi'
 import { useSapImportCommands } from '../useSapImportCommands'
 import { SapImportOther } from './SapImportOther'
 import { SapImportTable } from './SapImportTable'
+import { SapImportYearStart } from './SapImportYearStart'
 import excel from '../excel/Excel.module.css'
 import styles from './SapImport.module.css'
 
 interface Props {
   files: SapStatementFile[]
   unreadable: string[]
+  /** Files beyond the limit of one import (only in the problem list). */
+  tooMany: string[]
 }
 
-export function SapImportPreview({ files, unreadable }: Props) {
+export function SapImportPreview({ files, unreadable, tooMany }: Props) {
   const t = useT()
   const fmt = useFormat()
   const lang = useLanguage()
   const commands = useSapImportCommands()
   const data = useAppStore((s) => s.data)
   const today = useAppStore((s) => s.today)
-  const plan = useMemo(() => planSapImport(data, files, today), [data, files, today])
+  const yearStart = useSapImportUi((s) => s.vacationYearStart)
+  const plan = useMemo(
+    () => planSapImport(data, files, today, yearStart ? { vacationYearStart: yearStart } : {}),
+    [data, files, today, yearStart]
+  )
   const changes = useMemo(() => importChangesSomething(data, plan), [data, plan])
   const p = plan.preview
   const sections = useMemo(
@@ -45,8 +52,8 @@ export function SapImportPreview({ files, unreadable }: Props) {
   )
 
   const problems = useMemo(
-    () => sapImportProblems(files, unreadable, plan),
-    [files, unreadable, plan]
+    () => sapImportProblems(files, unreadable, plan, tooMany),
+    [files, unreadable, plan, tooMany]
   )
   const monthText = (m: string | null) =>
     m ? `${fmt.monthShort(Number(m.slice(5, 7)))} ${m.slice(0, 4)}` : ''
@@ -104,8 +111,9 @@ export function SapImportPreview({ files, unreadable }: Props) {
       <p className={styles.lead}>{lead.join(' ')}</p>
       <ImportFiles files={fileRows} onRemove={removeSapImportFile} />
       <SapImportTable preview={p} />
+      <SapImportYearStart vacation={plan.vacation} />
       <SapImportOther sections={sections} />
-      <ImportProblems problems={problems} files={fileRows.map((r) => r.name)} />
+      <ImportProblems problems={problems} files={[...fileRows.map((r) => r.name), ...tooMany]} />
       {changes && (
         <div className={styles.footer}>
           <p className={styles.footerNote}>{t('sapImport.footer')}</p>

@@ -20,6 +20,8 @@ export interface DroppedFile {
 export interface PickedTextFile {
   fileName: string
   text: string
+  /** Where it was read (desktop app only): keeps files of the same name from different folders apart. */
+  path?: string
 }
 
 /** Renderer -> main (invoke): read dropped files by their paths (string[]). */

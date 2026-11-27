@@ -1,194 +1,136 @@
-import { eachDay } from '../../calendar/dates'
-import { targetKey } from '../../projects/targets'
-import { getDayEntry, weekAllocationsInRange } from '../../rules/context'
-import type { AppData, Hc, IsoDate } from '../../types'
+import type { AppData, IsoDate } from '../../types'
+import { documentIssues } from './documents'
+import { monthEdges } from './edges'
+import { groupFiles, isCounted, markOverlaps, type SapFileGroup } from './groups'
 import { matchReceivers, type SapMatching } from './match'
-import { lineKey, receiverKey } from './receivers'
-import { monthEdges, type SapMonthEdge } from './edges'
-import { groupFiles, markOverlaps, type SapFileGroup } from './groups'
-import { isValidPeriod, periodRange, periodSegments } from './period'
-import { earlierImports } from './reimport'
-import { segmentWeights, spreadHc } from './spread'
+import { netByReceiver, planPeriod } from './planPeriod'
+import { isValidPeriod, periodRange } from './period'
+import { earlierImports, targetHours, type SapEarlier } from './reimport'
 import type {
   SapBookingsFileInput,
   SapBookingsInput,
   SapBookingsPlan,
-  SapExistingRow,
-  SapFilePlan,
-  SapNotEntered,
-  SapSpreadRow
+  SapFileSource
 } from './types'
 
 /**
  * What taking over SAP bookings files would do, against the current data -
- * the preview and the take-over use the same plan. Per file: the receivers'
- * totals (corrections netted), spread over the period's week parts by worked
- * hours (exact to the hundredth per row), the hours already on projects in
- * the period and what stays or goes, and the sums per week part. Files of
- * the same period add up (groups.ts): one plan per period. A week reaching
- * over a month's first or last day keeps those days; the month covers the
- * rest (edges.ts). Doc: docs/features/sap-bookings-import.md.
+ * the preview and the take-over use the same plan. Files repeating an
+ * earlier file's document number are a copy (counted once) or a conflict
+ * (documents.ts). Files of the same period add up (groups.ts): one plan per
+ * period (planPeriod.ts). A week reaching over a month's first or last day -
+ * in this import or booked before - keeps those days; the month covers the
+ * rest (edges.ts). Documents imported before are recognised per document
+ * (reimport.ts): "Keep" leaves only those out. A period whose files have no
+ * readable booking line does nothing. Doc: docs/features/sap-bookings-import.md.
  */
 export function planSapBookings(
   data: AppData,
   input: SapBookingsInput,
   today: IsoDate
 ): SapBookingsPlan {
-  const groups = groupFiles(input.files)
-  const members = groups.map((g) => g.indices.map((i) => input.files[i]))
-  const nets = members.map((list) => netByReceiver(data, list))
-  const seen = members.flatMap((list, i) => {
-    const f = list[0]
-    const periodEnd = f.period && isValidPeriod(f.period) ? periodRange(f.period).to : ''
-    return [...nets[i].values()]
-      .filter((n) => n.hc > 0)
-      .map((n) => ({ key: n.key, code: n.code, periodEnd }))
-  })
-  const matching = matchReceivers(data, seen, input.unknown)
+  const documents = documentIssues(input.files)
+  const groups = groupFiles(input.files, documents)
+  const firstOf = (g: SapFileGroup) => input.files[g.indices[0]]
+  const noLines = groups.map((g) =>
+    g.indices.every((i) => input.files[i].parsed.lines.length === 0)
+  )
+  const idle = groups.map((g, i) => noLines[i] || !g.sources.some(isCounted))
   const edges = monthEdges(
-    members.map((list) => ({ file: list[0].parsed.file, period: list[0].period }))
+    groups.map((g, i) => ({
+      file: firstOf(g).parsed.file,
+      period: idle[i] ? null : firstOf(g).period
+    })),
+    data.bookings.records
   )
-  const files = groups.map((g, i) =>
-    planFile(data, g, members[i], nets[i], matching, edges[i], today)
+  const ranges = groups.map((g, i) => {
+    const period = firstOf(g).period
+    return edges[i]?.range ?? (period && isValidPeriod(period) ? periodRange(period) : null)
+  })
+
+  // Which documents were imported before needs the targets (for files without number) ...
+  const counted = groups.map((g) => g.sources.filter(isCounted))
+  let matching = matchAll(data, input, groups, counted)
+  const earlier = groups.map((_, i) => findEarlier(data, input, ranges[i], counted[i], matching))
+  // ... and "Keep" leaves those out: the receivers of the rest only.
+  const keep = groups.map((g) => firstOf(g).mode === 'keep')
+  const taken = counted.map((list, i) =>
+    keep[i] ? list.filter((s) => !earlier[i].known.has(s.index)) : list
   )
+  if (taken.some((list, i) => list.length !== counted[i].length))
+    matching = matchAll(data, input, groups, taken)
+
+  const files = groups.map((g, i) => {
+    const sources = g.sources.map((s) =>
+      keep[i] && earlier[i].known.has(s.index) ? { ...s, known: true } : s
+    )
+    const members = taken[i].map((s) => input.files[s.index])
+    return planPeriod(data, {
+      first: firstOf(g),
+      sources,
+      members,
+      nets: netByReceiver(data, members),
+      matching,
+      edge: edges[i],
+      range: ranges[i],
+      earlier: earlier[i],
+      noBookingLines: noLines[i],
+      idle: idle[i],
+      today
+    })
+  })
   markOverlaps(files)
   return {
     files,
     changes: matching.changes,
+    documents,
     ready:
       files.length > 0 &&
-      files.every((f) => f.period !== null && !f.overlapsWith) &&
+      documents.every((d) => d.kind !== 'conflict') &&
+      files.every((f) => f.idle || (f.period !== null && !f.overlapsWith)) &&
       files.some((f) => f.importedHc > 0 || f.removedHc > 0),
     importedHc: files.reduce((s, f) => s + f.importedHc, 0)
   }
 }
 
-interface Net {
-  key: string
-  code: string
-  hc: Hc
-}
-
-/** Per line key (`lineKey`): the sum of its lines in all files; the spelling of its last line. */
-function netByReceiver(data: AppData, files: readonly SapBookingsFileInput[]): Map<string, Net> {
-  const out = new Map<string, Net>()
-  for (const line of files.flatMap((f) => f.parsed.lines)) {
-    const key = lineKey(data.projects.projects, line.code, line.text)
-    const before = out.get(key)
-    out.set(key, { key, code: line.code, hc: (before?.hc ?? 0) + line.hc })
-  }
-  return out
-}
-
-function planFile(
+/** The matching of every receiver with hours in the files that count. */
+function matchAll(
   data: AppData,
-  group: SapFileGroup,
-  members: readonly SapBookingsFileInput[],
-  nets: Map<string, Net>,
-  matching: SapMatching,
-  edge: SapMonthEdge | null,
-  today: IsoDate
-): SapFilePlan {
-  const file = members[0]
-  const period = file.period && isValidPeriod(file.period) ? file.period : null
-  const range = edge?.range ?? (period ? periodRange(period) : null)
-  const segments = edge?.segments ?? (period ? periodSegments(period) : [])
-  const { istHc, weights, basis } = segmentWeights(data, segments, today)
+  input: SapBookingsInput,
+  groups: readonly SapFileGroup[],
+  sources: readonly (readonly SapFileSource[])[]
+): SapMatching {
+  const seen = groups.flatMap((g, i) => {
+    const period = input.files[g.indices[0]].period
+    const periodEnd = period && isValidPeriod(period) ? periodRange(period).to : ''
+    const members = sources[i].map((s) => input.files[s.index])
+    return [...netByReceiver(data, members).values()]
+      .filter((n) => n.hc > 0)
+      .map((n) => ({ key: n.key, code: n.code, periodEnd }))
+  })
+  return matchReceivers(data, seen, input.unknown)
+}
 
-  const notEntered: SapNotEntered[] = []
-  const unknownHc = new Map<string, Hc>()
-  const rows: SapSpreadRow[] = []
-  let skippedHc = 0
-  for (const [key, net] of nets) {
-    if (net.hc <= 0) {
-      notEntered.push({ receiver: net.code, hc: net.hc })
-      continue
-    }
-    const unknown = matching.unknown.find((u) => u.receivers.some((r) => receiverKey(r) === key))
-    if (unknown) unknownHc.set(unknown.key, (unknownHc.get(unknown.key) ?? 0) + net.hc)
-    const target = matching.targets.get(key)
-    if (!target) {
-      skippedHc += net.hc
-      continue
-    }
-    const perSegmentHc = segments.length > 0 ? spreadHc(net.hc, weights) : []
-    rows.push({ target, perSegmentHc, totalHc: net.hc })
-  }
-
-  const existing = range ? existingRows(data, range, segments) : []
-  const existingHc = existing.reduce((s, r) => s + r.totalHc, 0)
-  const keep = file.mode === 'keep'
-  const earlier = range ? earlierImports(data.bookings.records, range, group.sources, rows) : []
-  // Imported before and kept: nothing is added, so nothing counts twice.
-  const skipped = keep && earlier.length > 0
-  const onProjectsHc = segments.map(
-    (_, i) =>
-      (skipped ? 0 : rows.reduce((s, r) => s + r.perSegmentHc[i], 0)) +
-      (keep ? existing.reduce((s, r) => s + r.perSegmentHc[i], 0) : 0)
-  )
-  return {
-    file: file.parsed.file,
-    sources: group.sources,
-    period,
-    mode: file.mode,
+/** The documents of a period imported before (none without a range). */
+function findEarlier(
+  data: AppData,
+  input: SapBookingsInput,
+  range: { from: IsoDate; to: IsoDate } | null,
+  sources: readonly SapFileSource[],
+  matching: SapMatching
+): SapEarlier {
+  if (!range) return { records: [], known: new Set() }
+  const hoursOf = (members: readonly SapBookingsFileInput[]) =>
+    targetHours(
+      [...netByReceiver(data, members).values()]
+        .filter((n) => n.hc > 0)
+        .map((n) => ({ target: matching.targets.get(n.key), hc: n.hc }))
+    )
+  return earlierImports(
+    data.bookings.records,
     range,
-    segments,
-    rows,
-    existing,
-    existingHc,
-    removedHc: keep ? 0 : existingHc,
-    istHc,
-    basis,
-    onProjectsHc,
-    overHc: onProjectsHc.map((hc, i) => Math.max(0, hc - istHc[i])),
-    importedHc: period && !skipped ? rows.reduce((s, r) => s + r.totalHc, 0) : 0,
-    earlierImports: earlier,
-    skipped,
-    unknown: matching.unknown
-      .filter((u) => unknownHc.has(u.key))
-      .map((u) => ({ ...u, hc: unknownHc.get(u.key)! })),
-    skippedHc,
-    notEntered,
-    correctionLines: members.reduce(
-      (sum, f) => sum + f.parsed.lines.filter((l) => l.hc < 0).length,
-      0
-    ),
-    ...(edge ? { edgeWeeks: edge.weeks } : {})
-  }
-}
-
-/**
- * Hours on projects in the period, per target and week part: day hours of
- * every day in the range, and the week-level hours of the parts starting in
- * it. For a month these are exactly its days and its week parts (the other
- * month's part of a split week is not touched); for a week its seven days
- * and its one or two parts.
- */
-export function existingRows(
-  data: AppData,
-  range: { from: IsoDate; to: IsoDate },
-  segments: readonly { dates: IsoDate[]; range: { from: IsoDate } }[]
-): SapExistingRow[] {
-  const per = new Map<string, Hc[]>()
-  const add = (key: string, index: number, hc: Hc) => {
-    if (hc === 0 || index < 0) return
-    let list = per.get(key)
-    if (!list) per.set(key, (list = segments.map(() => 0)))
-    list[index] += hc
-  }
-  for (const date of eachDay(range)) {
-    const index = segments.findIndex((s) => s.dates.includes(date))
-    for (const a of getDayEntry(data, date)?.allocations ?? []) add(targetKey(a), index, a.hc)
-  }
-  for (const { date, allocations } of weekAllocationsInRange(data, range.from, range.to)) {
-    const index = segments.findIndex((s) => s.range.from === date)
-    for (const a of allocations) add(targetKey(a), index, a.hc)
-  }
-  return [...per.entries()]
-    .map(([key, perSegmentHc]) => ({
-      key,
-      perSegmentHc,
-      totalHc: perSegmentHc.reduce((s, v) => s + v, 0)
-    }))
-    .filter((r) => r.totalHc !== 0)
+    sources,
+    (s) => hoursOf([input.files[s.index]]),
+    hoursOf(sources.map((s) => input.files[s.index]))
+  )
 }

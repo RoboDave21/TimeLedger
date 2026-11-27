@@ -1,4 +1,9 @@
-import { applySapImport, planSapImport, type SapImportTexts } from '@shared/importers'
+import {
+  applySapImport,
+  planSapImport,
+  type SapImportOptions,
+  type SapImportTexts
+} from '@shared/importers'
 import type { AppData, IsoDate, SapStatementFile } from '@shared/types'
 import { commit } from '../history'
 import { useAppStore } from '../store'
@@ -21,19 +26,21 @@ export interface SapStatementsImported {
  * over SAP time statements"): the empty days, public holidays, flextime start,
  * payout rows, months without payout and corrections, the vacation year
  * start, carry-overs and corrections, and SAP's monthly balances
- * (sapBalances.json). Planned again on the current data, exactly like the
- * preview shows it; a day that has data by now is never overwritten.
+ * (sapBalances.json). Planned again on the current data with the same
+ * choices (`options`: a vacation year start the user confirmed), exactly
+ * like the preview shows it; a day that has data by now is never overwritten.
  * Doc: docs/features/sap-old-years-import.md.
  */
 export function importSapStatements(
   files: readonly SapStatementFile[],
-  texts: SapImportTexts
+  texts: SapImportTexts,
+  options: SapImportOptions = {}
 ): SapStatementsImported {
   const { today } = useAppStore.getState()
   let days = 0
   let firstDate: IsoDate | null = null
   commit('importSapStatements', (data) => {
-    const plan = planSapImport(data, files, today)
+    const plan = planSapImport(data, files, today, options)
     const filled = plan.days.filter((d) => d.kind === 'times' || d.kind === 'absence')
     days = filled.length
     firstDate = filled.reduce<IsoDate | null>(

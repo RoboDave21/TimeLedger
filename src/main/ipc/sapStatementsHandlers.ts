@@ -13,7 +13,8 @@ import type { HandlerMap } from './types'
  * read and parsed here like the single statement of the Check; only the
  * parsed results cross to the screen, never the text, and nothing is logged
  * or stored. A file that cannot be read or holds no evaluation period
- * (another text file in the folder) is only named.
+ * (another text file in the folder) is only named; so are the files beyond
+ * the limit of one import (`tooMany`) - picked, or in the folder.
  */
 export async function readSapStatementFiles(paths: readonly string[]): Promise<SapStatementBatch> {
   const batch: SapStatementBatch = { files: [], unreadable: [] }
@@ -40,7 +41,19 @@ export async function readSapStatementFolder(dir: string): Promise<SapStatementB
   const batch = await readSapStatementFiles(
     names.slice(0, MAX_SAP_STATEMENT_FILES).map((n) => join(dir, n))
   )
-  return { ...batch, unreadable: [...batch.unreadable, ...names.slice(MAX_SAP_STATEMENT_FILES)] }
+  return { ...batch, ...beyondLimit(names.slice(MAX_SAP_STATEMENT_FILES)) }
+}
+
+/** The files of one import up to the limit are read; the rest are only named. */
+export async function readSapStatementsLimited(
+  paths: readonly string[]
+): Promise<SapStatementBatch> {
+  const batch = await readSapStatementFiles(paths.slice(0, MAX_SAP_STATEMENT_FILES))
+  return { ...batch, ...beyondLimit(paths.slice(MAX_SAP_STATEMENT_FILES).map((p) => basename(p))) }
+}
+
+function beyondLimit(names: string[]): Pick<SapStatementBatch, 'tooMany'> {
+  return names.length > 0 ? { tooMany: names } : {}
 }
 
 export function sapStatementsHandlers(): Pick<
@@ -56,7 +69,7 @@ export function sapStatementsHandlers(): Pick<
           { name: '*', extensions: ['*'] }
         ]
       })
-      return paths ? readSapStatementFiles(paths.slice(0, MAX_SAP_STATEMENT_FILES)) : null
+      return paths ? readSapStatementsLimited(paths) : null
     },
     pickSapStatementFolder: async () => {
       const paths = await askOpenPaths({ properties: ['openDirectory'] })

@@ -30,7 +30,8 @@ export {
 } from './sapDifferences'
 export type { SapDifferenceDay, SapDifferenceSummary } from './sapDifferences'
 export { flexChain, chainMonths } from './flexChain'
-export { sapMonthEnd } from './flexChainSap'
+export { sapMonthEnd, readSapMonthEnd } from './flexChainSap'
+export type { SapMonthEndReading } from './flexChainSap'
 export { vacationChain } from './vacationChain'
 export { CHAIN_TOLERANCE_HC } from './chainTypes'
 export type {

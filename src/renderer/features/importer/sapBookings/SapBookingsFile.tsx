@@ -44,21 +44,30 @@ export function SapBookingsFile({ file, inputs, showMode, nested, removable, fil
   const monthSplitText = useMonthSplitText()
   const edgeText = useEdgeText()
   const own = useAppStore((s) => s.data.settings.profile.personnelNo.replace(/^0+(?=\d)/, ''))
-  const members = file.sources.map((s) => inputs[s.index])
-  const several = members.length > 1
+  // What counts: no copy of another file, no conflicting document (`documentIssues`).
+  const counted = file.sources.filter((s) => !s.copyOf && !s.conflictWith)
+  const members = counted.map((s) => inputs[s.index])
+  const withLines = members.filter((m) => m.parsed.lines.length > 0)
   const count = members.reduce((n, m) => n + m.parsed.lines.length, 0)
   const totalHc = members.reduce((n, m) => n + m.parsed.totalHc, 0)
   const personnelNos = [...new Set(members.flatMap((m) => m.parsed.personnelNos))]
   const otherPersonnel = personnelNos.filter((n) => own !== '' && n !== own)
-  const documents = file.sources.flatMap((s) => (s.documentNo ? [s.documentNo] : []))
+  const documents = [...new Set(counted.flatMap((s) => (s.documentNo ? [s.documentNo] : [])))]
+  const known = file.sources.filter((s) => s.known)
   const notes = [
+    ...file.sources.flatMap((s) =>
+      s.copyOf ? [t('sapBookings.copyOf', { file: fileLabel(s.file), other: s.copyOf })] : []
+    ),
+    ...(known.length > 0 && !file.skipped
+      ? [t('sapBookings.knownKept', { files: known.map((s) => fileLabel(s.file)).join(', ') })]
+      : []),
     ...(file.skipped
       ? [t('sapBookings.earlierKeep')]
       : file.earlierImports.length > 0
         ? [t('sapBookings.earlierReplace')]
         : []),
     ...(file.period && file.basis !== 'worked' ? [t('sapBookingsMany.noWorked')] : []),
-    ...(several ? [t('sapBookingsMany.twoFiles', { count: members.length })] : []),
+    ...(withLines.length > 1 ? [t('sapBookingsMany.twoFiles', { count: withLines.length })] : []),
     ...(documents.length > 0
       ? [t('sapBookingsMany.documents', { numbers: documents.join(', ') })]
       : []),
@@ -94,7 +103,21 @@ export function SapBookingsFile({ file, inputs, showMode, nested, removable, fil
         </div>
       )}
       {nested && <p className={styles.muted}>{t('sapBookingsMany.sources', { files: label })}</p>}
-      {count === 0 && <Banner tone="warning">{t('sapBookings.nothingRecognised')}</Banner>}
+      {count === 0 && file.noBookingLines && (
+        <Banner tone="warning">{t('sapBookings.nothingRecognised')}</Banner>
+      )}
+      {file.sources.map(
+        (s) =>
+          s.conflictWith && (
+            <Banner key={s.index} tone="danger">
+              {t('sapBookings.conflict', {
+                file: fileLabel(s.file),
+                other: s.conflictWith,
+                documentNo: s.documentNo ?? ''
+              })}
+            </Banner>
+          )
+      )}
       <dl className={excel.summary}>
         <SapBookingsPeriod
           indices={file.sources.map((s) => s.index)}
@@ -154,9 +177,11 @@ function ExistingRow({
     <SummaryRow
       label={t('sapBookings.rows.existing')}
       detail={
-        file.mode === 'replace'
-          ? t('sapBookings.removed', { hours: fmt.hours(file.existingHc, { unit: true }) })
-          : t('sapBookings.kept')
+        file.idle
+          ? t('sapBookings.idleKept')
+          : file.mode === 'replace'
+            ? t('sapBookings.removed', { hours: fmt.hours(file.existingHc, { unit: true }) })
+            : t('sapBookings.kept')
       }
       extra={
         showMode && (

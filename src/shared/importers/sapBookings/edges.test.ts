@@ -101,6 +101,55 @@ describe('a week at the edge of a month', () => {
     expect(twice.bookings.records).toHaveLength(2)
   })
 
+  describe('a month imported later next to a week booked before', () => {
+    const together = () => {
+      const p = planSapBookings(sapData(), { files: [month, week], unknown: {} }, TODAY)
+      return applySapBookingsPlan(sapData(), p, { markBooked: true, nowIso: NOW })
+    }
+    const weekFirst = () => {
+      const p = planSapBookings(sapData(), { files: [week], unknown: {} }, TODAY)
+      return applySapBookingsPlan(sapData(), p, { markBooked: true, nowIso: NOW })
+    }
+    const total = (data: ReturnType<typeof sapData>) =>
+      Object.values(data.weekAllocations)
+        .flat()
+        .reduce((s, a) => s + a.hc, 0)
+
+    it.each(['replace', 'keep'] as const)(
+      '%s: keeps the week its days, same result as importing both together',
+      (mode) => {
+        const data = weekFirst()
+        const later = { ...month, mode }
+        const p = planSapBookings(data, { files: [later], unknown: {} }, TODAY)
+        expect(p.files[0]!.range).toEqual({ from: '2026-10-05', to: '2026-10-31' })
+        expect(p.files[0]!.edgeWeeks).toMatchObject([{ week: 40, stored: true, edge: 'start' }])
+        expect(p.files[0]!.removedHc).toBe(0)
+        const after = applySapBookingsPlan(data, p, { markBooked: true, nowIso: NOW })
+        expect(after.weekAllocations).toEqual(together().weekAllocations)
+        expect(total(after)).toBe(3000 + 12000)
+        expect(after.bookings.records.map((r) => [r.from, r.to])).toEqual([
+          ['2026-09-28', '2026-10-04'],
+          ['2026-10-05', '2026-10-31']
+        ])
+      }
+    )
+
+    it('a re-import of the month alone is recognised', () => {
+      const once = together()
+      const keep = planSapBookings(
+        once,
+        { files: [{ ...month, mode: 'keep' }], unknown: {} },
+        TODAY
+      )
+      expect(keep.files[0]).toMatchObject({ skipped: true, importedHc: 0 })
+      const replace = planSapBookings(once, { files: [month], unknown: {} }, TODAY)
+      expect(replace.files[0]!.earlierImports).toHaveLength(1)
+      const after = applySapBookingsPlan(once, replace, { markBooked: true, nowIso: NOW })
+      expect(after.weekAllocations).toEqual(once.weekAllocations)
+      expect(after.bookings.records).toHaveLength(2)
+    })
+  })
+
   it('still refuses a week inside the month next to an edge week', () => {
     const inside = fileInput([{ code: 'AG100100.010', hours: '4' }], WEEK42, 'replace', 'KW42.txt')
     const plan = planSapBookings(sapData(), { files: [month, week, inside], unknown: {} }, TODAY)

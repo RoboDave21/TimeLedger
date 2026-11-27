@@ -51,8 +51,9 @@ function withSettings(settings: Settings, plan: SapImportPlan): Settings {
   const setYears = vacation.years.filter((y) => y.status === 'set')
   if (vacation.yearStart || setYears.length > 0) {
     const carry = { ...next.vacation.carryOverHcByYear }
+    // A carry-over of 0 is stored too: the year is set, so importing again leaves it alone.
     for (const y of setYears) {
-      if (y.carryOverHc === null || y.carryOverHc === 0) delete carry[String(y.startYear)]
+      if (y.carryOverHc === null) delete carry[String(y.startYear)]
       else carry[String(y.startYear)] = y.carryOverHc
     }
     next = {

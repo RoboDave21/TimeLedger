@@ -93,6 +93,14 @@ export const dataAreas: Messages['dataAreas'] = {
     }
   },
   importDialog: {
+    ambiguous: {
+      intro:
+        'Diese Projekte in der Datei haben einen Empfänger, den sich hier mehrere Projekte teilen, und ihr Name passt zu keinem davon. Welches Projekt ist es?',
+      project: '„{name}“ ({code})',
+      label: 'Projekt hier für „{name}“',
+      placeholder: 'Auswählen…',
+      asNew: 'Als neues Projekt anlegen'
+    },
     title: {
       projects: 'Projekte importieren',
       times: 'Zeiten importieren',

@@ -92,6 +92,14 @@ export const dataAreas = {
       times: 'Import times',
       bookings: 'Import SAP bookings'
     },
+    ambiguous: {
+      intro:
+        'These projects in the file have a receiver several projects here share, and their name matches none of them. Which project is it?',
+      project: '"{name}" ({code})',
+      label: 'Project here for "{name}"',
+      placeholder: 'Choose…',
+      asNew: 'Add as a new project'
+    },
     from: 'From',
     fromValue: 'TimeLedger {version}, exported {date}',
     fromUnknown: 'TimeLedger',

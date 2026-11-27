@@ -5,7 +5,7 @@ import { flextimeBalance } from '../rules/flextime'
 import { vacationRemainingAt, vacationSummary } from '../rules/vacation'
 import type { Adjustment, AppData, Hc, SapMonthBalance } from '../types'
 import { flexChain } from './flexChain'
-import { sapMonthEnd } from './flexChainSap'
+import { compareMonths, sapMonthEnd } from './flexChainSap'
 import { vacationChain } from './vacationChain'
 
 const TODAY = '2026-11-20'
@@ -174,6 +174,62 @@ describe('sapMonthEnd', () => {
     data.sapBalances = sap
     const chain = flexChain(data, TODAY, isReset)!
     expect(chain.causes).toEqual([{ month: '2026-01', stepHc: 1000 }])
+  })
+})
+
+describe('SAP month end and next opening that disagree (review finding, W3)', () => {
+  const feb: SapMonthBalance = {
+    month: '2026-02',
+    printed: '2026-03-01',
+    flexStartHc: 0,
+    flexEndHc: 1200,
+    vacationRemainingHc: null
+  }
+  const mar: SapMonthBalance = { ...feb, month: '2026-03', flexStartHc: 1000 }
+  const month = (endHc: Hc, payoutHc = 0) => ({
+    month: '2026-02',
+    startHc: 0,
+    daysHc: endHc + payoutHc,
+    payoutHc,
+    payoutSkipped: false,
+    resetHc: 0,
+    otherHc: 0,
+    resets: [],
+    others: [],
+    endHc,
+    sap: feb,
+    sapEndHc: null,
+    diffHc: null,
+    stepHc: 0
+  })
+
+  it('without a known payout: both figures shown, the month unclear, nothing picked', () => {
+    for (const endHc of [1000, 1200]) {
+      const [m] = compareMonths([month(endHc)], { '2026-02': feb, '2026-03': mar })
+      expect(m).toMatchObject({
+        sapEndHc: null,
+        diffHc: null,
+        sapUnclear: { printedHc: 1200, nextStartHc: 1000 }
+      })
+    }
+  })
+
+  it("TimeLedger's payout of the same amount explains the step", () => {
+    const [m] = compareMonths([month(1000, 200)], { '2026-02': feb, '2026-03': mar })
+    expect(m).toMatchObject({ sapEndHc: 1000, diffHc: 0 })
+    expect(m!.sapUnclear).toBeUndefined()
+  })
+
+  it("TimeLedger's correction on the next month's 1st explains it", () => {
+    const next = {
+      ...month(1000),
+      month: '2026-03',
+      resets: [{ id: 'r', date: '2026-03-01', hc: -200, note: 'RESET' }],
+      resetHc: -200,
+      sap: mar
+    }
+    const [m] = compareMonths([month(1200), next], { '2026-02': feb, '2026-03': mar })
+    expect(m).toMatchObject({ sapEndHc: 1200, diffHc: 0 })
   })
 })
 

@@ -166,6 +166,13 @@ export const sapImport = {
   applied: '{count} days taken over from SAP time statements',
   appliedOne: '1 day taken over from SAP time statements',
   appliedOther: 'SAP time statements taken over',
+  yearStart: {
+    suggest:
+      'In SAP the vacation year starts on {sap} - that is where the remaining vacation rises. Your setting stays as it is unless you choose this start.',
+    use: 'Start on {sap}',
+    chosen: 'The vacation year will start on {sap} instead of {own}, as in SAP.',
+    keep: 'Keep {own}'
+  },
   done: {
     title: '{count} days taken over',
     titleOne: '1 day taken over',

@@ -16,8 +16,10 @@ import {
 } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
+import type { PickedTextFile } from '@shared/ipc'
 import {
   addSapBookingsFiles,
+  mergeSapBookingsFiles,
   newSapBookingsFile,
   setSapBookings,
   setSapBookingsDone,
@@ -37,10 +39,10 @@ export interface SapBookingsCommands {
 export function useSapBookingsCommands(): SapBookingsCommands {
   const t = useT()
   const fmt = useFormat()
-  const ready = (files: { fileName: string; text: string }[]) => {
+  const ready = (files: PickedTextFile[]) => {
     setSapBookings({
       status: 'ready',
-      files: files.map((f) => newSapBookingsFile(parseSapBookings(f.text, f.fileName))),
+      files: mergeSapBookingsFiles([], files.map(readFile)),
       unknown: {},
       markBooked: true
     })
@@ -69,10 +71,7 @@ export function useSapBookingsCommands(): SapBookingsCommands {
     addFiles: async () => {
       try {
         const files = await pickTextFiles()
-        if (files)
-          addSapBookingsFiles(
-            files.map((f) => newSapBookingsFile(parseSapBookings(f.text, f.fileName)))
-          )
+        if (files) addSapBookingsFiles(files.map(readFile))
       } catch (err) {
         toast.error(t('sapBookings.readFailed', { error: errorMessage(err) }))
       }
@@ -102,4 +101,9 @@ export function useSapBookingsCommands(): SapBookingsCommands {
 
     cancel: () => setSapBookings({ status: 'idle' })
   }
+}
+
+/** A picked or dropped file read (by its own name, so the folder never sways the period guess). */
+function readFile(f: PickedTextFile) {
+  return newSapBookingsFile(parseSapBookings(f.text, f.fileName), f.path)
 }

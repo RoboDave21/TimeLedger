@@ -57,6 +57,12 @@ export const balanceHistory = {
     },
     monthsDiffer: '{count} months differ',
     monthDiffersOne: '1 month differs',
+    monthsUnclear: '{count} months unclear',
+    monthUnclearOne: '1 month unclear',
+    unclear: 'unclear',
+    nextStart: 'next month starts',
+    unclearHint:
+      'SAP’s month end and the next month’s start differ, and no payout or correction in TimeLedger explains it. Look at both statements; this month is not compared.',
     payoutNone: 'none',
     payoutNoneTip: 'Month without payout (Settings › Flextime)',
     openMonthRow: 'Open {month} in the Timesheet',

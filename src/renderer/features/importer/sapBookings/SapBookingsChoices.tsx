@@ -28,7 +28,9 @@ export function SapBookingsChoices({ plan, files }: Props) {
   const choice = unknownChoiceOfAll(unknown)
   const existing = existingSummary(plan)
   const mode = files[0]?.mode ?? 'replace'
-  const sapHc = files.reduce((s, f) => s + f.parsed.totalHc, 0)
+  // A copy of another file (same document) or a conflicting one adds nothing (documents.ts).
+  const repeated = new Set(plan.documents.map((d) => d.index))
+  const sapHc = files.reduce((s, f, i) => (repeated.has(i) ? s : s + f.parsed.totalHc), 0)
   const setAll = (create: boolean) => {
     const next: Record<string, SapUnknownChoice> = {}
     for (const u of unknown) next[u.key] = { ...u.choice, create }

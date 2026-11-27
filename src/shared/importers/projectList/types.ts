@@ -40,6 +40,8 @@ export interface ListSkippedLine {
 /** One file (or the pasted text) after reading. */
 export interface ParsedProjectList {
   file: string
+  /** Where it was read (desktop app only): keeps lists of the same name from different folders apart. */
+  path?: string
   projects: ListProject[]
   skipped: ListSkippedLine[]
 }

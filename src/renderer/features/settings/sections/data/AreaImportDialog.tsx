@@ -2,21 +2,29 @@
  * Preview before an area file is applied: where it comes from, what it holds,
  * what happens here (new / changed / unchanged, projects carried along), and
  * the tick "Delete everything in this area first" that turns adding into
- * replacing. The counts follow the tick.
+ * replacing. The counts follow the tick. A file project on a receiver several
+ * projects here share is chosen by the user (`AreaProjectChoices`); the
+ * import waits for every choice.
  */
 import { useMemo, useState } from 'react'
-import { planAreaImport, summarizeAreaFile, type AreaFile } from '@shared/dataAreas'
+import {
+  planAreaImport,
+  summarizeAreaFile,
+  type AreaFile,
+  type ProjectChoices
+} from '@shared/dataAreas'
 import { isBrowserPreview, useAppStore } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { Button, Checkbox, Modal } from '@renderer/ui'
 import { fileContentText, previewNotes, previewRows } from '../../logic/areaText'
+import { AreaProjectChoices } from './AreaProjectChoices'
 import blocks from '../../parts/blocks.module.css'
 import styles from './DataAreas.module.css'
 
 export interface AreaImportDialogProps {
   file: AreaFile
   onClose: () => void
-  onConfirm: (replace: boolean) => void
+  onConfirm: (replace: boolean, choices: ProjectChoices) => void
 }
 
 /** "2026-11-26T10:00:00.000Z" -> the local calendar date. */
@@ -33,7 +41,12 @@ export function AreaImportDialog({ file, onClose, onConfirm }: AreaImportDialogP
   const lang = fmt.language
   const data = useAppStore((s) => s.data)
   const [replace, setReplace] = useState(false)
-  const preview = useMemo(() => planAreaImport(data, file, replace).preview, [data, file, replace])
+  const [choices, setChoices] = useState<ProjectChoices>({})
+  const preview = useMemo(
+    () => planAreaImport(data, file, replace, choices).preview,
+    [data, file, replace, choices]
+  )
+  const unchosen = preview.ambiguous.some((a) => a.choice === undefined)
   const fileSummary = useMemo(() => summarizeAreaFile(file), [file])
   const date = localDate(file.exportedAt)
   const facts: [string, string][] = [
@@ -61,7 +74,11 @@ export function AreaImportDialog({ file, onClose, onConfirm }: AreaImportDialogP
           <Button onClick={onClose} data-autofocus="">
             {t('common.cancel')}
           </Button>
-          <Button variant={replace ? 'danger' : 'primary'} onClick={() => onConfirm(replace)}>
+          <Button
+            variant={replace ? 'danger' : 'primary'}
+            disabled={unchosen}
+            onClick={() => onConfirm(replace, choices)}
+          >
             {replace
               ? t('dataAreas.importDialog.confirmReplace')
               : t('dataAreas.importDialog.confirm')}
@@ -81,6 +98,10 @@ export function AreaImportDialog({ file, onClose, onConfirm }: AreaImportDialogP
         {notes.map((note) => (
           <p key={note}>{note}</p>
         ))}
+        <AreaProjectChoices
+          ambiguous={preview.ambiguous}
+          onChoose={(c) => setChoices((before) => ({ ...before, ...c }))}
+        />
         <Checkbox
           checked={replace}
           onChange={setReplace}

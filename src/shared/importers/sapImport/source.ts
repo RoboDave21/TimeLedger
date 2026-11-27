@@ -14,6 +14,8 @@ import { isCoreTimeViolation } from '../sapStatement/sections'
 export interface SourceDay {
   day: StatementDay
   period: StatementPeriod
+  /** The file of the kept print, numbered from 1 in file-name order (`collectStatements`). */
+  fileIndex: number
   /** The parser warned about this date. */
   warned: boolean
   /** Sum of SAP's flextime transfers dated on this day. */
@@ -62,7 +64,7 @@ function sumByDate<T>(items: readonly T[], date: (x: T) => IsoDate, hc: (x: T) =
 }
 
 function addDays(out: Map<IsoDate, SourceDay>, kept: KeptPeriod): void {
-  const { period, warnedDates } = kept
+  const { period, warnedDates, fileIndex } = kept
   const transfers = sumByDate(
     period.transfers,
     (t) => t.from,
@@ -77,6 +79,7 @@ function addDays(out: Map<IsoDate, SourceDay>, kept: KeptPeriod): void {
     out.set(day.date, {
       day,
       period,
+      fileIndex,
       warned: warnedDates.has(day.date),
       transferHc: transfers.get(day.date) ?? 0,
       coreViolationHc: violations.get(day.date) ?? 0

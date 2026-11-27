@@ -18,7 +18,7 @@ export function readTextFiles(paths: readonly string[]): Promise<PickedTextFile[
   return Promise.all(
     paths.map(async (path) => {
       if ((await stat(path)).size > MAX_BYTES) throw new Error(`Too large: ${basename(path)}`)
-      return { fileName: basename(path), text: decodeTextBytes(await readFile(path)) }
+      return { fileName: basename(path), text: decodeTextBytes(await readFile(path)), path }
     })
   )
 }

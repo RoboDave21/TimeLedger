@@ -121,6 +121,25 @@ booking record keeps it (`BookingRecord.documentNo`; two files of one period: bo
 "123456789, 123456790"). The SAP Booking screen shows and edits it
 (`docs/features/booking.md`).
 
+### Same document twice
+
+One SAP document has one content (`documents.ts`, `documentIssues`): a later file
+with the number of an earlier file of the same import is
+
+- a **copy** when its booking lines are the same (a renamed copy, or the `.txt`
+  and `.xls` export of one document; order and line numbers aside): it is shown
+  ("… ist derselbe Beleg wie … – wird nur einmal gezählt") and in the problem list
+  (`documentCopy`, "Wird nur einmal gezählt."), but adds nothing (`copyOf` on its
+  source);
+- a **conflict** when its lines differ: a red note in its period and a problem
+  (`documentConflict`, "Nichts lässt sich übernehmen, bis eine der beiden Dateien
+  entfernt ist."); the import is not ready until one file is removed with its
+  trash button (`conflictWith`).
+
+The document numbers a record names are exactly the documents taken over (no copy,
+no conflict, not kept as imported before: `documentNosText`). Files without a number
+(pasted text) are never matched.
+
 ## The file format
 
 Tab-separated, one line per receiver: line number (`0001`), two org numbers,
@@ -130,11 +149,23 @@ Tab-separated, one line per receiver: line number (`0001`), two org numbers,
 (`H`, older files `STD`), personnel number, the **free booking text**, an EUR amount,
 `EUR`, a number. CRLF, blank lines at the end. The columns are found from the unit
 (hours right before it, receiver before them), so an extra or missing column in front
-does not matter. More than two decimals are rounded half up. A line with digits that
-is no booking line is listed with its reason and the failing cell (`noUnit`,
-`unknownUnit` "MIN", `invalidHours` "6,2x", `invalidReceiver`) in the shared problem
-list below the periods; lines without any digit (headings) are ignored
-(`import-problems.md`). With two or more files every period's row (compact list) or
+does not matter. More than two decimals are rounded half up. Hours with a single dot
+and exactly three digits and no comma ("7.500") read two ways - 7.5 h from an
+English SAP session or 7,500 h - and are refused (`ambiguousHours`,
+`isAmbiguousHours`); "1.234,5", "12.345.678" and "42.5" stay readable. A line starting
+with `*` or `**` is a subtotal of SAP's list and skipped (`subtotalLine`) - it would
+count the receiver twice. A line with digits that is no booking line is listed with
+its reason and the failing cell (`noUnit`, `unknownUnit` "MIN", `invalidHours`
+"6,2x", `ambiguousHours` "7.500", `invalidReceiver`, `subtotalLine`) in the shared
+problem list below the periods; lines without any digit (headings) are ignored
+(`import-problems.md`). A file **without any readable booking line** (empty, or
+only unreadable lines) is said too (`noBookingLines`); when no file of its period
+has one, the period does nothing - not even "Replace" removes hours there (`idle`,
+`noBookingLines`; the preview says "Sie bleiben – es wurde keine Buchungszeile
+gelesen, also wird nichts ersetzt."). Only lines read from SAP may replace hours;
+lines that net to 0 (a booking and its cancellation) are read lines and may.
+Same-named files from different folders stay apart and are shown with their folder
+("2024-01/Buchungen.txt"; `mergeReadFiles`, `import-problems.md`). With two or more files every period's row (compact list) or
 block ends with a quiet trash button "Datei aus diesem Import entfernen" that takes
 its file(s) out before taking over (all files of a period that add up, the tooltip
 names them), and "Dateien hinzufügen…" adds more (they take the replace / keep
@@ -199,8 +230,12 @@ choice of the others). Fictitious samples:
   (`SapFilePlan.range` / `segments`, the weeks in `edgeWeeks`). Its existing hours,
   "Replace", the spread, "imported before" and its booking record all use that rest
   (record "Oktober 2021" from 4 to 31 Oct), so booked state and taking back stay
-  apart from the week's record. A week inside the month, two months or two weeks on
-  the same days stay refused.
+  apart from the week's record. The same holds for a week **booked before**: a
+  stored booking record of one calendar week (Monday-Sunday, not a correction)
+  reaching over the month's edge keeps its days when the month comes in a later
+  import (`stored: true` in `edgeWeeks`) - the same result as importing both
+  together, for Replace and Keep, and a re-import of the month alone is recognised.
+  A week inside the month, two months or two weeks on the same days stay refused.
 
 ## "Mark as booked in SAP"
 
@@ -218,37 +253,50 @@ takes the correction back too. Unticked: no records.
 
 ## Imported before
 
-A period counts as **imported before** when a booking record (not a correction) has
-exactly its dates and - when both have document numbers - one of the same numbers;
-without document numbers on either side, the same hours per project / sub-position
-(`earlierImports` in `reimport.ts`). The preview says so quietly: "schon importiert"
-under the period in the compact list, and in a block's "Gut zu wissen":
+Imported before is decided **per document** (`earlierImports` in `reimport.ts`): a
+booking record (not a correction) with exactly the period's dates and
+
+- for a file with a document number: that number on the record;
+- for a record without a number (older imports): the same hours per project /
+  sub-position as the file - or as all files of the period together;
+- a file without a number (pasted supplement) is never taken for a record that has
+  a number, even with equal hours.
+
+The preview says so quietly: "schon importiert" under the period in the compact
+list, and in a block's "Gut zu wissen":
 
 - **Replace** (default): "Schon importiert - die frühere Übernahme dieses Zeitraums
-  wird ersetzt, ohne Korrekturbuchung." The hours are replaced as always.
-- **Keep**: the period is **skipped** - nothing is added, nothing is booked
-  (`skipped`; state "schon importiert" in the list, "mit „Behalten" bleibt dieser
-  Zeitraum, wie er ist; nichts wird doppelt eingetragen." in the block). Keeping
-  and adding SAP's hours a second time would double them in the Timesheet and in
-  the booked hours. When every period is skipped the button reads "Nichts zu
-  übernehmen".
+  wird ersetzt, ohne Korrekturbuchung." The records found are replaced; the period
+  is booked with all its documents.
+- **Keep**: only the documents imported before add nothing (`known` on their
+  source: "Schon importiert, bleibt: …. Nur die neuen Belege daneben werden
+  übernommen."); a **new document** next to them is taken over and its record names
+  only it. When every document is known the period is **skipped** - nothing is
+  added, nothing is booked (`skipped`; "mit „Behalten" bleibt dieser Zeitraum, wie
+  er ist; nichts wird doppelt eingetragen."). When every period is skipped the
+  button reads "Nichts zu übernehmen".
 
 ## Code
 
 - Pure logic (`src/shared/importers/sapBookings/`): `parse.ts` (`parseSapBookings`,
   `parseSapHours`), `guess.ts` (the file name: period incl. "YYYY-MM_KWnn",
   document number; the suggestion `guessPeriod`), `period.ts` (periods in texts,
-  range, week parts), `groups.ts` (files of one period, overlaps, document numbers),
-  `edges.ts` (a week at a month's edge keeps its days: `monthEdges`; + `edges.test.ts`),
+  range, week parts), `documents.ts` (same document twice: `documentIssues`),
+  `groups.ts` (files of one period, overlaps, document numbers),
+  `edges.ts` (a week at a month's edge - of the import or booked before - keeps its
+  days: `monthEdges`; + `edges.test.ts`),
   `receivers.ts`
   (`receiverKey`, `lineKey`, lookups), `match.ts` (`matchReceivers`), `spread.ts`
-  (`spreadHc`, `segmentWeights`), `plan.ts` (`planSapBookings`, `existingRows`),
-  `reimport.ts` (`earlierImports`: imported before),
+  (`spreadHc`, `segmentWeights`), `plan.ts` (`planSapBookings`: the whole import),
+  `planPeriod.ts` (one period: `planPeriod`, `netByReceiver`), `existingHours.ts`
+  (`existingRows`), `reimport.ts` (`earlierImports`: imported before, per document),
   `applyProjects.ts`, `apply.ts` (`applySapBookingsPlan`, `withoutPeriodHours`),
   `types.ts`, `planTypes.ts`; tests `parse.test.ts`, `spread.test.ts`,
   `plan.test.ts`, `existing.test.ts`, `apply.test.ts`, `oldYears.test.ts`,
-  `reimport.test.ts` with
-  `sapTestData.ts`.
+  `reimport.test.ts`, `documents.test.ts` (empty files, copies, conflicts, Keep per
+  document, subtotal lines, "7.500") with
+  `sapTestData.ts`. The problem list: `problems/fromSapBookings.ts`
+  (`sapBookingsImportProblems`).
 - Files: IPC `pickTextFiles` (filter "Text" = `.txt`, `.xls`, no limit), decoded in
   main; a drop takes up to 400 (`MAX_TEXT_FILES`).
 - Data action: `importSapBookings` (`src/renderer/data/actions/sapBookingsActions.ts`,

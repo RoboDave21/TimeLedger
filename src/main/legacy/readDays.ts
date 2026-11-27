@@ -13,11 +13,15 @@ import {
   clockOf,
   columnLetters,
   dateOf,
+  endClockOf,
+  formulaProblemAt,
   isBlank,
   numberOf,
   textOf,
+  usedRows,
   type Plain
 } from './cellValue'
+import { mergeSameDates } from './sameDate'
 import { gfosNoteKey, type GfosNotes } from './readGfosNotes'
 import { columnOfKey, projectKey } from './readProjects'
 import { HOURS_SHEET, MARKERS, PROJECT_BLOCKS } from './layout'
@@ -25,7 +29,10 @@ import { HOURS_SHEET, MARKERS, PROJECT_BLOCKS } from './layout'
 /**
  * Day rows of the "Stunden" sheet: a row is a day when column 3 holds a date.
  * Reads the marker, clock intervals, project hours and comment. Days without
- * any content are left out. Problems become structured warnings.
+ * any content are left out. Only rows that hold something are visited (a
+ * stray cell in row 1,000,000 creates no million rows). A formula giving an
+ * error or no saved result is said with its cell. Two rows of one date
+ * become one day (`mergeSameDates`). Problems become structured warnings.
  */
 
 export interface DayRows {
@@ -79,14 +86,30 @@ function unreadableTime(
   }
 }
 
+/** A formula cell without a value is said with its cell; true when there was one. */
+function formulaWarning(ctx: Ctx, row: number, column: number, date: IsoDate): boolean {
+  const problem = formulaProblemAt(ctx.ws, row, column)
+  if (!problem) return false
+  const cell = `${columnLetters(column)}${row}`
+  ctx.warnings.push(
+    problem.kind === 'error'
+      ? { code: 'formulaError', date, cell, value: problem.error }
+      : { code: 'formulaWithoutResult', date, cell }
+  )
+  return true
+}
+
 function readIntervals(ctx: Ctx, row: number, date: IsoDate, hasMarker: boolean): TimeInterval[] {
   const out: TimeInterval[] = []
   for (const [startCol, endCol] of HOURS_SHEET.timePairs) {
     const startValue = cellAt(ctx.ws, row, startCol)
     const endValue = cellAt(ctx.ws, row, endCol)
     const skipStart = hasMarker && startCol === HOURS_SHEET.markerColumn
+    const badStart = !skipStart && formulaWarning(ctx, row, startCol, date)
+    const badEnd = formulaWarning(ctx, row, endCol, date)
+    if (badStart || badEnd) continue
     const start = skipStart ? null : clockOf(startValue)
-    const end = clockOf(endValue)
+    const end = endClockOf(endValue)
     if (!skipStart && start === null && !isBlank(startValue)) {
       ctx.warnings.push(unreadableTime(date, startCol, row, startValue))
       continue
@@ -113,6 +136,7 @@ function readAllocations(ctx: Ctx, row: number, date: IsoDate): LegacyImportDay[
   const out: LegacyImportDay['allocations'] = []
   for (const block of PROJECT_BLOCKS) {
     for (let column = block.from; column <= block.to; column++) {
+      if (formulaWarning(ctx, row, column, date)) continue
       const raw = cellAt(ctx.ws, row, column)
       const value = numberOf(raw)
       const cell = `${columnLetters(column)}${row}`
@@ -150,9 +174,9 @@ export function readDays(
 ): DayRows {
   const projectColumns = new Set(projects.map((p) => columnOfKey(p.key)))
   const ctx: Ctx = { ws, projectColumns, notes, warnings: [], orphanHours: new Map() }
-  const days: LegacyImportDay[] = []
+  const days: { day: LegacyImportDay; row: number }[] = []
   const dates: IsoDate[] = []
-  for (let row = HOURS_SHEET.firstDayRow; row <= ws.rowCount; row++) {
+  for (const row of usedRows(ws, HOURS_SHEET.firstDayRow)) {
     const dateCell = cellAt(ws, row, HOURS_SHEET.dateColumn)
     const date = dateOf(dateCell)
     if (!date) {
@@ -167,10 +191,11 @@ export function readDays(
     }
     dates.push(date)
     const day = readDay(ctx, row, date)
-    if (day) days.push(day)
+    if (day) days.push({ day, row })
   }
   for (const [column, count] of [...ctx.orphanHours].sort(([a], [b]) => a - b)) {
     ctx.warnings.push({ code: 'hoursWithoutProject', column: columnLetters(column), days: count })
   }
-  return { days, dates, warnings: ctx.warnings }
+  const merged = mergeSameDates(days, `${columnLetters(HOURS_SHEET.dateColumn)}`)
+  return { days: merged.days, dates, warnings: [...ctx.warnings, ...merged.warnings] }
 }

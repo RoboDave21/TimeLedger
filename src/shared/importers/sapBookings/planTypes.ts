@@ -5,6 +5,7 @@
  */
 import type { WeekSegment } from '../../calendar/monthSegments'
 import type { DateRange, Hc } from '../../types'
+import type { SapDocumentIssue } from './documents'
 import type { SapEdgeWeek } from './edges'
 import type {
   SapExistingMode,
@@ -23,6 +24,16 @@ export interface SapFileSource {
   index: number
   file: string
   documentNo?: string
+  /** A copy of this earlier file (same document, same lines): shown, counts nothing. */
+  copyOf?: string
+  /** Same document number as this earlier file but other lines: nothing can be taken over. */
+  conflictWith?: string
+  /**
+   * Imported before and "Keep" (`earlierImports`): its document number - or,
+   * without one, its hours - is on a booking record of the period, so it
+   * adds nothing; a new document next to it is still taken over.
+   */
+  known?: boolean
 }
 
 /**
@@ -66,6 +77,17 @@ export interface SapFilePlan {
   earlierImports: string[]
   /** Imported before and "Keep": the period is left as it is (nothing added, nothing booked). */
   skipped: boolean
+  /**
+   * None of the period's files has a readable booking line (an empty or
+   * unreadable file): nothing is taken over and nothing removed, even with
+   * "Replace with SAP" - only lines read from SAP may replace hours.
+   */
+  noBookingLines: boolean
+  /**
+   * Nothing is added or removed: no readable booking line, or only copies
+   * of other files of this import (`copyOf`).
+   */
+  idle: boolean
   unknown: SapUnknownProject[]
   /** Hours of skipped unknown receivers. */
   skippedHc: Hc
@@ -85,7 +107,12 @@ export interface SapBookingsPlan {
   /** One plan per period (files of the same period add up), in order of the first file. */
   files: SapFilePlan[]
   changes: SapProjectChanges
-  /** All files have a period and none overlap. */
+  /** Files that repeat an earlier file's document number (a copy, or a conflict). */
+  documents: SapDocumentIssue[]
+  /**
+   * All files with booking lines have a period, none overlap, no document
+   * number is in two files with different lines, and something changes.
+   */
   ready: boolean
   importedHc: Hc
 }

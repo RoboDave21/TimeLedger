@@ -3,7 +3,12 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { demoSapStatementText } from '@shared/demo'
 import { useTempDirs } from '../storage/testDir'
-import { readSapStatementFiles, readSapStatementFolder } from './sapStatementsHandlers'
+import { MAX_SAP_STATEMENT_FILES } from '@shared/importers'
+import {
+  readSapStatementFiles,
+  readSapStatementFolder,
+  readSapStatementsLimited
+} from './sapStatementsHandlers'
 
 // The dialogs need Electron; reading does not.
 vi.mock('./dialogs', () => ({ askOpenPath: vi.fn(), askOpenPaths: vi.fn() }))
@@ -34,5 +39,39 @@ describe('reading many SAP time statements', () => {
     const batch = await readSapStatementFiles([good, join(dir, 'gone.txt')])
     expect(batch.files).toHaveLength(1)
     expect(batch.unreadable).toEqual(['gone.txt'])
+  })
+
+  it('reads a statement saved as UTF-16 (Notepad "Unicode"), with and without byte order mark', async () => {
+    const dir = await tempDir()
+    const text = demoSapStatementText(TODAY)
+    const le = Buffer.from(text, 'utf16le')
+    await writeFile(join(dir, 'bom.txt'), Buffer.concat([Buffer.from([0xff, 0xfe]), le]))
+    await writeFile(join(dir, 'plain.txt'), le)
+    const batch = await readSapStatementFiles([join(dir, 'bom.txt'), join(dir, 'plain.txt')])
+    expect(batch.unreadable).toEqual([])
+    expect(batch.files.map((f) => f.statement.periods[0]!.from)).toEqual([
+      '2026-10-01',
+      '2026-10-01'
+    ])
+    expect(batch.files[0]!.path).toBe(join(dir, 'bom.txt'))
+  })
+
+  it('names the picked files beyond the limit instead of dropping them silently', async () => {
+    const dir = await tempDir()
+    const paths = Array.from({ length: MAX_SAP_STATEMENT_FILES + 2 }, (_, i) =>
+      join(dir, `f${String(i).padStart(3, '0')}.txt`)
+    )
+    const batch = await readSapStatementsLimited(paths)
+    expect(batch.unreadable).toHaveLength(MAX_SAP_STATEMENT_FILES)
+    expect(batch.tooMany).toEqual(['f400.txt', 'f401.txt'])
+  })
+
+  it('names the files of a folder beyond the limit as too many, not as "no statement"', async () => {
+    const dir = await tempDir()
+    for (let i = 0; i <= MAX_SAP_STATEMENT_FILES; i++)
+      await writeFile(join(dir, `f${String(i).padStart(3, '0')}.txt`), 'x')
+    const batch = await readSapStatementFolder(dir)
+    expect(batch.tooMany).toEqual(['f400.txt'])
+    expect(batch.unreadable).not.toContain('f400.txt')
   })
 })

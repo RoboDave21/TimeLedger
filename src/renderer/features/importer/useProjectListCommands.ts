@@ -5,6 +5,7 @@
  * without one over (one undo step, confirmed by a toast with "Undo"), cancel. Doc: docs/features/project-list-import.md.
  */
 import { parseProjectList, type ListKind, type ParsedProjectList } from '@shared/importers'
+import type { PickedTextFile } from '@shared/ipc'
 import {
   errorMessage,
   importProjectLists,
@@ -16,6 +17,7 @@ import { useT } from '@renderer/i18n'
 import { toast } from '@renderer/ui'
 import {
   addProjectLists,
+  mergeProjectLists,
   setProjectList,
   setProjectListDone,
   useProjectListUi
@@ -48,7 +50,7 @@ export function useProjectListCommands(): ProjectListCommands {
           setProjectList(before.status === 'reading' ? { status: 'idle' } : before)
           return
         }
-        const lists = files.map((f) => parseProjectList(f.text, f.fileName))
+        const lists = mergeProjectLists([], files.map(readList))
         setProjectList({ status: 'ready', lists, categories: {}, subPositions: {} })
         setProjectListDone(null)
       } catch (err) {
@@ -62,7 +64,7 @@ export function useProjectListCommands(): ProjectListCommands {
     addFiles: async () => {
       try {
         const files = await pickTextFiles()
-        if (files) addProjectLists(files.map((f) => parseProjectList(f.text, f.fileName)))
+        if (files) addProjectLists(files.map(readList))
       } catch (err) {
         toast.error(t('projectList.readFailed', { error: errorMessage(err) }))
       }
@@ -116,4 +118,10 @@ export function useProjectListCommands(): ProjectListCommands {
 
     cancel: () => setProjectList({ status: 'idle' })
   }
+}
+
+/** A picked or dropped list, read with where it came from. */
+function readList(f: PickedTextFile): ParsedProjectList {
+  const list = parseProjectList(f.text, f.fileName)
+  return f.path ? { ...list, path: f.path } : list
 }

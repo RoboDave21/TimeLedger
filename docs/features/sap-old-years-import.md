@@ -27,6 +27,10 @@ files, then a preview, then one button.
    only the parsed statements cross to the screen, never the text, nothing is logged or
    stored. A file that cannot be read or holds no evaluation period (another text file
    in the folder) is only named ("... keine Zeitnachweise und bleiben weg: notes.txt");
+   files beyond 400 at once - picked or in the folder - are not read and are listed in
+   the problem list (`tooManyFiles`, "Mehr als 400 Dateien auf einmal."; batch field
+   `tooMany`). Statements of the same name from different folders stay apart and are
+   shown with their folder ("2024-01/Zeitnachweis.txt", `mergeReadFiles`);
    if no file is a statement, the card says so. In the browser preview
    (`npm run dev:web`) both buttons load fictitious statements of three old years
    (`demo/demoSapHistory.ts`).
@@ -172,6 +176,9 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
      month SAP has;
    - anything else -> correction **"Nachberechnung laut SAP"** on the first day of the
      month (only beyond 0,01 h; smaller rounding is carried on and settled later);
+   - a correction **already stored on that first day** (a reset typed earlier) counts
+     before the gap is measured, so it is never made a second time - and no opposite
+     "Nachberechnung" follows a month later;
    - other printed transfers ("Umbuchung") become a correction with SAP's text,
      unless an existing correction of the same date and amount already holds it (as
      the check matches them, `payoutCheck.ts`).
@@ -182,8 +189,18 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
    month on stay; the old payout of that month is restated as a row when the imported
    rows end with another amount. Old corrections dated before the old start date now
    count (they were ignored before); the next month boundary absorbs them.
-5. **Vacation.** SAP grants the entitlement on 1 September: the plan proposes that
-   vacation year start when the setting says otherwise. The entitlement is the
+5. **Vacation.** The vacation year starts as the user set it - the import never
+   changes that by itself. SAP's figures show where SAP's vacation year starts: the
+   month whose month end shows the remaining vacation clearly risen over the month
+   before (more than half the yearly entitlement; most often over the years; the 1st
+   of that month, `suggestedYearStart` in `vacationStart.ts`; for the owner 1
+   September). When that differs from the setting, the preview says so in a note
+   ("Bei SAP beginnt das Urlaubsjahr am 1. Sep – dort steigt der Resturlaub. Deine
+   Einstellung bleibt, wie sie ist, außer du wählst diesen Beginn.") with the button
+   **"Beginn am 1. Sep"**; only then the plan uses it and taking over changes the
+   setting ("… beginnt künftig am …", button "1. Jän behalten" to go back;
+   `vacationYearStart` of `SapImportOptions`, UI state `vacationYearStart`).
+   The entitlement is the
    setting's, the same every year. Per imported vacation year the stored carry-over is
    set so that TimeLedger's remaining vacation at the year's first statement equals
    SAP's "Resturlaub" (stored per year, never derived from the year before). When
@@ -191,13 +208,19 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
    anything SAP granted beyond the entitlement becomes one vacation correction
    **"laut SAP"** on 1 September; a year where SAP granted less is named in the
    preview. A vacation year that already has TimeLedger days or a stored carry-over is
-   never changed: its month ends that differ from SAP are listed instead.
+   never changed: its month ends that differ from SAP are listed instead. A year the
+   import sets stores its carry-over also when it is 0, so importing the same files
+   again leaves it (and its "laut SAP" correction) alone.
 6. **SAP's monthly balances** (flextime start and end, remaining vacation, print date)
    of every kept period - also of months already in TimeLedger - are stored in
    `sapBalances.json` (`SapMonthBalance`), so P4 can always compare. A later print
-   wins over a stored one, but a balance it lacks (a late reprint's remaining
-   vacation) or shows as 0,00 keeps the other print's value (`vacationPrinted` names
-   the print the remaining vacation comes from).
+   wins over a stored one, also with a real 0,00; a balance it lacks (a late
+   reprint's remaining vacation, null) keeps the other print's value
+   (`vacationPrinted` names the print the remaining vacation comes from). A print
+   without any day (cut off before its day table) never wins over a complete print
+   of the month and is in the problem list (`noDayTable`); the problems of the kept
+   print (unknown labels, planned days) stay in the list also when the month is in
+   two prints.
 7. **Importing the same files again changes nothing:** all their days exist then,
    the flextime start lies at the first statement (nothing older to chain), the
    vacation years have their carry-over, the balances are the same.
@@ -231,7 +254,8 @@ dated on the first day of the new month.
 ## API
 
 ```ts
-planSapImport(data: AppData, files: SapStatementFile[], today: IsoDate): SapImportPlan
+planSapImport(data: AppData, files: SapStatementFile[], today: IsoDate,
+              options?: { vacationYearStart?: MonthDay }): SapImportPlan
 applySapImport(data, plan, texts: SapImportTexts, makeId?): AppData
 cleanSapBalances(raw: unknown): SapBalancesDoc   // loading sapBalances.json
 ```
@@ -251,15 +275,15 @@ vacation year; totals; the settings changes).
 | Days: compare or fill; one empty day | `days.ts`, `dayFill.ts` |
 | Public holidays (incl. days on a calendar holiday, statutory holidays never removed, 24 / 31 Dec recorded "laut SAP") | `holidays.ts` |
 | Flextime chain; SAP's figures (transfer kinds, balance at a date, payout per month); payout rows; junction and merged rows | `flextime.ts`, `flexSap.ts`, `payoutRows.ts`, `flexRows.ts` |
-| Vacation years | `vacation.ts` |
+| Vacation years; SAP's vacation year start from its figures | `vacation.ts`, `vacationStart.ts` |
 | SAP's monthly balances (from periods, merge, cleaning) | `sapBalances.ts`; type `types/sapBalances.ts` |
 | Preview | `preview.ts`, `previewTypes.ts` |
 | Apply | `apply.ts` |
 | Types | `types.ts` |
-| Tests (fictitious statements 2019-2020) | `plan.test.ts`, `flextime.test.ts`, `apply.test.ts`, `preview.test.ts`, `payoutRows.test.ts`, data `sapImportTestData.ts`; newer prints (short-name holidays, labels as notes, late reprints, company days) `reprints.test.ts` with `sapStatement/reprintFixture.ts` |
+| Tests (fictitious statements 2019-2020) | `plan.test.ts`, `flextime.test.ts`, `apply.test.ts`, `preview.test.ts`, `payoutRows.test.ts`, data `sapImportTestData.ts`; newer prints (short-name holidays, labels as notes, late reprints, company days) `reprints.test.ts` with `sapStatement/reprintFixture.ts`; one month in two prints (a newer 0,00, a cut-off print, problems kept) `twoPrints.test.ts`; what the import does not change by itself (a correction on the 1st, the vacation year start) `settingsKept.test.ts` |
 | Reading many files / a folder in main; drop channel | `main/ipc/sapStatementsHandlers.ts` (+ test), `main/ipc/dropHandlers.ts`, preload `openDroppedSapStatements` |
 | Store action (one undo step) | `renderer/data/actions/sapImportActions.ts` |
-| Screen | `renderer/features/importer/sapImport/*` (flow, entry, preview, table, year rows, month strip, "what else", done), state `state/sapImportUi.ts`, commands `useSapImportCommands.ts`, Check hint `sap/ManyStatementsHint.tsx` |
+| Screen | `renderer/features/importer/sapImport/*` (flow, entry, preview, table, year rows, month strip, "what else", SAP's vacation year start `SapImportYearStart.tsx`, done), state `state/sapImportUi.ts`, commands `useSapImportCommands.ts`, Check hint `sap/ManyStatementsHint.tsx` |
 | Screen logic (+ `sapImportLogic.test.ts`) | `logic/sapImportModel.ts` (strip, agreement, changes anything, in effect), `logic/sapImportText.ts` (cells, month step, stored notes), `logic/sapImportOther.ts` + `sapImportOtherParts.ts` ("Was sonst passiert") |
 | Texts | `renderer/i18n/*/sapImport.ts` |
 | Browser preview example (27 fictitious months 2023-2025 and a late reprint of Oct - Dec 2023 with short-name holidays) | `shared/demo/demoSapHistory.ts`, `demoHistoryDays.ts` (+ test) |

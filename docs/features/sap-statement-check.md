@@ -65,10 +65,13 @@ balances next to SAP's stored monthly balances over all years, see
 
 ## The file format
 
-UTF-8 with byte order mark and CRLF in the real file; Windows-1252 and LF are read
-too (`decode.ts`). One file holds several evaluation periods, each starting with a
-page header; a period can run over several pages (a header with the same period
-continues it). Fictitious example:
+UTF-8 with byte order mark and CRLF in the real file; Windows-1252, UTF-16 (a
+statement saved again in Notepad as "Unicode", with or without byte order mark) and
+LF are read too - the same decoder as every text file (`decodeTextBytes`). One file
+holds several evaluation periods, each starting with a page header; a period can run
+over several pages: a header with the same period continues it, **and the section
+the page break interrupted goes on** (day table, totals or lists - SAP does not
+repeat the section title after the break). Fictitious example:
 
 ```
                                    Zeitnachweisliste
@@ -198,7 +201,17 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   an interval ending before it starts, no column header, an "Auswertungszeitraum" whose
   dates cannot be read (`unreadablePeriod`: that period's pages are left out instead of
   running into the period before), a figure of "Summenübersicht" the check uses without
-  a readable value (`unreadableFigure`), day lines before any period (`noPeriod`).
+  a readable value (`unreadableFigure`), day lines before any period (`noPeriod`), a
+  period without any day line - a print cut off before "Einzelergebnisse"
+  (`noDayTable`, at its "Auswertungszeitraum" line; the text is built from the dates,
+  never the header line).
+- **Day numbers:** a day number that is no date of the period ("32") is warned
+  (`dayOutsidePeriod`) and does not move the day -> date cursor, so the following
+  days of the month stay valid.
+- **"Mehrarbeit":** only the subheader over the overtime columns ("====  Mehrarbeit
+  Üstd. 50 %  Üstd. 100 %") is skipped (`isOvertimeSubheader`: the word on a line
+  without a leading day number and without a clock time); a day or stamping line
+  holding the word is read.
 
 ## Late reprints
 
@@ -214,9 +227,13 @@ reprints years later - six months keeps them apart with room on both sides. A re
 - the check (this screen) shows "not in the file" for such a period and offers no
   "Übertrag anpassen";
 - where several prints of a month are collected (import of old years,
-  `analyze:sap`), the later print is kept for the days, and a balance it lacks or
-  shows as 0,00 while the other print has a value comes from the other print
-  (`withBalancesOfOtherPrints`; the vacation's print date as `vacationPrinted`);
+  `analyze:sap`), the later print is kept for the days - but a print **without any
+  day** (cut off) never wins over one with days (`better` in `sapHistory/collect.ts`,
+  reason `withDays`) - and a balance it **lacks** (null) comes from the other print
+  (`withBalancesOfOtherPrints`; the vacation's print date as `vacationPrinted`). A
+  0,00 the newer print shows is a real balance and wins for flextime and vacation
+  (`pickBalance`); only a late reprint's vacation 0,00 is unknown, and that is null
+  already;
 - SAP's stored monthly balances (`sapBalances.json`) merge the same way, and a late
   reprint's 0,00 stored before 2026-11-27 is read as unknown when loading
   (`cleanSapBalances`) - so Prüfen › Gleitzeit und Urlaub and the vacation chain skip

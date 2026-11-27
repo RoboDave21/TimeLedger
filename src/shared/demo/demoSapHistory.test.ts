@@ -7,7 +7,9 @@ const TODAY = '2026-11-14'
 
 describe('demo SAP statements of old years (browser preview example)', () => {
   const files = demoSapHistoryFiles(TODAY)
-  const plan = planSapImport(createDemoData(TODAY), files, TODAY)
+  const plan = planSapImport(createDemoData(TODAY), files, TODAY, {
+    vacationYearStart: { month: 9, day: 1 }
+  })
   const p = plan.preview
 
   it('reads back without warnings: one statement per month, Oct 2023 - Dec 2025', () => {

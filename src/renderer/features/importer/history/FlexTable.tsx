@@ -10,7 +10,7 @@ import { goTo } from '@renderer/app/navStore'
 import { useT } from '@renderer/i18n'
 import { cx, Tooltip } from '@renderer/ui'
 import { toggleHistoryYear, useCheckUi } from '../state/checkUi'
-import { CorrectionCell, DiffCell, HoursCell, PayoutCell, SapCell } from './FlexCells'
+import { CorrectionCell, DiffCell, HoursCell, PayoutCell, SapCell, UnclearCells } from './FlexCells'
 import { useMonthNames } from './useMonthNames'
 import styles from './History.module.css'
 
@@ -46,7 +46,13 @@ function MonthRow({ m }: { m: FlexChainMonth }) {
   const names = useMonthNames()
   const missing = m.sap === null
   return (
-    <tr className={cx(styles.monthRow, missing && styles.missing, !!m.diffHc && styles.differs)}>
+    <tr
+      className={cx(
+        styles.monthRow,
+        missing && styles.missing,
+        (!!m.diffHc || !!m.sapUnclear) && styles.differs
+      )}
+    >
       <td className={styles.monthName}>
         <Tooltip content={t('balanceHistory.flex.openMonthRow', { month: names.long(m.month) })}>
           <button
@@ -68,6 +74,8 @@ function MonthRow({ m }: { m: FlexChainMonth }) {
         <td colSpan={2} className={cx(styles.sap, styles.missingText)}>
           {t('balanceHistory.noStatement')}
         </td>
+      ) : m.sapUnclear ? (
+        <UnclearCells unclear={m.sapUnclear} />
       ) : (
         <>
           <SapCell hc={m.sapEndHc} />
@@ -86,15 +94,24 @@ function YearRow({ y }: { y: FlexChainYear }) {
   const lastMonth = y.months.at(-1)!
   // SAP's year end only when SAP has the year's last month; else the months say it.
   const atEnd = y.last !== null && y.last.month === lastMonth.month ? y.last : null
-  const differ =
-    y.differingMonths === 0 || (atEnd && atEnd.diffHc)
+  const unclear =
+    y.unclearMonths === 0
       ? undefined
-      : y.differingMonths === 1
-        ? t('balanceHistory.flex.monthDiffersOne')
-        : t('balanceHistory.flex.monthsDiffer', { count: y.differingMonths })
+      : y.unclearMonths === 1
+        ? t('balanceHistory.flex.monthUnclearOne')
+        : t('balanceHistory.flex.monthsUnclear', { count: y.unclearMonths })
+  // The year end's own difference first; else how many months differ; else unclear ones.
+  const differ =
+    atEnd && atEnd.diffHc
+      ? undefined
+      : y.differingMonths === 0
+        ? unclear
+        : y.differingMonths === 1
+          ? t('balanceHistory.flex.monthDiffersOne')
+          : t('balanceHistory.flex.monthsDiffer', { count: y.differingMonths })
   return (
     <>
-      <tr className={cx(y.differingMonths > 0 && styles.differs)}>
+      <tr className={cx((y.differingMonths > 0 || y.unclearMonths > 0) && styles.differs)}>
         <td className={styles.yearCell}>
           <button
             type="button"
