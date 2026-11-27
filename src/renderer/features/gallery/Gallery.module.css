@@ -130,6 +130,18 @@
   --kind-fg: var(--color-kind-work-fg);
 }
 
+.kindSwatch[data-kind='homeoffice'] {
+  --kind-bg: var(--color-kind-homeoffice-bg);
+  --kind-border: var(--color-kind-homeoffice-border);
+  --kind-fg: var(--color-kind-homeoffice-fg);
+}
+
+.kindSwatch[data-kind='businessTrip'] {
+  --kind-bg: var(--color-kind-businessTrip-bg);
+  --kind-border: var(--color-kind-businessTrip-border);
+  --kind-fg: var(--color-kind-businessTrip-fg);
+}
+
 .kindSwatch[data-kind='vacation'] {
   --kind-bg: var(--color-kind-vacation-bg);
   --kind-border: var(--color-kind-vacation-border);
@@ -142,6 +154,13 @@
   --kind-border: var(--color-kind-flextime-border);
   --kind-fg: var(--color-kind-flextime-fg);
   --kind-dot: var(--color-kind-flextime-dot);
+}
+
+.kindSwatch[data-kind='shortTime'] {
+  --kind-bg: var(--color-kind-shortTime-bg);
+  --kind-border: var(--color-kind-shortTime-border);
+  --kind-fg: var(--color-kind-shortTime-fg);
+  --kind-dot: var(--color-kind-shortTime-dot);
 }
 
 .kindSwatch[data-kind='health'] {
@@ -159,6 +178,8 @@
 }
 
 /* Kinds of work get no dot. */
-.kindSwatch[data-kind='work'] .kindDot {
+.kindSwatch[data-kind='work'] .kindDot,
+.kindSwatch[data-kind='homeoffice'] .kindDot,
+.kindSwatch[data-kind='businessTrip'] .kindDot {
   display: none;
 }

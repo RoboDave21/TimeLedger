@@ -82,15 +82,19 @@
   --color-holiday-fg: #5a6571;
   --color-holiday-bg: #eceff2;
   --color-holiday-border: #d4dae0;
+  --color-holiday-mark: #e1e6eb; /* holiday / weekend square in the year calendar */
 
   /*
-   * Kinds of a day (docs/DESIGN.md "Kinds of a day"): the colour says which
-   * account pays the day. bg = badge and the tint of a whole day off, border,
-   * fg = text on bg, mark = small fills (calendar squares), dot = legend and
-   * menu dots. Vacation is the info blue, the flextime account the flextime
-   * violet; health (sick, doctor's visit: no account) is its own rosé, far
-   * from the danger red; old "other absence" is neutral. Kinds of work stay
-   * quiet (the neutral badge). Text on bg is AA in both themes.
+   * Kinds of a day (docs/DESIGN.md "Kinds of a day"): the colour of an absence
+   * says which account pays the day. bg = badge and the tint of a whole day
+   * off, border, fg = text on bg, mark = square fill (the year calendar),
+   * dot = legend and menu dots and the square's edge. Vacation is the info
+   * blue, the flextime account the flextime violet, short-time work its own
+   * olive; health (sick, doctor's visit: no account) is its own rosé, far
+   * from the danger red; old "other absence" is neutral. Places of work are
+   * quiet except travel: office white (worked mark), home office a breath of
+   * green (pale dot = only an edge), business trip a clear apricot; training
+   * keeps the neutral badge. Text on bg is AA in both themes.
    */
   --color-kind-work-bg: var(--color-surface-muted);
   --color-kind-work-border: var(--color-border);
@@ -103,18 +107,36 @@
   --color-kind-flextime-bg: var(--color-flextime-bg);
   --color-kind-flextime-border: var(--color-flextime-border);
   --color-kind-flextime-fg: var(--color-flextime-fg);
-  --color-kind-flextime-mark: #c9b5ee;
-  --color-kind-flextime-dot: var(--color-flextime-solid);
+  --color-kind-flextime-mark: #a48ad9;
+  --color-kind-flextime-dot: var(--color-flextime-fg);
   --color-kind-health-bg: #f8ebf3;
   --color-kind-health-border: #e3bcd5;
   --color-kind-health-fg: #932f6e;
-  --color-kind-health-mark: #e4b5d2;
+  --color-kind-health-mark: #efc3dc;
   --color-kind-health-dot: #bc4a85;
   --color-kind-other-bg: #eceff2;
   --color-kind-other-border: #d0d6dd;
   --color-kind-other-fg: #55616d;
-  --color-kind-other-mark: #cfd5dc;
+  --color-kind-other-mark: #b4bcc5;
   --color-kind-other-dot: #7d8894;
+  --color-kind-shortTime-bg: #f1f0dd;
+  --color-kind-shortTime-border: #d3ce9c;
+  --color-kind-shortTime-fg: #575418;
+  --color-kind-shortTime-mark: #c4bc6c;
+  --color-kind-shortTime-dot: #8c872c;
+  --color-kind-homeoffice-bg: #eef7f1;
+  --color-kind-homeoffice-border: #c3e2cf;
+  --color-kind-homeoffice-fg: #1f6b47;
+  --color-kind-homeoffice-mark: #eaf5ee;
+  --color-kind-homeoffice-dot: #c3e2cf;
+  --color-kind-businessTrip-bg: #fcefe2;
+  --color-kind-businessTrip-border: #efcda8;
+  --color-kind-businessTrip-fg: #8a4a12;
+  --color-kind-businessTrip-mark: #f8dcbf;
+  --color-kind-businessTrip-dot: #e0a970;
+  /* An office day in the year calendar: white with an edge, as the Timesheet's input cells. */
+  --color-kind-worked-mark: var(--color-surface);
+  --color-kind-worked-edge: var(--color-border-strong);
 
   /* Ring around data colours (category dots) so dark colours stay visible on dark themes */
   --color-dot-ring: rgba(0, 0, 0, 0.12);
@@ -273,20 +295,36 @@
   --color-holiday-fg: #a3aeb9;
   --color-holiday-bg: #1e242a;
   --color-holiday-border: #333c45;
+  --color-holiday-mark: #2a3138;
 
   /* Kinds of a day: work, vacation and flextime follow their tokens above. */
-  --color-kind-vacation-mark: #34598a;
-  --color-kind-flextime-mark: #5a4387;
+  --color-kind-vacation-mark: #2f5383;
+  --color-kind-flextime-mark: #7a60b5;
   --color-kind-health-bg: #2b1826;
   --color-kind-health-border: #5c3452;
   --color-kind-health-fg: #eea6d2;
-  --color-kind-health-mark: #713f63;
+  --color-kind-health-mark: #5a3150;
   --color-kind-health-dot: #d6629f;
   --color-kind-other-bg: #20262c;
   --color-kind-other-border: #39424b;
   --color-kind-other-fg: #a3aeb9;
-  --color-kind-other-mark: #3a434c;
+  --color-kind-other-mark: #454e57;
   --color-kind-other-dot: #7d8894;
+  --color-kind-shortTime-bg: #23230f;
+  --color-kind-shortTime-border: #4d4a20;
+  --color-kind-shortTime-fg: #d3cd80;
+  --color-kind-shortTime-mark: #6e6a2a; /* a step darker than the sketch (#7d7830): it jumped out */
+  --color-kind-shortTime-dot: #aaa43e;
+  --color-kind-homeoffice-bg: #16261e;
+  --color-kind-homeoffice-border: #2c5a45;
+  --color-kind-homeoffice-fg: #7fd1a8;
+  --color-kind-homeoffice-mark: #1a2a22;
+  --color-kind-homeoffice-dot: #2a5340;
+  --color-kind-businessTrip-bg: #2a1d12;
+  --color-kind-businessTrip-border: #5c3c22;
+  --color-kind-businessTrip-fg: #f0b07a;
+  --color-kind-businessTrip-mark: #5c3c22;
+  --color-kind-businessTrip-dot: #9a6638;
 
   --color-dot-ring: rgba(255, 255, 255, 0.22);
 

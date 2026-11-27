@@ -108,3 +108,40 @@ describe('dayMark', () => {
     expect(dayMark(day).mark).toBe('worked')
   })
 })
+
+describe('places of work', () => {
+  const places = withDays(testData(TODAY), [
+    dayEntry('2026-11-02', [iv('08:00', '16:30')]),
+    dayEntry('2026-11-03', [iv('08:00', '12:00'), iv('12:00', '16:30', 'homeoffice')]),
+    dayEntry('2026-11-04', [iv('08:00', '16:30', 'businessTrip')]),
+    // passive travel is a business trip; home office in part on the same day
+    dayEntry('2026-11-05', [
+      iv('07:00', '09:00', 'passiveTravel'),
+      iv('09:00', '15:00', 'homeoffice')
+    ]),
+    // half a vacation day at home: the part and the place
+    dayEntry('2026-11-06', [iv('08:00', '12:00', 'homeoffice'), iv('12:00', '16:00', 'vacation')])
+  ])
+  const p = november(places)
+
+  it('gives a worked day its place, a business trip wins over home office', () => {
+    expect(markOf(p, '2026-11-02')?.place).toBeUndefined()
+    expect(markOf(p, '2026-11-03')).toMatchObject({ mark: 'worked', place: 'homeoffice' })
+    expect(markOf(p, '2026-11-04')).toMatchObject({ mark: 'worked', place: 'businessTrip' })
+    expect(markOf(p, '2026-11-04')?.alsoHomeOffice).toBeUndefined()
+    expect(markOf(p, '2026-11-05')).toMatchObject({
+      mark: 'worked',
+      place: 'businessTrip',
+      alsoHomeOffice: true
+    })
+    expect(markOf(p, '2026-11-06')).toMatchObject({
+      mark: 'worked',
+      place: 'homeoffice',
+      part: 'vacation'
+    })
+  })
+
+  it('counts the worked squares by place', () => {
+    expect(p.counts).toMatchObject({ office: 1, homeoffice: 2, businessTrip: 2, vacation: 1 })
+  })
+})

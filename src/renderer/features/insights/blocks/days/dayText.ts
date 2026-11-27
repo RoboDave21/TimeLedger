@@ -1,12 +1,13 @@
 /**
  * Words for one square of "The year in days": the kind of each mark (the
  * Timesheet's names `days.<kind>`) and the hover text of a day - its date,
- * then what it was ("Worked 8.25 h", "Worked 4 h · Vacation 4 h",
+ * then what it was ("Worked 8.25 h", "Worked 8 h · Home office",
+ * "Worked 8 h · Business trip · Home office", "Worked 4 h · Vacation 4 h",
  * "Holiday: Easter Monday", "Nothing recorded").
  */
 import { holidayDisplayName, type Format, type MessageKey, type Translate } from '@renderer/i18n'
 import type { Language } from '@shared/types'
-import type { AwayMark, PeriodDay } from '../../logic/periodDays'
+import type { AwayMark, PeriodDay, WorkPlace } from '../../logic/periodDays'
 
 /** Name of an away kind, the same as in the Timesheet. */
 export const AWAY_LABEL: Record<AwayMark, MessageKey> = {
@@ -16,6 +17,21 @@ export const AWAY_LABEL: Record<AwayMark, MessageKey> = {
   sick: 'days.sick',
   doctor: 'days.doctor',
   other: 'days.other'
+}
+
+/** Name of a place of work, the same as in the Timesheet. */
+export const PLACE_LABEL: Record<WorkPlace, MessageKey> = {
+  homeoffice: 'days.homeoffice',
+  businessTrip: 'days.businessTrip'
+}
+
+/** "Worked 8 h", with the place(s) when not the office: "Worked 8 h · Home office". */
+function workedText(t: Translate, cell: PeriodDay, hours: string): string {
+  const worked = t('insights.days.workedHours', { hours })
+  if (!cell.place) return worked
+  const places = [t(PLACE_LABEL[cell.place])]
+  if (cell.alsoHomeOffice) places.push(t(PLACE_LABEL.homeoffice))
+  return t('insights.days.withPlace', { worked, place: places.join(' · ') })
 }
 
 export function dayHoverText(
@@ -28,7 +44,7 @@ export function dayHoverText(
   const h = (hc: number): string => fmt.hours(hc, { trimZeros: true, unit: true })
   switch (cell.mark) {
     case 'worked': {
-      const worked = t('insights.days.workedHours', { hours: h(cell.workedHc) })
+      const worked = workedText(t, cell, h(cell.workedHc))
       if (!cell.part) return { title, text: worked }
       return { title, text: `${worked} · ${t(AWAY_LABEL[cell.part])} ${h(cell.awayHc)}` }
     }

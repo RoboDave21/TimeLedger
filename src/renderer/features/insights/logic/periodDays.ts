@@ -6,7 +6,10 @@
  * colours of the Timesheet: worked, vacation, flextime off, short-time work,
  * sick, doctor's visit, other absence, holiday, no data; days after today are
  * only outlined. A worked day with part of it away (half a vacation day, a
- * doctor's visit) stays "worked" and carries that kind as `part`.
+ * doctor's visit) stays "worked" and carries that kind as `part`. A worked
+ * day also carries its place of work when it was not the office: home office
+ * (at least one home-office interval) or a business trip (incl. passive
+ * travel); a business trip wins when it was both.
  * Display only: the figures of the page are not computed from this.
  */
 import { addDays, isoWeekOf, mondayOf } from '@shared/calendar'
@@ -19,11 +22,18 @@ export type AwayMark = (typeof AWAY_MARKS)[number]
 
 export type DayMark = 'worked' | AwayMark | 'holiday' | 'noData' | 'free' | 'future'
 
+/** Where a worked day was worked, when not in the office. */
+export type WorkPlace = 'homeoffice' | 'businessTrip'
+
 export interface PeriodDay {
   date: IsoDate
   mark: DayMark
   /** A worked day with part of it away: that kind (the one with the most hours). */
   part?: AwayMark
+  /** A worked day at home or away (a business trip wins over home office). */
+  place?: WorkPlace
+  /** A business trip day that was also home office in part (the hover text names both). */
+  alsoHomeOffice?: boolean
   workedHc: Hc
   /** Hours of the away kind (the mark's, or the part's). */
   awayHc: Hc
@@ -44,8 +54,12 @@ export interface PeriodDays {
   /** Shown weekdays, 0 = Monday. */
   rows: WeekdayIndex[]
   weeks: PeriodWeek[]
-  /** Days per away kind (whole days and parts of worked days), holidays and days without data. */
-  counts: Record<AwayMark | 'holiday' | 'noData', number>
+  /**
+   * Days per away kind (whole days and parts of worked days), holidays, days
+   * without data, and the worked squares by place (office + homeoffice +
+   * businessTrip = the worked days).
+   */
+  counts: Record<AwayMark | 'holiday' | 'noData' | 'office' | WorkPlace, number>
   /** 'row' for a month or a short range (up to six weeks), else week columns. */
   layout: 'row' | 'grid'
 }
@@ -75,8 +89,14 @@ function largestAway(d: DayComputed): { mark: AwayMark; hc: Hc } | null {
 export function dayMark(d: DayComputed): PeriodDay {
   const away = largestAway(d)
   const base = { date: d.date, workedHc: d.workOnlyHc, awayHc: away?.hc ?? 0 }
-  if (d.workOnlyHc > 0)
-    return away ? { ...base, mark: 'worked', part: away.mark } : { ...base, mark: 'worked' }
+  if (d.workOnlyHc > 0) {
+    const worked: PeriodDay = { ...base, mark: 'worked' }
+    if (away) worked.part = away.mark
+    if (d.businessTrip) worked.place = 'businessTrip'
+    else if (d.homeOffice) worked.place = 'homeoffice'
+    if (d.businessTrip && d.homeOffice) worked.alsoHomeOffice = true
+    return worked
+  }
   if (d.holiday && d.scheduleHc > 0)
     return { ...base, mark: 'holiday', awayHc: 0, holiday: d.holiday }
   if (away) return { ...base, mark: away.mark }
@@ -107,7 +127,10 @@ export function buildPeriodDays(
     doctor: 0,
     other: 0,
     holiday: 0,
-    noData: 0
+    noData: 0,
+    office: 0,
+    homeoffice: 0,
+    businessTrip: 0
   }
   const cellOf = (date: IsoDate): PeriodDay | null => {
     if (date < period.from || date > period.to) return null
@@ -117,6 +140,7 @@ export function buildPeriodDays(
     const cell = dayMark(d)
     const counted = cell.part ?? cell.mark
     if (counted in counts) counts[counted as keyof typeof counts]++
+    if (cell.mark === 'worked') counts[cell.place ?? 'office']++
     return cell
   }
 

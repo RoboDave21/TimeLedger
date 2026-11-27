@@ -39,3 +39,9 @@
   flex: none;
   width: 10px;
 }
+
+/* The heading of a line ("Working days 212", "Away"). */
+.head {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}

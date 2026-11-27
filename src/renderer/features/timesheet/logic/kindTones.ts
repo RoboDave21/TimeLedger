@@ -1,38 +1,57 @@
 /**
- * The colour of each kind of a day: it says which account pays the day -
- * blue the vacation account, violet the flextime account (flextime off and
- * short-time work), rosé "health, no account" (sick, doctor's visit). Kinds of
- * work stay quiet; old "other absence" is neutral. One tone per kind, the
- * same in badges, the tinted column of a whole day off, the day panel, the
- * month panel and the day menu (tokens `--color-kind-<tone>-*`; mapping in
- * docs/DESIGN.md "Kinds of a day"). Also: which days count as a whole day off
- * (their column is tinted) and the tone of a collapsed week that is all off.
+ * The colour of each kind of a day. An absence's colour says which account
+ * pays it - blue the vacation account, violet the flextime account, olive
+ * short-time work, rosé "health, no account" (sick, doctor's visit); old
+ * "other absence" is neutral. Places of work are quiet except travel: office
+ * and training the neutral badge, home office a breath of green, a business
+ * trip (also passive travel) apricot. One tone per kind, the same in badges,
+ * the tinted column of a whole day off, the day panel, the month panel and the
+ * day menu (tokens `--color-kind-<tone>-*`; mapping in docs/DESIGN.md "Kinds
+ * of a day"). Also: which days count as a whole day off (their column is
+ * tinted; never home office or a trip) and the tone of a collapsed week that
+ * is all off.
  */
 import type { DayComputed } from '@shared/rules'
 import type { DayEntry } from '@shared/types'
 import { ABSENCE_KIND, type DayKind } from './dayKinds'
 import type { OffKind } from './weekSummary'
 
-export type DayKindTone = 'work' | 'vacation' | 'flextime' | 'health' | 'other'
+export type DayKindTone =
+  | 'work'
+  | 'homeoffice'
+  | 'businessTrip'
+  | 'vacation'
+  | 'flextime'
+  | 'shortTime'
+  | 'health'
+  | 'other'
 
 /** One fixed tone per kind. */
 export const DAY_KIND_TONES: Record<DayKind, DayKindTone> = {
   office: 'work',
-  homeoffice: 'work',
-  businessTrip: 'work',
+  homeoffice: 'homeoffice',
+  businessTrip: 'businessTrip',
   training: 'work',
   vacation: 'vacation',
   flextime: 'flextime',
-  // Short-time work costs flextime like a flextime day off.
-  shortTime: 'flextime',
+  // Its own olive: it used to share the flextime violet and could not be told apart.
+  shortTime: 'shortTime',
   doctor: 'health',
   sick: 'health',
   other: 'other'
 }
 
-/** Tones of time away: they get a colour dot (kinds of work get none). */
+/** Kinds of work: no colour dot in menus and selects (their colour is on the badge only). */
+const WORK_KINDS: ReadonlySet<DayKind> = new Set([
+  'office',
+  'homeoffice',
+  'businessTrip',
+  'training'
+])
+
+/** Kinds of time away get a colour dot; kinds of work get none. */
 export function hasKindDot(kind: DayKind): boolean {
-  return DAY_KIND_TONES[kind] !== 'work'
+  return !WORK_KINDS.has(kind)
 }
 
 /** "var(--color-kind-vacation-dot)" for a menu dot, or undefined for a kind of work. */

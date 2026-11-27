@@ -3,9 +3,10 @@
  * one row per weekday (labels Mo / We / Fr), the month named above the week
  * of its first day - like a wall calendar turned on its side. A month or a
  * short range (up to six weeks): the days in one row, grouped by week ("KW
- * 46" above), each square with its day number. Colours by mark in
- * Days.module.css. One mouse handler for all squares (`data-date`); the
- * squares are decorative for screen readers (the counts carry the numbers).
+ * 46" above), each square with its day number. Colours by mark (and the
+ * place of a worked day) in Days.module.css. One mouse handler for all
+ * squares (`data-date`); the squares are decorative for screen readers (the
+ * counts carry the numbers).
  */
 import type { MouseEvent } from 'react'
 import type { IsoDate } from '@shared/types'
@@ -33,6 +34,7 @@ function Cell({ cell, today, number }: { cell: PeriodDay; today: IsoDate; number
       className={cx(
         styles.cell,
         styles[cell.mark],
+        cell.place && styles[cell.place],
         cell.part && styles.part,
         cell.part && styles[`part-${cell.part}`],
         cell.date === today && styles.today,

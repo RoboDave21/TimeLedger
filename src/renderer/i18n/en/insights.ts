@@ -14,7 +14,7 @@ export const insights = {
     shareSub: 'Share {share}',
     workingDays: 'Working days',
     workingDaysTip: 'Days with worked hours',
-    homeOfficeDaysTip: 'Days with at least one home-office interval',
+    homeOfficeDaysTip: 'Days with at least one home-office interval and no business trip',
     vacationDaysTip: 'Working days with vacation (a half day counts as one)'
   },
   timeline: {
@@ -38,7 +38,7 @@ export const insights = {
       month: 'The month in days',
       custom: 'The period in days'
     },
-    info: "One square per working day, in the colour of what the day was: blue vacation, violet flextime off and short-time work, rosé sick and doctor's visit, grey worked, hollow a holiday. Half filled: part of a worked day was away. Click a square to open the day in the Timesheet.",
+    info: "One square per working day, in the colour of what the day was: white worked in the office, a breath of green home office, apricot a business trip; blue vacation, violet flextime off, olive short-time work, rosé sick and doctor's visit, grey holidays and weekends. Half filled: part of a worked day was away. Click a square to open the day in the Timesheet.",
     workedHours: 'Worked {hours}',
     holidayNamed: 'Holiday: {name}',
     noData: 'Nothing recorded',
@@ -46,7 +46,14 @@ export const insights = {
     future: 'After today - not counted yet',
     legend: 'Kinds of days',
     ofWhich: 'Of which:',
-    businessTripTip: 'Days with at least one business-trip interval',
+    office: 'Office',
+    officeTip: 'Worked days without home office or business trip',
+    businessTripTip:
+      'Days with a business trip; counted here even if part of the day was home office',
+    away: 'Away',
+    sickOrDoctor: "Sick / doctor's visit",
+    sickOrDoctorTip: "Days sick: {sick} · with a doctor's visit: {doctor}",
+    withPlace: '{worked} · {place}',
     trainingTip: 'Days with a training interval or a whole day of training',
     holidays: 'Holidays',
     partNote: 'Half filled: part of the day'

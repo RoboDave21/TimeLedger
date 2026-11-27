@@ -1,11 +1,11 @@
 /**
  * The legend of "The year in days", with the number of days of each kind,
- * under the squares: first the colours (working days, then each kind of time
- * away - vacation, flextime off, sick and holidays always; short-time work,
- * doctor's visits, other absence and days without data only when there are
- * any - and, when a square is half filled, what that means), then a quiet
- * line with what the working days included (home office; business trip and
- * training only when there are any).
+ * under the squares, in two lines: the working days by place (office, home
+ * office, business trip - counted by square, so a day with both counts as a
+ * business trip), then the days away (vacation, flextime off, sick / doctor's
+ * visit and holidays always; short-time work, other absence and days without
+ * data only when there are any; when a square is half filled, what that
+ * means). A quiet line below names training days, when there are any.
  */
 import type { ReactNode } from 'react'
 import { useT } from '@renderer/i18n'
@@ -17,8 +17,8 @@ import { AWAY_LABEL } from './dayText'
 import days from './Days.module.css'
 import styles from './DayCounts.module.css'
 
-const ALWAYS: readonly AwayMark[] = ['vacation', 'flextime', 'sick']
-const ORDER: readonly AwayMark[] = ['vacation', 'flextime', 'shortTime', 'sick', 'doctor', 'other']
+/** Away kinds with their own legend entry (sick and doctor's visit share one). */
+const AWAY_ORDER: readonly AwayMark[] = ['vacation', 'flextime', 'shortTime']
 
 function Item({
   swatch,
@@ -40,21 +40,49 @@ function Item({
   )
 }
 
+/** The line's heading ("Working days 212", "Away"). */
+function Head({ children }: { children: ReactNode }) {
+  return <li className={cx(styles.item, styles.head)}>{children}</li>
+}
+
 export function DayCounts({ model }: { model: InsightsModel }) {
   const t = useT()
   const { counts, weeks } = model.calendar
   const anyPart = weeks.some((w) => w.cells.some((c) => c?.part))
+  const health = counts.sick + counts.doctor
 
   return (
     <div className={styles.legend}>
-      <ul className={styles.items} aria-label={t('insights.days.legend')}>
+      <ul className={styles.items} aria-label={t('insights.figures.workingDays')}>
+        <Head>
+          <TipLabel
+            label={t('insights.figures.workingDays')}
+            tip={t('insights.figures.workingDaysTip')}
+          />
+          <span className={cx(styles.itemValue, 'num')}>{model.workedDays}</span>
+        </Head>
         <Item
           swatch={days.worked}
-          label={t('insights.figures.workingDays')}
-          tip={t('insights.figures.workingDaysTip')}
-          value={model.workedDays}
+          label={t('insights.days.office')}
+          tip={t('insights.days.officeTip')}
+          value={counts.office}
         />
-        {ORDER.filter((m) => ALWAYS.includes(m) || counts[m] > 0).map((m) => (
+        <Item
+          swatch={cx(days.worked, days.homeoffice)}
+          label={t('days.homeoffice')}
+          tip={t('insights.figures.homeOfficeDaysTip')}
+          value={counts.homeoffice}
+        />
+        <Item
+          swatch={cx(days.worked, days.businessTrip)}
+          label={t('days.businessTrip')}
+          tip={t('insights.days.businessTripTip')}
+          value={counts.businessTrip}
+        />
+      </ul>
+      <ul className={styles.items} aria-label={t('insights.days.away')}>
+        <Head>{t('insights.days.away')}</Head>
+        {AWAY_ORDER.filter((m) => m !== 'shortTime' || counts[m] > 0).map((m) => (
           <Item
             key={m}
             swatch={days[m]}
@@ -63,6 +91,15 @@ export function DayCounts({ model }: { model: InsightsModel }) {
             value={counts[m]}
           />
         ))}
+        <Item
+          swatch={days.sick}
+          label={t('insights.days.sickOrDoctor')}
+          tip={t('insights.days.sickOrDoctorTip', { sick: counts.sick, doctor: counts.doctor })}
+          value={health}
+        />
+        {counts.other > 0 && (
+          <Item swatch={days.other} label={t(AWAY_LABEL.other)} value={counts.other} />
+        )}
         <Item swatch={days.holiday} label={t('insights.days.holidays')} value={counts.holiday} />
         {counts.noData > 0 && (
           <Item swatch={days.noData} label={t('insights.days.noData')} value={counts.noData} />
@@ -74,30 +111,18 @@ export function DayCounts({ model }: { model: InsightsModel }) {
           />
         )}
       </ul>
-      <ul className={cx(styles.items, styles.quiet)} aria-label={t('insights.days.ofWhich')}>
-        <li className={styles.item} aria-hidden>
-          {t('insights.days.ofWhich')}
-        </li>
-        <Item
-          label={t('days.homeoffice')}
-          tip={t('insights.figures.homeOfficeDaysTip')}
-          value={model.homeOfficeDays}
-        />
-        {model.businessTripDays > 0 && (
-          <Item
-            label={t('days.businessTrip')}
-            tip={t('insights.days.businessTripTip')}
-            value={model.businessTripDays}
-          />
-        )}
-        {model.trainingDays > 0 && (
+      {model.trainingDays > 0 && (
+        <ul className={cx(styles.items, styles.quiet)} aria-label={t('insights.days.ofWhich')}>
+          <li className={styles.item} aria-hidden>
+            {t('insights.days.ofWhich')}
+          </li>
           <Item
             label={t('days.training')}
             tip={t('insights.days.trainingTip')}
             value={model.trainingDays}
           />
-        )}
-      </ul>
+        </ul>
+      )}
     </div>
   )
 }

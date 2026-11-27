@@ -346,3 +346,35 @@ recommendation for every question (1A-5A).
   day panel (their `--color-kind-*-dot`; kinds of work get none, as everywhere), the
   categories in the project dialog, the project-list import and the Insights filter
   (the category colour). The chosen option's dot also shows in the field.
+
+## 2026-11-27 - One colour per kind, places of work
+
+- **Why:** the owner found the colour convention mixed up. Short-time work
+  (Kurzarbeit) and flextime off (Zeitausgleich) were the same violet, so 2020 (a year
+  with both) could not be read; holidays were a grey column in the Timesheet but a
+  white square with an edge in Insights, and worked days the other way round; home
+  office and business trips did not show in "The year in days" at all (only as counts).
+- **Agreed in the sketch chat (variant J, `docs/design/colours-round2/SPEC.md`):**
+  short-time work gets its own olive; worked days are white and holidays / weekends
+  the holiday grey everywhere; home office is a breath of green (barely-there fill,
+  only an info), a business trip a clear apricot (you are away); training stays grey.
+  A label has the colour of a whole day of its kind; a day with both home office and a
+  business trip shows the trip (the hover text names both). Home office and trips
+  never tint a Timesheet column, only absences do.
+- **Colour blindness:** with the old marks vacation and flextime squares were nearly
+  identical for deuteranopia (ΔE 2.4, Machado 2009 full severity); the flextime,
+  health and other marks (and the dark vacation mark) were retuned so they also
+  differ in lightness (ΔE > 20).
+- **Dark olive a step darker:** in the real app the sketch's dark short-time square
+  (`#7d7830`) was the brightest of the dark marks and jumped out next to vacation and
+  flextime; it is `#6e6a2a` now (still clearly olive, text on it still readable).
+- **No dots for places of work in menus and selects:** their pale dot tokens are
+  square edges; the day panel's kind select and the day menu keep work kinds without
+  dot, as before - the colour of home office and trips is on their badge.
+- **Legend counts squares:** "Home office" in the legend counts home-office squares
+  (a day with a trip counts as a trip), its tooltip says so; the model's "home-office
+  days" (every day with home office) stays as it was. Sick and doctor's visit share
+  one legend entry (same colour), the tooltip has both counts.
+- **Rejected:** hatching (means "absent / elsewhere" in Outlook and "other month" in
+  the Timesheet); dots and corners (look like "something to check"); frames and
+  bars (make home office look more important than office days); symbols (too busy).

@@ -7,9 +7,12 @@ import styles from '../Gallery.module.css'
 
 /** The colours of the kinds of a day (tokens --color-kind-*; the timesheet uses them). */
 const KINDS = [
-  ['work', 'Home office'],
+  ['work', 'Training'],
+  ['homeoffice', 'Home office'],
+  ['businessTrip', 'Business trip'],
   ['vacation', 'Vacation'],
   ['flextime', 'Flextime off'],
+  ['shortTime', 'Short-time work'],
   ['health', 'Sick'],
   ['other', 'Other absence']
 ] as const

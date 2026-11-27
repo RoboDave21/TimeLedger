@@ -16,7 +16,7 @@ export const insights: Messages['insights'] = {
     shareSub: 'Anteil {share}',
     workingDays: 'Arbeitstage',
     workingDaysTip: 'Tage mit Ist-Stunden',
-    homeOfficeDaysTip: 'Tage mit mindestens einem Homeoffice-Zeitraum',
+    homeOfficeDaysTip: 'Tage mit mindestens einem Homeoffice-Zeitraum und ohne Dienstreise',
     vacationDaysTip: 'Arbeitstage mit Urlaub (ein halber Tag zählt als einer)'
   },
   timeline: {
@@ -40,7 +40,7 @@ export const insights: Messages['insights'] = {
       month: 'Der Monat in Tagen',
       custom: 'Der Zeitraum in Tagen'
     },
-    info: 'Ein Kästchen pro Arbeitstag, in der Farbe dessen, was der Tag war: blau Urlaub, violett Zeitausgleich und Kurzarbeit, rosé Krank und Arztbesuch, grau gearbeitet, hohl ein Feiertag. Halb gefüllt: ein Teil eines gearbeiteten Tages war abwesend. Ein Klick auf ein Kästchen öffnet den Tag in der Stundenerfassung.',
+    info: 'Ein Kästchen pro Arbeitstag, in der Farbe dessen, was der Tag war: weiß gearbeitet im Büro, ein Hauch Grün Homeoffice, apricot Dienstreise; blau Urlaub, violett Zeitausgleich, oliv Kurzarbeit, rosé Krank und Arztbesuch, grau Feiertage und Wochenenden. Halb gefüllt: ein Teil eines gearbeiteten Tages war abwesend. Ein Klick auf ein Kästchen öffnet den Tag in der Stundenerfassung.',
     workedHours: 'Gearbeitet {hours}',
     holidayNamed: 'Feiertag: {name}',
     noData: 'Nichts eingetragen',
@@ -48,7 +48,14 @@ export const insights: Messages['insights'] = {
     future: 'Nach heute - noch nicht gezählt',
     legend: 'Arten der Tage',
     ofWhich: 'Davon:',
-    businessTripTip: 'Tage mit mindestens einem Zeitraum Dienstreise',
+    office: 'Büro',
+    officeTip: 'Gearbeitete Tage ohne Homeoffice und Dienstreise',
+    businessTripTip:
+      'Tage mit Dienstreise; zählen hier, auch wenn ein Teil des Tages Homeoffice war',
+    away: 'Abwesend',
+    sickOrDoctor: 'Krank / Arztbesuch',
+    sickOrDoctorTip: 'Tage krank: {sick} · mit Arztbesuch: {doctor}',
+    withPlace: '{worked} · {place}',
     trainingTip: 'Tage mit einem Zeitraum Schulung oder einem ganzen Schulungstag',
     holidays: 'Feiertage',
     partNote: 'Halb gefüllt: ein Teil des Tages'

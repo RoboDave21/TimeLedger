@@ -15,20 +15,26 @@ describe('kind tones', () => {
   it('colours a day by the account that pays it', () => {
     expect(DAY_KIND_TONES.vacation).toBe('vacation')
     expect(DAY_KIND_TONES.flextime).toBe('flextime')
-    // Short-time work costs flextime like a flextime day off.
-    expect(DAY_KIND_TONES.shortTime).toBe('flextime')
+    // Its own olive, no longer the flextime violet.
+    expect(DAY_KIND_TONES.shortTime).toBe('shortTime')
     expect(DAY_KIND_TONES.sick).toBe('health')
     expect(DAY_KIND_TONES.doctor).toBe('health')
     expect(DAY_KIND_TONES.other).toBe('other')
-    const work: DayKind[] = ['office', 'homeoffice', 'businessTrip', 'training']
-    for (const k of work) expect(DAY_KIND_TONES[k]).toBe('work')
+  })
+
+  it('keeps office and training neutral and gives the places of work their own tone', () => {
+    expect(DAY_KIND_TONES.office).toBe('work')
+    expect(DAY_KIND_TONES.training).toBe('work')
+    expect(DAY_KIND_TONES.homeoffice).toBe('homeoffice')
+    expect(DAY_KIND_TONES.businessTrip).toBe('businessTrip')
   })
 
   it('gives time away a dot and kinds of work none', () => {
-    expect(hasKindDot('homeoffice')).toBe(false)
-    expect(kindDotColor('training')).toBeUndefined()
+    const work: DayKind[] = ['office', 'homeoffice', 'businessTrip', 'training']
+    for (const k of work) expect(hasKindDot(k)).toBe(false)
+    expect(kindDotColor('businessTrip')).toBeUndefined()
     expect(kindDotColor('sick')).toBe('var(--color-kind-health-dot)')
-    expect(kindDotColor('shortTime')).toBe('var(--color-kind-flextime-dot)')
+    expect(kindDotColor('shortTime')).toBe('var(--color-kind-shortTime-dot)')
     expect(offKindTone('holiday')).toBe('holiday')
     expect(offKindTone('vacation')).toBe('vacation')
   })

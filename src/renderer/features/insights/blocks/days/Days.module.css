@@ -1,8 +1,10 @@
 /*
  * "The year in days": squares in the kind colours of the Timesheet
- * (--color-kind-<tone>-mark fill, -dot edge), worked days in the quiet
- * project track, holidays hollow, days without data dashed, days after today
- * only outlined. The legend with the counts stands below.
+ * (--color-kind-<tone>-mark fill, -dot edge). An office day is white with an
+ * edge (as the Timesheet's input cells), a home-office day a breath of green,
+ * a business trip a clear apricot; holidays and weekends the holiday grey;
+ * days without data dashed, days after today only outlined. The legend with
+ * the counts stands below.
  */
 
 .body {
@@ -100,7 +102,22 @@
 }
 
 .worked {
-  background: var(--color-project-track);
+  --w: var(--color-kind-worked-mark);
+  --w-edge: var(--color-kind-worked-edge);
+  background: var(--w);
+  box-shadow: inset 0 0 0 1px var(--w-edge);
+}
+
+/* The place of a worked day (business trip wins over home office). */
+.worked.homeoffice {
+  --w: var(--color-kind-homeoffice-mark);
+  --w-edge: var(--color-kind-homeoffice-dot);
+}
+
+.worked.businessTrip {
+  --w: var(--color-kind-businessTrip-mark);
+  --w-edge: var(--color-kind-businessTrip-dot);
+  color: var(--color-kind-businessTrip-fg);
 }
 
 .vacation {
@@ -109,11 +126,16 @@
   --fg: var(--color-kind-vacation-fg);
 }
 
-.flextime,
-.shortTime {
+.flextime {
   --mark: var(--color-kind-flextime-mark);
   --edge: var(--color-kind-flextime-dot);
   --fg: var(--color-kind-flextime-fg);
+}
+
+.shortTime {
+  --mark: var(--color-kind-shortTime-mark);
+  --edge: var(--color-kind-shortTime-dot);
+  --fg: var(--color-kind-shortTime-fg);
 }
 
 .sick,
@@ -140,9 +162,11 @@
   color: var(--fg);
 }
 
-.holiday {
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+/* Holidays and weekends: the same grey as their Timesheet column. */
+.holiday,
+.free {
+  background: var(--color-holiday-mark);
+  box-shadow: inset 0 0 0 1px var(--color-holiday-border);
 }
 
 .noData {
@@ -151,28 +175,27 @@
   outline-offset: -1px;
 }
 
-.free {
-  background: transparent;
-}
-
 .future {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--color-border);
   color: var(--color-text-subtle);
 }
 
-/* A worked day with part of it away: half the square in that kind's colour. */
+/* A worked day with part of it away: half the square in that kind's colour, half its place's. */
 .part {
-  background: linear-gradient(135deg, var(--part) 0 50%, var(--color-project-track) 50% 100%);
+  background: linear-gradient(135deg, var(--part) 0 50%, var(--w) 50% 100%);
 }
 
 .part-vacation {
   --part: var(--color-kind-vacation-mark);
 }
 
-.part-flextime,
-.part-shortTime {
+.part-flextime {
   --part: var(--color-kind-flextime-mark);
+}
+
+.part-shortTime {
+  --part: var(--color-kind-shortTime-mark);
 }
 
 .part-sick,

@@ -119,15 +119,18 @@ the day's work switches passive travel too) and Insights' business-trip days
   and shows the badge "Training"; a whole day of short-time work shows its name where
   the hours would be (like vacation). The same badges sit in the day panel's
   subtitle.
-- **The colour of a day says which account pays it** (owner's decision 2026-11-26,
-  `docs/DESIGN.md` "Kinds of a day"): Vacation blue (vacation account), Flextime off and
-  Short-time work violet (flextime account), Sick and Doctor's visit rosé (health, no
-  account), "Other absence" neutral grey; the kinds of work (Home office, Business
-  trip, Training) stay quiet grey. One colour per kind
-  everywhere: the badges, the tinted column of a whole day off and its name, the
-  collapsed week's band and "2 days vacation" badge, the selected answer of "What was
-  this day?", the dots of the month panel's Absence breakdown and of the day menu
-  (kinds of work get no dot). The year strip gets no new mark.
+- **One colour per kind** (owner's decisions 2026-11-26 and 2026-11-27,
+  `docs/DESIGN.md` "Kinds of a day"). An absence's colour says which account pays it:
+  Vacation blue (vacation account), Flextime off violet (flextime account), Short-time
+  work olive (its own colour), Sick and Doctor's visit rosé (health, no account), "Other
+  absence" neutral grey. Places of work: Home office a quiet green badge, Business trip
+  (also passive travel) an apricot badge, Training a quiet grey badge; they never tint
+  a column. The same colour as a whole day of that kind in Insights' "The year in
+  days". One colour per kind everywhere: the badges, the tinted column of a whole day
+  off and its name, the collapsed week's band and "2 days vacation" badge, the selected
+  answer of "What was this day?", the dots of the month panel's Absence breakdown and
+  of the day menu (kinds of work - also home office and business trip - get no dot, in
+  the day menu and in the day panel's kind select). The year strip gets no new mark.
 
 ### Which weeks belong to a month
 

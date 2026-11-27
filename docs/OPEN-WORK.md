@@ -435,7 +435,7 @@ the questions for the owner, then plan packages as usual.
   names of existing projects (a name is never overwritten; no receiver filled by name).
   Cause: the owner imported SAP bookings first, then the project list - names never
   arrived. Renderer / shared only (screen-only update).
-- **V1** (sketches, then build after U1): colour convention got mixed up - in 2020
+- **V1** (done 2026-11-27, screen-only; spec `docs/design/colours-round2/SPEC.md`): colour convention got mixed up - in 2020
   Zeitausgleich and Kurzarbeit look the same. Wanted: every kind / label / whole day /
   holiday one distinct, sensible colour, the same on every screen (Timesheet labels =
   whole day; doctor = sick is fine; holidays as in the Timesheet also in Insights), and
