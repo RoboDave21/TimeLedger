@@ -418,6 +418,14 @@ and `private/SAP_gebuchte_Stunden/` (264 files, 60 monthly + 204 weekly). Check 
 - **T2** (done 2026-11-27) Settings > Feiertage: statutory vs "frei laut Firma / Kollektivvertrag"
   visible (switch for 24 / 31 Dec), one sentence why shops can be open, own days.
 
+### 13. Independent AI review (owner asked 2026-11-27)
+
+`docs/REVIEW-PROMPT.md`: setup (throw-away clone without remote, so no `private/`, no
+`.dev-data/`, no push) and the prompt for other AI agents - numbers, imports, design,
+security / privacy, read-only, report in `review/REPORT-*.md` of the clone. When a report
+arrives: read it there, check each finding against the code before trusting it, collect
+the questions for the owner, then plan packages as usual.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
