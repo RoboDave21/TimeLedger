@@ -1,6 +1,6 @@
 /**
  * The Projects screen: keeps the list of things hours are booked to tidy.
- * A list grouped by category (search, Active/Archived/All, sortable), the
+ * A list grouped by category (search, "Which projects" filter, sortable), the
  * project dialog for creating and editing, and the categories dialog.
  * Docs: docs/features/projects.md.
  */
@@ -19,7 +19,7 @@ import { UnnamedSubsLine } from './list/UnnamedSubsLine'
 import { duplicateHints } from './logic/duplicateHints'
 import { buildProjectGroups } from './logic/projectList'
 import { ProjectsTopBar } from './ProjectsTopBar'
-import { setOnlyUnnamed, setQuery, setStatus, useProjectsUi } from './state/projectsUi'
+import { setFilter, setQuery, useProjectsUi } from './state/projectsUi'
 import { useProjectCommands } from './useProjectCommands'
 import styles from './ProjectsView.module.css'
 
@@ -33,10 +33,8 @@ export function ProjectsView() {
   const usage = useProjectUsage()
   const costCenter = useSettings().profile.costCenter
   const query = useProjectsUi((s) => s.query)
-  const status = useProjectsUi((s) => s.status)
+  const filter = useProjectsUi((s) => s.filter)
   const sort = useProjectsUi((s) => s.sort)
-  const onlyUnnamed = useProjectsUi((s) => s.onlyUnnamed)
-  const onlyUnnamedSubs = useProjectsUi((s) => s.onlyUnnamedSubs)
   const commands = useProjectCommands()
   const [form, setForm] = useState<FormState>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
@@ -50,18 +48,8 @@ export function ProjectsView() {
   }, [params])
 
   const groups = useMemo(
-    () =>
-      buildProjectGroups({
-        projects,
-        categories,
-        usage,
-        status,
-        query,
-        sort,
-        onlyUnnamed,
-        onlyUnnamedSubs
-      }),
-    [projects, categories, usage, status, query, sort, onlyUnnamed, onlyUnnamedSubs]
+    () => buildProjectGroups({ projects, categories, usage, filter, query, sort }),
+    [projects, categories, usage, filter, query, sort]
   )
   const hints = useMemo(() => duplicateHints(projects, costCenter), [projects, costCenter])
 
@@ -96,8 +84,7 @@ export function ProjectsView() {
           <Button
             onClick={() => {
               setQuery('')
-              setStatus('all')
-              setOnlyUnnamed(false)
+              setFilter('all')
             }}
           >
             {t('projects.showAll')}

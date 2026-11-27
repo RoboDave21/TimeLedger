@@ -1,6 +1,7 @@
 /**
  * One project in the list: colour dot, name (archived = muted + badge), code, total hours,
- * last used, and quiet row actions (Edit, Archive/Restore, Delete) that show on
+ * last used (a project without a name leaves the name empty - its receiver is in
+ * the Receiver column; screen readers hear "AG... - no name yet"), and quiet row actions (Edit, Archive/Restore, Delete) that show on
  * hover and focus. The row is one keyboard stop (arrow keys move between rows,
  * see ProjectList); the action buttons are reached with the mouse or through
  * the row's context menu (right click, Shift+F10).
@@ -62,12 +63,7 @@ export function ProjectRow({
       <td className={styles.nameCell}>
         <CategoryDot color={color} className={styles.dot} />
         {isUnnamed(project) ? (
-          <span
-            className={cx(styles.name, styles.unnamed)}
-            title={t('ui.projects.unnamedTitle', { code: project.code })}
-          >
-            {project.code}
-          </span>
+          <span className="sr-only">{t('ui.projects.unnamedTitle', { code: project.code })}</span>
         ) : (
           <span className={styles.name}>{project.name}</span>
         )}

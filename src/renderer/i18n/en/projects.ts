@@ -3,10 +3,17 @@ export const projects = {
   search: 'Name or receiver',
   searchLabel: 'Search projects',
   filterLabel: 'Which projects',
-  filter: { active: 'Active', archived: 'Archived', all: 'All' },
+  filter: {
+    active: 'Active',
+    archived: 'Archived',
+    all: 'All',
+    unnamed: 'Without a name',
+    noReceiver: 'Without a receiver',
+    unnamedSubs: 'Sub-positions without a name'
+  },
   unnamed: {
-    countOne: '1 project has no name yet - it shows its receiver.',
-    count: '{count} projects have no name yet - they show their receiver.',
+    countOne: '1 project has no name yet, only a receiver.',
+    count: '{count} projects have no name yet, only a receiver.',
     showOnly: 'Show only these',
     showAll: 'Show all again'
   },

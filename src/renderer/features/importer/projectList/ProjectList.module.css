@@ -80,6 +80,11 @@
   column-gap: var(--space-3);
 }
 
+/* "AF900300 gets the name Shaft construction": three columns at every width. */
+.matchList.namedList {
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+}
+
 /* Each item spreads its parts over the list's columns, so the columns line up. */
 .match,
 .lineItem {

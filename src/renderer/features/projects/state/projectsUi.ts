@@ -1,19 +1,25 @@
 /**
- * View state of the Projects screen (search, filter, sort, collapsed groups,
- * groups that show all their rows).
+ * View state of the Projects screen (search, "Which projects" filter, sort,
+ * collapsed groups, groups that show all their rows).
  * Kept in a small store so it survives switching screens during a session;
  * it is not saved to disk.
  */
 import { create } from 'zustand'
-import { DEFAULT_SORT, type SortState, type StatusFilter } from '../logic/projectList'
+import {
+  DEFAULT_SORT,
+  isSpecialFilter,
+  type ProjectFilter,
+  type SortState,
+  type SpecialFilter,
+  type StatusFilter
+} from '../logic/projectList'
 
 interface ProjectsUiState {
   query: string
-  status: StatusFilter
-  /** Show only projects without a name ("still to be named"). */
-  onlyUnnamed: boolean
-  /** Show only projects with sub-positions without a name (only their number). */
-  onlyUnnamedSubs: boolean
+  /** "Which projects": active / archived / all, or a special view (without a name, ...). */
+  filter: ProjectFilter
+  /** The status view to go back to when a special view is left ("Show all again"). */
+  statusBefore: StatusFilter
   sort: SortState
   /** Category ids of collapsed groups ('' = projects without a known category). */
   collapsed: ReadonlySet<string>
@@ -23,9 +29,8 @@ interface ProjectsUiState {
 
 export const useProjectsUi = create<ProjectsUiState>()(() => ({
   query: '',
-  status: 'active',
-  onlyUnnamed: false,
-  onlyUnnamedSubs: false,
+  filter: 'active',
+  statusBefore: 'active',
   sort: DEFAULT_SORT,
   collapsed: new Set<string>(),
   showAll: new Set<string>()
@@ -36,25 +41,23 @@ export function setQuery(query: string): void {
   useProjectsUi.setState({ query, showAll: new Set<string>() })
 }
 
-export function setStatus(status: StatusFilter): void {
-  useProjectsUi.setState({ status, showAll: new Set<string>() })
-}
-
-/** The two "Show only these" filters exclude each other: switching one on ends the other. */
-export function setOnlyUnnamed(onlyUnnamed: boolean): void {
+/**
+ * Picks a "Which projects" view. Leaving a status view for a special one
+ * remembers it, so "Show all again" returns there.
+ */
+export function setFilter(filter: ProjectFilter): void {
+  const { filter: current, statusBefore } = useProjectsUi.getState()
   useProjectsUi.setState({
-    onlyUnnamed,
-    ...(onlyUnnamed ? { onlyUnnamedSubs: false } : {}),
+    filter,
+    statusBefore: isSpecialFilter(current) ? statusBefore : current,
     showAll: new Set<string>()
   })
 }
 
-export function setOnlyUnnamedSubs(onlyUnnamedSubs: boolean): void {
-  useProjectsUi.setState({
-    onlyUnnamedSubs,
-    ...(onlyUnnamedSubs ? { onlyUnnamed: false } : {}),
-    showAll: new Set<string>()
-  })
+/** The quiet lines' "Show only these" / "Show all again": a special view on or off. */
+export function toggleSpecialFilter(filter: SpecialFilter): void {
+  const { filter: current, statusBefore } = useProjectsUi.getState()
+  setFilter(current === filter ? statusBefore : filter)
 }
 
 export function setSort(sort: SortState): void {

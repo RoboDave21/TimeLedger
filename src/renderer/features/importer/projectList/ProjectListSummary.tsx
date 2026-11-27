@@ -1,20 +1,17 @@
 /**
  * Summary of the project list preview: recognised lines per file, the new
- * projects (with their categories), the projects already there (and the ones
- * found only with or without an "M"), and the lines read despite small typos.
+ * projects (with their categories), the projects without a name that get
+ * one, the projects already there (and the ones found only with or without
+ * an "M"), and the lines read despite small typos.
  */
-import { useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { ListKind, ProjectListPlan } from '@shared/importers'
 import { useT } from '@renderer/i18n'
-import { Button } from '@renderer/ui'
 import { SummaryRow } from '../excel/SummaryRow'
+import { LIST_MAX, More, Toggle } from './ListToggle'
+import { ProjectListNamed } from './ProjectListNamed'
 import { ProjectListNew } from './ProjectListNew'
 import excel from '../excel/Excel.module.css'
 import styles from './ProjectList.module.css'
-
-/** Long lists open with this many lines and "... and n more". */
-const LIST_MAX = 100
 
 interface Props {
   plan: ProjectListPlan
@@ -43,6 +40,7 @@ export function ProjectListSummary({ plan, categoryByKind, fileLabel }: Props) {
           : t('projectList.recognised', { count: plan.recognised })}
       </SummaryRow>
       <ProjectListNew plan={plan} categoryByKind={categoryByKind} />
+      <ProjectListNamed plan={plan} />
       {existing > 0 && (
         <SummaryRow
           label={t('projectList.rows.existing')}
@@ -99,28 +97,4 @@ export function ProjectListSummary({ plan, categoryByKind, fileLabel }: Props) {
       )}
     </dl>
   )
-}
-
-function Toggle({ show, hide, children }: { show: string; hide: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className={excel.disclosure}>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={open ? ChevronDown : ChevronRight}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? hide : show}
-      </Button>
-      {open && children}
-    </div>
-  )
-}
-
-function More({ count }: { count: number }) {
-  const t = useT()
-  if (count <= 0) return null
-  return <p className={styles.muted}>{t('projectList.andMore', { count })}</p>
 }

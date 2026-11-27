@@ -18,6 +18,7 @@ export const projectList = {
   rows: {
     files: 'In the files',
     new: 'New',
+    named: 'Without a name',
     existing: 'Already there',
     tidied: 'Small typos'
   },
@@ -37,6 +38,12 @@ export const projectList = {
   subNo: 'No',
   noSubPositions:
     '{kind} have no sub-positions in Settings > Sub-positions yet: they are created without.',
+  namedValue: '{count} projects without a name get the name from the list',
+  namedValueOne: '1 project without a name gets the name from the list',
+  namedDetail: 'nothing else changes (receiver, category, status, sub-positions)',
+  showNamed: 'Show projects',
+  hideNamed: 'Hide projects',
+  getsName: 'gets the name',
   existingValue: '{count} projects - stay as they are (name, receiver, category)',
   existingValueOne: '1 project - stays as it is (name, receiver, category)',
   viaM: 'of them {count} found with or without an "M" at the start',
@@ -73,17 +80,25 @@ export const projectList = {
   placeFileLine: '{file}, line {line}',
   nothingRecognised:
     'No project line recognised. A line looks like this: AG123456_010_Name or AF123456_Name.',
-  footerNote: 'New projects are created as archived. Projects you already have stay as they are.',
+  footerNote:
+    'New projects are created as archived. Projects you already have stay as they are - only one without a name gets the name from the list.',
   apply: 'Take over {count} projects',
   applyOne: 'Take over 1 project',
   applyNone: 'Nothing to take over',
+  applyNames: 'Take over {count} names',
+  applyNamesOne: 'Take over 1 name',
+  applyPlain: 'Take over',
   answerFirst: 'First choose Yes or No for the sub-positions above.',
   applied: '{count} projects taken over',
   appliedOne: '1 project taken over',
+  namedApplied: '{count} projects got their name',
+  namedAppliedOne: '1 project got its name',
   doneBanner:
     '{count} projects taken over, archived. In Projects, find them with the search or the filter "Archived".',
   doneBannerOne:
     '1 project taken over, archived. In Projects, find it with the search or the filter "Archived".',
+  doneNamed: '{count} projects without a name got their name from the list.',
+  doneNamedOne: '1 project without a name got its name from the list.',
   openProjects: 'Open Projects',
   otherNamesNote: 'Also in the project list as: {names}'
 }

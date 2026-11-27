@@ -22,9 +22,13 @@ export type ProjectListState =
       subPositions: Record<string, boolean>
     }
 
-/** The projects taken over last (for the note; hidden once they are gone again by undo). */
+/**
+ * The projects taken over last and the ones that got their name (for the
+ * note; hidden once undo took them back).
+ */
 export interface ProjectListDone {
   ids: string[]
+  named: string[]
 }
 
 interface ProjectListUiState {

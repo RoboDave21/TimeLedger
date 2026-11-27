@@ -636,3 +636,20 @@ made-up values).
   (its range, week parts and booking record start / end there). Only for a week that
   reaches over the month's first or last day; every other overlap stays refused
   because there it is unclear which file holds which hours.
+
+## 2026-11-27 - Project list: projects without a name get the list's name
+
+The owner imported SAP time statements, then SAP booking lists (they create unknown
+receivers with only their number, `name: ""`), then his project list - and the names
+did not arrive, because every project he already had was "stays exactly as it is".
+Now a matched project whose name is empty gets the list's name (`plan.named`), in the
+same data change as the new projects (one undo step, also when nothing is new).
+Nothing else of it changes: receiver (an "M" too), category, status, colour,
+sub-positions. Other names of the same number go into its notes, as for a new
+project (added below notes it already has). A project with a name is never changed,
+and `applyProjectListPlan` checks the name again on the data it applies to.
+The preview has its own line "120 Projekte ohne Namen bekommen den Namen aus der
+Liste" with the list on request; the button says "n Namen übernehmen" when there are
+only names, just "Übernehmen" when there are new projects and names.
+**Not done, on purpose:** filling a missing receiver from the list by matching names.
+Names are not unique, and a wrong match would book hours to a wrong receiver.

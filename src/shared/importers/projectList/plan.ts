@@ -1,6 +1,8 @@
+import { isUnnamed } from '../../projects'
 import type { Project } from '../../types'
 import type {
   ListDuplicate,
+  ListNamed,
   ListNewProject,
   ListProject,
   ParsedProjectList,
@@ -10,11 +12,15 @@ import type {
 /**
  * What importing the read lists would do, against the user's projects:
  * - a number seen before (in any of the files) creates nothing again; with
- *   another name, that name goes into the first one's notes;
+ *   another name, that name goes into the notes of the project the first
+ *   line creates or names;
  * - a number the user already has (with or without a leading "M", by the
  *   project number for projects with sub-positions) leaves that project
- *   exactly as it is;
+ *   exactly as it is - unless it has no name yet (only its receiver, e.g.
+ *   from the SAP bookings import): then it gets the list's name, nothing else;
  * - every other number becomes a new project.
+ * Never the other way round (a receiver filled in by matching names): names
+ * are not unique, a wrong match would book hours to the wrong receiver.
  * Linear in the number of lines and projects (about 1000 each).
  */
 export function planProjectListImport(
@@ -31,13 +37,14 @@ export function planProjectListImport(
     files: lists.map((l) => ({ file: l.file, recognised: l.projects.length })),
     recognised: 0,
     newProjects: [],
+    named: [],
     existing: [],
     tidied: [],
     skipped: lists.flatMap((l) => l.skipped),
     duplicates: []
   }
-  /** First line per number, and the new project it created (if it did). */
-  const firstByKey = new Map<string, { item: ListProject; created?: ListNewProject }>()
+  /** First line per number, and the project it creates or names (if it does). */
+  const firstByKey = new Map<string, { item: ListProject; target?: NoteTarget }>()
 
   for (const item of lists.flatMap((l) => l.projects)) {
     plan.recognised++
@@ -45,11 +52,21 @@ export function planProjectListImport(
     const key = matchKey(item.code)
     const first = firstByKey.get(key)
     if (first) {
-      plan.duplicates.push(duplicateOf(item, first.item, first.created))
+      plan.duplicates.push(duplicateOf(item, first.item, first.target))
       continue
     }
     const project = byKey.get(key)
-    if (project) {
+    if (project && isUnnamed(project)) {
+      const named: ListNamed = {
+        item,
+        projectId: project.id,
+        projectCode: project.code,
+        viaM: hasM(project.code) !== hasM(item.code),
+        otherNames: []
+      }
+      plan.named.push(named)
+      firstByKey.set(key, { item, target: named })
+    } else if (project) {
       plan.existing.push({
         item,
         projectId: project.id,
@@ -61,25 +78,24 @@ export function planProjectListImport(
     } else {
       const created: ListNewProject = { item, otherNames: [] }
       plan.newProjects.push(created)
-      firstByKey.set(key, { item, created })
+      firstByKey.set(key, { item, target: created })
     }
   }
   return plan
 }
 
-function duplicateOf(
-  item: ListProject,
-  first: ListProject,
-  created?: ListNewProject
-): ListDuplicate {
+/** The project the first line of a number creates or names: other names go into its notes. */
+type NoteTarget = ListNewProject | ListNamed
+
+function duplicateOf(item: ListProject, first: ListProject, target?: NoteTarget): ListDuplicate {
   const sameName = nameKey(item.name) === nameKey(first.name)
-  if (created && !sameName && !created.otherNames.some((n) => nameKey(n) === nameKey(item.name)))
-    created.otherNames.push(item.name)
+  if (target && !sameName && !target.otherNames.some((n) => nameKey(n) === nameKey(item.name)))
+    target.otherNames.push(item.name)
   return {
     item,
     first: { file: first.file, line: first.line, name: first.name },
     sameName,
-    firstExists: !created
+    firstExists: !target
   }
 }
 

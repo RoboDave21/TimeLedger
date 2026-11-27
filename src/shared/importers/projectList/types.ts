@@ -53,14 +53,15 @@ export interface ListPlace {
 
 /**
  * A line whose number appeared before (in this or another file). It creates
- * nothing; with another name, that name goes into the new project's notes.
+ * nothing; with another name, that name goes into the notes of the project
+ * the first line creates or names.
  */
 export interface ListDuplicate {
   item: ListProject
   first: ListPlace
   /** Same name (case, spaces and a trailing "- Kopie" / "- Copy" ignored). */
   sameName: boolean
-  /** The first line matched a project the user already has (which stays as it is). */
+  /** The first line matched a project the user already has with a name (which stays as it is). */
   firstExists: boolean
 }
 
@@ -71,7 +72,21 @@ export interface ListNewProject {
   otherNames: string[]
 }
 
-/** A list line that matched a project the user already has (which stays exactly as it is). */
+/**
+ * A list line that matched a project the user already has without a name
+ * (only its receiver): it gets the list's name, nothing else changes.
+ */
+export interface ListNamed {
+  item: ListProject
+  projectId: string
+  projectCode: string
+  /** Found only with or without a leading "M" ("MAG..." = "AG..."). */
+  viaM: boolean
+  /** Other names the same number has in the list (go into the notes). */
+  otherNames: string[]
+}
+
+/** A list line that matched a project the user already has with a name (which stays exactly as it is). */
 export interface ListExisting {
   item: ListProject
   projectId: string
@@ -87,6 +102,8 @@ export interface ProjectListPlan {
   /** All recognised lines, duplicates included. */
   recognised: number
   newProjects: ListNewProject[]
+  /** Projects the user has without a name: they get the list's name. */
+  named: ListNamed[]
   existing: ListExisting[]
   /** Recognised lines read despite small typos. */
   tidied: ListProject[]

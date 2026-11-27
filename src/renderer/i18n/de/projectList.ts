@@ -20,6 +20,7 @@ export const projectList: Messages['projectList'] = {
   rows: {
     files: 'In den Dateien',
     new: 'Neu',
+    named: 'Ohne Namen',
     existing: 'Schon vorhanden',
     tidied: 'Kleine Schreibfehler'
   },
@@ -40,6 +41,12 @@ export const projectList: Messages['projectList'] = {
   subNo: 'Nein',
   noSubPositions:
     'Für {kind} sind noch keine Unterpositionen eingetragen (Einstellungen > Unterpositionen) - sie werden ohne angelegt.',
+  namedValue: '{count} Projekte ohne Namen bekommen den Namen aus der Liste',
+  namedValueOne: '1 Projekt ohne Namen bekommt den Namen aus der Liste',
+  namedDetail: 'sonst ändert sich nichts (Empfänger, Kategorie, Status, Unterpositionen)',
+  showNamed: 'Projekte zeigen',
+  hideNamed: 'Projekte ausblenden',
+  getsName: 'bekommt den Namen',
   existingValue: '{count} Projekte - bleiben, wie sie sind (Name, Empfänger, Kategorie)',
   existingValueOne: '1 Projekt - bleibt, wie es ist (Name, Empfänger, Kategorie)',
   viaM: 'davon {count} mit oder ohne „M“ am Anfang gefunden',
@@ -78,17 +85,24 @@ export const projectList: Messages['projectList'] = {
   nothingRecognised:
     'Keine Projektzeile erkannt. Eine Zeile sieht so aus: AG123456_010_Name oder AF123456_Name.',
   footerNote:
-    'Neue Projekte werden archiviert angelegt. Projekte, die du schon hast, bleiben, wie sie sind.',
+    'Neue Projekte werden archiviert angelegt. Projekte, die du schon hast, bleiben, wie sie sind - nur eins ohne Namen bekommt den Namen aus der Liste.',
   apply: '{count} Projekte übernehmen',
   applyOne: '1 Projekt übernehmen',
   applyNone: 'Nichts zu übernehmen',
+  applyNames: '{count} Namen übernehmen',
+  applyNamesOne: '1 Namen übernehmen',
+  applyPlain: 'Übernehmen',
   answerFirst: 'Wähle erst oben Ja oder Nein zu den Unterpositionen.',
   applied: '{count} Projekte übernommen',
   appliedOne: '1 Projekt übernommen',
+  namedApplied: '{count} Projekte haben ihren Namen bekommen',
+  namedAppliedOne: '1 Projekt hat seinen Namen bekommen',
   doneBanner:
     '{count} Projekte übernommen, archiviert. In Projekte findest du sie über die Suche oder den Filter „Archiviert“.',
   doneBannerOne:
     '1 Projekt übernommen, archiviert. In Projekte findest du es über die Suche oder den Filter „Archiviert“.',
+  doneNamed: '{count} Projekte ohne Namen haben den Namen aus der Liste bekommen.',
+  doneNamedOne: '1 Projekt ohne Namen hat den Namen aus der Liste bekommen.',
   openProjects: 'Projekte öffnen',
   otherNamesNote: 'In der Projektliste auch als: {names}'
 }

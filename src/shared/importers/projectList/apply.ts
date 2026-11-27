@@ -1,5 +1,5 @@
 import { CATEGORY_IDS, defaultCategories } from '../../defaults'
-import { kindForReceiver, withDefaultSubPositions } from '../../projects'
+import { isUnnamed, kindForReceiver, withDefaultSubPositions } from '../../projects'
 import type { AppData, Category, Project, ProjectsDoc } from '../../types'
 import type { ListKind, ProjectListPlan } from './types'
 import { matchKey } from './plan'
@@ -9,7 +9,9 @@ import { matchKey } from './plan'
  * once they get hours), in the category chosen per kind; the ones whose
  * receiver belongs to a list of Settings > Sub-positions get that list's
  * sub-positions when the user answered "Yes" for it (`subPositionAnswers`).
- * Existing projects are not touched.
+ * Existing projects without a name get the list's name (other names of the
+ * number into their notes) and nothing else; a project with a name is never
+ * touched.
  */
 
 export interface ProjectListApplyOptions {
@@ -50,8 +52,9 @@ export function projectsFromPlan(
 }
 
 /**
- * The data with the plan's new projects added (one change, so one undo
- * step). A built-in category chosen for them that was deleted is created
+ * The data with the plan's new projects added and the planned names given
+ * (one change, so one undo step - also when there are only names). A
+ * built-in category chosen for the new ones that was deleted is created
  * again.
  */
 export function applyProjectListPlan(
@@ -60,9 +63,21 @@ export function applyProjectListPlan(
   options: ProjectListApplyOptions
 ): AppData {
   const created = projectsFromPlan(data, plan, options)
-  if (created.length === 0) return data
+  const names = new Map(plan.named.map((n) => [n.projectId, n]))
+  if (created.length === 0 && names.size === 0) return data
+  const kept = data.projects.projects.map((p) => {
+    const n = names.get(p.id)
+    // Checked again on the data it is applied to: a name is never overwritten.
+    if (!n || !isUnnamed(p)) return p
+    const project: Project = { ...p, name: n.item.name }
+    if (n.otherNames.length > 0)
+      project.notes = [p.notes?.trim(), options.otherNamesNote(n.otherNames)]
+        .filter(Boolean)
+        .join('\n')
+    return project
+  })
   const categories = withCategories(data.projects.categories, created)
-  return { ...data, projects: { categories, projects: [...data.projects.projects, ...created] } }
+  return { ...data, projects: { categories, projects: [...kept, ...created] } }
 }
 
 function withCategories(categories: Category[], created: Project[]): Category[] {

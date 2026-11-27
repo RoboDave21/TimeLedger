@@ -430,7 +430,7 @@ the questions for the owner, then plan packages as usual.
 
 ### 14. Change round 2026-11-27 c - project names, colours
 
-- **U1** (in progress): Projects screen shows an empty name cell for projects without
+- **U1** (done 2026-11-27, screen-only): Projects screen shows an empty name cell for projects without
   a name; filter "Ohne Namen" / "Ohne Empfänger"; the project list import fills EMPTY
   names of existing projects (a name is never overwritten; no receiver filled by name).
   Cause: the owner imported SAP bookings first, then the project list - names never

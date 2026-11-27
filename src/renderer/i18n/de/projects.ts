@@ -5,10 +5,17 @@ export const projects: Messages['projects'] = {
   search: 'Name, Empfänger',
   searchLabel: 'Projekte suchen',
   filterLabel: 'Welche Projekte',
-  filter: { active: 'Aktiv', archived: 'Archiviert', all: 'Alle' },
+  filter: {
+    active: 'Aktiv',
+    archived: 'Archiviert',
+    all: 'Alle',
+    unnamed: 'Ohne Namen',
+    noReceiver: 'Ohne Empfänger',
+    unnamedSubs: 'Unterpositionen ohne Namen'
+  },
   unnamed: {
-    countOne: '1 Projekt hat noch keinen Namen - es zeigt seinen Empfänger.',
-    count: '{count} Projekte haben noch keinen Namen - sie zeigen ihren Empfänger.',
+    countOne: '1 Projekt hat noch keinen Namen, nur einen Empfänger.',
+    count: '{count} Projekte haben noch keinen Namen, nur einen Empfänger.',
     showOnly: 'Nur diese zeigen',
     showAll: 'Wieder alle zeigen'
   },

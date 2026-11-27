@@ -1,8 +1,8 @@
 /**
  * What the project list buttons do: choose or drop files (several at once), add
  * more files to the preview, read
- * pasted text instead, take the new projects over (one undo step, confirmed
- * by a toast with "Undo"), cancel. Doc: docs/features/project-list-import.md.
+ * pasted text instead, take the new projects and the names of projects
+ * without one over (one undo step, confirmed by a toast with "Undo"), cancel. Doc: docs/features/project-list-import.md.
  */
 import { parseProjectList, type ListKind, type ParsedProjectList } from '@shared/importers'
 import {
@@ -79,27 +79,39 @@ export function useProjectListCommands(): ProjectListCommands {
     },
 
     apply: (lists, categoryByKind, subPositionAnswers) => {
-      let ids: string[]
+      let result: { created: string[]; named: string[] }
       try {
-        ids = importProjectLists(lists, categoryByKind, subPositionAnswers, (names) =>
+        result = importProjectLists(lists, categoryByKind, subPositionAnswers, (names) =>
           t('projectList.otherNamesNote', { names: names.join('; ') })
         )
       } catch (err) {
         toast.error(errorMessage(err))
         return
       }
-      if (ids.length === 0) {
+      const { created, named } = result
+      if (created.length === 0 && named.length === 0) {
         toast.info(t('projectList.applyNone'))
         return
       }
       setProjectList({ status: 'idle' })
-      setProjectListDone({ ids })
-      const count = ids.length
-      toast.success(
-        count === 1 ? t('projectList.appliedOne') : t('projectList.applied', { count }),
-        // The note hides by itself after undo (the projects are gone).
-        { action: { label: t('importer.undo'), onClick: () => void undo() } }
-      )
+      setProjectListDone({ ids: created, named })
+      const parts: string[] = []
+      if (created.length > 0)
+        parts.push(
+          created.length === 1
+            ? t('projectList.appliedOne')
+            : t('projectList.applied', { count: created.length })
+        )
+      if (named.length > 0)
+        parts.push(
+          named.length === 1
+            ? t('projectList.namedAppliedOne')
+            : t('projectList.namedApplied', { count: named.length })
+        )
+      // The note hides by itself after undo (the projects are gone / unnamed again).
+      toast.success(parts.join(' · '), {
+        action: { label: t('importer.undo'), onClick: () => void undo() }
+      })
     },
 
     cancel: () => setProjectList({ status: 'idle' })

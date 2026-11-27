@@ -8,8 +8,15 @@ archive, restore and delete projects, and manage categories. Code:
 
 - **Top bar:** a search field (matches name and receiver; every typed word must appear,
   any order - the same rule as the project picker; Escape clears it), the filter
-  **Active / Archived / All** (default Active), **Categories** and the primary
-  **New project**. Below 1280 px window width the search gets shorter and Categories
+  **Which projects** ("Welche Projekte", a drop-down `ui/Select`): **Active /
+  Archived / All** (default Active), then below a thin line the special views
+  **Without a name** ("Ohne Namen": only a receiver), **Without a receiver** ("Ohne
+  Empfänger": only a name) and **Sub-positions without a name** ("Unterpositionen
+  ohne Namen"). The special views show active and archived projects alike (most
+  projects of a project list import are archived; what is missing is the same
+  either way). One value, one filter (`filter` in `state/projectsUi.ts`,
+  `matchesFilter` in `logic/projectList.ts`); the search narrows any of them.
+  **Categories** and the primary **New project**. Below 1280 px window width the search gets shorter and Categories
   shows only its icon (name in the tooltip). When the top bar still has too little
   room next to the status chips (a small window, e.g. 1024 px), New project shows only
   its "+" icon too (name in the tooltip) - measured on the top-bar slot
@@ -69,7 +76,7 @@ archive, restore and delete projects, and manage categories. Code:
   (`GROUP_ROW_LIMIT`, `shownRows` in `logic/projectList.ts`, `list/MoreRowsRow.tsx`).
 - **Empty state** (no projects at all): one sentence, **New project** and **Go to
   Import** (opens Import > Project list). When the search or filter hides everything: "No matching projects" with
-  **Show all projects** (clears the search, filter All).
+  **Show all projects** (clears the search, filter All - also from a special view).
 - **Pinning is not shown anywhere** (the owner asked for fewer concepts). The data field
   `Project.pinned` stays; the project dialog no longer offers it and the only picker
   (timesheet "Add project") already hides the Pinned group.
@@ -82,29 +89,38 @@ project needs a name **or** a receiver (`Project.code`), not both
 (`addProject` / `updateProject` refuse only when both are empty; the dialog's name
 hint: "Darf leer bleiben, wenn der Empfänger angegeben ist").
 
-- A project without a name **shows its receiver where the name would be**, muted,
-  so it is visibly "still to be named" (tooltip "AG100940.001 - noch ohne Namen"):
-  `ProjectLabel`, the project picker, the Projects list (the Receiver column repeats
-  it), the Timesheet's rows (the receiver is not repeated) and month panel,
-  Insights (charts, table, side panel, CSV), the SAP Booking screen (line name =
-  receiver), toasts and dialogs. One rule for all: `projectName` / `isUnnamed` in
-  `@shared/projects` (`names.ts`).
+- **The Projects list leaves the name cell empty** (only the colour dot): the
+  receiver is in the Receiver column, and an empty name is exactly what is still
+  to do. Screen readers hear "AG100940.001 - noch ohne Namen" in that cell
+  (`list/ProjectRow.tsx`). Before, the cell showed the receiver muted - the owner
+  read that as "the import wrote the number into the name".
+- **Every other screen shows its receiver where the name would be**, muted, so it
+  is visibly "still to be named" (tooltip "AG100940.001 - noch ohne Namen") - a row
+  there needs some label: `ProjectLabel`, the project picker, the Timesheet's rows
+  (the receiver is not repeated) and month panel, Insights (charts, table, side
+  panel, CSV), the SAP Booking screen (line name = receiver), toasts and dialogs.
+  One rule for all: `projectName` / `isUnnamed` in `@shared/projects` (`names.ts`).
 - **Sorting and search** use that shown name, so such projects sort by their receiver
   among the others; the search finds them by receiver as before.
 - **Booking text:** a category that appends the project name to the SAP text appends
   nothing for a project without a name (there is none).
 - **Duplicate hints:** projects without a name never count as "same name".
 - **The Projects list** shows a quiet line above the list when there are such
-  projects: "4 Projekte haben noch keinen Namen - sie zeigen ihren Empfänger." with
-  **Nur diese zeigen** / **Wieder alle zeigen** (a filter kept while the app runs,
-  `onlyUnnamed` in `state/projectsUi.ts`; `list/UnnamedLine.tsx`). Naming one is the
-  usual edit in the project dialog.
+  projects: "4 Projekte haben noch keinen Namen, nur einen Empfänger." with
+  **Nur diese zeigen** / **Wieder alle zeigen** (`list/UnnamedLine.tsx`). The button
+  only sets the filter "Which projects" to **Ohne Namen** - or back to the status
+  view chosen before (Active / Archived / All; `toggleSpecialFilter`). Naming one
+  is the usual edit in the project dialog; the project list import names them too
+  (`project-list-import.md`).
+- **The other way round:** the filter **Ohne Empfänger** shows projects with only
+  a name (they also carry the amber "no receiver" mark). The project list import
+  never fills a receiver by matching names - names are not unique.
 - Data: `name: ""` - older data always has a name and loads unchanged; nothing is
   converted.
 - **Sub-positions without a name:** a second quiet line "3 Projekte haben
   Unterpositionen ohne Namen." with **Nur diese zeigen** / **Wieder alle zeigen**
-  (`list/UnnamedSubsLine.tsx`, `onlyUnnamedSubs`; the two filters exclude each
-  other). It shows those projects; their sub-position rows are always visible under
+  (`list/UnnamedSubsLine.tsx`; sets the filter to **Unterpositionen ohne Namen**,
+  so it and "Ohne Namen" exclude each other). It shows those projects; their sub-position rows are always visible under
   them, the unnamed ones fainter. Same rule as the name repair in Settings
   (`hasUnnamedSubPositions`); naming one is the usual edit in the project dialog or
   "Take over ..." in Settings > Sub-positions.
@@ -231,10 +247,10 @@ button); **Done** closes. Per category, in category order:
 | `list/ListHeader.tsx`, `list/GroupHeader.tsx`, `list/ProjectRow.tsx`, `list/ProjectMarks.tsx` | Column headings (sorting), group headings, one row, the warning / duplicate marks |
 | `list/CodeText.tsx`                                                                           | The receiver in a row; tooltip with the full text when it is cut                  |
 | `categories/CategoriesDialog.tsx` (+ `.module.css`), `categories/CategoryItem.tsx`            | The categories dialog (colour button: `ColourPicker` in `@renderer/common`)       |
-| `state/projectsUi.ts`                                                                         | Session state: search, filter, sort, collapsed groups                             |
-| `logic/projectList.ts` (+ test)                                                               | Filter, sort, group, visible row order                                            |
+| `state/projectsUi.ts`                                                                         | Session state: search, filter (and the status view before a special one), sort, collapsed groups |
+| `logic/projectList.ts` (+ test)                                                               | Filter (status and special views), sort, group, visible row order                 |
 | `logic/duplicateHints.ts` (+ test)                                                            | Same receiver / same name hints                                                   |
 | `list/SubPositionRows.tsx` (+ `.module.css`)                                                  | The sub-position rows under a project (and "Without sub-position")                |
-| `list/UnnamedLine.tsx`                                                                        | "N projects have no name yet" with "Show only these"                              |
+| `list/UnnamedLine.tsx`, `list/UnnamedSubsLine.tsx`                                            | "N projects have no name yet" / "... sub-positions without a name" with "Show only these" (sets the filter) |
 
 Texts: `i18n/en/projects.ts`, `i18n/de/projects.ts`.

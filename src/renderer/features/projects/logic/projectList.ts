@@ -1,15 +1,29 @@
 /**
- * The project list of the Projects screen as pure functions: filter by status
- * and search text (optionally only projects without a name, or only those
- * with sub-positions without a name), sort (name,
- * hours or last used; a project without a name sorts by its receiver) and
- * group by category in category order. Components only render the result.
+ * The project list of the Projects screen as pure functions: filter ("Which
+ * projects": active / archived / all, or one of the special views - without
+ * a name, without a receiver, with sub-positions without a name) and search
+ * text, sort (name, hours or last used; a project without a name sorts by its
+ * receiver) and group by category in category order. Components only render
+ * the result.
  */
 import { fullReceiver, hasUnnamedSubPositions, isUnnamed, projectName } from '@shared/projects'
 import type { ProjectUsage } from '@shared/stats'
 import type { Category, Hc, IsoDate, Project } from '@shared/types'
 
 export type StatusFilter = 'active' | 'archived' | 'all'
+/**
+ * The special views of "Which projects": projects that still lack something.
+ * They show active and archived projects alike (a project list import makes
+ * most projects archived; what is missing is the same either way).
+ */
+export type SpecialFilter = 'unnamed' | 'noReceiver' | 'unnamedSubs'
+export type ProjectFilter = StatusFilter | SpecialFilter
+
+export const SPECIAL_FILTERS: readonly SpecialFilter[] = ['unnamed', 'noReceiver', 'unnamedSubs']
+
+export function isSpecialFilter(filter: ProjectFilter): filter is SpecialFilter {
+  return (SPECIAL_FILTERS as readonly string[]).includes(filter)
+}
 export type SortKey = 'name' | 'hours' | 'lastUsed'
 export type SortDir = 'asc' | 'desc'
 
@@ -45,8 +59,20 @@ export function matchesSearch(project: Project, query: string): boolean {
   return words.every((w) => haystack.includes(w))
 }
 
-export function matchesStatus(project: Project, filter: StatusFilter): boolean {
-  return filter === 'all' || project.status === filter
+/** True when the project belongs to the chosen "Which projects" view. */
+export function matchesFilter(project: Project, filter: ProjectFilter): boolean {
+  switch (filter) {
+    case 'all':
+      return true
+    case 'unnamed':
+      return isUnnamed(project)
+    case 'noReceiver':
+      return project.code.trim() === ''
+    case 'unnamedSubs':
+      return hasUnnamedSubPositions(project)
+    default:
+      return project.status === filter
+  }
 }
 
 /**
@@ -80,13 +106,9 @@ export interface ProjectListInput {
   /** Categories in display order. */
   categories: Category[]
   usage: Map<string, ProjectUsage>
-  status: StatusFilter
+  filter: ProjectFilter
   query: string
   sort: SortState
-  /** Only projects without a name. */
-  onlyUnnamed?: boolean
-  /** Only projects with sub-positions without a name (`hasUnnamedSubPositions`). */
-  onlyUnnamedSubs?: boolean
 }
 
 /** Filtered, sorted projects grouped by category (empty groups left out). */
@@ -94,9 +116,7 @@ export function buildProjectGroups(input: ProjectListInput): ProjectGroup[] {
   const known = new Set(input.categories.map((c) => c.id))
   const byCategory = new Map<string | null, ProjectRow[]>()
   for (const project of input.projects) {
-    if (!matchesStatus(project, input.status) || !matchesSearch(project, input.query)) continue
-    if (input.onlyUnnamed && !isUnnamed(project)) continue
-    if (input.onlyUnnamedSubs && !hasUnnamedSubPositions(project)) continue
+    if (!matchesFilter(project, input.filter) || !matchesSearch(project, input.query)) continue
     const u = input.usage.get(project.id)
     const row: ProjectRow = { project, totalHc: u?.totalHc ?? 0, lastUsed: u?.lastDate ?? null }
     const key = known.has(project.categoryId) ? project.categoryId : null

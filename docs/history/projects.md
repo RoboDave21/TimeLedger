@@ -2,6 +2,28 @@
 
 Why the Projects screen is built the way it is. Newest entries at the top.
 
+## 2026-11-27 - Empty name cell; "Which projects" holds the special views
+
+After a project list import the owner saw the receivers (muted) in the Name column of
+projects without a name and thought the import had written the PSP numbers into the
+names. So the Projects list now leaves the name cell empty for them - the receiver
+is in its own column, and the empty cell is exactly what is still to do (screen
+readers still hear "AG... - noch ohne Namen"). The other screens keep the muted
+receiver: a Timesheet row, a picker entry or a chart bar needs some label.
+
+He also wanted to filter both ways: projects with only a receiver and projects with
+only a name. Instead of a third and fourth switch next to "Nur diese zeigen", the
+filter "Welche Projekte" became one drop-down (`ui/Select`) with one value: Aktiv /
+Archiviert / Alle, then Ohne Namen / Ohne Empfänger / Unterpositionen ohne Namen. A
+segmented control with six options does not fit the top bar at 1024 px (see the
+2026-11-25 entry); a drop-down does. The quiet lines stay as hints; their buttons
+only set or clear that value ("Wieder alle zeigen" goes back to the status view
+chosen before, `statusBefore`). The special views include archived projects: most
+projects come from a project list import as archived, and a missing name or receiver
+matters the same either way - with "active only" the owner would have seen almost
+nothing. Considered: combining a status with a special view (two controls) - more
+to understand for no case the owner has.
+
 ## 2026-11-25 - A project needs a name or a receiver, not both
 
 The SAP bookings of old years bring ~150 receivers TimeLedger does not know; the

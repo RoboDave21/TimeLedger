@@ -38,7 +38,7 @@ const base: ProjectListInput = {
     ['z', 1200, '2026-09-01'],
     ['b', 100, '2026-11-01']
   ]),
-  status: 'active',
+  filter: 'active',
   query: '',
   sort: DEFAULT_SORT
 }
@@ -56,13 +56,13 @@ describe('buildProjectGroups', () => {
   })
 
   it('filters by status', () => {
-    expect(ids({ ...base, status: 'archived' })).toEqual([['o']])
-    expect(ids({ ...base, status: 'all' })).toEqual([['b'], ['a', 'o', 'z'], ['x']])
+    expect(ids({ ...base, filter: 'archived' })).toEqual([['o']])
+    expect(ids({ ...base, filter: 'all' })).toEqual([['b'], ['a', 'o', 'z'], ['x']])
   })
 
   it('sorts by hours or last used, never used last', () => {
     expect(ids({ ...base, sort: { key: 'hours', dir: 'desc' } })[1]).toEqual(['z', 'a'])
-    expect(ids({ ...base, status: 'all', sort: { key: 'lastUsed', dir: 'desc' } })[1]).toEqual([
+    expect(ids({ ...base, filter: 'all', sort: { key: 'lastUsed', dir: 'desc' } })[1]).toEqual([
       'a',
       'z',
       'o'
@@ -102,7 +102,7 @@ describe('helpers', () => {
     const many = Array.from({ length: GROUP_ROW_LIMIT + 5 }, (_, i) =>
       testProject(`p${String(i).padStart(3, '0')}`, { name: `P${i}`, categoryId: C.offer })
     )
-    const [group] = buildProjectGroups({ ...base, projects: many, status: 'all' })
+    const [group] = buildProjectGroups({ ...base, projects: many, filter: 'all' })
     expect(shownRows(group!, new Set())).toHaveLength(GROUP_ROW_LIMIT)
     expect(shownRows(group!, new Set([C.offer]))).toHaveLength(GROUP_ROW_LIMIT + 5)
     expect(visibleRowIds([group!], new Set())).toHaveLength(GROUP_ROW_LIMIT)
@@ -119,8 +119,31 @@ describe('projects without a name', () => {
     expect(matchesSearch(bare, '100940')).toBe(true)
   })
 
-  it('can be shown alone', () => {
-    expect(ids({ ...input, onlyUnnamed: true })).toEqual([['n']])
+  it('can be shown alone, archived ones too', () => {
+    const archivedBare = testProject('m', {
+      name: '',
+      code: 'AG100941.001',
+      categoryId: C.offer,
+      status: 'archived'
+    })
+    const both = { ...input, projects: [...input.projects, archivedBare] }
+    expect(ids({ ...both, filter: 'unnamed' })).toEqual([['n', 'm']])
+    expect(ids({ ...both, filter: 'unnamed', query: '941' })).toEqual([['m']])
+  })
+})
+
+describe('projects without a receiver', () => {
+  it('can be shown alone, archived ones too', () => {
+    const lost = testProject('q', {
+      name: 'Quiet',
+      code: ' ',
+      categoryId: C.offer,
+      status: 'archived'
+    })
+    // zulu has no receiver; alpha, beta, old and orphan have one.
+    expect(ids({ ...base, projects: [...base.projects, lost], filter: 'noReceiver' })).toEqual([
+      ['q', 'z']
+    ])
   })
 })
 
@@ -139,6 +162,6 @@ describe('projects with sub-positions without a name', () => {
   const input = { ...base, projects: [...base.projects, numbered, named] }
 
   it('can be shown alone', () => {
-    expect(ids({ ...input, onlyUnnamedSubs: true })).toEqual([['s1']])
+    expect(ids({ ...input, filter: 'unnamedSubs' })).toEqual([['s1']])
   })
 })

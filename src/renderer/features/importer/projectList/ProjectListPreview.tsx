@@ -1,8 +1,8 @@
 /**
  * Preview of the read project lists: the files (with several, each can be
- * removed; more can be added), a summary (recognised / new /
+ * removed; more can be added), a summary (recognised / new / get a name /
  * already there / small typos), the lines to look at, and one button that
- * takes the new projects over. Planned on the current projects, exactly like
+ * takes the new projects and the names over. Planned on the current projects, exactly like
  * the take-over does (@shared/importers).
  */
 import { useMemo } from 'react'
@@ -53,6 +53,19 @@ export function ProjectListPreview({ lists, categories, subPositions }: Props) {
 
   const fileLabel = (file: string) => file || t('projectList.pasted')
   const count = plan.newProjects.length
+  const named = plan.named.length
+  const applyLabel =
+    count > 0 && named > 0
+      ? t('projectList.applyPlain')
+      : count > 0
+        ? count === 1
+          ? t('projectList.applyOne')
+          : t('projectList.apply', { count })
+        : named > 0
+          ? named === 1
+            ? t('projectList.applyNamesOne')
+            : t('projectList.applyNames', { count: named })
+          : t('projectList.applyNone')
 
   return (
     <section className={excel.flow} aria-labelledby="project-list-preview-title">
@@ -93,14 +106,10 @@ export function ProjectListPreview({ lists, categories, subPositions }: Props) {
         </span>
         <Button
           variant="primary"
-          disabled={count === 0 || !answered}
+          disabled={count + named === 0 || !answered}
           onClick={() => commands.apply(lists, categoryByKind, subPositions)}
         >
-          {count === 0
-            ? t('projectList.applyNone')
-            : count === 1
-              ? t('projectList.applyOne')
-              : t('projectList.apply', { count })}
+          {applyLabel}
         </Button>
       </div>
     </section>
