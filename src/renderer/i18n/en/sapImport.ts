@@ -106,6 +106,8 @@ export const sapImport = {
     wholeDays: 'Whole days: {list}',
     wholeDay: '{kind} {count}',
     holidays: 'Public holidays as SAP has them.',
+    holidaysRemoved:
+      "Not a day off as per SAP: {dates} - SAP shows a working day there, so the day leaves that year's list of public holidays. Statutory public holidays always stay.",
     holidaysChanged: 'Public holidays as SAP has them: {added} added, {removed} removed.',
     flextime: 'Flextime',
     flexStart: "Starts on {date} with SAP's balance {hours} h (until now {oldDate}, {oldHours} h).",
@@ -138,6 +140,8 @@ export const sapImport = {
       '{count} vacation years with data in TimeLedger stay as they are; their month ends differ from SAP.',
     protectedYearsOne:
       '1 vacation year with data in TimeLedger stays as it is; its month ends differ from SAP.',
+    lateReprint:
+      'The reprints of {date} show no remaining vacation for {years} - SAP does not reprint old vacation balances. The values come from the prints made back then, where there are any.',
     skipped: 'Skipped',
     provisional: '{count} provisional days (still planned in SAP, not final)',
     provisionalOne: '1 provisional day (still planned in SAP, not final)',
@@ -181,7 +185,8 @@ export const sapImport = {
     junction: 'Matched to the previous start value',
     vacationExtra: 'as per SAP',
     holiday: 'Public holiday as per SAP',
-    holidayLabel: 'Public holiday as per SAP ({label})'
+    holidayLabel: 'Public holiday as per SAP ({label})',
+    sapLabel: 'SAP: {label}'
   },
 
   /** Check: several files dropped there. */

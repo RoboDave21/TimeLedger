@@ -60,7 +60,8 @@ export function sapImportTexts(lang: Language): SapImportTexts {
       // "BetrMA nicht anwesend" -> "Betr": SAP's own short name of the day.
       const label = sapLabel.replace(/MA nicht anwesend$/i, '').trim()
       return label ? t('sapImport.notes.holidayLabel', { label }) : t('sapImport.notes.holiday')
-    }
+    },
+    sapLabelNote: (label) => t('sapImport.notes.sapLabel', { label })
   }
 }
 

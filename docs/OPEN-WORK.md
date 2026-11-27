@@ -410,7 +410,7 @@ and `private/SAP_gebuchte_Stunden/` (264 files, 60 monthly + 204 weekly). Check 
   2019, Landespatron not statutory, 8 Dec shops may open (trade exception only);
   24 / 31 Dec are normal working days by law, free by KV / company - his SAP credits
   both. The built-in list already adds 24 / 31 Dec as company days by default.
-- **T1** imports: recognise SAP's short holiday names and any no-stamp day on a listed
+- **T1** (done 2026-11-27; checked again on the real files: all short holiday names recognised, vacation chain from the old prints complete; main changed -> installer) imports: recognise SAP's short holiday names and any no-stamp day on a listed
   holiday as holiday; never remove statutory holidays; vacation balance from the print
   that has it (a late reprint's 0,00 = unknown); "Seminar/Kurs" = training, the other
   labels otherPaid with SAP's label as the day's note; a week file and a month file

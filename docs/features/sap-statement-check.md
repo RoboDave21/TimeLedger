@@ -134,6 +134,12 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   work, below), anything else "other" with its label shown. A weekend line without
   stampings (`30  Sa   0,00 0,00 0,00   FREI`, also "So FREI" / "FREI") is a free day,
   not an absence (no `wholeDay`).
+- **Holiday printed with its short name** (newer prints, also reprints of old
+  years): only the short name in the "Text" column, without "MA nicht anwesend", and
+  SAP credits the target (`01  Neuj   8,50 8,50 0,00`; 0 / 0 on a weekend). Known:
+  "Neuj", "Hl.3", "Ostm", "Oste" (Easter Sunday), "Maif", "Himm", "Pfin", "Fron",
+  "M.Hi", "Nat.", "Alle", "Ma.E", "1.We", "2.We", "Hlga" (24 Dec), "Silv" (31 Dec) -
+  whole-day kind `holiday` (`dayLabels.ts` `isHolidayShortName`).
 - **Holiday or short-time work (Kurzarbeit, 2020):** both are "... MA nicht
   anwesend". A holiday starts with its abbreviation glued on (`Nat.MA`, `NeujMA`,
   `HimmMA`, `MaifMA`, `FronMA`, `PfinMA`) and SAP credits the target; a short-time
@@ -179,7 +185,8 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   that week (Monday to Sunday of its last day) without a day line are added first;
   the check therefore runs after the whole statement is read (`weekSums.ts`).
 - **Summenübersicht:** `GLZ-Saldo Vorperiode`, `GLZ-Saldo akt. Periode`,
-  `Resturlaub` (assumed to be hours).
+  `Resturlaub` (assumed to be hours). A late reprint's "Resturlaub 0,00" is read as
+  unknown (below, "Late reprints").
 - **Zeitumbuchungen:** two dates, a code, a text, an amount ("10,00-"). The transfer
   belongs to its first date. `KUA` / "Kurzarbeit" is a status (above), not a transfer.
 - **Zeitlohnarten:** code, text, date, hours; `0KZV` (or a text with "Kernzeit") is
@@ -192,6 +199,38 @@ What the parser reads (`src/shared/importers/sapStatement/`):
   dates cannot be read (`unreadablePeriod`: that period's pages are left out instead of
   running into the period before), a figure of "Summenübersicht" the check uses without
   a readable value (`unreadableFigure`), day lines before any period (`noPeriod`).
+
+## Late reprints
+
+SAP reprints old months (yearly reprints of old years): days and flextime balances
+come out right, but the remaining vacation is printed as "Resturlaub 0,00". A print
+made **more than 6 months after the end of the period's last month**
+(`LATE_REPRINT_MONTHS`, `sapStatement/reprints.ts`) with "Resturlaub 0,00" therefore
+counts as **unknown** (`vacationRemainingHc: null`, `vacationNotReprinted: true`). A
+normal print comes days after the month end, a corrected one within weeks, the yearly
+reprints years later - six months keeps them apart with room on both sides. A real
+0,00 in a print of back then stays 0. So:
+
+- the check (this screen) shows "not in the file" for such a period and offers no
+  "Übertrag anpassen";
+- where several prints of a month are collected (import of old years,
+  `analyze:sap`), the later print is kept for the days, and a balance it lacks or
+  shows as 0,00 while the other print has a value comes from the other print
+  (`withBalancesOfOtherPrints`; the vacation's print date as `vacationPrinted`);
+- SAP's stored monthly balances (`sapBalances.json`) merge the same way, and a late
+  reprint's 0,00 stored before 2026-11-27 is read as unknown when loading
+  (`cleanSapBalances`) - so Prüfen › Gleitzeit und Urlaub and the vacation chain skip
+  it instead of comparing with 0.
+
+## Whole-day labels the app knows by name
+
+Days without stampings SAP credits with the target, besides vacation & co.:
+"Präsenz-/Z" (Präsenz-/Zivildienst, military / civil service), "Absond. Co"
+(Absonderung Corona, quarantine), "Sonst. KV-" (sonstige KV-Freistellung), "Corona ohn"
+(cut, the rest unknown) are whole-day kind "other" as before; `sapLabelName`
+(`dayLabels.ts`) gives the full words of the known cut forms (unknown ones keep SAP's
+text). "Seminar/Ku" (Seminar/Kurs) is a whole day of training (below). The import of
+old years keeps the label as the day's note (`sap-old-years-import.md`).
 
 ## Comparison rules
 
@@ -256,8 +295,15 @@ Per day (`compareDay.ts`), with a tolerance of 0,01 h:
   `Seminar/Ku` ("other" with `labelKinds: ['training']`), credited with its target.
   TimeLedger's whole day of training credits the same (its target as worked), so the
   day agrees; an empty TimeLedger day gets "take absence" -> training.
+- **Holiday in the app's calendar:** a SAP day without stampings on a date that is a
+  public holiday in TimeLedger's list, with an unknown label, a holiday name or no
+  label, and SAP crediting its target (or nothing on a day without target), counts
+  as that holiday (`withCalendarHoliday`) - never as "other" or a difference. A
+  recognised label (training, the known whole-day labels above), vacation, sick,
+  flextime off or a day SAP debits stays what it is.
 - **Kind of day:** a public holiday on one side only (SAP with a target and no
-  holiday label counts as "no holiday"); a whole-day vacation / sick / flextime day
+  holiday label counts as "no holiday"; a holiday SAP shows on a day without target -
+  Easter Sunday, a holiday on a weekend - changes nothing and is no difference); a whole-day vacation / sick / flextime day
   on one side but not the other. An unknown SAP label is not compared (but see
   "Abwesenheit aus SAP übernehmen" below: on an empty TimeLedger day it can still
   be taken over).
@@ -379,7 +425,7 @@ file, so it takes no drop.
 | What | Files |
 | ---- | ----- |
 | Result types | `src/shared/types/sapStatement.ts` |
-| Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods, provisional section), `dayBuild.ts` (one day from its lines: stampings, figures, whole day, labels), `periodBuild.ts` (new period, totals, lists, day number -> date), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions, old / new layout), `sections.ts` (titles, period, print date, totals, transfers, KUA status, wage types), `tokens.ts` (numbers, dates, labels, holiday vs short-time work), `decode.ts`, `errors.ts`; tests `parse.test.ts` with `statementFixture.ts`, `parseOld.test.ts` with `oldStatementFixture.ts` (old layout 2019, short-time work 2020) |
+| Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods, provisional section), `dayBuild.ts` (one day from its lines: stampings, figures, whole day, labels), `dayLabels.ts` (short holiday names, known whole-day labels in full words, a day on a calendar holiday), `reprints.ts` (late reprints: remaining vacation unknown, balances from another print of the month), `periodBuild.ts` (new period, totals, lists, day number -> date, end of reading), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions, old / new layout), `sections.ts` (titles, period, print date, totals, transfers, KUA status, wage types), `tokens.ts` (numbers, dates, labels, holiday vs short-time work), `decode.ts`, `errors.ts`; tests `parse.test.ts` with `statementFixture.ts`, `parseOld.test.ts` with `oldStatementFixture.ts` (old layout 2019, short-time work 2020), `reprints.test.ts` with `reprintFixture.ts` (a late reprint of January 2019 with short holiday names and whole-day labels; the prints of back then in the old layout) |
 | Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger, `frameCutReason`), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `absenceFix.ts` ("take absence"), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts` (vacation / sick stampings), `travelStampings.test.ts` (business trip / passive travel stampings, frame cut, whole day of training), `absenceFix.test.ts` (with `compareTestData.ts`, the app data matching the fixture); `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
 | Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`, `readSapStatementFile`), dropped files `src/main/ipc/dropHandlers.ts` |
 | Drag and drop | `src/renderer/ui/FileDrop/` (drop area, drag state, window guard), rules `src/shared/util/fileDrop.ts` + `src/shared/importers/droppedFiles.ts`, preload `openDropped...` |

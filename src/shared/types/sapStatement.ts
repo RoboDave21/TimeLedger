@@ -103,6 +103,17 @@ export interface StatementPeriod {
   layout?: 'old' | 'new'
   /** "gedruckt am" of the period's first page (to pick the later print of a month). */
   printed?: IsoDate
+  /**
+   * A late reprint (printed more than 6 months after the month) showed
+   * "Resturlaub 0,00": SAP does not reprint old vacation balances, so
+   * `vacationRemainingHc` is null (unknown). See `sapStatement/reprints.ts`.
+   */
+  vacationNotReprinted?: true
+  /**
+   * Set when several prints of the month are collected and the remaining
+   * vacation comes from another print than `printed` (its print date).
+   */
+  vacationPrinted?: IsoDate
   /** Start of short-time work ("KUA Kurzarbeit" in "Zeitumbuchungen" - a status, not a transfer). */
   shortTimeSince?: IsoDate
   /** "KUA STD." of the totals. */

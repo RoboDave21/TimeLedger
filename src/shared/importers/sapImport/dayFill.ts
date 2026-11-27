@@ -8,6 +8,7 @@ import {
 } from '../../rules/creditReason'
 import type { AbsenceType, DayEntry, Hc, StatementDay } from '../../types'
 import { SAP_ABSENCE_TYPE } from '../sapStatement/absenceFix'
+import { sapLabelName } from '../sapStatement/dayLabels'
 import { stampingIntervals } from '../sapStatement/dayFix'
 import { dayFrameCut, frameCutReason } from '../sapStatement/frameCut'
 import type { DayOutcome, RuleDifference } from './types'
@@ -20,7 +21,8 @@ import type { DayOutcome, RuleDifference } from './types'
  *   'sapStatement', SAP's core-time violation when that is the reason);
  * - a whole-day label -> the absence "Take absence from SAP" would store
  *   (vacation, sick, flextime off, short-time work; training or an unknown
- *   label only when SAP credits exactly the day's target);
+ *   label only when SAP credits exactly the day's target - an "other paid
+ *   absence" keeps SAP's label in full words for the day's note);
  * - a public holiday or a free day -> nothing (holidays go to the list).
  */
 
@@ -89,7 +91,11 @@ export function fillDay(
   const type = wholeDayType(sap)
   if (type) {
     const entry: DayEntry = { date, intervals: [], allocations: [], absence: { type } }
-    return { outcome: { kind: 'absence', date, entry, type }, rule: null }
+    const label = type === 'otherPaid' && sap.dayLabel ? sapLabelName(sap.dayLabel) : ''
+    return {
+      outcome: { kind: 'absence', date, entry, type, ...(label ? { sapLabel: label } : {}) },
+      rule: null
+    }
   }
   if (sap.wholeDay === 'holiday') return { outcome: { kind: 'free', date }, rule: null }
   if (sap.wholeDay === 'other')

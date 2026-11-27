@@ -46,8 +46,12 @@ export interface RuleDifference {
 export type DayOutcome =
   /** Empty in TimeLedger: clock times from SAP's stampings (maybe with SAP's value). */
   | { kind: 'times'; date: IsoDate; entry: DayEntry; labels: StatementLabelKind[] }
-  /** Empty in TimeLedger: a whole-day absence (or a whole day of training). */
-  | { kind: 'absence'; date: IsoDate; entry: DayEntry; type: AbsenceType }
+  /**
+   * Empty in TimeLedger: a whole-day absence (or a whole day of training). An
+   * "other paid absence" names SAP's label in full words ("Präsenz-/Zivildienst"),
+   * stored as the day's note `SapImportTexts.sapLabelNote`.
+   */
+  | { kind: 'absence'; date: IsoDate; entry: DayEntry; type: AbsenceType; sapLabel?: string }
   /** Nothing to write: a free weekend day or a public holiday. */
   | { kind: 'free'; date: IsoDate }
   /**
@@ -64,7 +68,11 @@ export interface HolidayChange {
   newYear: boolean
   /** SAP shows a public holiday the list does not have (with SAP's day label). */
   add: { date: IsoDate; label: string }[]
-  /** The list has a holiday on a day SAP shows as a normal working day. */
+  /**
+   * The list has a holiday on a day SAP shows as a normal working day (a
+   * target, no holiday): only company days (24 / 31 Dec) or holidays the user
+   * added - a statutory Austrian holiday is never removed.
+   */
   remove: IsoDate[]
 }
 
@@ -183,4 +191,6 @@ export interface SapImportTexts {
   vacationExtraNote: (startYear: number) => string
   /** Name of a public holiday SAP has and the list does not. */
   holidayName: (date: IsoDate, sapLabel: string) => string
+  /** Note of a whole day of "other paid absence" with SAP's label ("SAP: Präsenz-/Zivildienst"). */
+  sapLabelNote: (label: string) => string
 }

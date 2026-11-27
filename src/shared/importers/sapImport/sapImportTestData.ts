@@ -25,8 +25,8 @@ import { labelKindOf, stampingKind } from '../sapStatement/tokens'
  *     11.04. core-time violation 0,25 h, 22.04. Easter Monday;
  *   2019-05 missing;
  *   2019-06 / 07 / 08: payout of 10 h without transfer at the end of June and
- *     July, none in August; 21.06. a company holiday SAP has, 15.08. worked
- *     (SAP: no holiday); 15.07. a transfer of +2,00 h;
+ *     July, none in August; 21.06. a company holiday SAP has, 14.08. worked;
+ *     15.07. a transfer of +2,00 h;
  *   2019-09 vacation year: SAP grants 192,50 h + 12,00 h extra; the payout is
  *     printed (30.09. -10,00);
  *   2019-10, then nothing until 2020-09: TimeLedger's own period (flextime
@@ -142,7 +142,7 @@ const JULY = period(
 )
 const AUGUST = period(
   '2019-08',
-  [normal('2019-08-15'), whole('2019-08-16', 'vacation', 'Urlaub', [450, 450, 0])],
+  [normal('2019-08-14'), whole('2019-08-16', 'vacation', 'Urlaub', [450, 450, 0])],
   [1075, 1075, 15100]
 )
 const SEPTEMBER = period(

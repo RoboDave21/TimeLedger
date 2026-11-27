@@ -41,7 +41,8 @@ function kinds(lang: Language, p: SapImportPreview): OtherSection {
         count: p.totals.absenceDays[k] ?? 0
       })
     )
-  const { added, removed } = p.holidays
+  const { added, removed, removedDates } = p.holidays
+  const f = formatFor(lang)
   return {
     key: 'kinds',
     main: [t('sapImport.other.kindsTimes'), ...labels].join(' · '),
@@ -49,7 +50,14 @@ function kinds(lang: Language, p: SapImportPreview): OtherSection {
       ...(whole.length > 0 ? [t('sapImport.other.wholeDays', { list: whole.join(' · ') })] : []),
       added + removed > 0
         ? t('sapImport.other.holidaysChanged', { added, removed })
-        : t('sapImport.other.holidays')
+        : t('sapImport.other.holidays'),
+      ...(removedDates.length > 0
+        ? [
+            t('sapImport.other.holidaysRemoved', {
+              dates: removedDates.map((d) => f.dayMonthYear(d)).join(', ')
+            })
+          ]
+        : [])
     ]
   }
 }

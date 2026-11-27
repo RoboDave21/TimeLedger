@@ -21,8 +21,11 @@ import { writeSapStatement } from './statementWriter'
  * September), one month without payout, a missing month, a reset to 40 h, a
  * month printed twice (the later print counts), a month only printed early
  * (its last days planned), long evenings SAP credited past 19:00, short-time
- * work, and one September where SAP granted 12 h of vacation beyond the
- * entitlement. Fictitious data only (Jane Doe, 1234).
+ * work, one September where SAP granted 12 h of vacation beyond the
+ * entitlement, and a late reprint of the first three months (printed today,
+ * as SAP reprints old years): holidays with only their short name ("Nat.",
+ * "Alle", "1.We") and "Resturlaub 0,00" - the import takes the remaining
+ * vacation from the prints made back then. Fictitious data only (Jane Doe, 1234).
  */
 
 const SEED = 0x5a9_2017
@@ -36,7 +39,22 @@ const SPECIAL = {
   vacationExtra: 11,
   missing: 16,
   resetAfter: 17,
-  onlyEarlyPrint: 20
+  onlyEarlyPrint: 20,
+  /** The first months are reprinted late too. */
+  reprinted: 3
+}
+
+/** Short holiday names SAP prints in newer prints (without "MA nicht anwesend"). */
+const SHORT_NAMES: Record<string, string> = {
+  '01-01': 'Neuj',
+  '01-06': 'Hl.3',
+  '10-26': 'Nat.',
+  '11-01': 'Alle',
+  '12-08': 'Ma.E',
+  '12-24': 'Hlga',
+  '12-25': '1.We',
+  '12-26': '2.We',
+  '12-31': 'Silv'
 }
 
 const transfer = (date: IsoDate, hc: Hc) => ({
@@ -49,9 +67,9 @@ const transfer = (date: IsoDate, hc: Hc) => ({
 
 const dots = (d: IsoDate): string => `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(0, 4)}`
 
-function statementText(period: StatementPeriod): string {
+function statementText(period: StatementPeriod, ...more: StatementPeriod[]): string {
   return writeSapStatement(
-    { periods: [period], warnings: [] },
+    { periods: [period, ...more], warnings: [] },
     {
       printed: dots(period.printed!),
       name: 'Doe Jane',
@@ -67,6 +85,14 @@ function earlyPrint(period: StatementPeriod, day: number): StatementPeriod {
   const days = period.days.map((d) => (d.date > printed ? { ...d, provisional: true as const } : d))
   const finalFlex = days.filter((d) => !d.provisional).reduce((s, d) => s + (d.flexHc ?? 0), 0)
   return { ...period, days, printed, transfers: [], flexEndHc: period.flexStartHc! + finalFlex }
+}
+
+/** A late reprint of the month: short holiday names, and no remaining vacation (0,00). */
+function lateReprint(period: StatementPeriod, printed: IsoDate): StatementPeriod {
+  const days = period.days.map((d) =>
+    d.wholeDay === 'holiday' ? { ...d, dayLabel: SHORT_NAMES[d.date.slice(5)] ?? d.dayLabel } : d
+  )
+  return { ...period, days, printed, vacationRemainingHc: 0 }
 }
 
 export function demoSapHistoryFiles(today: IsoDate): SapStatementFile[] {
@@ -91,6 +117,7 @@ export function demoSapHistoryFiles(today: IsoDate): SapStatementFile[] {
   const late = new Set(generated.lateDays)
 
   const texts: { fileName: string; text: string }[] = []
+  const reprints: StatementPeriod[] = []
   let flexStart: Hc = 1240
   let vacation: Hc = 10050
   for (let i = 0, from = first; from <= last; i++, from = addMonths(from, 1)) {
@@ -140,7 +167,14 @@ export function demoSapHistoryFiles(today: IsoDate): SapStatementFile[] {
         texts.push({ fileName: `${name}_vorab.txt`, text: statementText(earlyPrint(period, 15)) })
       texts.push({ fileName: `${name}.txt`, text: statementText(period) })
     }
+    if (i < SPECIAL.reprinted) reprints.push(lateReprint(period, today))
     flexStart = i === SPECIAL.resetAfter ? 4000 : printed ? flexEnd : flexEnd - payout
   }
+  const [firstReprint, ...moreReprints] = reprints
+  if (firstReprint)
+    texts.push({
+      fileName: `Zeitnachweisliste_${first.slice(0, 4)}_Nachdruck.txt`,
+      text: statementText(firstReprint, ...moreReprints)
+    })
   return texts.map((f) => ({ fileName: f.fileName, statement: parseSapStatement(f.text) }))
 }

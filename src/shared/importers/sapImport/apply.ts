@@ -1,6 +1,6 @@
 import type { Adjustment, AppData, DayEntry, Settings } from '../../types'
 import { newId } from '../../util/id'
-import { filledEntries, hasAnyData } from './days'
+import { hasAnyData } from './days'
 import { applyHolidayChanges } from './holidays'
 import { mergeSapBalances } from './sapBalances'
 import type { SapImportPlan, SapImportTexts } from './types'
@@ -67,13 +67,22 @@ function withSettings(settings: Settings, plan: SapImportPlan): Settings {
   return next
 }
 
+/** The filled days; a whole day of "other paid absence" keeps SAP's label as its note. */
+function notedEntries(days: SapImportPlan['days'], texts: SapImportTexts): DayEntry[] {
+  return days.flatMap((d) => {
+    if (d.kind === 'absence' && d.sapLabel)
+      return [{ ...d.entry, note: texts.sapLabelNote(d.sapLabel) }]
+    return d.kind === 'times' || d.kind === 'absence' ? [d.entry] : []
+  })
+}
+
 export function applySapImport(
   data: AppData,
   plan: SapImportPlan,
   texts: SapImportTexts,
   makeId: (prefix: string) => string = newId
 ): AppData {
-  let next = withEntries(data, filledEntries(plan.days))
+  let next = withEntries(data, notedEntries(plan.days, texts))
   const holidays = applyHolidayChanges(next.holidays, plan.holidays, texts)
   const settings = withSettings(next.settings, plan)
   const flexAdds: Adjustment[] = (plan.flextime?.corrections ?? []).map((c) => ({

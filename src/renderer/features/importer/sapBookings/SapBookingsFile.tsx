@@ -21,6 +21,7 @@ import { SapBookingsRemove } from './SapBookingsRemove'
 import { SapBookingsTable } from './SapBookingsTable'
 import { SapBookingsUnknown } from './SapBookingsUnknown'
 import { useMonthSplitText } from './useMonthSplit'
+import { useEdgeText } from './useEdgeText'
 import excel from '../excel/Excel.module.css'
 import styles from './SapBookings.module.css'
 
@@ -41,6 +42,7 @@ export function SapBookingsFile({ file, inputs, showMode, nested, removable, fil
   const t = useT()
   const fmt = useFormat()
   const monthSplitText = useMonthSplitText()
+  const edgeText = useEdgeText()
   const own = useAppStore((s) => s.data.settings.profile.personnelNo.replace(/^0+(?=\d)/, ''))
   const members = file.sources.map((s) => inputs[s.index])
   const several = members.length > 1
@@ -99,6 +101,7 @@ export function SapBookingsFile({ file, inputs, showMode, nested, removable, fil
           input={members[0]}
           overlapsWith={file.overlapsWith}
           monthSplit={monthSplitText(file)}
+          edgeLines={edgeText(file)}
           fileLabel={fileLabel}
         />
         {file.unknown.length > 0 && (

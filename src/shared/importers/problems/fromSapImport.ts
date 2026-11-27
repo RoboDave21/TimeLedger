@@ -9,7 +9,8 @@ import type { ImportProblem } from './types'
  * files that are no statements, the parser's warnings (a warned day is
  * skipped by the import, so it says "day skipped"), planned ("vorläufige")
  * days as one entry per period, days with an unknown label or without one,
- * and a period printed in two files (the earlier print is not used).
+ * and a period printed in two files (the earlier print is not used - only
+ * its remaining vacation when the later one is a late reprint without it).
  * Days already in TimeLedger are compared, not skipped: no entry.
  */
 export function sapImportProblems(
@@ -73,17 +74,25 @@ export function sapImportProblems(
 
   // collectStatements numbers the files from 1 in file-name order.
   const byName = [...files].map((f) => f.fileName).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+  const periodOf = (file: string, from: IsoDate, to: IsoDate) =>
+    files
+      .find((f) => f.fileName === file)
+      ?.statement.periods.find((p) => p.from === from && p.to === to)
   for (const d of plan.duplicates) {
     const kept = byName[d.kept - 1] ?? ''
+    const keptPeriod = source.periods.find((p) => p.from === d.from && p.to === d.to)
     for (const index of d.files) {
       if (index === d.kept) continue
+      const file = byName[index - 1] ?? ''
+      const printed = periodOf(file, d.from, d.to)?.printed
+      const vacationOnly = printed !== undefined && keptPeriod?.vacationPrinted === printed
       out.push({
-        file: byName[index - 1] ?? '',
+        file,
         date: d.from,
         dateTo: d.to,
         reason: 'periodInOtherFile',
         params: { other: kept },
-        consequence: 'periodNotUsed'
+        consequence: vacationOnly ? 'onlyVacationUsed' : 'periodNotUsed'
       })
     }
   }

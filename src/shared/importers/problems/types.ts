@@ -82,6 +82,8 @@ export type ImportProblemConsequence =
   | 'valueMissing'
   | 'fileSkipped'
   | 'periodNotUsed'
+  /** A month in two prints: only this print's remaining vacation is used (the later reprint shows none). */
+  | 'onlyVacationUsed'
   | 'cellSkipped'
   | 'markerIgnored'
   | 'hoursSkipped'

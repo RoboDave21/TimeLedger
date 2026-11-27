@@ -64,6 +64,16 @@ export function vacation(lang: Language, p: SapImportPreview): OtherSection {
     )
   if (v.protectedWithDifferences > 0)
     details.push(counted(lang, 'sapImport.other.protectedYears', v.protectedWithDifferences))
+  for (const r of v.lateReprints)
+    details.push(
+      t('sapImport.other.lateReprint', {
+        date: f.dayMonthYear(r.printed),
+        years:
+          r.fromYear === r.toYear
+            ? String(r.fromYear)
+            : f.range(String(r.fromYear), String(r.toYear))
+      })
+    )
   return { key: 'vacation', main: main || details.shift()!, details }
 }
 

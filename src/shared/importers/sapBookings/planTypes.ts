@@ -5,6 +5,7 @@
  */
 import type { WeekSegment } from '../../calendar/monthSegments'
 import type { DateRange, Hc } from '../../types'
+import type { SapEdgeWeek } from './edges'
 import type {
   SapExistingMode,
   SapExistingRow,
@@ -35,7 +36,10 @@ export interface SapFilePlan {
   sources: SapFileSource[]
   period: SapPeriod | null
   mode: SapExistingMode
-  /** The days the period covers (a month, or Monday..Sunday of the week). */
+  /**
+   * The days the period covers (a month, or Monday..Sunday of the week). A
+   * month without the days a week of this import keeps (`edgeWeeks`).
+   */
   range: DateRange | null
   /** The week parts the hours go to (as in the Timesheet), in order. */
   segments: WeekSegment[]
@@ -70,6 +74,11 @@ export interface SapFilePlan {
   correctionLines: number
   /** Another period of this import covering some of the same days (its first file). */
   overlapsWith?: string
+  /**
+   * A month: weeks of this import reaching over its first or last day keep
+   * those days; `range` and `segments` are the rest of the month.
+   */
+  edgeWeeks?: SapEdgeWeek[]
 }
 
 export interface SapBookingsPlan {

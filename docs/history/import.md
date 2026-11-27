@@ -594,3 +594,45 @@ Unterpositionen bekommen: ...?" with nothing preselected, and "Übernehmen" wait
 the answer - the owner's AG projects have none and he must decide for each list. The
 SAP bookings import gives a new project only the endings it booked (named from the
 list). See `docs/history/projects.md`.
+
+## 2026-11-27 - Newer SAP prints: short-name holidays, late reprints, labels, edge weeks
+
+Found in the owner's real SAP files (read-only by the planning chat; described here with
+made-up values).
+
+- **Holidays with only their short name** ("Neuj", "Hl.3", ... without "MA nicht
+  anwesend", SAP credits the target) are holidays now. Before, such a day was "other",
+  the import filled it as "Sonstige Abwesenheit" and removed New Year's Day from the
+  list. Also: a day without stampings on a holiday of the calendar being compared, with
+  an unknown label or none, that SAP credits, is that holiday. Checked against the
+  figures (SAP credits the target, or nothing on a day without target) so an unexcused
+  day SAP debits is never hidden as a holiday.
+- **Statutory holidays are never removed** by the import. A worked statutory holiday in
+  SAP is rare and more likely an odd print than a change of the law; the company days
+  24 / 31 Dec are the ones that really vary per year (removed when SAP shows a working
+  day there - stampings or vacation with a target - and the preview says why). The
+  brief said "with stampings"; vacation on 24 Dec equally means it was a working day
+  that year, and keeping the holiday would put vacation on a holiday.
+- **A holiday on a day without target** (Easter Sunday, a weekend) is neither added to
+  the list nor a difference in Prüfen: it changes nothing.
+- **Late reprints' "Resturlaub 0,00" = unknown.** Threshold: printed more than 6 months
+  after the end of the period's last month. Normal prints come days after the month
+  end, a corrected print within weeks; the yearly reprints years later. Decided in the
+  parser (one place for Prüfen, the import and `analyze:sap`) and again when loading
+  `sapBalances.json` (values stored before). Considered: only fixing it in the import -
+  rejected, Prüfen would then still offer "Übertrag anpassen" towards 0.
+- **Several prints of a month:** the later one is kept for the days (as before), but a
+  balance it lacks or shows as 0,00 while another print has a value comes from that
+  print (as the brief asked, for every balance; the analysis showed reprinted flextime
+  balances continue correctly, so this only ever fills gaps). The stored month keeps
+  the later print date and names the vacation's print in `vacationPrinted`, so the
+  load-time rule never turns a real 0 of back then into unknown.
+- **Whole-day labels** SAP credits ("Präsenz-/Z", "Absond. Co", "Sonst. KV-", "Corona
+  ohn") stay "other paid absence" but keep SAP's label as the day's note ("SAP:
+  Präsenz-/Zivildienst"; known cut forms in full words, unknown ones as printed). No
+  new absence types: they are credited like any paid absence, and the note is enough
+  to see what the day was. "Corona ohn" is not expanded - its full wording is unknown.
+- **SAP bookings: a week at a month's edge** keeps its days, the month covers the rest
+  (its range, week parts and booking record start / end there). Only for a week that
+  reaches over the month's first or last day; every other overlap stays refused
+  because there it is unclear which file holds which hours.

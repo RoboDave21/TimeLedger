@@ -2,14 +2,13 @@ import { bookedIndex, bookedOnDate } from '../../booking/booked'
 import { createCorrectionRecord, type BookingDifference } from '../../booking/correction'
 import { takeBackRecords } from '../../booking/takeBack'
 import { bookingLine } from '../../booking/line'
-import { periodLabel } from '../../booking/period'
+import { periodLabel, type BookingPeriod } from '../../booking/period'
 import { eachDay } from '../../calendar/dates'
 import { resolveTarget, splitTargetKey, targetKey } from '../../projects/targets'
 import type { Allocation, AppData, BookedItem, BookingRecord, DayEntry, IsoDate } from '../../types'
 import { newId } from '../../util/id'
 import { applyProjectChanges } from './applyProjects'
 import { documentNosText } from './groups'
-import { bookingPeriodOf } from './period'
 import type { SapBookingsPlan, SapFilePlan } from './types'
 
 /**
@@ -131,7 +130,15 @@ function takeBackBooked(data: AppData, file: SapFilePlan, nowIso: string): Booki
   }
   for (const date of eachDay(file.range!)) collect(date, 'day')
   for (const segment of file.segments) collect(segment.range.from, 'week')
-  return createCorrectionRecord(data, bookingPeriodOf(file.period!), differences, nowIso)
+  return createCorrectionRecord(data, filePeriod(file), differences, nowIso)
+}
+
+/**
+ * The booking period of a file: its kind with the days it covers (a month
+ * without the edge days a week of the same import keeps, `edgeWeeks`).
+ */
+function filePeriod(file: SapFilePlan): BookingPeriod {
+  return { kind: file.period!.kind, range: file.range! }
 }
 
 /** The booking record of a file's SAP hours: one line per target, items per week part. */
@@ -141,7 +148,7 @@ function bookedRecord(
   items: BookedItem[],
   nowIso: string
 ): BookingRecord {
-  const period = bookingPeriodOf(file.period!)
+  const period = filePeriod(file)
   const label = periodLabel(period, data.settings.booking.periodLanguage)
   const projects = new Map(data.projects.projects.map((p) => [p.id, p]))
   const categories = new Map(data.projects.categories.map((c) => [c.id, c]))

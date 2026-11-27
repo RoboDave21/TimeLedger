@@ -86,7 +86,9 @@ numbered in file-name order ("File 3").
    "own chain off" names a month whose days and transfers do not add up to its end
    balance. Only months with a transfer, a gap or a step are listed.
 6. **Remaining vacation** at each month end (SAP's `Resturlaub`) and the rises (new
-   entitlement) with their month.
+   entitlement) with their month. A late reprint's "Resturlaub 0,00" is unknown (no
+   value), and a month in several prints takes it from the print that has one
+   (`sap-statement-check.md`, "Late reprints").
 7. **Short-time work**: the "KUA Kurzarbeit" start, short-time days and "KUA STD."
    per month; per year the days with a business-trip / passive-travel / training
    label and the short-time days.

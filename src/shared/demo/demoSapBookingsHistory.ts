@@ -15,8 +15,10 @@ import { createRng, type Rng } from './rng'
  *   whose name says another week than its booking texts;
  * - receivers the demo knows (sub-positions, an offer, a development
  *   project, meetings on the cost center) and some it does not know;
- * - a month file after the weeks, and two recent weeks the demo has worked
- *   hours for (spread by them, hours already entered).
+ * - a month file after the weeks with a week file at its edge (the switch
+ *   from weekly to monthly booking: the week keeps its days in the month), and
+ *   two recent weeks the demo has worked hours for (spread by them, hours
+ *   already entered).
  * All numbers are made up.
  */
 
@@ -94,6 +96,11 @@ export function demoSapBookingsHistoryFiles(today: IsoDate): DemoFile[] {
     fileName: `SAP_gebuchte_Stunden_${december.slice(0, 7)}_${documentNo}.txt`,
     text: sapBookingsText(weekRows(rng, monthText, 0.5).map((r) => ({ ...r, text: monthText })))
   })
+  // The week reaching into December (or, when 1 Dec is a Monday, out of it at its end).
+  const edge = isoWeekOf(december)
+  const edgeWeek =
+    mondayOfIsoWeek(edge.year, edge.week) < december ? edge : isoWeekOf(toIsoDate(year, 12, 31))
+  files.push(weekFile(rng, edgeWeek.year, edgeWeek.week))
   // Two recent weeks the demo has worked hours for (less than worked: "ok").
   for (const back of [11, 10]) {
     const { year: y, week } = isoWeekOf(addDays(today, -7 * back))

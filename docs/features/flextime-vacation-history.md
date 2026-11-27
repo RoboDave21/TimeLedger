@@ -96,6 +96,8 @@ up, so every month end equals what Settings and the top-bar chips show for that 
   new happened; the sentence names the first of them. All months that differ get the
   warning tint and the square in the chart.
 - **Vacation** (`vacationChain.ts`): the vacation years SAP has a "Resturlaub" in
+  (a late reprint's "Resturlaub 0,00" is stored or loaded as unknown, so it is no
+  value here - `sap-statement-check.md`, "Late reprints")
   (a month belongs to the vacation year its last day lies in). Each year is compared
   at the end of its last month SAP has - the year's end for a complete year, the
   latest statement for the running one. Rest = `vacationRemainingAt(compareDate)`

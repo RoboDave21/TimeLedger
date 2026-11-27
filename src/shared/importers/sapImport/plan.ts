@@ -3,7 +3,7 @@ import { withEntries } from './apply'
 import { filledEntries, planDays } from './days'
 import { protectedFromOf } from './flexRows'
 import { planFlextime } from './flextime'
-import { applyHolidayChanges, planHolidays } from './holidays'
+import { applyHolidayChanges, planHolidays, withCalendarHolidays } from './holidays'
 import { buildPreview } from './preview'
 import { balancesOfPeriods } from './sapBalances'
 import { importSource } from './source'
@@ -23,7 +23,7 @@ export function planSapImport(
   files: readonly SapStatementFile[],
   today: IsoDate
 ): SapImportPlan {
-  const source = importSource(files)
+  const source = withCalendarHolidays(importSource(files), data.holidays)
   const protectedFrom = protectedFromOf(data)
   const holidays = planHolidays(data, source, protectedFrom)
   const withHolidays: AppData = {

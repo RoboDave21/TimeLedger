@@ -9,7 +9,8 @@ import { existingData, importFiles, TODAY } from './sapImportTestData'
 const texts: SapImportTexts = {
   flexNote: (c: FlexCorrectionPlan) => c.reason,
   vacationExtraNote: () => 'laut SAP',
-  holidayName: (_date, label) => `SAP: ${label}`
+  holidayName: (_date, label) => `SAP: ${label}`,
+  sapLabelNote: (label) => `SAP: ${label}`
 }
 
 const before = existingData()

@@ -65,6 +65,7 @@ export const importProblems: Messages['importProblems'] = {
     valueMissing: 'Der Wert fehlt im Vergleich.',
     fileSkipped: 'Datei bleibt weg.',
     periodNotUsed: 'Dieser Druck wird nicht verwendet.',
+    onlyVacationUsed: 'Nur sein Resturlaub wird verwendet – der Nachdruck zeigt keinen.',
     cellSkipped: 'Zelle nicht übernommen.',
     markerIgnored: 'Tag ohne das Kennzeichen gelesen.',
     hoursSkipped: 'Diese Stunden werden nicht übernommen.',

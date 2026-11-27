@@ -46,7 +46,7 @@ describe('preview of the import of old SAP statements', () => {
       junction: 1
     })
     expect(preview).toMatchObject({ payoutAmounts: [1000, 1500], payoutSkips: 2, junctionHc: 100 })
-    expect(preview.holidays).toEqual({ added: 1, removed: 1, yearsWritten: 1 })
+    expect(preview.holidays).toEqual({ added: 1, removed: 0, removedDates: [], yearsWritten: 1 })
     expect(preview.vacation).toMatchObject({
       yearsSet: 2,
       extraCount: 1,

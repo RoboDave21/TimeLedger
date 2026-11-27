@@ -18,6 +18,12 @@ export interface SapMonthBalance {
   vacationRemainingHc: Hc | null
   /** "gedruckt am" of the print the values come from (a later print wins). */
   printed: IsoDate | null
+  /**
+   * Only when the remaining vacation comes from another (older) print than
+   * `printed`: a late reprint shows no remaining vacation, so it is taken from
+   * the print of back then (`sapStatement/reprints.ts`).
+   */
+  vacationPrinted?: IsoDate
 }
 
 /** Stored as sapBalances.json, keyed by month ("2019-03"). `{}` when nothing was imported. */

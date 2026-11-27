@@ -38,6 +38,10 @@ export const sapBookings = {
     'This week spans two months: the hours are split between its two parts by your worked hours.',
   monthSplit: '{week} → {parts}',
   monthSplitPart: '{month} {hours}',
+  edgeStart: '{month} starts here on {date} - {days} belong to {week}',
+  edgeStartOne: '{month} starts here on {date} - {days} belongs to {week}',
+  edgeEnd: '{month} ends here on {date} - {days} belong to {week}',
+  edgeEndOne: '{month} ends here on {date} - {days} belongs to {week}',
   overlaps:
     'This period covers some of the same days as {file}. Choose another period for one of the two files.',
   unknownChoiceLabel: 'What happens with {receiver}',

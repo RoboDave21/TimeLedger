@@ -7,6 +7,7 @@ import type {
   StatementLabelKind,
   StatementWholeDay
 } from '../../types'
+import { isHolidayShortName } from './dayLabels'
 
 /**
  * Small readers for the pieces of the SAP time statement: numbers ("0,33-"),
@@ -144,6 +145,8 @@ export function wholeDayKind(label: string, figures?: WholeDayFigures): Statemen
   const text = label.trim()
   if (text === '' || WEEKDAY_LABELS.test(text) || FREE_DAY.test(text)) return null
   if (isNotPresentLabel(text)) return notPresentKind(text, figures)
+  // Newer prints: the holiday's short name alone ("Neuj", "Hl.3"); SAP credits the target.
+  if (isHolidayShortName(text)) return 'holiday'
   if (/^urlaub/i.test(text)) return 'vacation'
   if (/^krank/i.test(text)) return 'sick'
   if (/^zeitausgl|^gleitz|^glz\b/i.test(text)) return 'flextime'

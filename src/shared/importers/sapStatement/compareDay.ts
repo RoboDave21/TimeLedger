@@ -5,6 +5,7 @@ import type { DayEntry, Hc, IsoDate, StatementDay, TimeInterval } from '../../ty
 import type { DayCheck, DayDiff, DayKindName, Span } from './checkTypes'
 import { compareStampings } from './compareStampings'
 import { ABSENCES, chooseFix } from './dayFix'
+import { withCalendarHoliday } from './dayLabels'
 import { dayFrameCut, frameCutReason } from './frameCut'
 
 /**
@@ -48,7 +49,11 @@ function appKindOf(entry: DayEntry | undefined): DayKindName {
   return (entry?.intervals.length ?? 0) > 0 ? 'work' : 'none'
 }
 
-/** A public holiday on one side only (SAP with a target and no holiday label = no holiday). */
+/**
+ * A public holiday on one side only (SAP with a target and no holiday label =
+ * no holiday). A holiday SAP shows on a day without target (Easter Sunday, a
+ * holiday on a weekend) changes nothing, so it is no difference.
+ */
 function holidayDiff(
   sap: StatementDay,
   sapKind: DayKindName,
@@ -56,7 +61,7 @@ function holidayDiff(
   day: DayComputed
 ): DayDiff | null {
   const appHoliday = day.holiday !== undefined
-  if (sapKind === 'holiday' && !appHoliday)
+  if (sapKind === 'holiday' && !appHoliday && (sap.targetHc ?? 0) > 0)
     return {
       kind: 'dayKind',
       sap: 'holiday',
@@ -113,7 +118,10 @@ function creditReason(input: DayInput, diffs: DayDiff[], sapHc: Hc): CreditReaso
   return frameCutReason(dayFrameCut(sap, day), gap) ?? found
 }
 
-export function compareDay(input: DayInput): DayCheck {
+export function compareDay(raw: DayInput): DayCheck {
+  // A day without stampings on one of the app's holidays is that holiday (dayLabels.ts).
+  const input =
+    raw.sap && raw.day.holiday ? { ...raw, sap: withCalendarHoliday(raw.sap, true) } : raw
   const { sap, entry, day, transferHc, coreViolationHc } = input
   const intervals = entry?.intervals ?? []
   const appCredited = day.workedHc + day.absenceCreditHc

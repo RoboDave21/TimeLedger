@@ -29,6 +29,30 @@ export interface ImportSource {
   days: Map<IsoDate, SourceDay>
   missingMonths: string[]
   duplicates: DuplicatePeriod[]
+  /** Late reprints that show no remaining vacation, per print date (`sapStatement/reprints.ts`). */
+  lateReprints: LateReprint[]
+}
+
+/** Prints of one date that showed "Resturlaub 0,00" for old months (counted as unknown). */
+export interface LateReprint {
+  printed: IsoDate
+  /** The years of those months. */
+  fromYear: number
+  toYear: number
+}
+
+function lateReprintsOf(files: readonly SapStatementFile[]): LateReprint[] {
+  const byPrint = new Map<IsoDate, LateReprint>()
+  for (const p of files.flatMap((f) => f.statement.periods)) {
+    if (!p.vacationNotReprinted || !p.printed) continue
+    const year = Number(p.from.slice(0, 4))
+    const known = byPrint.get(p.printed)
+    if (known) {
+      known.fromYear = Math.min(known.fromYear, year)
+      known.toYear = Math.max(known.toYear, year)
+    } else byPrint.set(p.printed, { printed: p.printed, fromYear: year, toYear: year })
+  }
+  return [...byPrint.values()].sort((a, b) => (a.printed < b.printed ? -1 : 1))
 }
 
 function sumByDate<T>(items: readonly T[], date: (x: T) => IsoDate, hc: (x: T) => Hc) {
@@ -72,6 +96,7 @@ export function importSource(files: readonly SapStatementFile[]): ImportSource {
     periods: kept.map((k) => k.period),
     days: new Map([...days].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
     missingMonths: coverage(kept, duplicates).missing,
-    duplicates
+    duplicates,
+    lateReprints: lateReprintsOf(files)
   }
 }

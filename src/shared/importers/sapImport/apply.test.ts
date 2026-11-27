@@ -10,7 +10,8 @@ import { existingData, importFiles, TODAY } from './sapImportTestData'
 const texts: SapImportTexts = {
   flexNote: (c) => (c.reason === 'missingMonth' ? `${c.months!.join(', ')} fehlt` : c.reason),
   vacationExtraNote: () => 'laut SAP',
-  holidayName: (_date, label) => `SAP: ${label}`
+  holidayName: (_date, label) => `SAP: ${label}`,
+  sapLabelNote: (label) => `SAP: ${label}`
 }
 
 const before = existingData()
@@ -30,7 +31,7 @@ describe('applying the import of old SAP statements', () => {
   it('writes the holidays, the settings and the corrections', () => {
     const y2019 = after.holidays['2019']!
     expect(y2019.find((h) => h.date === '2019-06-21')?.name).toBe('SAP: BetrMA nicht anwesend')
-    expect(y2019.some((h) => h.date === '2019-08-15')).toBe(false)
+    expect(y2019.some((h) => h.date === '2019-08-15')).toBe(true)
     expect(y2019.find((h) => h.date === '2019-04-22')?.key).toBe('easterMonday')
     expect(after.holidays['2020']).toBe(before.holidays['2020'])
     expect(after.settings.flextime).toEqual({
@@ -88,9 +89,37 @@ describe("SAP's stored monthly balances", () => {
     expect(mergeSapBalances(doc, [march])).toBe(doc)
     expect(mergeSapBalances(doc, [{ ...march, flexEndHc: 0, printed: '2019-03-15' }])).toBe(doc)
     expect(
-      mergeSapBalances(doc, [{ ...march, flexEndHc: 0, printed: '2019-04-02' }])['2019-03']!
+      mergeSapBalances(doc, [{ ...march, flexEndHc: 1234, printed: '2019-04-02' }])['2019-03']!
         .flexEndHc
-    ).toBe(0)
+    ).toBe(1234)
+  })
+
+  it('takes a balance a later print lacks or shows as 0,00 from the other print', () => {
+    const then = { ...march, vacationRemainingHc: 12000 }
+    const doc = { '2019-03': then }
+    const reprint = {
+      ...then,
+      flexEndHc: 0,
+      vacationRemainingHc: null,
+      printed: '2026-11-27'
+    }
+    const merged = mergeSapBalances(doc, [reprint])['2019-03']!
+    expect(merged).toMatchObject({
+      flexEndHc: 478,
+      vacationRemainingHc: 12000,
+      printed: '2026-11-27',
+      vacationPrinted: '2019-03-22'
+    })
+    // The same files again change nothing.
+    const again = { '2019-03': merged }
+    expect(mergeSapBalances(again, [reprint])).toBe(again)
+  })
+
+  it("counts a late reprint's stored remaining vacation of 0,00 as unknown when loading", () => {
+    const stored = { ...march, vacationRemainingHc: 0, printed: '2026-11-27' }
+    expect(cleanSapBalances({ '2019-03': stored })['2019-03']!.vacationRemainingHc).toBeNull()
+    const inTime = { ...march, vacationRemainingHc: 0, printed: '2019-09-30' }
+    expect(cleanSapBalances({ '2019-03': inTime })['2019-03']!.vacationRemainingHc).toBe(0)
   })
 
   it('drops damaged entries when loading', () => {

@@ -42,6 +42,10 @@ export const sapBookings: Messages['sapBookings'] = {
     'Diese Woche liegt in zwei Monaten: Die Stunden werden nach deinen Ist-Stunden auf ihre beiden Teile verteilt.',
   monthSplit: '{week} → {parts}',
   monthSplitPart: '{month} {hours}',
+  edgeStart: '{month} beginnt hier am {date} – {days} gehören zu {week}',
+  edgeStartOne: '{month} beginnt hier am {date} – {days} gehört zu {week}',
+  edgeEnd: '{month} endet hier am {date} – {days} gehören zu {week}',
+  edgeEndOne: '{month} endet hier am {date} – {days} gehört zu {week}',
   overlaps:
     'Dieser Zeitraum betrifft zum Teil dieselben Tage wie {file}. Wähle für eine der beiden Dateien einen anderen Zeitraum.',
   unknownChoiceLabel: 'Was mit {receiver} passiert',

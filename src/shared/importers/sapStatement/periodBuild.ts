@@ -1,5 +1,6 @@
 import { isValidIsoDate, toIsoDate } from '../../calendar/dates'
 import type { IsoDate, StatementPeriod } from '../../types'
+import { markLateReprint } from './reprints'
 import {
   isShortTimeStatus,
   summaryLabelsWithoutValue,
@@ -25,6 +26,18 @@ export function newPeriod(from: IsoDate, to: IsoDate, printed: IsoDate | null): 
     wageTypes: [],
     ...(printed ? { printed } : {})
   }
+}
+
+/**
+ * After the whole file: days and periods in date order, and a late reprint's
+ * "Resturlaub 0,00" marked as unknown (`markLateReprint`).
+ */
+export function finishPeriods(periods: StatementPeriod[]): void {
+  for (const p of periods) {
+    p.days.sort((a, b) => (a.date < b.date ? -1 : 1))
+    markLateReprint(p)
+  }
+  periods.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
 }
 
 /** A line of "Summenübersicht"; returns the labels whose value could not be read. */

@@ -66,6 +66,7 @@ export const importProblems = {
     valueMissing: 'The value is missing in the comparison.',
     fileSkipped: 'File left out.',
     periodNotUsed: 'This print is not used.',
+    onlyVacationUsed: 'Only its remaining vacation is used - the reprint shows none.',
     cellSkipped: 'Cell not taken over.',
     markerIgnored: 'Day read without the marker.',
     hoursSkipped: 'These hours are not taken over.',

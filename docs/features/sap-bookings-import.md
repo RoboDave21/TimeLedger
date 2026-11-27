@@ -39,7 +39,12 @@ week" / "Ganze Woche"), spread over the weeks by the worked hours. Approved sket
      for the period, "2 Dateien werden addiert", their lines netted per receiver
      together; choosing a period there changes it for all of them. Different periods
      on the same days (a month file and a week file in it): red sentence, nothing can
-     be taken over.
+     be taken over - **except a week at a month's edge** (the switch from weekly to
+     monthly booking: "KW39 2021" = 27 Sep - 3 Oct next to "Oktober 2021"): the week
+     keeps its days inside the month, the month spreads its hours over the rest of its
+     days, and the month's block says it in one quiet line under "Gebucht für"
+     ("Oktober 2021 beginnt hier am 4. Okt – 1. – 3. Okt gehören zu KW 39"; at the end
+     "September 2021 endet hier am 26. Sep – …"; one day: "1. Sep gehört zu KW 35").
    - **Without project** ("Ohne Projekt"): receivers TimeLedger does not know, per
      project number: hours, **Create project** (default; a name field, empty = a
      project **with only its number**, named later in Projects - see `projects.md`
@@ -188,7 +193,14 @@ choice of the others). Fictitious samples:
 - Replace removes the hours of **all** projects in the period (also those SAP does
   not mention); Keep leaves them. Clock times, absences and notes are never touched.
 - Periods are applied in date order; files of the same period add up first; two
-  different periods may not share a day.
+  different periods may not share a day - except a **week at a month's edge**
+  (`edges.ts`): a week of the import that reaches over the month's first or last day
+  keeps those days; the month's range and week parts are the rest of the month
+  (`SapFilePlan.range` / `segments`, the weeks in `edgeWeeks`). Its existing hours,
+  "Replace", the spread, "imported before" and its booking record all use that rest
+  (record "Oktober 2021" from 4 to 31 Oct), so booked state and taking back stay
+  apart from the week's record. A week inside the month, two months or two weeks on
+  the same days stay refused.
 
 ## "Mark as booked in SAP"
 
@@ -227,6 +239,7 @@ under the period in the compact list, and in a block's "Gut zu wissen":
   `parseSapHours`), `guess.ts` (the file name: period incl. "YYYY-MM_KWnn",
   document number; the suggestion `guessPeriod`), `period.ts` (periods in texts,
   range, week parts), `groups.ts` (files of one period, overlaps, document numbers),
+  `edges.ts` (a week at a month's edge keeps its days: `monthEdges`; + `edges.test.ts`),
   `receivers.ts`
   (`receiverKey`, `lineKey`, lookups), `match.ts` (`matchReceivers`), `spread.ts`
   (`spreadHc`, `segmentWeights`), `plan.ts` (`planSapBookings`, `existingRows`),

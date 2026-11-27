@@ -110,13 +110,19 @@ describe('several files for the same period', () => {
     expect(total).toBe(2000)
   })
 
-  it('still refuses different periods on the same days', () => {
+  it('still refuses different periods on the same days (a week inside the month)', () => {
     const month = fileInput([{ code: 'AG100100.010', hours: '1' }], {
       kind: 'month',
       year: 2026,
       month: 10
     })
-    const plan = planSapBookings(data(), { files: [month, a], unknown: {} }, TODAY)
+    const inside = fileInput(
+      [{ code: 'AG100100.010', hours: '4' }],
+      { kind: 'week', year: 2026, week: 42 },
+      'replace',
+      'Stunden_2026-10_KW42_123456791.txt'
+    )
+    const plan = planSapBookings(data(), { files: [month, inside], unknown: {} }, TODAY)
     expect(plan.files).toHaveLength(2)
     expect(plan.files[1].overlapsWith).toBe(month.parsed.file)
     expect(plan.ready).toBe(false)

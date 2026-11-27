@@ -76,7 +76,7 @@ describe('import of old SAP statements: days', () => {
         year: 2019,
         newYear: true,
         add: [{ date: '2019-06-21', label: 'BetrMA nicht anwesend' }],
-        remove: ['2019-08-15']
+        remove: []
       }
     ])
   })

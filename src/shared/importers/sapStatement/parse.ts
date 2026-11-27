@@ -13,7 +13,7 @@ import {
   parseDayTableLine,
   type ColumnLayout
 } from './dayLine'
-import { DayCursor, newPeriod, readListLine, readSummaryLine } from './periodBuild'
+import { DayCursor, finishPeriods, newPeriod, readListLine, readSummaryLine } from './periodBuild'
 import {
   isDecorLine,
   periodLabelText,
@@ -69,8 +69,7 @@ class StatementReader {
     for (const w of this.weekSums) {
       if (weekSumMismatch(w)) this.warn('weekSumMismatch', w.lineNo, w.line, w.sums.last!)
     }
-    for (const p of this.periods) p.days.sort((a, b) => (a.date < b.date ? -1 : 1))
-    this.periods.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
+    finishPeriods(this.periods)
   }
 
   private warn(...args: Parameters<typeof statementWarning>): void {

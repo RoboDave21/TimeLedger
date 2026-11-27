@@ -73,7 +73,7 @@ describe('planSapBookings: hours already there', () => {
     expect(plan(sapData(), [fileInput(rows, null)]).ready).toBe(false)
     const both = plan(sapData(), [
       fileInput(rows, OCTOBER, 'replace', 'a.TXT'),
-      fileInput(rows, { kind: 'week', year: 2026, week: 44 }, 'replace', 'b.TXT')
+      fileInput(rows, { kind: 'week', year: 2026, week: 42 }, 'replace', 'b.TXT')
     ])
     expect(both.files[1].overlapsWith).toBe('a.TXT')
     expect(both.ready).toBe(false)

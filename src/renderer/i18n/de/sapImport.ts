@@ -102,6 +102,8 @@ export const sapImport: Messages['sapImport'] = {
     wholeDays: 'Ganze Tage: {list}',
     wholeDay: '{kind} {count}',
     holidays: 'Feiertage so, wie SAP sie hat.',
+    holidaysRemoved:
+      'Kein freier Tag laut SAP: {dates} – SAP zeigt dort einen Arbeitstag, deshalb fällt der Tag in diesem Jahr aus der Feiertagsliste. Gesetzliche Feiertage bleiben immer.',
     holidaysChanged: 'Feiertage so, wie SAP sie hat: {added} dazu, {removed} weg.',
     flextime: 'Gleitzeit',
     flexStart: 'Startet am {date} mit SAPs Stand {hours} h (bisher {oldDate}, {oldHours} h).',
@@ -133,6 +135,8 @@ export const sapImport: Messages['sapImport'] = {
       '{count} Urlaubsjahre mit Daten in TimeLedger bleiben, wie sie sind; ihre Monatsenden weichen von SAP ab.',
     protectedYearsOne:
       '1 Urlaubsjahr mit Daten in TimeLedger bleibt, wie es ist; seine Monatsenden weichen von SAP ab.',
+    lateReprint:
+      'Die Nachdrucke vom {date} zeigen für {years} keinen Resturlaub – SAP druckt alte Urlaubsstände nicht nach. Die Werte kommen aus den damaligen Ausdrucken, wo vorhanden.',
     skipped: 'Übersprungen',
     provisional: '{count} vorläufige Tage (in SAP noch geplant, nicht endgültig)',
     provisionalOne: '1 vorläufiger Tag (in SAP noch geplant, nicht endgültig)',
@@ -176,7 +180,8 @@ export const sapImport: Messages['sapImport'] = {
     junction: 'Angleich an bisherigen Startwert',
     vacationExtra: 'laut SAP',
     holiday: 'Feiertag laut SAP',
-    holidayLabel: 'Feiertag laut SAP ({label})'
+    holidayLabel: 'Feiertag laut SAP ({label})',
+    sapLabel: 'SAP: {label}'
   },
 
   checkMany:

@@ -6,7 +6,8 @@ import type { SapBookingsFileInput, SapFilePlan, SapFileSource } from './types'
  * same period (two SAP documents for one week) add up - their lines are
  * planned as one period. Files without a period stay alone. Different
  * periods that share days (a month and a week in it) are refused
- * (`markOverlaps`). Doc: docs/features/sap-bookings-import.md.
+ * (`markOverlaps`) - except a week at a month's edge, which keeps its days
+ * (the month's range is already without them, edges.ts). Doc: docs/features/sap-bookings-import.md.
  */
 
 export interface SapFileGroup {

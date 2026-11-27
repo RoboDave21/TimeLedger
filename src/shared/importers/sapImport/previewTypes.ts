@@ -1,4 +1,5 @@
 import type { AbsenceType, Hc, IsoDate, MonthDay, StatementLabelKind } from '../../types'
+import type { LateReprint } from './source'
 import type {
   FlexCorrectionReason,
   FlexMonthStep,
@@ -86,7 +87,17 @@ export interface SapImportPreview {
   payoutSkips: number
   /** "Angleich an bisherigen Startwert" (0 = SAP's chain meets the old start balance). */
   junctionHc: Hc
-  holidays: { added: number; removed: number; yearsWritten: number }
+  holidays: {
+    added: number
+    removed: number
+    /**
+     * The removed days: company days (24 / 31 Dec) or holidays the user added
+     * where SAP shows a working day (stampings, or vacation with a target).
+     * A statutory holiday is never removed.
+     */
+    removedDates: IsoDate[]
+    yearsWritten: number
+  }
   vacation: {
     yearStartChange: { old: MonthDay; new: MonthDay } | null
     entitlementHc: Hc
@@ -102,5 +113,10 @@ export interface SapImportPreview {
      * (rest forfeited or another entitlement); more is an extra credit (above).
      */
     otherEntitlementYears: number[]
+    /**
+     * Late reprints whose "Resturlaub 0,00" counts as unknown: the remaining
+     * vacation comes from the prints made back then, where there are any.
+     */
+    lateReprints: LateReprint[]
   }
 }

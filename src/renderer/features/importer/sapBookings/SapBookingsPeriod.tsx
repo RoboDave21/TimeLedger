@@ -23,10 +23,13 @@ interface Props {
   overlapsWith?: string
   /** A calendar week across two months: how much goes to which month (else null). */
   monthSplit?: string | null
+  /** A month whose edge days belong to a week of this import: one line per week. */
+  edgeLines?: readonly string[]
   fileLabel: (file: string) => string
 }
 
-export function SapBookingsPeriod({ indices, input, overlapsWith, monthSplit, fileLabel }: Props) {
+export function SapBookingsPeriod(props: Props) {
+  const { indices, input, overlapsWith, monthSplit, edgeLines = [], fileLabel } = props
   const t = useT()
   const fmt = useFormat()
   const thisYear = Number(useAppStore((s) => s.today).slice(0, 4))
@@ -128,6 +131,11 @@ export function SapBookingsPeriod({ indices, input, overlapsWith, monthSplit, fi
       {textsWon && nameSaid?.kind === 'week' && (
         <p className={styles.muted}>{t('sapBookingsMany.nameSaid', { week: nameSaid.week })}</p>
       )}
+      {edgeLines.map((line) => (
+        <p key={line} className={styles.muted}>
+          {line}
+        </p>
+      ))}
       {overlapsWith !== undefined && (
         <p className={styles.danger}>
           {t('sapBookings.overlaps', { file: fileLabel(overlapsWith) })}

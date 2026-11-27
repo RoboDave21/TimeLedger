@@ -100,8 +100,17 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
 
 1. **Collect.** Every file is parsed (in the main process); one print per evaluation
    period is kept - the same month in two files: the later print (same as
-   `npm run analyze:sap`, `sapHistory/collect.ts`). Months between the first and last
-   statement without one are "missing".
+   `npm run analyze:sap`, `sapHistory/collect.ts`), with any balance it lacks or shows
+   as 0,00 taken from the other print. A **late reprint** (printed more than 6 months
+   after the month) shows "Resturlaub 0,00" because SAP does not reprint old vacation
+   balances: that 0,00 is unknown, never 0, and the remaining vacation comes from the
+   print made back then where the files have one (`sap-statement-check.md`, "Late
+   reprints"). "Was sonst passiert › Urlaub" says it in one quiet line per print date
+   ("Die Nachdrucke vom 27. Nov 2026 zeigen für 2016 – 2024 keinen Resturlaub – SAP
+   druckt alte Urlaubsstände nicht nach. Die Werte kommen aus den damaligen
+   Ausdrucken, wo vorhanden."), and the problem list names the print of back then
+   with "Nur sein Resturlaub wird verwendet – der Nachdruck zeigt keinen." Months
+   between the first and last statement without one are "missing".
 2. **Days.** One result per statement day:
    - a date with any data in TimeLedger (times, absence, value, project hours, note)
      is **never changed**: it is compared like the SAP check does and counted "agrees"
@@ -115,8 +124,13 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
      business trip, passive travel, training, home office, doctor's visit, ...), or
      the whole day SAP shows: vacation, sick, flextime off, short-time work, a whole
      day of training (credited with its target); an unknown label SAP credits with
-     its target becomes "other paid absence", one it does not credit is skipped and
-     listed; public holidays and free weekend days get nothing.
+     its target becomes "other paid absence" **with SAP's label as the day's note**
+     ("SAP: Präsenz-/Zivildienst" - known cut forms in full words: Präsenz-/Zivildienst,
+     Absonderung Corona, Sonstige KV-Freistellung; others as SAP prints them, "SAP:
+     Corona ohn"), one it does not credit is skipped and listed; public holidays
+     (also with only their short name, "Neuj", and any day without stampings on a
+     holiday of the calendar being compared that SAP credits, whatever its label)
+     and free weekend days get nothing.
    - **SAP is binding for the past:** where TimeLedger's rules credit a stamped day
      differently from SAP (more than 0,01 h), the day keeps SAP's value exactly as
      "SAP-Wert übernehmen" stores it (`workedOverrideHc`, `workedOverrideSource:
@@ -124,10 +138,19 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
      reason). The preview lists these days with their reason (`rules/creditReason.ts`;
      when no rule variant fits, SAP's own cut from "Ist.o.pRZ").
 3. **Public holidays** as SAP has them: per imported year the stored list (or the
-   built-in Austrian calendar for a year without one) gets SAP's holidays it lacks
-   (named by the caller from SAP's label) and loses holidays SAP treats as working
-   days. A year without a stored list is always written, so the imported days get
-   their holidays. Only days before TimeLedger's own period are looked at.
+   built-in Austrian calendar for a year without one) gets SAP's holidays it lacks on
+   a day with a target (named by the caller from SAP's label; Easter Sunday or a
+   holiday on a weekend changes nothing and is not added) and loses holidays SAP
+   treats as working days (stampings, or a whole-day absence such as vacation, with a
+   target) - but **never one of the 13 statutory Austrian holidays**, only the
+   company days (24 / 31 Dec) or holidays the user added. The preview says why in
+   "Arten der Tage": "Kein freier Tag laut SAP: 24. Dez 2019 – SAP zeigt dort einen
+   Arbeitstag, deshalb fällt der Tag in diesem Jahr aus der Feiertagsliste.
+   Gesetzliche Feiertage bleiben immer." A day without stampings on a listed holiday
+   whose label is unknown or a holiday name is that holiday (`withCalendarHolidays`),
+   so it never becomes "other paid absence" and never removes the holiday. A year
+   without a stored list is always written, so the imported days get their holidays.
+   Only days before TimeLedger's own period are looked at.
 4. **Flextime.** The start date moves to the first imported period, the start balance
    is that period's "GLZ-Saldo Vorperiode". Month by month TimeLedger's balance
    (imported and existing days, existing corrections, the payout) is followed; where
@@ -168,7 +191,9 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
 6. **SAP's monthly balances** (flextime start and end, remaining vacation, print date)
    of every kept period - also of months already in TimeLedger - are stored in
    `sapBalances.json` (`SapMonthBalance`), so P4 can always compare. A later print
-   wins over a stored one.
+   wins over a stored one, but a balance it lacks (a late reprint's remaining
+   vacation) or shows as 0,00 keeps the other print's value (`vacationPrinted` names
+   the print the remaining vacation comes from).
 7. **Importing the same files again changes nothing:** all their days exist then,
    the flextime start lies at the first statement (nothing older to chain), the
    vacation years have their carry-over, the balances are the same.
@@ -220,17 +245,17 @@ vacation year; totals; the settings changes).
 | Plan, step by step | `importers/sapImport/plan.ts` |
 | Statements collected, days by date with their transfers / core-time violation | `source.ts` (uses `sapHistory/collect.ts` `collectStatements`) |
 | Days: compare or fill; one empty day | `days.ts`, `dayFill.ts` |
-| Public holidays | `holidays.ts` |
+| Public holidays (incl. days on a calendar holiday, statutory holidays never removed) | `holidays.ts` |
 | Flextime chain; SAP's figures (transfer kinds, balance at a date, payout per month); payout rows; junction and merged rows | `flextime.ts`, `flexSap.ts`, `payoutRows.ts`, `flexRows.ts` |
 | Vacation years | `vacation.ts` |
 | SAP's monthly balances (from periods, merge, cleaning) | `sapBalances.ts`; type `types/sapBalances.ts` |
 | Preview | `preview.ts`, `previewTypes.ts` |
 | Apply | `apply.ts` |
 | Types | `types.ts` |
-| Tests (fictitious statements 2019-2020) | `plan.test.ts`, `flextime.test.ts`, `apply.test.ts`, `preview.test.ts`, `payoutRows.test.ts`, data `sapImportTestData.ts` |
+| Tests (fictitious statements 2019-2020) | `plan.test.ts`, `flextime.test.ts`, `apply.test.ts`, `preview.test.ts`, `payoutRows.test.ts`, data `sapImportTestData.ts`; newer prints (short-name holidays, labels as notes, late reprints, company days) `reprints.test.ts` with `sapStatement/reprintFixture.ts` |
 | Reading many files / a folder in main; drop channel | `main/ipc/sapStatementsHandlers.ts` (+ test), `main/ipc/dropHandlers.ts`, preload `openDroppedSapStatements` |
 | Store action (one undo step) | `renderer/data/actions/sapImportActions.ts` |
 | Screen | `renderer/features/importer/sapImport/*` (flow, entry, preview, table, year rows, month strip, "what else", done), state `state/sapImportUi.ts`, commands `useSapImportCommands.ts`, Check hint `sap/ManyStatementsHint.tsx` |
 | Screen logic (+ `sapImportLogic.test.ts`) | `logic/sapImportModel.ts` (strip, agreement, changes anything, in effect), `logic/sapImportText.ts` (cells, month step, stored notes), `logic/sapImportOther.ts` + `sapImportOtherParts.ts` ("Was sonst passiert") |
 | Texts | `renderer/i18n/*/sapImport.ts` |
-| Browser preview example (27 fictitious months 2023-2025) | `shared/demo/demoSapHistory.ts`, `demoHistoryDays.ts` (+ test) |
+| Browser preview example (27 fictitious months 2023-2025 and a late reprint of Oct - Dec 2023 with short-name holidays) | `shared/demo/demoSapHistory.ts`, `demoHistoryDays.ts` (+ test) |

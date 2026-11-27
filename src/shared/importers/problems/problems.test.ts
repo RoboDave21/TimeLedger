@@ -150,7 +150,11 @@ describe('problems of the import of old years', () => {
     expect(provisional[0]!.dateTo! >= provisional[0]!.date!).toBe(true)
     const twice = problems.filter((p) => p.reason === 'periodInOtherFile')
     expect(twice).toHaveLength(plan.duplicates.length)
-    expect(twice.every((p) => p.consequence === 'periodNotUsed' && p.params?.other)).toBe(true)
+    expect(twice.every((p) => p.params?.other)).toBe(true)
+    // The early print is not used; the prints before the late reprint still give the remaining vacation.
+    const notUsed = twice.filter((p) => p.consequence === 'periodNotUsed')
+    expect(notUsed.map((p) => p.date)).toEqual(['2024-05-01'])
+    expect(twice.filter((p) => p.consequence === 'onlyVacationUsed')).toHaveLength(3)
   })
 })
 

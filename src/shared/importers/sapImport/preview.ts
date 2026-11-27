@@ -125,6 +125,7 @@ export function buildPreview(
     holidays: {
       added: plan.holidays.reduce((n, h) => n + h.add.length, 0),
       removed: plan.holidays.reduce((n, h) => n + h.remove.length, 0),
+      removedDates: plan.holidays.flatMap((h) => h.remove),
       yearsWritten: plan.holidays.length
     },
     vacation: {
@@ -138,7 +139,8 @@ export function buildPreview(
       ).length,
       otherEntitlementYears: vacation.years
         .filter((y) => y.grantedHc !== null && y.grantedHc < vacation.entitlementHc - TOL_HC)
-        .map((y) => y.startYear)
+        .map((y) => y.startYear),
+      lateReprints: source.lateReprints
     }
   }
 }

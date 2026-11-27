@@ -1,11 +1,13 @@
 import { addMonths } from '../../calendar/dates'
 import type { IsoDate, SapStatement, SapStatementFile, StatementPeriod } from '../../types'
 import { parseSapStatement } from '../sapStatement/parse'
+import { withBalancesOfOtherPrints } from '../sapStatement/reprints'
 import type { Coverage, DuplicatePeriod, FileSummary, HistoryFile, KeptPeriod } from './types'
 
 /**
  * Reads every statement file, sums up each file, keeps one period per
- * evaluation period (the same month in two files: the later print) and
+ * evaluation period (the same month in two files: the later print, with the
+ * balances it lacks from the other print - `sapStatement/reprints.ts`) and
  * works out which months are there, missing or doubled.
  */
 
@@ -95,7 +97,13 @@ export function collectStatements(files: readonly SapStatementFile[]): Collected
     let keep = list[0]!
     let reason: DuplicatePeriod['reason'] = 'laterPrint'
     for (const c of list.slice(1)) ({ keep, reason } = better(keep, c))
-    kept.push({ fileIndex: keep.fileIndex, period: keep.period, warnedDates: keep.warnedDates })
+    // A balance the kept print lacks (a late reprint's remaining vacation) comes from another print.
+    const others = list.filter((c) => c !== keep).map((c) => c.period)
+    kept.push({
+      fileIndex: keep.fileIndex,
+      period: withBalancesOfOtherPrints(keep.period, others),
+      warnedDates: keep.warnedDates
+    })
     if (list.length > 1)
       duplicates.push({
         from: keep.period.from,

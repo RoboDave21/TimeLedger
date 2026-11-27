@@ -4,6 +4,7 @@ import { getDayEntry, weekAllocationsInRange } from '../../rules/context'
 import type { AppData, Hc, IsoDate } from '../../types'
 import { matchReceivers, type SapMatching } from './match'
 import { lineKey, receiverKey } from './receivers'
+import { monthEdges, type SapMonthEdge } from './edges'
 import { groupFiles, markOverlaps, type SapFileGroup } from './groups'
 import { isValidPeriod, periodRange, periodSegments } from './period'
 import { earlierImports } from './reimport'
@@ -24,8 +25,9 @@ import type {
  * totals (corrections netted), spread over the period's week parts by worked
  * hours (exact to the hundredth per row), the hours already on projects in
  * the period and what stays or goes, and the sums per week part. Files of
- * the same period add up (groups.ts): one plan per period. Doc:
- * docs/features/sap-bookings-import.md.
+ * the same period add up (groups.ts): one plan per period. A week reaching
+ * over a month's first or last day keeps those days; the month covers the
+ * rest (edges.ts). Doc: docs/features/sap-bookings-import.md.
  */
 export function planSapBookings(
   data: AppData,
@@ -43,7 +45,12 @@ export function planSapBookings(
       .map((n) => ({ key: n.key, code: n.code, periodEnd }))
   })
   const matching = matchReceivers(data, seen, input.unknown)
-  const files = groups.map((g, i) => planFile(data, g, members[i], nets[i], matching, today))
+  const edges = monthEdges(
+    members.map((list) => ({ file: list[0].parsed.file, period: list[0].period }))
+  )
+  const files = groups.map((g, i) =>
+    planFile(data, g, members[i], nets[i], matching, edges[i], today)
+  )
   markOverlaps(files)
   return {
     files,
@@ -79,12 +86,13 @@ function planFile(
   members: readonly SapBookingsFileInput[],
   nets: Map<string, Net>,
   matching: SapMatching,
+  edge: SapMonthEdge | null,
   today: IsoDate
 ): SapFilePlan {
   const file = members[0]
   const period = file.period && isValidPeriod(file.period) ? file.period : null
-  const range = period ? periodRange(period) : null
-  const segments = period ? periodSegments(period) : []
+  const range = edge?.range ?? (period ? periodRange(period) : null)
+  const segments = edge?.segments ?? (period ? periodSegments(period) : [])
   const { istHc, weights, basis } = segmentWeights(data, segments, today)
 
   const notEntered: SapNotEntered[] = []
@@ -144,7 +152,8 @@ function planFile(
     correctionLines: members.reduce(
       (sum, f) => sum + f.parsed.lines.filter((l) => l.hc < 0).length,
       0
-    )
+    ),
+    ...(edge ? { edgeWeeks: edge.weeks } : {})
   }
 }
 
