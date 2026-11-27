@@ -173,7 +173,7 @@ Owner's decisions (2026-11-23):
   hours he picks the sub-position. Settings get an entry where each user names his
   **default sub-positions** with their number endings; every new AF project gets
   them, and in Projects he can add more per project. AG projects only have the top
-  level (e.g. `AG302027.040`). This changes the data model (assignments refer to a
+  level (e.g. `AG100940.001`). This changes the data model (assignments refer to a
   sub-position) - sketch first.
 - **Import all ~1000 projects, mostly archived:** active only what he already has or
   what gets booked; the rest archived but findable by search.
@@ -442,6 +442,70 @@ the questions for the owner, then plan packages as usual.
   home-office days visible in Insights' "year in days" card (owner suggested hatching;
   asked for several proposals). Sketch chat works with the owner; spec goes to
   `docs/design/colours-round2/`.
+
+### 15. Independent AI review 2026-11-27 - findings and planned rounds
+
+Reports (outside the repo, not to be copied in): `Documents\TimeLedger-Pruefung\KI-1eview\REPORT-Codex-GPT-6.md`
+and `KI-2eview\REPORT-antigravity-gemini-4-carbon-high.md` (reviewed 0.5.2). Their
+reproduction tests (`review/*.test.ts`, 64 tests) were re-run by the planning chat and
+confirm the behaviour. Both found the core numbers correct (Hc maths, calendar 1970-2100,
+Easter, day rules, cross-screen totals, spreading, undo, no telemetry, Electron sandbox).
+Real-file check: SAP statements never put "Mehrarbeit" on a line with a clock time (251
+lines, all subheaders). A real offer code in this file was replaced by a fictitious one
+(it stays in git history; the repo is private).
+
+Planned packages, in this order (each one sub-chat, then review):
+- **W1 Saving safely** (main -> installer): a failed save blocks closing (Retry / save
+  rescue copy / close anyway) and the focused field is committed before closing; export
+  and backups never from stale disk data while a save failed; backup before a full
+  restore, the pre-delete backup only after confirming; moving the data folder checks
+  the format and recognises every TimeLedger file before switching (no writes into a
+  refused folder, no overwriting a projects-only folder); a backup is written to a temp
+  folder and renamed when complete, startup backup recognises all documents; days /
+  projects written before settings in one batch, fsync before rename; a missing / corrupt
+  data-folder pointer warns instead of starting empty, the load-error screen can choose
+  another folder; one validator for backup and area files (types, real dates, no
+  negative hours, colours only `#hex`). Two PCs on one folder: depends on owner Q1.
+- **W2 Numbers** (renderer / shared): GFOS paste onto a whole-day absence or a taken-over
+  worked value shows the conflict and replaces it only when confirmed; identical GFOS
+  stampings count once, a malformed clock-out is reported; a whole-day absence on a day
+  with a taken-over worked value clears it (ask) and absence ranges skip such days;
+  holidays exist for every year that has data (lookup falls back to the generated list);
+  taking back a booking with several corrections never raises the booked total (one
+  shared pool + invariant test); "several days" vacation preview uses the vacation year;
+  adding sub-positions to a project with hours offers to move them; unknown-project
+  hours listed in SAP Booking; a "changed after booking" weekend segment stays visible;
+  period totals treat future days like the Timesheet. Vacation in days and the lunch
+  break during a stamped absence: owner Q2 / Q3.
+- **W3 Imports** (statement reader in main -> installer): SAP bookings - a file with no
+  readable rows can never Replace, identical documents count once, Keep decides per
+  document, a month next to an already stored week keeps the week's days, `*` subtotal
+  lines and ambiguous "7.500" refused with a problem, same file names from different
+  folders kept apart, files beyond 400 reported. Statements - only a late reprint's
+  vacation 0,00 counts as unknown (no general "newer zero = missing"), a print without
+  day table never wins, problems of months in two prints kept, page-2 sections, one bad
+  day number does not reject the rest, UTF-16. Old years - an existing adjustment on the
+  1st is not doubled, the vacation-year start is not changed silently. Check > Flextime
+  and vacation shows when SAP's month end and next opening disagree instead of picking
+  the closer one. Old Excel - same date twice, formula errors / uncached formulas
+  reported. Area import - project match by id, else unique receiver + name, else ask.
+  Afterwards the planning chat re-runs `private/tools/*.mts` on the real files.
+- **W4 Hardening** (installer): `openExternal` https only, deny permission requests,
+  stricter CSP, update downloader (relative redirect crash behind proxies, https only,
+  size caps), zip caps and Windows device names, GitHub Actions pinned to SHAs, Electron
+  45.5 + fuses, CSV export guards formula-looking text.
+- **Later / not planned:** signed update manifests (Ed25519; only useful with an offline
+  key and a manual signing step - owner to decide), multi-file journaling beyond the
+  write order, replacing exceljs, WPAD (Windows itself), spellcheck (local on Windows),
+  doctor visits over 6 h.
+- **V1 colours** (sketch round running) can be built between W1 and W2 (screen only).
+
+Owner questions (asked 2026-11-27): Q1 home and work PC - one shared data folder
+(OneDrive / network) or separate, ever open at the same time? Q2 vacation days per year
+and hours of a vacation day on Friday (the top bar shows 192,50 h as 22,6 days with
+8,50 h per day). Q3 does SAP deduct the 30-minute break when an absence (doctor,
+vacation) is stamped across 11:30-13:30 on a day over 6 h? Q4 are there project list
+files for EN / MEN projects?
 
 ## Later (the owner said "later")
 
