@@ -3,14 +3,15 @@ import { UPDATE_STATE_CHANNEL } from '@shared/ipc'
 import { isDev, resolveStartupDataDir, separateDevUserData, userDataDir } from './appPaths'
 import { registerIpcHandlers } from './ipc/register'
 import { createMainContext } from './mainContext'
+import { lockDownSession } from './security'
 import { autoBackup } from './storage/backup'
 import { afterAllWindowsClosed, initUpdates, onUpdateState } from './updates/updater'
 import { createMainWindow, focusMainWindow, getMainWindow } from './window'
 
 /**
  * Main process entry: single-instance lock, data folder, startup backup,
- * IPC handlers, updates, window. See docs/features/data-storage.md and
- * docs/features/updates.md.
+ * session locks (security.ts), IPC handlers, updates, window.
+ * See docs/features/data-storage.md and docs/features/updates.md.
  */
 
 separateDevUserData()
@@ -22,6 +23,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', focusMainWindow)
 
   void app.whenReady().then(async () => {
+    // No browser permission (camera, notifications, ...), the CSP also as a header.
+    lockDownSession()
     const { dataDir, problem } = await resolveStartupDataDir()
     const ctx = createMainContext(userDataDir(), dataDir, isDev, problem)
 

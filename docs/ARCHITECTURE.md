@@ -15,7 +15,13 @@
 
 - The **renderer** holds all data in memory in one store and renders the screens.
 - The **main process** only loads/saves JSON files and provides OS features.
-- The contract between them is `TimeLedgerApi` in `src/shared/ipc.ts`.
+- The contract between them is `TimeLedgerApi` in `src/shared/ipc.ts`. Every handler
+  (`src/main/ipc/register.ts`, `dropHandlers.ts`) first checks the sender
+  (`src/main/ipc/sender.ts`): only the main frame of the main window, showing the
+  app's own screen files (or the dev server in `npm run dev`), gets an answer. New
+  handlers registered elsewhere must call `expectAppPage(event)` too. The other
+  locks of the window (links, permissions, CSP, DevTools, fuses):
+  `docs/features/app-shell.md`, "Security".
 - All business rules live in `src/shared/` as pure functions, so they can be tested
   without starting the app and reused on both sides.
 
@@ -103,3 +109,9 @@ screen files (`out/renderer`), unpacked into `<userData>/screen/<version>/`. The
 then loads the newest working package instead of the bundled `out/renderer`
 (`src/main/updates/screenLoader.ts`), but only one built for exactly this program
 version; the bundled copy is the last fallback. Updates never touch the data folder.
+
+The packaged exe has Electron fuses set (`electron-builder.yml` `electronFuses`): no
+`ELECTRON_RUN_AS_NODE`, no `NODE_OPTIONS`, no `--inspect`, code only from `app.asar`,
+`app.asar` checked against the hash electron-builder writes into the exe. The screen
+packages in `<userData>/screen/` are outside `app.asar` and not covered by that check;
+they are checked by SHA-512 when downloaded (`docs/features/updates.md`).

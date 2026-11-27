@@ -69,7 +69,12 @@ over-assignment).
   through `saveTextFile`: semicolon-separated, hours with the language's decimal
   separator ("12,50" in German) and no thousands separator, share as a whole number,
   dates as YYYY-MM-DD, archived marked "yes"/"ja"; UTF-8 with byte order mark, so a
-  German Excel opens it correctly.
+  German Excel opens it correctly. A text cell (project name, category, receiver)
+  that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading `'`,
+  so Excel shows it as text instead of running it as a formula (`csvText`); hours,
+  shares, day counts and dates are never changed (negative hours stay numbers). The
+  suggested file name counts only as a name: the save dialog always starts in
+  Documents.
 
 ## Known differences
 

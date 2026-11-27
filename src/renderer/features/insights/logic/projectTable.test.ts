@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { testProject } from '@shared/demo/fixtures'
-import { csvField, projectsCsv } from './csv'
+import { csvField, csvText, projectsCsv } from './csv'
 import type { ProjectRow } from './insightsModel'
 import { filterRows, nextSort, sortRows, tableTotals } from './projectTable'
 
@@ -78,5 +78,19 @@ describe('projects CSV', () => {
     expect(lines[2]).toBe('')
     const en = projectsCsv('en', rows.slice(0, 1), nameOf, () => 'Offers').split('\r\n')[1]
     expect(en).toBe('Beta;Offers;C-1;5.00;10;3;2026-01-05;2026-03-01;')
+  })
+
+  it('shows text that looks like a formula as text, numbers stay numbers', () => {
+    for (const v of ['=1+1', '+49 123', '-x', '@SUM(A1)', '\tx']) expect(csvText(v)).toBe(`'${v}`)
+    expect(csvText('\rx')).toBe(`"'\rx"`)
+    expect(csvText('=a;b')).toBe(`"'=a;b"`)
+    expect(csvText('Plain = fine')).toBe('Plain = fine')
+    expect(csvText('')).toBe('')
+    const evil = row('4', '=HYPERLINK("http://x","y")', { hc: -150 })
+    const line = projectsCsv('de', [evil], nameOf, () => '+Kat').split('\r\n')[1]
+    expect(line.split(';')[0]).toBe(`"'=HYPERLINK(""http://x"",""y"")"`)
+    // The negative hours stay a number; the category is text.
+    expect(line).toContain(";'+Kat;")
+    expect(line).toContain(';-1,50;')
   })
 })

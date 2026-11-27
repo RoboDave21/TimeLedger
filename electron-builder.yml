@@ -12,6 +12,17 @@ files:
   - out/**
   - package.json
 asar: true
+# Electron fuses (switches burnt into the exe; docs/features/app-shell.md "Security"):
+# the installed program cannot be run as plain Node (ELECTRON_RUN_AS_NODE), takes no
+# NODE_OPTIONS / --inspect, loads its code only from app.asar, and checks app.asar
+# against the hash electron-builder writes into the exe. (TIMELEDGER_SANDBOX is read
+# by the app itself and works only in development anyway.)
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
 win:
   # App icon (exe, taskbar, shortcuts), relative to build/. Rebuild: npm run icons
   icon: icon.ico

@@ -4,6 +4,10 @@
  * with zlib, a fixed date so the same files give the same zip, every entry
  * checked against its CRC-32 when unpacked. Only plain Node imports on purpose:
  * the release script (scripts/release/packScreen.mts) runs this file directly.
+ * Unpacking never trusts the zip: every offset is checked before it is read,
+ * sizes are capped (one file, all files, the zip itself) and inflating stops at
+ * the size the zip declares, names must be plain relative paths without
+ * Windows device names.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -43,11 +47,24 @@ export function listFiles(root: string): string[] {
   return out
 }
 
-/** Only plain relative paths inside a package (no "..", no drive letters, no backslashes). */
+/** The largest zip unpacked (the screen package is about 1 MB today). */
+export const MAX_ZIP_BYTES = 32 * 1024 * 1024
+/** The largest single file inside, and all files together, unpacked. */
+export const MAX_ENTRY_BYTES = 64 * 1024 * 1024
+export const MAX_UNZIPPED_BYTES = 128 * 1024 * 1024
+
+/** CON, PRN, AUX, NUL, COM1-9, LPT1-9: Windows opens a device instead of a file, with or without an extension. */
+const DEVICE_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i
+
+/**
+ * Only plain relative paths inside a package: no "..", no drive letters, no
+ * backslashes, no Windows device names, no segment ending in "." (Windows
+ * drops it, so "a.js." would become "a.js").
+ */
 export function isSafeEntryName(name: string): boolean {
   return (
     /^[A-Za-z0-9._@+-]+(\/[A-Za-z0-9._@+-]+)*$/.test(name) &&
-    !name.split('/').some((s) => s === '..' || s === '.')
+    !name.split('/').some((s) => s === '..' || s === '.' || s.endsWith('.') || DEVICE_NAME.test(s))
   )
 }
 
@@ -111,11 +128,14 @@ export function zipFiles(root: string, names: readonly string[]): Buffer {
 export function unzipTo(buf: Buffer, dest: string): number {
   const e = buf.length - 22
   if (e < 0 || buf.readUInt32LE(e) !== 0x06054b50) throw new Error('not a screen package')
+  if (buf.length > MAX_ZIP_BYTES) throw new Error('the screen package is too large')
   const count = buf.readUInt16LE(e + 10)
   let p = buf.readUInt32LE(e + 16)
+  let total = 0
   mkdirSync(dest, { recursive: false })
   for (let i = 0; i < count; i++) {
-    if (p + 46 > buf.length || buf.readUInt32LE(p) !== 0x02014b50)
+    // The directory lies before the end record; every field is read only inside it.
+    if (p + 46 > e || buf.readUInt32LE(p) !== 0x02014b50)
       throw new Error('broken package directory')
     const method = buf.readUInt16LE(p + 10)
     const crc = buf.readUInt32LE(p + 16)
@@ -125,14 +145,17 @@ export function unzipTo(buf: Buffer, dest: string): number {
     const xlen = buf.readUInt16LE(p + 30)
     const klen = buf.readUInt16LE(p + 32)
     const at = buf.readUInt32LE(p + 42)
+    if (p + 46 + nlen > e) throw new Error('broken package directory')
     const name = buf.toString('utf8', p + 46, p + 46 + nlen)
     p += 46 + nlen + xlen + klen
     if (!isSafeEntryName(name)) throw new Error(`unexpected name in package: ${name}`)
-    if (at + 30 > buf.length || buf.readUInt32LE(at) !== 0x04034b50)
-      throw new Error('broken package entry')
+    if (size > MAX_ENTRY_BYTES || (total += size) > MAX_UNZIPPED_BYTES)
+      throw new Error(`the screen package is too large: ${name}`)
+    if (at + 30 > e || buf.readUInt32LE(at) !== 0x04034b50) throw new Error('broken package entry')
     const start = at + 30 + buf.readUInt16LE(at + 26) + buf.readUInt16LE(at + 28)
+    if (start + clen > e) throw new Error(`broken package entry: ${name}`)
     const raw = buf.subarray(start, start + clen)
-    const data = method === 8 ? inflateRawSync(raw) : method === 0 ? raw : null
+    const data = method === 8 ? inflate(raw, size) : method === 0 ? raw : null
     if (!data || data.length !== size || crc32(data) !== crc)
       throw new Error(`damaged file in package: ${name}`)
     const out = join(dest, ...name.split('/'))
@@ -141,4 +164,13 @@ export function unzipTo(buf: Buffer, dest: string): number {
   }
   if (!existsSync(join(dest, 'index.html'))) throw new Error('package without index.html')
   return count
+}
+
+/** Inflates at most the declared size (a "zip bomb" stops there); null = damaged. */
+function inflate(raw: Buffer, size: number): Buffer | null {
+  try {
+    return inflateRawSync(raw, { maxOutputLength: Math.max(size, 1) })
+  } catch {
+    return null
+  }
 }

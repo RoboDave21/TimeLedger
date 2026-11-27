@@ -1,5 +1,33 @@
 # History: foundation (stack, data model, repo layout)
 
+## 2026-11-27 - Hardening of the window, IPC and the exe (W4)
+
+Two independent reviews of 0.5.2 found the window trusting its page too broadly. Now:
+links only `https:` (the app has no external links today; `mailto:` not needed), all
+browser permissions refused (the clipboard already went through IPC), every IPC call
+checked for the main frame of the main window showing the loaded screen files
+(`ipc/sender.ts`; a frame inside the page, another window or a foreign page gets a
+refused call), no DevTools when packaged (`devTools: false`; the default menu stays, so
+zoom / reload shortcuts are unchanged), the CSP tightened (`object-src`, `base-uri`,
+`form-action 'none'`) and also sent as a header by main for `file:` pages: Electron 45
+applies `webRequest.onHeadersReceived` to `file:` pages (tried: an inline script was
+blocked without any meta tag), so a screen package cannot drop the policy by leaving
+out the meta tag. Considered: refusing packages whose `index.html` lacks the exact meta
+tag - weaker (the page could still change it later) and the header needs no parsing.
+The header is not added to the dev server's page (Vite's dev page keeps its meta tag).
+
+Electron fuses: no run-as-Node, no `NODE_OPTIONS`, no `--inspect`, code only from
+`app.asar`, and **asar integrity on**. electron-builder 26 writes the integrity
+resource into the Windows exe itself; tried: the unpacked exe starts, a copy with one
+changed byte in `app.asar` stops with "ASAR Integrity Violation". It does not get in
+the way of updates: electron-updater installs exe and `app.asar` together; screen
+packages are outside `app.asar` (checked by SHA-512 instead); the key and the
+fingerprint are written into `out/` before packing. `grantFileProtocolExtraPrivileges`
+stays on: the app runs from `file:` pages. `TIMELEDGER_SANDBOX` is read by the app from
+the environment (not a Node option) and only in development, so the fuses do not touch
+it; the unpacked exe counts as installed and is tried with `--user-data-dir` instead.
+Signed update manifests were left out on purpose (the owner decides later).
+
 ## 2026-11-13 - Initial architecture
 
 **Origin.** TimeLedger replaces an Excel workbook that recorded clock times copied

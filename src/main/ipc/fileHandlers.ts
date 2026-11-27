@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { readFile } from 'node:fs/promises'
-import { extname, join } from 'node:path'
+import { basename, extname, join } from 'node:path'
 import { todayIso } from '@shared/calendar'
 import { backupErrorMessage } from '@shared/importers'
 import { buildBackupFile, parseBackupFile } from '../storage/backupFile'
@@ -13,7 +13,9 @@ const BOM = '﻿'
 
 /**
  * Single-file backup export/import and "save as" for text files such as CSV.
- * Exported files are written atomically (temp file, fsync, rename).
+ * Exported files are written atomically (temp file, fsync, rename). The
+ * suggested file name counts only as a name (its last part): the dialog starts
+ * in Documents, whatever folder the name might contain.
  */
 export function fileHandlers(): Pick<
   HandlerMap,
@@ -24,7 +26,7 @@ export function fileHandlers(): Pick<
     // changes not saved yet, so it is also the rescue copy when saving fails.
     exportBackupFile: async (data, fileName) => {
       const checked = expectAppData(data)
-      const name = expectString(fileName, 'File name')
+      const name = fileNameOnly(expectString(fileName, 'File name'), 'TimeLedger.json')
       const path = await askSavePath({
         defaultPath: join(app.getPath('documents'), name),
         filters: [{ name: 'TimeLedger', extensions: ['json'] }]
@@ -52,7 +54,7 @@ export function fileHandlers(): Pick<
     },
 
     saveTextFile: async (defaultFileName, content) => {
-      const name = expectString(defaultFileName, 'File name')
+      const name = fileNameOnly(expectString(defaultFileName, 'File name'), 'TimeLedger.txt')
       const text = expectString(content, 'File content')
       const ext = extname(name).replace('.', '')
       const path = await askSavePath({
@@ -65,4 +67,10 @@ export function fileHandlers(): Pick<
       return path
     }
   }
+}
+
+/** The last part of a suggested name ("..\x\a.csv" -> "a.csv"); `fallback` when nothing is left. */
+export function fileNameOnly(name: string, fallback: string): string {
+  const base = basename(name.replace(/\\/g, '/')).trim()
+  return base && base !== '.' && base !== '..' ? base : fallback
 }

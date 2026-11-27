@@ -4,6 +4,7 @@ import { DROP_CHANNELS } from '@shared/ipc'
 import { readLegacyExcelFile } from './legacyHandlers'
 import { readSapStatementFile } from './sapStatementHandlers'
 import { readSapStatementFiles } from './sapStatementsHandlers'
+import { expectAppPage } from './sender'
 import { readTextFiles } from './textFileHandlers'
 import { expectDroppedPaths } from './validate'
 
@@ -13,18 +14,23 @@ import { expectDroppedPaths } from './validate'
  * (expectDroppedPaths) and then read exactly like a file picked in the dialog.
  */
 export function registerDropHandlers(): void {
-  ipcMain.handle(DROP_CHANNELS.sapStatement, (_event, paths: unknown) =>
+  // Like every API handler: only calls from the app's own page (sender.ts).
+  const handle = (channel: string, read: (paths: unknown) => unknown): void => {
+    ipcMain.handle(channel, (event, paths: unknown) => {
+      expectAppPage(event)
+      return read(paths)
+    })
+  }
+  handle(DROP_CHANNELS.sapStatement, (paths) =>
     readSapStatementFile(
       checked(paths, 'sapStatement', sapStatementErrorMessage('unreadableFile'))[0]!
     )
   )
-  ipcMain.handle(DROP_CHANNELS.sapStatements, (_event, paths: unknown) =>
+  handle(DROP_CHANNELS.sapStatements, (paths) =>
     readSapStatementFiles(checked(paths, 'sapStatements'))
   )
-  ipcMain.handle(DROP_CHANNELS.textFiles, (_event, paths: unknown) =>
-    readTextFiles(checked(paths, 'textFiles'))
-  )
-  ipcMain.handle(DROP_CHANNELS.legacyExcel, (_event, paths: unknown) =>
+  handle(DROP_CHANNELS.textFiles, (paths) => readTextFiles(checked(paths, 'textFiles')))
+  handle(DROP_CHANNELS.legacyExcel, (paths) =>
     readLegacyExcelFile(checked(paths, 'legacyExcel', legacyErrorMessage('notAWorkbook'))[0]!)
   )
 }

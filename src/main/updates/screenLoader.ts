@@ -1,7 +1,7 @@
 import { ipcMain, type BrowserWindow, type IpcMainEvent } from 'electron'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { SCREEN_READY_CHANNEL } from '@shared/ipc'
+import { isFileUrlInside } from './fileUrl'
 import type { ScreenCandidate, ScreenStore } from './screenStore'
 import { READY_MS } from './updateConfig'
 import { logUpdate } from './updateLog'
@@ -25,9 +25,15 @@ let store: ScreenStore | null = null
 
 /** An address inside the screen files being tried. */
 function mine(url: string | undefined): boolean {
-  if (!current || !url) return false
-  const base = pathToFileURL(current.dir).href.toLowerCase() + '/'
-  return url.toLowerCase().startsWith(base)
+  return !!current && isFileUrlInside(url, current.dir)
+}
+
+/**
+ * An address inside the screen files loaded now (the app's own page). The IPC
+ * handlers answer only such a page (ipc/sender.ts).
+ */
+export function isLoadedScreenUrl(url: string | undefined): boolean {
+  return mine(url)
 }
 
 function load(i: number): void {

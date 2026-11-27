@@ -4,6 +4,7 @@ import {
   compareVersions,
   manifestProblem,
   newerScreenReleases,
+  MAX_SCREEN_PACKAGE_BYTES,
   parseManifest,
   screenCandidates,
   screenFileName,
@@ -65,6 +66,10 @@ describe('screen manifest', () => {
     expect(parseManifest({ ...good, needsApp: 'x' })).toBeNull()
     expect(parseManifest({ ...good, size: -1 })).toBeNull()
     expect(parseManifest({ ...good, sha512: 'short' })).toBeNull()
+  })
+  it('refuses a package larger than the limit', () => {
+    expect(parseManifest({ ...good, size: MAX_SCREEN_PACKAGE_BYTES })).not.toBeNull()
+    expect(parseManifest({ ...good, size: MAX_SCREEN_PACKAGE_BYTES + 1 })).toBeNull()
   })
   it('fits its own release and a program with the same fingerprint, whatever its version', () => {
     expect(manifestProblem(good, '0.2.1', appA, { size: 100 })).toBeNull()

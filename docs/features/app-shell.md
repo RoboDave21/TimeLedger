@@ -240,6 +240,38 @@ actually too small (Projects does this for New project).
 - Undo/redo tooltips show the step's name in the current language ("Rückgängig:
   Zeiten bearbeiten"); shortcut key caps read "Strg" in German.
 
+## Security (desktop app)
+
+What the window refuses, so that a page that does more than it should (a damaged
+screen package, a bug) cannot reach further. Code: `src/main/security.ts`,
+`src/main/ipc/sender.ts`, `src/shared/csp.ts`.
+
+- **Links:** a link that wants a new window opens in the PC's default browser, and
+  only when it is an `https:` address; every other kind (`file:`, `smb:`, `ms-...:`)
+  is refused. No new window and no embedded view ever opens inside the app. Moving
+  the window away from the app's page (a dropped file) stays locked as before.
+- **Browser permissions:** all refused (camera, microphone, notifications, location,
+  clipboard API, USB / HID / serial devices, ...). The app needs none: copying for
+  SAP goes through the main process (`writeClipboardText`).
+- **Who may call the main process:** every API call and every dropped-file call is
+  answered only for the main frame of the main window, showing the screen files that
+  were loaded (the copy inside the program or an update package,
+  `updates/screenLoader.ts`) or the dev server's page in `npm run dev`. Anything else
+  gets a refused call ("the call does not come from the app").
+- **Content Security Policy:** scripts only from the app's files, inline styles
+  allowed, images and fonts from the files or `data:`, no plugins (`object-src`), no
+  `<base>` (`base-uri`), no forms sending anywhere (`form-action`). The policy is the
+  meta tag in `src/renderer/index.html` *and* a header that the main process adds to
+  every `file:` page it loads, so an update package whose `index.html` lacks the meta
+  tag still runs under it. A test keeps the meta tag equal to `src/shared/csp.ts`.
+- **DevTools:** only in development (`npm run dev`, an unpacked `npx electron .`); in
+  the installed program neither the menu nor Ctrl+Shift+I / F12 opens them.
+  Spellcheck is unchanged.
+- **The exe itself** (Electron fuses, `electron-builder.yml`): it cannot be started as
+  plain Node (`ELECTRON_RUN_AS_NODE`), ignores `NODE_OPTIONS` and `--inspect`, loads its
+  code only from `app.asar` and checks `app.asar` against the hash written into the
+  exe (a changed `app.asar` stops the start: "ASAR Integrity Violation").
+
 ## Dev-only
 
 The **UI gallery** (`features/gallery/`) is registered with `devOnly: true`: visible

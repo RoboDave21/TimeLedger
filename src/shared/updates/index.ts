@@ -15,6 +15,7 @@ export {
 export { fitsProgram, type ProgramId, type ProgramNeeds } from './program'
 export {
   manifestProblem,
+  MAX_SCREEN_PACKAGE_BYTES,
   newerScreenReleases,
   parseManifest,
   screenCandidates,

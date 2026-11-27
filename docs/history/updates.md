@@ -2,6 +2,25 @@
 
 Why updates work the way they do. Newest entries at the top.
 
+## 2026-11-27 - Limits for downloads and packages, pages compared by file path (W4)
+
+From the reviews of 0.5.2: the downloader now fetches only `https:` (plain `http:` only
+to the local test feed), resolves a relative redirect against the request inside
+`try` (a proxy or captive portal answering "/login" threw an uncaught error in main
+before), sends the key only to `https://api.github.com` (before: to every address of
+the same origin) and stops at 32 MB. The screen package: `screen.json` above 32 MB is
+refused, unpacking checks every offset, inflates only up to the declared size (64 MB
+per file, 128 MB in all) and refuses Windows device names (`CON`, `NUL.js`, ...) and
+names ending in a dot; the review's reproduction (KI-2, D-2) is a test now. The limits
+are far above today's package (about 1 MB zipped, 3.6 MB unpacked).
+
+`screenLoader.ts` decided "is this page from the files being tried" by comparing
+address text made with Node's `pathToFileURL`. Node writes `~` as `%7E`, Chromium keeps
+`~`, so with a short 8.3 folder (`$env:TEMP` on some PCs, a sandbox there) a package
+never matched: it never reported ready and fell back after 20 s. Found because the new
+IPC sender check uses the same test and refused that page outright. Now compared as file
+paths (`fileUrl.ts`, case-insensitive).
+
 ## 2026-11-24 - Every release has the installer; the installed program decides by fingerprint
 
 The owner wanted every release on GitHub to carry the installer (installing from GitHub

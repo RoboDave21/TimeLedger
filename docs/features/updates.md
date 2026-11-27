@@ -55,9 +55,32 @@ logged. Without the key nothing is checked.
   `needsHash` equals the program's own fingerprint (the version does not matter); when
   either side has none (a package or a copy from before 0.4), its `needsApp` must be
   exactly this program version. Downloaded, checked (size, SHA-512, every file's CRC-32, only
-  plain file names, `index.html` present), unpacked into
+  plain file names, `index.html` present; limits below), unpacked into
   `<userData>/screen/<version>/` (first into `<version>.partial`, so a half-written
   package never counts).
+
+## Downloads and packages: the limits
+
+- **The downloader** (`updates/netFetch.ts`, rules in `updates/fetchRules.ts`): only
+  `https:` addresses (plain `http:` only to the local test feed). A redirect is resolved
+  against the address that sent it (a company proxy or a hotel login page may answer
+  "/login") and checked again; nothing it does can throw in the main process, a refused
+  or broken redirect just ends that check ("Could not check"). The read-only key goes
+  only to `https://api.github.com`, never to GitHub's file storage, a proxy's page or
+  the test feed. At most 32 MB per answer (announced size and counted bytes); at most 5
+  redirects; 60 s without data ends it.
+- **The screen package** (`@shared/updates` `MAX_SCREEN_PACKAGE_BYTES`,
+  `updates/zip.ts`): a `screen.json` that declares more than 32 MB is refused. Unpacking
+  checks every offset before reading it, inflates each file only up to the size the zip
+  declares (a "zip bomb" stops there), at most 64 MB per file and 128 MB in all, and
+  refuses names that are not plain relative paths: no `..`, no drive letter, no
+  backslash, no Windows device name as a folder or file name (`CON`, `PRN`, `AUX`,
+  `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`, also with an extension like `NUL.js`), no name
+  ending in a dot.
+- **The page of a package** runs under the same Content Security Policy as the copy
+  inside the program, sent by the main process as a header, even if its `index.html`
+  had no meta tag (`docs/features/app-shell.md`, "Security"). Its calls to the main
+  process are answered only while it is the screen files being shown.
 
 ## Which screen files start
 
@@ -73,6 +96,12 @@ logged. Without the key nothing is checked.
 3. A start that never reported ready (the app crashed or was ended while trying, kept
    as `trying` in `state.json`) counts as broken at the next start.
 4. Once a package reported ready, it and the one before it stay; older ones are deleted.
+
+Which page belongs to the files being tried is decided by its file path
+(`updates/fileUrl.ts`), not by the text of its address: Chromium writes a short 8.3
+folder name (`C:\Users\ABCDEF~1\...`, often `$env:TEMP`) with "~", Node with "%7E".
+Until 0.5.3 that made every package in such a folder (a sandbox in `$env:TEMP`) miss
+its ready report.
 
 The copy inside the program is the last fallback and stays, whatever it does. In a
 copy without updates (no key, no test feed) only the copy inside the program runs.

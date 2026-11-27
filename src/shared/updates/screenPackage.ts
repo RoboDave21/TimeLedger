@@ -28,6 +28,12 @@ export interface ScreenManifest {
   files: number
 }
 
+/**
+ * The largest screen package accepted (the zip is about 1 MB today). The same
+ * limit as the downloader's (src/main/updates/fetchRules.ts).
+ */
+export const MAX_SCREEN_PACKAGE_BYTES = 32 * 1024 * 1024
+
 /** A manifest read from a file or a download; null when anything is missing or of the wrong type. */
 export function parseManifest(raw: unknown): ScreenManifest | null {
   if (!raw || typeof raw !== 'object') return null
@@ -35,6 +41,7 @@ export function parseManifest(raw: unknown): ScreenManifest | null {
   if (!isVersion(m.version) || !isVersion(m.needsApp)) return null
   if (typeof m.file !== 'string' || typeof m.sha512 !== 'string') return null
   if (typeof m.size !== 'number' || !Number.isInteger(m.size) || m.size <= 0) return null
+  if (m.size > MAX_SCREEN_PACKAGE_BYTES) return null
   if (!/^[0-9a-f]{128}$/.test(m.sha512)) return null
   // Absent = an old package (exact program version); present but broken = refused.
   const needsHash = m.needsHash === undefined ? '' : cleanHash(m.needsHash)

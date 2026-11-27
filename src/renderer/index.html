@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Lets the window background follow the Windows light/dark setting before any CSS loads. -->
     <meta name="color-scheme" content="light dark" />
+    <!-- The same policy as src/shared/csp.ts (a test keeps them equal); main also sends it as a header. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>TimeLedger</title>
   </head>

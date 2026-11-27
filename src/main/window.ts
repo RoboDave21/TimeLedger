@@ -1,8 +1,9 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import { join } from 'node:path'
 import { NAVIGATE_CHANNEL } from '@shared/ipc'
 import { installCloseHandshake } from './closeHandshake'
 import { isDev } from './appPaths'
+import { devToolsAllowed, lockWindowOpening } from './security'
 import { initialTitleBarOverlay } from './titleBar'
 import { loadScreenFiles } from './updates/screenLoader'
 import type { ScreenStore } from './updates/screenStore'
@@ -12,7 +13,8 @@ import { loadWindowState, saveWindowState } from './windowState'
 /**
  * Creates the application window: no native title bar (the top bar plus the
  * native window controls, see titleBar.ts), remembered size/position, security
- * settings, external links in the browser, save-on-close, the mouse
+ * settings (security.ts: only https: links leave the app, in the browser; no
+ * DevTools in the installed program), save-on-close, the mouse
  * back / forward buttons, no navigation away from the app (a dropped file),
  * and which screen files load (updates/screenLoader.ts).
  */
@@ -50,7 +52,9 @@ export async function createMainWindow(
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      // The installed program has no DevTools (neither menu nor Ctrl+Shift+I / F12).
+      devTools: devToolsAllowed()
     }
   })
   mainWindow = win
@@ -63,11 +67,8 @@ export async function createMainWindow(
     if (mainWindow === win) mainWindow = null
   })
 
-  // Open external links in the default browser, never inside the app.
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url)
-    return { action: 'deny' }
-  })
+  // No new window ever opens inside the app; an https: link opens in the default browser.
+  lockWindowOpening(win.webContents)
 
   // A file dropped outside a drop area must never replace the app with that file.
   // The screen already prevents it (ui/FileDrop); this is the second lock.

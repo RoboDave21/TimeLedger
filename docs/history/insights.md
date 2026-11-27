@@ -1,5 +1,13 @@
 # Insights - decision history
 
+## 2026-11-27 - CSV text cells that look like formulas get a leading '
+
+A project name, category or receiver starting with `=`, `+`, `-`, `@`, a tab or a
+carriage return would run as a formula when the CSV is opened in Excel (review of
+0.5.2). Such text cells now start with `'`, which Excel shows as text. Only text
+columns: the hours (which can be negative, "-1,50") must stay numbers. Considered:
+quoting alone - Excel still evaluates a quoted "=..." field.
+
 ## 2026-11-13 - No pie or donut charts
 
 The owner's old Excel had two pie charts for one period. Pies make shares hard to

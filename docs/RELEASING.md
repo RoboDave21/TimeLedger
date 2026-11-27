@@ -59,6 +59,25 @@ downloads: the program part the same as its own -> only the screen package (unde
 A local `npm run dist` keeps building with `--publish never` (nothing is uploaded),
 without a key and without `out/installer-hash.txt`, so that copy never looks for updates.
 
+**Pinned actions.** The workflow uses GitHub's own actions `actions/checkout` and
+`actions/setup-node` pinned to a full commit, with the version as a comment (a tag
+like `v5` could be moved to other code; a commit cannot). To update one, take the
+commit of the new tag, e.g. `gh api repos/actions/checkout/git/matching-refs/tags/v5`
+(the `object.sha` of the tag you want), and replace both the commit and the comment.
+
+**Fuses and asar integrity.** electron-builder sets the Electron fuses from
+`electron-builder.yml` and writes the hash of `app.asar` into the exe; the exe refuses
+to start with a changed `app.asar`. Nothing to do in the workflow: the key and the
+fingerprint are written into `out/` before electron-builder packs it, so they are part
+of the checked `app.asar`. Updates are not affected: the installer replaces exe and
+`app.asar` together, the screen packages live outside `app.asar`.
+
+**Trying the unpacked build** (`npm run dist:dir` -> `release/win-unpacked`): the
+sandbox switch `TIMELEDGER_SANDBOX` works only in development, the unpacked exe counts
+as installed. To start it without touching the real `%APPDATA%\TimeLedger`, give it
+its own folder: `release\win-unpacked\TimeLedger.exe --user-data-dir="$env:TEMP\tl-exe-test"`
+(its data folder is then `<that folder>\data`).
+
 ## When a run fails
 
 It publishes nothing; a draft may remain. Then:
