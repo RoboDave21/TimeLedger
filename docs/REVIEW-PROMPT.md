@@ -4,23 +4,27 @@ The owner gives this prompt to other AI coding agents (Claude Code, Codex, Gemin
 ...) so they test the whole app without being able to change it. Their reports go back
 to the planning chat, which turns them into work packages (`docs/OPEN-WORK.md`).
 
-## Setup (the owner does this once per reviewer)
+## Setup (prepared by the planning chat)
 
 The reviewer works in a **separate, throw-away clone**, never in the owner's working
-folder. A fresh clone has no `private/` and no `.dev-data/` (both git-ignored), so the
-reviewer never sees company data, and without a remote it cannot push anything.
+folder. A clone of the local repository has no `private/` and no `.dev-data/` (both
+git-ignored), so the reviewer never sees company data, and without a remote it cannot
+push anything. The planning chat prepares one folder per reviewer (done 2026-11-27:
+`Documents\TimeLedger-Pruefung\KI-1` and `KI-2`):
 
 ```powershell
-git clone https://github.com/RoboDave21/TimeLedger.git "$HOME\coding\timeledger-review"
+git clone "$HOME\coding\timeledger" "$HOME\Documents\TimeLedger-Pruefung\KI-1"
 ```
 
 ```powershell
-cd "$HOME\coding\timeledger-review"; git remote remove origin; npm ci
+cd "$HOME\Documents\TimeLedger-Pruefung\KI-1"; git remote remove origin; npm ci; node node_modules\electron\install.js
 ```
 
-Then start the AI agent **in that folder** and paste everything below the line. With
-several reviewers, use one clone each (`timeledger-review-2`, ...). Afterwards the
-reports are in `review/REPORT-*.md` of the clone; the clone can then be deleted.
+The last command downloads Electron itself (npm's install-script guard skips it).
+Then copy everything below the line into `review/PROMPT.md` of the clone. The owner
+starts the AI agent in that folder and only writes: "Lies review/PROMPT.md und führe
+den Auftrag vollständig aus." Afterwards the reports are in `review/REPORT-*.md` of the
+clone; the clone can then be deleted.
 
 ---
 
@@ -30,8 +34,9 @@ projects and prepares bookings for SAP. The owner is not a programmer. He relies
 numbers in this app for his real time records, flextime, vacation and SAP bookings. Your
 job is to find out, as thoroughly as you can, whether he can rely on it - and where not.
 
-You are in a fresh clone of the repository. You have **no** real company data and must
-not look for any.
+You are in a fresh clone of the repository (packages are installed). This prompt is
+`review/PROMPT.md`; do not change it. You have **no** real company data and must not
+look for any.
 
 ### Ground rules (must be followed, no exceptions)
 
@@ -51,7 +56,8 @@ not look for any.
 4. **Running the real window** is allowed only with the sandbox switch, so it cannot
    touch any real data folder:
    `npm run build`, then
-   `$env:TIMELEDGER_SANDBOX = "$env:TEMP\tl-review-sandbox"; npx electron .`
+   `$env:TIMELEDGER_SANDBOX = "$PWD\review\sandbox"; npx electron .`
+   (a folder of its own per clone, so two reviewers can run at the same time)
    Never run `npm run dev` or `npx electron .` without that variable.
    `npm run dev:web` (UI in a browser with demo data, port 5199; `?reset` reloads the
    demo, `?demoBookings` adds booking records) needs no sandbox.
