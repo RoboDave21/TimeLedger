@@ -106,6 +106,8 @@ shows whether the small zip gets through the company network. A release only whe
 the owner says so. **0.5.1 released 2026-11-26** (round 9; installer again because of the booking repair in main).
 **0.5.2 released 2026-11-26** (round 10, R1 + R2): program part equals 0.5.1, so a 0.5.1 install should take only `TimeLedger-Screen-0.5.2.zip` - the first screen-only update to watch, at home and on the work PC (does the company network let the zip through?). Ask the owner for `update.log`: expect "no installer download" and the screen files 0.5.2 line.
 
+**0.5.3 released 2026-11-27** (rounds 11 + 12: S1, T1, T2): program part differs from 0.5.2 (T1 changed the statement reader in main), so installed copies download the installer; on the work PC the owner brings the exe in by his detour. Still worth asking for `update.log` from 0.5.2 (screen-only update) if he has it.
+
 ### 5. Data from 2023-2026 for people without the old Excel (owner will send it)
 
 The owner will send, for 2023-2026: GFOS hours copied with Ctrl+A / Ctrl+V into a
@@ -366,7 +368,7 @@ Problems found:
   re-importable (reading in Excel: the Insights CSV).
 
 
-### 11. Change round 2026-11-27 - sub-positions understandable - built (S1), not released (main unchanged: screen-only)
+### 11. Change round 2026-11-27 - sub-positions understandable - built (S1), released as 0.5.3 (with T1: installer)
 
 Owner (after a confusing explanation): "It must be intuitive and logical - anyone who
 never used the software must understand it at once." Decisions:
@@ -385,7 +387,7 @@ never used the software must understand it at once." Decisions:
 - Removing / renaming in Settings never changes projects except through the repair.
 
 
-### 12. Change round 2026-11-27 b - owner's new files (read-only check by the planning chat)
+### 12. Change round 2026-11-27 b - owner's new files (read-only check by the planning chat) - T1, T2 released as 0.5.3 (installer)
 
 New files (company data, `private/` only): `private/SAP_Zeitnachweis/` (yearly reprints
 `Stunden_<name>_YYYY.txt` 2016-2026 printed 2026-11-27, old monthly prints in `Archiv/`)
