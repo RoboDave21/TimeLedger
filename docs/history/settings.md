@@ -206,3 +206,30 @@ Decisions:
   "4 AF-Projekte haben noch keine Unterpositionen · Alle anlegen" (whole list).
 - Name repair is offered as a quiet line per entry, never automatically, and only
   for names that are just the number (empty, ending, full receiver).
+
+## 2026-11-27 - Which days are free: statutory holidays, 24 / 31 Dec switches
+
+The owner did not know which days are really free ("shops are often open"). The
+page now says it in two sentences and tags every day: "gesetzlich" for the 13
+statutory holidays, "frei laut Firma / KV" for 24 / 31 Dec and own days. Decisions:
+- **holidays.json stays the effective list.** Every screen (target, Timesheet,
+  Insights, SAP check, imports) already reads it, so the rule lives in the changes
+  (`calendar/holidayEdits.ts`), not in every reader. The switches and years set on
+  their own go to `settings.companyDays` (settings are deep-merged on load, so old
+  files get "both on, no exceptions" - exactly the old behaviour; the main process
+  only gains the default).
+- **Statutory always.** No remove button; `removeHoliday` refuses; a stored year that
+  lacks one gets it back on load (silently, like generated years). By law these days
+  are free for everybody, and an old list without one was most likely a slip.
+- **The stored list decides for a stored year**, the exceptions only remember it.
+  Old lists without 24 Dec (removed by hand, or by the SAP import of 2026-11-27)
+  therefore stay working days and show "2019: Arbeitstag"; flipping a switch records
+  every year that differs from the old switch first, so switching off and on again
+  never brings back a day the user or SAP took away.
+- An exception keeps its value even when it equals the switch (e.g. "2019 working
+  laut SAP" while 24 Dec is switched off): switching on again must not make 2019
+  free. Only a year the user sets back to the switch by hand loses its exception.
+- **Reset {year}** follows the switches and drops own days, renames and the user's
+  own years, but keeps what SAP showed (SAP is binding for the past; undo exists).
+- Removing 24 / 31 Dec of one year keeps a struck-through row "2019: Arbeitstag"
+  with "Doch frei" instead of the row just vanishing, so a newcomer sees why.

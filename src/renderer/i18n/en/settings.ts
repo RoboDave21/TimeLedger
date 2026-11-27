@@ -171,29 +171,6 @@ export const settings = {
     hoursOf: 'Hours of the correction (minus subtracts)',
     noteOf: 'Note of the correction'
   },
-  holidays: {
-    intro:
-      'Public holidays have a target of 0 hours. New years start with the Austrian calendar; add company holidays or remove days that do not apply to you.',
-    year: 'Year',
-    previousYear: 'Previous year',
-    nextYear: 'Next year',
-    date: 'Date',
-    name: 'Name',
-    nameOf: 'Name of the holiday on {date}',
-    remove: 'Remove holiday',
-    newDate: 'Date of the new holiday',
-    newName: 'Name of the new holiday',
-    newNamePlaceholder: 'e.g. Company day',
-    add: 'Add holiday',
-    nameMissing: 'Enter a name',
-    dateOutside: 'Pick a date in {year}',
-    empty: 'No public holidays in {year}.',
-    reset: 'Reset {year} to the Austrian calendar',
-    resetTitle: 'Reset the holidays of {year}?',
-    resetMessage:
-      'Your changes to {year} are replaced by the Austrian public holidays. You can undo this.',
-    resetConfirm: 'Reset'
-  },
   booking: {
     intro: 'How the SAP booking table looks and what "Copy for SAP" puts on the clipboard.',
     template: 'Booking text',

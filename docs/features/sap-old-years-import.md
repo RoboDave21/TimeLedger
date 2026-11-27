@@ -137,8 +137,9 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
      'sapStatement'`, `workedOverrideCoreTimeHc` when SAP's core-time violation is the
      reason). The preview lists these days with their reason (`rules/creditReason.ts`;
      when no rule variant fits, SAP's own cut from "Ist.o.pRZ").
-3. **Public holidays** as SAP has them: per imported year the stored list (or the
-   built-in Austrian calendar for a year without one) gets SAP's holidays it lacks on
+3. **Public holidays** as SAP has them: per imported year the stored list (or, for a
+   year without one, the list the rule generates - statutory holidays, 24 / 31 Dec
+   per the switches in Settings) gets SAP's holidays it lacks on
    a day with a target (named by the caller from SAP's label; Easter Sunday or a
    holiday on a weekend changes nothing and is not added) and loses holidays SAP
    treats as working days (stampings, or a whole-day absence such as vacation, with a
@@ -146,7 +147,10 @@ when taking over (`logic/sapImportText.ts` `sapImportTexts`).
    company days (24 / 31 Dec) or holidays the user added. The preview says why in
    "Arten der Tage": "Kein freier Tag laut SAP: 24. Dez 2019 – SAP zeigt dort einen
    Arbeitstag, deshalb fällt der Tag in diesem Jahr aus der Feiertagsliste.
-   Gesetzliche Feiertage bleiben immer." A day without stampings on a listed holiday
+   Gesetzliche Feiertage bleiben immer." A 24 / 31 Dec changed this way (removed, or
+   added back while its switch is off) is remembered as that year's own setting
+   "laut SAP" (`settings.companyDays.exceptions`, `fromSap`): Settings › Feiertage shows
+   "2019: laut SAP Arbeitstag", and flipping a switch never undoes it. A day without stampings on a listed holiday
    whose label is unknown or a holiday name is that holiday (`withCalendarHolidays`),
    so it never becomes "other paid absence" and never removes the holiday. A year
    without a stored list is always written, so the imported days get their holidays.
@@ -245,7 +249,7 @@ vacation year; totals; the settings changes).
 | Plan, step by step | `importers/sapImport/plan.ts` |
 | Statements collected, days by date with their transfers / core-time violation | `source.ts` (uses `sapHistory/collect.ts` `collectStatements`) |
 | Days: compare or fill; one empty day | `days.ts`, `dayFill.ts` |
-| Public holidays (incl. days on a calendar holiday, statutory holidays never removed) | `holidays.ts` |
+| Public holidays (incl. days on a calendar holiday, statutory holidays never removed, 24 / 31 Dec recorded "laut SAP") | `holidays.ts` |
 | Flextime chain; SAP's figures (transfer kinds, balance at a date, payout per month); payout rows; junction and merged rows | `flextime.ts`, `flexSap.ts`, `payoutRows.ts`, `flexRows.ts` |
 | Vacation years | `vacation.ts` |
 | SAP's monthly balances (from periods, merge, cleaning) | `sapBalances.ts`; type `types/sapBalances.ts` |

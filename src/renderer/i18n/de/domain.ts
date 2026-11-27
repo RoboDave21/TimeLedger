@@ -102,6 +102,7 @@ export const undo: Messages['undo'] = {
   addHoliday: 'Feiertag hinzufügen',
   removeHoliday: 'Feiertag entfernen',
   resetHolidays: 'Feiertage zurücksetzen',
+  changeHolidays: 'Freie Tage ändern',
   addCorrection: 'Korrektur hinzufügen',
   editCorrection: 'Korrektur bearbeiten',
   removeCorrection: 'Korrektur entfernen',

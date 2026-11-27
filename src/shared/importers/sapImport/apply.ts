@@ -82,8 +82,11 @@ export function applySapImport(
   texts: SapImportTexts,
   makeId: (prefix: string) => string = newId
 ): AppData {
-  let next = withEntries(data, notedEntries(plan.days, texts))
-  const holidays = applyHolidayChanges(next.holidays, plan.holidays, texts)
+  let next = applyHolidayChanges(
+    withEntries(data, notedEntries(plan.days, texts)),
+    plan.holidays,
+    texts
+  )
   const settings = withSettings(next.settings, plan)
   const flexAdds: Adjustment[] = (plan.flextime?.corrections ?? []).map((c) => ({
     id: makeId('adj'),
@@ -105,6 +108,6 @@ export function applySapImport(
           vacation: [...next.adjustments.vacation, ...vacationAdds]
         }
   const sapBalances = mergeSapBalances(next.sapBalances, plan.balances)
-  next = { ...next, holidays, settings, adjustments, sapBalances }
+  next = { ...next, settings, adjustments, sapBalances }
   return next
 }

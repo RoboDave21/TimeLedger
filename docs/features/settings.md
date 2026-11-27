@@ -88,11 +88,42 @@ the note stays a few seconds or until the next keystroke).
    vacation day, plus the current and the next one - `logic/vacationYears.ts`; 0 or
    empty removes the entry), and the corrections list (a correction counts in the
    vacation year of its date).
-6. **Public holidays** - year switcher (generates a missing year from the Austrian
-   calendar, `ensureHolidayYears`), the list (date, name - rename in place, remove), a
-   last row to add a holiday (date of that year + name; a date that is already a
-   holiday is renamed; switching the year clears the row and its message), and **Reset {year} to the Austrian calendar** (confirm,
-   undoable). Built-in names follow the language until renamed (`holidayDisplayName`).
+6. **Public holidays** ("Feiertage") - answers "which days are really free?".
+   - **Intro** in two plain sentences: the 13 statutory holidays (Arbeitsruhegesetz:
+     1 Jan, 6 Jan, Easter Monday, 1 May, Ascension, Whit Monday, Corpus Christi,
+     15 Aug, 26 Oct, 1 Nov, 8 Dec, 25 Dec, 26 Dec) apply to everyone in Austria and are
+     always in the list; shops open on some of them (8 Dec) only because of a special
+     rule for retail - the day off stays; further days off (24 / 31 Dec, company days)
+     depend on the collective agreement or company.
+   - **"Freie Tage laut Kollektivvertrag oder Firma"**: two switches **"24. Dezember
+     frei"** and **"31. Dezember frei"** (default on, as before) for every year
+     (`settings.companyDays`). By law both are working days. Flipping a switch
+     changes every stored year at once (one undo step) - except years set on their
+     own (see below), which keep what they are.
+   - **Year switcher** (generates a missing year: statutory holidays and 24 / 31 Dec
+     per switch, `ensureHolidayYears`) and **the year's list**: date, name (rename in
+     place, also statutory ones), a quiet tag why the day is free, and the action:
+     - **"gesetzlich"** (13 statutory): no remove button; the tag's tooltip says why
+       ("kann nicht entfernt werden. Umbenennen geht.");
+     - **"frei laut Firma / KV"**: 24 / 31 Dec and own days. Own days: remove. 24 / 31
+       Dec: "In {year} Arbeitstag" - that year only becomes a working day;
+     - a year set on its own shows it in words under the name: a 24 / 31 Dec that is a
+       working day although the switch says free stays in the list, struck through,
+       tag "Arbeitstag", "2019: laut SAP Arbeitstag" (from the SAP import) or
+       "2019: Arbeitstag" (set by hand or by an older version), with **"In 2019 doch
+       frei"**; a 24 / 31 Dec free while the switch is off: "2019: laut SAP frei" /
+       "2019: nur in diesem Jahr frei". 24 / 31 Dec off by the switch get no row.
+   - The last row adds an **own day off** (date of that year + name, tagged "frei laut
+     Firma / KV"; a date that is already in the list is renamed; 24 / 31 Dec become
+     free in that year; switching the year clears the row and its message). Below it
+     a hint: Good Friday and the patron saint's day of the federal state (e.g.
+     15 Nov, Leopold) are not statutory - add them only if the company gives them off.
+   - **Reset {year} to the Austrian calendar** (confirm, undoable): the 13 statutory
+     holidays and 24 / 31 Dec per switch; own days, renames and years set by hand go,
+     what SAP showed for that year stays.
+   Built-in names follow the language until renamed (`holidayDisplayName`). The rule
+   itself (every screen reads it through the stored list) is in `time-rules.md`,
+   "Which days are free".
 7. **SAP booking format** - the booking text template (placeholders `{lastName}`,
    `{firstName}`, `{period}` explained - the period "written in the language of the
    period below", with this month as example; empty not accepted). Placeholders the
@@ -205,11 +236,11 @@ the note stays a few seconds or until the next keystroke).
 | `sections/SubPositionsSection.tsx`, `sections/subPositions/SubPositionKindBlock.tsx`, `PrefixChips.tsx`, `DefaultSubPositionList.tsx`, `AddToProjectsQuestion.tsx`, `NameRepairLines.tsx`, `ReceiverExample.tsx`, `GiveDefaultsLine.tsx`, `AddKind.tsx`, `SubPositions.module.css` | Settings > Sub-positions: one block per list (beginnings, entries, "also for existing projects?" under a new entry, sub-positions still without a name, projects without sub-positions), "Add another list" |
 | `sections/UpdatesSection.tsx`, `sections/updates/UpdatesPreview.tsx`, `sections/updates/updates.module.css`, `logic/updateText.ts` (+ test) | Settings > Updates, its greyed browser version, the state and last-check texts |
 | `parts/WarningLine.tsx` (+ `.module.css`)                                                                                                                                                                                                                                                                            | Quiet warning under a field (unknown placeholders)                                      |
-| `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/HolidayAddRow.tsx`), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
+| `sections/ProfileSection.tsx`, `WorkingTimeSection.tsx`, `FlextimeSection.tsx`, `VacationSection.tsx`, `HolidaysSection.tsx` (+ `holidays/CompanyDaySwitches.tsx`, `HolidayYearList.tsx`, `HolidayKindTag.tsx`, `HolidayAddRow.tsx`; rows `logic/holidayRows.ts` + test), `BookingSection.tsx` (+ `booking/BookingPreview.tsx`), `AppearanceSection.tsx`, `DataSection.tsx` (+ `data/BackupImportDialog.tsx`) | One file per section                                                                    |
 | `sections/TimeRulesSection.tsx`, `sections/timeRules/*`                                                                                                                                                                                                                                            | Time rules: editor hook (check before save), frame fields, break fields, core time fields (`CoreTimeFields.tsx` + `.module.css`), worked example |
 | `logic/timeRulesCheck.ts`, `logic/workedExample.ts` (test: `timeRules.test.ts`)                                                                                                                                                                                                                    | Validation, worked example; editing core time windows (`logic/coreTimeEdit.ts` + test)  |
 | `logic/vacationYears.ts` (+ test)                                                                                                                                                                                                                                                                  | Years listed for carry-over, hours in days                                              |
 | `sections/data/YourDataGroup.tsx`, `AreaRow.tsx`, `AreaImportDialog.tsx`, `AreaDeleteDialog.tsx`, `useDataAreaCommands.ts`, `DataAreas.module.css`; `logic/areaText.ts` (+ test) | Settings > Data > Your data (`docs/features/data-areas.md`) |
 | `logic/backupSummary.ts`, `logic/sapPreview.ts` (test: `settingsLogic.test.ts`)                                                                                                                                                                                                                    | Import summary, copied-line preview, column toggling                                    |
 
-Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`; Your data: `i18n/en/dataAreas.ts`, `i18n/de/dataAreas.ts`; Sub-positions: `i18n/en/subPositions.ts`, `i18n/de/subPositions.ts`; Updates: `i18n/en/updates.ts`, `i18n/de/updates.ts`.
+Texts: `i18n/en/settings.ts`, `i18n/de/settings.ts`; Public holidays: `i18n/en/holidaySettings.ts`, `i18n/de/holidaySettings.ts`; Your data: `i18n/en/dataAreas.ts`, `i18n/de/dataAreas.ts`; Sub-positions: `i18n/en/subPositions.ts`, `i18n/de/subPositions.ts`; Updates: `i18n/en/updates.ts`, `i18n/de/updates.ts`.

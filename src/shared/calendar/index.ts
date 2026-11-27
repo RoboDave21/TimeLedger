@@ -60,3 +60,24 @@ export { isoWeekOf, mondayOfIsoWeek, mondayOf, weeksInIsoYear, weekRange } from 
 export { easterSunday, austrianHolidays, builtInHolidayKey } from './holidaysAT'
 export type { AustrianHolidayOptions } from './holidaysAT'
 export { ensureHolidayYear, holidayMap } from './holidayLookup'
+export {
+  COMPANY_DAY_KEYS,
+  DEFAULT_COMPANY_DAYS,
+  companyDayDate,
+  companyDayKeyOf,
+  companyDayFree,
+  companyDaySwitch,
+  companyDaysOfYear,
+  exceptionOn,
+  exceptionsOf,
+  generatedHolidays,
+  isStatutoryHoliday,
+  statutoryHolidays
+} from './companyDays'
+export type { CompanyDayOfYear } from './companyDays'
+export {
+  withCompanyDayOfYear,
+  withCompanyDaySwitch,
+  withHolidayYearReset,
+  withStatutoryHolidays
+} from './holidayEdits'

@@ -415,7 +415,7 @@ and `private/SAP_gebuchte_Stunden/` (264 files, 60 monthly + 204 weekly). Check 
   that has it (a late reprint's 0,00 = unknown); "Seminar/Kurs" = training, the other
   labels otherPaid with SAP's label as the day's note; a week file and a month file
   that overlap at an edge: the week keeps its days, the month spreads over the rest.
-- **T2** Settings > Feiertage: statutory vs "frei laut Firma / Kollektivvertrag"
+- **T2** (done 2026-11-27) Settings > Feiertage: statutory vs "frei laut Firma / Kollektivvertrag"
   visible (switch for 24 / 31 Dec), one sentence why shops can be open, own days.
 
 ## Later (the owner said "later")

@@ -6,7 +6,7 @@ import { errorMessage } from '../errors'
 import { clearHistory, commitSilently } from '../history'
 import { markSaved, startPersistence, type Persistence } from '../persistence'
 import { setData, useAppStore } from '../store'
-import { withHolidayYears } from './ledgerActions'
+import { withHolidayYears } from './holidayActions'
 
 /**
  * Loading and replacing the whole data set, and keeping `today` current.

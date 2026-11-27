@@ -94,6 +94,7 @@ export function defaultSettings(today: string): Settings {
       carryOverHcByYear: {},
       yearStart: { month: 1, day: 1 }
     },
+    companyDays: { christmasEve: true, newYearsEve: true, exceptions: [] },
     booking: {
       textTemplate: '{lastName}: {period}',
       periodLanguage: 'de',

@@ -173,29 +173,6 @@ export const settings: Messages['settings'] = {
     hoursOf: 'Stunden der Korrektur (Minus zieht ab)',
     noteOf: 'Notiz zur Korrektur'
   },
-  holidays: {
-    intro:
-      'Feiertage haben ein Soll von 0 Stunden. Neue Jahre beginnen mit dem österreichischen Kalender; ergänze Firmenfeiertage oder entferne Tage, die für dich nicht gelten.',
-    year: 'Jahr',
-    previousYear: 'Voriges Jahr',
-    nextYear: 'Nächstes Jahr',
-    date: 'Datum',
-    name: 'Name',
-    nameOf: 'Name des Feiertags am {date}',
-    remove: 'Feiertag entfernen',
-    newDate: 'Datum des neuen Feiertags',
-    newName: 'Name des neuen Feiertags',
-    newNamePlaceholder: 'z. B. Betriebsurlaub',
-    add: 'Feiertag hinzufügen',
-    nameMissing: 'Name eingeben',
-    dateOutside: 'Ein Datum in {year} wählen',
-    empty: 'Keine Feiertage in {year}.',
-    reset: '{year} auf den österreichischen Kalender zurücksetzen',
-    resetTitle: 'Feiertage {year} zurücksetzen?',
-    resetMessage:
-      'Deine Änderungen an {year} werden durch die österreichischen Feiertage ersetzt. Du kannst das rückgängig machen.',
-    resetConfirm: 'Zurücksetzen'
-  },
   booking: {
     intro:
       'Wie die SAP-Buchungstabelle aussieht und was „Für SAP kopieren“ in die Zwischenablage legt.',

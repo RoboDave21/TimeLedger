@@ -102,6 +102,7 @@ export const undo = {
   addHoliday: 'Add holiday',
   removeHoliday: 'Remove holiday',
   resetHolidays: 'Reset holidays',
+  changeHolidays: 'Change days off',
   addCorrection: 'Add correction',
   editCorrection: 'Edit correction',
   removeCorrection: 'Remove correction',

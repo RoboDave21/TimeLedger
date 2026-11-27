@@ -86,7 +86,7 @@ function planHolidays(data: AppData, holidays: Holiday[]): Holiday[] {
   const out: Holiday[] = []
   for (const h of holidays) {
     const year = Number(h.date.slice(0, 4))
-    doc = ensureHolidayYear(doc, year)
+    doc = ensureHolidayYear(doc, year, data.settings.companyDays)
     const known = doc[String(year)].some((x) => x.date === h.date)
     if (!known && !out.some((x) => x.date === h.date)) out.push({ date: h.date, name: h.name })
   }

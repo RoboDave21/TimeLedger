@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setDayNote } from './actions/dayActions'
-import { ensureHolidayYears } from './actions/ledgerActions'
+import { ensureHolidayYears } from './actions/holidayActions'
 import { batch, commit, MAX_HISTORY, redo, selectUndoLabel, undo, useHistoryStore } from './history'
 import { getData } from './store'
 import { setupStore } from './testSetup'

@@ -9,7 +9,7 @@ import type { LegacyImportResult } from '@shared/types'
 import { newId } from '@shared/util'
 import { commit } from '../history'
 import { getData } from '../store'
-import { ensureHolidayYears } from './ledgerActions'
+import { ensureHolidayYears } from './holidayActions'
 
 /**
  * Applies the old Excel workbook (read by the main process) as ONE undo step:

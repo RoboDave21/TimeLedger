@@ -1,75 +1,10 @@
 import { cleanDocumentNo, takeBackRecords } from '@shared/booking'
-import { austrianHolidays, ensureHolidayYear } from '@shared/calendar'
-import type { Adjustment, AppData, BookingRecord, Hc, Holiday, IsoDate } from '@shared/types'
+import type { Adjustment, AppData, BookingRecord, Hc, IsoDate } from '@shared/types'
 import { newId } from '@shared/util'
-import { commit, commitSilently } from '../history'
-import { assertDate, assertHc, assertNonEmpty, sameJson } from './validate'
+import { commit } from '../history'
+import { assertDate, assertHc, sameJson } from './validate'
 
-/** Actions for holidays.json, adjustments.json and bookings.json. */
-
-// ---- Holidays ---------------------------------------------------------------
-
-/** Pure: generates every missing holiday year (existing years, even empty ones, are kept). */
-export function withHolidayYears(data: AppData, years: number[]): AppData {
-  let holidays = data.holidays
-  for (const y of years) holidays = ensureHolidayYear(holidays, y)
-  return holidays === data.holidays ? data : { ...data, holidays }
-}
-
-/**
- * Makes sure the holiday list of each year exists (generated from the Austrian
- * calendar). Not an undo step: screens call it when they show a year.
- */
-export function ensureHolidayYears(years: number[]): boolean {
-  return commitSilently((data) => withHolidayYears(data, years))
-}
-
-function withHolidayList(data: AppData, year: string, list: Holiday[]): AppData {
-  return { ...data, holidays: { ...data.holidays, [year]: list } }
-}
-
-/** Adds a holiday, or renames the one already on that date. */
-export function addHoliday(holiday: Holiday): boolean {
-  assertDate(holiday.date)
-  const name = assertNonEmpty(holiday.name, 'Holiday name')
-  const year = holiday.date.slice(0, 4)
-  return commit('addHoliday', (data) => {
-    const base = ensureHolidayYear(data.holidays, Number(year))[year]
-    const existing = base.find((h) => h.date === holiday.date)
-    if (existing?.name === name && data.holidays[year]) return data
-    const list = [...base.filter((h) => h.date !== holiday.date), { date: holiday.date, name }]
-    return withHolidayList(
-      data,
-      year,
-      list.sort((a, b) => (a.date < b.date ? -1 : 1))
-    )
-  })
-}
-
-export function removeHoliday(date: IsoDate): boolean {
-  assertDate(date)
-  const year = date.slice(0, 4)
-  return commit('removeHoliday', (data) => {
-    const list = data.holidays[year]
-    if (!list?.some((h) => h.date === date)) return data
-    return withHolidayList(
-      data,
-      year,
-      list.filter((h) => h.date !== date)
-    )
-  })
-}
-
-/** Replaces a year's holiday list with the built-in calendar (undoes manual edits). */
-export function regenerateHolidayYear(year: number): boolean {
-  if (!Number.isInteger(year) || year < 1900 || year > 9999)
-    throw new Error(`Invalid year: ${year}`)
-  return commit('resetHolidays', (data) => {
-    const generated = austrianHolidays(year)
-    if (sameJson(generated, data.holidays[String(year)])) return data
-    return withHolidayList(data, String(year), generated)
-  })
-}
+/** Actions for adjustments.json and bookings.json (holidays: holidayActions.ts). */
 
 // ---- Adjustments (manual balance corrections) ------------------------------
 

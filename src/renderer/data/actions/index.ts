@@ -67,7 +67,11 @@ export {
   ensureHolidayYears,
   addHoliday,
   removeHoliday,
-  regenerateHolidayYear,
+  freeCompanyDay,
+  setCompanyDaySwitch,
+  regenerateHolidayYear
+} from './holidayActions'
+export {
   addAdjustment,
   updateAdjustment,
   removeAdjustment,

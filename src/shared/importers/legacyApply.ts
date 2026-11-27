@@ -1,5 +1,5 @@
 import { ensureHolidayYear } from '../calendar/holidayLookup'
-import type { AppData, HolidaysDoc, YearDays } from '../types'
+import type { AppData, CompanyDaySettings, HolidaysDoc, YearDays } from '../types'
 import type { LegacyImportPlan } from './legacyPlan'
 
 /**
@@ -7,11 +7,16 @@ import type { LegacyImportPlan } from './legacyPlan'
  * new data; the store action wraps it in one undo step).
  */
 
-function withHolidays(doc: HolidaysDoc, plan: LegacyImportPlan): HolidaysDoc {
+/** The workbook's holidays; a year not stored yet is generated first (24 / 31 Dec per switch). */
+function withHolidays(
+  doc: HolidaysDoc,
+  plan: LegacyImportPlan,
+  companyDays: CompanyDaySettings
+): HolidaysDoc {
   let next = doc
   for (const h of plan.holidays) {
     const year = h.date.slice(0, 4)
-    next = ensureHolidayYear(next, Number(year))
+    next = ensureHolidayYear(next, Number(year), companyDays)
     const list = [...next[year], h].sort((a, b) => (a.date < b.date ? -1 : 1))
     next = { ...next, [year]: list }
   }
@@ -44,7 +49,7 @@ export function applyLegacyPlan(data: AppData, plan: LegacyImportPlan): AppData 
       categories: [...data.projects.categories, ...projects.recreatedCategories],
       projects: [...data.projects.projects, ...projects.newProjects]
     },
-    holidays: withHolidays(data.holidays, plan),
+    holidays: withHolidays(data.holidays, plan, data.settings.companyDays),
     days: withDays(data.days, plan)
   }
 }

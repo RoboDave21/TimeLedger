@@ -27,6 +27,7 @@ import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
 import { updates } from './updates'
 import { dataAreas } from './dataAreas'
+import { holidaySettings } from './holidaySettings'
 
 export const de: Messages = {
   common,
@@ -56,5 +57,6 @@ export const de: Messages = {
   importProblems,
   balanceHistory,
   updates,
-  dataAreas
+  dataAreas,
+  holidaySettings
 }

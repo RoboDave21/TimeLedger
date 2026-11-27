@@ -18,7 +18,8 @@ Code: `src/shared/rules/` (start at `dayComputation.ts`). All parameters come fr
   missing minutes are deducted - but only from the time worked beyond **6 hours**
   (a 6 h 10 min day loses at most 10 minutes).
 - Minutes are summed first, then converted: `Hc = round(minutes * 100 / 60)`.
-- Holidays have a target of 0; work on a holiday is all plus.
+- Holidays have a target of 0; work on a holiday is all plus. Which days are holidays:
+  see "Which days are free" below.
 - Vacation, sick leave and other paid absences fill the target, so they do not
   change the flextime balance. A flextime day off does not fill it, so the balance
   drops by the day's target.
@@ -297,6 +298,34 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 Holidays are read from `holidays.json` only. The store must call
 `ensureHolidayYear` (`src/shared/calendar/holidayLookup.ts`) for every year it shows,
 so that new years get the built-in Austrian calendar.
+
+## Which days are free
+
+One rule for the whole app (`src/shared/calendar/companyDays.ts`, edits in
+`holidayEdits.ts`):
+
+- The **13 statutory holidays** (Arbeitsruhegesetz) are always free, for everyone in
+  Austria: 1 Jan, 6 Jan, Easter Monday, 1 May, Ascension, Whit Monday, Corpus
+  Christi, 15 Aug, 26 Oct, 1 Nov, 8 Dec, 25 Dec, 26 Dec. They cannot be removed;
+  a stored year that lacks one (removed in an older version) gets it back when the
+  data is loaded (`withStatutoryHolidays` in `withHolidayYears`). Good Friday is not
+  a general holiday since 2019; patron saints' days of the federal states are not
+  statutory either - the user adds them as own days if the company gives them off.
+- **24 and 31 December** are working days by law; collective agreements and
+  companies usually give them off. `settings.companyDays` holds a switch per day
+  (default on, for every year) and `exceptions`: single years set on their own
+  (`{ date, free, fromSap }` - by the SAP import "laut SAP", or by hand). A year
+  without a stored list gets its exception, else the switch.
+- **Own days** (company days, patron saint, ...) are stored per year.
+
+`holidays.json` stays the **effective list** every screen reads (target per day,
+Timesheet holiday tint, Insights, the SAP check, the import of old years); every
+change keeps it true to the rule: a switch rewrites all stored years except those
+set on their own; removing 24 / 31 Dec of one year (or the SAP import showing it as
+a working day) records that year; reset of a year regenerates it with the switches.
+The list decides for a stored year: an old list without 24 Dec (switch on, nothing
+recorded) is read as "2019: Arbeitstag" and is recorded as such the moment a switch
+is flipped, so switching never brings back a day the user or SAP took away.
 
 ## Days with SAP's value ("Von SAP anders angerechnet")
 

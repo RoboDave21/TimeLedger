@@ -4,11 +4,8 @@ import { setupStore } from '../testSetup'
 import {
   addAdjustment,
   addBookingRecord,
-  addHoliday,
-  regenerateHolidayYear,
   removeAdjustment,
   removeBookingRecord,
-  removeHoliday,
   updateAdjustment
 } from './ledgerActions'
 import { setTargetHcByWeekday, updateProfile, updateSettings, updateUi } from './settingsActions'
@@ -16,22 +13,6 @@ import { setTargetHcByWeekday, updateProfile, updateSettings, updateUi } from '.
 describe('ledger actions', () => {
   beforeEach(() => {
     setupStore()
-  })
-
-  it('adds, removes and regenerates holidays', () => {
-    const generated = getData().holidays['2026']
-    addHoliday({ date: '2026-12-31', name: 'Company day' })
-    expect(getData().holidays['2026'].at(-1)).toEqual({ date: '2026-12-31', name: 'Company day' })
-    removeHoliday('2026-01-01')
-    expect(getData().holidays['2026'].some((h) => h.date === '2026-01-01')).toBe(false)
-    regenerateHolidayYear(2026)
-    expect(getData().holidays['2026']).toEqual(generated)
-    expect(regenerateHolidayYear(2026)).toBe(false)
-  })
-
-  it('adding a holiday in a new year generates that year first', () => {
-    addHoliday({ date: '2027-06-01', name: 'Extra' })
-    expect(getData().holidays['2027'].length).toBeGreaterThan(5)
   })
 
   it('manages adjustments', () => {

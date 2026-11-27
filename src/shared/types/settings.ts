@@ -154,6 +154,32 @@ export interface UiSettings {
   showWeekends: boolean
 }
 
+/** The two days off that are not statutory: 24 and 31 December. */
+export type CompanyDayKey = 'christmasEve' | 'newYearsEve'
+
+/**
+ * One year in which 24 or 31 December is set on its own: `free` is what that
+ * year is, whatever the switch says. `fromSap`: the import of old SAP time
+ * statements set it (the screen says "laut SAP").
+ */
+export interface CompanyDayException {
+  date: IsoDate
+  free: boolean
+  fromSap: boolean
+}
+
+/**
+ * 24 / 31 December: by law normal working days, but most collective
+ * agreements and companies give them off. The switches apply to every year;
+ * `exceptions` keeps single years set on their own. The holiday list
+ * (holidays.json) always follows these. See docs/features/settings.md.
+ */
+export interface CompanyDaySettings {
+  christmasEve: boolean
+  newYearsEve: boolean
+  exceptions: CompanyDayException[]
+}
+
 /** Stored as settings.json. */
 export interface Settings {
   profile: Profile
@@ -162,6 +188,8 @@ export interface Settings {
   timeRules: TimeRules
   flextime: FlextimeSettings
   vacation: VacationSettings
+  /** 24 / 31 December off. Files from before have none: both on, no exceptions (as before). */
+  companyDays: CompanyDaySettings
   booking: BookingSettings
   subPositions: SubPositionSettings
   ui: UiSettings

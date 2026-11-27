@@ -23,13 +23,10 @@ export function planSapImport(
   files: readonly SapStatementFile[],
   today: IsoDate
 ): SapImportPlan {
-  const source = withCalendarHolidays(importSource(files), data.holidays)
+  const source = withCalendarHolidays(importSource(files), data)
   const protectedFrom = protectedFromOf(data)
   const holidays = planHolidays(data, source, protectedFrom)
-  const withHolidays: AppData = {
-    ...data,
-    holidays: applyHolidayChanges(data.holidays, holidays, null)
-  }
+  const withHolidays = applyHolidayChanges(data, holidays, null)
   const { days, ruleDifferences } = planDays(withHolidays, source, protectedFrom, today)
   const after = withEntries(withHolidays, filledEntries(days))
   const rest: Omit<SapImportPlan, 'preview'> = {

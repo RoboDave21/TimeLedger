@@ -40,3 +40,27 @@ describe('normalizeAppData: the import correction twins of up to 0.5.0', () => {
     expect(data.bookings.records.map((r) => r.id)).toEqual(['B', 'P'])
   })
 })
+
+describe('normalizeAppData: 24 / 31 December switches', () => {
+  it('gives settings from before the switches both days free and keeps the holiday list', () => {
+    const holidays = { '2019': [{ date: '2019-12-25', name: 'Christmas Day' }] }
+    const raw = { settings: { ui: { theme: 'dark' } }, holidays }
+    const data = normalizeAppData(JSON.parse(JSON.stringify(raw)), '2026-11-27')
+    expect(data.settings.companyDays).toEqual({
+      christmasEve: true,
+      newYearsEve: true,
+      exceptions: []
+    })
+    expect(data.holidays).toEqual(holidays)
+  })
+
+  it('keeps stored switches and exceptions', () => {
+    const companyDays = {
+      christmasEve: false,
+      newYearsEve: true,
+      exceptions: [{ date: '2019-12-24', free: true, fromSap: true }]
+    }
+    const data = normalizeAppData({ settings: { companyDays } }, '2026-11-27')
+    expect(data.settings.companyDays).toEqual(companyDays)
+  })
+})
