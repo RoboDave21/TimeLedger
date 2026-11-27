@@ -384,6 +384,40 @@ never used the software must understand it at once." Decisions:
 - Projects page filter "Unterpositionen ohne Namen" next to "Projekte ohne Namen".
 - Removing / renaming in Settings never changes projects except through the repair.
 
+
+### 12. Change round 2026-11-27 b - owner's new files (read-only check by the planning chat)
+
+New files (company data, `private/` only): `private/SAP_Zeitnachweis/` (yearly reprints
+`Stunden_<name>_YYYY.txt` 2016-2026 printed 2026-11-27, old monthly prints in `Archiv/`)
+and `private/SAP_gebuchte_Stunden/` (264 files, 60 monthly + 204 weekly). Check scripts
+(aggregates only): `private/tools/labels.mts`, `private/tools/bookings.mts`,
+`npm run analyze:sap`. Findings:
+- Yearly reprints parse fine (122 months, 98-99 % of days agree). **Holidays** are often
+  printed with a short name only ("Neuj", "Hl.3", "Ostm", "Maif", "Himm", "Pfin",
+  "Fron", "M.Hi", "Nat.", "Alle", "Ma.E", "1.We", "2.We", "Oste", "Hlga", "Silv") and
+  SAP credits the target -> parsed as `other`, filled as `otherPaid`, and
+  `planHolidays` **removes** the holiday from the list (target > 0, not `holiday`).
+- **Remaining vacation** in late reprints is printed "0,00" for months before 2024-11
+  (the old monthly prints have the real values); with both, the later print wins.
+- Unknown whole-day labels: "Präsenz-/Z" (188 days, target credited), "Absond. Co",
+  "Corona ohn", "Seminar/Ku", "Sonst. KV-" - become otherPaid without a hint, or skipped.
+- 2020: 3 unreadable list lines (shown in the problem list since P3).
+- Bookings: all 1,515 lines read, all periods / document numbers found; 4 periods with
+  two files (supported); **2 overlaps** week vs month at the switch from weekly to
+  monthly booking (KW 39/2021 into October 2021, KW 35/2024 into September 2024) -
+  refused today.
+- Austrian holidays (owner asked): 13 statutory (ARG), Karfreitag not general since
+  2019, Landespatron not statutory, 8 Dec shops may open (trade exception only);
+  24 / 31 Dec are normal working days by law, free by KV / company - his SAP credits
+  both. The built-in list already adds 24 / 31 Dec as company days by default.
+- **T1** imports: recognise SAP's short holiday names and any no-stamp day on a listed
+  holiday as holiday; never remove statutory holidays; vacation balance from the print
+  that has it (a late reprint's 0,00 = unknown); "Seminar/Kurs" = training, the other
+  labels otherPaid with SAP's label as the day's note; a week file and a month file
+  that overlap at an edge: the week keeps its days, the month spreads over the rest.
+- **T2** Settings > Feiertage: statutory vs "frei laut Firma / Kollektivvertrag"
+  visible (switch for 24 / 31 Dec), one sentence why shops can be open, own days.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
