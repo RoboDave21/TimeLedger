@@ -555,6 +555,8 @@ files for EN / MEN projects?
 - **Verlauf sorted by size** (2026-11-30): every column on its own, largest category at
   the bottom, smallest on top (`logic/stackOrder.ts`). **0.5.9 released 2026-11-30**
   (screen files only).
+- **0.5.10 released 2026-11-30** (Verlauf order held after switching periods: the hours
+  chart is rebuilt when its number of layers changes; screen files only).
 
 ## Later (the owner said "later")
 
