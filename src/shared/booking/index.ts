@@ -41,6 +41,11 @@ export type { PeriodTotals } from './periodTotals'
 export {
   BOOKING_COLUMNS,
   BOOKING_COLUMN_LABELS,
+  SAP_COLUMNS,
+  SAP_COLUMN_TITLES,
+  normalizeCopyColumns,
+  isSapColumn,
+  sapCell,
   bookingCell,
   bookingLineName,
   bookingToTsv,

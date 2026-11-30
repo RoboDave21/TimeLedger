@@ -32,7 +32,7 @@ describe('missingProfileFields', () => {
   it('lists empty fields the template and the copied columns use', () => {
     const s = defaultSettings('2026-11-13')
     s.booking.textTemplate = '{lastName}: {period}'
-    s.booking.copyColumns = ['name', 'receiver', 'hours', 'personnelNo', 'text']
+    s.booking.copyColumns = ['receiver', 'hours', 'personnelNo', 'text']
     expect(missingProfileFields(s)).toEqual(['lastName', 'personnelNo'])
     s.profile.lastName = ' Doe '
     s.profile.personnelNo = '1234'

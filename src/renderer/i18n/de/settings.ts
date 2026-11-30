@@ -190,8 +190,10 @@ export const settings: Messages['settings'] = {
     comma: 'Komma (8,5)',
     point: 'Punkt (8.5)',
     columns: 'Spalten von „Für SAP kopieren“',
-    columnsHint: 'In SAP-Reihenfolge. Mindestens eine Spalte bleibt ausgewählt.',
-    headerRow: 'Kopfzeile mitkopieren',
+    columnsHint:
+      'Jede kopierte Zeile hat die sieben Spalten von SAP in SAP-Reihenfolge und passt so direkt in die SAP-Eingabetabelle. Eine abgewählte Spalte bleibt eine leere Zelle - die anderen Spalten verrutschen nicht. Der Projektname steht in der Buchungstabelle, wird aber nicht kopiert. Mindestens eine Spalte bleibt ausgewählt.',
+    headerRow: 'Kopfzeile mitkopieren (Spaltennamen von SAP)',
+    columnOff: '(leer)',
     copyPreview: 'Eine kopierte Zeile',
     sampleProject: 'Anlage Alpha'
   },

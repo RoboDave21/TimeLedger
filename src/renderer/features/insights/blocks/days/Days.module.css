@@ -1,8 +1,9 @@
 /*
  * "The year in days": squares in the kind colours of the Timesheet
  * (--color-kind-<tone>-mark fill, -dot edge). An office day is white with an
- * edge (as the Timesheet's input cells), a home-office day a breath of green,
- * a business trip a clear apricot; holidays and weekends the holiday grey;
+ * edge (as the Timesheet's input cells), a home-office day a breath of green
+ * (half green when only part of the work was at home), a business trip a
+ * clear apricot; holidays and weekends the holiday grey;
  * days without data dashed, days after today only outlined. The legend with
  * the counts stands below.
  */
@@ -96,9 +97,13 @@
   cursor: pointer;
 }
 
+/*
+ * Rings (hover, today) sit inside the square: the gap between squares is
+ * only 2-3px, an outer ring would spill onto the neighbours.
+ */
 .open:hover {
   outline: 1.5px solid var(--color-text-muted);
-  outline-offset: 1px;
+  outline-offset: -1.5px;
 }
 
 .worked {
@@ -112,6 +117,20 @@
 .worked.homeoffice {
   --w: var(--color-kind-homeoffice-mark);
   --w-edge: var(--color-kind-homeoffice-dot);
+}
+
+/*
+ * Home office for only part of the work: the diagonal of a half-day absence,
+ * half green, half the office look, with the home-office edge. The green half
+ * takes the edge colour: the "breath of green" of a whole day would hardly
+ * show against white (and not at all in the dark theme).
+ */
+.worked.homePart {
+  background: linear-gradient(
+    135deg,
+    var(--color-kind-homeoffice-dot) 0 50%,
+    var(--color-kind-worked-mark) 50% 100%
+  );
 }
 
 .worked.businessTrip {
@@ -207,9 +226,10 @@
   --part: var(--color-kind-other-mark);
 }
 
-.today {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
+.today,
+.today.open:hover {
+  outline: 1.5px solid var(--color-accent);
+  outline-offset: -1.5px;
 }
 
 /* Hover text under the square */

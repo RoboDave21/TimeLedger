@@ -4,7 +4,13 @@ import { dayEntry, iv, testData, testProject, withDays } from '../demo/fixtures'
 import type { AppData, BookingLine } from '../types'
 import { buildBooking, createBookingRecord } from './aggregate'
 import { bookedHc, bookedIndex, dayBookingStatus } from './booked'
-import { bookingCell, bookingToTsv } from './clipboard'
+import {
+  SAP_COLUMNS,
+  bookingCell,
+  bookingColumnToText,
+  bookingToTsv,
+  normalizeCopyColumns
+} from './clipboard'
 import { periodForMonth } from './period'
 import { bookingText } from './text'
 
@@ -31,7 +37,10 @@ function sample(): AppData {
       ]
     }),
     dayEntry('2026-10-07', [iv('07:00', '16:30')]),
-    dayEntry('2026-10-08', [], { workedOverrideHc: 100, allocations: [{ projectId: 'p-gone', hc: 100 }] })
+    dayEntry('2026-10-08', [], {
+      workedOverrideHc: 100,
+      allocations: [{ projectId: 'p-gone', hc: 100 }]
+    })
   ])
   data.bookings.records.push({
     id: 'bkg-1',
@@ -55,7 +64,9 @@ describe('bookingText', () => {
     const [alpha, meet] = data.projects.projects
     const cats = data.projects.categories
     expect(bookingText(data.settings, 'Oktober 2026', alpha!, cats[2])).toBe('Doe: Oktober 2026')
-    expect(bookingText(data.settings, 'Oktober 2026', meet!, cats[0])).toBe('Doe: Oktober 2026 - Meetings')
+    expect(bookingText(data.settings, 'Oktober 2026', meet!, cats[0])).toBe(
+      'Doe: Oktober 2026 - Meetings'
+    )
     data.settings.booking.textTemplate = '{firstName} {lastName} {period} {unknown}'
     data.settings.profile.lastName = 'Doe\r\nSmith'
     expect(bookingText(data.settings, 'X', { ...meet!, name: 'Team\nMeeting' }, cats[0])).toBe(
@@ -138,7 +149,12 @@ describe('buildBooking', () => {
     })
   })
   it('handles an empty period', () => {
-    const p = buildBooking(testData(TODAY), periodForMonth('2026-10-01'), { onlyUnbooked: true }, TODAY)
+    const p = buildBooking(
+      testData(TODAY),
+      periodForMonth('2026-10-01'),
+      { onlyUnbooked: true },
+      TODAY
+    )
     expect(p.lines).toEqual([])
     expect(p.totalHc).toBe(0)
     expect(p.warnings).toEqual([])
@@ -177,16 +193,40 @@ describe('clipboard', () => {
     expect(bookingCell(line, 'hours', { ...settings, decimalSeparator: '.' })).toBe('50.5')
     expect(bookingCell(line, 'text', settings)).toBe('Doe: Oktober 2026')
   })
-  it('builds TSV in canonical order with optional header', () => {
+  it("copies exactly SAP's seven columns in SAP order, without the project name", () => {
     const tsv = bookingToTsv([line, { ...line, hc: 700 }], settings)
     expect(tsv.split('\r\n')).toEqual([
-      'Plant Alpha\t4711\t4711\tAB100200.010\t50,5\th\t1234\tDoe: Oktober 2026',
-      'Plant Alpha\t4711\t4711\tAB100200.010\t7\th\t1234\tDoe: Oktober 2026'
+      '4711\t4711\tAB100200.010\t50,5\th\t1234\tDoe: Oktober 2026',
+      '4711\t4711\tAB100200.010\t7\th\t1234\tDoe: Oktober 2026'
     ])
-    const custom = { ...settings, copyColumns: ['text', 'hours', 'receiver'] as const, includeHeaderRow: true }
-    expect(bookingToTsv([line], { ...custom, copyColumns: [...custom.copyColumns] })).toBe(
-      'Receiver\tHours\tText\r\nAB100200.010\t50,5\tDoe: Oktober 2026'
-    )
     expect(bookingToTsv([], settings)).toBe('')
+  })
+  it("leaves a switched-off column empty and writes SAP's titles in the header row", () => {
+    const copyColumns = SAP_COLUMNS.filter((c) => c !== 'unit' && c !== 'personnelNo')
+    const custom = { ...settings, copyColumns, includeHeaderRow: true }
+    expect(bookingToTsv([line], custom).split('\r\n')).toEqual([
+      'Sendestelle\tSL-ST-Art\tEmpfänger-PSP-Element\tMenge gesamt\tME\tPersonalnummer\tText',
+      '4711\t4711\tAB100200.010\t50,5\t\t\tDoe: Oktober 2026'
+    ])
+    // every row always has seven cells, so the paste never shifts
+    const only = { ...settings, copyColumns: ['text' as const] }
+    expect(bookingToTsv([line], only).split('\t')).toHaveLength(7)
+  })
+  it('still copies the name as a single column from the table', () => {
+    expect(bookingColumnToText([line], 'name', settings)).toBe('Plant Alpha')
+  })
+})
+
+describe('normalizeCopyColumns', () => {
+  it('drops the name (copied up to 0.5.4), keeps SAP order, never ends empty', () => {
+    const upTo054 = ['name', ...SAP_COLUMNS]
+    expect(normalizeCopyColumns(upTo054)).toEqual(SAP_COLUMNS)
+    expect(normalizeCopyColumns(['text', 'name', 'hours', 'hours', 'bogus'])).toEqual([
+      'hours',
+      'text'
+    ])
+    expect(normalizeCopyColumns(['name'])).toEqual(SAP_COLUMNS)
+    expect(normalizeCopyColumns(undefined)).toEqual(SAP_COLUMNS)
+    expect(normalizeCopyColumns('text')).toEqual(SAP_COLUMNS)
   })
 })

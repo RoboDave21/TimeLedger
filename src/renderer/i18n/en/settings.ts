@@ -188,8 +188,10 @@ export const settings = {
     comma: 'Comma (8,5)',
     point: 'Point (8.5)',
     columns: 'Columns of "Copy for SAP"',
-    columnsHint: 'In SAP order. At least one column stays selected.',
-    headerRow: 'Include a header row',
+    columnsHint:
+      "Every copied line has SAP's seven columns in SAP's order, so it pastes straight into SAP's grid. A column switched off stays an empty cell - the other columns do not move. The project name is shown in the booking table but not copied. At least one column stays selected.",
+    headerRow: "Include a header row (SAP's column titles)",
+    columnOff: '(empty)',
     copyPreview: 'One copied line',
     sampleProject: 'Plant Alpha'
   },

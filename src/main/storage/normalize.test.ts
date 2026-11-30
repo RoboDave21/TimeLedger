@@ -64,3 +64,18 @@ describe('normalizeAppData: 24 / 31 December switches', () => {
     expect(data.settings.companyDays).toEqual(companyDays)
   })
 })
+
+describe('normalizeAppData: the columns of "Copy for SAP"', () => {
+  it('drops the project name copied up to 0.5.4 and keeps the rest in SAP order', () => {
+    const booking = { copyColumns: ['name', 'text', 'receiver', 'hours'], includeHeaderRow: true }
+    const data = normalizeAppData({ settings: { booking } }, '2026-11-30')
+    expect(data.settings.booking.copyColumns).toEqual(['receiver', 'hours', 'text'])
+    expect(data.settings.booking.includeHeaderRow).toBe(true)
+  })
+  it('gives all seven SAP columns when only the name was copied', () => {
+    const booking = { copyColumns: ['name'] }
+    const data = normalizeAppData({ settings: { booking } }, '2026-11-30')
+    expect(data.settings.booking.copyColumns).toHaveLength(7)
+    expect(data.settings.booking.copyColumns).not.toContain('name')
+  })
+})

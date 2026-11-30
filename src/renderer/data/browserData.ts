@@ -1,4 +1,4 @@
-import { repairBookingRecords } from '@shared/booking'
+import { normalizeCopyColumns, repairBookingRecords } from '@shared/booking'
 import { todayIso } from '@shared/calendar'
 import { appDataProblem } from '@shared/dataCheck'
 import { defaultAppData } from '@shared/defaults'
@@ -23,6 +23,8 @@ export function withDefaults(data: Partial<AppData>): AppData {
   settings.timeRules = { ...defaults.settings.timeRules, ...settings.timeRules }
   settings.flextime = { ...defaults.settings.flextime, ...settings.flextime }
   settings.subPositions = normalizeSubPositionSettings(data.settings?.subPositions)
+  const booking = { ...defaults.settings.booking, ...settings.booking }
+  settings.booking = { ...booking, copyColumns: normalizeCopyColumns(booking.copyColumns) }
   // Like the desktop app on load: the import's "correction twins" of up to 0.5.0 go.
   const bookings = { ...merged.bookings, records: repairBookingRecords(merged.bookings.records) }
   return { ...merged, settings, bookings }

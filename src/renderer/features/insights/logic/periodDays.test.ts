@@ -120,7 +120,13 @@ describe('places of work', () => {
       iv('09:00', '15:00', 'homeoffice')
     ]),
     // half a vacation day at home: the part and the place
-    dayEntry('2026-11-06', [iv('08:00', '12:00', 'homeoffice'), iv('12:00', '16:00', 'vacation')])
+    dayEntry('2026-11-06', [iv('08:00', '12:00', 'homeoffice'), iv('12:00', '16:00', 'vacation')]),
+    // a whole day at home, and a day at home plus a training
+    dayEntry('2026-11-09', [
+      iv('08:00', '12:00', 'homeoffice'),
+      iv('12:30', '16:30', 'homeoffice')
+    ]),
+    dayEntry('2026-11-10', [iv('08:00', '12:00', 'homeoffice'), iv('12:30', '16:30', 'training')])
   ])
   const p = november(places)
 
@@ -141,7 +147,23 @@ describe('places of work', () => {
     })
   })
 
-  it('counts the worked squares by place', () => {
-    expect(p.counts).toMatchObject({ office: 1, homeoffice: 2, businessTrip: 2, vacation: 1 })
+  it('marks a home-office day with work elsewhere as partial', () => {
+    expect(markOf(p, '2026-11-03')?.homeOfficePart).toBe(true)
+    expect(markOf(p, '2026-11-10')).toMatchObject({ place: 'homeoffice', homeOfficePart: true })
+    expect(markOf(p, '2026-11-09')?.homeOfficePart).toBeUndefined()
+    // the work of a half vacation day was all at home
+    expect(markOf(p, '2026-11-06')?.homeOfficePart).toBeUndefined()
+    // a business trip wins; the trip day is not a partial home-office square
+    expect(markOf(p, '2026-11-05')?.homeOfficePart).toBeUndefined()
+  })
+
+  it('counts the worked squares by place, partial home-office days as home office', () => {
+    expect(p.counts).toMatchObject({
+      office: 1,
+      homeoffice: 4,
+      homeofficePart: 2,
+      businessTrip: 2,
+      vacation: 1
+    })
   })
 })

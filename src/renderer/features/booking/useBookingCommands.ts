@@ -66,7 +66,7 @@ export function useBookingCommands(): BookingCommands {
   return {
     copyLines: (lines) =>
       copy(
-        bookingToTsv(lines, booking, labels),
+        bookingToTsv(lines, booking),
         lines.length === 1
           ? t('booking.actions.copiedOne')
           : t('booking.actions.copied', { count: lines.length })

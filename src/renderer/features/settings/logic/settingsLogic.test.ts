@@ -44,7 +44,6 @@ describe('SAP preview', () => {
   it('builds the copied cells in SAP order with the decimal separator', () => {
     const cells = previewCells(settings, line)
     expect(cells.map((c) => c.value)).toEqual([
-      'Plant Alpha',
       '4711',
       '4711',
       'AB1.010',
@@ -53,25 +52,35 @@ describe('SAP preview', () => {
       '1234',
       'Doe: Oktober 2026'
     ])
-    expect(cells[1].label).toBe('Sending cost center')
+    expect(cells.map((c) => c.label)).toEqual([
+      'Sendestelle',
+      'SL-ST-Art',
+      'Empfänger-PSP-Element',
+      'Menge gesamt',
+      'ME',
+      'Personalnummer',
+      'Text'
+    ])
   })
 
-  it('leaves out unselected columns', () => {
+  it('keeps a column switched off as an empty cell', () => {
     const booking = {
       ...settings.booking,
       copyColumns: toggleColumn(settings.booking.copyColumns, 'unit', false),
       decimalSeparator: '.' as const
     }
     const s = { ...settings, booking }
-    expect(previewCells(s, line).map((c) => c.value)).toEqual([
-      'Plant Alpha',
+    const cells = previewCells(s, line)
+    expect(cells.map((c) => c.value)).toEqual([
       '4711',
       '4711',
       'AB1.010',
       '8.5',
+      '',
       '1234',
       'Doe: Oktober 2026'
     ])
+    expect(cells.filter((c) => c.off).map((c) => c.column)).toEqual(['unit'])
   })
 
   it('shows exactly what "Copy for SAP" copies, " - project" suffix included', () => {
@@ -99,7 +108,7 @@ describe('SAP preview', () => {
   })
 
   it('toggleColumn keeps SAP order and the last column', () => {
-    expect(toggleColumn(['text', 'name'], 'hours', true)).toEqual(['name', 'hours', 'text'])
+    expect(toggleColumn(['text', 'receiver'], 'hours', true)).toEqual(['receiver', 'hours', 'text'])
     expect(toggleColumn(['hours'], 'hours', false)).toEqual(['hours'])
   })
 })

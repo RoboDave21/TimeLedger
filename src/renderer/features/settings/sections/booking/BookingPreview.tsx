@@ -1,13 +1,13 @@
 /**
- * One line as "Copy for SAP" would put it on the clipboard: the selected
- * columns (with the header row when it is included), built with the real
+ * One line as "Copy for SAP" would put it on the clipboard: SAP's seven
+ * columns with SAP's titles (the header row when it is included), a column
+ * switched off as an empty, dimmed cell; built with the real
  * booking line from the profile and the first active project with a code
  * (its category decides the " - project" suffix), 8.5 hours, this month.
  */
-import { useBookingColumnLabels } from '@renderer/common'
 import { useActiveProjects, useCategories, useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
-import { Table, Td, Th } from '@renderer/ui'
+import { cx, Table, Td, Th } from '@renderer/ui'
 import { previewCells, sampleBookingLine, sampleProject } from '../../logic/sapPreview'
 import blocks from '../../parts/blocks.module.css'
 import styles from '../../parts/settings.module.css'
@@ -17,10 +17,9 @@ export function BookingPreview({ periodLabel }: { periodLabel: string }) {
   const settings = useSettings()
   const projects = useActiveProjects()
   const categories = useCategories()
-  const labels = useBookingColumnLabels()
   const sample = sampleProject(projects, categories, t('settings.booking.sampleProject'))
   const line = sampleBookingLine(settings, periodLabel, sample)
-  const cells = previewCells(settings, line, labels)
+  const cells = previewCells(settings, line)
   return (
     <div className={styles.stack}>
       <span className={styles.label}>{t('settings.booking.copyPreview')}</span>
@@ -39,8 +38,12 @@ export function BookingPreview({ periodLabel }: { periodLabel: string }) {
         <tbody>
           <tr>
             {cells.map((c) => (
-              <Td key={c.column} numeric={c.column === 'hours'} className={blocks.previewCell}>
-                {c.value || t('settings.data.nothing')}
+              <Td
+                key={c.column}
+                numeric={c.column === 'hours'}
+                className={cx(blocks.previewCell, c.off && blocks.previewOff)}
+              >
+                {c.off ? t('settings.booking.columnOff') : c.value || t('settings.data.nothing')}
               </Td>
             ))}
           </tr>

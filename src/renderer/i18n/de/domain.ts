@@ -2,6 +2,7 @@
  * German names of built-in things: kinds of a day, Austrian public holidays
  * (Austrian usage), built-in categories, undo steps, user-facing errors.
  */
+import { SAP_COLUMN_TITLES } from '@shared/booking'
 import type { Messages } from '../types'
 
 export const days: Messages['days'] = {
@@ -129,16 +130,10 @@ export const undo: Messages['undo'] = {
   deleteEverything: 'Alles löschen'
 }
 
-/** The field names SAP itself uses in its German screens. */
+/** The column titles of SAP's own entry grid (the same as the copied header row). */
 export const bookingColumns: Messages['bookingColumns'] = {
   name: 'Name',
-  sendingCostCenter: 'SendStelle',
-  activityType: 'SLstArt',
-  receiver: 'Empfänger-PSP-Element',
-  hours: 'Menge',
-  unit: 'ME',
-  personnelNo: 'PersNr',
-  text: 'Text'
+  ...SAP_COLUMN_TITLES
 }
 
 export const errors: Messages['errors'] = {

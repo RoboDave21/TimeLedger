@@ -96,9 +96,9 @@ describe('lines helpers', () => {
     const lines = model(sample()).table.lines
     expect(applyTextOverride(lines, '  ')).toBe(lines)
   })
-  it('lists the copied columns in SAP order', () => {
+  it('shows the name, then the copied columns in SAP order', () => {
     const booking = sample().settings.booking
-    booking.copyColumns = ['text', 'hours', 'name']
+    booking.copyColumns = ['text', 'hours']
     expect(visibleColumns(booking)).toEqual(['name', 'hours', 'text'])
     expect(sapHours(1250, booking)).toBe('12,5')
     expect(sapHours(-300, { ...booking, decimalSeparator: '.' })).toBe('-3')

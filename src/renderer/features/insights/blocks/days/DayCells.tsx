@@ -35,6 +35,7 @@ function Cell({ cell, today, number }: { cell: PeriodDay; today: IsoDate; number
         styles.cell,
         styles[cell.mark],
         cell.place && styles[cell.place],
+        cell.homeOfficePart && !cell.part && styles.homePart,
         cell.part && styles.part,
         cell.part && styles[`part-${cell.part}`],
         cell.date === today && styles.today,

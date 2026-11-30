@@ -9,7 +9,9 @@
  * doctor's visit) stays "worked" and carries that kind as `part`. A worked
  * day also carries its place of work when it was not the office: home office
  * (at least one home-office interval) or a business trip (incl. passive
- * travel); a business trip wins when it was both.
+ * travel); a business trip wins when it was both. A home-office day where
+ * only part of the work was at home (the rest office or training) is marked
+ * `homeOfficePart` and drawn half green.
  * Display only: the figures of the page are not computed from this.
  */
 import { addDays, isoWeekOf, mondayOf } from '@shared/calendar'
@@ -34,6 +36,11 @@ export interface PeriodDay {
   place?: WorkPlace
   /** A business trip day that was also home office in part (the hover text names both). */
   alsoHomeOffice?: boolean
+  /**
+   * A home-office day where only part of the work was at home (the rest in the
+   * office or at a training): drawn half green, half office.
+   */
+  homeOfficePart?: boolean
   workedHc: Hc
   /** Hours of the away kind (the mark's, or the part's). */
   awayHc: Hc
@@ -57,9 +64,10 @@ export interface PeriodDays {
   /**
    * Days per away kind (whole days and parts of worked days), holidays, days
    * without data, and the worked squares by place (office + homeoffice +
-   * businessTrip = the worked days).
+   * businessTrip = the worked days). `homeofficePart`: of the home-office
+   * days, those only partly from home (they count as home office too).
    */
-  counts: Record<AwayMark | 'holiday' | 'noData' | 'office' | WorkPlace, number>
+  counts: Record<AwayMark | 'holiday' | 'noData' | 'office' | WorkPlace | 'homeofficePart', number>
   /** 'row' for a month or a short range (up to six weeks), else week columns. */
   layout: 'row' | 'grid'
 }
@@ -93,7 +101,10 @@ export function dayMark(d: DayComputed): PeriodDay {
     const worked: PeriodDay = { ...base, mark: 'worked' }
     if (away) worked.part = away.mark
     if (d.businessTrip) worked.place = 'businessTrip'
-    else if (d.homeOffice) worked.place = 'homeoffice'
+    else if (d.homeOffice) {
+      worked.place = 'homeoffice'
+      if (!d.homeOfficeOnly) worked.homeOfficePart = true
+    }
     if (d.businessTrip && d.homeOffice) worked.alsoHomeOffice = true
     return worked
   }
@@ -130,6 +141,7 @@ export function buildPeriodDays(
     noData: 0,
     office: 0,
     homeoffice: 0,
+    homeofficePart: 0,
     businessTrip: 0
   }
   const cellOf = (date: IsoDate): PeriodDay | null => {
@@ -141,6 +153,7 @@ export function buildPeriodDays(
     const counted = cell.part ?? cell.mark
     if (counted in counts) counts[counted as keyof typeof counts]++
     if (cell.mark === 'worked') counts[cell.place ?? 'office']++
+    if (cell.homeOfficePart) counts.homeofficePart++
     return cell
   }
 

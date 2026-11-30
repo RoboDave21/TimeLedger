@@ -88,7 +88,9 @@ books his hours like last week.
 - `vacationDays`, `sickDays`, `flextimeDays` - days with that absence type on a day
   with a target (holidays/weekends are not counted; a partial absence counts as 1).
 - `holidayCount` - holidays falling on a scheduled working day.
-- `workedDays` (Worked > 0), `homeOfficeDays` (any homeoffice interval).
+- `workedDays` (Worked > 0), `homeOfficeDays` (any homeoffice interval). A computed
+  day also says `homeOfficeOnly` (every work interval home office - a day worked
+  entirely from home); only Insights' "The year in days" uses it, no figure does.
 - `bookedHc` - hours of booking records dated inside the range (both scopes).
 - `byProject` (descending by hours) and `byCategory` (category order, only
   categories with hours; projects without a known category are skipped).

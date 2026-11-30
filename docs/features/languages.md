@@ -131,6 +131,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Sick | Krank |
 | Office | Büro |
 | Home office | Homeoffice |
+| Partly home office (a day with home office and office / training) | teilweise Homeoffice (legend: "Halb grün: teilweise Homeoffice") |
 | Business trip | Dienstreise (days: Dienstreise-Tage) |
 | Passive travel time (travelling as a passenger, credited like office; only in the SAP check's texts - the timesheet shows it as Dienstreise) | Passive Reisezeit |
 | Training | Schulung (a whole day: "Schulung, ganzer Tag"; days: Schulungstage) |
@@ -284,6 +285,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Remaining vacation | Resturlaub |
 | Agrees now / fixed | Stimmt jetzt / behoben |
 | Difference (SAP - TimeLedger) | Differenz |
+| SAP columns of "Copy for SAP" and its header row (SAP's own titles, in every UI language): Sending cost center / Activity type / Receiver / Hours / Unit / Personnel no. / Text | Sendestelle / SL-ST-Art / Empfänger-PSP-Element / Menge gesamt / ME / Personalnummer / Text |
 
 Holidays (Austrian usage): Neujahr, Heilige Drei Könige, Ostermontag, Staatsfeiertag,
 Christi Himmelfahrt, Pfingstmontag, Fronleichnam, Mariä Himmelfahrt, Nationalfeiertag,

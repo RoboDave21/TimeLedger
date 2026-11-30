@@ -84,6 +84,8 @@ export interface DayComputed {
   overAllocatedHc: Hc
   /** any homeoffice interval */
   homeOffice: boolean
+  /** every work interval is home office: the whole day worked from home (display only) */
+  homeOfficeOnly: boolean
   /** any business trip or passive travel interval */
   businessTrip: boolean
   /** any training interval, or a whole day of training */
@@ -197,6 +199,7 @@ export function computeDay(
     unassignedHc,
     overAllocatedHc,
     homeOffice: iv.homeOffice,
+    homeOfficeOnly: iv.homeOfficeOnly,
     businessTrip: iv.businessTrip,
     training: iv.training || absence?.type === 'training',
     coreGaps: coreTimeGaps({

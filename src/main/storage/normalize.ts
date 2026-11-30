@@ -1,4 +1,4 @@
-import { repairBookingRecords } from '@shared/booking'
+import { normalizeCopyColumns, repairBookingRecords } from '@shared/booking'
 import { defaultAppData } from '@shared/defaults'
 import { cleanSapBalances } from '@shared/importers/sapImport/sapBalances'
 import { normalizeSubPositionSettings } from '@shared/projects'
@@ -52,6 +52,8 @@ export function normalizeAppData(raw: RawAppData, today: IsoDate): AppData {
   settings.subPositions = normalizeSubPositionSettings(
     isPlainObject(raw.settings) ? raw.settings.subPositions : undefined
   )
+  // Only SAP's columns, in SAP order ("name" was copied up to 0.5.4).
+  settings.booking.copyColumns = normalizeCopyColumns(settings.booking.copyColumns)
   return {
     settings,
     projects: shallowFill(defaults.projects, raw.projects),

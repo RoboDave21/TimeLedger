@@ -5,14 +5,17 @@
  * cells "Copy for SAP" would produce with the current settings. So the
  * preview shows exactly what the copy gives, " - project" suffix included.
  */
-import { BOOKING_COLUMNS, BOOKING_COLUMN_LABELS, bookingCell, bookingLine } from '@shared/booking'
-import type { BookingColumn, BookingLine, Category, Hc, Project, Settings } from '@shared/types'
+import { SAP_COLUMNS, SAP_COLUMN_TITLES, bookingLine, sapCell } from '@shared/booking'
+import type { BookingLine, Category, Hc, Project, SapColumn, Settings } from '@shared/types'
 
 export interface PreviewCell {
-  column: BookingColumn
-  /** SAP column label as in the header row. */
+  column: SapColumn
+  /** SAP's column title, as in the copied header row. */
   label: string
+  /** The copied value; empty for a column switched off. */
   value: string
+  /** Switched off in Settings: copied as an empty cell. */
+  off: boolean
 }
 
 /** Hours of the sample line: 8.5 h. */
@@ -49,28 +52,24 @@ export function sampleBookingLine(
   return bookingLine(settings, periodLabel, sample.project, sample.category, hc)
 }
 
-/** The cells of the copied line, only the selected columns, in SAP order. */
-export function previewCells(
-  settings: Settings,
-  line: BookingLine,
-  labels: Record<BookingColumn, string> = BOOKING_COLUMN_LABELS
-): PreviewCell[] {
-  return BOOKING_COLUMNS.filter((c) => settings.booking.copyColumns.includes(c)).map((column) => ({
+/**
+ * The cells of the copied line exactly as pasted: all seven SAP columns in
+ * SAP order with SAP's titles, a column switched off as an empty cell (`off`).
+ */
+export function previewCells(settings: Settings, line: BookingLine): PreviewCell[] {
+  return SAP_COLUMNS.map((column) => ({
     column,
-    label: labels[column],
-    value: bookingCell(line, column, settings.booking)
+    label: SAP_COLUMN_TITLES[column],
+    value: sapCell(line, column, settings.booking),
+    off: !settings.booking.copyColumns.includes(column)
   }))
 }
 
 /** Toggles a column; keeps SAP order and never removes the last one. */
-export function toggleColumn(
-  columns: BookingColumn[],
-  column: BookingColumn,
-  on: boolean
-): BookingColumn[] {
+export function toggleColumn(columns: SapColumn[], column: SapColumn, on: boolean): SapColumn[] {
   if (!on && columns.length === 1 && columns[0] === column) return columns
   const set = new Set(columns)
   if (on) set.add(column)
   else set.delete(column)
-  return BOOKING_COLUMNS.filter((c) => set.has(c))
+  return SAP_COLUMNS.filter((c) => set.has(c))
 }

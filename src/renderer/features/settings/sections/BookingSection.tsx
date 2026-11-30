@@ -1,11 +1,11 @@
 /**
  * Settings > SAP booking format: the booking text template (placeholders
  * explained, live preview), the language of the period, the decimal
- * separator, which columns "Copy for SAP" includes, the header row, and a
- * preview of one copied line.
+ * separator, which of SAP's seven columns "Copy for SAP" fills (one switched
+ * off stays an empty cell), the header row, and a preview of one copied line.
  */
 import {
-  BOOKING_COLUMNS,
+  SAP_COLUMNS,
   exampleBookingText,
   periodForMonth,
   periodLabel,
@@ -98,7 +98,7 @@ export function BookingSection() {
       </div>
       <SettingsGroup title={t('settings.booking.columns')} hint={t('settings.booking.columnsHint')}>
         <div className={blocks.columnList}>
-          {BOOKING_COLUMNS.map((column) => {
+          {SAP_COLUMNS.map((column) => {
             const checked = booking.copyColumns.includes(column)
             return (
               <Checkbox

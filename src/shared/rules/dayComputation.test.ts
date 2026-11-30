@@ -106,6 +106,31 @@ describe('interval issues', () => {
     expect(run(MON, [iv('08:00', '12:00', 'homeoffice')]).homeOffice).toBe(true)
     expect(run(MON, [iv('08:00', '12:00')]).homeOffice).toBe(false)
   })
+  it('tells a whole home-office day from a partial one', () => {
+    const whole = run(MON, [iv('08:00', '12:00', 'homeoffice'), iv('12:30', '16:30', 'homeoffice')])
+    expect(whole.homeOffice).toBe(true)
+    expect(whole.homeOfficeOnly).toBe(true)
+    const part = run(MON, [iv('08:00', '12:00', 'homeoffice'), iv('12:30', '16:30')])
+    expect(part.homeOffice).toBe(true)
+    expect(part.homeOfficeOnly).toBe(false)
+    const training = run(MON, [
+      iv('08:00', '12:00', 'homeoffice'),
+      iv('12:30', '16:30', 'training')
+    ])
+    expect(training.homeOfficeOnly).toBe(false)
+    expect(run(MON, [iv('08:00', '12:00')]).homeOfficeOnly).toBe(false)
+  })
+  it('keeps a home-office day whole beside time away', () => {
+    // A doctor's visit or flextime is not work: the work itself was all at home.
+    const d = run(MON, [iv('08:00', '09:00', 'flextime'), iv('09:00', '16:00', 'homeoffice')])
+    expect(d.homeOfficeOnly).toBe(true)
+  })
+  it('does not change any hours for a partial home-office day', () => {
+    const office = run(MON, [iv('08:00', '12:00'), iv('12:30', '16:30')])
+    const part = run(MON, [iv('08:00', '12:00', 'homeoffice'), iv('12:30', '16:30')])
+    expect(part.workedHc).toBe(office.workedHc)
+    expect(part.overtimeHc).toBe(office.overtimeHc)
+  })
 })
 
 describe('targets, holidays, absences', () => {

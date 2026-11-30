@@ -1,8 +1,8 @@
 /**
- * Shaping the booking table for display: the text override, the columns that
- * are copied, and the days (and whole-week entries) behind each line.
+ * Shaping the booking table for display: the text override, the columns it
+ * shows, and the days (and whole-week entries) behind each line.
  */
-import { BOOKING_COLUMNS } from '@shared/booking'
+import { SAP_COLUMNS } from '@shared/booking'
 import { targetKey } from '@shared/projects'
 import type { BookedItem, BookingColumn, BookingLine, BookingSettings, Hc } from '@shared/types'
 import { formatHc } from '@shared/util'
@@ -19,9 +19,12 @@ export function applyTextOverride(lines: BookingLine[], override: string): Booki
   return lines.map((l) => ({ ...l, text }))
 }
 
-/** The columns "Copy for SAP" copies, in SAP order. */
+/**
+ * The table's columns: the project name (never copied), then the SAP columns
+ * "Copy for SAP" fills, in SAP order (one switched off is copied empty).
+ */
 export function visibleColumns(booking: BookingSettings): BookingColumn[] {
-  return BOOKING_COLUMNS.filter((c) => booking.copyColumns.includes(c))
+  return ['name', ...SAP_COLUMNS.filter((c) => booking.copyColumns.includes(c))]
 }
 
 /**

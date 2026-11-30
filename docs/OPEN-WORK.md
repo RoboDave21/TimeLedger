@@ -527,6 +527,20 @@ and hours of a vacation day on Friday (the top bar shows 192,50 h as 22,6 days w
 vacation) is stamped across 11:30-13:30 on a day over 6 h? Q4 are there project list
 files for EN / MEN projects?
 
+### 16. Owner feedback after 0.5.4 (2026-11-30)
+
+- **X1 done** (Insights polish and SAP copy): "The year in days" draws a day worked only
+  partly from home half green (diagonal, like a half-day absence); only whole home-office
+  days are fully green. The "today" and hover rings sit inside the square. The grey rest
+  in "Verlauf" is exactly as wide as the coloured bars (edge drawn inside,
+  `charts/InsetBar.tsx`). "Copy for SAP" always gives SAP's seven columns in SAP order
+  (Sendestelle, SL-ST-Art, Empfänger-PSP-Element, Menge gesamt, ME, Personalnummer,
+  Text) - the project name is no longer copied (it shifted every column by one; the old
+  workbook copies exactly these seven cells); a column switched off in Settings stays an
+  empty cell. Not checked: the real paste into SAP (owner). Main changed
+  (`main/storage/normalize.ts` drops "name" from stored copy columns), so the next
+  release needs the installer.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).

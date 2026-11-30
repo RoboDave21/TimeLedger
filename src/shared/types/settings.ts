@@ -81,16 +81,15 @@ export interface VacationSettings {
   yearStart: MonthDay
 }
 
-/** Columns of the SAP booking table, in SAP order. */
-export type BookingColumn =
-  | 'name'
-  | 'sendingCostCenter'
-  | 'activityType'
-  | 'receiver'
-  | 'hours'
-  | 'unit'
-  | 'personnelNo'
-  | 'text'
+/**
+ * Columns of the booking table: the project name (shown, never copied), then
+ * the seven columns of SAP's entry grid in SAP order (`SapColumn`).
+ */
+export type BookingColumn = 'name' | SapColumn
+
+/** The columns of SAP's entry grid that "Copy for SAP" fills, in SAP order. */
+export type SapColumn =
+  'sendingCostCenter' | 'activityType' | 'receiver' | 'hours' | 'unit' | 'personnelNo' | 'text'
 
 export interface BookingSettings {
   /**
@@ -101,8 +100,12 @@ export interface BookingSettings {
   /** Language used for month names inside {period}. */
   periodLanguage: 'de' | 'en'
   decimalSeparator: ',' | '.'
-  /** Columns included by "Copy for SAP", in SAP order. */
-  copyColumns: BookingColumn[]
+  /**
+   * SAP columns "Copy for SAP" fills, in SAP order. The copy always has all
+   * seven SAP columns; one that is not listed stays an empty cell, so the
+   * paste lines up with SAP's grid. Never "name" (see `normalizeCopyColumns`).
+   */
+  copyColumns: SapColumn[]
   includeHeaderRow: boolean
 }
 

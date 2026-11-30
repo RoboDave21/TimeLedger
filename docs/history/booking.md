@@ -199,3 +199,26 @@ From two independent reviews of 0.5.2:
   Worked = Assigned + Rest false and disagreed with the month panel. The rest now
   counts every day of the period, like `summarizeSegment` (Insights follows, it uses
   the same function).
+
+## 2026-11-30 - "Copy for SAP": exactly SAP's seven columns
+
+The owner's paste into SAP was shifted by one column: the copy started with the
+project name, which is not a column of SAP's entry grid. SAP (and the old booking
+workbook, which copies exactly these cells) expects Sendestelle, SL-ST-Art,
+Empfänger-PSP-Element, Menge gesamt, ME, Personalnummer, Text.
+
+- The copy now always has these seven columns in this order; the name stays in the
+  on-screen table (for orientation) and can still be copied alone from its column
+  button. Stored settings lose "name" on load (`normalizeCopyColumns`); the default no
+  longer lists it.
+- **The per-column choice stays**, but a column switched off is copied as an **empty
+  cell** instead of being left out, so the paste can never shift again. Kept rather
+  than removed: it costs nothing, older settings keep their meaning, and it allows
+  leaving a cell for SAP or for typing by hand. Removing it would have needed a
+  settings migration for no gain. The switched-off column is hidden in the booking
+  table and shown as "(empty)" in the Settings preview.
+- The header row uses SAP's own titles in every UI language (it goes into SAP); the
+  German UI labels the table with the same titles (they replace the short field names
+  "SendStelle", "SLstArt", "Menge", "PersNr"). English UI labels stay English.
+- With the name always first, the table's "compact" layout (no Name, no Text) and the
+  total cell for "Quantity as the first column" could no longer occur and were removed.

@@ -2,7 +2,8 @@
  * Words for one square of "The year in days": the kind of each mark (the
  * Timesheet's names `days.<kind>`) and the hover text of a day - its date,
  * then what it was ("Worked 8.25 h", "Worked 8 h · Home office",
- * "Worked 8 h · Business trip · Home office", "Worked 4 h · Vacation 4 h",
+ * "Worked 8 h · Partly home office", "Worked 8 h · Business trip · Partly
+ * home office", "Worked 4 h · Vacation 4 h",
  * "Holiday: Easter Monday", "Nothing recorded").
  */
 import { holidayDisplayName, type Format, type MessageKey, type Translate } from '@renderer/i18n'
@@ -25,12 +26,18 @@ export const PLACE_LABEL: Record<WorkPlace, MessageKey> = {
   businessTrip: 'days.businessTrip'
 }
 
-/** "Worked 8 h", with the place(s) when not the office: "Worked 8 h · Home office". */
+/**
+ * "Worked 8 h", with the place(s) when not the office: "Worked 8 h · Home
+ * office"; "Partly home office" when only part of the work was at home (a
+ * business trip day with home office always is).
+ */
 function workedText(t: Translate, cell: PeriodDay, hours: string): string {
   const worked = t('insights.days.workedHours', { hours })
   if (!cell.place) return worked
-  const places = [t(PLACE_LABEL[cell.place])]
-  if (cell.alsoHomeOffice) places.push(t(PLACE_LABEL.homeoffice))
+  const places = [
+    cell.homeOfficePart ? t('insights.days.homeOfficePart') : t(PLACE_LABEL[cell.place])
+  ]
+  if (cell.alsoHomeOffice) places.push(t('insights.days.homeOfficePart'))
   return t('insights.days.withPlace', { worked, place: places.join(' · ') })
 }
 

@@ -100,7 +100,6 @@ export function defaultSettings(today: string): Settings {
       periodLanguage: 'de',
       decimalSeparator: ',',
       copyColumns: [
-        'name',
         'sendingCostCenter',
         'activityType',
         'receiver',

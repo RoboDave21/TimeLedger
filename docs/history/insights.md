@@ -185,3 +185,32 @@ of the sketch `docs/design/kind-colours-and-insights/` (Part 2) with his changes
   down. While a category filter is set, its name stays visible in the title line.
 - **No "Abwesenheit" squares** in the figures row (the year in days shows it).
 
+## 2026-11-30 - Partial home-office days, rings inside the squares, the rest's width
+
+- **Half green for a day only partly at home.** "The year in days" drew every day with
+  any home-office interval fully green. Now only a day whose work was entirely at home
+  is (`DayComputed.homeOfficeOnly`, from the intervals: every work interval -
+  office, home office, business trip, passive travel, training - is home office; time
+  away such as a doctor's visit or flextime does not count against it). A day with home
+  office plus office or training gets the diagonal of a half-day absence: half green,
+  half the office look. **Colour:** the green half takes the home-office *edge* colour,
+  not the "breath of green" fill of a whole day - that fill hardly differs from white in
+  the light theme and not at all in the dark one, so the diagonal would not show. The
+  square keeps the home-office edge. No hour figure uses the new flag.
+- **Business trip still wins**; its hover text now says "partly home office" (a trip day
+  with home office always is).
+- **A worked day with an away part** (half vacation, doctor's visit) keeps "away colour |
+  place colour"; its place half is green when *any* of its work was at home. A square has
+  room for one diagonal; the away part says more, and the hover text says "partly".
+- **Counts:** a partial day still counts as a home-office day - the same as the figure
+  "home-office days" (any interval), and office + home office + business trip stay the
+  working days. The tooltip says how many were partial; "Half green: partly home
+  office" explains the swatch. Counting it as office instead would hide the home-office
+  part entirely.
+- **Today and hover rings inside the square** (1.5 px, negative offset): the outer 2 px
+  ring spilled across the 2-3 px gap onto the neighbours. Hovering today keeps the
+  accent colour.
+- **Verlauf:** the grey rest had `stroke` on the bar; an SVG stroke is centred on the
+  outline, so the rest was one line wider than the coloured bars below. It is now drawn
+  by `charts/InsetBar.tsx`: full-width fill, the edge half a line inside. The edge stays,
+  because the rest's grey alone is close to the card colour in the dark theme.

@@ -164,14 +164,22 @@ by `buildBooking` and by correcting records.
 
 ## Clipboard format (`clipboard.ts`)
 
-Tab-separated text, rows joined by `\r\n`, so it pastes into the SAP grid. Columns
-are `settings.booking.copyColumns`, always in SAP order (name, sending cost center,
-activity type, receiver, hours, unit, personnel no., text). Hours use the configured
-decimal separator with trailing zeros removed (`50,5`, `7`, `8,33`). Tabs and line
-breaks inside cells are replaced by spaces. An optional header row uses the labels
-passed in; the Booking screen passes the table's labels in the UI language
-(`useBookingColumnLabels`: German = SAP field names, English = "Sending cost center",
-"Activity type", "Receiver", "Hours", "Unit", "Personnel no."), so in the English UI
-the copied header row is English. Without labels (`BOOKING_COLUMN_LABELS`) it is
-English too. `bookingColumnToText` copies a single column, one value per line
-(for entering SAP column by column).
+Tab-separated text, rows joined by `\r\n`, so it pastes into the SAP grid. Every row
+has **exactly SAP's seven columns in SAP's order** (`SAP_COLUMNS`): Sendestelle
+(sending cost center), SL-ST-Art (activity type), Empfänger-PSP-Element (receiver),
+Menge gesamt (hours), ME (unit), Personalnummer (personnel no.), Text - the cells the
+old booking workbook copied. The **project name is not a SAP column**: the booking
+table shows it, the copy leaves it out (up to 0.5.4 it was copied first and shifted
+every pasted row by one). `settings.booking.copyColumns` says which SAP columns are
+filled; a column switched off is copied as an **empty cell** (`sapCell`), so the other
+columns never move. Hours use the configured decimal separator with trailing zeros
+removed (`50,5`, `7`, `8,33`). Tabs and line breaks inside cells are replaced by
+spaces. The optional header row has **SAP's own column titles** (`SAP_COLUMN_TITLES`)
+in every UI language, because it goes into SAP. `bookingColumnToText` copies a single
+column of the table (the name too), one value per line (for entering SAP column by
+column).
+
+**Stored column choice:** `normalizeCopyColumns` keeps only SAP columns, in SAP
+order, each once; with nothing usable left (no list, or only "name") all seven. It
+runs on every load (`storage/normalize.ts`, the browser preview's `withDefaults`), so
+"name" disappears from the settings of 0.5.4 and older. The default lists all seven.

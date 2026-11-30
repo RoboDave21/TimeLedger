@@ -134,10 +134,14 @@ the note stays a few seconds or until the next keystroke).
    the note on the categories' "add the project name" option and, when the profile
    misses something, the profile note with **Open profile**. Then the **language of
    the period** (Deutsch / English, independent of the app language); the **decimal
-   separator**; the **columns of "Copy for SAP"** as checkboxes in SAP order with the
-   SAP column labels (the last checked one cannot be unchecked); **Include a header
-   row**; and **one copied line** as a small table built with the same functions as
-   the real copy (`bookingLine` + `bookingCell`) from the profile, the first active
+   separator**; the **columns of "Copy for SAP"**: SAP's seven columns as checkboxes in
+   SAP order with the SAP column labels (the last checked one cannot be unchecked; the
+   hint says every copied line has all seven columns, a column switched off stays an
+   empty cell so nothing shifts, and the project name is shown in the booking table but
+   not copied); **Include a header row (SAP's column titles)**; and **one copied line**
+   as a small table built with the same functions as the real copy (`bookingLine` +
+   `sapCell`): all seven cells with SAP's titles as header, a switched-off column as a
+   quiet "(empty)" cell; from the profile, the first active
    project with a code and its category (so a cost-center item shows its
    " - <project>" suffix), 8.5 h and this month (`logic/sapPreview.ts`).
    Other screens can open this section directly: `goTo('settings', { section: 'booking' })`

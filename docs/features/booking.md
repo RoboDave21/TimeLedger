@@ -69,20 +69,22 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   and the day they are counted on - "in this table" or "booked with the period that
   contains that day". When the period reaches into today or the future: "hours may
   still change".
-- **The booking table** - exactly what "Copy for SAP" copies: the columns chosen in
-  Settings in SAP order, labelled in the UI language (German uses SAP's own field
-  names "SendStelle", "SLstArt", "Empfänger-PSP-Element", "Menge", "ME", "PersNr";
-  English uses "Sending cost center", "Activity type", "Receiver", "Hours", "Unit",
-  "Personnel no."), cells formatted with the SAP decimal separator (even in the English
-  UI), one row per project, plus the total. The optional header row of "Copy for SAP"
-  uses the same labels as the table, so in the English UI it is English.
+- **The booking table** - the project name (for orientation; **not copied**), then
+  the SAP columns "Copy for SAP" fills, in SAP order, labelled in the UI language
+  (German uses SAP's own column titles "Sendestelle", "SL-ST-Art",
+  "Empfänger-PSP-Element", "Menge gesamt", "ME", "Personalnummer"; English uses
+  "Sending cost center", "Activity type", "Receiver", "Hours", "Unit", "Personnel
+  no."), cells formatted with the SAP decimal separator (even in the English UI), one
+  row per project, plus the total. **"Copy for SAP" always copies SAP's seven columns**
+  in SAP's order, without the name; a column switched off in Settings is not shown here
+  and is copied as an empty cell, so the paste lines up with SAP's grid. The optional
+  header row has SAP's titles in every UI language (see `booking-logic.md`).
   **Column widths:** codes and numbers take only the room they need, Name and Text
   share the rest (they wrap, codes stay on one line). In a narrow card (below about
   960 px, i.e. a small window) the column headers may wrap and the copy button moves
   below its label, so all columns fit at 1024 px without scrolling sideways. A code
-  longer than 20 characters may wrap too. When neither Name nor Text is chosen, the
-  table keeps to its columns instead of filling the card; when Quantity is the first
-  column, the total's label sits in the same cell as the sum.
+  longer than 20 characters may wrap too. The name always comes first, so the total's
+  label stands left of the sum.
   **Change format** opens Settings > SAP booking format. Every column header has a
   quiet copy button for just that column (one value per line). A row (click, or its
   chevron button) expands to the days and whole-week entries its hours come from;

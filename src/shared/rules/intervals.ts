@@ -36,6 +36,11 @@ export interface IntervalAnalysis {
   /** Number of closed, valid intervals (any kind). */
   validCount: number
   homeOffice: boolean
+  /**
+   * every work interval is home office (and there is at least one): a day
+   * worked entirely from home. Display only (Insights); no hours depend on it.
+   */
+  homeOfficeOnly: boolean
   /** any businessTrip or passiveTravel interval (a day on a business trip) */
   businessTrip: boolean
   /** any training interval */
@@ -64,6 +69,12 @@ export function isWorkKind(kind: IntervalKind): boolean {
 
 export function isCreditedKind(kind: IntervalKind): boolean {
   return CREDITED_KINDS.has(kind)
+}
+
+/** Every work interval is home office, and there is at least one. */
+function onlyHomeOffice(intervals: TimeInterval[]): boolean {
+  const work = intervals.filter((iv) => isWorkKind(iv.kind))
+  return work.length > 0 && work.every((iv) => iv.kind === 'homeoffice')
 }
 
 /** Length of the overlap of [a1, a2] and [b1, b2]. */
@@ -147,6 +158,7 @@ export function analyzeIntervals(
     sickMin,
     validCount: valid.length,
     homeOffice: intervals.some((iv) => iv.kind === 'homeoffice'),
+    homeOfficeOnly: onlyHomeOffice(intervals),
     businessTrip: intervals.some((iv) => iv.kind === 'businessTrip' || iv.kind === 'passiveTravel'),
     training: intervals.some((iv) => iv.kind === 'training'),
     issues: [...issues]

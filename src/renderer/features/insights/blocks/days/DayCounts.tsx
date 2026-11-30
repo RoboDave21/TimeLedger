@@ -2,7 +2,8 @@
  * The legend of "The year in days", with the number of days of each kind,
  * under the squares, in two lines: the working days by place (office, home
  * office, business trip - counted by square, so a day with both counts as a
- * business trip), then the days away (vacation, flextime off, sick / doctor's
+ * business trip; a day only partly at home counts as home office, its tip
+ * says how many, and a half-green swatch explains it when there are any), then the days away (vacation, flextime off, sick / doctor's
  * visit and holidays always; short-time work, other absence and days without
  * data only when there are any; when a square is half filled, what that
  * means). A quiet line below names training days, when there are any.
@@ -70,7 +71,11 @@ export function DayCounts({ model }: { model: InsightsModel }) {
         <Item
           swatch={cx(days.worked, days.homeoffice)}
           label={t('days.homeoffice')}
-          tip={t('insights.figures.homeOfficeDaysTip')}
+          tip={
+            counts.homeofficePart > 0
+              ? t('insights.days.homeOfficeTip', { part: counts.homeofficePart })
+              : t('insights.figures.homeOfficeDaysTip')
+          }
           value={counts.homeoffice}
         />
         <Item
@@ -79,6 +84,12 @@ export function DayCounts({ model }: { model: InsightsModel }) {
           tip={t('insights.days.businessTripTip')}
           value={counts.businessTrip}
         />
+        {counts.homeofficePart > 0 && (
+          <Item
+            swatch={cx(days.worked, days.homeoffice, days.homePart)}
+            label={t('insights.days.homePartNote')}
+          />
+        )}
       </ul>
       <ul className={styles.items} aria-label={t('insights.days.away')}>
         <Head>{t('insights.days.away')}</Head>
