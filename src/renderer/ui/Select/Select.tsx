@@ -10,7 +10,7 @@ import { ChevronDown } from 'lucide-react'
 import { cx } from '../internal/cx'
 import { useMergedRef } from '../internal/useMergedRef'
 import inputStyles from '../Input/Input.module.css'
-import { SelectList } from './SelectList'
+import { dotStyle, SelectList } from './SelectList'
 import {
   isTyping,
   moveIndex,
@@ -29,6 +29,12 @@ export interface SelectOption<V extends string = string> {
   separatorBefore?: boolean
   /** A small colour dot before the label, a CSS colour (a kind's or a category's colour). */
   dot?: string
+  /**
+   * The dot's own edge, a CSS colour, for a pale dot that would vanish on the
+   * popover (places of work: white with an edge, pale blue). Without it the
+   * dot has the quiet ring of all data dots.
+   */
+  dotEdge?: string
 }
 
 export interface SelectProps<V extends string = string> extends Omit<
@@ -139,7 +145,7 @@ export function Select<V extends string = string>({
           onBlur?.(e)
         }}
       >
-        {selected?.dot && <span className={styles.dot} style={{ background: selected.dot }} />}
+        {selected?.dot && <span className={styles.dot} style={dotStyle(selected)} />}
         <span className={cx(styles.value, !selected && styles.placeholder)}>
           {selected?.label ?? placeholder ?? ''}
         </span>

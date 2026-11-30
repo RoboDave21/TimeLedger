@@ -41,22 +41,39 @@ export const DAY_KIND_TONES: Record<DayKind, DayKindTone> = {
   other: 'other'
 }
 
-/** Kinds of work: no colour dot in menus and selects (their colour is on the badge only). */
-const WORK_KINDS: ReadonlySet<DayKind> = new Set([
-  'office',
-  'homeoffice',
-  'businessTrip',
-  'training'
-])
-
-/** Kinds of time away get a colour dot; kinds of work get none. */
-export function hasKindDot(kind: DayKind): boolean {
-  return !WORK_KINDS.has(kind)
+/**
+ * The colour mark of a kind before its name in selects and menus: a dot in
+ * the kind's colour (`dot`), and for the places of work, whose colours are
+ * pale on purpose, also an edge (`dotEdge`) - drawn like the legend swatches
+ * of Insights' "The year in days": office (and training) white with the
+ * worked edge, home office pale blue, a business trip apricot.
+ */
+export interface KindMark {
+  dot: string
+  dotEdge?: string
 }
 
-/** "var(--color-kind-vacation-dot)" for a menu dot, or undefined for a kind of work. */
-export function kindDotColor(kind: DayKind): string | undefined {
-  return hasKindDot(kind) ? `var(--color-kind-${DAY_KIND_TONES[kind]}-dot)` : undefined
+const OFFICE_MARK: KindMark = {
+  dot: 'var(--color-kind-worked-mark)',
+  dotEdge: 'var(--color-kind-worked-edge)'
+}
+
+const WORK_MARKS: Partial<Record<DayKind, KindMark>> = {
+  office: OFFICE_MARK,
+  training: OFFICE_MARK,
+  homeoffice: {
+    dot: 'var(--color-kind-homeoffice-dot)',
+    dotEdge: 'var(--color-kind-homeoffice-edge)'
+  },
+  businessTrip: {
+    dot: 'var(--color-kind-businessTrip-mark)',
+    dotEdge: 'var(--color-kind-businessTrip-dot)'
+  }
+}
+
+/** The mark of a kind: { dot: "var(--color-kind-vacation-dot)" }, or fill and edge for a place of work. */
+export function kindMark(kind: DayKind): KindMark {
+  return WORK_MARKS[kind] ?? { dot: `var(--color-kind-${DAY_KIND_TONES[kind]}-dot)` }
 }
 
 /**

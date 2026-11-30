@@ -11,10 +11,11 @@
  * field: a click (or F2, or the row menu) changes the row's project
  * (RowProjectSwap). The row menu's actions (change project, fill every day,
  * clear) touch only this month's days and the segment's week-level hours
- * (state/weekEdits.ts, state/rowSwap.ts).
+ * (state/weekEdits.ts, state/rowSwap.ts); its "Edit project" opens the
+ * project's edit dialog on the Projects screen (Back returns to this month).
  */
 import { memo } from 'react'
-import { ArrowLeftRight, MoreHorizontal } from 'lucide-react'
+import { ArrowLeftRight, MoreHorizontal, Pencil } from 'lucide-react'
 import {
   bookedDocumentNos,
   bookedHc,
@@ -25,6 +26,7 @@ import type { WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import { fullReceiver, type ResolvedTarget } from '@shared/projects'
 import type { Allocation, DayEntry, Hc } from '@shared/types'
+import { goTo } from '@renderer/app/navStore'
 import { batch, fillWeekRemaining, useAppStore } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { useLanguage, useT } from '@renderer/i18n'
@@ -117,6 +119,13 @@ function ProjectRowImpl(p: ProjectRowProps) {
               icon: ArrowLeftRight,
               shortcut: 'F2',
               onSelect: () => openRowSwap(start, id)
+            },
+            {
+              // The project's page with its edit dialog (e.g. to add a missing name); Back returns here.
+              label: t('timesheet.row.editProject'),
+              icon: Pencil,
+              disabled: !project,
+              onSelect: () => project && goTo('projects', { projectId: project.id })
             },
             { type: 'separator' },
             { label: t('timesheet.row.fillEveryDay'), onSelect: () => fillEveryDay(segment, id) },

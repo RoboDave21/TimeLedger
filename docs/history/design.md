@@ -436,3 +436,18 @@ recommendation for every question (1A-5A).
   `#26384d`), only a hint, as the owner asked.
 - **Vacation has its own tone now** (`vacation` in Badge / StatTile / the top-bar chip)
   instead of borrowing `info`; `info` stays blue for hints and notes.
+
+## 2026-11-30 - Colour marks for the places of work in the kind select
+
+- **Reverses "No dots for places of work in menus and selects" (2026-11-27)** for the
+  day panel's kind select, on the owner's wish: with dots only for the absences the
+  list looked unfinished. Office, Home office and Business trip get a mark too.
+- **Fill plus edge, like the legend swatches of "The year in days":** their dot
+  tokens are pale on purpose (square edges), so a plain dot would vanish on the
+  popover. Office white with the worked edge, home office the pale blue fill with its
+  edge, business trip the apricot mark with its dot colour as edge. The home-office
+  edge is a token now (`--color-kind-homeoffice-edge`, the colour-mix the year squares
+  used), so square and mark stay the same in both themes. The marks stay round, like
+  the absence dots in the same list.
+- **The day menu keeps dots for absences only:** it was not part of the wish; the
+  `Menu` has no edge for a dot yet.

@@ -139,6 +139,16 @@
   --color-kind-homeoffice-fg: #2b5c91;
   --color-kind-homeoffice-mark: #eef4fb;
   --color-kind-homeoffice-dot: #d3e2f3;
+  /*
+   * The edge of a home-office mark (a year square, the select's mark): a touch
+   * darker than its fill (lighter in the dark theme). Defined once from the
+   * theme's own -dot / -fg, so it follows both themes.
+   */
+  --color-kind-homeoffice-edge: color-mix(
+    in srgb,
+    var(--color-kind-homeoffice-dot) 70%,
+    var(--color-kind-homeoffice-fg)
+  );
   --color-kind-businessTrip-bg: #fcefe2;
   --color-kind-businessTrip-border: #efcda8;
   --color-kind-businessTrip-fg: #8a4a12;

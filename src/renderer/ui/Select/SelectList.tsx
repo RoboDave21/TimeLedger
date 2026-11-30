@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { Check } from 'lucide-react'
 import { cx } from '../internal/cx'
 import { Popover } from '../Popover/Popover'
@@ -17,6 +17,14 @@ export interface SelectListProps<V extends string> {
   onPick: (i: number) => void
   onClose: () => void
   'aria-label'?: string
+}
+
+/** The inline style of an option's dot (list and field): its colour, and its own edge when it has one. */
+export function dotStyle(o: Pick<SelectOption, 'dot' | 'dotEdge'>): CSSProperties {
+  return {
+    background: o.dot,
+    ...(o.dotEdge ? { boxShadow: `inset 0 0 0 1px ${o.dotEdge}` } : {})
+  }
 }
 
 /** The text of the field's <label> without the field itself (a label may wrap it). */
@@ -102,7 +110,7 @@ export function SelectList<V extends string>({
             <span className={styles.check} aria-hidden>
               {i === selectedIndex && <Check size={14} />}
             </span>
-            {o.dot && <span className={styles.dot} style={{ background: o.dot }} aria-hidden />}
+            {o.dot && <span className={styles.dot} style={dotStyle(o)} aria-hidden />}
             <span className={styles.label}>{o.label}</span>
           </div>
         ))}

@@ -1,8 +1,9 @@
 /**
  * "What was this day?" - one question with four answers: Worked, Vacation,
  * Sick, Flextime off ("Other absence" only while old data has it), and a last
- * segment "More" with a small menu for the rare whole days: Training (whole
- * day) and Short-time work; when one is chosen the segment shows its name. The
+ * segment "More" with a small menu for the rare whole days: Short-time work
+ * (and Training, whole day, only while the day has one - it is no longer
+ * chosen newly); when one is chosen the segment shows its name. The
  * chosen absence wears its kind's colour, the same as the day's column in the
  * week (Worked and Training stay white). Then the
  * content for the answer: clock times with the part-day absence and the
@@ -18,7 +19,7 @@ import type { DayEntry, IsoDate, Language } from '@shared/types'
 import { translate, useLanguage, useT } from '@renderer/i18n'
 import { cx, SegmentedControl, type SegmentMore } from '@renderer/ui'
 import { dayChoiceOf, type DayChoice } from '../logic/dayChoice'
-import { ABSENCE_KIND, absenceLabel, CHOOSABLE_ABSENCES, MORE_DAY_CHOICES } from '../logic/dayKinds'
+import { ABSENCE_KIND, absenceLabel, CHOOSABLE_ABSENCES, moreDayChoices } from '../logic/dayKinds'
 import { kindClass } from '../week/kindTone'
 import { cancelPendingAbsence, chooseDay } from '../state/dayChoice'
 import { useTimesheetUi } from '../state/timesheetUi'
@@ -33,7 +34,7 @@ function options(lang: Language, current: DayChoice): { value: DayChoice; label:
   const old =
     current !== 'worked' &&
     !CHOOSABLE_ABSENCES.includes(current) &&
-    !MORE_DAY_CHOICES.includes(current)
+    !moreDayChoices(current).includes(current)
   const types = old ? [...CHOOSABLE_ABSENCES, current] : CHOOSABLE_ABSENCES
   return [
     { value: 'worked', label: translate(lang, 'day.kind.worked') },
@@ -41,11 +42,14 @@ function options(lang: Language, current: DayChoice): { value: DayChoice; label:
   ]
 }
 
-/** "More ▾": a whole day of training ("Training, whole day" / "Training"), short-time work. */
-function moreChoices(lang: Language): SegmentMore<DayChoice> {
+/**
+ * "More ▾": short-time work; a whole day of training ("Training, whole day" /
+ * "Training") only while the day has one (no longer chosen newly).
+ */
+function moreChoices(lang: Language, current: DayChoice): SegmentMore<DayChoice> {
   return {
     label: translate(lang, 'day.kind.more'),
-    options: MORE_DAY_CHOICES.map((type) => ({
+    options: moreDayChoices(current).map((type) => ({
       value: type,
       label:
         type === 'training' ? translate(lang, 'day.kind.moreTraining') : absenceLabel(lang, type),
@@ -106,7 +110,7 @@ export function DayChoiceSection({ date, entry, day, focusTimes }: DayChoiceSect
           className={styles.choice}
           selectedClassName={choiceClass(pending ?? choice)}
           options={options(lang, choice)}
-          more={moreChoices(lang)}
+          more={moreChoices(lang, choice)}
         />
         {pending && <SwitchNotice entry={entry} type={pending} onDone={focusChoice} />}
       </section>

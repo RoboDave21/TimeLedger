@@ -7,6 +7,8 @@ import {
   dayBadges,
   dayKindLabel,
   intervalKindOptions,
+  moreDayChoices,
+  OFFERED_WORK_KINDS,
   isWorkInterval,
   shownIntervalKind,
   workKindOf,
@@ -22,21 +24,38 @@ describe('day kind labels', () => {
       'Office',
       'Home office',
       'Business trip',
-      'Training',
-      "Doctor's visit",
       'Flextime off',
       'Vacation',
+      "Doctor's visit",
       'Sick'
     ])
     expect(absenceLabel('en', 'vacation')).toBe('Vacation')
     expect(absenceLabel('en', 'otherPaid')).toBe('Other absence')
     expect(absenceLabel('en', 'shortTime')).toBe('Short-time work')
-    // A line between work and time away (before Doctor's visit).
+    // A line between work and time away (before Flextime off).
     expect(
       intervalKindOptions('en')
         .filter((o) => o.separatorBefore)
         .map((o) => o.value)
-    ).toEqual(['paidAbsence'])
+    ).toEqual(['flextime'])
+  })
+
+  it('offers training no longer, but lists it while it is the current kind', () => {
+    expect(intervalKindOptions('en', 'office').map((o) => o.value)).not.toContain('training')
+    expect(intervalKindOptions('en', 'training').map((o) => o.value)).toEqual([
+      'office',
+      'homeoffice',
+      'businessTrip',
+      'training',
+      'flextime',
+      'vacation',
+      'paidAbsence',
+      'sick'
+    ])
+    expect(moreDayChoices('worked')).toEqual(['shortTime'])
+    expect(moreDayChoices('vacation')).toEqual(['shortTime'])
+    expect(moreDayChoices('training')).toEqual(['training', 'shortTime'])
+    expect(OFFERED_WORK_KINDS).not.toContain('training')
   })
 
   it('has the German names of the glossary', () => {
@@ -44,10 +63,9 @@ describe('day kind labels', () => {
       'Büro',
       'Homeoffice',
       'Dienstreise',
-      'Schulung',
-      'Arztbesuch',
       'Zeitausgleich',
       'Urlaub',
+      'Arztbesuch',
       'Krank'
     ])
     expect(absenceLabel('de', 'sick')).toBe('Krank')

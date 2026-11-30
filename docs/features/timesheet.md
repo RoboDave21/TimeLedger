@@ -78,10 +78,13 @@ The owner works with these kinds (colours in `logic/kindTones.ts`, names in the
 dictionaries `days.<kind>`, German: Büro, Homeoffice, Dienstreise,
 Schulung, Urlaub, Zeitausgleich, Kurzarbeit, Arztbesuch, Krank, Sonstige
 Abwesenheit):
-**Office**, **Home office**, **Business trip**, **Training**,
+**Office**, **Home office**, **Business trip**,
 **Vacation**, **Flextime off** (his "Zeitausgleich"), **Short-time work**
 ("Kurzarbeit", only as a whole day), **Doctor's visit**, **Sick**. Data with the old
-`otherPaid` absence shows "Other absence". How the new ones count:
+`otherPaid` absence shows "Other absence". **Training** is no longer offered as a
+choice (owner's decision 2026-11-30): intervals and whole days of training that old
+data or imports have keep working and showing (badge, result line, Insights), and
+the kind select and "More" list it only while it is the current value. How the new ones count:
 `docs/features/time-rules.md` ("Business trip, travel, training, short-time work").
 
 **Passive travel time is not one of the owner's kinds** (owner's decision 2026-11-26:
@@ -95,21 +98,29 @@ the day's work switches passive travel too) and Insights' business-trip days
 (`INTERVAL_KIND.passiveTravel = 'businessTrip'`).
 
 - Kind of a clock interval: Office (`office`), Home office (`homeoffice`), Business
-  trip (`businessTrip`), Training
-  (`training`) - the kinds of work, all counted like office -, then after a thin line
-  Doctor's visit (`paidAbsence`), Flextime off (`flextime`), Vacation (`vacation`),
-  Sick (`sick`) - in this order in the day panel's kind drop-down (the app's `Select`;
-  the line is `separatorBefore`; the kinds of time away carry their colour dot, in
-  the list and in the field), so part of a day can be
+  trip (`businessTrip`) - the places of work, all counted like office -, then after a
+  thin line Flextime off (`flextime`), Vacation (`vacation`), Doctor's visit
+  (`paidAbsence`), Sick (`sick`) - in this order in the day panel's kind drop-down
+  (the app's `Select`, `intervalKindOptions`; the line is `separatorBefore`). Every
+  kind carries its colour mark, in the list and in the field (`kindMark`): time away a
+  dot in its colour, the places of work - whose colours are pale - a dot with fill and
+  edge like the legend swatches of Insights' "The year in days": Office white with the
+  worked edge, Home office pale blue, Business trip apricot (owner's decision
+  2026-11-30). Training (`training`, counted like office) is listed after the places
+  of work only when it is the interval's current kind (old data, imports; white like
+  office) - it can no longer be picked newly. So part of a day can be
   entered as clock time ("12:00-16:15 Vacation"). A vacation / sick interval counts
   exactly like a part-day absence of the same hours (`docs/features/time-rules.md`).
   The kind field is narrow: a long name ("Zeitausgleich") is cut, its tooltip
   shows it in full; the open list is wider than the field and shows every name whole. A new line keeps the kind of work of the line before (home
-  office, business trip, training; after passive travel time it is a business trip).
+  office, business trip; after passive travel time it is a business trip; after a
+  training line it starts as office).
 - Whole-day / partial absence: Vacation (`vacation`), Sick (`sick`), Flextime off
-  (`flextime`); behind "More" the rare whole days Training (`training`: its target
-  counts as worked) and Short-time work (`shortTime`). "Other absence" (`otherPaid`)
-  can only be cleared, not newly chosen.
+  (`flextime`); behind "More" the rare whole day Short-time work (`shortTime`). A
+  whole day of Training (`training`: its target counts as worked) and "Other absence"
+  (`otherPaid`) are no longer chosen newly: a day that has one keeps it (training is
+  then listed behind "More", `moreDayChoices`; other absence as its own segment) and
+  can switch to another answer or clear it.
   The day panel offers part-day absences only as Vacation or Sick (through the
   missing-hours note); a stored part-day flextime stays readable and removable.
 - Each day in the week grid shows a small quiet badge for everything that is not plain
@@ -129,8 +140,9 @@ the day's work switches passive travel too) and Insights' business-trip days
   days". One colour per kind everywhere: the badges, the tinted column of a whole day
   off and its name, the collapsed week's band and "2 days vacation" badge, the selected
   answer of "What was this day?", the dots of the month panel's Absence breakdown and
-  of the day menu (kinds of work - also home office and business trip - get no dot, in
-  the day menu and in the day panel's kind select). The year strip gets no new mark.
+  of the day menu (absences only), and the marks of the day panel's kind select
+  (every kind; the places of work with fill and edge, see above). The year strip gets
+  no new mark.
 
 ### Which weeks belong to a month
 
@@ -307,8 +319,8 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     vs target and the overtime. Click opens the day panel; a past or current working day
     without times shows a dash, and clicking it opens the day panel with a first
     interval line already added and its start focused. Right-click: **Office**, **Home
-    office**, **Business trip**, **Training** (switch the kind of all work intervals of
-    the day, passive travel time included), **Vacation**, **Sick**, **Flextime
+    office**, **Business trip** (switch the kind of all work intervals of
+    the day, passive travel time and training included; Training is no longer offered), **Vacation**, **Sick**, **Flextime
     off** (each with the dot of its kind's colour), **Clear absence**, **Open details**
     (`week/dayMenu.ts`).
   - Project rows: one per project with hours this week, most hours first (the order
@@ -329,7 +341,11 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     rest the row's ⋯ button takes no room; on hover the receiver moves left a little
     for it and for the ▾ of the name field. Tooltip: the full name, the full receiver,
     "Unterposition noch ohne Namen" for a number-only one, then "Projekt tauschen [F2]";
-    row menu: *Change project...* (F2; see "Change the project of a row"), *Fill the rest of every day*, *Fill the
+    row menu: *Change project...* (F2; see "Change the project of a row"), *Edit
+    project* (opens the Projects screen with the project's edit dialog, e.g. to add a
+    missing name - `goTo('projects', { projectId })`; disabled for a project that no
+    longer exists; Back returns to the Timesheet as it was left: the month, its open
+    weeks and the scroll position), *Fill the rest of every day*, *Fill the
     rest as week hours*, *Clear row* (days and week-level). They act on this month's
     days and the segment's week-level hours only: in a split week the other month's
     days are never filled or cleared by them (that month may already be booked, and
@@ -532,7 +548,7 @@ rule is in `docs/DESIGN.md` ("Project colours").
 | Delete / Backspace | clear the cell when the value is fully selected |
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... (no note on Whole week) |
-| right-click a day header | Office, Home office, Business trip, Training, Vacation, Sick, Flextime off, Clear absence, Open details |
+| right-click a day header | Office, Home office, Business trip, Vacation, Sick, Flextime off, Clear absence, Open details |
 | F2 (in a cell or on the row name) | change the row's project (the project search; Escape closes it) |
 | Ctrl+Z / Ctrl+Y | undo / redo (every change, also clearing a row or a vacation week, is one step) |
 
@@ -580,10 +596,11 @@ badges. From top to bottom:
 1. **What was this day?** - one segmented control **Worked | Vacation | Sick |
    Flextime off | More ▾** ("Other absence" is added only while old data has it). Its
    track is exactly as wide as its options. **More ▾** opens a small menu with the
-   rare whole days **Training, whole day** and **Short-time work**; when one is chosen
+   rare whole day **Short-time work** (and **Training, whole day** only while the day
+   has one; it is no longer chosen newly); when one is chosen
    the segment shows its name ("Kurzarbeit ▾", the menu marks it with ✓). The chosen
    absence wears its kind's colour, the same as the day's column in the week (Vacation
-   blue, Sick rosé, Flextime off and Short-time work violet, Other absence grey);
+   green, Sick rosé, Flextime off violet, Short-time work olive, Other absence grey);
    Worked and Training stay white. With
    "More" the segments sit a little closer, so all five fit the 380 px panel in
    German; a longer chosen name would end in "…" (the line below names it in full).
@@ -637,8 +654,8 @@ badges. From top to bottom:
 4. **Note**, and **Clear day** in the footer (asks first; project hours are kept).
 
 **Worked:** the clock-time lines (start, end, kind - Office / Home office / Business
-trip / Training, then Doctor's visit / Flextime off / Vacation /
-Sick -, note, remove; *Add interval*; Enter in the last end field adds
+trip, then Flextime off / Vacation / Doctor's visit / Sick (Training only as the
+current value of old data) -, note, remove; *Add interval*; Enter in the last end field adds
 the next line; broken clock times - no end
 yet, overlap, end before start - are warnings: amber text and an amber end field).
 Below them:
@@ -817,7 +834,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove (+ the notice sentence)
    ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
    ├ dayKinds.ts             the labels: names, interval/absence options (+ "More" choices), day badges, absence lines, kinds the day menu switches
-   ├ kindTones.ts            the colour of each kind (which account pays), dots, which days are a tinted whole day off, the tone of an off week
+   ├ kindTones.ts            the colour of each kind (which account pays), marks in selects / menus, which days are a tinted whole day off, the tone of an off week
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime
    ├ splitWeek.ts            split week: rest and week cover of the part a shown day belongs to (caps "fill the rest" of the other month's days; their open rest)
    └ weekLabel.ts            "Week 46", "1 - 2 Oct" (segment range), "October 2026", "Weeks 40 - 44"

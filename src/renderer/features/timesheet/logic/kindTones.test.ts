@@ -5,7 +5,7 @@ import { dayEntry, iv, testData, withDays } from '@shared/demo'
 import { computeRange } from '@shared/rules'
 import type { DayEntry } from '@shared/types'
 import type { DayKind } from './dayKinds'
-import { DAY_KIND_TONES, hasKindDot, kindDotColor, offKindTone, wholeDayOffKind } from './kindTones'
+import { DAY_KIND_TONES, kindMark, offKindTone, wholeDayOffKind } from './kindTones'
 import { offWeek, summarizeWeek } from './weekSummary'
 
 const TODAY = '2026-11-13'
@@ -29,12 +29,22 @@ describe('kind tones', () => {
     expect(DAY_KIND_TONES.businessTrip).toBe('businessTrip')
   })
 
-  it('gives time away a dot and kinds of work none', () => {
-    const work: DayKind[] = ['office', 'homeoffice', 'businessTrip', 'training']
-    for (const k of work) expect(hasKindDot(k)).toBe(false)
-    expect(kindDotColor('businessTrip')).toBeUndefined()
-    expect(kindDotColor('sick')).toBe('var(--color-kind-health-dot)')
-    expect(kindDotColor('shortTime')).toBe('var(--color-kind-shortTime-dot)')
+  it('gives time away a plain dot and the places of work a fill with an edge', () => {
+    expect(kindMark('sick')).toEqual({ dot: 'var(--color-kind-health-dot)' })
+    expect(kindMark('shortTime')).toEqual({ dot: 'var(--color-kind-shortTime-dot)' })
+    expect(kindMark('office')).toEqual({
+      dot: 'var(--color-kind-worked-mark)',
+      dotEdge: 'var(--color-kind-worked-edge)'
+    })
+    expect(kindMark('training')).toEqual(kindMark('office'))
+    expect(kindMark('homeoffice')).toEqual({
+      dot: 'var(--color-kind-homeoffice-dot)',
+      dotEdge: 'var(--color-kind-homeoffice-edge)'
+    })
+    expect(kindMark('businessTrip')).toEqual({
+      dot: 'var(--color-kind-businessTrip-mark)',
+      dotEdge: 'var(--color-kind-businessTrip-dot)'
+    })
     expect(offKindTone('holiday')).toBe('holiday')
     expect(offKindTone('vacation')).toBe('vacation')
   })

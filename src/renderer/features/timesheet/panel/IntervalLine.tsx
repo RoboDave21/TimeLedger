@@ -1,11 +1,11 @@
-/** One clock interval in the day panel: start, end, kind (Office, Home office, Doctor's visit, Flextime off), note, remove. */
+/** One clock interval in the day panel: start, end, kind (Office, Home office, Flextime off, Doctor's visit, ...), note, remove. */
 import type { KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
 import type { ClockMinutes, TimeInterval } from '@shared/types'
 import { ClockInput, cx, IconButton, Select, TextInput } from '@renderer/ui'
 import { useLanguage, useT } from '@renderer/i18n'
 import { INTERVAL_KIND, intervalKindOptions, shownIntervalKind } from '../logic/dayKinds'
-import { kindDotColor } from '../logic/kindTones'
+import { kindMark } from '../logic/kindTones'
 import styles from './IntervalLine.module.css'
 
 export interface IntervalLineProps {
@@ -31,10 +31,10 @@ export function IntervalLine({
 }: IntervalLineProps) {
   const n = index + 1
   const lang = useLanguage()
-  // Kinds of time away carry their colour dot (kinds of work get none).
-  const kindOptions = intervalKindOptions(lang).map((o) => ({
+  // Every kind carries its colour mark (places of work: fill and edge, as in Insights' year squares).
+  const kindOptions = intervalKindOptions(lang, interval.kind).map((o) => ({
     ...o,
-    dot: kindDotColor(INTERVAL_KIND[o.value])
+    ...kindMark(INTERVAL_KIND[o.value])
   }))
   // Passive travel time (from imports) shows as "Business trip"; it stays stored until another kind is picked.
   const shownKind = shownIntervalKind(interval.kind)

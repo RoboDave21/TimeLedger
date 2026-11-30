@@ -715,3 +715,22 @@ From two independent reviews of 0.5.2:
   (`vacationYears`); a range across 1 September names both years.
 - **A weekend-only week segment "changed after booking" stays visible** even with
   weekends hidden (`logic/shownSegments.ts`), so its amber note is not lost.
+
+## 2026-11-30 - Training no longer offered; absences reordered; "Edit project" in the row menu
+
+- **Training is no longer a choice** (owner): not in the interval kind select, not
+  behind "More" of "What was this day?", not in the day menu. The type, the import
+  code and existing data stay: an interval or a whole day of training still shows
+  and counts as before; the select lists Training only while it is the interval's
+  current kind, "More" only while the day is a whole day of training. Switching away
+  works as usual; nothing converts old data.
+- **A new line after a training line starts as office** (it kept training before):
+  otherwise "Add interval" would create new training lines.
+- **Absences in the kind select:** Flextime off, Vacation, Doctor's visit, Sick - the
+  owner's order (most used first). The segmented control at the top keeps its order.
+- **"Edit project" goes into the existing row menu** (no second button next to the
+  name): the ⋯ button already shows on row hover and keyboard focus. It opens the
+  Projects screen with the edit dialog (`goTo('projects', { projectId })`), as
+  Insights' project panel does. Back already brings the Timesheet back as it was
+  left (month snapshot, open weeks in the UI store, scroll position); a navStore test
+  now covers this round trip.

@@ -128,11 +128,7 @@
  */
 .worked.homeoffice {
   --w: var(--color-kind-homeoffice-dot);
-  --w-edge: color-mix(
-    in srgb,
-    var(--color-kind-homeoffice-dot) 70%,
-    var(--color-kind-homeoffice-fg)
-  );
+  --w-edge: var(--color-kind-homeoffice-edge);
 }
 
 /*

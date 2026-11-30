@@ -1,7 +1,8 @@
 /**
  * The kinds of a day the owner works with - Office, Home office, Business
- * trip, Training, Vacation, Flextime off, Short-time work, Doctor's visit,
- * Sick - plus "Other absence" for old data. Passive travel time (an interval
+ * trip, Vacation, Flextime off, Short-time work, Doctor's visit, Sick - plus
+ * Training and "Other absence", which old data and imports have but are no
+ * longer chosen newly. Passive travel time (an interval
  * kind from GFOS / SAP imports, kept in the data for the SAP check) is shown
  * as a business trip and never offered as a choice. One place
  * for their names (dictionary keys `days.<kind>`), so no component spells
@@ -59,28 +60,33 @@ export function absenceLabel(lang: Language, type: AbsenceType): string {
 }
 
 /**
- * Work first, then the kinds of time away (part of a day as vacation or sick
- * leave). Passive travel time is not offered (see shownIntervalKind).
+ * The places of work first, then the kinds of time away (part of a day as
+ * flextime off, vacation, doctor's visit or sick leave). Training is no longer
+ * offered (owner, 2026-11-30): an interval that has it (old data, imports)
+ * still shows it as its value. Passive travel time is not offered (see
+ * shownIntervalKind).
  */
-const INTERVAL_KIND_ORDER = [
-  'office',
-  'homeoffice',
-  'businessTrip',
-  'training',
-  'paidAbsence',
-  'flextime',
-  'vacation',
-  'sick'
-] as const
+const WORK_KIND_ORDER = ['office', 'homeoffice', 'businessTrip'] as const
+const AWAY_KIND_ORDER = ['flextime', 'vacation', 'paidAbsence', 'sick'] as const
 
-/** Interval kinds offered in the day panel, in this order (a line between work and time away). */
+/**
+ * Interval kinds offered in the day panel, in this order (a line between work
+ * and time away). `current` is the interval's kind: training is listed (after
+ * the places of work) only when it is the current one, so it shows but is
+ * never newly picked.
+ */
 export function intervalKindOptions(
-  lang: Language
+  lang: Language,
+  current?: IntervalKind
 ): { value: IntervalKind; label: string; separatorBefore?: boolean }[] {
-  return INTERVAL_KIND_ORDER.map((value) => ({
+  const work: IntervalKind[] = [
+    ...WORK_KIND_ORDER,
+    ...(current === 'training' ? ['training' as const] : [])
+  ]
+  return [...work, ...AWAY_KIND_ORDER].map((value) => ({
     value,
     label: dayKindLabel(lang, INTERVAL_KIND[value]),
-    ...(value === 'paidAbsence' ? { separatorBefore: true } : {})
+    ...(value === AWAY_KIND_ORDER[0] ? { separatorBefore: true } : {})
   }))
 }
 
@@ -95,8 +101,14 @@ export function shownIntervalKind(kind: IntervalKind): IntervalKind {
 /** Absences that can be newly chosen ("Other absence" only stays when already set). */
 export const CHOOSABLE_ABSENCES: readonly AbsenceType[] = ['vacation', 'sick', 'flextime']
 
-/** Rare whole-day choices behind "More" in the day panel: a whole day of training, short-time work. */
-export const MORE_DAY_CHOICES: readonly AbsenceType[] = ['training', 'shortTime']
+/**
+ * Rare whole-day choices behind "More" in the day panel: short-time work. A
+ * whole day of training is no longer offered (owner, 2026-11-30); a day that
+ * has one (old data, imports) still lists it there, so "More" shows its name.
+ */
+export function moreDayChoices(current: AbsenceType | 'worked'): AbsenceType[] {
+  return current === 'training' ? ['training', 'shortTime'] : ['shortTime']
+}
 
 /** Order of the badges of a day. */
 const BADGE_ORDER: readonly DayKind[] = [
@@ -143,9 +155,16 @@ export function absenceLines(
   return lines
 }
 
-/** The kinds the day menu offers for all work intervals of a day, in this order. */
+/** The kinds of work intervals the day menu knows (its check mark), in this order. */
 export const SWITCHABLE_WORK_KINDS = ['office', 'homeoffice', 'businessTrip', 'training'] as const
 export type SwitchableWorkKind = (typeof SWITCHABLE_WORK_KINDS)[number]
+
+/** The kinds the day menu offers for all work intervals of a day (training no longer, 2026-11-30). */
+export const OFFERED_WORK_KINDS: readonly SwitchableWorkKind[] = [
+  'office',
+  'homeoffice',
+  'businessTrip'
+]
 
 /**
  * Intervals the day menu switches: office, home office, business trip,

@@ -142,6 +142,7 @@ export const timesheet = {
     fillEveryDay: 'Fill the rest of every day',
     fillAsWeek: 'Fill the rest as week hours',
     clearRow: 'Clear row',
+    editProject: 'Edit project',
     dayCell: '{name}, {day}, hours',
     weekCell: '{name}, whole week, hours',
     total: '{name}, total of the week',

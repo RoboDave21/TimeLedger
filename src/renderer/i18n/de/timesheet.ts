@@ -144,6 +144,7 @@ export const timesheet: Messages['timesheet'] = {
     fillEveryDay: 'Rest jedes Tages auffüllen',
     fillAsWeek: 'Rest als Wochenstunden auffüllen',
     clearRow: 'Zeile leeren',
+    editProject: 'Projekt bearbeiten',
     dayCell: '{name}, {day}, Stunden',
     weekCell: '{name}, ganze Woche, Stunden',
     total: '{name}, Summe der Woche',

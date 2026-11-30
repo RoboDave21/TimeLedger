@@ -15,12 +15,15 @@ import { translate } from '@renderer/i18n'
 /** Start of the first interval of an empty day. */
 export const DEFAULT_START: ClockMinutes = 7 * 60 + 30
 
-/** Kinds a new line keeps from the line before (after passive travel the business trip goes on). */
+/**
+ * Kinds a new line keeps from the line before (after passive travel the
+ * business trip goes on). Training is no longer chosen newly, so a line after
+ * a training line starts as office.
+ */
 const NEXT_KIND: Partial<Record<IntervalKind, IntervalKind>> = {
   homeoffice: 'homeoffice',
   businessTrip: 'businessTrip',
-  passiveTravel: 'businessTrip',
-  training: 'training'
+  passiveTravel: 'businessTrip'
 }
 
 /**

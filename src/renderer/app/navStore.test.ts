@@ -107,6 +107,21 @@ describe('every screen keeps its place for the session', () => {
     expect(state().params).toEqual({ restore: '2026-01' })
   })
 
+  it('brings the Timesheet back as it was left after "Edit project" of a week row', () => {
+    let top = 0
+    registerContentScroll(() => top)
+    registerNavSnapshot('timesheet', () => ({ restore: { year: 2026, month: 3 } }))
+    top = 640
+    goTo('projects', { projectId: 'p-1' })
+    expect(state().params).toEqual({ projectId: 'p-1' })
+    expect(state().arrival).toEqual({ scrollTop: 0 })
+    top = 0
+    expect(goBack()).toBe(true)
+    expect(state().view).toBe('timesheet')
+    expect(state().params).toEqual({ restore: { year: 2026, month: 3 } })
+    expect(state().arrival).toEqual({ scrollTop: 640 })
+  })
+
   it('starts a screen without memory at its start position', () => {
     goTo('insights')
     expect(state().params).toEqual({})
