@@ -23,6 +23,7 @@ import {
 } from '../../charts/chartTheme'
 import { hoursByCategory, NO_CATEGORY } from '../../logic/categories'
 import type { InsightsModel } from '../../logic/insightsModel'
+import { largestFirst } from '../../logic/stackOrder'
 import { Block } from '../../parts/Block'
 import {
   balancePanel,
@@ -50,20 +51,25 @@ export function Timeline({ model, categories, categoriesById, projectsById }: Ti
 
   const rows = useMemo<TimelineRow[]>(() => {
     const withYear = spansYears(buckets)
-    return buckets.map((b) => ({
-      key: b.key,
-      label: bucketLabel(fmt, b, withYear),
-      title: bucketTitle(fmt, b),
-      totalHc: b.summary.workedHc,
-      targetHc: b.summary.targetHc,
-      topHc: topOf(b.summary.workedHc, b.summary.targetHc),
-      restHc: b.summary.restHc,
-      byCategory: Object.fromEntries(
+    const order = [...categories.map((c) => c.id), NO_CATEGORY]
+    return buckets.map((b) => {
+      const byCategory: Record<string, Hc> = Object.fromEntries(
         hoursByCategory(b.summary.byProject, projectsById, categories)
-      ),
-      overtimeHc: b.summary.overtimeHc,
-      balanceHc: b.flextimeEndHc
-    }))
+      )
+      return {
+        key: b.key,
+        label: bucketLabel(fmt, b, withYear),
+        title: bucketTitle(fmt, b),
+        totalHc: b.summary.workedHc,
+        targetHc: b.summary.targetHc,
+        topHc: topOf(b.summary.workedHc, b.summary.targetHc),
+        restHc: b.summary.restHc,
+        byCategory,
+        stack: largestFirst(byCategory, order),
+        overtimeHc: b.summary.overtimeHc,
+        balanceHc: b.flextimeEndHc
+      }
+    })
   }, [buckets, fmt, projectsById, categories])
 
   // The categories with hours in the period (stable order), unknown ones last.
@@ -95,14 +101,14 @@ export function Timeline({ model, categories, categoriesById, projectsById }: Ti
   const tooltip = (props: { active?: boolean; payload?: readonly unknown[] }) => {
     const row = hoveredRow<TimelineRow>(props)
     if (!row) return null
-    const lines: TooltipLine[] = series
-      .filter((s) => (row.byCategory[s.id] ?? 0) > 0)
-      .map((s) => ({
-        key: s.id,
-        label: s.name,
-        color: s.color,
-        value: hours(row.byCategory[s.id])
-      }))
+    // The column's categories, largest first (as stacked from the bottom).
+    const seriesById = new Map(series.map((s) => [s.id, s]))
+    const lines: TooltipLine[] = row.stack.flatMap((id) => {
+      const s = seriesById.get(id)
+      return s
+        ? [{ key: s.id, label: s.name, color: s.color, value: hours(row.byCategory[id]) }]
+        : []
+    })
     if (row.restHc > 0)
       lines.push({
         key: 'rest',

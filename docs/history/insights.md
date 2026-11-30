@@ -229,3 +229,14 @@ of the sketch `docs/design/kind-colours-and-insights/` (Part 2) with his changes
   outline, so the rest was one line wider than the coloured bars below. It is now drawn
   by `charts/InsetBar.tsx`: full-width fill, the edge half a line inside. The edge stays,
   because the rest's grey alone is close to the card colour in the dark theme.
+
+## 2026-11-30 - Verlauf: every column sorted by size
+
+The owner saw the order of the coloured parts change when he switched between month
+and year. The stack had no size order at all: it followed the category list, so which
+part happened to be largest at the bottom depended on the period. He wants the largest
+part at the bottom and the smallest on top, always. Recharts stacks its bars in one
+order for all columns, so the bars are now **layers by rank** (layer 0 = each column's
+largest category) and every cell takes its category's colour (`Cell`). The legend keeps
+the category order (it names the colours, not the size); the tooltip lists the
+column's categories largest first. The grey rest stays on top: it is not a category.

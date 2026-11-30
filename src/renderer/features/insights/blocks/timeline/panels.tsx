@@ -54,6 +54,8 @@ export interface TimelineRow extends MarkedRow {
   title: string
   restHc: Hc
   byCategory: Record<string, Hc>
+  /** This column's categories, largest first (bottom) to smallest (top): `largestFirst`. */
+  stack: string[]
   overtimeHc: Hc
   balanceHc: Hc
 }
@@ -76,6 +78,10 @@ export function hoursPanel(
   const marker = makeTargetMarker(
     labelled ? (r) => fmt.hours(r.totalHc, { trimZeros: true }) : null
   )
+  // Every column is sorted on its own (largest at the bottom), so the bars are
+  // layers by rank, not by category; each cell takes its category's colour.
+  const colorOf = new Map(series.map((s) => [s.id, s.color]))
+  const layers = Math.max(0, ...rows.map((r) => r.stack.length))
   return (
     <ComposedChart
       data={rows}
@@ -93,15 +99,22 @@ export function hoursPanel(
         )}
       />
       <Tooltip content={tooltip} cursor={{ fill: CHART.cursor }} isAnimationActive={false} />
-      {series.map((s) => (
+      {/* Layer i = each column's i-th largest category, coloured per column. */}
+      {Array.from({ length: layers }, (_, i) => (
         <Bar
           maxBarSize={MAX_BAR_SIZE}
-          key={s.id}
-          dataKey={(r: TimelineRow) => r.byCategory[s.id] ?? 0}
+          key={`layer-${i}`}
+          dataKey={(r: TimelineRow) => {
+            const id = r.stack[i]
+            return id === undefined ? 0 : (r.byCategory[id] ?? 0)
+          }}
           stackId="worked"
-          fill={s.color}
           isAnimationActive={false}
-        />
+        >
+          {rows.map((r) => (
+            <Cell key={r.key} fill={colorOf.get(r.stack[i] ?? '') ?? 'transparent'} />
+          ))}
+        </Bar>
       ))}
       <Bar
         maxBarSize={MAX_BAR_SIZE}
