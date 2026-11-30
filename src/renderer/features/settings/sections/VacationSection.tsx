@@ -77,7 +77,7 @@ export function VacationSection() {
           />
           <StatTile
             label={t('settings.vacation.figures.remaining')}
-            tone="info"
+            tone="vacation"
             value={hours(summary.remainingHc)}
           />
         </div>

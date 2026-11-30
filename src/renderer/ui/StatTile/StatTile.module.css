@@ -87,3 +87,10 @@
 .flextime::before {
   background: var(--color-flextime-solid);
 }
+
+.vacation .value {
+  color: var(--color-kind-vacation-fg);
+}
+.vacation::before {
+  background: var(--color-kind-vacation-dot);
+}

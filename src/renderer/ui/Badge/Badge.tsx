@@ -4,7 +4,7 @@ import { cx } from '../internal/cx'
 import styles from './Badge.module.css'
 
 /** Semantic tones; meanings are fixed app-wide (see docs/DESIGN.md). */
-export type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'flextime'
+export type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'flextime' | 'vacation'
 
 export interface BadgeProps {
   tone?: Tone

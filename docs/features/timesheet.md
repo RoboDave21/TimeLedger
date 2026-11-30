@@ -121,9 +121,9 @@ the day's work switches passive travel too) and Insights' business-trip days
   subtitle.
 - **One colour per kind** (owner's decisions 2026-11-26 and 2026-11-27,
   `docs/DESIGN.md` "Kinds of a day"). An absence's colour says which account pays it:
-  Vacation blue (vacation account), Flextime off violet (flextime account), Short-time
+  Vacation leaf green (vacation account), Flextime off violet (flextime account), Short-time
   work olive (its own colour), Sick and Doctor's visit rosé (health, no account), "Other
-  absence" neutral grey. Places of work: Home office a quiet green badge, Business trip
+  absence" neutral grey. Places of work: Home office a quiet pale-blue badge, Business trip
   (also passive travel) an apricot badge, Training a quiet grey badge; they never tint
   a column. The same colour as a whole day of that kind in Insights' "The year in
   days". One colour per kind everywhere: the badges, the tinted column of a whole day
@@ -174,7 +174,7 @@ when the list is narrow).
   **band** where the split bar would be, in the colour of its most frequent kind (the
   holiday grey for holidays only), with all names and the number of working days
   ("Vacation · 5 days", "Vacation, Holiday · 4 days"), and a quiet dash as Worked. A
-  week with single whole vacation days keeps its bar and adds a small blue badge
+  week with single whole vacation days keeps its bar and adds a small green badge
   "2 days vacation" after it (also a future week with planned vacation and no times
   yet; only vacation gets this badge). Click (or Enter / Space)
   expands it; several weeks can be open. All texts of the line share one baseline.

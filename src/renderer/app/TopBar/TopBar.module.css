@@ -112,6 +112,10 @@
   color: var(--color-info-fg);
 }
 
+.vacation .chipValue {
+  color: var(--color-kind-vacation-fg);
+}
+
 .warning {
   background: var(--color-warning-bg);
   border-color: var(--color-warning-border);

@@ -423,3 +423,16 @@ recommendation for every question (1A-5A).
 - **Rejected:** hatching (means "absent / elsewhere" in Outlook and "other month" in
   the Timesheet); dots and corners (look like "something to check"); frames and
   bars (make home office look more important than office days); symbols (too busy).
+
+## 2026-11-30 - Vacation green, home office blue
+
+- **Swapped on the owner's wish, for what the colours mean:** green feels like "free,
+  recovery, nature" - a day off; blue feels calm and focused - home office is a working
+  day, only elsewhere. Vacation was the info blue, home office "a breath of green".
+- **Vacation is strong:** a fresh leaf green (light mark `#8ccb6b`, dark `#3f7a33`), so
+  a day off stands out. Its hue sits between the short-time olive and the success
+  green / teal accent, and differs from the olive in lightness too.
+- **Home office is quieter than before:** a pale blue (light dot `#d3e2f3`, dark
+  `#26384d`), only a hint, as the owner asked.
+- **Vacation has its own tone now** (`vacation` in Badge / StatTile / the top-bar chip)
+  instead of borrowing `info`; `info` stays blue for hints and notes.

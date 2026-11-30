@@ -1,9 +1,9 @@
 /**
  * The colour of each kind of a day. An absence's colour says which account
- * pays it - blue the vacation account, violet the flextime account, olive
+ * pays it - leaf green the vacation account, violet the flextime account, olive
  * short-time work, rosé "health, no account" (sick, doctor's visit); old
  * "other absence" is neutral. Places of work are quiet except travel: office
- * and training the neutral badge, home office a breath of green, a business
+ * and training the neutral badge, home office a quiet pale blue, a business
  * trip (also passive travel) apricot. One tone per kind, the same in badges,
  * the tinted column of a whole day off, the day panel, the month panel and the
  * day menu (tokens `--color-kind-<tone>-*`; mapping in docs/DESIGN.md "Kinds

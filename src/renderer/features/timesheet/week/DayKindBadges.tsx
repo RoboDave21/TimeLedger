@@ -2,7 +2,7 @@
  * Small quiet badges for what a day is besides a plain office day: "Home
  * office", "Vacation", "Sick", "Flextime off", "Doctor's visit" (several if
  * they apply). Names come from logic/dayKinds.ts, colours from
- * logic/kindTones.ts: training grey, home office a quiet green, a business
+ * logic/kindTones.ts: training grey, home office a quiet blue, a business
  * trip apricot, time away in the colour of the account that pays it - the
  * same colour as a whole day of that kind. `KindBadge` is one such badge with its own text
  * ("2 days vacation" in a collapsed week).

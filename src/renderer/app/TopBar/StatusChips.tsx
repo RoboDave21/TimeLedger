@@ -19,7 +19,7 @@ export function StatusChips() {
       />
       <StatusChip
         label={t('shell.vacation')}
-        tone="info"
+        tone="vacation"
         value={<HoursValue hc={f.vacationRemainingHc} unit dimZero={false} />}
         tooltip={t('shell.vacationTip')}
       />

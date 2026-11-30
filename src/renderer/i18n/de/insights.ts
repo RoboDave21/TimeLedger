@@ -40,7 +40,7 @@ export const insights: Messages['insights'] = {
       month: 'Der Monat in Tagen',
       custom: 'Der Zeitraum in Tagen'
     },
-    info: 'Ein Kästchen pro Arbeitstag, in der Farbe dessen, was der Tag war: weiß gearbeitet im Büro, grün Homeoffice, apricot Dienstreise; blau Urlaub, violett Zeitausgleich, oliv Kurzarbeit, rosé Krank und Arztbesuch; Feiertage schraffiert, Wochenenden grau. Halb grün: nur ein Teil der Arbeit war Homeoffice. Halb in einer anderen Farbe: ein Teil eines gearbeiteten Tages war abwesend. Ein Klick auf ein Kästchen öffnet den Tag in der Stundenerfassung.',
+    info: 'Ein Kästchen pro Arbeitstag, in der Farbe dessen, was der Tag war: weiß gearbeitet im Büro, blau Homeoffice, apricot Dienstreise; grün Urlaub, violett Zeitausgleich, oliv Kurzarbeit, rosé Krank und Arztbesuch; Feiertage schraffiert, Wochenenden grau. Halb blau: nur ein Teil der Arbeit war Homeoffice. Halb in einer anderen Farbe: ein Teil eines gearbeiteten Tages war abwesend. Ein Klick auf ein Kästchen öffnet den Tag in der Stundenerfassung.',
     workedHours: 'Gearbeitet {hours}',
     holidayNamed: 'Feiertag: {name}',
     noData: 'Nichts eingetragen',
@@ -57,9 +57,9 @@ export const insights: Messages['insights'] = {
     sickOrDoctorTip: 'Tage krank: {sick} · mit Arztbesuch: {doctor}',
     withPlace: '{worked} · {place}',
     homeOfficePart: 'teilweise Homeoffice',
-    homePartNote: 'Halb grün: teilweise Homeoffice',
+    homePartNote: 'Halb blau: teilweise Homeoffice',
     homeOfficeTip:
-      'Tage mit Homeoffice und ohne Dienstreise (davon {part} nur teilweise: halb grün, der Rest der Arbeit im Büro oder bei einer Schulung)',
+      'Tage mit Homeoffice und ohne Dienstreise (davon {part} nur teilweise: halb blau, der Rest der Arbeit im Büro oder bei einer Schulung)',
     trainingTip: 'Tage mit einem Zeitraum Schulung oder einem ganzen Schulungstag',
     holidays: 'Feiertage',
     partNote: 'Halb gefüllt: ein Teil des Tages'

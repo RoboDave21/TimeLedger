@@ -118,7 +118,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | Text | `--color-text`, `--color-text-muted` (secondary), `--color-text-subtle` (captions, placeholders), `--color-text-disabled` |
 | Accent | `--color-accent` (+ `-hover`, `-pressed`), `--color-accent-contrast` (text on accent), `--color-accent-fg` (accent text/icons), `--color-accent-bg` (selected rows, active nav), `--color-accent-border`, `--color-focus` |
 | Semantic | `--color-{warning,danger,success,info,flextime}-{fg,bg,border,solid}`, `--color-holiday-{fg,bg,border,mark,hatch}` (mark = weekend / day-off square, hatch = the colour of a public holiday's lines, `-hatch-tile` = the same lines as a 4 x 4 px tile of whole pixels, so every line is exactly 1 px), `--color-danger-solid-hover`, `--color-danger-contrast`, `--color-warning-contrast` (text on solid fills), `--color-dot-ring` |
-| Kinds of a day | `--color-kind-{vacation,flextime,shortTime,health,other,homeoffice,businessTrip}-{bg,border,fg,mark,dot}`, `--color-kind-work-{bg,border,fg}` and `--color-kind-worked-{mark,edge}` (an office day's square): bg = badge and the tint of a whole day off, fg = text on it (AA), mark = square fill (the year calendar), dot = legend and menu dots and the square's edge (pale for home office and business trip: only an edge, never a menu dot); vacation and flextime bg / border / fg are aliases of the info / flextime tokens (see "Kinds of a day" below) |
+| Kinds of a day | `--color-kind-{vacation,flextime,shortTime,health,other,homeoffice,businessTrip}-{bg,border,fg,mark,dot}`, `--color-kind-work-{bg,border,fg}` and `--color-kind-worked-{mark,edge}` (an office day's square): bg = badge and the tint of a whole day off, fg = text on it (AA), mark = square fill (the year calendar), dot = legend and menu dots and the square's edge (pale for home office and business trip: only an edge, never a menu dot); flextime bg / border / fg are aliases of the flextime tokens, vacation has its own values (see "Kinds of a day" below) |
 | Type | `--font-sans`, `--font-mono`; sizes `--text-xs` 11, `-sm` 12, `-base` 13, `-md` 14, `-lg` 16, `-xl` 20, `-2xl` 26; `--weight-regular/medium/semibold`; `--leading-tight/normal` |
 | Space | `--space-0-5` 2, `-1` 4, `-1-5` 6, `-2` 8, `-3` 12, `-4` 16, `-5` 20, `-6` 24, `-8` 32, `-10` 40, `-12` 48 |
 | Sizes | `--control-h-sm` 26, `--control-h-md` 30, `--icon-sm/md/lg`, `--sidebar-w`, `--sidebar-w-collapsed`, `--topbar-h`, `--content-max-w` 1760 (the content frame), `--scrollbar-size` 10 (the thin scrollbars; the content area keeps its room) |
@@ -139,10 +139,11 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 | `warning` (amber) | needs attention | changed after booking in SAP (the week's "Geändert", a cell's amber dot), broken clock times (never for hours not on a project) |
 | `danger` (red) | over-assigned, invalid, destructive, negative overtime | filled badge: more assigned than worked (only use of the fill); text: input error, minus overtime; Delete |
 | `success` (green) | complete, booked, positive balance | booked in SAP (the week's "✓ Gebucht" - a word with an icon, no box; cells get no mark while they match), +flextime, plus overtime (text colour) |
-| `info` (blue) | vacation | vacation days and balance (the vacation kind's colour, see below) |
+| `info` (blue) | hints | info banners, rule notes, the statutory-holiday badge (no longer vacation: vacation has its own green, `kind-vacation` and the `vacation` tone) |
+| `vacation` / `kind-vacation` (leaf green) | vacation | vacation days and balance: the top-bar chip, the "remaining" tile, the vacation kind's colour (see below) |
 | `flextime` (violet) | flextime / time off in lieu | flextime balance; the colour of flextime off (see below) |
 | `kind-shortTime` (olive) | short-time work | the short-time work kind only (see below) |
-| `kind-homeoffice` (a breath of green) | home office | the home-office badge and square (quiet, only an info; close to success green, but success is only a word with an icon) |
+| `kind-homeoffice` (a pale, quiet blue) | home office | the home-office badge and square (quiet, only an info: it is a working day, only elsewhere) |
 | `kind-businessTrip` (apricot) | business trip | the business-trip badge and square (clear: you are away; close to warning amber, but warning never fills a day) |
 | `holiday` (quiet neutral) | holidays and weekends | the same grey for the Timesheet column (`--color-holiday-bg`), collapsed week band and a weekend's year square (`--color-holiday-mark`); a public holiday's year square is hatched (`--color-holiday-hatch` lines on the card, no fill). In the dark theme the grey is lighter than the cards, so it stands out |
 | `neutral` | no special meaning | counts, archived, everything else |
@@ -151,17 +152,19 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 `features/timesheet/logic/kindTones.ts`, names in `logic/dayKinds.ts` and the
 dictionaries `days.<kind>` - German in brackets). The rules:
 
-- **The colour of an absence says which account pays it:** blue the vacation account,
+- **The colour of an absence says which account pays it:** leaf green the vacation account
+  (strong, so a day off stands out; yellower than the success green and the teal accent,
+  clearly greener than the short-time olive),
   violet the flextime account, olive short-time work (its own colour, no longer the
   flextime violet), rosé "health, no account" (sick and doctor's visit share it), grey
   old "other absence".
 - **Absences are strong:** in the year squares a clear fill with a darker edge; in the
   Timesheet a whole day off tints its column.
 - **Places of work are quiet, except travel:** an office day is white (as the
-  Timesheet's input cells); home office a breath of green (barely-there fill, no strong
+  Timesheet's input cells); home office a pale, quiet blue (barely-there fill, no strong
   edge - only an info) - except the year squares of Insights, which fill a home-office
-  day with the home-office edge colour so that a day only partly at home (half green)
-  shows the same green in both themes; a business trip (also passive travel) a clear apricot fill with
+  day with the home-office edge colour so that a day only partly at home (half blue)
+  shows the same blue in both themes; a business trip (also passive travel) a clear apricot fill with
   an edge (you are away). Training stays the neutral grey badge.
 - **A label (part of a day) has the colour of a whole day of its kind:** the vacation
   badge = the vacation square, the home-office badge = the home-office square, and so on.
@@ -190,11 +193,11 @@ absence marks differ in lightness too (vacation vs. flextime ΔE > 20 for deuter
 | Kind | Label | Tone (tokens) |
 | ---- | ----- | ---- |
 | `office` interval | Office (Büro) | (no badge) |
-| `homeoffice` interval | Home office (Homeoffice) | `homeoffice` (a breath of green) |
+| `homeoffice` interval | Home office (Homeoffice) | `homeoffice` (a pale, quiet blue) |
 | `businessTrip` interval | Business trip (Dienstreise) | `businessTrip` (apricot) |
 | `passiveTravel` interval (stored from imports, never offered) | shown as Business trip (Dienstreise) | `businessTrip` |
 | `training` interval or whole day | Training (Schulung) - a whole day is work: its hours stay, its column is not tinted | `work` (quiet grey) |
-| `vacation` absence or interval | Vacation (Urlaub) | `vacation` (blue = info) |
+| `vacation` absence or interval | Vacation (Urlaub) | `vacation` (leaf green) |
 | `flextime` absence or interval | Flextime off (Zeitausgleich) | `flextime` (violet) |
 | `shortTime` whole day | Short-time work (Kurzarbeit) | `shortTime` (olive) |
 | `paidAbsence` interval | Doctor's visit (Arztbesuch) | `health` (rosé) |

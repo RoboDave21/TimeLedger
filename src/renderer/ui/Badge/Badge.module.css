@@ -57,6 +57,12 @@
   color: var(--color-flextime-fg);
 }
 
+.vacation {
+  background: var(--color-kind-vacation-bg);
+  border-color: var(--color-kind-vacation-border);
+  color: var(--color-kind-vacation-fg);
+}
+
 .solid.neutral {
   background: var(--color-text-muted);
   color: var(--color-surface);
@@ -94,4 +100,9 @@
 
 .solid.flextime {
   background: var(--color-flextime-solid);
+}
+
+.solid.vacation {
+  background: var(--color-kind-vacation-dot);
+  color: var(--color-surface);
 }

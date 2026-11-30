@@ -68,7 +68,7 @@
   --color-success-bg: #e5f4ea;
   --color-success-border: #a6d7b6;
   --color-success-solid: #23804a;
-  /* info = vacation */
+  /* info = hints and notes (vacation has its own green: --color-kind-vacation-*) */
   --color-info-fg: #1d5ea6;
   --color-info-bg: #e7f0fb;
   --color-info-border: #b1cdef;
@@ -97,22 +97,23 @@
    * Kinds of a day (docs/DESIGN.md "Kinds of a day"): the colour of an absence
    * says which account pays the day. bg = badge and the tint of a whole day
    * off, border, fg = text on bg, mark = square fill (the year calendar),
-   * dot = legend and menu dots and the square's edge. Vacation is the info
-   * blue, the flextime account the flextime violet, short-time work its own
+   * dot = legend and menu dots and the square's edge. Vacation is a fresh
+   * leaf green (strong: a day off should stand out; yellower than the success
+   * green and the teal accent, greener than the short-time olive), the flextime account the flextime violet, short-time work its own
    * olive; health (sick, doctor's visit: no account) is its own rosé, far
    * from the danger red; old "other absence" is neutral. Places of work are
-   * quiet except travel: office white (worked mark), home office a breath of
-   * green (pale dot = only an edge), business trip a clear apricot; training
+   * quiet except travel: office white (worked mark), home office a pale, quiet
+   * blue (pale dot = only an edge), business trip a clear apricot; training
    * keeps the neutral badge. Text on bg is AA in both themes.
    */
   --color-kind-work-bg: var(--color-surface-muted);
   --color-kind-work-border: var(--color-border);
   --color-kind-work-fg: var(--color-text-muted);
-  --color-kind-vacation-bg: var(--color-info-bg);
-  --color-kind-vacation-border: var(--color-info-border);
-  --color-kind-vacation-fg: var(--color-info-fg);
-  --color-kind-vacation-mark: #a9c8ee;
-  --color-kind-vacation-dot: var(--color-info-solid);
+  --color-kind-vacation-bg: #e8f5dc;
+  --color-kind-vacation-border: #a8d68c;
+  --color-kind-vacation-fg: #2d5a12;
+  --color-kind-vacation-mark: #8ccb6b;
+  --color-kind-vacation-dot: #4f8f2a;
   --color-kind-flextime-bg: var(--color-flextime-bg);
   --color-kind-flextime-border: var(--color-flextime-border);
   --color-kind-flextime-fg: var(--color-flextime-fg);
@@ -133,11 +134,11 @@
   --color-kind-shortTime-fg: #575418;
   --color-kind-shortTime-mark: #c4bc6c;
   --color-kind-shortTime-dot: #8c872c;
-  --color-kind-homeoffice-bg: #eef7f1;
-  --color-kind-homeoffice-border: #c3e2cf;
-  --color-kind-homeoffice-fg: #1f6b47;
-  --color-kind-homeoffice-mark: #eaf5ee;
-  --color-kind-homeoffice-dot: #c3e2cf;
+  --color-kind-homeoffice-bg: #f0f5fb;
+  --color-kind-homeoffice-border: #d3e2f3;
+  --color-kind-homeoffice-fg: #2b5c91;
+  --color-kind-homeoffice-mark: #eef4fb;
+  --color-kind-homeoffice-dot: #d3e2f3;
   --color-kind-businessTrip-bg: #fcefe2;
   --color-kind-businessTrip-border: #efcda8;
   --color-kind-businessTrip-fg: #8a4a12;
@@ -308,8 +309,12 @@
   --color-holiday-hatch: #6b7682;
   --color-holiday-hatch-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%236b7682' d='M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E");
 
-  /* Kinds of a day: work, vacation and flextime follow their tokens above. */
-  --color-kind-vacation-mark: #2f5383;
+  /* Kinds of a day: work and flextime follow their tokens above. */
+  --color-kind-vacation-bg: #19281a;
+  --color-kind-vacation-border: #36592f;
+  --color-kind-vacation-fg: #b4e2a0;
+  --color-kind-vacation-mark: #3f7a33;
+  --color-kind-vacation-dot: #6aae55;
   --color-kind-flextime-mark: #7a60b5;
   --color-kind-health-bg: #2b1826;
   --color-kind-health-border: #5c3452;
@@ -327,11 +332,11 @@
   --color-kind-shortTime-fg: #d3cd80;
   --color-kind-shortTime-mark: #6e6a2a; /* a step darker than the sketch (#7d7830): it jumped out */
   --color-kind-shortTime-dot: #aaa43e;
-  --color-kind-homeoffice-bg: #16261e;
-  --color-kind-homeoffice-border: #2c5a45;
-  --color-kind-homeoffice-fg: #7fd1a8;
-  --color-kind-homeoffice-mark: #1a2a22;
-  --color-kind-homeoffice-dot: #2a5340;
+  --color-kind-homeoffice-bg: #16212d;
+  --color-kind-homeoffice-border: #2a3e55;
+  --color-kind-homeoffice-fg: #8db4e2;
+  --color-kind-homeoffice-mark: #18212b;
+  --color-kind-homeoffice-dot: #26384d;
   --color-kind-businessTrip-bg: #2a1d12;
   --color-kind-businessTrip-border: #5c3c22;
   --color-kind-businessTrip-fg: #f0b07a;

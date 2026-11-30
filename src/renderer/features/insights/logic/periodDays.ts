@@ -11,7 +11,7 @@
  * (at least one home-office interval) or a business trip (incl. passive
  * travel); a business trip wins when it was both. A home-office day where
  * only part of the work was at home (the rest office or training) is marked
- * `homeOfficePart` and drawn half green.
+ * `homeOfficePart` and drawn half blue.
  * Display only: the figures of the page are not computed from this.
  */
 import { addDays, isoWeekOf, mondayOf } from '@shared/calendar'
@@ -38,7 +38,7 @@ export interface PeriodDay {
   alsoHomeOffice?: boolean
   /**
    * A home-office day where only part of the work was at home (the rest in the
-   * office or at a training): drawn half green, half office.
+   * office or at a training): drawn half blue, half office.
    */
   homeOfficePart?: boolean
   workedHc: Hc

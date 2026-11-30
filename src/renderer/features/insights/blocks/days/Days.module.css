@@ -1,7 +1,7 @@
 /*
  * "The year in days": squares in the kind colours of the Timesheet
  * (--color-kind-<tone>-mark fill, -dot edge). An office day is white with an
- * edge (as the Timesheet's input cells), a home-office day green (half green
+ * edge (as the Timesheet's input cells), a home-office day pale blue (half blue
  * when only part of the work was at home), a business trip a clear apricot; a
  * public holiday fine diagonal lines on the card (no fill), weekends and other
  * days off the holiday grey;
@@ -122,8 +122,8 @@
 /* The place of a worked day (business trip wins over home office). */
 /*
  * Home office: filled with the home-office edge colour, a little stronger than
- * the Timesheet's "breath of green", so that the green half of a partial day
- * (below) is exactly the same green and still shows in both themes. The edge
+ * the Timesheet's quiet blue badge, so that the blue half of a partial day
+ * (below) is exactly the same blue and still shows in both themes. The edge
  * is a touch darker (lighter in the dark theme) than the fill.
  */
 .worked.homeoffice {
@@ -137,7 +137,7 @@
 
 /*
  * Home office for only part of the work: the diagonal of a half-day absence,
- * half the same green as a whole home-office day, half the office look, with
+ * half the same blue as a whole home-office day, half the office look, with
  * the home-office edge.
  */
 .worked.homePart {

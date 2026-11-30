@@ -38,7 +38,7 @@ export const insights = {
       month: 'The month in days',
       custom: 'The period in days'
     },
-    info: "One square per working day, in the colour of what the day was: white worked in the office, green home office, apricot a business trip; blue vacation, violet flextime off, olive short-time work, rosé sick and doctor's visit; holidays hatched, weekends grey. Half green: only part of the work was home office. Half filled in another colour: part of a worked day was away. Click a square to open the day in the Timesheet.",
+    info: "One square per working day, in the colour of what the day was: white worked in the office, blue home office, apricot a business trip; green vacation, violet flextime off, olive short-time work, rosé sick and doctor's visit; holidays hatched, weekends grey. Half blue: only part of the work was home office. Half filled in another colour: part of a worked day was away. Click a square to open the day in the Timesheet.",
     workedHours: 'Worked {hours}',
     holidayNamed: 'Holiday: {name}',
     noData: 'Nothing recorded',
@@ -55,9 +55,9 @@ export const insights = {
     sickOrDoctorTip: "Days sick: {sick} · with a doctor's visit: {doctor}",
     withPlace: '{worked} · {place}',
     homeOfficePart: 'Partly home office',
-    homePartNote: 'Half green: partly home office',
+    homePartNote: 'Half blue: partly home office',
     homeOfficeTip:
-      'Days with home office and no business trip ({part} of them only partly: half green, the rest of the work in the office or at a training)',
+      'Days with home office and no business trip ({part} of them only partly: half blue, the rest of the work in the office or at a training)',
     trainingTip: 'Days with a training interval or a whole day of training',
     holidays: 'Holidays',
     partNote: 'Half filled: part of the day'

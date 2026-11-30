@@ -23,7 +23,7 @@ export function FeedbackSection() {
     <GallerySection
       id="feedback"
       title="Status and feedback"
-      description="Tones have fixed meanings: warning = to assign, danger = over/invalid, success = done/booked, info = vacation, flextime = violet."
+      description="Tones have fixed meanings: warning = to assign, danger = over/invalid, success = done/booked, info = hints, vacation = leaf green, flextime = violet."
     >
       <GalleryRow label="Badge">
         <Badge>Neutral</Badge>
@@ -33,7 +33,7 @@ export function FeedbackSection() {
         </Badge>
         <Badge tone="warning">To assign</Badge>
         <Badge tone="danger">Over</Badge>
-        <Badge tone="info">Vacation</Badge>
+        <Badge tone="vacation">Vacation</Badge>
         <Badge tone="flextime">Flextime</Badge>
       </GalleryRow>
       <GalleryRow label="Kinds of a day">
@@ -107,7 +107,7 @@ export function FeedbackSection() {
         <StatTile
           label="Vacation left"
           icon={TreePalm}
-          tone="info"
+          tone="vacation"
           value={<HoursValue hc={9625} />}
           sub="about 12.5 days"
         />
