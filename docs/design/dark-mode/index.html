@@ -269,7 +269,9 @@ function tokensFor(v, theme){
   if(t.holDay==='stripes'){
     // Only public holidays are hatched: lines on the card colour, no grey fill; weekends keep the plain grey.
     const line=v.dayStripe[theme];
-    t.holDayFill=`repeating-linear-gradient(-45deg,${line} 0 1px,transparent 1px 4px),${t.surface}`;
+    // Same as the app: a 4 x 4 px tile of whole pixels, so every line is exactly 1 px.
+    const tile=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23${line.slice(1)}' d='M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1zM0 3h1v1H0z'/%3E%3C/svg%3E")`;
+    t.holDayFill=`${tile} 0 0/4px 4px repeat,${t.surface}`;
     t.holDayEff=mix(line, t.surface, 0.25);
     t.holDayLine=line;
     t.holDayText=t.text; // the day number needs the full text colour on stripes

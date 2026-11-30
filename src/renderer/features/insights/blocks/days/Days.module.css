@@ -24,7 +24,12 @@
 .grid {
   display: grid;
   grid-auto-flow: column;
-  grid-template-columns: auto;
+  /*
+   * The weekday labels get a whole-pixel width (not `auto` = their text
+   * width, e.g. 18.85px): otherwise every square starts between two pixels
+   * and the 1px lines of a holiday's hatch look blurred and uneven.
+   */
+  grid-template-columns: 22px;
   grid-auto-columns: minmax(0, 20px);
   justify-content: start;
   gap: 2px;
@@ -196,15 +201,12 @@
 /*
  * A public holiday: fine diagonal lines on the card, no fill, so it differs
  * from a weekend at a glance (the Timesheet column stays plain grey: lines
- * there already mean "day of the neighbouring month"). The day number gets
- * the full text colour to stay readable on the lines.
+ * there already mean "day of the neighbouring month"). The lines are a tile
+ * of whole pixels (see tokens.css), so they are all equally thick. The day
+ * number gets the full text colour to stay readable on the lines.
  */
 .holiday {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-holiday-hatch) 0 1px,
-    transparent 1px 4px
-  );
+  background: var(--color-holiday-hatch-tile) 0 0 / 4px 4px repeat;
   box-shadow: inset 0 0 0 1px var(--color-holiday-border);
   color: var(--color-text);
 }

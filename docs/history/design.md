@@ -20,6 +20,12 @@ Why things are the way they are. Newest first within a date.
   - Both themes: a public holiday's year square is hatched - lines `--color-holiday-hatch`
     (#a3aeb9 / #6b7682) on the card, no fill - the owner wanted holidays apart from
     weekends. Its day number uses the full text colour (muted text on lines was 4.0).
+  - The lines are a 4 x 4 px SVG tile of whole pixels (`--color-holiday-hatch-tile`),
+    not a `repeating-linear-gradient`: the owner saw lines of different thickness on a
+    100 % screen - a 1 px diagonal gradient is smoothed and never lands on whole pixels.
+    For the same reason the weekday label column of the year grid has a fixed 22 px
+    (was `auto` = its text width, e.g. 18.85 px, which put every square between two
+    pixels).
     The legend gains a "No working day" grey swatch when the squares show one.
 - Deliberate exception to "holidays and weekends the same grey everywhere": the
   Timesheet's holiday column stays plain grey, because diagonal lines there already mean
