@@ -84,6 +84,10 @@ export function hoursPanel(
   const layers = Math.max(0, ...rows.map((r) => r.stack.length))
   return (
     <ComposedChart
+      // Recharts stacks bars in the order they were *added*, not in JSX order:
+      // a layer added later (another period with more categories) would land on
+      // top of the rest. A new key per layer count builds the chart afresh.
+      key={`layers-${layers}`}
       data={rows}
       syncId={SYNC_ID}
       margin={{ top: 20, bottom: 4, ...SIDE }}

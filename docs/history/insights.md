@@ -240,3 +240,14 @@ order for all columns, so the bars are now **layers by rank** (layer 0 = each co
 largest category) and every cell takes its category's colour (`Cell`). The legend keeps
 the category order (it names the colours, not the size); the tooltip lists the
 column's categories largest first. The grey rest stays on top: it is not a category.
+
+**Follow-up the same day:** the owner still saw the order flip after switching from a
+month without project hours (grey columns only) back to one with hours, and between
+month and year. Cause: recharts 3 stacks bars in the order they *register* (mount), not
+in JSX order. A layer that mounts later - because the new period has more categories
+than the last one - lands on top of the stack, even above the grey rest; after a period
+with no layers at all, every layer came after the rest. Reproduced in `dev:web` (month
+with 4 layers -> year with 5: the fifth sat above the rest). Fix: the hours chart gets
+`key={layers-<count>}`, so it is built afresh whenever the number of layers changes and
+the layers register bottom to top again. Checked by reading the bar positions in the
+page after month / year / previous-month switches: every column sorted, rest on top.
