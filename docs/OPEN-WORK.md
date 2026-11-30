@@ -540,6 +540,7 @@ files for EN / MEN projects?
   empty cell. Not checked: the real paste into SAP (owner). Main changed
   (`main/storage/normalize.ts` drops "name" from stored copy columns), so the next
   release needs the installer.
+- **0.5.5 released 2026-11-30** (X1; installer needed, all 6 assets present).
 
 ## Later (the owner said "later")
 
