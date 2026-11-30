@@ -1,9 +1,8 @@
 /*
  * "The year in days": squares in the kind colours of the Timesheet
  * (--color-kind-<tone>-mark fill, -dot edge). An office day is white with an
- * edge (as the Timesheet's input cells), a home-office day a breath of green
- * (half green when only part of the work was at home), a business trip a
- * clear apricot; holidays and weekends the holiday grey;
+ * edge (as the Timesheet's input cells), a home-office day green (half green
+ * when only part of the work was at home), a business trip a clear apricot; holidays and weekends the holiday grey;
  * days without data dashed, days after today only outlined. The legend with
  * the counts stands below.
  */
@@ -114,23 +113,28 @@
 }
 
 /* The place of a worked day (business trip wins over home office). */
+/*
+ * Home office: filled with the home-office edge colour, a little stronger than
+ * the Timesheet's "breath of green", so that the green half of a partial day
+ * (below) is exactly the same green and still shows in both themes. The edge
+ * is a touch darker (lighter in the dark theme) than the fill.
+ */
 .worked.homeoffice {
-  --w: var(--color-kind-homeoffice-mark);
-  --w-edge: var(--color-kind-homeoffice-dot);
+  --w: var(--color-kind-homeoffice-dot);
+  --w-edge: color-mix(
+    in srgb,
+    var(--color-kind-homeoffice-dot) 70%,
+    var(--color-kind-homeoffice-fg)
+  );
 }
 
 /*
  * Home office for only part of the work: the diagonal of a half-day absence,
- * half green, half the office look, with the home-office edge. The green half
- * takes the edge colour: the "breath of green" of a whole day would hardly
- * show against white (and not at all in the dark theme).
+ * half the same green as a whole home-office day, half the office look, with
+ * the home-office edge.
  */
 .worked.homePart {
-  background: linear-gradient(
-    135deg,
-    var(--color-kind-homeoffice-dot) 0 50%,
-    var(--color-kind-worked-mark) 50% 100%
-  );
+  background: linear-gradient(135deg, var(--w) 0 50%, var(--color-kind-worked-mark) 50% 100%);
 }
 
 .worked.businessTrip {

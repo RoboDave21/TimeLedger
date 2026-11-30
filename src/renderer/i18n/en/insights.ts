@@ -38,7 +38,7 @@ export const insights = {
       month: 'The month in days',
       custom: 'The period in days'
     },
-    info: "One square per working day, in the colour of what the day was: white worked in the office, a breath of green home office, apricot a business trip; blue vacation, violet flextime off, olive short-time work, rosé sick and doctor's visit, grey holidays and weekends. Half green: only part of the work was home office. Half filled in another colour: part of a worked day was away. Click a square to open the day in the Timesheet.",
+    info: "One square per working day, in the colour of what the day was: white worked in the office, green home office, apricot a business trip; blue vacation, violet flextime off, olive short-time work, rosé sick and doctor's visit, grey holidays and weekends. Half green: only part of the work was home office. Half filled in another colour: part of a worked day was away. Click a square to open the day in the Timesheet.",
     workedHours: 'Worked {hours}',
     holidayNamed: 'Holiday: {name}',
     noData: 'Nothing recorded',

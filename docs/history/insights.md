@@ -193,10 +193,15 @@ of the sketch `docs/design/kind-colours-and-insights/` (Part 2) with his changes
   office, home office, business trip, passive travel, training - is home office; time
   away such as a doctor's visit or flextime does not count against it). A day with home
   office plus office or training gets the diagonal of a half-day absence: half green,
-  half the office look. **Colour:** the green half takes the home-office *edge* colour,
-  not the "breath of green" fill of a whole day - that fill hardly differs from white in
-  the light theme and not at all in the dark one, so the diagonal would not show. The
-  square keeps the home-office edge. No hour figure uses the new flag.
+  half the office look. No hour figure uses the new flag.
+- **Colour: one stronger green for whole and partial days.** The "breath of green" fill
+  of a whole day hardly differs from white in the light theme and not at all in the dark
+  one, so a half-green diagonal in that colour would not show. A first build drew the
+  green half in the home-office edge colour, which made a partial day look greener than
+  a whole one; the owner chose to fill **both** with the edge colour
+  (`--color-kind-homeoffice-dot`, edge a touch darker by `color-mix` with the
+  home-office text colour). This deviates from "breath of green" (colours round 2
+  SPEC) for the year squares only; the Timesheet's badge and cells stay as they were.
 - **Business trip still wins**; its hover text now says "partly home office" (a trip day
   with home office always is).
 - **A worked day with an away part** (half vacation, doctor's visit) keeps "away colour |

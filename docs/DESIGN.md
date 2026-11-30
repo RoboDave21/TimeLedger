@@ -159,7 +159,9 @@ dictionaries `days.<kind>` - German in brackets). The rules:
   Timesheet a whole day off tints its column.
 - **Places of work are quiet, except travel:** an office day is white (as the
   Timesheet's input cells); home office a breath of green (barely-there fill, no strong
-  edge - only an info); a business trip (also passive travel) a clear apricot fill with
+  edge - only an info) - except the year squares of Insights, which fill a home-office
+  day with the home-office edge colour so that a day only partly at home (half green)
+  shows the same green in both themes; a business trip (also passive travel) a clear apricot fill with
   an edge (you are away). Training stays the neutral grey badge.
 - **A label (part of a day) has the colour of a whole day of its kind:** the vacation
   badge = the vacation square, the home-office badge = the home-office square, and so on.
