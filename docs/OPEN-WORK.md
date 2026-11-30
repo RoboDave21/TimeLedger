@@ -543,6 +543,13 @@ files for EN / MEN projects?
 - **0.5.5 released 2026-11-30** (X1; installer needed, all 6 assets present).
 - **0.5.6 released 2026-11-30** (owner's colour change in X1: whole and partial
   home-office squares share one stronger green; screen files only for copies on 0.5.5).
+- **X2 done:** the sidebar theme button flips light / dark on every click (icon = theme
+  on screen; "system" stays in Settings). Dark-mode sketch round `docs/design/dark-mode/`;
+  the owner refined it with the sub-chat to variant E: dark holiday grey lighter, office
+  squares with a stronger edge, public holidays hatched in "The year in days" (light and
+  dark; the Timesheet column stays plain grey), "Other absence" dark with a light edge,
+  the rest in "Verlauf" a plain grey bar without a frame.
+- **0.5.7 released 2026-11-30** (X2; screen files only for copies on 0.5.5 / 0.5.6).
 
 ## Later (the owner said "later")
 
