@@ -541,6 +541,8 @@ files for EN / MEN projects?
   (`main/storage/normalize.ts` drops "name" from stored copy columns), so the next
   release needs the installer.
 - **0.5.5 released 2026-11-30** (X1; installer needed, all 6 assets present).
+- **0.5.6 released 2026-11-30** (owner's colour change in X1: whole and partial
+  home-office squares share one stronger green; screen files only for copies on 0.5.5).
 
 ## Later (the owner said "later")
 
