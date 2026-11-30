@@ -40,7 +40,7 @@ export const insights: Messages['insights'] = {
       month: 'Der Monat in Tagen',
       custom: 'Der Zeitraum in Tagen'
     },
-    info: 'Ein Kästchen pro Arbeitstag, in der Farbe dessen, was der Tag war: weiß gearbeitet im Büro, grün Homeoffice, apricot Dienstreise; blau Urlaub, violett Zeitausgleich, oliv Kurzarbeit, rosé Krank und Arztbesuch, grau Feiertage und Wochenenden. Halb grün: nur ein Teil der Arbeit war Homeoffice. Halb in einer anderen Farbe: ein Teil eines gearbeiteten Tages war abwesend. Ein Klick auf ein Kästchen öffnet den Tag in der Stundenerfassung.',
+    info: 'Ein Kästchen pro Arbeitstag, in der Farbe dessen, was der Tag war: weiß gearbeitet im Büro, grün Homeoffice, apricot Dienstreise; blau Urlaub, violett Zeitausgleich, oliv Kurzarbeit, rosé Krank und Arztbesuch; Feiertage schraffiert, Wochenenden grau. Halb grün: nur ein Teil der Arbeit war Homeoffice. Halb in einer anderen Farbe: ein Teil eines gearbeiteten Tages war abwesend. Ein Klick auf ein Kästchen öffnet den Tag in der Stundenerfassung.',
     workedHours: 'Gearbeitet {hours}',
     holidayNamed: 'Feiertag: {name}',
     noData: 'Nichts eingetragen',

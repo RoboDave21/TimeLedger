@@ -12,9 +12,8 @@ import { type AxisScale, hourTicks } from './ticks'
 
 export const CHART = {
   worked: 'var(--color-chart-worked)',
-  /** The rest is drawn as an outlined neutral box, so it never looks like a category. */
+  /** The rest: a plain neutral grey (no frame), the same in every chart and bar list. */
   rest: 'var(--color-chart-rest)',
-  restLine: 'var(--color-chart-rest-line)',
   target: 'var(--color-chart-target)',
   /** Thin outline in the card colour around the target line, so it reads on any bar. */
   targetHalo: 'var(--color-surface)',

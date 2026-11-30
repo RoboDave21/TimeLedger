@@ -2,6 +2,32 @@
 
 Why things are the way they are. Newest first within a date.
 
+## 2026-11-30 - Dark theme: lighter holiday grey, hatched holidays
+
+- The owner found holidays and weekends barely visible in the dark theme and office days
+  "black on black". Measured: holiday square vs card and vs office day 1.30 (light 1.26,
+  but white vs grey reads well there); the office square is the card colour, only its
+  edge (1.81) shows it.
+- Sketch round `docs/design/dark-mode/index.html` (variants A-E). Chosen **E** = B plus
+  hatched holidays:
+  - Dark: holiday grey lighter than the card (`--color-holiday-mark` #2a3138 -> #373f48,
+    `-border` -> #56616c, Timesheet `-bg` #1e242a -> #252c33): 1.61 to card and office day.
+  - Dark: an office square's edge `--color-kind-worked-edge` #4a545e (2.22 to the card)
+    instead of `--color-border-strong`, so every office day reads as a box. The office
+    square stays the card colour ("like the input cells").
+  - Dark: old "other absence" becomes a dark fill with a light edge (#22282e / #8b97a3);
+    as a grey fill (#454e57) it would look like the new holiday grey.
+  - Both themes: a public holiday's year square is hatched - lines `--color-holiday-hatch`
+    (#a3aeb9 / #6b7682) on the card, no fill - the owner wanted holidays apart from
+    weekends. Its day number uses the full text colour (muted text on lines was 4.0).
+    The legend gains a "No working day" grey swatch when the squares show one.
+- Deliberate exception to "holidays and weekends the same grey everywhere": the
+  Timesheet's holiday column stays plain grey, because diagonal lines there already mean
+  "day of the neighbouring month".
+- Rejected: A (office raised, holiday sunken: business trip and sick lost their lightness
+  distance to the office square), C (holidays and weekends hatched, office unchanged), D
+  (every dark surface one step lighter: a rework of the whole dark theme).
+
 ## 2026-11-30 - Sidebar theme button flips light <-> dark
 
 - The button cycled the preference System -> Light -> Dark. On a dark Windows,

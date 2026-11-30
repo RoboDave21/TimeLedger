@@ -5,8 +5,8 @@
  * business trip; a day only partly at home counts as home office, its tip
  * says how many, and a half-green swatch explains it when there are any), then the days away (vacation, flextime off, sick / doctor's
  * visit and holidays always; short-time work, other absence and days without
- * data only when there are any; when a square is half filled, what that
- * means). A quiet line below names training days, when there are any.
+ * data only when there are any; the grey of a day without a schedule (weekend)
+ * when the squares show one; when a square is half filled, what that means). A quiet line below names training days, when there are any.
  */
 import type { ReactNode } from 'react'
 import { useT } from '@renderer/i18n'
@@ -50,6 +50,7 @@ export function DayCounts({ model }: { model: InsightsModel }) {
   const t = useT()
   const { counts, weeks } = model.calendar
   const anyPart = weeks.some((w) => w.cells.some((c) => c?.part))
+  const anyFree = weeks.some((w) => w.cells.some((c) => c?.mark === 'free'))
   const health = counts.sick + counts.doctor
 
   return (
@@ -112,6 +113,7 @@ export function DayCounts({ model }: { model: InsightsModel }) {
           <Item swatch={days.other} label={t(AWAY_LABEL.other)} value={counts.other} />
         )}
         <Item swatch={days.holiday} label={t('insights.days.holidays')} value={counts.holiday} />
+        {anyFree && <Item swatch={days.free} label={t('insights.days.free')} />}
         {counts.noData > 0 && (
           <Item swatch={days.noData} label={t('insights.days.noData')} value={counts.noData} />
         )}

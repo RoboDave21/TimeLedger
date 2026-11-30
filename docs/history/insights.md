@@ -1,5 +1,15 @@
 # Insights - decision history
 
+## 2026-11-30 - The rest is a plain grey bar, without a frame
+
+In "Verlauf" the rest ("Rest, Kostenstelle") was a pale fill with a frame drawn inside
+(`InsetBar.tsx`), while "By category" already showed it as a plain grey bar and every
+category bar has no frame. The owner found the one framed part odd. Now the rest is one
+plain neutral grey everywhere (`--color-chart-rest` = `--color-border-strong`, 1.8 to
+the card in both themes, so it needs no edge); `InsetBar.tsx` and
+`--color-chart-rest-line` are gone. It still never looks like a category: categories
+are coloured, the rest is the only grey.
+
 ## 2026-11-27 - CSV text cells that look like formulas get a leading '
 
 A project name, category or receiver starting with `=`, `+`, `-`, `@`, a tab or a

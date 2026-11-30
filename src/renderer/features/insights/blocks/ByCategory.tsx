@@ -53,7 +53,7 @@ export function ByCategory({ model, categoriesById, activeCategoryId }: ByCatego
       label: t('insights.byCategory.rest'),
       hc: total.restHc,
       sharePct: sharePct(total.restHc, total.workedHc),
-      color: CHART.restLine,
+      color: CHART.rest,
       quiet: true
     })
   }

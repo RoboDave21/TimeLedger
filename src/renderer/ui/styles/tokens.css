@@ -82,7 +82,9 @@
   --color-holiday-fg: #5a6571;
   --color-holiday-bg: #eceff2;
   --color-holiday-border: #d4dae0;
-  --color-holiday-mark: #e1e6eb; /* holiday / weekend square in the year calendar */
+  --color-holiday-mark: #e1e6eb; /* weekend / day-off square in the year calendar */
+  /* A public holiday's square in the year calendar: these lines on the card, no fill. */
+  --color-holiday-hatch: #a3aeb9;
 
   /*
    * Kinds of a day (docs/DESIGN.md "Kinds of a day"): the colour of an absence
@@ -156,8 +158,7 @@
    * success / danger text colours.
    */
   --color-chart-worked: #5b7c99;
-  --color-chart-rest: var(--color-project-track);
-  --color-chart-rest-line: var(--color-border-strong);
+  --color-chart-rest: var(--color-border-strong); /* plain neutral grey, no frame */
   --color-chart-target: var(--color-text);
   --color-chart-balance: var(--color-flextime-fg);
   --color-chart-grid: var(--color-border);
@@ -293,9 +294,11 @@
   --color-flextime-border: #4b3870;
   --color-flextime-solid: #9b74e1;
   --color-holiday-fg: #a3aeb9;
-  --color-holiday-bg: #1e242a;
-  --color-holiday-border: #333c45;
-  --color-holiday-mark: #2a3138;
+  /* Lighter than the cards, so holidays and weekends stand out (round X2, variant E). */
+  --color-holiday-bg: #252c33;
+  --color-holiday-border: #56616c;
+  --color-holiday-mark: #373f48;
+  --color-holiday-hatch: #6b7682;
 
   /* Kinds of a day: work, vacation and flextime follow their tokens above. */
   --color-kind-vacation-mark: #2f5383;
@@ -308,8 +311,9 @@
   --color-kind-other-bg: #20262c;
   --color-kind-other-border: #39424b;
   --color-kind-other-fg: #a3aeb9;
-  --color-kind-other-mark: #454e57;
-  --color-kind-other-dot: #7d8894;
+  /* Dark fill, light edge: the lighter holiday grey would otherwise look the same. */
+  --color-kind-other-mark: #22282e;
+  --color-kind-other-dot: #8b97a3;
   --color-kind-shortTime-bg: #23230f;
   --color-kind-shortTime-border: #4d4a20;
   --color-kind-shortTime-fg: #d3cd80;
@@ -325,6 +329,8 @@
   --color-kind-businessTrip-fg: #f0b07a;
   --color-kind-businessTrip-mark: #5c3c22;
   --color-kind-businessTrip-dot: #9a6638;
+  /* An office day's square is the card colour; a stronger edge makes it read as a box. */
+  --color-kind-worked-edge: #4a545e;
 
   --color-dot-ring: rgba(255, 255, 255, 0.22);
 

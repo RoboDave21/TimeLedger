@@ -108,7 +108,6 @@ export function Timeline({ model, categories, categoriesById, projectsById }: Ti
         key: 'rest',
         label: L.rest,
         color: CHART.rest,
-        outline: CHART.restLine,
         value: hours(row.restHc)
       })
     lines.push(
@@ -165,7 +164,7 @@ export function Timeline({ model, categories, categoriesById, projectsById }: Ti
         <ChartLegend
           entries={[
             ...series.map((s) => ({ key: s.id, label: s.name, color: s.color })),
-            { key: 'rest', label: L.rest, color: CHART.rest, outline: CHART.restLine },
+            { key: 'rest', label: L.rest, color: CHART.rest },
             { key: 'target', label: L.target, color: CHART.target, kind: 'line' as const }
           ]}
         />

@@ -117,7 +117,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | Lines | `--color-border` (hairlines), `--color-border-strong` (input borders), `--border-hairline` (shorthand) |
 | Text | `--color-text`, `--color-text-muted` (secondary), `--color-text-subtle` (captions, placeholders), `--color-text-disabled` |
 | Accent | `--color-accent` (+ `-hover`, `-pressed`), `--color-accent-contrast` (text on accent), `--color-accent-fg` (accent text/icons), `--color-accent-bg` (selected rows, active nav), `--color-accent-border`, `--color-focus` |
-| Semantic | `--color-{warning,danger,success,info,flextime}-{fg,bg,border,solid}`, `--color-holiday-{fg,bg,border,mark}` (mark = holiday / weekend square), `--color-danger-solid-hover`, `--color-danger-contrast`, `--color-warning-contrast` (text on solid fills), `--color-dot-ring` |
+| Semantic | `--color-{warning,danger,success,info,flextime}-{fg,bg,border,solid}`, `--color-holiday-{fg,bg,border,mark,hatch}` (mark = weekend / day-off square, hatch = the lines of a public holiday's square), `--color-danger-solid-hover`, `--color-danger-contrast`, `--color-warning-contrast` (text on solid fills), `--color-dot-ring` |
 | Kinds of a day | `--color-kind-{vacation,flextime,shortTime,health,other,homeoffice,businessTrip}-{bg,border,fg,mark,dot}`, `--color-kind-work-{bg,border,fg}` and `--color-kind-worked-{mark,edge}` (an office day's square): bg = badge and the tint of a whole day off, fg = text on it (AA), mark = square fill (the year calendar), dot = legend and menu dots and the square's edge (pale for home office and business trip: only an edge, never a menu dot); vacation and flextime bg / border / fg are aliases of the info / flextime tokens (see "Kinds of a day" below) |
 | Type | `--font-sans`, `--font-mono`; sizes `--text-xs` 11, `-sm` 12, `-base` 13, `-md` 14, `-lg` 16, `-xl` 20, `-2xl` 26; `--weight-regular/medium/semibold`; `--leading-tight/normal` |
 | Space | `--space-0-5` 2, `-1` 4, `-1-5` 6, `-2` 8, `-3` 12, `-4` 16, `-5` 20, `-6` 24, `-8` 32, `-10` 40, `-12` 48 |
@@ -126,7 +126,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | Elevation | `--shadow-popover`, `--shadow-modal`, `--shadow-drawer` (floating layers only) |
 | Layers | `--z-sticky` < `--z-sidebar` < `--z-drawer` < `--z-modal` < `--z-popover` < `--z-toast` < `--z-tooltip` |
 | Motion | `--duration-fast` 120 ms, `--duration-normal` 180 ms, `--ease-standard` |
-| Charts | `--color-chart-worked` (hours without a category split), `--color-chart-rest` + `--color-chart-rest-line` (the unassigned rest: outlined neutral box), `--color-chart-target` (target marker), `--color-chart-balance` (flextime line), `--color-chart-grid`, `--color-chart-axis`, `--color-chart-cursor` |
+| Charts | `--color-chart-worked` (hours without a category split), `--color-chart-rest` (the unassigned rest: a plain neutral grey, no frame), `--color-chart-target` (target marker), `--color-chart-balance` (flextime line), `--color-chart-grid`, `--color-chart-axis`, `--color-chart-cursor` |
 
 Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 (screen-reader-only text), headings `h1`-`h4` pre-styled (h4 = small caps label).
@@ -144,7 +144,7 @@ Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
 | `kind-shortTime` (olive) | short-time work | the short-time work kind only (see below) |
 | `kind-homeoffice` (a breath of green) | home office | the home-office badge and square (quiet, only an info; close to success green, but success is only a word with an icon) |
 | `kind-businessTrip` (apricot) | business trip | the business-trip badge and square (clear: you are away; close to warning amber, but warning never fills a day) |
-| `holiday` (quiet neutral) | holidays and weekends | the same grey everywhere: Timesheet column (`--color-holiday-bg`), collapsed week band, year-calendar square (`--color-holiday-mark`) |
+| `holiday` (quiet neutral) | holidays and weekends | the same grey for the Timesheet column (`--color-holiday-bg`), collapsed week band and a weekend's year square (`--color-holiday-mark`); a public holiday's year square is hatched (`--color-holiday-hatch` lines on the card, no fill). In the dark theme the grey is lighter than the cards, so it stands out |
 | `neutral` | no special meaning | counts, archived, everything else |
 
 **Kinds of a day** (Timesheet and Insights' "The year in days"; tones in
@@ -165,8 +165,12 @@ dictionaries `days.<kind>` - German in brackets). The rules:
   an edge (you are away). Training stays the neutral grey badge.
 - **A label (part of a day) has the colour of a whole day of its kind:** the vacation
   badge = the vacation square, the home-office badge = the home-office square, and so on.
-- **Holidays and weekends are the same grey everywhere** (Timesheet column, year square,
-  collapsed week band).
+- **Holidays and weekends are the holiday grey** (Timesheet column, collapsed week band,
+  a weekend's year square). One exception: in the year squares a **public holiday is
+  hatched** - fine diagonal lines on the card, no fill - so it differs from a weekend at a
+  glance. The Timesheet column of a holiday stays plain grey (lines there mean "day of the
+  neighbouring month"). In the dark theme the grey is lighter than the card and an office
+  day's square has a stronger edge, so neither is "black on black".
 - Home office and business trip never tint a Timesheet column (only absences do); only
   their badge carries the colour. A day with both shows the business trip; the hover
   text names both.
@@ -228,12 +232,13 @@ screens follow the same rules - consistency matters more than variety.
   plain HTML squares in the kind colours (`--color-kind-<tone>-mark` fill with the
   `-dot` edge), never a chart: an office day white with an edge
   (`--color-kind-worked-*`), home office and business trip in their place colours,
-  holidays and weekends the holiday grey (`--color-holiday-mark`).
+  weekends the holiday grey (`--color-holiday-mark`), public holidays hatched
+  (`--color-holiday-hatch` lines on the card).
 - **Colours** only from tokens, passed as `var(--...)` strings so both themes work
   without re-rendering. Categories use their stored colour through one helper
   (`categoryColor`) everywhere, projects their project colour (`projectChartColor`
-  with `useProjectColors`, see "Project colours"); the rest is one neutral, outlined style
-  (`--color-chart-rest` / `-rest-line`); overtime bars use `--color-success-fg` (plus)
+  with `useProjectColors`, see "Project colours"); the rest is one neutral grey
+  (`--color-chart-rest`, plain grey without a frame, the same in "Verlauf" and "By category"); overtime bars use `--color-success-fg` (plus)
   and `--color-danger-fg` (minus); the flextime balance is a `--color-chart-balance`
   line.
 - **Bars start at zero.** No 3D, no gradients, **no pie or donut charts.** Bars are

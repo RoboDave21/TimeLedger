@@ -2,7 +2,9 @@
  * "The year in days": squares in the kind colours of the Timesheet
  * (--color-kind-<tone>-mark fill, -dot edge). An office day is white with an
  * edge (as the Timesheet's input cells), a home-office day green (half green
- * when only part of the work was at home), a business trip a clear apricot; holidays and weekends the holiday grey;
+ * when only part of the work was at home), a business trip a clear apricot; a
+ * public holiday fine diagonal lines on the card (no fill), weekends and other
+ * days off the holiday grey;
  * days without data dashed, days after today only outlined. The legend with
  * the counts stands below.
  */
@@ -185,11 +187,26 @@
   color: var(--fg);
 }
 
-/* Holidays and weekends: the same grey as their Timesheet column. */
-.holiday,
+/* Weekends and other days without a schedule: the grey of their Timesheet column. */
 .free {
   background: var(--color-holiday-mark);
   box-shadow: inset 0 0 0 1px var(--color-holiday-border);
+}
+
+/*
+ * A public holiday: fine diagonal lines on the card, no fill, so it differs
+ * from a weekend at a glance (the Timesheet column stays plain grey: lines
+ * there already mean "day of the neighbouring month"). The day number gets
+ * the full text colour to stay readable on the lines.
+ */
+.holiday {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-holiday-hatch) 0 1px,
+    transparent 1px 4px
+  );
+  box-shadow: inset 0 0 0 1px var(--color-holiday-border);
+  color: var(--color-text);
 }
 
 .noData {

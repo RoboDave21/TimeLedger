@@ -49,18 +49,23 @@ table.t{border-collapse:collapse;font-size:12px;margin:6px 0 12px}
 
 /* ---------- one rendered theme of one variant ---------- */
 .panel{background:var(--bg);color:var(--text);border-radius:8px;padding:12px;margin:10px 0;border:1px solid var(--p-border)}
-.panelTitle{font-size:12px;color:var(--textMuted);margin:0 0 8px}
+.panelTitle{font-size:13px;color:var(--textMuted);margin:0 0 8px}
+.panelTitle b{color:var(--text)}
+.recIn{font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--accent);color:var(--accent)}
+details{margin:6px 0 18px}
+summary{cursor:pointer;color:var(--p-text-muted)}
+h3{font-size:16px;margin:30px 0 6px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:10px;overflow-x:auto}
 .card:first-of-type{margin-top:0}
 .cardTitle{font-weight:600;font-size:14px;margin-bottom:8px}
 .cardTitle small{font-weight:400;color:var(--textMuted);margin-left:6px}
 
 /* year grid: week columns, weekday rows (Mo-So), as Days.module.css */
-.yearWrap{display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-items:start;min-width:1000px}
-.wd{display:grid;grid-template-rows:13px repeat(7,16px);gap:2px;font-size:10px;color:var(--textSubtle);line-height:16px}
-.yg{display:grid;grid-auto-flow:column;grid-template-rows:13px repeat(7,16px);grid-auto-columns:16px;gap:2px}
+.yearWrap{display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-items:start;min-width:1090px}
+.wd{display:grid;grid-template-rows:13px repeat(7,18px);gap:2px;font-size:10px;color:var(--textSubtle);line-height:18px}
+.yg{display:grid;grid-auto-flow:column;grid-template-rows:13px repeat(7,18px);grid-auto-columns:18px;gap:2px}
 .ml{font-size:10px;color:var(--textSubtle);white-space:nowrap;width:0;overflow:visible;line-height:13px}
-.sq{display:grid;place-items:center;width:16px;height:16px;border-radius:2px;color:var(--textMuted);font-size:10px;line-height:1;font-variant-numeric:tabular-nums;overflow:hidden}
+.sq{display:grid;place-items:center;width:18px;height:18px;border-radius:2px;color:var(--textMuted);font-size:10px;line-height:1;font-variant-numeric:tabular-nums;overflow:hidden}
 .row{display:flex;gap:12px;flex-wrap:wrap}
 .rowWeek{display:flex;flex-direction:column;gap:3px}
 .rowWeek .wl{font-size:10px;color:var(--textSubtle)}
@@ -78,6 +83,7 @@ table.t{border-collapse:collapse;font-size:12px;margin:6px 0 12px}
 .sq.other{--m:var(--otherMark);--e:var(--otherDot);--f:var(--otherFg)}
 .sq.vac,.sq.flex,.sq.short,.sq.sick,.sq.other{background:var(--m);box-shadow:inset 0 0 0 1px var(--e);color:var(--f)}
 .sq.hol,.sq.free{background:var(--holFill);box-shadow:inset 0 0 0 1px var(--holBorder)}
+.sq.hol{background:var(--holDayFill);color:var(--holDayText)}
 .sq.noData{outline:1px dashed var(--borderStrong);outline-offset:-1px}
 .sq.future{box-shadow:inset 0 0 0 1px var(--border);color:var(--textSubtle)}
 .sq.part{background:linear-gradient(135deg,var(--p) 0 50%,var(--w) 50% 100%)}
@@ -120,27 +126,30 @@ table.t{border-collapse:collapse;font-size:12px;margin:6px 0 12px}
 <body>
 <main>
 <div class="bar">
-  <strong>Dunkles Farbschema – Skizzen (X2 Teil B)</strong>
-  <span class="seg" role="group" aria-label="Seite"><button id="pLight" aria-pressed="false">Seite hell</button><button id="pDark" aria-pressed="true">Seite dunkel</button></span>
-  <span class="muted small">Alle Daten erfunden. Die Kästen zeigen immer ihr eigenes Farbschema, der Schalter ändert nur den Seitenrahmen.</span>
+  <strong>Dunkles Farbschema – Skizzen</strong>
+  <span class="seg" role="group" aria-label="Farbschema der Vorschau"><button id="pLight" aria-pressed="false">Hell</button><button id="pDark" aria-pressed="true">Dunkel</button></span>
+  <span class="muted small">Der Schalter stellt <b>alle</b> Vorschauen und die Seite auf Hell oder Dunkel. Daten erfunden.</span>
   <span id="nav"></span>
 </div>
 
 <h1>Feiertage, Wochenenden und Bürotage im dunklen Farbschema</h1>
-<p>Dein Befund: Im hellen Farbschema heben sich Feiertage gut ab (weiß → grau). Im dunklen sind Feiertage und Wochenenden kaum zu sehen, und ein Bürotag ist schwarz auf schwarzer Karte. Andere Abwesenheiten sind gut sichtbar.</p>
-<p>Der Grund in Zahlen (Kontrast, 1,0 = gleich hell; Text braucht 4,5, gut sichtbare Flächen ab etwa 1,5):</p>
-<div id="problem"></div>
-<p class="muted">Im Hellen ist der Feiertag <i>dunkler</i> als ein Arbeitstag, im Dunklen <i>heller</i> – und nur ganz wenig. Ein Bürotag hat im Dunklen genau die Farbe der Karte; nur sein Rand zeigt ihn. Im Timesheet ist die Feiertagsspalte (<code>--color-holiday-bg</code>) im Dunklen fast so dunkel wie die Eingabezellen.</p>
+<p>Dein Befund: Im Dunklen sind Feiertage und Wochenenden kaum zu sehen, und ein Bürotag ist schwarz auf schwarzer Karte. Unten siehst du dieselben erfundenen Daten in sechs Fassungen: <b>Heute</b> zum Vergleich, die Vorschläge <b>A–D</b> und <b>E</b> (B mit schraffierten Feiertagen, dein Wunsch). Schalte oben zwischen Hell und Dunkel um. Im Hellen sehen Heute, A, B und D gleich aus; C und E ändern auch das Helle.</p>
+<p class="small muted">Worauf achten: Feiertage (z. B. 29.5., 3.10., 1.11.) und die Wochenend-Zeilen „Sa/So“ – sieht man sie sofort? Sieht ein normaler Bürotag nach „Kästchen“ aus? Bleiben Grün (Homeoffice), Orange (Dienstreise), Blau, Violett, Rosa gut unterscheidbar?</p>
 
-<div class="q"><b>Was gleich bleibt (in allen Varianten, außer wo gesagt):</b> die Regeln aus <code>colours-round2/SPEC.md</code> – eine Farbe pro Art überall, ein Abzeichen hat die Farbe eines ganzen Tages seiner Art, Feiertage und Wochenenden überall dasselbe Grau (Timesheet-Spalte, Quadrat, eingeklapptes Wochenband). Die Farben von Urlaub, Zeitausgleich, Kurzarbeit, Krank/Arzt, Homeoffice und Dienstreise ändern sich nicht. Das Helle bleibt, wie es ist (Feiertag zu Bürotag 1,26 – leise, aber klar, weil Weiß und Grau sich gut trennen); nur Variante C ändert es.</div>
+<h2 id="compare">Vergleich auf einen Blick</h2>
+<p class="muted small">Je Fassung der Monat November (große Kästchen mit Tageszahl) und das ganze Jahr.</p>
+<div id="compareList"></div>
 
-<h2 id="overview">Überblick</h2>
-<div id="overviewTable"></div>
-
+<h2 id="details">Die Fassungen im Einzelnen</h2>
+<p class="muted small">Mit Beschreibung, Vor- und Nachteilen, der Stundenerfassung (Feiertagsspalte und Abzeichen) und – zum Aufklappen – den Farbwerten und gemessenen Kontrasten.</p>
 <div id="variants"></div>
 
-<h2 id="notes">Messung</h2>
-<p class="small muted">Kontrast nach WCAG 2 (relative Leuchtdichte, sRGB), gerechnet in dieser Seite aus denselben Farbwerten, mit denen die Kästen gemalt sind. Schraffur: Mittelwert aus Linie (25 % der Fläche) und Karte. „Heute-Ring“ = der 1,5-px-Ring in Akzentfarbe innen am Quadrat. Pfeile: ▲ besser / ▼ schlechter als heute (ab 0,05 Unterschied). Daten erfunden: Jahr 2025, „heute“ = 20. November.</p>
+<h2 id="notes">Warum es heute so aussieht, und wie gemessen wurde</h2>
+<p>Kontrast 1,0 heißt „gleich hell“. Text braucht mindestens 4,5; eine Fläche fällt ab etwa 1,5 deutlich auf. Heute:</p>
+<div id="problem"></div>
+<p class="muted">Im Hellen ist der Feiertag <i>dunkler</i> als ein Arbeitstag, im Dunklen <i>heller</i> – und nur ganz wenig (1,30). Ein Bürotag hat im Dunklen genau die Farbe der Karte; nur sein Rand zeigt ihn.</p>
+<div class="q"><b>Was in allen Fassungen gleich bleibt (außer wo gesagt):</b> die Regeln aus <code>colours-round2/SPEC.md</code> – eine Farbe pro Art überall, ein Abzeichen hat die Farbe eines ganzen Tages seiner Art, Feiertage und Wochenenden überall dasselbe Grau (Timesheet-Spalte, Quadrat, eingeklapptes Wochenband). Die Farben von Urlaub, Zeitausgleich, Kurzarbeit, Krank/Arzt, Homeoffice und Dienstreise ändern sich nicht.</div>
+<p class="small muted">Kontrast nach WCAG 2 (relative Leuchtdichte, sRGB), gerechnet in dieser Seite aus denselben Farbwerten, mit denen die Vorschauen gemalt sind. Schraffur: Mittelwert aus Linie (25 % der Fläche) und Karte; die Zeile „Linie ↔ Karte“ zeigt, wie deutlich die einzelnen Linien sind. „Heute-Ring“ = der 1,5-px-Ring in Akzentfarbe innen am Quadrat. Pfeile: ▲ besser / ▼ schlechter als heute (ab 0,05 Unterschied). Daten erfunden: Jahr 2025, „heute“ = 20. November.</p>
 </main>
 
 <script>
@@ -153,7 +162,8 @@ const REAL = {
   workedMark:'--color-kind-worked-mark', workedEdge:'--color-kind-worked-edge',
   holBg:'--color-holiday-bg', holBorder:'--color-holiday-border', holFg:'--color-holiday-fg', holMark:'--color-holiday-mark',
   hoDot:'--color-kind-homeoffice-dot', otherMark:'--color-kind-other-mark', otherDot:'--color-kind-other-dot',
-  holFill:'(neu) Füllung Feiertagsquadrat'
+  holFill:'(neu) Füllung Feiertagsquadrat',
+  holDay:'(neu) Feiertagsquadrat (Wochenende bleibt grau)'
 };
 const KINDS = {
   light:{
@@ -194,6 +204,10 @@ function derive(t, theme){
   t.hoEdge = mix(t.hoDot, t.hoFg, 0.7);
   t.holFill ??= t.holMark;
   t.holEff ??= t.holMark;
+  t.holDayFill ??= t.holFill;
+  t.holDayEff ??= t.holEff;
+  t.holDayText ??= t.textMuted;
+  t.holDayLine ??= t.holDayEff;
   return t;
 }
 
@@ -213,7 +227,7 @@ const VARIANTS = [
    light:{}, dark:{holMark:'#373f48',holBorder:'#56616c',holBg:'#252c33',workedEdge:'#4a545e',otherMark:'#22282e',otherDot:'#8b97a3'},
    text:'Die kleinste Änderung, die beide Punkte trifft: Das Feiertagsgrau wird im Dunklen so hell, dass es klar heraussticht (überall gleich: Quadrat und Timesheet-Spalte). Der Bürotag bleibt „wie die Eingabezellen“ (Regel aus SPEC), sein Rand wird aber kräftiger, so dass jedes Kästchen als Kästchen lesbar ist. Die alte „Sonstige Abwesenheit“ (nur alte Daten) wäre sonst fast gleich hell wie der neue Feiertag – sie wird ein dunkles Quadrat mit hellem Rand.',
    pro:['Feiertage und Wochenenden springen im Dunklen ins Auge (1,61 zur Karte und zum Bürotag, heute 1,30; die Tageszahl darauf bleibt lesbar, 4,73).','Bürotage lesbar als Kästchen (Rand 2,22 zur Karte, heute 1,81); Abstand zu „noch nicht“ (nur feiner Rand) bleibt klar.','Alle Farben der Abwesenheiten und Orte bleiben, wie sie sind; das Helle bleibt unverändert; nur Feiertags- und Randtoken im Dunklen.'],
-   con:['Ein Bürotag bleibt dunkel (kartenfarben) – er wird über den Rand sichtbar, nicht über eine Füllung.','„Sonstige Abwesenheit“ sieht im Dunklen anders aus als im Hellen (Rand statt grauer Fläche). Betrifft nur alte Daten.']},
+   con:['Ein Bürotag bleibt dunkel (kartenfarben) – er wird über den Rand sichtbar, nicht über eine Füllung.','„Sonstige Abwesenheit“ sieht im Dunklen anders aus als im Hellen (dunkle Fläche mit hellem Rand statt grauer Fläche) und ähnelt dann einem Bürotag mit hellerem Rand. Betrifft nur alte Daten.']},
   {id:'C', name:'C · Feiertage schraffiert',
    short:'Feiertag und Wochenende als schräg gestreiftes Quadrat (hell und dunkel); Timesheet-Spalte bleibt grau.',
    light:{holFill:'stripes',holBorder:'#c9d1d9'}, dark:{holFill:'stripes',holBorder:'#3d4751'},
@@ -226,7 +240,14 @@ const VARIANTS = [
    light:{}, dark:{bg:'#13171b',surface:'#1f252b',muted:'#232a30',sunken:'#0e1114',border:'#313a42',borderStrong:'#46515c',workedEdge:'#525d68',holMark:'#38414a',holBorder:'#5c6773',holBg:'#2b333a',otherMark:'#262c32',otherDot:'#8b97a3'},
    text:'Geht an die Ursache „schwarz auf schwarz“: Karten und Eingabezellen werden im ganzen Programm dunkelgrau statt fast schwarz. Bürotage sind dann dunkelgrau, Feiertage hellgrau wie in B. Die Farben der Abwesenheiten bleiben.',
    pro:['Bürotage sehen nicht mehr schwarz aus – die Karte selbst ist heller.','Bürotage und Feiertage sind beide „etwas“ statt schwarz; Feiertag zur Karte 1,49.'],
-   con:['Ändert jede Karte, jede Tabelle und jedes Eingabefeld im Dunklen – großer Eingriff, alle Seiten müssten neu geprüft werden.','Weniger Abstand für Text und für die dunklen Abwesenheitsfarben (Urlaub-Quadrat zur Karte 1,98 statt 2,19; das Feiertagsgrau muss dunkler bleiben als in B, damit die Tageszahl lesbar bleibt).','Löst „Feiertag kaum sichtbar“ nicht besser als B allein.']}
+   con:['Ändert jede Karte, jede Tabelle und jedes Eingabefeld im Dunklen – großer Eingriff, alle Seiten müssten neu geprüft werden.','Weniger Abstand für Text und für die dunklen Abwesenheitsfarben (Urlaub-Quadrat zur Karte 1,98 statt 2,19; das Feiertagsgrau muss dunkler bleiben als in B, damit die Tageszahl lesbar bleibt).','Löst „Feiertag kaum sichtbar“ nicht besser als B allein.']},
+  {id:'E', name:'E · B mit schraffierten Feiertagen', wish:true,
+   short:'Alles wie B, aber Feiertage nur gestrichelt: schräge Linien auf der Kartenfarbe, ohne graue Füllung (hell und dunkel). Wochenenden bleiben das glatte Grau.',
+   light:{holDay:'stripes'}, dark:{holMark:'#373f48',holBorder:'#56616c',holBg:'#252c33',workedEdge:'#4a545e',otherMark:'#22282e',otherDot:'#8b97a3',holDay:'stripes'},
+   dayStripe:{light:'#a3aeb9',dark:'#6b7682'},
+   text:'Dein Wunsch: die Farben aus B, aber ein Feiertag ist nicht grau gefüllt, sondern nur fein schräg gestrichelt – Linien auf der Kartenfarbe, mit dem Feiertagsrand. So unterscheidet sich ein Feiertag auch von einem Wochenende, in beiden Farbschemas. <b>Bewusste Abweichung von SPEC:</b> Feiertag und Wochenende sehen im Jahr nicht mehr gleich aus, und das Quadrat ist gestreift, während die Feiertagsspalte in der Stundenerfassung glatt grau bleibt. Streifen in der Spalte würden sich mit dem „Nachbarmonat“-Muster beißen, das dort schon schräge Linien benutzt.',
+   pro:['Alles Gute aus B für Wochenenden und Bürotage: Feiertage und Wochenenden im Dunklen gut sichtbar, Bürotage als Kästchen lesbar.','Ein Feiertag ist auf einen Blick von einem Wochenende zu unterscheiden, auch bei Farbschwäche (Muster statt Farbe).','Gestrichelt wirkt leichter als eine graue Fläche, und das Helle ändert sich nur bei den Feiertagen.'],
+   con:['Feiertag im Jahr gestreift, in der Stundenerfassung glatt grau (dort kein Platz für ein zweites Streifenmuster).','Die Tageszahl in der Monatszeile liegt auf Streifen; sie bekommt dort die volle Textfarbe statt der gedämpften, damit sie lesbar bleibt.','„Sonstige Abwesenheit“ (nur alte Daten) wie in B: dunkle Fläche mit hellem Rand.']}
 ];
 
 /* ------------------------------------------------------------- colour math */
@@ -245,6 +266,15 @@ function tokensFor(v, theme){
     t.holEff=mix(line, t.surface, 0.25);
     t.holStripe=line;
   }
+  if(t.holDay==='stripes'){
+    // Only public holidays are hatched: lines on the card colour, no grey fill; weekends keep the plain grey.
+    const line=v.dayStripe[theme];
+    t.holDayFill=`repeating-linear-gradient(-45deg,${line} 0 1px,transparent 1px 4px),${t.surface}`;
+    t.holDayEff=mix(line, t.surface, 0.25);
+    t.holDayLine=line;
+    t.holDayText=t.text; // the day number needs the full text colour on stripes
+  }
+  delete t.holDay;
   return derive(t, theme);
 }
 
@@ -306,15 +336,15 @@ function yearHtml(){
     }
     d.setUTCDate(d.getUTCDate()+7);
   }
-  const wd='<span></span>'+['Mo','','Mi','','Fr','','So'].map(x=>`<span>${x}</span>`).join('');
+  const wd='<span></span>'+['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('');
   return {grid:`<div class="yearWrap"><div class="wd">${wd}</div><div class="yg">${h}</div></div>`, counts};
 }
-function legendHtml(c){
+function legendHtml(c, weekend){
   const it=(k,label,n)=>`<li><span class="sq ${k}"></span>${label} <b>${n}</b></li>`;
   const work=c.office+c.ho+c.trip;
   return `<div class="legend">
    <ul><li class="grp">Arbeitstage ${work}</li>${it('worked','Büro',c.office)}${it('worked ho','Homeoffice',c.ho)}${it('worked trip','Dienstreise',c.trip)}<li><span class="sq worked ho homePart"></span>Halb grün: teilweise Homeoffice</li></ul>
-   <ul><li class="grp">Abwesend</li>${it('vac','Urlaub',c.vac)}${it('flex','Zeitausgleich',c.flex)}${it('short','Kurzarbeit',c.short)}${it('sick','Krank / Arztbesuch',c.sick)}${it('other','Sonstige',c.other)}${it('hol','Feiertage',c.hol)}${it('noData','Nichts eingetragen',c.noData)}</ul>
+   <ul><li class="grp">Abwesend</li>${it('vac','Urlaub',c.vac)}${it('flex','Zeitausgleich',c.flex)}${it('short','Kurzarbeit',c.short)}${it('sick','Krank / Arztbesuch',c.sick)}${it('other','Sonstige',c.other)}${it('hol','Feiertage',c.hol)}${weekend?'<li><span class="sq free"></span>Wochenende</li>':''}${it('noData','Nichts eingetragen',c.noData)}</ul>
    <ul class="quiet"><li><span class="sq worked part p-vac"></span>Halb gefüllt: ein Teil des Tages</li><li><span class="sq future"></span>noch nicht</li><li><span class="sq worked today"></span>heute</li></ul>
   </div>`;
 }
@@ -370,8 +400,7 @@ function styleOf(t){return Object.entries(t).map(([k,v])=>`--${k}:${v}`).join(';
 function panel(v, theme){
   const t=tokensFor(v, theme);
   return `<div class="panel" style="color-scheme:${theme};${styleOf(t)}">
-    <p class="panelTitle">${theme==='dark'?'Dunkel':'Hell'} · ${v.name}</p>
-    <div class="card"><div class="cardTitle">Das Jahr in Tagen <small>Mo – So</small></div>${YEAR.grid}${legendHtml(YEAR.counts)}</div>
+    <div class="card"><div class="cardTitle">Das Jahr in Tagen <small>Mo – So</small></div>${YEAR.grid}${legendHtml(YEAR.counts, v.wish)}</div>
     <div class="card"><div class="cardTitle">November 2025 <small>Monatsansicht</small></div>${monthHtml()}</div>
     <div class="card"><div class="cardTitle">Stundenerfassung <small>Tagesspalten und Abzeichen</small></div>${weekHtml()}</div>
   </div>`;
@@ -380,12 +409,15 @@ function panel(v, theme){
 const PAIRS=[
   ['Bürotag ↔ Karte (Fläche)', t=>[t.workedMark,t.surface]],
   ['Bürotag-Rand ↔ Karte', t=>[t.workedEdge,t.surface]],
-  ['Feiertag/Wochenende ↔ Karte', t=>[t.holEff,t.surface]],
-  ['Feiertag ↔ Bürotag', t=>[t.holEff,t.workedMark]],
+  ['Feiertag ↔ Karte', t=>[t.holDayEff,t.surface]],
+  ['Feiertag: Linie (bzw. Fläche) ↔ Karte', t=>[t.holDayLine,t.surface]],
+  ['Wochenende ↔ Karte', t=>[t.holEff,t.surface]],
+  ['Feiertag ↔ Bürotag', t=>[t.holDayEff,t.workedMark]],
+  ['Feiertag ↔ Wochenende', t=>[t.holDayEff,t.holEff]],
   ['Homeoffice ↔ Bürotag', t=>[t.hoDot,t.workedMark]],
   ['Heute-Ring ↔ Bürotag', t=>[t.accent,t.workedMark]],
-  ['Feiertag ↔ Sonstige (alte Daten)', t=>[t.holEff,t.otherMark]],
-  ['Tageszahl auf Feiertag', t=>[t.textMuted,t.holEff]],
+  ['Feiertag ↔ Sonstige (alte Daten)', t=>[t.holDayEff,t.otherMark]],
+  ['Tageszahl auf Feiertag', t=>[t.holDayText,t.holDayEff]],
   ['Timesheet: Feiertagsspalte ↔ Eingabezelle', t=>[t.holBg,t.surface]],
   ['Timesheet: Feiertagsspalte ↔ Nur-Lese-Zelle', t=>[t.holBg,t.readonly]]
 ];
@@ -408,8 +440,8 @@ function tokenTable(v){
   for(const k of keys){
     const cell=theme=>{
       if(!(k in v[theme])) return '<td class="muted">unverändert</td>';
-      const old=k==='holFill'?BASE[theme].holMark:(BASE[theme][k]??derive({...BASE[theme]},theme)[k]);
-      const nu=v[theme][k]==='stripes'?`Streifen ${v.stripe[theme]} auf Karte`:v[theme][k];
+      const old=(k==='holFill'||k==='holDay')?BASE[theme].holMark:(BASE[theme][k]??derive({...BASE[theme]},theme)[k]);
+      const nu=v[theme][k]==='stripes'?(k==='holDay'?`Streifen ${v.dayStripe[theme]} auf Karte, keine Füllung`:`Streifen ${v.stripe[theme]} auf Karte`):v[theme][k];
       return `<td>${chip(old)} → ${nu.startsWith('#')?chip(nu):`<code>${nu}</code>`}</td>`;
     };
     h+=`<tr><td><code>${REAL[k]||k}</code></td>${cell('light')}${cell('dark')}</tr>`;
@@ -417,36 +449,38 @@ function tokenTable(v){
   return h+'</tbody></table>';
 }
 
-// Problem table (today, both themes)
 document.getElementById('problem').innerHTML=contrastTable(VARIANTS[0]);
 
-// Overview
-{
-  const key=[PAIRS[3],PAIRS[2],PAIRS[1],PAIRS[4]];
-  let h='<table class="t"><thead><tr><th>Variante</th><th>In einem Satz</th><th>Feiertag ↔ Bürotag<br>(dunkel)</th><th>Feiertag ↔ Karte<br>(dunkel)</th><th>Bürotag-Rand ↔ Karte<br>(dunkel)</th><th>Homeoffice ↔ Bürotag<br>(dunkel)</th><th>Ändert das Helle?</th></tr></thead><tbody>';
-  for(const v of VARIANTS){
-    h+=`<tr><td><a href="#v-${v.id}" style="color:inherit">${v.name}</a>${v.rec?'<span class="rec">Empfehlung</span>':''}</td><td>${v.short}</td>${key.map(p=>ratioCell(v,'dark',p[1])).join('')}<td>${Object.keys(v.light).length?'ja':'nein'}</td></tr>`;
-  }
-  document.getElementById('overviewTable').innerHTML=h+'</tbody></table>';
+function compareCard(v, theme){
+  const t=tokensFor(v, theme);
+  return `<div class="panel" style="color-scheme:${theme};${styleOf(t)}">
+    <p class="panelTitle"><b>${v.name}</b>${v.rec?' <span class="recIn">Empfehlung</span>':''}${v.wish?' <span class="recIn">Dein Wunsch</span>':''} – ${v.short}</p>
+    <div class="card">${monthHtml()}<div style="height:12px"></div>${YEAR.grid}${legendHtml(YEAR.counts, v.wish)}</div>
+  </div>`;
 }
-
-// Variant sections
-document.getElementById('variants').innerHTML=VARIANTS.map(v=>{
-  const lightChanged=Object.keys(v.light).length>0||v.id==='now';
-  return `<h2 id="v-${v.id}">${v.name}${v.rec?'<span class="rec">Empfehlung</span>':''}${v.id==='now'?'<span class="tag">Referenz</span>':''}</h2>
+function detail(v, theme){
+  return `<h3 id="v-${v.id}">${v.name}${v.rec?'<span class="rec">Empfehlung</span>':''}${v.wish?'<span class="rec">Dein Wunsch</span>':''}${v.id==='now'?'<span class="tag">Referenz</span>':''}</h3>
    <p>${v.text}</p>
    ${v.pro.length?`<ul class="pc">${v.pro.map(x=>`<li><span class="up">+</span> ${x}</li>`).join('')}${v.con.map(x=>`<li><span class="down">–</span> ${x}</li>`).join('')}</ul>`:''}
-   ${v.rec?`<div class="q"><b>Warum B:</b> Es trifft genau die zwei Punkte, die stören (Feiertage/Wochenenden unsichtbar, Bürotage ohne Form), mit der kleinsten Änderung: nur Feiertags- und Randtoken im Dunklen, alle Regeln aus SPEC bleiben (Feiertag überall dasselbe Grau, Bürotag wie die Eingabezellen, eine Farbe pro Art). A dreht zwar die Logik schön um, nimmt aber Dienstreise und Krank/Arzt den Helligkeitsabstand; C bricht zwei Regeln; D ist ein Umbau des ganzen Dunklen. Wenn dir die Bürotage in B immer noch zu „schwarz“ sind, ist D der nächste Schritt (B + hellere Karten).</div>`:''}
-   <div class="tables">${tokenTable(v)}${contrastTable(v)}</div>
-   ${panel(v,'dark')}
-   ${lightChanged?panel(v,'light'):'<p class="muted small">Hell: unverändert (siehe „Heute“).</p>'}`;
-}).join('');
+   ${v.rec?`<div class="q"><b>Warum B:</b> Es trifft genau die zwei Punkte, die stören (Feiertage/Wochenenden kaum sichtbar, Bürotage ohne Form), mit der kleinsten Änderung: nur Feiertags- und Randfarben im Dunklen, alle Regeln aus SPEC bleiben (Feiertag überall dasselbe Grau, Bürotag wie die Eingabezellen, eine Farbe pro Art). A dreht die Logik schön um, nimmt aber Dienstreise und Krank/Arzt den Helligkeitsabstand; C bricht zwei Regeln; D ist ein Umbau des ganzen Dunklen. Wenn dir die Bürotage in B immer noch zu „schwarz“ sind, ist D der nächste Schritt (B + hellere Karten).</div>`:''}
+   ${panel(v, theme)}
+   <details><summary>Farbwerte und Kontraste</summary><div class="tables">${tokenTable(v)}${contrastTable(v)}</div></details>`;
+}
+function render(theme){
+  document.getElementById('compareList').innerHTML=VARIANTS.map(v=>compareCard(v,theme)).join('');
+  document.getElementById('variants').innerHTML=VARIANTS.map(v=>detail(v,theme)).join('');
+}
 
 document.getElementById('nav').innerHTML=VARIANTS.map(v=>`<a href="#v-${v.id}">${v.id==='now'?'Heute':v.id}</a>`).join(' · ');
 
 const pl=document.getElementById('pLight'),pd=document.getElementById('pDark');
-function setPage(t){document.documentElement.dataset.page=t;pl.setAttribute('aria-pressed',t==='light');pd.setAttribute('aria-pressed',t==='dark')}
-pl.onclick=()=>setPage('light');pd.onclick=()=>setPage('dark');
+function setTheme(t){
+  document.documentElement.dataset.page=t;
+  pl.setAttribute('aria-pressed',t==='light');pd.setAttribute('aria-pressed',t==='dark');
+  render(t);
+}
+pl.onclick=()=>setTheme('light');pd.onclick=()=>setTheme('dark');
+setTheme('dark');
 </script>
 </body>
 </html>

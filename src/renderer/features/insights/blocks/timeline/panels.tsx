@@ -34,7 +34,6 @@ import {
   yAxisProps
 } from '../../charts/chartTheme'
 import styles from '../../charts/Charts.module.css'
-import { makeInsetBar } from '../../charts/InsetBar'
 import { makeTargetMarker, TARGET_MARKER_Z, type MarkedRow } from '../../charts/TargetMarker'
 import { type AxisScale, hourTicks, rangeTicks } from '../../charts/ticks'
 import { overtimeBarLabel } from '../overtimeBarLabel'
@@ -48,8 +47,6 @@ const X_AXIS_H = 26
 const SIDE = { left: 0, right: 12 }
 const BAR_GAP = '24%'
 const SYNC_ID = 'insights-timeline'
-/** The rest: grey with its edge inside, so it is exactly as wide as the bars below. */
-const restBar = makeInsetBar(CHART.rest, CHART.restLine)
 
 export interface TimelineRow extends MarkedRow {
   key: string
@@ -111,7 +108,6 @@ export function hoursPanel(
         dataKey="restHc"
         stackId="worked"
         fill={CHART.rest}
-        shape={restBar}
         isAnimationActive={false}
       />
       <Bar
