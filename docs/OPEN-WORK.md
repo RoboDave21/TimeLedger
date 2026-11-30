@@ -552,6 +552,9 @@ files for EN / MEN projects?
 - **0.5.7 released 2026-11-30** (X2; screen files only for copies on 0.5.5 / 0.5.6).
 - **0.5.8 released 2026-11-30** (holiday hatch as a whole-pixel tile, even 1 px lines;
   screen files only).
+- **Verlauf sorted by size** (2026-11-30): every column on its own, largest category at
+  the bottom, smallest on top (`logic/stackOrder.ts`). **0.5.9 released 2026-11-30**
+  (screen files only).
 
 ## Later (the owner said "later")
 
