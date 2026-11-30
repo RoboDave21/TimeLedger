@@ -1,7 +1,7 @@
 {
   "name": "timeledger",
   "productName": "TimeLedger",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "Track working hours, assign them to projects and prepare SAP bookings.",
   "author": "David Grbic",
   "private": true,
