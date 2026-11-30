@@ -557,6 +557,8 @@ files for EN / MEN projects?
   (screen files only).
 - **0.5.10 released 2026-11-30** (Verlauf order held after switching periods: the hours
   chart is rebuilt when its number of layers changes; screen files only).
+- **Colour swap** (2026-11-30): vacation a strong leaf green (own `vacation` tone),
+  home office a pale quiet blue. **0.5.11 released 2026-11-30** (screen files only).
 
 ## Later (the owner said "later")
 
