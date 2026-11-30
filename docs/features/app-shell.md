@@ -43,7 +43,8 @@ useContentScroll.ts  reads / sets the content area's scroll position per screen
 navInput.ts          back / forward: mouse side buttons, Alt+Left / Alt+Right,
                      the desktop window's app-command
 shortcuts.ts         all other global keyboard shortcuts
-theme.ts             data-theme handling, cached preference
+theme.ts             data-theme handling, cached preference, Windows light/dark hook
+themeToggle.ts       pure rules of the sidebar theme button (shown theme, toggle)
 StartupScreens.tsx   loading and load-error screens
 ViewErrorBoundary.tsx
 ```
@@ -225,8 +226,14 @@ actually too small (Projects does this for New project).
 - No flash at startup: the last preference is cached in localStorage and applied in
   `main.tsx` before React renders; `index.html` declares `color-scheme: light dark`.
   The settings value takes over once the data has loaded.
-- The sidebar button cycles System -> Light -> Dark (`updateUi`). Like every
-  settings change this is one undo step.
+- The sidebar button flips what is on screen: Light -> Dark -> Light (`updateUi`), so
+  every click is visible. It works from what is shown (`resolveTheme`), so with
+  "System" on a dark Windows the first click gives Light. Clicking it ends "follow
+  Windows"; that stays selectable in Settings > Appearance (System / Light / Dark).
+  The icon shows the theme on screen now (sun = light, moon = dark); the tooltip
+  names it and the one a click gives, plus "follows Windows" while on System. The
+  rules are pure functions in `themeToggle.ts` (tested). Like every settings change
+  a click is one undo step.
 
 ## Language
 

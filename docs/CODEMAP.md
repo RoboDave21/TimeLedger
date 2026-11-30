@@ -199,7 +199,7 @@ Doc: `docs/features/app-shell.md`, history: `docs/history/design.md`.
 
 | Area | Files |
 | ---- | ----- |
-| Root: load data, theme (incl. the window controls' colours), loading/error screens (load error: Try again, Choose another folder...) | `App.tsx`, `StartupScreens.tsx`, `theme.ts` |
+| Root: load data, theme (incl. the window controls' colours), loading/error screens (load error: Try again, Choose another folder...) | `App.tsx`, `StartupScreens.tsx`, `theme.ts`, `themeToggle.ts` (sidebar theme button: light <-> dark from what is shown, + test) |
 | Layout, banners (corrupt files, files that failed the data check on load), toast/confirm hosts, the saving questions (closing with unsaved changes, files changed on disk) | `AppShell.tsx`, `AppShell.module.css`, `CloseGuardDialog.tsx`, `ConflictDialog.tsx` |
 | View registry, navigation state (`params`: `date`, `periodKind`, `section`, `projectId`, `from`, `restore`), back / forward history and view snapshots; every screen keeps its place for the session (how each screen was last left, scroll position of the content area) | `views.ts`, `navStore.ts` (+ test; features may import this one), `screenMemory.ts`, `useContentScroll.ts` |
 | Back / forward inputs: mouse side buttons, Alt+Left / Alt+Right, the window's app-command | `navInput.ts` (main side: `src/main/window.ts`, preload `onNavigate`) |

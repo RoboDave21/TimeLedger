@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="de" data-page="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunkles Farbschema</title>
+<!--
+  Sketch round X2-B (2026-11-30): dark-mode colours of "The year in days" and the
+  Timesheet's day columns. Static, no network, fictitious data. Every panel gets
+  its colours from the token lists in the script below (BASE + the variant's
+  changes); the token and contrast tables are computed from the same lists.
+-->
+<style>
+:root{
+  --p-bg:#eef1f4;--p-surface:#fff;--p-muted:#f6f7f9;--p-border:#d9dfe5;--p-border-strong:#b9c2cc;
+  --p-text:#17202a;--p-text-muted:#55616d;--p-accent:#0e6b60;--p-up:#1f7a45;--p-down:#a3341f;
+}
+[data-page=dark]{color-scheme:dark;
+  --p-bg:#0f1317;--p-surface:#171c21;--p-muted:#1b2026;--p-border:#2a3239;--p-border-strong:#3d4751;
+  --p-text:#e3e8ed;--p-text-muted:#a3aeb9;--p-accent:#3db5a2;--p-up:#72cf93;--p-down:#f2868c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--p-bg);color:var(--p-text);font:13px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
+h1{font-size:22px;margin:8px 0 4px}
+h2{font-size:18px;margin:44px 0 6px;padding-top:12px;border-top:1px solid var(--p-border)}
+h3{font-size:14px;margin:18px 0 6px}
+p{margin:4px 0 10px;max-width:900px}
+ul.pc{margin:4px 0 10px;padding-left:18px;max-width:900px}
+.muted{color:var(--p-text-muted)}.small{font-size:11.5px}
+.bar{position:sticky;top:0;z-index:5;background:var(--p-bg);padding:10px 0;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--p-border);margin-bottom:12px;flex-wrap:wrap}
+.bar a{color:var(--p-text-muted);text-decoration:none;font-size:12px}
+.bar a:hover{color:var(--p-text)}
+.seg{display:inline-flex;border:1px solid var(--p-border-strong);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--p-surface);color:var(--p-text);padding:4px 12px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--p-accent);color:#fff}
+[data-page=dark] .seg button[aria-pressed=true]{color:#04201c}
+.rec{font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--p-accent);color:var(--p-accent);font-weight:400;margin-left:6px;vertical-align:2px}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--p-border-strong);color:var(--p-text-muted);font-weight:400;margin-left:6px;vertical-align:2px}
+.q{background:var(--p-surface);border:1px solid var(--p-border);border-left:3px solid var(--p-accent);border-radius:6px;padding:10px 14px;margin:10px 0;max-width:900px}
+table.t{border-collapse:collapse;font-size:12px;margin:6px 0 12px}
+.t th,.t td{border:1px solid var(--p-border);padding:3px 8px;text-align:left;vertical-align:top}
+.t th{background:var(--p-muted);font-weight:600;color:var(--p-text-muted)}
+.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t code{font-size:11.5px}
+.up{color:var(--p-up)}.down{color:var(--p-down)}
+.chip{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+.tables{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+
+/* ---------- one rendered theme of one variant ---------- */
+.panel{background:var(--bg);color:var(--text);border-radius:8px;padding:12px;margin:10px 0;border:1px solid var(--p-border)}
+.panelTitle{font-size:12px;color:var(--textMuted);margin:0 0 8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:10px;overflow-x:auto}
+.card:first-of-type{margin-top:0}
+.cardTitle{font-weight:600;font-size:14px;margin-bottom:8px}
+.cardTitle small{font-weight:400;color:var(--textMuted);margin-left:6px}
+
+/* year grid: week columns, weekday rows (Mo-So), as Days.module.css */
+.yearWrap{display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-items:start;min-width:1000px}
+.wd{display:grid;grid-template-rows:13px repeat(7,16px);gap:2px;font-size:10px;color:var(--textSubtle);line-height:16px}
+.yg{display:grid;grid-auto-flow:column;grid-template-rows:13px repeat(7,16px);grid-auto-columns:16px;gap:2px}
+.ml{font-size:10px;color:var(--textSubtle);white-space:nowrap;width:0;overflow:visible;line-height:13px}
+.sq{display:grid;place-items:center;width:16px;height:16px;border-radius:2px;color:var(--textMuted);font-size:10px;line-height:1;font-variant-numeric:tabular-nums;overflow:hidden}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.rowWeek{display:flex;flex-direction:column;gap:3px}
+.rowWeek .wl{font-size:10px;color:var(--textSubtle)}
+.rowCells{display:flex;gap:3px}
+.rowCells .sq{width:26px;height:26px}
+
+.sq.worked{--w:var(--workedMark);--we:var(--workedEdge);background:var(--w);box-shadow:inset 0 0 0 1px var(--we)}
+.sq.worked.ho{--w:var(--hoDot);--we:var(--hoEdge)}
+.sq.worked.homePart{background:linear-gradient(135deg,var(--w) 0 50%,var(--workedMark) 50% 100%)}
+.sq.worked.trip{--w:var(--tripMark);--we:var(--tripDot);color:var(--tripFg)}
+.sq.vac{--m:var(--vacMark);--e:var(--vacDot);--f:var(--vacFg)}
+.sq.flex{--m:var(--flexMark);--e:var(--flexDot);--f:var(--flexFg)}
+.sq.short{--m:var(--shortMark);--e:var(--shortDot);--f:var(--shortFg)}
+.sq.sick{--m:var(--healthMark);--e:var(--healthDot);--f:var(--healthFg)}
+.sq.other{--m:var(--otherMark);--e:var(--otherDot);--f:var(--otherFg)}
+.sq.vac,.sq.flex,.sq.short,.sq.sick,.sq.other{background:var(--m);box-shadow:inset 0 0 0 1px var(--e);color:var(--f)}
+.sq.hol,.sq.free{background:var(--holFill);box-shadow:inset 0 0 0 1px var(--holBorder)}
+.sq.noData{outline:1px dashed var(--borderStrong);outline-offset:-1px}
+.sq.future{box-shadow:inset 0 0 0 1px var(--border);color:var(--textSubtle)}
+.sq.part{background:linear-gradient(135deg,var(--p) 0 50%,var(--w) 50% 100%)}
+.sq.p-vac{--p:var(--vacMark)}.sq.p-flex{--p:var(--flexMark)}.sq.p-doctor{--p:var(--healthMark)}
+.sq.today{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+
+.legend{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.legend ul{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;color:var(--textMuted);font-size:12px;align-items:center}
+.legend li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend .grp{color:var(--text);font-weight:600}
+.legend b{color:var(--text);font-weight:500}
+.legend .sq{width:11px;height:11px}
+.legend .quiet{font-size:11px}
+
+/* Timesheet week (simplified WeekGrid) */
+.week{display:grid;grid-template-columns:150px repeat(7,minmax(96px,1fr));border:1px solid var(--border);border-radius:6px;overflow:hidden;min-width:880px}
+.week>div{border-bottom:1px solid var(--border);border-left:1px solid var(--border);padding:5px 7px;min-height:30px;font-variant-numeric:tabular-nums;background:var(--surface)}
+.week>.lbl{border-left:0;color:var(--textMuted);background:var(--surface)}
+.week>.lbl.it{font-style:italic}
+.week .head{display:flex;flex-direction:column;gap:3px;align-items:flex-end;min-height:64px}
+.week .dn{font-weight:600}.week .dn small{font-weight:400;color:var(--textMuted)}
+.week .num{text-align:right}
+.week .ro{background:var(--readonly);color:var(--textMuted)}
+.week .off{background:var(--holBg)}
+.week .kd{background:var(--kg)}
+.week .kname{color:var(--kf);font-weight:500;font-size:12px}
+.week .holname{color:var(--holFg);font-size:12px}
+.week .badges{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end}
+.week .input{display:block;border:1px solid var(--border);border-radius:4px;padding:1px 5px;text-align:right;background:var(--surface)}
+.week .last{border-bottom:0}
+.badge{display:inline-block;height:16px;line-height:14px;padding:0 4px;border-radius:4px;font-size:11px;white-space:nowrap;border:1px solid var(--kb);background:var(--kg);color:var(--kf)}
+.k-work{--kg:var(--workBg);--kb:var(--workBorder);--kf:var(--workFg)}
+.k-ho{--kg:var(--hoBg);--kb:var(--hoBorder);--kf:var(--hoFg)}
+.k-trip{--kg:var(--tripBg);--kb:var(--tripBorder);--kf:var(--tripFg)}
+.k-vac{--kg:var(--vacBg);--kb:var(--vacBorder);--kf:var(--vacFg)}
+.k-flex{--kg:var(--flexBg);--kb:var(--flexBorder);--kf:var(--flexFg)}
+.k-health{--kg:var(--healthBg);--kb:var(--healthBorder);--kf:var(--healthFg)}
+</style>
+</head>
+<body>
+<main>
+<div class="bar">
+  <strong>Dunkles Farbschema – Skizzen (X2 Teil B)</strong>
+  <span class="seg" role="group" aria-label="Seite"><button id="pLight" aria-pressed="false">Seite hell</button><button id="pDark" aria-pressed="true">Seite dunkel</button></span>
+  <span class="muted small">Alle Daten erfunden. Die Kästen zeigen immer ihr eigenes Farbschema, der Schalter ändert nur den Seitenrahmen.</span>
+  <span id="nav"></span>
+</div>
+
+<h1>Feiertage, Wochenenden und Bürotage im dunklen Farbschema</h1>
+<p>Dein Befund: Im hellen Farbschema heben sich Feiertage gut ab (weiß → grau). Im dunklen sind Feiertage und Wochenenden kaum zu sehen, und ein Bürotag ist schwarz auf schwarzer Karte. Andere Abwesenheiten sind gut sichtbar.</p>
+<p>Der Grund in Zahlen (Kontrast, 1,0 = gleich hell; Text braucht 4,5, gut sichtbare Flächen ab etwa 1,5):</p>
+<div id="problem"></div>
+<p class="muted">Im Hellen ist der Feiertag <i>dunkler</i> als ein Arbeitstag, im Dunklen <i>heller</i> – und nur ganz wenig. Ein Bürotag hat im Dunklen genau die Farbe der Karte; nur sein Rand zeigt ihn. Im Timesheet ist die Feiertagsspalte (<code>--color-holiday-bg</code>) im Dunklen fast so dunkel wie die Eingabezellen.</p>
+
+<div class="q"><b>Was gleich bleibt (in allen Varianten, außer wo gesagt):</b> die Regeln aus <code>colours-round2/SPEC.md</code> – eine Farbe pro Art überall, ein Abzeichen hat die Farbe eines ganzen Tages seiner Art, Feiertage und Wochenenden überall dasselbe Grau (Timesheet-Spalte, Quadrat, eingeklapptes Wochenband). Die Farben von Urlaub, Zeitausgleich, Kurzarbeit, Krank/Arzt, Homeoffice und Dienstreise ändern sich nicht. Das Helle bleibt, wie es ist (Feiertag zu Bürotag 1,26 – leise, aber klar, weil Weiß und Grau sich gut trennen); nur Variante C ändert es.</div>
+
+<h2 id="overview">Überblick</h2>
+<div id="overviewTable"></div>
+
+<div id="variants"></div>
+
+<h2 id="notes">Messung</h2>
+<p class="small muted">Kontrast nach WCAG 2 (relative Leuchtdichte, sRGB), gerechnet in dieser Seite aus denselben Farbwerten, mit denen die Kästen gemalt sind. Schraffur: Mittelwert aus Linie (25 % der Fläche) und Karte. „Heute-Ring“ = der 1,5-px-Ring in Akzentfarbe innen am Quadrat. Pfeile: ▲ besser / ▼ schlechter als heute (ab 0,05 Unterschied). Daten erfunden: Jahr 2025, „heute“ = 20. November.</p>
+</main>
+
+<script>
+/* ------------------------------------------------------------------ tokens */
+// Short names used in this page -> real token in src/renderer/ui/styles/tokens.css.
+const REAL = {
+  bg:'--color-bg', surface:'--color-surface', muted:'--color-surface-muted', sunken:'--color-surface-sunken',
+  border:'--color-border', borderStrong:'--color-border-strong',
+  text:'--color-text', textMuted:'--color-text-muted', textSubtle:'--color-text-subtle', accent:'--color-accent', accentBg:'--color-accent-bg',
+  workedMark:'--color-kind-worked-mark', workedEdge:'--color-kind-worked-edge',
+  holBg:'--color-holiday-bg', holBorder:'--color-holiday-border', holFg:'--color-holiday-fg', holMark:'--color-holiday-mark',
+  hoDot:'--color-kind-homeoffice-dot', otherMark:'--color-kind-other-mark', otherDot:'--color-kind-other-dot',
+  holFill:'(neu) Füllung Feiertagsquadrat'
+};
+const KINDS = {
+  light:{
+    vac:['#e7f0fb','#b1cdef','#1d5ea6','#a9c8ee','#2f6fbd'], flex:['#f0eafb','#cdbbef','#6a3dae','#a48ad9','#6a3dae'],
+    short:['#f1f0dd','#d3ce9c','#575418','#c4bc6c','#8c872c'], health:['#f8ebf3','#e3bcd5','#932f6e','#efc3dc','#bc4a85'],
+    other:['#eceff2','#d0d6dd','#55616d','#b4bcc5','#7d8894'], ho:['#eef7f1','#c3e2cf','#1f6b47','#eaf5ee','#c3e2cf'],
+    trip:['#fcefe2','#efcda8','#8a4a12','#f8dcbf','#e0a970']
+  },
+  dark:{
+    vac:['#15243a','#2c4b73','#7fb2f0','#2f5383','#4c8fe0'], flex:['#241c37','#4b3870','#bb9df1','#7a60b5','#bb9df1'],
+    short:['#23230f','#4d4a20','#d3cd80','#6e6a2a','#aaa43e'], health:['#2b1826','#5c3452','#eea6d2','#5a3150','#d6629f'],
+    other:['#20262c','#39424b','#a3aeb9','#454e57','#7d8894'], ho:['#16261e','#2c5a45','#7fd1a8','#1a2a22','#2a5340'],
+    trip:['#2a1d12','#5c3c22','#f0b07a','#5c3c22','#9a6638']
+  }
+};
+function kindTokens(k){
+  const o={};
+  for(const [name,[bg,b,fg,mark,dot]] of Object.entries(k)){
+    o[name+'Bg']=bg;o[name+'Border']=b;o[name+'Fg']=fg;o[name+'Mark']=mark;o[name+'Dot']=dot;
+  }
+  return o;
+}
+const BASE = {
+  light:{...kindTokens(KINDS.light),
+    bg:'#eef1f4',surface:'#ffffff',muted:'#f6f7f9',sunken:'#e7ebef',border:'#d9dfe5',borderStrong:'#b9c2cc',
+    text:'#17202a',textMuted:'#55616d',textSubtle:'#616c78',accent:'#0e6b60',accentBg:'#e1f1ee',
+    holFg:'#5a6571',holBg:'#eceff2',holBorder:'#d4dae0',holMark:'#e1e6eb'},
+  dark:{...kindTokens(KINDS.dark),
+    bg:'#0f1317',surface:'#171c21',muted:'#1b2026',sunken:'#0b0e11',border:'#2a3239',borderStrong:'#3d4751',
+    text:'#e3e8ed',textMuted:'#a3aeb9',textSubtle:'#8b97a3',accent:'#3db5a2',accentBg:'#15302c',
+    holFg:'#a3aeb9',holBg:'#1e242a',holBorder:'#333c45',holMark:'#2a3138'}
+};
+// Derived values (as tokens.css / Days.module.css compute them).
+function derive(t, theme){
+  t.workedMark ??= t.surface; t.workedEdge ??= t.borderStrong;
+  t.workBg=t.muted; t.workBorder=t.border; t.workFg=t.textMuted;
+  t.readonly ??= mix(t.sunken, t.surface, theme==='dark'?0.75:0.5);
+  t.hoEdge = mix(t.hoDot, t.hoFg, 0.7);
+  t.holFill ??= t.holMark;
+  t.holEff ??= t.holMark;
+  return t;
+}
+
+/* ---------------------------------------------------------------- variants */
+const VARIANTS = [
+  {id:'now', name:'Heute', short:'So ist es jetzt (0.5.6).', light:{}, dark:{},
+   text:'Zum Vergleich. Feiertag und Wochenende sind ein dunkles Grau, nur wenig heller als die Karte; ein Bürotag hat die Farbe der Karte mit einem schwachen Rand.',
+   pro:[], con:[]},
+  {id:'A', name:'A · Stufen wie im Hellen',
+   short:'Bürotag als helleres, erhabenes Quadrat; Feiertag und Wochenende als dunkle Mulde – wie im Hellen ist der Feiertag dunkler als ein Arbeitstag.',
+   light:{}, dark:{workedMark:'#2b343d',workedEdge:'#3f4a55',holMark:'#0e1115',holBorder:'#262d34',holBg:'#12161a',hoDot:'#2f6249'},
+   text:'Dreht das Dunkle so, dass es dieselbe Logik hat wie das Helle: Arbeit hebt sich ab, frei ist vertieft. Das Grün für Homeoffice wird eine Stufe heller, damit es vom grauen Bürotag noch klar abweicht. Im Timesheet wird die Feiertagsspalte dunkler als die Eingabezellen (wie im Hellen).',
+   pro:['Bürotage sind nicht mehr „schwarz auf schwarz“: jeder Arbeitstag ist ein sichtbares Kästchen.','Eine Regel für beide Farbschemas: Feiertag/Wochenende = dunkler als ein Arbeitstag.'],
+   con:['Die Mulde selbst hebt sich von der Karte kaum ab (1,1) – sie wirkt nur als Lücke zwischen den Bürotagen.','Dienstreise und Krank/Arzt sind im Dunklen fast gleich hell wie der neue graue Bürotag (1,2–1,3); sie trennen sich nur noch über den Farbton. Bei Farbschwäche schwächer als heute.','Feiertagsspalte im Timesheet ≈ Farbe der Nur-Lese-Zellen (im Hellen ist das schon heute so).']},
+  {id:'B', name:'B · Helles Feiertagsgrau', rec:true,
+   short:'Feiertag und Wochenende ein deutlich helleres Grau mit hellem Rand; Bürotag bleibt kartenfarben, bekommt aber einen kräftigeren Rand.',
+   light:{}, dark:{holMark:'#373f48',holBorder:'#56616c',holBg:'#252c33',workedEdge:'#4a545e',otherMark:'#22282e',otherDot:'#8b97a3'},
+   text:'Die kleinste Änderung, die beide Punkte trifft: Das Feiertagsgrau wird im Dunklen so hell, dass es klar heraussticht (überall gleich: Quadrat und Timesheet-Spalte). Der Bürotag bleibt „wie die Eingabezellen“ (Regel aus SPEC), sein Rand wird aber kräftiger, so dass jedes Kästchen als Kästchen lesbar ist. Die alte „Sonstige Abwesenheit“ (nur alte Daten) wäre sonst fast gleich hell wie der neue Feiertag – sie wird ein dunkles Quadrat mit hellem Rand.',
+   pro:['Feiertage und Wochenenden springen im Dunklen ins Auge (1,61 zur Karte und zum Bürotag, heute 1,30; die Tageszahl darauf bleibt lesbar, 4,73).','Bürotage lesbar als Kästchen (Rand 2,22 zur Karte, heute 1,81); Abstand zu „noch nicht“ (nur feiner Rand) bleibt klar.','Alle Farben der Abwesenheiten und Orte bleiben, wie sie sind; das Helle bleibt unverändert; nur Feiertags- und Randtoken im Dunklen.'],
+   con:['Ein Bürotag bleibt dunkel (kartenfarben) – er wird über den Rand sichtbar, nicht über eine Füllung.','„Sonstige Abwesenheit“ sieht im Dunklen anders aus als im Hellen (Rand statt grauer Fläche). Betrifft nur alte Daten.']},
+  {id:'C', name:'C · Feiertage schraffiert',
+   short:'Feiertag und Wochenende als schräg gestreiftes Quadrat (hell und dunkel); Timesheet-Spalte bleibt grau.',
+   light:{holFill:'stripes',holBorder:'#c9d1d9'}, dark:{holFill:'stripes',holBorder:'#3d4751'},
+   stripe:{light:'#b9c2cc',dark:'#5a6570'},
+   text:'Statt einer Fläche ein Muster: feine Linien im 45°-Winkel über der Kartenfarbe. Ein Muster ist auch ohne Helligkeitsabstand erkennbar. <b>Weicht bewusst von zwei Regeln ab:</b> Feiertage wären im Quadrat gestreift, im Timesheet aber grau (Streifen in der Spalte würden sich mit dem „Nachbarmonat“-Muster beißen); und Schraffur wurde in Runde 2 für Homeoffice abgelehnt, weil sie im Timesheet „Tag des Nachbarmonats“ bedeutet.',
+   pro:['Unverwechselbar, auch bei Farbschwäche: Muster statt Farbe.','Funktioniert in beiden Farbschemas gleich.'],
+   con:['Bricht „Feiertage überall dasselbe Grau“ und kollidiert mit der Bedeutung der Schraffur im Timesheet.','Bei 16 px wirken die Streifen unruhig; Bürotage bleiben im Dunklen schwarz auf schwarz.','Die Tageszahl in der Monatszeile liegt auf Streifen (schlechter lesbar).']},
+  {id:'D', name:'D · Hellere Karten',
+   short:'Das ganze Dunkle eine Stufe heller (Karten dunkelgrau statt fast schwarz), dazu das helle Feiertagsgrau aus B.',
+   light:{}, dark:{bg:'#13171b',surface:'#1f252b',muted:'#232a30',sunken:'#0e1114',border:'#313a42',borderStrong:'#46515c',workedEdge:'#525d68',holMark:'#38414a',holBorder:'#5c6773',holBg:'#2b333a',otherMark:'#262c32',otherDot:'#8b97a3'},
+   text:'Geht an die Ursache „schwarz auf schwarz“: Karten und Eingabezellen werden im ganzen Programm dunkelgrau statt fast schwarz. Bürotage sind dann dunkelgrau, Feiertage hellgrau wie in B. Die Farben der Abwesenheiten bleiben.',
+   pro:['Bürotage sehen nicht mehr schwarz aus – die Karte selbst ist heller.','Bürotage und Feiertage sind beide „etwas“ statt schwarz; Feiertag zur Karte 1,49.'],
+   con:['Ändert jede Karte, jede Tabelle und jedes Eingabefeld im Dunklen – großer Eingriff, alle Seiten müssten neu geprüft werden.','Weniger Abstand für Text und für die dunklen Abwesenheitsfarben (Urlaub-Quadrat zur Karte 1,98 statt 2,19; das Feiertagsgrau muss dunkler bleiben als in B, damit die Tageszahl lesbar bleibt).','Löst „Feiertag kaum sichtbar“ nicht besser als B allein.']}
+];
+
+/* ------------------------------------------------------------- colour math */
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgb2hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function mix(a,b,t){const x=hex2rgb(a),y=hex2rgb(b);return rgb2hex(x.map((v,i)=>v*t+y[i]*(1-t)))}
+function lum(h){return hex2rgb(h).map(v=>v/255).map(v=>v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0)}
+function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
+const fmt=n=>n.toFixed(2).replace('.',',');
+
+function tokensFor(v, theme){
+  const t={...BASE[theme], ...v[theme]};
+  if(t.holFill==='stripes'){
+    const line=v.stripe[theme];
+    t.holFill=`repeating-linear-gradient(-45deg,${line} 0 1px,transparent 1px 4px),${t.surface}`;
+    t.holEff=mix(line, t.surface, 0.25);
+    t.holStripe=line;
+  }
+  return derive(t, theme);
+}
+
+/* ------------------------------------------------------- fictitious year */
+const TODAY='2025-11-20';
+const iso=d=>d.toISOString().slice(0,10);
+const range=(a,b)=>{const r=[];for(let d=new Date(a+'T12:00Z');iso(d)<=b;d.setUTCDate(d.getUTCDate()+1))r.push(iso(d));return r};
+const HOL=new Set(['2025-01-01','2025-01-06','2025-04-18','2025-04-21','2025-05-01','2025-05-29','2025-06-09','2025-06-19','2025-10-03','2025-11-01','2025-12-24','2025-12-25','2025-12-26','2025-12-31']);
+const NODATA=new Set(range('2025-01-07','2025-01-10'));
+const VAC=new Set(['2025-01-02','2025-01-03','2025-05-27',...range('2025-03-03','2025-03-07'),...range('2025-08-04','2025-08-15'),...range('2025-10-27','2025-10-31')]);
+const FLEX=new Set(['2025-02-14','2025-05-30','2025-06-20','2025-09-12']);
+const SHORT=new Set(['2025-04-04','2025-04-11']);
+const SICK=new Set([...range('2025-02-24','2025-02-26'),'2025-11-10','2025-11-11']);
+const OTHER=new Set(['2025-01-13']);
+const PART={'2025-03-19':'doctor','2025-05-26':'doctor','2025-06-25':'vac','2025-09-23':'flex','2025-11-05':'doctor'};
+const TRIP=new Set(['2025-05-28','2025-09-16','2025-09-17','2025-09-18','2025-11-18']);
+function cellOf(ds){
+  const wd=(new Date(ds+'T12:00Z').getUTCDay()+6)%7; // 0 = Monday
+  if(ds>TODAY) return {mark:'future'};
+  if(NODATA.has(ds)) return {mark:'noData'};
+  if(HOL.has(ds)) return {mark:'hol'};
+  if(wd>=5) return {mark:'free'};
+  if(VAC.has(ds)) return {mark:'vac'};
+  if(FLEX.has(ds)) return {mark:'flex'};
+  if(SHORT.has(ds)) return {mark:'short'};
+  if(SICK.has(ds)) return {mark:'sick'};
+  if(OTHER.has(ds)) return {mark:'other'};
+  const c={mark:'worked',part:PART[ds]};
+  const weekNo=Math.floor((Date.parse(ds)-Date.parse('2024-12-30'))/6048e5);
+  if(TRIP.has(ds)) c.place='trip';
+  else if(ds>='2025-02-01'&&(wd===0||wd===4)) c.place='ho';
+  else if(ds>='2025-02-01'&&wd===2&&weekNo%3===0) {c.place='ho';c.homePart=true}
+  return c;
+}
+function cls(c,ds){
+  const k=['sq',c.mark];
+  if(c.place) k.push(c.place);
+  if(c.homePart&&!c.part) k.push('homePart');
+  if(c.part) k.push('part','p-'+c.part);
+  if(ds===TODAY) k.push('today');
+  return k.join(' ');
+}
+const MONTHS=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+function yearHtml(){
+  let h='', d=new Date('2024-12-30T12:00Z'), last=-1;
+  const counts={office:0,ho:0,trip:0,homePart:0,vac:0,flex:0,short:0,sick:0,other:0,hol:0,noData:0};
+  while(iso(d)<='2025-12-31'){
+    let label='';
+    for(let i=0;i<7;i++){const x=new Date(d);x.setUTCDate(x.getUTCDate()+i);if(iso(x).startsWith('2025')&&x.getUTCMonth()!==last&&x.getUTCDate()<=7){label=MONTHS[x.getUTCMonth()];last=x.getUTCMonth();break}}
+    h+=`<span class="ml">${label}</span>`;
+    for(let i=0;i<7;i++){
+      const x=new Date(d);x.setUTCDate(x.getUTCDate()+i);const ds=iso(x);
+      if(!ds.startsWith('2025')){h+='<span></span>';continue}
+      const c=cellOf(ds);
+      if(c.mark==='worked'){c.place==='trip'?counts.trip++:c.place==='ho'?counts.ho++:counts.office++; if(c.homePart)counts.homePart++}
+      else if(c.mark==='hol'&&i<5) counts.hol++;
+      else if(counts[c.mark]!==undefined&&c.mark!=='hol') counts[c.mark]++;
+      h+=`<span class="${cls(c,ds)}"></span>`;
+    }
+    d.setUTCDate(d.getUTCDate()+7);
+  }
+  const wd='<span></span>'+['Mo','','Mi','','Fr','','So'].map(x=>`<span>${x}</span>`).join('');
+  return {grid:`<div class="yearWrap"><div class="wd">${wd}</div><div class="yg">${h}</div></div>`, counts};
+}
+function legendHtml(c){
+  const it=(k,label,n)=>`<li><span class="sq ${k}"></span>${label} <b>${n}</b></li>`;
+  const work=c.office+c.ho+c.trip;
+  return `<div class="legend">
+   <ul><li class="grp">Arbeitstage ${work}</li>${it('worked','Büro',c.office)}${it('worked ho','Homeoffice',c.ho)}${it('worked trip','Dienstreise',c.trip)}<li><span class="sq worked ho homePart"></span>Halb grün: teilweise Homeoffice</li></ul>
+   <ul><li class="grp">Abwesend</li>${it('vac','Urlaub',c.vac)}${it('flex','Zeitausgleich',c.flex)}${it('short','Kurzarbeit',c.short)}${it('sick','Krank / Arztbesuch',c.sick)}${it('other','Sonstige',c.other)}${it('hol','Feiertage',c.hol)}${it('noData','Nichts eingetragen',c.noData)}</ul>
+   <ul class="quiet"><li><span class="sq worked part p-vac"></span>Halb gefüllt: ein Teil des Tages</li><li><span class="sq future"></span>noch nicht</li><li><span class="sq worked today"></span>heute</li></ul>
+  </div>`;
+}
+function monthHtml(){
+  // November 2025, grouped by ISO week, with day numbers.
+  let h='', d=new Date('2025-10-27T12:00Z'), kw=44;
+  while(iso(d)<='2025-11-30'){
+    let cells='';
+    for(let i=0;i<7;i++){const x=new Date(d);x.setUTCDate(x.getUTCDate()+i);const ds=iso(x);if(!ds.startsWith('2025-11'))continue;cells+=`<span class="${cls(cellOf(ds),ds)}">${x.getUTCDate()}</span>`}
+    if(cells) h+=`<div class="rowWeek"><span class="wl">KW ${kw}</span><div class="rowCells">${cells}</div></div>`;
+    d.setUTCDate(d.getUTCDate()+7);kw++;
+  }
+  return `<div class="row">${h}</div>`;
+}
+
+/* --------------------------------------------------------- Timesheet week */
+const WEEK=[
+  {n:'Mo',d:'26.5.',ist:'7,50',a:'4,00',b:'2,50',r:'1,00',badges:[['ho','Homeoffice'],['health','Arzt 1,00']]},
+  {n:'Di',d:'27.5.',kind:'vac',name:'Urlaub'},
+  {n:'Mi',d:'28.5.',ist:'9,25',a:'5,00',b:'3,25',r:'1,00',badges:[['trip','Dienstreise']]},
+  {n:'Do',d:'29.5.',hol:'Christi Himmelfahrt'},
+  {n:'Fr',d:'30.5.',kind:'flex',name:'Zeitausgleich'},
+  {n:'Sa',d:'31.5.',we:1},{n:'So',d:'1.6.',we:1}
+];
+function weekHtml(){
+  let h='<div class="lbl head" style="align-items:flex-start;justify-content:flex-end">KW 22</div>';
+  const colCls=x=>x.kind?`kd k-${x.kind}`:(x.hol||x.we)?'off':'';
+  for(const x of WEEK){
+    let inner=`<span class="dn">${x.n} <small>${x.d}</small></span>`;
+    if(x.badges) inner+='<span class="badges">'+x.badges.map(b=>`<span class="badge k-${b[0]}">${b[1]}</span>`).join('')+'</span>';
+    if(x.hol) inner+=`<span class="holname">${x.hol}</span>`;
+    if(x.kind) inner+=`<span class="kname">${x.name}</span>`;
+    h+=`<div class="head ${colCls(x)}">${inner}</div>`;
+  }
+  const rows=[['Ist','ist','ro'],['Projekt Alpha','a','in'],['Projekt Beta','b','in'],['Rest, bleibt auf Kostenstelle','r','ro']];
+  rows.forEach(([lbl,key,kind],ri)=>{
+    const last=ri===rows.length-1?' last':'';
+    h+=`<div class="lbl${last}${kind==='ro'&&ri===3?' it':''}">${lbl}</div>`;
+    for(const x of WEEK){
+      const col=colCls(x);
+      const base=col||(kind==='ro'?'ro':'');
+      let v=x[key]||'';
+      if(kind==='in'&&!x.kind&&!x.hol&&!x.we) v=`<span class="input">${v||'&nbsp;'}</span>`;
+      h+=`<div class="num ${base}${last}">${v}</div>`;
+    }
+  });
+  return `<div class="week">${h}</div>`;
+}
+
+/* ---------------------------------------------------------------- render */
+const YEAR=yearHtml();
+function styleOf(t){return Object.entries(t).map(([k,v])=>`--${k}:${v}`).join(';')}
+function panel(v, theme){
+  const t=tokensFor(v, theme);
+  return `<div class="panel" style="color-scheme:${theme};${styleOf(t)}">
+    <p class="panelTitle">${theme==='dark'?'Dunkel':'Hell'} · ${v.name}</p>
+    <div class="card"><div class="cardTitle">Das Jahr in Tagen <small>Mo – So</small></div>${YEAR.grid}${legendHtml(YEAR.counts)}</div>
+    <div class="card"><div class="cardTitle">November 2025 <small>Monatsansicht</small></div>${monthHtml()}</div>
+    <div class="card"><div class="cardTitle">Stundenerfassung <small>Tagesspalten und Abzeichen</small></div>${weekHtml()}</div>
+  </div>`;
+}
+
+const PAIRS=[
+  ['Bürotag ↔ Karte (Fläche)', t=>[t.workedMark,t.surface]],
+  ['Bürotag-Rand ↔ Karte', t=>[t.workedEdge,t.surface]],
+  ['Feiertag/Wochenende ↔ Karte', t=>[t.holEff,t.surface]],
+  ['Feiertag ↔ Bürotag', t=>[t.holEff,t.workedMark]],
+  ['Homeoffice ↔ Bürotag', t=>[t.hoDot,t.workedMark]],
+  ['Heute-Ring ↔ Bürotag', t=>[t.accent,t.workedMark]],
+  ['Feiertag ↔ Sonstige (alte Daten)', t=>[t.holEff,t.otherMark]],
+  ['Tageszahl auf Feiertag', t=>[t.textMuted,t.holEff]],
+  ['Timesheet: Feiertagsspalte ↔ Eingabezelle', t=>[t.holBg,t.surface]],
+  ['Timesheet: Feiertagsspalte ↔ Nur-Lese-Zelle', t=>[t.holBg,t.readonly]]
+];
+const NOW={light:tokensFor(VARIANTS[0],'light'),dark:tokensFor(VARIANTS[0],'dark')};
+function ratioCell(v,theme,f){
+  const r=cr(...f(tokensFor(v,theme))), r0=cr(...f(NOW[theme]));
+  const arrow=v.id==='now'||Math.abs(r-r0)<0.05?'':r>r0?' <span class="up">▲</span>':' <span class="down">▼</span>';
+  return `<td class="n">${fmt(r)}${arrow}</td>`;
+}
+function contrastTable(v){
+  let h='<table class="t"><thead><tr><th>Kontrast</th><th>Hell</th><th>Dunkel</th></tr></thead><tbody>';
+  for(const [label,f] of PAIRS) h+=`<tr><td>${label}</td>${ratioCell(v,'light',f)}${ratioCell(v,'dark',f)}</tr>`;
+  return h+'</tbody></table>';
+}
+const chip=c=>c.startsWith('#')?`<span class="chip" style="background:${c}"></span><code>${c}</code>`:`<code>${c}</code>`;
+function tokenTable(v){
+  const keys=[...new Set([...Object.keys(v.light),...Object.keys(v.dark)])];
+  if(!keys.length) return '';
+  let h='<table class="t"><thead><tr><th>Token</th><th>Hell: alt → neu</th><th>Dunkel: alt → neu</th></tr></thead><tbody>';
+  for(const k of keys){
+    const cell=theme=>{
+      if(!(k in v[theme])) return '<td class="muted">unverändert</td>';
+      const old=k==='holFill'?BASE[theme].holMark:(BASE[theme][k]??derive({...BASE[theme]},theme)[k]);
+      const nu=v[theme][k]==='stripes'?`Streifen ${v.stripe[theme]} auf Karte`:v[theme][k];
+      return `<td>${chip(old)} → ${nu.startsWith('#')?chip(nu):`<code>${nu}</code>`}</td>`;
+    };
+    h+=`<tr><td><code>${REAL[k]||k}</code></td>${cell('light')}${cell('dark')}</tr>`;
+  }
+  return h+'</tbody></table>';
+}
+
+// Problem table (today, both themes)
+document.getElementById('problem').innerHTML=contrastTable(VARIANTS[0]);
+
+// Overview
+{
+  const key=[PAIRS[3],PAIRS[2],PAIRS[1],PAIRS[4]];
+  let h='<table class="t"><thead><tr><th>Variante</th><th>In einem Satz</th><th>Feiertag ↔ Bürotag<br>(dunkel)</th><th>Feiertag ↔ Karte<br>(dunkel)</th><th>Bürotag-Rand ↔ Karte<br>(dunkel)</th><th>Homeoffice ↔ Bürotag<br>(dunkel)</th><th>Ändert das Helle?</th></tr></thead><tbody>';
+  for(const v of VARIANTS){
+    h+=`<tr><td><a href="#v-${v.id}" style="color:inherit">${v.name}</a>${v.rec?'<span class="rec">Empfehlung</span>':''}</td><td>${v.short}</td>${key.map(p=>ratioCell(v,'dark',p[1])).join('')}<td>${Object.keys(v.light).length?'ja':'nein'}</td></tr>`;
+  }
+  document.getElementById('overviewTable').innerHTML=h+'</tbody></table>';
+}
+
+// Variant sections
+document.getElementById('variants').innerHTML=VARIANTS.map(v=>{
+  const lightChanged=Object.keys(v.light).length>0||v.id==='now';
+  return `<h2 id="v-${v.id}">${v.name}${v.rec?'<span class="rec">Empfehlung</span>':''}${v.id==='now'?'<span class="tag">Referenz</span>':''}</h2>
+   <p>${v.text}</p>
+   ${v.pro.length?`<ul class="pc">${v.pro.map(x=>`<li><span class="up">+</span> ${x}</li>`).join('')}${v.con.map(x=>`<li><span class="down">–</span> ${x}</li>`).join('')}</ul>`:''}
+   ${v.rec?`<div class="q"><b>Warum B:</b> Es trifft genau die zwei Punkte, die stören (Feiertage/Wochenenden unsichtbar, Bürotage ohne Form), mit der kleinsten Änderung: nur Feiertags- und Randtoken im Dunklen, alle Regeln aus SPEC bleiben (Feiertag überall dasselbe Grau, Bürotag wie die Eingabezellen, eine Farbe pro Art). A dreht zwar die Logik schön um, nimmt aber Dienstreise und Krank/Arzt den Helligkeitsabstand; C bricht zwei Regeln; D ist ein Umbau des ganzen Dunklen. Wenn dir die Bürotage in B immer noch zu „schwarz“ sind, ist D der nächste Schritt (B + hellere Karten).</div>`:''}
+   <div class="tables">${tokenTable(v)}${contrastTable(v)}</div>
+   ${panel(v,'dark')}
+   ${lightChanged?panel(v,'light'):'<p class="muted small">Hell: unverändert (siehe „Heute“).</p>'}`;
+}).join('');
+
+document.getElementById('nav').innerHTML=VARIANTS.map(v=>`<a href="#v-${v.id}">${v.id==='now'?'Heute':v.id}</a>`).join(' · ');
+
+const pl=document.getElementById('pLight'),pd=document.getElementById('pDark');
+function setPage(t){document.documentElement.dataset.page=t;pl.setAttribute('aria-pressed',t==='light');pd.setAttribute('aria-pressed',t==='dark')}
+pl.onclick=()=>setPage('light');pd.onclick=()=>setPage('dark');
+</script>
+</body>
+</html>

@@ -2,6 +2,19 @@
 
 Why things are the way they are. Newest first within a date.
 
+## 2026-11-30 - Sidebar theme button flips light <-> dark
+
+- The button cycled the preference System -> Light -> Dark. On a dark Windows,
+  "System" looks like Dark, so one click changed only the icon and the owner needed
+  three clicks to get back to Light. Now the button works from what is shown
+  (`resolveTheme`) and sets the opposite, so every click is visible.
+- "Follow Windows" is a set-once choice, not something to click past every day, so it
+  lives only in Settings > Appearance. A click on the button ends it.
+- The icon shows the theme on screen now (sun / moon), not the one a click gives: it
+  matches the tooltip ("Theme: Dark (click for Light)") and the owner's habit of
+  reading the icon as the current state. The monitor icon is gone; the tooltip says
+  "follows Windows" instead.
+
 ## 2026-11-14 - Refusal note, profile note, context-menu focus
 
 - `useRefusal` (ui/Input): the commit inputs can say why they refused a value

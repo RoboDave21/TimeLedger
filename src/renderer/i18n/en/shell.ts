@@ -30,6 +30,7 @@ export const shell = {
   redoAction: 'Redo: {action}',
   nothingToRedo: 'Nothing to redo',
   themeLabel: 'Theme: {current} (click for {next})',
+  themeLabelSystem: 'Theme: {current}, follows Windows (click for {next})',
   themes: { system: 'System', light: 'Light', dark: 'Dark' },
   languageLabel: 'Language: {current}',
   languageSystem: 'System ({language})',

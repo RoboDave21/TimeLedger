@@ -201,7 +201,8 @@ the note stays a few seconds or until the next keystroke).
 9. **Appearance** - theme (System / Light / Dark), language (System (Deutsch) / English /
    Deutsch; "Applies to the whole app. The SAP booking text has its own setting"),
    show weekends. The same settings as the sidebar buttons and the timesheet
-   switch.
+   switch; "System" (follow Windows) is chosen only here, the sidebar theme button
+   flips between Light and Dark.
 10. **Data** - the data folder path, **Open folder**, **Move data folder...** (a confirm
    explains first: an existing TimeLedger folder at the target is adopted, an empty one
    gets a copy of the files, a folder with other files, a partial or newer one is

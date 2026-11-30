@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import type { UiSettings } from '@shared/types'
+import { useEffect, useState } from 'react'
 import { setWindowControlsColors } from '@renderer/data'
+import { shownTheme, type ShownTheme, type ThemePreference } from './themeToggle'
 
 /**
  * Applies the colour theme: sets <html data-theme="light|dark">, which switches
@@ -11,7 +11,7 @@ import { setWindowControlsColors } from '@renderer/data'
  * top bar, so their colours are sent to the main process with every change.
  */
 
-export type ThemePreference = UiSettings['theme']
+export type { ThemePreference } from './themeToggle'
 
 const STORAGE_KEY = 'timeledger.theme'
 const DARK_QUERY = '(prefers-color-scheme: dark)'
@@ -29,9 +29,12 @@ export function readCachedTheme(): ThemePreference {
   }
 }
 
-export function resolveTheme(pref: ThemePreference): 'light' | 'dark' {
-  if (pref !== 'system') return pref
-  return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'
+function systemIsDark(): boolean {
+  return window.matchMedia(DARK_QUERY).matches
+}
+
+export function resolveTheme(pref: ThemePreference): ShownTheme {
+  return shownTheme(pref, systemIsDark())
 }
 
 export function applyTheme(pref: ThemePreference): void {
@@ -69,7 +72,17 @@ export function useApplyTheme(pref: ThemePreference | null): void {
   }, [pref])
 }
 
-/** Next preference for the sidebar toggle: system -> light -> dark -> system. */
-export function nextTheme(pref: ThemePreference): ThemePreference {
-  return pref === 'system' ? 'light' : pref === 'light' ? 'dark' : 'system'
+/**
+ * Windows' light/dark setting, kept up to date while the app runs (the sidebar
+ * button needs it to know what "System" shows right now).
+ */
+export function useSystemIsDark(): boolean {
+  const [dark, setDark] = useState(systemIsDark)
+  useEffect(() => {
+    const media = window.matchMedia(DARK_QUERY)
+    const onChange = (): void => setDark(media.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+  return dark
 }
