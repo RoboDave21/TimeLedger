@@ -609,6 +609,10 @@ month card's project rows have the same row menu as a week's).
    as two projects (marked "same name"). A clear hint with "Zusammenlegen": one project
    keeps name / category, takes all hours and bookings, and gets the spelling history
    from the dates of each one's hours. Undo possible.
+**Z1-Z3 built and pushed 2026-12-02, not released yet.** Small follow-ups: the sidebar
+language menu still types "✓" into its label (could use the Menu's new `checked`);
+"Clear row" does not warn about booked hours (Remove row does) - owner to decide;
+`ProjectFormDialog.tsx` 279 lines and `DayHeadCell.tsx` 222 lines: split.
 
 ## Later (the owner said "later")
 
