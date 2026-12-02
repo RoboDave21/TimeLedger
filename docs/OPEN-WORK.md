@@ -587,7 +587,10 @@ files for EN / MEN projects?
      differs replaces it after one click in the SAP check; SAP equal = the day
      silently becomes the SAP value.
    - **Y5 AG/MAG history:** all recommendations (variant A, 1a-5a).
-   Order: Y3, Y4, Y5, one after the other.
+   Order: Y3, Y4, Y5, one after the other. **All built and pushed (2026-12-02), not
+   released yet.** Open: does SAP take the old spelling (AG) for an old month, or only
+   the new one? Y5 assumes the old one. `ProjectFormDialog.tsx` is 266 lines: split
+   it in a later tidy-up.
 
 ## Later (the owner said "later")
 
