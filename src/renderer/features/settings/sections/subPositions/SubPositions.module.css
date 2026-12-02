@@ -55,13 +55,13 @@
 }
 
 .chipText {
-  font-family: var(--font-mono);
+  composes: code from global;
   font-size: var(--text-sm);
 }
 
 .prefixInput {
+  composes: code from global;
   width: 7.5rem;
-  font-family: var(--font-mono);
 }
 
 .footer {
@@ -104,7 +104,7 @@
 }
 
 .ending {
-  font-family: var(--font-mono);
+  composes: code from global;
 }
 
 .rowActions {
@@ -113,11 +113,11 @@
 }
 
 .example {
+  composes: code from global;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
 }
 
@@ -132,7 +132,7 @@
 .hint {
   max-width: 44rem;
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }
 

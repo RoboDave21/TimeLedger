@@ -15,8 +15,7 @@ export const importer = {
   gfos: {
     zoneTitle: 'Paste your clock times from GFOS',
     zoneSteps: 'In GFOS, select the booking table and copy it. Then paste it here:',
-    press: 'Press',
-    or: 'or',
+    orPress: 'Or press',
     pasteButton: 'Paste from clipboard',
     typeInstead: 'Paste into a text field instead',
     textLabel: 'Copied text from GFOS',

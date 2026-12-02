@@ -15,6 +15,8 @@ import { useImportUi } from '../state/importUi'
 import { useSapCommands } from '../useSapCommands'
 import { ManyStatementsHint } from './ManyStatementsHint'
 import styles from './Sap.module.css'
+import { EntryCard } from '../parts/EntryCard'
+import entry from '../parts/EntryCard.module.css'
 
 export function SapEntry() {
   const t = useT()
@@ -33,56 +35,50 @@ export function SapEntry() {
         onFiles={(files) => void commands.pickFile(files[0])}
         tooManyExtra={(files) => <ManyStatementsHint files={files} />}
       >
-        <section className={styles.entry} aria-labelledby="sap-entry-title">
-          <FileSearch className={styles.entryIcon} aria-hidden />
-          <div className={styles.entryBody}>
-            <h2 id="sap-entry-title" className={styles.entryTitle}>
-              {t('sapCheck.title')}
-            </h2>
-            <p className={styles.entryText}>{t('sapCheck.intro')}</p>
-            <p className={styles.privacy}>{t('sapCheck.privacy')}</p>
-            <div className={styles.entryActions}>
-              <Button variant="primary" loading={reading} onClick={() => void commands.pickFile()}>
-                {reading
-                  ? t('sapCheck.reading')
-                  : preview
-                    ? t('sapCheck.loadExample')
-                    : t('sapCheck.choose')}
-              </Button>
-              <Button
-                variant="ghost"
-                aria-expanded={pasteOpen}
-                onClick={() => setPasteOpen(!pasteOpen)}
-              >
-                {pasteOpen ? t('sapCheck.hidePaste') : t('sapCheck.pasteInstead')}
-              </Button>
-              {preview && <span className={styles.hint}>{t('sapCheck.exampleHint')}</span>}
-            </div>
-            {pasteOpen && (
-              <>
-                <TextArea
-                  className={styles.textField}
-                  aria-label={t('sapCheck.pasteLabel')}
-                  placeholder={t('sapCheck.pastePlaceholder')}
-                  rows={8}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  spellCheck={false}
-                  data-autofocus
-                />
-                <div>
-                  <Button
-                    variant="secondary"
-                    disabled={text.trim() === ''}
-                    onClick={() => commands.checkText(text)}
-                  >
-                    {t('sapCheck.check')}
-                  </Button>
-                </div>
-              </>
-            )}
+        <EntryCard icon={FileSearch} titleId="sap-entry-title" title={t('sapCheck.title')}>
+          <p className={entry.text}>{t('sapCheck.intro')}</p>
+          <p className={entry.note}>{t('sapCheck.privacy')}</p>
+          <div className={entry.actions}>
+            <Button variant="primary" loading={reading} onClick={() => void commands.pickFile()}>
+              {reading
+                ? t('sapCheck.reading')
+                : preview
+                  ? t('sapCheck.loadExample')
+                  : t('sapCheck.choose')}
+            </Button>
+            <Button
+              variant="ghost"
+              aria-expanded={pasteOpen}
+              onClick={() => setPasteOpen(!pasteOpen)}
+            >
+              {pasteOpen ? t('sapCheck.hidePaste') : t('sapCheck.pasteInstead')}
+            </Button>
+            {preview && <span className={entry.note}>{t('sapCheck.exampleHint')}</span>}
           </div>
-        </section>
+          {pasteOpen && (
+            <>
+              <TextArea
+                className={styles.textField}
+                aria-label={t('sapCheck.pasteLabel')}
+                placeholder={t('sapCheck.pastePlaceholder')}
+                rows={8}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                spellCheck={false}
+                data-autofocus
+              />
+              <div>
+                <Button
+                  variant="secondary"
+                  disabled={text.trim() === ''}
+                  onClick={() => commands.checkText(text)}
+                >
+                  {t('sapCheck.check')}
+                </Button>
+              </div>
+            </>
+          )}
+        </EntryCard>
       </FileDropZone>
       {sap.status === 'error' && <Banner tone="danger">{sap.message}</Banner>}
     </div>

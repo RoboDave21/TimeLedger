@@ -112,7 +112,9 @@ export function ProjectTable({ model, categories, categoriesById }: ProjectTable
                   )}
                 </Td>
                 <Td muted>{categoryName(r.categoryId)}</Td>
-                <Td muted>{r.project?.code}</Td>
+                <Td muted className="code">
+                  {r.project?.code}
+                </Td>
                 <Td numeric>
                   <span className={styles.hours}>
                     <SplitBar

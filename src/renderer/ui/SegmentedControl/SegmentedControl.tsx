@@ -147,7 +147,8 @@ export function SegmentedControl<V extends string>({
             placement="bottom-end"
             aria-label={more.label}
             items={more.options.map((o) => ({
-              label: o.value === value ? `${o.label} ✓` : o.label,
+              label: o.label,
+              selected: o.value === value,
               onSelect: () => onChange(o.value)
             }))}
           />

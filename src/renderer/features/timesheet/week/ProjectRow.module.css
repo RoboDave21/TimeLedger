@@ -47,12 +47,12 @@
  * stand one below the other; never cut, all grey (owner, 2026-11-26).
  */
 .receiver {
+  composes: code from global;
   flex: none;
   margin-left: auto;
   padding-left: var(--space-1-5);
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 /* A narrow column: a sub-position shows only its ending (".3.00.07"). */

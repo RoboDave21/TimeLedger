@@ -65,9 +65,12 @@ Import screen, tab **Clock times from GFOS** (the default tab). Code:
 `src/renderer/features/importer/gfos/`, logic `logic/gfosModel.ts` (+ test), state
 `state/importUi.ts`, commands `useImportCommands.ts`.
 
-- **Paste zone:** says what to copy in GFOS; Ctrl+V anywhere on the screen (not in a
-  text field) or the button "Paste from clipboard" (`readClipboardText`). "Paste into
-  a text field instead" opens a text area for when the clipboard cannot be read (it
+- **Paste entry:** the same entry card as every import (`parts/EntryCard.tsx`: icon
+  left, title, text, buttons, notes; until round AA3 a centred box with a dashed
+  frame). It says what to copy in GFOS; the button "Paste from clipboard"
+  (`readClipboardText`), or Ctrl+V anywhere on the screen (not in a text field; the
+  quiet note "Or press Ctrl+V"). "Paste into a text field instead" (a quiet button
+  beside it) opens a text area for when the clipboard cannot be read (it
   opens by itself when reading fails). The text is parsed at once, no extra button.
   GFOS is pasted, not opened as a file, so this tab takes no dropped file (a file
   dropped here does nothing).

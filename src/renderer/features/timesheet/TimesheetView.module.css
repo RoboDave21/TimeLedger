@@ -98,7 +98,7 @@
  *    room from 400 px down to 270 px (a name like "Simulation Framework" and
  *    its receiver side by side; round AA2: the days had more room than their
  *    figures need while names were cut after 8 letters);
- *  - then the day columns shrink: first to 68 px while the
+ *  - then the day columns shrink: first to 60 px while the
  *    label column keeps 270 px, then the label column gives up room down to
  *    144 px, then the days shrink down to 52 px ("12.34" still fits).
  * The label column is worked out as if Whole week were a day and Total had
@@ -121,7 +121,7 @@
   --ts-label-min: 270px;
   --ts-label-floor: 144px;
   --ts-day-full: 88px;
-  --ts-day-comfort: 68px;
+  --ts-day-comfort: 60px;
   --ts-day-floor: 52px;
   --ts-total-w: 76px;
   --ts-pair-max: 96px;

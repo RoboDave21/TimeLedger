@@ -24,6 +24,12 @@ export interface MenuItemDef {
    * in a row (a filter with several choices).
    */
   checked?: boolean
+  /**
+   * Marks the current choice of a list (a tick in the same column; `menuitemradio`
+   * for screen readers) - display only: the entry runs and closes the menu like
+   * a plain command (the day menu's place of work, the language). Not with `checked`.
+   */
+  selected?: boolean
   onSelect: () => void
 }
 
@@ -47,7 +53,8 @@ function isItem(e: MenuEntry | undefined): e is MenuItemDef {
  * useContextMenu (right click). Keyboard: arrows, Home/End, first letter,
  * Enter/Space to run, Escape/Tab to close. The menu closes before the command runs,
  * except for a checkable entry (`checked` set): it toggles and the menu stays open.
- * When a menu has checkable entries, every entry gets the tick column, so labels line up;
+ * When a menu has checkable or selectable entries, every entry gets the tick column, so
+ * labels line up;
  * the same for the icon column: only when an entry has an icon or a dot (a menu of
  * plain words has no empty gutter before them).
  */
@@ -62,7 +69,9 @@ export function Menu({
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const enabled = items.map((e, i) => (isItem(e) && !e.disabled ? i : -1)).filter((i) => i >= 0)
   const [active, setActive] = useState(-1)
-  const checkable = items.some((e) => isItem(e) && e.checked !== undefined)
+  const checkable = items.some(
+    (e) => isItem(e) && (e.checked !== undefined || e.selected !== undefined)
+  )
   const withIcons = items.some((e) => isItem(e) && (e.icon !== undefined || e.dot !== undefined))
 
   useEffect(() => {
@@ -124,8 +133,14 @@ export function Menu({
                 refs.current[i] = el
               }}
               type="button"
-              role={entry.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
-              aria-checked={entry.checked}
+              role={
+                entry.checked !== undefined
+                  ? 'menuitemcheckbox'
+                  : entry.selected !== undefined
+                    ? 'menuitemradio'
+                    : 'menuitem'
+              }
+              aria-checked={entry.checked ?? entry.selected}
               tabIndex={i === active ? 0 : -1}
               disabled={entry.disabled}
               className={cx(styles.item, entry.tone === 'danger' && styles.danger)}
@@ -134,7 +149,7 @@ export function Menu({
             >
               {checkable && (
                 <span className={styles.check}>
-                  {entry.checked && <Check size={14} aria-hidden />}
+                  {(entry.checked || entry.selected) && <Check size={14} aria-hidden />}
                 </span>
               )}
               {withIcons && (

@@ -64,7 +64,7 @@
 
 .groupHint {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }
 
@@ -90,7 +90,7 @@
 }
 
 .muted {
-  color: var(--color-text-muted);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }
 

@@ -487,3 +487,38 @@ German and English. Fixes went into shared components and tokens where possible.
 - **Small cuts:** the overtime panel of "Verlauf" cut its lowest axis label "0" in half
   (6 px room below the bars now); the Projects receiver column did not count the quiet
   "bis 10/2026 AG100150.010" line and cut it by 3 px.
+
+## 2026-12-02 - Consistency round (AA3)
+
+The seven suggestions of the polish pass, on the owner's wish before the release.
+
+- **Current choice in a menu = the tick column.** The day menu, the language menu and
+  a segmented control's "More" typed "✓" after the label. `Menu` has a display-only
+  `selected` now (same tick column as `checked`, `menuitemradio`, but the menu closes
+  on click as before), so no behaviour changed.
+- **SAP-Buchung headers break only between words** or after a long part of a
+  hyphenated word ("Empfänger-" / "PSP-Element"), never in "SL-ST-Art" (`HeadLabel`).
+  The break point is a zero-width space: Chrome breaks at `<wbr>` even under
+  `white-space: nowrap`, so the wide card's headers wrapped. At 1024 px the table still
+  fits exactly (receiver cells at the 12 px code size, Name / Text minimum 7.5 rem).
+- **Receiver codes in one font: Cascadia Mono** (`.code` in base.css). It tells 0 from
+  O ("OF300100.001"), keeps dots and digits apart, and most code places used it
+  already (Projects list, dialogs, import tables); the Timesheet labels, SAP-Buchung,
+  Insights, the project picker and tooltips now too. `font-size-adjust: 0.5` gives it
+  the x-height of Segoe UI, so a code looks as big as the words beside it. Raw pasted
+  text (import text fields, the copy preview) stays mono as before; codes inside a
+  sentence stay in the text font.
+- **One grey for hints and quiet notes:** `--color-text-hint` (= muted, AA on surface
+  and background); 17 hint styles that were muted or subtle use it.
+- **Narrow day columns: icons instead of cut names.** "Homeoffice" was "Homeof…" in
+  66 px days at 1280 px. Badges and a whole day off's name switch to the kind's icon
+  when the column is narrower than the name needs - CSS only, by groups of name length
+  with measured widths (longest German and English name of each group), so no
+  measuring per cell. The days may now shrink to 60 px (`--ts-day-comfort`, was 68)
+  before the label column gives up room: at 1280 px with the month panel the label
+  column is 270 px and every demo name fits.
+- **Import and Prüfen entries are one card** (`EntryCard`): GFOS was a centred box with a
+  dashed frame, the others icon-left (two copies of the CSS). Notes in the cards use
+  one style (`entry.note`); "paste instead" is a quiet medium button everywhere.
+- **Merge dialog:** "Was bleibt" and "Ergebnis" are section titles (`--text-md`
+  semibold), above the 13 px field labels.

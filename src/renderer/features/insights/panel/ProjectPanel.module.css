@@ -13,6 +13,7 @@
 }
 
 .code {
+  composes: code from global;
   margin-left: var(--space-2);
   color: var(--color-text-subtle);
 }

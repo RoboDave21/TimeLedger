@@ -12,6 +12,8 @@ import { useImportUi } from '../state/importUi'
 import { useImportCommands } from '../useImportCommands'
 import { ExcelPreview } from './ExcelPreview'
 import styles from './Excel.module.css'
+import { EntryCard } from '../parts/EntryCard'
+import entry from '../parts/EntryCard.module.css'
 
 export function ExcelFlow() {
   const t = useT()
@@ -27,20 +29,18 @@ export function ExcelFlow() {
         disabled={reading}
         onFiles={(files) => void commands.pickExcel(files[0])}
       >
-        <section className={styles.entry} aria-labelledby="excel-entry-title">
-          <FileSpreadsheet className={styles.entryIcon} aria-hidden />
-          <div className={styles.entryBody}>
-            <h2 id="excel-entry-title" className={styles.entryTitle}>
-              {t('importer.excel.title')}
-            </h2>
-            <p className={styles.entryText}>{t('importer.excel.intro')}</p>
-            <div>
-              <Button variant="primary" loading={reading} onClick={() => void commands.pickExcel()}>
-                {reading ? t('importer.excel.reading') : t('importer.excel.choose')}
-              </Button>
-            </div>
+        <EntryCard
+          icon={FileSpreadsheet}
+          titleId="excel-entry-title"
+          title={t('importer.excel.title')}
+        >
+          <p className={entry.text}>{t('importer.excel.intro')}</p>
+          <div className={entry.actions}>
+            <Button variant="primary" loading={reading} onClick={() => void commands.pickExcel()}>
+              {reading ? t('importer.excel.reading') : t('importer.excel.choose')}
+            </Button>
           </div>
-        </section>
+        </EntryCard>
       </FileDropZone>
       {excel.status === 'error' && <Banner tone="danger">{excel.message}</Banner>}
     </div>

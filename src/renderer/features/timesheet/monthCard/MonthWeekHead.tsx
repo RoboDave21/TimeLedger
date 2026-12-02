@@ -27,6 +27,8 @@ import grid from '../week/WeekGrid.module.css'
 import cell from '../week/DayHeadCell.module.css'
 import styles from '../week/DayHeaderRow.module.css'
 import badges from '../week/DayKindBadges.module.css'
+import { KindFit } from '../week/KindFit'
+import kindFit from '../week/KindFit.module.css'
 
 export interface MonthWeekHeadProps {
   summary: WeekSummary
@@ -57,6 +59,8 @@ export function MonthWeekHead({ summary: s, colors, monthKey }: MonthWeekHeadPro
       : s.vacationDays === 1
         ? t('timesheet.week.vacationDaysOne')
         : t('timesheet.week.vacationDays', { count: s.vacationDays })
+  // Named in the tooltip too: a narrow column shows the badge as palm + count.
+  if (vacation) lines.push(vacation)
   return (
     <HeadCell
       className={grid.cell}
@@ -70,9 +74,16 @@ export function MonthWeekHead({ summary: s, colors, monthKey }: MonthWeekHeadPro
         <span className={cell.weekday}>{week}</span>
         <span className={cx(cell.dayNum, cell.weekDays)}>{segmentDaysLabel(lang, s.segment)}</span>
       </span>
-      <span className={cx(styles.lineValue, cell.value)}>
+      <span className={cx(styles.lineValue, cell.value, kindFit.box)}>
         {s.workedHc > 0 ? (
           <HoursValue hc={s.workedHc} trimZeros dimZero={false} />
+        ) : s.off && s.off.main !== 'holiday' ? (
+          <KindFit
+            kind={s.off.main}
+            text={t(`days.${s.off.main}`)}
+            iconSize={14}
+            className={cell.name}
+          />
         ) : s.off ? (
           <span className={cell.name}>{t(`days.${s.off.main}`)}</span>
         ) : null}
@@ -89,11 +100,15 @@ export function MonthWeekHead({ summary: s, colors, monthKey }: MonthWeekHeadPro
         share={s.sharePct}
         hidden={s.workedHc === 0 && s.assignedHc === 0}
       />
-      <span className={styles.lineBadges}>
+      <span className={cx(styles.lineBadges, kindFit.box)}>
         {(vacation || s.booking !== 'none') && (
           <span className={badges.list}>
             <BookingMark status={s.booking} className={cell.stateMark} />
-            {vacation && <KindBadge kind="vacation">{vacation}</KindBadge>}
+            {vacation && (
+              <KindBadge kind="vacation" compact={String(s.vacationDays)}>
+                {vacation}
+              </KindBadge>
+            )}
           </span>
         )}
       </span>

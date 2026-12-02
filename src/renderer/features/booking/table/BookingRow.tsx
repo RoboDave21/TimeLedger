@@ -53,7 +53,11 @@ export function BookingRow({ line, items, columns, expanded }: BookingRowProps) 
             <Td
               key={column}
               numeric={column === 'hours'}
-              className={cx(styles[column], isLongCode(column, value) && styles.longCode)}
+              className={cx(
+                styles[column],
+                column === 'receiver' && 'code',
+                isLongCode(column, value) && styles.longCode
+              )}
             >
               {column === 'receiver' && value === '' ? (
                 <Badge tone="warning">{t('booking.table.missing')}</Badge>

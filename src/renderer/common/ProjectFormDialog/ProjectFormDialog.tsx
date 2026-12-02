@@ -194,6 +194,7 @@ export function ProjectFormDialog({
             hint={showSubs ? t('subPositions.dialog.codeHint') : t('ui.projects.codeHint')}
           >
             <TextInput
+              className="code"
               value={code}
               onChange={(e) => {
                 changeCode(e.target.value)

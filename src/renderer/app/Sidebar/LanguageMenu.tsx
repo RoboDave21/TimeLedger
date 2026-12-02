@@ -21,7 +21,8 @@ export function LanguageMenu({ tooltipPlacement }: { tooltipPlacement: Placement
       ? t('shell.languageSystem', { language: t(`common.languageNames.${language}`) })
       : t(`common.languageNames.${s}`)
   const items: MenuEntry[] = OPTIONS.map((s) => ({
-    label: s === setting ? `${name(s)} ✓` : name(s),
+    label: name(s),
+    selected: s === setting,
     onSelect: () => updateUi({ language: s })
   }))
   const label = t('shell.languageLabel', { current: name(setting) })

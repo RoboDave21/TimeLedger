@@ -17,6 +17,7 @@ import { sapHours, visibleColumns } from '../logic/lines'
 import { useBookingCommands } from '../useBookingCommands'
 import { useBookingUi } from '../state/bookingUi'
 import { BookingRow } from './BookingRow'
+import { HeadLabel } from './HeadLabel'
 import styles from './BookingTable.module.css'
 
 export function BookingTable({ model, title }: { model: BookingModel; title: string }) {
@@ -42,7 +43,7 @@ export function BookingTable({ model, title }: { model: BookingModel; title: str
           {columns.map((column) => (
             <Th key={column} numeric={column === 'hours'} className={styles[column]}>
               <span className={styles.head}>
-                {labels[column]}
+                <HeadLabel text={labels[column]} />
                 <IconButton
                   size="sm"
                   icon={Copy}

@@ -37,6 +37,8 @@ import { dayName } from '../logic/weekLabel'
 import { openDayPanel } from '../state/timesheetUi'
 import { useTimesheetMenu } from '../state/TimesheetMenuProvider'
 import { DayKindBadges } from './DayKindBadges'
+import { KindFit } from './KindFit'
+import kindFit from './KindFit.module.css'
 import { DayMark, type DayMarkInfo } from './DayMark'
 import { dayMenu } from './dayMenu'
 import { barSegments, HeadBarLine } from './HeadBarLine'
@@ -131,15 +133,18 @@ export function DayHeadCell(props: DayHeadCellProps) {
         <span className={cell.dayNum}>{lang === 'de' ? `${day}.` : day}</span>
         {otherMonth && <span className={cx(cell.dayNum, cell.month)}>{fmt.monthShort(month)}</span>}
       </span>
-      <span className={cx(styles.lineValue, cell.value)}>
+      <span className={cx(styles.lineValue, cell.value, kindFit.box)}>
         {d.workOnlyHc > 0 ? (
           <HoursValue hc={d.workOnlyHc} trimZeros dimZero={false} />
         ) : name ? (
           <span className={cell.name}>{name}</span>
         ) : wholeDay ? (
-          <span className={cx(cell.name, tinted && cell.kindName)}>
-            {absenceLabel(lang, wholeDay)}
-          </span>
+          <KindFit
+            kind={ABSENCE_KIND[wholeDay]}
+            text={absenceLabel(lang, wholeDay)}
+            iconSize={14}
+            className={cx(cell.name, tinted && cell.kindName)}
+          />
         ) : empty ? (
           <span className={cell.dash}>–</span>
         ) : null}
@@ -153,7 +158,7 @@ export function DayHeadCell(props: DayHeadCellProps) {
         share={sharePct(d.allocatedHc, d.workOnlyHc)}
         hidden={d.workOnlyHc === 0 && d.allocatedHc === 0}
       />
-      <span className={styles.lineBadges}>
+      <span className={cx(styles.lineBadges, kindFit.box)}>
         <DayKindBadges kinds={badges} />
       </span>
     </HeadCell>

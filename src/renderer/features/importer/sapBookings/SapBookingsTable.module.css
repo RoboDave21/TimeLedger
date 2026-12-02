@@ -28,7 +28,7 @@
 }
 
 .hint {
-  color: var(--color-text-subtle);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }
 
@@ -99,8 +99,8 @@
 }
 
 .receiver {
+  composes: code from global;
   color: var(--color-text-subtle);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
 

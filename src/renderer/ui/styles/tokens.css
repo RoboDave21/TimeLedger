@@ -36,6 +36,8 @@
   --color-text: #17202a;
   --color-text-muted: #55616d; /* secondary text, AA on surface and bg */
   --color-text-subtle: #616c78; /* placeholders, captions (AA on surface and bg) */
+  /* Hints under a field and quiet notes: one grey everywhere (round AA3). */
+  --color-text-hint: var(--color-text-muted);
   --color-text-disabled: #9aa4ae;
   --color-backdrop: rgba(15, 22, 30, 0.38);
 

@@ -15,6 +15,8 @@ import { useSapImportUi } from '../state/sapImportUi'
 import { useSapImportCommands } from '../useSapImportCommands'
 import excel from '../excel/Excel.module.css'
 import styles from './SapImport.module.css'
+import { EntryCard } from '../parts/EntryCard'
+import entry from '../parts/EntryCard.module.css'
 
 export function SapImportEntry() {
   const t = useT()
@@ -29,29 +31,23 @@ export function SapImportEntry() {
         disabled={reading}
         onFiles={(files) => void commands.pickFiles(files)}
       >
-        <section className={excel.entry} aria-labelledby="sap-import-title">
-          <Files className={excel.entryIcon} aria-hidden />
-          <div className={excel.entryBody}>
-            <h2 id="sap-import-title" className={excel.entryTitle}>
-              {t('sapImport.title')}
-            </h2>
-            <p className={excel.entryText}>{t('sapImport.intro')}</p>
-            <div className={styles.actions}>
-              <Button variant="primary" loading={reading} onClick={() => void commands.pickFiles()}>
-                {reading ? t('sapImport.reading') : t('sapImport.chooseFiles')}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={reading}
-                onClick={() => void commands.pickFolder()}
-              >
-                {t('sapImport.chooseFolder')}
-              </Button>
-            </div>
-            <p className={styles.quiet}>{t('sapImport.dropHint')}</p>
-            {isBrowserPreview() && <p className={styles.quiet}>{t('sapImport.exampleHint')}</p>}
+        <EntryCard icon={Files} titleId="sap-import-title" title={t('sapImport.title')}>
+          <p className={entry.text}>{t('sapImport.intro')}</p>
+          <div className={entry.actions}>
+            <Button variant="primary" loading={reading} onClick={() => void commands.pickFiles()}>
+              {reading ? t('sapImport.reading') : t('sapImport.chooseFiles')}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={reading}
+              onClick={() => void commands.pickFolder()}
+            >
+              {t('sapImport.chooseFolder')}
+            </Button>
           </div>
-        </section>
+          <p className={entry.note}>{t('sapImport.dropHint')}</p>
+          {isBrowserPreview() && <p className={entry.note}>{t('sapImport.exampleHint')}</p>}
+        </EntryCard>
       </FileDropZone>
       {state.status === 'error' && <Banner tone="danger">{state.message}</Banner>}
       <p className={styles.checkLine}>

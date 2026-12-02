@@ -89,6 +89,6 @@
 
 .hint {
   margin: var(--space-3) 0 0;
-  color: var(--color-text-subtle);
+  color: var(--color-text-hint);
   font-size: var(--text-xs);
 }

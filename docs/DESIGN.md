@@ -74,6 +74,13 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
   (Settings: `settings.module.css` `.label` / `.muted`); dialogs use the base text size
   too, so a field in a dialog equals the same field on a screen. Only tiny captions over
   the single inputs of a row (weekday names) are subtle `--text-sm`.
+- **A name too long for its column turns into its icon.** In the Timesheet's day and
+  week heads, a day badge ("Homeoffice") or a whole day off's name ("Zeitausgleich")
+  shows the kind's icon in its colour (plus a count: palm "3" for "3 Tage Urlaub")
+  when the column is narrower than the name needs (`KindFit`, a container query);
+  the tooltip and screen readers keep the name. Week and month card alike.
+- **Section titles are never smaller than the labels under them:** a section of a
+  dialog uses the section title (h3 / settings group title: `--text-md` semibold).
 - **Text is never clipped vertically.** Controls keep the full line height
   (`--leading-normal`; never `line-height: 1` on an element whose text may be cut with
   "..."), so g, p, y, j keep their descenders.
@@ -124,7 +131,7 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | ----- | --------- |
 | Surfaces | `--color-bg` (behind cards, sidebar), `--color-surface` (cards, inputs), `--color-surface-raised` (floating), `--color-surface-muted` (table header, quiet notes), `--color-surface-sunken` (wells, tracks), `--color-surface-readonly` (read-only cells next to editable ones; a step darker than the surface in both themes), `--color-other-month-hatch` (the fine diagonal lines over a neighbouring month's days in a split week on the Timesheet: editable, counted in their own month), `--color-hover`, `--color-pressed` (overlays for hover/press), `--color-backdrop` |
 | Lines | `--color-border` (hairlines), `--color-border-strong` (input borders), `--border-hairline` (shorthand) |
-| Text | `--color-text`, `--color-text-muted` (secondary), `--color-text-subtle` (captions, placeholders), `--color-text-disabled` |
+| Text | `--color-text`, `--color-text-muted` (secondary), `--color-text-subtle` (captions, placeholders), `--color-text-hint` (every hint under a field and every quiet note: one grey, an alias of muted), `--color-text-disabled` |
 | Accent | `--color-accent` (+ `-hover`, `-pressed`), `--color-accent-contrast` (text on accent), `--color-accent-fg` (accent text/icons), `--color-accent-bg` (selected rows, active nav), `--color-accent-border`, `--color-focus` |
 | Semantic | `--color-{warning,danger,success,info,flextime}-{fg,bg,border,solid}`, `--color-holiday-{fg,bg,border,mark,hatch}` (mark = weekend / day-off square, hatch = the colour of a public holiday's lines, `-hatch-tile` = the same lines as a 4 x 4 px tile of whole pixels, so every line is exactly 1 px), `--color-danger-solid-hover`, `--color-danger-contrast`, `--color-warning-contrast` (text on solid fills), `--color-dot-ring` |
 | Kinds of a day | `--color-kind-{vacation,flextime,shortTime,health,other,homeoffice,businessTrip}-{bg,border,fg,mark,dot}`, `--color-kind-work-{bg,border,fg}` and `--color-kind-worked-{mark,edge}` (an office day's square): bg = badge and the tint of a whole day off, fg = text on it (AA), mark = square fill (the year calendar), dot = legend and menu dots and the square's edge (pale for home office and business trip: in the kind select they get fill + edge, `--color-kind-homeoffice-edge` = the home-office square's edge); flextime bg / border / fg are aliases of the flextime tokens, vacation has its own values (see "Kinds of a day" below) |
@@ -137,8 +144,12 @@ Feature CSS uses only these variables - never raw colours, font sizes or z-index
 | Motion | `--duration-fast` 120 ms, `--duration-normal` 180 ms, `--ease-standard` |
 | Charts | `--color-chart-worked` (hours without a category split), `--color-chart-rest` (the unassigned rest: a plain neutral grey, no frame), `--color-chart-target` (target marker), `--color-chart-balance` (flextime line), `--color-chart-grid`, `--color-chart-axis`, `--color-chart-cursor` |
 
-Global helpers from `base.css`: class `num` (tabular digits), class `sr-only`
-(screen-reader-only text), headings `h1`-`h4` pre-styled (h4 = small caps label).
+Global helpers from `base.css`: class `num` (tabular digits), class `code` (a receiver
+code - PSP element or cost center - in Cascadia Mono with the x-height of the text
+font; the one look of codes everywhere: lists, tables, the Timesheet, dialogs,
+tooltips; CSS Modules use `composes: code from global;`), class `sr-only`
+(screen-reader-only text), headings `h1`-`h4` pre-styled (h3 = section title, e.g.
+in a dialog; h4 = small caps label).
 
 ## Colour meanings
 
@@ -318,7 +329,7 @@ screens follow the same rules - consistency matters more than variety.
 | `StatTile` | KPI in a summary row | `label`, `value` (use HoursValue), `sub`, `tone`, `icon` | long lists of figures (Table) |
 | `Tooltip` | short hint on hover/focus | `content`, `shortcut`, `placement`, `describe` | essential info (not seen on touch/SR) |
 | `Popover` | small anchored panel | `open`, `onClose`, `anchor` (element or point), `placement`, `initialFocus` | forms with many fields (Modal/Drawer) |
-| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon` or `dot` (a CSS colour, e.g. a kind's `--color-kind-*-dot`), `detail` (quiet text at the right end, e.g. a count), `shortcut`, `tone: 'danger'`, `disabled`, `checked` (a tickable entry, `menuitemcheckbox`: a tick column for the whole menu, the menu stays open while ticking - a filter with several choices, e.g. the Projects category filter), `{ type: 'separator' }`; the icon column is there only when an entry of the menu has an icon or dot (a menu of plain words has no empty gutter); closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
+| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon` or `dot` (a CSS colour, e.g. a kind's `--color-kind-*-dot`), `detail` (quiet text at the right end, e.g. a count), `shortcut`, `tone: 'danger'`, `disabled`, `checked` (a tickable entry, `menuitemcheckbox`: a tick column for the whole menu, the menu stays open while ticking - a filter with several choices, e.g. the Projects category filter), `selected` (the current choice of a list in the same tick column, `menuitemradio`, display only: the entry runs and closes the menu - the day menu's place of work and absence, the language, a segmented control's "More"; never a "✓" typed into the label), `{ type: 'separator' }`; the icon column is there only when an entry of the menu has an icon or dot (a menu of plain words has no empty gutter); closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
 | `Modal` | blocking dialog (base text size like the screens; footer buttons wrap when their labels are long) | `open`, `onClose`, `title`, `description`, `footer`, `size` sm/md/lg; mark first field `data-autofocus` | yes/no questions (`confirm`), side editing (Drawer) |
 | `Drawer` | side panel next to a list | `open`, `onClose`, `title`, `subtitle`, `footer`, `width`, `modal` (default false) | |
 | `confirm()` | yes/no question, returns `Promise<boolean>` | `title`, `message`, `confirmLabel`, `cancelLabel`, `tone: 'danger'` | when undo exists - prefer acting + toast with Undo |

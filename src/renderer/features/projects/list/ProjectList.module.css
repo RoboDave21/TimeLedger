@@ -183,12 +183,12 @@
 }
 
 .code {
+  composes: code from global;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
 }
 

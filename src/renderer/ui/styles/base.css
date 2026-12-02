@@ -113,6 +113,21 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * A receiver code (PSP element or cost center, "MAG100150.010"): one font
+ * everywhere - lists, tables, the timesheet, dialogs, tooltips (round AA3).
+ * Cascadia Mono tells 0 from O ("OF300100.001") and keeps every character
+ * apart. The size and colour come from the place; `font-size-adjust` gives
+ * it the x-height of the text font, so a code looks as big as the words next
+ * to it (a mono font looks larger at the same size). CSS Modules use it with
+ * `composes: code from global;`, components without a module class with
+ * className="code".
+ */
+.code {
+  font-family: var(--font-mono);
+  font-size-adjust: 0.5;
+}
+
 /* Thin, quiet scrollbars (Chromium). */
 ::-webkit-scrollbar {
   width: var(--scrollbar-size);

@@ -1,4 +1,4 @@
-/* GFOS paste flow: paste zone, pasted-text bar, preview table, disclosures. */
+/* GFOS paste flow: text field, pasted-text bar, preview table, disclosures. */
 
 .flow {
   display: flex;
@@ -6,56 +6,7 @@
   gap: var(--space-3);
 }
 
-/* ---- Paste zone ---- */
-
-.zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-10) var(--space-6);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  text-align: center;
-}
-
-.zoneIcon {
-  width: var(--space-10);
-  height: var(--space-10);
-  color: var(--color-accent-fg);
-}
-
-.zoneTitle {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-}
-
-.zoneText {
-  margin: 0;
-  max-width: 34rem;
-  color: var(--color-text-muted);
-}
-
-.zoneActions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-1);
-}
-
-.zoneKeys {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-}
-
-.zoneOr {
-  color: var(--color-text-subtle);
-}
+/* ---- Paste entry: parts/EntryCard ---- */
 
 .textField {
   font-family: var(--font-mono);
@@ -191,6 +142,6 @@
 
 .conflictHint {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }

@@ -17,8 +17,7 @@ export const importer: Messages['importer'] = {
   gfos: {
     zoneTitle: 'Zeiten aus GFOS einfügen',
     zoneSteps: 'Markiere in GFOS die Buchungstabelle und kopiere sie. Füge sie dann hier ein:',
-    press: 'Drück',
-    or: 'oder',
+    orPress: 'Oder drück',
     pasteButton: 'Aus der Zwischenablage einfügen',
     typeInstead: 'Stattdessen in ein Textfeld einfügen',
     textLabel: 'Kopierter Text aus GFOS',

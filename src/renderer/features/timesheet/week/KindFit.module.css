@@ -1,0 +1,76 @@
+/*
+ * A kind's name or its compact form (icon, plus a count) - KindFit.tsx.
+ *
+ * `.box` is the size container: the badge line and the hours line of a day /
+ * week head (both stretch over the column). A name switches when the box is
+ * narrower than the name needs: groups by number of letters (fitClass) with
+ * widths measured for the longest German and English name of each group as a
+ * badge (round AA3; a whole day's name in 12 px medium needs 0-3 px less): up
+ * to 6 letters 43 px ("Urlaub"), 10: 67 ("Homeoffice"), 13: 81 ("Other
+ * absence"), 15: 89 ("Short-time work"), longer: 118 ("Sonstige Abwesenheit").
+ */
+.box {
+  container: kind-fit / inline-size;
+  justify-self: stretch;
+}
+
+.compact {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.compact svg {
+  flex: none;
+}
+
+@container kind-fit (width < 44px) {
+  .fit6 .full {
+    display: none;
+  }
+
+  .fit6 .compact {
+    display: inline-flex;
+  }
+}
+
+@container kind-fit (width < 68px) {
+  .fit10 .full {
+    display: none;
+  }
+
+  .fit10 .compact {
+    display: inline-flex;
+  }
+}
+
+@container kind-fit (width < 82px) {
+  .fit13 .full {
+    display: none;
+  }
+
+  .fit13 .compact {
+    display: inline-flex;
+  }
+}
+
+@container kind-fit (width < 90px) {
+  .fit15 .full {
+    display: none;
+  }
+
+  .fit15 .compact {
+    display: inline-flex;
+  }
+}
+
+@container kind-fit (width < 119px) {
+  .fitLong .full {
+    display: none;
+  }
+
+  .fitLong .compact {
+    display: inline-flex;
+  }
+}

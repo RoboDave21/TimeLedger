@@ -12,6 +12,8 @@ import { useSapBookingsUi } from '../state/sapBookingsUi'
 import { useSapBookingsCommands } from '../useSapBookingsCommands'
 import excel from '../excel/Excel.module.css'
 import styles from './SapBookings.module.css'
+import { EntryCard } from '../parts/EntryCard'
+import entry from '../parts/EntryCard.module.css'
 
 export function SapBookingsEntry() {
   const t = useT()
@@ -28,51 +30,45 @@ export function SapBookingsEntry() {
         disabled={reading}
         onFiles={(files) => void commands.pickFiles(files)}
       >
-        <section className={excel.entry} aria-labelledby="sap-bookings-title">
-          <ReceiptText className={excel.entryIcon} aria-hidden />
-          <div className={excel.entryBody}>
-            <h2 id="sap-bookings-title" className={excel.entryTitle}>
-              {t('sapBookings.title')}
-            </h2>
-            <p className={excel.entryText}>{t('sapBookings.intro')}</p>
-            <p className={styles.format}>{t('sapBookings.format')}</p>
-            <div className={styles.entryActions}>
-              <Button variant="primary" loading={reading} onClick={() => void commands.pickFiles()}>
-                {reading ? t('sapBookings.reading') : t('sapBookings.choose')}
-              </Button>
-              <Button
-                variant="ghost"
-                aria-expanded={pasteOpen}
-                onClick={() => setPasteOpen(!pasteOpen)}
-              >
-                {pasteOpen ? t('sapBookings.hidePaste') : t('sapBookings.pasteInstead')}
-              </Button>
-            </div>
-            {pasteOpen && (
-              <>
-                <TextArea
-                  className={styles.textField}
-                  aria-label={t('sapBookings.pasteLabel')}
-                  placeholder={t('sapBookings.pastePlaceholder')}
-                  rows={8}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  spellCheck={false}
-                  data-autofocus
-                />
-                <div>
-                  <Button
-                    variant="secondary"
-                    disabled={text.trim() === ''}
-                    onClick={() => commands.readText(text)}
-                  >
-                    {t('sapBookings.showPreview')}
-                  </Button>
-                </div>
-              </>
-            )}
+        <EntryCard icon={ReceiptText} titleId="sap-bookings-title" title={t('sapBookings.title')}>
+          <p className={entry.text}>{t('sapBookings.intro')}</p>
+          <p className={entry.note}>{t('sapBookings.format')}</p>
+          <div className={entry.actions}>
+            <Button variant="primary" loading={reading} onClick={() => void commands.pickFiles()}>
+              {reading ? t('sapBookings.reading') : t('sapBookings.choose')}
+            </Button>
+            <Button
+              variant="ghost"
+              aria-expanded={pasteOpen}
+              onClick={() => setPasteOpen(!pasteOpen)}
+            >
+              {pasteOpen ? t('sapBookings.hidePaste') : t('sapBookings.pasteInstead')}
+            </Button>
           </div>
-        </section>
+          {pasteOpen && (
+            <>
+              <TextArea
+                className={styles.textField}
+                aria-label={t('sapBookings.pasteLabel')}
+                placeholder={t('sapBookings.pastePlaceholder')}
+                rows={8}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                spellCheck={false}
+                data-autofocus
+              />
+              <div>
+                <Button
+                  variant="secondary"
+                  disabled={text.trim() === ''}
+                  onClick={() => commands.readText(text)}
+                >
+                  {t('sapBookings.showPreview')}
+                </Button>
+              </div>
+            </>
+          )}
+        </EntryCard>
       </FileDropZone>
       {state.status === 'error' && <Banner tone="danger">{state.message}</Banner>}
     </div>

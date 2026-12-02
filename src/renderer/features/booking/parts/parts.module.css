@@ -187,7 +187,7 @@
 /* Like every field hint (Field's message): muted, small. */
 .textHint {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }
 

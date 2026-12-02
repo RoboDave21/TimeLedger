@@ -42,7 +42,7 @@
 }
 
 .code {
-  font-family: var(--font-mono);
+  composes: code from global;
   font-size: var(--text-sm);
 }
 
@@ -69,16 +69,18 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .section p {
   margin: 0;
 }
 
+/* "What stays", "Result": the app's section title (h3, like a settings group
+   title), never smaller than the field labels under it (round AA3). */
 .heading {
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
 }
 
@@ -106,7 +108,7 @@
 }
 
 .quiet {
-  color: var(--color-text-muted);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }
 

@@ -10,7 +10,7 @@ import styles from './ProjectList.module.css'
 export function CodeText({ code }: { code: string }) {
   const [cut, setCut] = useState(false)
   return (
-    <Tooltip content={code} disabled={!cut} describe={false}>
+    <Tooltip content={<span className="code">{code}</span>} disabled={!cut} describe={false}>
       <span
         className={styles.code}
         onMouseEnter={(e) => setCut(e.currentTarget.scrollWidth > e.currentTarget.clientWidth)}

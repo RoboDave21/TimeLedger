@@ -93,7 +93,7 @@ pastes, old SAP statements, older data) keep that stored kind - the SAP check ne
 ("Ist.o.pRZ" leaves passive travel out) - but everywhere the timesheet shows a kind
 they are a **Business trip**: the kind drop-down (`shownIntervalKind`; it is never
 offered as a choice, and the stored kind stays until another kind is picked), the
-badges, the day panel subtitle, the day tooltip, the day menu's check mark (switching
+badges, the day panel subtitle, the day tooltip, the day menu's tick (switching
 the day's work switches passive travel too) and Insights' business-trip days
 (`INTERVAL_KIND.passiveTravel = 'businessTrip'`).
 
@@ -130,6 +130,16 @@ the day's work switches passive travel too) and Insights' business-trip days
   and shows the badge "Training"; a whole day of short-time work shows its name where
   the hours would be (like vacation). The same badges sit in the day panel's
   subtitle.
+- **Day badges in a narrow column** (round AA3): when a day (or a week of the "Whole
+  month" card) is narrower than a badge's name needs, the badge shows the kind's icon
+  in its colour instead (house = Home office, briefcase = Business trip, cap = Training,
+  palm = Vacation, hourglass = Flextime off, clock with arrow = Short-time work,
+  stethoscope = Doctor's visit, thermometer = Sick, crossed calendar = Other); the
+  month card's "3 days vacation" becomes palm + "3". A whole day off's name where the
+  hours would be ("Zeitausgleich") does the same. The day's tooltip names the kinds
+  (the week's tooltip names the vacation days) and screen readers read the name.
+  CSS only (`week/KindFit.tsx`, `KindFit.module.css`): the badge line and the hours
+  line are size containers, and names switch by length group at measured widths.
 - **One colour per kind** (owner's decisions 2026-11-26 and 2026-11-27,
   `docs/DESIGN.md` "Kinds of a day"). An absence's colour says which account pays it:
   Vacation leaf green (vacation account), Flextime off violet (flextime account), Short-time
@@ -791,7 +801,7 @@ badges. From top to bottom:
    track is exactly as wide as its options. **More ▾** opens a small menu with the
    rare whole day **Short-time work** (and **Training, whole day** only while the day
    has one; it is no longer chosen newly); when one is chosen
-   the segment shows its name ("Kurzarbeit ▾", the menu marks it with ✓). The chosen
+   the segment shows its name ("Kurzarbeit ▾", the menu marks it with a tick). The chosen
    absence wears its kind's colour, the same as the day's column in the week (Vacation
    green, Sick rosé, Flextime off violet, Short-time work olive, Other absence grey);
    Worked and Training stay white. With
@@ -1011,6 +1021,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ OvertimeValue.tsx       signed overtime, green plus / red minus (also month panel, day panel)
 │  ├ OverBadge.tsx           filled danger badge "0.5 over" (more assigned than worked)
 │  ├ DayKindBadges.tsx       quiet badges "Home office", "Vacation", ... (also day panel); KindBadge ("2 days vacation")
+│  ├ KindFit.tsx (+ .module.css), kindIcons.ts   a kind's name or, in a narrow column, its icon (+ count)
 │  ├ kindTone.ts (+ .module.css)  a kind's colours as local variables (--kind-bg / -border / -fg / -dot), dot class
 │  ├ WeekMenu.tsx             week menu: clear all allocations, book this week
 │  ├ WeekGrid.tsx            rows, stable row order, keyboard layout registration (days + Whole week)
@@ -1116,20 +1127,21 @@ its receiver) and the day columns and Whole week share everything else equally -
 the content frame of a 2560 px window about 160 px each with weekends hidden (120 px
 with weekends shown; with the day panel open, where the month panel goes below the
 weeks, about 190 px). With less room the days stay at 88 px while the label column
-gives up room down to 270 px; then the days shrink to 68 px, then the
+gives up room down to 270 px; then the days shrink to 60 px (68 until round AA3; badges
+turn into icons in narrow days, see "Day badges"), then the
 label column gives up room (270 -> 144 px), then the days shrink to 52 px ("12.34"
 still fits). (Until round AA2, 2026-12-02, the days stayed at 120 px and the label
 column gave up room down to 196 px: at 1440 px with the month panel beside the weeks
 a name like "Simulation Framework" was cut after 8 letters while every day column had
 98 px. Now: 1440 px label 276 / days 86, with the day panel open 270 / 67; 1280 px
-236 / 66; 1920 px 400 / 154. At 86 px the "Whole month" card still shows its week
+270 / 60 (day panel open 200 / 57); 1920 px 400 / 154. At 86 px the "Whole month" card still shows its week
 columns' days in German, "KW 47 16.–20.": `DayHeadCell.module.css` hides them below 70 px,
 below 74 px for the longer English "Week 47 16–20".) The label column is worked out as if Whole week were one more day and
 Total had 76 px. **Whole week and Total always have the same width** (owner's decision
 7A, 2026-11-26; `--ts-pair-w`): as wide as a day would be, at least 76 px and at most
 96 px - at 96 px "Ganze Woche" / "1. – 2. Okt" and the badge "0,5 zu viel" stay on one
 line (a two-decimal "0,54 zu viel" still wraps); the days get what is freed (2560 px
-window: days 169, pair 96; 1920: 154 / 96; 1440: 86 / 86; 1280: 66 / 76; 1024: 66 / 76). Only where
+window: days 169, pair 96; 1920: 154 / 96; 1440: 86 / 86; 1280: 60 / 76; 1024: 66 / 76). Only where
 the days are down to 52 px (day panel open on a small window) the pair follows them
 down to 64 px, so the list needs no more room than before (the old minimum: Whole week
 52 px, Total 76 px). Room reserved for extra weekend columns that a week does not use

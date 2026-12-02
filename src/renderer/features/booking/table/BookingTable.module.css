@@ -51,6 +51,11 @@
   }
 }
 
+/* One word of a header label: breaks only at spaces, never at a hyphen. */
+.word {
+  white-space: nowrap;
+}
+
 .head {
   display: inline-flex;
   align-items: center;
@@ -95,7 +100,7 @@ th:hover .head .copyColumn,
 /* Long texts may wrap; codes and numbers stay on one line. */
 .name,
 .text {
-  min-width: 8rem;
+  min-width: 7.5rem;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -106,6 +111,11 @@ td.receiver,
 td.unit,
 td.personnelNo {
   white-space: nowrap;
+}
+
+/* The receiver in the code font (global .code) at the code size of every list. */
+td.receiver {
+  font-size: var(--text-sm);
 }
 
 /* An unusually long code (see BookingRow) may wrap, so it does not push the

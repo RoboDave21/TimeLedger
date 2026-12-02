@@ -22,7 +22,7 @@ export function RowTitle({
   return (
     <>
       <b>{tipName}</b>
-      {receiver && <div className="num">{receiver}</div>}
+      {receiver && <div className="code">{receiver}</div>}
       {sub && !parts.subName && !parts.nameIsCode && <div>{t('timesheet.row.subUnnamed')}</div>}
     </>
   )

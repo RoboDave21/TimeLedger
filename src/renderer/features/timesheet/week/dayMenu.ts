@@ -25,8 +25,6 @@ import {
 import { kindMark } from '../logic/kindTones'
 import { openDayPanel } from '../state/timesheetUi'
 
-const checked = (on: boolean, label: string): string => (on ? `${label} ✓` : label)
-
 export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefined): MenuEntry[] {
   const intervals = entry?.intervals ?? []
   const hasWork = intervals.some((iv) => isWorkInterval(iv.kind))
@@ -39,7 +37,8 @@ export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefin
     )
   }
   const workItem = (kind: SwitchableWorkKind): MenuEntry => ({
-    label: checked(work === kind, dayKindLabel(lang, kind)),
+    label: dayKindLabel(lang, kind),
+    selected: work === kind,
     disabled: !hasWork,
     onSelect: () => setWork(kind)
   })
@@ -47,7 +46,8 @@ export function dayMenu(lang: Language, date: IsoDate, entry: DayEntry | undefin
     ...OFFERED_WORK_KINDS.map(workItem),
     { type: 'separator' },
     ...CHOOSABLE_ABSENCES.map((type) => ({
-      label: checked(absence === type, absenceLabel(lang, type)),
+      label: absenceLabel(lang, type),
+      selected: absence === type,
       dot: kindMark(ABSENCE_KIND[type]).dot,
       onSelect: () => chooseDay(date, type)
     })),

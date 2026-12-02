@@ -19,9 +19,9 @@ tr:has(+ .sub) > td {
 }
 
 .receiver {
+  composes: code from global;
   display: flex;
   min-width: 0;
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
 }
 

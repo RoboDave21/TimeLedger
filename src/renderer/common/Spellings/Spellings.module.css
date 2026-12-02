@@ -1,12 +1,12 @@
 /* The spellings of a receiver in SAP: the quiet line in the project list. */
 
 .line {
+  composes: code from global;
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-text-subtle);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.3;
 }
@@ -33,8 +33,8 @@
 }
 
 .code {
+  composes: code from global;
   overflow: hidden;
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -60,7 +60,7 @@
 
 .hint {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-hint);
   font-size: var(--text-sm);
 }
 
