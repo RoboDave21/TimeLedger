@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skizze Y · AG und MAG – Schreibweisen</title>
+<style>
+/*
+ * Round Y sketches - shared styles. Static sketch only (not app code).
+ * Tokens copied from src/renderer/ui/styles/tokens.css (light + dark).
+ * Fictitious data only.
+ */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #eef1f4;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #f6f7f9;
+  --color-surface-sunken: #e7ebef;
+  --color-other-month-hatch: rgba(25, 40, 55, 0.07);
+  --color-hover: rgba(25, 40, 55, 0.06);
+  --color-border: #d9dfe5;
+  --color-border-strong: #b9c2cc;
+  --color-text: #17202a;
+  --color-text-muted: #55616d;
+  --color-text-subtle: #616c78;
+  --color-text-disabled: #9aa4ae;
+  --color-accent: #0e6b60;
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: #0c6157;
+  --color-accent-bg: #e1f1ee;
+  --color-accent-border: #9fcfc6;
+  --color-focus: #0e6b60;
+  --color-warning-fg: #8a5100;
+  --color-warning-bg: #fdf2de;
+  --color-warning-border: #efcd8c;
+  --color-warning-solid: #d48700;
+  --color-danger-fg: #b0212b;
+  --color-danger-bg: #fcebec;
+  --color-danger-border: #f0b6ba;
+  --color-danger-solid: #c62f39;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #1b6a39;
+  --color-success-bg: #e5f4ea;
+  --color-success-border: #a6d7b6;
+  --color-success-solid: #23804a;
+  --color-info-fg: #1d5ea6;
+  --color-info-bg: #e7f0fb;
+  --color-info-border: #b1cdef;
+  --color-flextime-fg: #6a3dae;
+  --color-flextime-bg: #f0eafb;
+  --color-flextime-border: #cdbbef;
+  --color-holiday-bg: #eceff2;
+  --color-dot-ring: rgba(0, 0, 0, 0.12);
+  --color-project-track: #e7ebef;
+  --shadow-popover: 0 4px 16px rgba(15, 25, 35, 0.12), 0 1px 3px rgba(15, 25, 35, 0.08);
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  /* fictitious project colours */
+  --p-halle: #3f7fc9;
+  --p-pumpe: #e08a2e;
+  --p-klaer: #8a63c2;
+
+  /* sketch page around the screens - NOT part of the app */
+  --sk-bg: #dde2e7;
+  --sk-text: #1c2731;
+  --sk-muted: #44515d;
+  --sk-tag: #1c2731;
+  --sk-tag-text: #ffffff;
+  --sk-mark: #c2185b;
+  --sk-new: rgba(214, 51, 108, .10);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f1317;
+  --color-surface: #171c21;
+  --color-surface-raised: #1d2329;
+  --color-surface-muted: #1b2026;
+  --color-surface-sunken: #0b0e11;
+  --color-other-month-hatch: rgba(220, 235, 250, 0.06);
+  --color-hover: rgba(220, 235, 250, 0.06);
+  --color-border: #2a3239;
+  --color-border-strong: #3d4751;
+  --color-text: #e3e8ed;
+  --color-text-muted: #a3aeb9;
+  --color-text-subtle: #8b97a3;
+  --color-text-disabled: #5b6670;
+  --color-accent: #3db5a2;
+  --color-accent-contrast: #04201c;
+  --color-accent-fg: #5fcdb9;
+  --color-accent-bg: #15302c;
+  --color-accent-border: #2a5d55;
+  --color-focus: #5fcdb9;
+  --color-warning-fg: #f0b45c;
+  --color-warning-bg: #2d2313;
+  --color-warning-border: #5d4521;
+  --color-warning-solid: #e09b30;
+  --color-danger-fg: #f2868c;
+  --color-danger-bg: #33191c;
+  --color-danger-border: #6a3034;
+  --color-danger-solid: #c4404a;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #72cf93;
+  --color-success-bg: #13291c;
+  --color-success-border: #285a3a;
+  --color-success-solid: #3aa763;
+  --color-info-fg: #7fb2f0;
+  --color-info-bg: #15243a;
+  --color-info-border: #2c4b73;
+  --color-flextime-fg: #bb9df1;
+  --color-flextime-bg: #241c37;
+  --color-flextime-border: #4b3870;
+  --color-holiday-bg: #252c33;
+  --color-dot-ring: rgba(255, 255, 255, 0.22);
+  --color-project-track: #262d34;
+  --shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --p-halle: #5a95db;
+  --p-pumpe: #e59a48;
+  --p-klaer: #a07fd3;
+
+  --sk-bg: #080b0e;
+  --sk-text: #dfe6ec;
+  --sk-muted: #a6b1bb;
+  --sk-tag: #dfe6ec;
+  --sk-tag-text: #0b0f13;
+  --sk-mark: #f06ea0;
+  --sk-new: rgba(240, 110, 160, .14);
+}
+[data-theme] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface)); }
+[data-theme='dark'] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface)); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(--sk-bg); }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-muted); }
+.subtle { color: var(--color-text-subtle); }
+.pos { color: var(--color-success-fg); }
+.neg { color: var(--color-danger-fg); }
+
+/* ---------------- sketch page ---------------- */
+.page { max-width: 1340px; margin: 0 auto; padding: 28px 30px 80px; }
+.page h1 { font-size: 25px; margin: 0 0 6px; }
+.crumb { font-size: 13px; margin: 0 0 10px; }
+.crumb a { color: var(--sk-text); }
+.intro { color: var(--sk-muted); max-width: 940px; margin: 0 0 8px; font-size: 14px; }
+.intro b { color: var(--sk-text); }
+.part { margin-top: 46px; padding-top: 18px; border-top: 2px solid var(--sk-text); }
+.part > h2 { font-size: 21px; margin: 0 0 4px; }
+.sec { margin-top: 34px; }
+.sec > h3 { font-size: 17px; margin: 0 0 4px; }
+.cap { font-size: 14px; color: var(--sk-muted); margin: 0 0 12px; max-width: 1000px; }
+.cap b { color: var(--sk-text); }
+.why { margin: 10px 0 0; padding-left: 18px; color: var(--sk-muted); max-width: 1060px; font-size: 13.5px; }
+.why li { margin: 4px 0; }
+.why b { color: var(--sk-text); }
+.tag { display: inline-block; background: var(--sk-tag); color: var(--sk-tag-text); font-size: 10px; font-weight: 700;
+  letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; vertical-align: 2px; margin-left: 8px; text-transform: uppercase; }
+.rec { outline: 2px dashed var(--sk-text); outline-offset: 5px; border-radius: 8px; }
+.vlabel { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--color-text); }
+.vlabel span { font-weight: 400; color: var(--color-text-muted); font-size: 13.5px; }
+.vcap { font-size: 13.5px; color: var(--color-text-muted); margin: 0 0 12px; max-width: 1000px; }
+.vcap b { color: var(--color-text); }
+.small-cap { font-size: 12px; color: var(--sk-muted); margin: 0 0 6px; font-weight: 600; }
+.stage .small-cap { color: var(--color-text-muted); }
+.toggle { position: fixed; top: 12px; right: 16px; z-index: 50; display: flex; gap: 2px; padding: 2px;
+  background: var(--color-surface-sunken); border-radius: 6px; box-shadow: var(--shadow-popover); }
+.toggle button { font: 500 12px var(--font-sans); border: 0; background: none; color: var(--color-text-muted);
+  padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+.toggle button.on { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.stage { background: var(--color-bg); color: var(--color-text); padding: 20px; border-radius: 8px; border: 1px solid var(--color-border); overflow-x: auto; }
+.stage + .stage { margin-top: 18px; }
+.cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.cols > * { min-width: 0; }
+.pin { color: var(--sk-mark); font-weight: 700; font-size: 12px; }
+.newbit { outline: 2px dashed var(--sk-mark); outline-offset: 2px; border-radius: 4px; }
+.facts { display: grid; grid-template-columns: 210px 1fr; gap: 0; font-size: 13.5px; background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; margin-top: 14px; max-width: 1100px; }
+.facts > div { padding: 8px 12px; border-bottom: 1px solid var(--color-border); }
+.facts > div:nth-last-child(-n+2) { border-bottom: 0; }
+.facts > .k { background: var(--color-surface-muted); color: var(--color-text-muted); font-weight: 600; font-size: 12.5px; }
+.rating { border-collapse: collapse; font-size: 13.5px; margin-top: 14px; background: var(--color-surface); color: var(--color-text); border-radius: 8px; overflow: hidden; }
+.rating th, .rating td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.rating th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.rating td.good { color: var(--color-success-fg); font-weight: 600; }
+.rating td.mid { color: var(--color-warning-fg); font-weight: 600; }
+.rating td.bad { color: var(--color-danger-fg); font-weight: 600; }
+.recbox { margin-top: 18px; padding: 14px 18px; border-radius: 8px; background: var(--color-accent-bg); color: var(--color-text);
+  border: 1px solid var(--color-accent-border); max-width: 1060px; font-size: 14px; }
+.recbox h3 { margin: 0 0 6px; font-size: 16px; color: var(--color-accent-fg); }
+.recbox ul { margin: 6px 0 0; padding-left: 18px; }
+.recbox li { margin: 3px 0; }
+.decide { margin-top: 14px; font-size: 15px; }
+.decide ol { padding-left: 24px; }
+.decide li { margin: 14px 0; max-width: 1060px; }
+.decide .opt { display: block; color: var(--sk-muted); font-size: 14px; margin-left: 2px; }
+.decide .opt b { color: var(--sk-text); }
+.today-box { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 16px; max-width: 1060px; font-size: 14px; }
+.today-box ul { margin: 6px 0 0; padding-left: 18px; }
+.today-box li { margin: 3px 0; }
+.arrow { font-size: 22px; color: var(--sk-muted); align-self: center; }
+
+/* ---------------- app basics ---------------- */
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1px var(--color-dot-ring); }
+.d-halle { background: var(--p-halle); } .d-pumpe { background: var(--p-pumpe); } .d-klaer { background: var(--p-klaer); }
+.over { display: inline-flex; align-items: center; gap: 3px; background: var(--color-danger-solid); color: var(--color-danger-contrast);
+  font-size: 11px; font-weight: 500; padding: 2px 4px; border-radius: 4px; line-height: 1.2; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px;
+  border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 500 12px var(--font-sans); color: var(--color-text); white-space: nowrap; }
+.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); font-weight: 600; }
+.btn.quiet { border-color: transparent; background: none; color: var(--color-accent-fg); padding: 0 4px; }
+.link { color: var(--color-accent-fg); font-weight: 500; white-space: nowrap; }
+.dlink { color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; }
+.field { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; min-width: 60px; border: 1px solid var(--color-border-strong);
+  border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-variant-numeric: tabular-nums; }
+.field.focus { box-shadow: 0 0 0 2px var(--color-focus); border-color: var(--color-focus); }
+.field.wide { min-width: 140px; }
+.mark { display: inline-flex; align-items: center; gap: 2px; height: 14px; padding: 0 3px; border: 1px solid var(--color-border-strong); border-radius: 3px;
+  color: var(--color-text-muted); font-size: 9px; font-weight: 600; letter-spacing: .04em; line-height: 1; vertical-align: 1px; white-space: nowrap; }
+.mark svg { display: block; }
+.toast { display: inline-flex; align-items: center; gap: 12px; background: var(--color-surface-raised); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); padding: 8px 10px 8px 12px; font-size: 13px; }
+.toast .act { color: var(--color-accent-fg); font-weight: 600; }
+.tt { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px; box-shadow: var(--shadow-popover);
+  padding: 8px 10px; font-size: 12px; color: var(--color-text); max-width: 360px; }
+.tt .row { display: flex; gap: 14px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.tt .k { color: var(--color-text-muted); }
+.tt .sep { border-top: 1px solid var(--color-border); margin: 5px 0; }
+.dlg { background: var(--color-surface-raised); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); }
+.dlg .t { font-weight: 600; font-size: 15px; padding: 14px 16px 4px; }
+.dlg .m { padding: 0 16px 12px; color: var(--color-text-muted); }
+.dlg .b { padding: 0 16px 12px; }
+.dlg .f { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--color-border); }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); }
+.card .ch { padding: 10px 14px; border-bottom: 1px solid var(--color-border); display: flex; align-items: baseline; gap: 10px; }
+.card .ch b { font-size: 14px; }
+.card .cb { padding: 10px 14px; }
+
+/* ---------------- collapsed week line (like WeekLine.module.css) ---------------- */
+.wl { display: grid; grid-template-columns: 16px 4.8em 8.2em minmax(48px, 1fr) 5.4em 4.4em 3.8em; column-gap: 12px;
+  align-items: center; padding: 0 6px 0 4px; min-height: 44px; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 8px; color: var(--color-text); }
+.wl + .wl, .wl + .wk, .wk + .wl, .wk + .wk, .wl + .mcard, .wk + .mcard { margin-top: 8px; }
+.wl .chev { color: var(--color-text-muted); font-size: 12px; }
+.wl .kw { font-weight: 600; white-space: nowrap; }
+.wl .rg { color: var(--color-text-muted); font-size: 12px; white-space: nowrap; }
+.wl .bararea { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb { flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.sb i { display: block; height: 100%; }
+.wl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wl .n.ot, .wl .n.sh { font-size: 12px; }
+.wl .n.sh { color: var(--color-text-muted); }
+.wl .n small { color: var(--color-text-muted); font-size: 11px; }
+.wl .hint { flex: none; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
+.chg { background: var(--sk-new); }
+
+/* ---------------- expanded week card (simplified WeekGrid) ---------------- */
+.wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
+.wk-h { display: flex; align-items: center; gap: 12px; padding: 0 10px; min-height: 40px; border-bottom: 1px solid var(--color-border); }
+.wk-h .kw { font-weight: 600; }
+.wk-h .rg { color: var(--color-text-muted); font-size: 12px; }
+.wk-h .menu { margin-left: auto; color: var(--color-text-muted); letter-spacing: 1px; }
+.wg { display: grid; }
+.wg > div { min-width: 0; border-left: 1px solid var(--color-border); position: relative; }
+.wg > .lab { border-left: 0; }
+.wg > .ww { border-left: 1px solid var(--color-border); }
+.wg > .tot { border-left: 1px solid var(--color-border-strong); }
+.hd { background: var(--color-surface-readonly); padding: 6px 8px; display: grid; grid-template-rows: 17px 21px 15px 16px; align-items: baseline;
+  text-align: right; border-bottom: 1px solid var(--color-border); }
+.hd.lab { color: var(--color-text-muted); font-size: 12px; padding-right: 10px; }
+.hd .l1 { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-end; gap: 4px; align-items: center; }
+.hd .l2 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.hd .l3 { font-size: 11px; }
+.hd .l4 { display: flex; align-items: center; gap: 4px; justify-content: flex-end; font-size: 11px; color: var(--color-text-muted); }
+.hd .l4 .mb { flex: 1; min-width: 14px; max-width: 60px; }
+.hd .wh { font-size: 11px; color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; line-height: 1.15; white-space: normal; }
+.hd .wh small { display: block; font-size: 10.5px; text-decoration: none; color: var(--color-text-subtle); }
+.mb { height: 5px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.mb i { display: block; height: 100%; }
+.pr { min-height: 30px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums; }
+.pr.lab { justify-content: flex-start; gap: 6px; padding-left: 12px; white-space: nowrap; overflow: hidden; }
+.pr.lab .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pr.lab .rcv { margin-left: auto; font-size: 11px; color: var(--color-text-subtle); padding-left: 6px; }
+.pr.ro { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.pr.rest { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.pr.rest.lab { font-style: italic; }
+.pr.cover { background: var(--color-surface-readonly); color: var(--color-text-muted); font-size: 12px; }
+.pr.cover.lab { font-style: normal; }
+.pr.in { background: var(--color-surface); }
+.pr.in.focus { box-shadow: inset 0 0 0 2px var(--color-focus); border-radius: 3px; }
+.pr .fromm { font-size: 10px; color: var(--color-text-subtle); margin-right: 5px; }
+.c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
+.addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
+.hi { background: var(--sk-new) !important; }
+
+/* ---------------- month card (new) ---------------- */
+.mcard { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
+.mcard .mh { display: flex; align-items: baseline; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+.mcard .mh b { font-size: 14px; }
+.mcard .mh .rg { color: var(--color-text-muted); font-size: 12px; }
+.mcard .mh .say { color: var(--color-text-subtle); font-size: 12px; margin-left: auto; }
+.mcard .foot { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; display: flex; gap: 14px; align-items: center; }
+
+/* ---------------- month panel ---------------- */
+.mp { width: 288px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 14px; color: var(--color-text); flex: none; }
+.mp h4 { margin: 0 0 2px; font-size: 14px; }
+.mp .sub { font-size: 11.5px; color: var(--color-text-muted); margin-bottom: 8px; }
+.mp .fl { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; min-height: 21px; gap: 8px; }
+.mp .fl .k { color: var(--color-text-muted); }
+.mp .fl.link .k { text-decoration: underline dotted; text-underline-offset: 2px; }
+.mp .hr { border-top: 1px solid var(--color-border); margin: 7px 0; }
+.mp .pj { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; min-height: 22px; font-variant-numeric: tabular-nums; }
+.mp .pj .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp .pj .bar { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: var(--color-project-track); margin-top: -3px; margin-bottom: 3px; }
+.mp .pj .bar i { display: block; height: 100%; border-radius: 2px; }
+
+/* ---------------- booking table ---------------- */
+.bt { border-collapse: collapse; font-size: 12.5px; background: var(--color-surface); color: var(--color-text); }
+.bt th, .bt td { padding: 6px 10px; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bt th { background: var(--color-surface-muted); color: var(--color-text-muted); font-size: 11.5px; font-weight: 600; }
+.bt td.r, .bt th.r { text-align: right; }
+.bt tr.sum td { font-weight: 600; background: var(--color-surface-readonly); }
+.bt .namecell { color: var(--color-text-muted); }
+.note { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; font-size: 12.5px; color: var(--color-text-muted);
+  background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: 6px; max-width: 760px; }
+.note.info { background: var(--color-info-bg); color: var(--color-info-fg); border-color: var(--color-info-border); }
+.note.warn { background: var(--color-warning-bg); color: var(--color-warning-fg); border-color: var(--color-warning-border); }
+.note.ok { background: var(--color-success-bg); color: var(--color-success-fg); border-color: var(--color-success-border); }
+
+/* ---------------- day panel ---------------- */
+.dp { width: 380px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); flex: none; }
+.dp .dh { padding: 12px 14px 8px; border-bottom: 1px solid var(--color-border); }
+.dp .dh b { font-size: 15px; }
+.dp .dh .s { font-size: 12px; color: var(--color-text-muted); }
+.dp .sec2 { padding: 10px 14px; border-bottom: 1px solid var(--color-border); }
+.dp .sec2:last-child { border-bottom: 0; }
+.dp .st { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 6px; text-transform: none; }
+.iv { display: grid; grid-template-columns: 64px 12px 64px 1fr; gap: 6px; align-items: center; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.iv .field { min-width: 0; width: 64px; height: 24px; }
+.iv .kind { font-size: 12px; color: var(--color-text-muted); }
+.res { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.res > div { padding: 2px 0; }
+.res .r { text-align: right; }
+.res .sum { border-top: 1px solid var(--color-border-strong); font-weight: 600; padding-top: 4px; margin-top: 2px; }
+.res .rem { grid-column: 1 / 3; text-align: right; color: var(--color-text-subtle); font-size: 11.5px; margin-top: -3px; }
+.res .strike { text-decoration: line-through; color: var(--color-text-subtle); }
+.res .credit { color: var(--color-accent-fg); }
+.rn { font-size: 12px; padding: 5px 8px; border-radius: 5px; margin-top: 6px; display: flex; gap: 8px; align-items: baseline; }
+.rn.info { background: var(--color-info-bg); color: var(--color-info-fg); }
+.rn.quiet { color: var(--color-text-muted); padding-left: 0; }
+.rn.done { background: var(--color-accent-bg); color: var(--color-accent-fg); }
+.rn .act { margin-left: auto; font-weight: 600; white-space: nowrap; color: var(--color-accent-fg); text-decoration: underline; text-underline-offset: 2px; }
+.rn.info .act { color: var(--color-info-fg); }
+.taken { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-variant-numeric: tabular-nums; }
+.taken .why2 { grid-column: 1 / 3; font-size: 11.5px; color: var(--color-text-muted); margin: -1px 0 2px; }
+
+/* ---------------- day head mini (Timesheet) ---------------- */
+.dayheads { display: flex; gap: 0; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; width: max-content; }
+.dayhead { width: 118px; padding: 6px 8px; background: var(--color-surface-readonly); border-left: 1px solid var(--color-border);
+  display: grid; grid-template-rows: 17px 21px 15px; text-align: right; color: var(--color-text); }
+.dayhead:first-child { border-left: 0; }
+.dayhead .l1 { font-size: 11px; color: var(--color-text-muted); display: flex; justify-content: flex-end; gap: 4px; align-items: center; white-space: nowrap; }
+.dayhead .l2 { font-size: 14px; font-weight: 600; }
+.dayhead .l3 { font-size: 11px; }
+
+/* ---------------- projects list ---------------- */
+.pl { width: 100%; max-width: 980px; border-collapse: collapse; background: var(--color-surface); color: var(--color-text); font-size: 13px;
+  border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+.pl th, .pl td { padding: 7px 12px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.pl th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.pl td.r, .pl th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.pl .grp td { background: var(--color-surface-readonly); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.pl .code { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl .was { display: block; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
+.pl .chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; height: 16px; padding: 0 5px; border-radius: 8px;
+  background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: 10.5px; vertical-align: 1px; }
+.hist { display: grid; grid-template-columns: 130px 120px 1fr 24px; gap: 6px 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.hist .h { font-size: 11.5px; color: var(--color-text-muted); font-weight: 600; }
+.hist .x { color: var(--color-text-subtle); text-align: center; }
+.tl { display: flex; height: 22px; border-radius: 4px; overflow: hidden; font-size: 11px; font-weight: 600; margin: 4px 0 2px; }
+.tl > div { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+.tl .old { background: var(--color-holiday-bg); color: var(--color-text-muted); }
+.tl .newer { background: var(--color-accent-bg); color: var(--color-accent-fg); }
+.tlax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--color-text-subtle); font-variant-numeric: tabular-nums; }
+.lbl { font-size: 12px; color: var(--color-text-muted); margin-bottom: 3px; font-weight: 600; }
+.hint { font-size: 11.5px; color: var(--color-text-subtle); }
+
+</style>
+<script>
+/* Round Y sketches: light / dark switch (remembered between the pages if the browser allows). */
+(function () {
+  var KEY = 'roundY.theme'
+  var saved = null
+  try { saved = localStorage.getItem(KEY) } catch (e) { /* storage blocked: start light */ }
+  var params = new URLSearchParams(location.search)
+  var start = params.get('theme') || saved || 'light'
+  function set(t) {
+    document.documentElement.dataset.theme = t
+    document.querySelectorAll('.toggle button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t) })
+    try { localStorage.setItem(KEY, t) } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var bar = document.createElement('div')
+    bar.className = 'toggle'
+    bar.setAttribute('role', 'group')
+    bar.setAttribute('aria-label', 'Thema')
+    bar.innerHTML = '<button data-t="light">Hell</button><button data-t="dark">Dunkel</button>'
+    document.body.prepend(bar)
+    bar.addEventListener('click', function (e) { var t = e.target.dataset && e.target.dataset.t; if (t) set(t) })
+    set(start)
+  })
+  document.documentElement.dataset.theme = start
+})()
+
+</script>
+<style>
+.pdlg { width: 560px; }
+.pdlg .frow { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 13px; }
+.pdlg .frow .k { color: var(--color-text-muted); font-size: 12px; }
+.imp { max-width: 980px; }
+.imp table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.imp th, .imp td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--color-border); }
+.imp th { color: var(--color-text-muted); font-size: 11.5px; font-weight: 600; background: var(--color-surface-muted); }
+.imp td.r, .imp th.r { text-align: right; }
+.imp .what { color: var(--color-text-muted); font-size: 12px; }
+.settings { width: 560px; }
+.tick { display: inline-flex; width: 14px; height: 14px; border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-accent-contrast);
+  border-radius: 3px; align-items: center; justify-content: center; font-size: 10px; vertical-align: -2px; margin-right: 6px; }
+.rowlab { display: flex; gap: 6px; align-items: center; width: 300px; padding: 6px 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; }
+.rowlab .rcv { margin-left: auto; font-size: 11px; color: var(--color-text-subtle); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="crumb"><a href="index.html">← Runde Y · Übersicht</a></p>
+  <h1>3 · AG und MAG: von wann welche Schreibweise</h1>
+  <p class="intro">Bei einer Umstellung haben alte Projekte in SAP ein <b>„M“ vor der Nummer</b> bekommen: aus AG100123 wurde MAG100123.
+    TimeLedger behandelt beide schon als <b>ein Projekt</b> – das bleibt so. Neu: Du sollst sehen, <b>bis wann du auf AG und ab wann auf MAG gebucht hast</b>,
+    und „Für SAP kopieren“ soll für einen alten Zeitraum die damalige Schreibweise nehmen. Zwei Vorschläge, erfundene Daten. Ganz unten: <b>Was du entscheiden musst</b>.</p>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>So ist es heute</h2>
+    <div class="today-box"><ul>
+      <li>Ein Projekt hat <b>einen</b> Empfänger. Beim Vergleichen zählt ein „M“ vorne nicht: MAG100123 = AG100123 (auch AF / MAF mit Unterpositionen).</li>
+      <li>Der <b>SAP-Buchungen-Import</b> nimmt die Schreibweise der <b>neuesten</b> Datei („deins war AG100123 – nimmt die SAP-Schreibweise“).
+        Die alte Schreibweise ist danach weg. Nur wenn das Projekt nach dieser Datei noch Stunden hat, bleibt die eigene.</li>
+      <li>Der <b>Projektlisten-Import</b> erkennt ein Projekt mit oder ohne „M“ und lässt es, wie es ist. Er kennt keine Daten.</li>
+      <li>„Für SAP kopieren“ nimmt immer den heutigen Empfänger – auch für einen Monat vor der Umstellung.</li>
+    </ul></div>
+    <div class="sec">
+      <h3>Das Beispiel (erfunden)</h3>
+      <p class="cap"><b>Angebot Pumpenstation:</b> gebucht als AG100123 von Jänner 2024 bis März 2025 (412,5 h), seit April 2025 als MAG100123 (186 h).
+        <b>Ausführung Halle 3:</b> AF200456 mit Unterpositionen, seit April 2025 MAF200456. <b>Angebot Kläranlage Süd:</b> neu, nur AG100789.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Vorschlag A – Schreibweisen mit Datum, pro Projekt <span class="tag">Empfehlung</span></h2>
+    <div class="sec">
+      <div class="rec">
+        <div class="stage">
+          <p class="vlabel">A1 · Projektliste: die frühere Schreibweise steht leise unter dem Empfänger</p>
+          <p class="vcap">Der Empfänger zeigt wie heute die aktuelle Schreibweise. Darunter, klein und grau: <b>„bis 03/2025 AG100123“</b>. Projekte mit nur einer
+            Schreibweise sehen aus wie heute. Tooltip: der ganze Verlauf mit Stunden.</p>
+          <div class="cols">
+            <table class="pl" style="max-width:760px">
+              <tr><th>Name</th><th>Empfänger</th><th class="r">Stunden</th><th class="r">Zuletzt</th></tr>
+              <tr class="grp"><td colspan="4">▾ Angebote · 2</td></tr>
+              <tr><td><span class="dot d-pumpe" style="margin-right:8px"></span>Angebot Pumpenstation</td><td class="code newbit">MAG100123<span class="was">bis 03/2025 AG100123</span></td><td class="r">598,5</td><td class="r">28. Okt 2026</td></tr>
+              <tr><td><span class="dot d-klaer" style="margin-right:8px"></span>Angebot Kläranlage Süd</td><td class="code">AG100789</td><td class="r">6,5</td><td class="r">19. Okt 2026</td></tr>
+              <tr class="grp"><td colspan="4">▾ Ausführung · 1</td></tr>
+              <tr><td><span class="dot d-halle" style="margin-right:8px"></span>Ausführung Halle 3</td><td class="code">MAF200456<span class="was">bis 03/2025 AF200456</span></td><td class="r">1.204</td><td class="r">30. Okt 2026</td></tr>
+            </table>
+            <div class="tt">
+              <div><b>Schreibweisen in SAP</b></div>
+              <div class="row"><span>AG100123</span><span class="k">Jän 2024 – Mär 2025 · 412,5 h</span></div>
+              <div class="row"><span>MAG100123</span><span class="k">seit Apr 2025 · 186 h</span></div>
+            </div>
+          </div>
+
+          <p class="vlabel" style="margin-top:26px">A2 · Projekt bearbeiten: Verlauf ansehen und von Hand korrigieren</p>
+          <p class="vcap">Unter dem Empfänger ein kleiner Bereich <b>„Schreibweisen in SAP“</b>: ein Balken über die Zeit und eine Liste.
+            Ändern kannst du nur, <b>ab welchem Monat</b> eine Schreibweise gilt, eine frühere hinzufügen oder löschen. Die neueste ist immer der Empfänger oben.</p>
+          <div class="dlg pdlg">
+            <div class="t">Projekt bearbeiten</div>
+            <div class="b">
+              <div class="frow"><span class="k">Name</span><span class="field wide">Angebot Pumpenstation</span></div>
+              <div class="frow"><span class="k">Empfänger</span><span class="field wide">MAG100123</span></div>
+              <div class="frow"><span class="k">Kategorie</span><span class="field wide">Angebote ▾</span></div>
+              <div class="newbit" style="padding:10px;border:1px solid var(--color-border);border-radius:6px;margin-top:4px">
+                <div class="lbl">Schreibweisen in SAP</div>
+                <div class="tl"><div class="old" style="width:58%">AG100123</div><div class="newer" style="width:42%">MAG100123</div></div>
+                <div class="tlax"><span>Jän 2024</span><span>Apr 2025</span><span>Okt 2026</span></div>
+                <div class="hist" style="margin-top:10px">
+                  <span class="h">Schreibweise</span><span class="h">gilt ab</span><span class="h">in SAP gebucht</span><span></span>
+                  <span>AG100123</span><span class="muted">von Anfang an</span><span class="muted">Jän 2024 – Mär 2025 · 412,5 h</span><span class="x">✕</span>
+                  <span>MAG100123</span><span class="field" style="min-width:0;height:24px">04/2025 ▾</span><span class="muted">seit Apr 2025 · 186 h</span><span class="x"></span>
+                </div>
+                <div style="margin-top:8px"><span class="link">+ Frühere Schreibweise</span></div>
+                <div class="hint" style="margin-top:6px">„Für SAP kopieren“ nimmt in jedem Monat die Schreibweise, die dann galt. Beide gehören zu diesem einen Projekt.</div>
+              </div>
+            </div>
+            <div class="f"><span class="btn">Abbrechen</span><span class="btn primary">Speichern</span></div>
+          </div>
+
+          <p class="vlabel" style="margin-top:26px">A3 · Wie der Import den Verlauf füllt</p>
+          <p class="vcap">Nur der <b>SAP-Buchungen-Import</b> kennt Daten: jede Datei gehört zu einem Monat oder einer Woche und schreibt den Empfänger so, wie SAP ihn damals hatte.
+            Daraus merkt sich TimeLedger pro Projekt: welche Schreibweise <b>von wann bis wann</b>. Statt „nimmt die SAP-Schreibweise“ sagt die Vorschau dann:</p>
+          <div class="card imp">
+            <div class="ch"><b>So kommen die Stunden in die Wochen</b><span class="muted">April 2025</span></div>
+            <table>
+              <tr><th>Projekt</th><th>Empfänger</th><th>Was passiert</th><th class="r">SAP</th></tr>
+              <tr><td>Angebot Pumpenstation</td><td>MAG100123</td><td class="what newbit">neue Schreibweise ab April 2025 – AG100123 bleibt für März 2025 und früher</td><td class="r">14,5</td></tr>
+              <tr><td>Ausführung Halle 3</td><td>MAF200456.3.00.07</td><td class="what">neue Schreibweise ab April 2025 – AF200456 bleibt für früher</td><td class="r">96</td></tr>
+            </table>
+          </div>
+          <p class="vcap" style="margin-top:14px">Und für die Daten, die schon drin sind: <b>die alten SAP-Buchungsdateien noch einmal hineinziehen</b>.
+            TimeLedger erkennt sie als schon übernommen (das kann es heute schon) und bietet an, nur die Schreibweisen zu lernen – keine Stunde ändert sich.</p>
+          <div class="note info" style="max-width:700px">Diese 27 Dateien sind schon übernommen (Jän 2024 – Okt 2026). An den Stunden ändert sich nichts.
+            <span style="margin-left:auto" class="btn">Nur die Schreibweisen lernen</span></div>
+          <p class="hint" style="margin-top:8px">Der Projektlisten-Import hat keine Daten: er erkennt AG und MAG weiter als ein Projekt, ändert den Verlauf aber nicht.</p>
+
+          <p class="vlabel" style="margin-top:26px">A4 · „Für SAP kopieren“ und die Stundenerfassung</p>
+          <div class="cols">
+            <div>
+              <p class="small-cap">SAP-Buchung · März 2025</p>
+              <table class="bt">
+                <tr><th>Name</th><th>Empfänger-PSP-Element</th><th class="r">Menge gesamt</th></tr>
+                <tr><td class="namecell">Angebot Pumpenstation</td><td class="newbit">AG100123</td><td class="r">31,5</td></tr>
+                <tr><td class="namecell">Ausführung Halle 3</td><td>AF200456.3.00.07</td><td class="r">104</td></tr>
+              </table>
+              <p class="hint" style="margin-top:4px">Tooltip am Empfänger: „Schreibweise bis März 2025 – heute MAG100123“</p>
+            </div>
+            <div>
+              <p class="small-cap">SAP-Buchung · April 2025</p>
+              <table class="bt">
+                <tr><th>Name</th><th>Empfänger-PSP-Element</th><th class="r">Menge gesamt</th></tr>
+                <tr><td class="namecell">Angebot Pumpenstation</td><td>MAG100123</td><td class="r">14,5</td></tr>
+                <tr><td class="namecell">Ausführung Halle 3</td><td>MAF200456.3.00.07</td><td class="r">96</td></tr>
+              </table>
+            </div>
+            <div>
+              <p class="small-cap">Eigener Zeitraum März – April 2025: zwei Zeilen</p>
+              <table class="bt">
+                <tr><th>Name</th><th>Empfänger-PSP-Element</th><th class="r">Menge gesamt</th></tr>
+                <tr><td class="namecell">Angebot Pumpenstation · bis 31.03.</td><td>AG100123</td><td class="r">31,5</td></tr>
+                <tr><td class="namecell">Angebot Pumpenstation · ab 01.04.</td><td>MAG100123</td><td class="r">14,5</td></tr>
+              </table>
+              <p class="hint" style="margin-top:4px">Selten – nur wenn ein Zeitraum über die Umstellung geht.</p>
+            </div>
+          </div>
+          <p class="small-cap" style="margin-top:16px">In der Stundenerfassung zeigt die Zeile die Schreibweise der Woche (grau, rechts):</p>
+          <div class="cols">
+            <div><p class="hint">KW 13 · 24. – 28. Mär 2025</p><div class="rowlab"><span class="dot d-pumpe"></span>Angebot Pumpenstation<span class="rcv">AG100123</span></div></div>
+            <div><p class="hint">KW 15 · 7. – 11. Apr 2025</p><div class="rowlab"><span class="dot d-pumpe"></span>Angebot Pumpenstation<span class="rcv">MAG100123</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Vorschlag B – ein Umstellungsmonat für alle Projekte</h2>
+    <div class="sec">
+      <div class="stage">
+        <p class="vcap">Wenn die Umstellung <b>an einem Tag für alle alten Projekte</b> war, reicht eine Angabe in den Einstellungen. Ein Projekt, das SAP schon in beiden
+          Schreibweisen hatte, bekommt automatisch den Vermerk „früher ohne M“. Alles davor bucht ohne „M“, alles ab dann mit.</p>
+        <div class="cols">
+          <div class="card settings">
+            <div class="ch"><b>Einstellungen › SAP-Buchung</b></div>
+            <div class="cb" style="padding:12px 14px">
+              <div class="lbl">Umstellung auf „M“-Nummern</div>
+              <div style="display:flex;gap:8px;align-items:center"><span>Ab</span><span class="field">April 2025 ▾</span><span class="muted">schreibt SAP bei alten Projekten ein „M“ vor die Nummer.</span></div>
+              <div class="hint" style="margin-top:6px">Erkannt aus den SAP-Buchungsdateien: die erste Datei mit MAG… war April 2025. 14 Projekte betrifft das.</div>
+            </div>
+          </div>
+          <div>
+            <table class="pl" style="width:420px">
+              <tr><th>Name</th><th>Empfänger</th></tr>
+              <tr><td>Angebot Pumpenstation</td><td class="code">MAG100123<span class="was">vor 04/2025 ohne M</span></td></tr>
+              <tr><td>Angebot Kläranlage Süd</td><td class="code">AG100789</td></tr>
+            </table>
+            <div class="dlg" style="width:420px;margin-top:14px"><div class="b" style="padding-top:12px">
+              <div class="lbl">Empfänger</div><span class="field wide">MAG100123</span>
+              <div style="margin-top:8px;font-size:13px"><span class="tick">✓</span>Vor April 2025 ohne „M“ gebucht (AG100123)</div>
+            </div></div>
+          </div>
+        </div>
+        <ul class="why">
+          <li><b>Vorteil:</b> eine einzige Angabe, kaum etwas Neues im Projekt.</li>
+          <li><b>Nachteil:</b> stimmt nur, wenn wirklich alle am selben Tag umgestellt wurden und nur das „M“ dazukam.
+            Ein Projekt, das später oder anders umgestellt wurde, lässt sich nicht abbilden. Und den Verlauf mit Stunden siehst du nicht.</li>
+          <li>„Für SAP kopieren“ und die Zeile der Stundenerfassung arbeiten wie bei A, nur mit dem einen Datum.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Empfehlung</h2>
+    <div class="recbox">
+      <h3>A – Schreibweisen mit Datum, pro Projekt</h3>
+      Der Verlauf kommt aus deinen echten SAP-Dateien, also stimmt er auch, wenn ein Projekt einmal später umgestellt wurde. Du siehst ihn genau dort, wo du den
+      Empfänger suchst (eine leise zweite Zeile), und korrigierst ihn, falls nötig, mit einem Monatsfeld. Wurde wirklich alles an einem Tag umgestellt,
+      zeigen alle Projekte einfach denselben Monat – du verlierst gegenüber B nichts.
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Was du entscheiden musst</h2>
+    <div class="decide"><ol>
+      <li><b>Welcher Vorschlag?</b>
+        <span class="opt"><b>1a</b> A – Schreibweisen mit Datum, pro Projekt <i>(Empfehlung)</i></span>
+        <span class="opt"><b>1b</b> B – ein Umstellungsmonat für alle</span></li>
+      <li><b>Welche Schreibweise nimmt „Für SAP kopieren“ für einen Monat vor der Umstellung?</b>
+        <span class="opt"><b>2a</b> die damals gültige (AG100123) <i>(Empfehlung – so stand es damals in SAP)</i></span>
+        <span class="opt"><b>2b</b> immer die heutige (MAG100123) – falls SAP nach der Umstellung nur noch MAG annimmt, auch für alte Monate. <i>Weißt du, wie SAP das handhabt?</i></span></li>
+      <li><b>Wie zeigt die Projektliste die frühere Schreibweise?</b>
+        <span class="opt"><b>3a</b> zweite Zeile unter dem Empfänger („bis 03/2025 AG100123“) <i>(Empfehlung)</i></span>
+        <span class="opt"><b>3b</b> nur ein kleines Zeichen „2 Schreibweisen“, alles Weitere im Tooltip</span></li>
+      <li><b>Wie kommt der Verlauf für die Daten, die schon drin sind?</b>
+        <span class="opt"><b>4a</b> die alten SAP-Buchungsdateien noch einmal hineinziehen – „Nur die Schreibweisen lernen“ <i>(Empfehlung)</i></span>
+        <span class="opt"><b>4b</b> von Hand im Projekt-Dialog eintragen</span></li>
+      <li><b>Zeigt die Zeile in der Stundenerfassung die Schreibweise der Woche?</b>
+        <span class="opt"><b>5a</b> ja – in einer Woche vor April 2025 steht AG100123 <i>(Empfehlung)</i></span>
+        <span class="opt"><b>5b</b> nein, immer die heutige</span></li>
+    </ol></div>
+  </section>
+</div>
+</body>
+</html>

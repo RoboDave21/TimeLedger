@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skizze Y · Stunden für den ganzen Monat</title>
+<style>
+/*
+ * Round Y sketches - shared styles. Static sketch only (not app code).
+ * Tokens copied from src/renderer/ui/styles/tokens.css (light + dark).
+ * Fictitious data only.
+ */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #eef1f4;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #f6f7f9;
+  --color-surface-sunken: #e7ebef;
+  --color-other-month-hatch: rgba(25, 40, 55, 0.07);
+  --color-hover: rgba(25, 40, 55, 0.06);
+  --color-border: #d9dfe5;
+  --color-border-strong: #b9c2cc;
+  --color-text: #17202a;
+  --color-text-muted: #55616d;
+  --color-text-subtle: #616c78;
+  --color-text-disabled: #9aa4ae;
+  --color-accent: #0e6b60;
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: #0c6157;
+  --color-accent-bg: #e1f1ee;
+  --color-accent-border: #9fcfc6;
+  --color-focus: #0e6b60;
+  --color-warning-fg: #8a5100;
+  --color-warning-bg: #fdf2de;
+  --color-warning-border: #efcd8c;
+  --color-warning-solid: #d48700;
+  --color-danger-fg: #b0212b;
+  --color-danger-bg: #fcebec;
+  --color-danger-border: #f0b6ba;
+  --color-danger-solid: #c62f39;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #1b6a39;
+  --color-success-bg: #e5f4ea;
+  --color-success-border: #a6d7b6;
+  --color-success-solid: #23804a;
+  --color-info-fg: #1d5ea6;
+  --color-info-bg: #e7f0fb;
+  --color-info-border: #b1cdef;
+  --color-flextime-fg: #6a3dae;
+  --color-flextime-bg: #f0eafb;
+  --color-flextime-border: #cdbbef;
+  --color-holiday-bg: #eceff2;
+  --color-dot-ring: rgba(0, 0, 0, 0.12);
+  --color-project-track: #e7ebef;
+  --shadow-popover: 0 4px 16px rgba(15, 25, 35, 0.12), 0 1px 3px rgba(15, 25, 35, 0.08);
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  /* fictitious project colours */
+  --p-halle: #3f7fc9;
+  --p-pumpe: #e08a2e;
+  --p-klaer: #8a63c2;
+
+  /* sketch page around the screens - NOT part of the app */
+  --sk-bg: #dde2e7;
+  --sk-text: #1c2731;
+  --sk-muted: #44515d;
+  --sk-tag: #1c2731;
+  --sk-tag-text: #ffffff;
+  --sk-mark: #c2185b;
+  --sk-new: rgba(214, 51, 108, .10);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f1317;
+  --color-surface: #171c21;
+  --color-surface-raised: #1d2329;
+  --color-surface-muted: #1b2026;
+  --color-surface-sunken: #0b0e11;
+  --color-other-month-hatch: rgba(220, 235, 250, 0.06);
+  --color-hover: rgba(220, 235, 250, 0.06);
+  --color-border: #2a3239;
+  --color-border-strong: #3d4751;
+  --color-text: #e3e8ed;
+  --color-text-muted: #a3aeb9;
+  --color-text-subtle: #8b97a3;
+  --color-text-disabled: #5b6670;
+  --color-accent: #3db5a2;
+  --color-accent-contrast: #04201c;
+  --color-accent-fg: #5fcdb9;
+  --color-accent-bg: #15302c;
+  --color-accent-border: #2a5d55;
+  --color-focus: #5fcdb9;
+  --color-warning-fg: #f0b45c;
+  --color-warning-bg: #2d2313;
+  --color-warning-border: #5d4521;
+  --color-warning-solid: #e09b30;
+  --color-danger-fg: #f2868c;
+  --color-danger-bg: #33191c;
+  --color-danger-border: #6a3034;
+  --color-danger-solid: #c4404a;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #72cf93;
+  --color-success-bg: #13291c;
+  --color-success-border: #285a3a;
+  --color-success-solid: #3aa763;
+  --color-info-fg: #7fb2f0;
+  --color-info-bg: #15243a;
+  --color-info-border: #2c4b73;
+  --color-flextime-fg: #bb9df1;
+  --color-flextime-bg: #241c37;
+  --color-flextime-border: #4b3870;
+  --color-holiday-bg: #252c33;
+  --color-dot-ring: rgba(255, 255, 255, 0.22);
+  --color-project-track: #262d34;
+  --shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --p-halle: #5a95db;
+  --p-pumpe: #e59a48;
+  --p-klaer: #a07fd3;
+
+  --sk-bg: #080b0e;
+  --sk-text: #dfe6ec;
+  --sk-muted: #a6b1bb;
+  --sk-tag: #dfe6ec;
+  --sk-tag-text: #0b0f13;
+  --sk-mark: #f06ea0;
+  --sk-new: rgba(240, 110, 160, .14);
+}
+[data-theme] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface)); }
+[data-theme='dark'] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface)); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(--sk-bg); }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-muted); }
+.subtle { color: var(--color-text-subtle); }
+.pos { color: var(--color-success-fg); }
+.neg { color: var(--color-danger-fg); }
+
+/* ---------------- sketch page ---------------- */
+.page { max-width: 1340px; margin: 0 auto; padding: 28px 30px 80px; }
+.page h1 { font-size: 25px; margin: 0 0 6px; }
+.crumb { font-size: 13px; margin: 0 0 10px; }
+.crumb a { color: var(--sk-text); }
+.intro { color: var(--sk-muted); max-width: 940px; margin: 0 0 8px; font-size: 14px; }
+.intro b { color: var(--sk-text); }
+.part { margin-top: 46px; padding-top: 18px; border-top: 2px solid var(--sk-text); }
+.part > h2 { font-size: 21px; margin: 0 0 4px; }
+.sec { margin-top: 34px; }
+.sec > h3 { font-size: 17px; margin: 0 0 4px; }
+.cap { font-size: 14px; color: var(--sk-muted); margin: 0 0 12px; max-width: 1000px; }
+.cap b { color: var(--sk-text); }
+.why { margin: 10px 0 0; padding-left: 18px; color: var(--sk-muted); max-width: 1060px; font-size: 13.5px; }
+.why li { margin: 4px 0; }
+.why b { color: var(--sk-text); }
+.tag { display: inline-block; background: var(--sk-tag); color: var(--sk-tag-text); font-size: 10px; font-weight: 700;
+  letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; vertical-align: 2px; margin-left: 8px; text-transform: uppercase; }
+.rec { outline: 2px dashed var(--sk-text); outline-offset: 5px; border-radius: 8px; }
+.vlabel { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--color-text); }
+.vlabel span { font-weight: 400; color: var(--color-text-muted); font-size: 13.5px; }
+.vcap { font-size: 13.5px; color: var(--color-text-muted); margin: 0 0 12px; max-width: 1000px; }
+.vcap b { color: var(--color-text); }
+.small-cap { font-size: 12px; color: var(--sk-muted); margin: 0 0 6px; font-weight: 600; }
+.stage .small-cap { color: var(--color-text-muted); }
+.toggle { position: fixed; top: 12px; right: 16px; z-index: 50; display: flex; gap: 2px; padding: 2px;
+  background: var(--color-surface-sunken); border-radius: 6px; box-shadow: var(--shadow-popover); }
+.toggle button { font: 500 12px var(--font-sans); border: 0; background: none; color: var(--color-text-muted);
+  padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+.toggle button.on { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.stage { background: var(--color-bg); color: var(--color-text); padding: 20px; border-radius: 8px; border: 1px solid var(--color-border); overflow-x: auto; }
+.stage + .stage { margin-top: 18px; }
+.cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.cols > * { min-width: 0; }
+.pin { color: var(--sk-mark); font-weight: 700; font-size: 12px; }
+.newbit { outline: 2px dashed var(--sk-mark); outline-offset: 2px; border-radius: 4px; }
+.facts { display: grid; grid-template-columns: 210px 1fr; gap: 0; font-size: 13.5px; background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; margin-top: 14px; max-width: 1100px; }
+.facts > div { padding: 8px 12px; border-bottom: 1px solid var(--color-border); }
+.facts > div:nth-last-child(-n+2) { border-bottom: 0; }
+.facts > .k { background: var(--color-surface-muted); color: var(--color-text-muted); font-weight: 600; font-size: 12.5px; }
+.rating { border-collapse: collapse; font-size: 13.5px; margin-top: 14px; background: var(--color-surface); color: var(--color-text); border-radius: 8px; overflow: hidden; }
+.rating th, .rating td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.rating th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.rating td.good { color: var(--color-success-fg); font-weight: 600; }
+.rating td.mid { color: var(--color-warning-fg); font-weight: 600; }
+.rating td.bad { color: var(--color-danger-fg); font-weight: 600; }
+.recbox { margin-top: 18px; padding: 14px 18px; border-radius: 8px; background: var(--color-accent-bg); color: var(--color-text);
+  border: 1px solid var(--color-accent-border); max-width: 1060px; font-size: 14px; }
+.recbox h3 { margin: 0 0 6px; font-size: 16px; color: var(--color-accent-fg); }
+.recbox ul { margin: 6px 0 0; padding-left: 18px; }
+.recbox li { margin: 3px 0; }
+.decide { margin-top: 14px; font-size: 15px; }
+.decide ol { padding-left: 24px; }
+.decide li { margin: 14px 0; max-width: 1060px; }
+.decide .opt { display: block; color: var(--sk-muted); font-size: 14px; margin-left: 2px; }
+.decide .opt b { color: var(--sk-text); }
+.today-box { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 16px; max-width: 1060px; font-size: 14px; }
+.today-box ul { margin: 6px 0 0; padding-left: 18px; }
+.today-box li { margin: 3px 0; }
+.arrow { font-size: 22px; color: var(--sk-muted); align-self: center; }
+
+/* ---------------- app basics ---------------- */
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1px var(--color-dot-ring); }
+.d-halle { background: var(--p-halle); } .d-pumpe { background: var(--p-pumpe); } .d-klaer { background: var(--p-klaer); }
+.over { display: inline-flex; align-items: center; gap: 3px; background: var(--color-danger-solid); color: var(--color-danger-contrast);
+  font-size: 11px; font-weight: 500; padding: 2px 4px; border-radius: 4px; line-height: 1.2; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px;
+  border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 500 12px var(--font-sans); color: var(--color-text); white-space: nowrap; }
+.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); font-weight: 600; }
+.btn.quiet { border-color: transparent; background: none; color: var(--color-accent-fg); padding: 0 4px; }
+.link { color: var(--color-accent-fg); font-weight: 500; white-space: nowrap; }
+.dlink { color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; }
+.field { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; min-width: 60px; border: 1px solid var(--color-border-strong);
+  border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-variant-numeric: tabular-nums; }
+.field.focus { box-shadow: 0 0 0 2px var(--color-focus); border-color: var(--color-focus); }
+.field.wide { min-width: 140px; }
+.mark { display: inline-flex; align-items: center; gap: 2px; height: 14px; padding: 0 3px; border: 1px solid var(--color-border-strong); border-radius: 3px;
+  color: var(--color-text-muted); font-size: 9px; font-weight: 600; letter-spacing: .04em; line-height: 1; vertical-align: 1px; white-space: nowrap; }
+.mark svg { display: block; }
+.toast { display: inline-flex; align-items: center; gap: 12px; background: var(--color-surface-raised); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); padding: 8px 10px 8px 12px; font-size: 13px; }
+.toast .act { color: var(--color-accent-fg); font-weight: 600; }
+.tt { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px; box-shadow: var(--shadow-popover);
+  padding: 8px 10px; font-size: 12px; color: var(--color-text); max-width: 360px; }
+.tt .row { display: flex; gap: 14px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.tt .k { color: var(--color-text-muted); }
+.tt .sep { border-top: 1px solid var(--color-border); margin: 5px 0; }
+.dlg { background: var(--color-surface-raised); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); }
+.dlg .t { font-weight: 600; font-size: 15px; padding: 14px 16px 4px; }
+.dlg .m { padding: 0 16px 12px; color: var(--color-text-muted); }
+.dlg .b { padding: 0 16px 12px; }
+.dlg .f { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--color-border); }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); }
+.card .ch { padding: 10px 14px; border-bottom: 1px solid var(--color-border); display: flex; align-items: baseline; gap: 10px; }
+.card .ch b { font-size: 14px; }
+.card .cb { padding: 10px 14px; }
+
+/* ---------------- collapsed week line (like WeekLine.module.css) ---------------- */
+.wl { display: grid; grid-template-columns: 16px 4.8em 8.2em minmax(48px, 1fr) 5.4em 4.4em 3.8em; column-gap: 12px;
+  align-items: center; padding: 0 6px 0 4px; min-height: 44px; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 8px; color: var(--color-text); }
+.wl + .wl, .wl + .wk, .wk + .wl, .wk + .wk, .wl + .mcard, .wk + .mcard { margin-top: 8px; }
+.wl .chev { color: var(--color-text-muted); font-size: 12px; }
+.wl .kw { font-weight: 600; white-space: nowrap; }
+.wl .rg { color: var(--color-text-muted); font-size: 12px; white-space: nowrap; }
+.wl .bararea { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb { flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.sb i { display: block; height: 100%; }
+.wl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wl .n.ot, .wl .n.sh { font-size: 12px; }
+.wl .n.sh { color: var(--color-text-muted); }
+.wl .n small { color: var(--color-text-muted); font-size: 11px; }
+.wl .hint { flex: none; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
+.chg { background: var(--sk-new); }
+
+/* ---------------- expanded week card (simplified WeekGrid) ---------------- */
+.wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
+.wk-h { display: flex; align-items: center; gap: 12px; padding: 0 10px; min-height: 40px; border-bottom: 1px solid var(--color-border); }
+.wk-h .kw { font-weight: 600; }
+.wk-h .rg { color: var(--color-text-muted); font-size: 12px; }
+.wk-h .menu { margin-left: auto; color: var(--color-text-muted); letter-spacing: 1px; }
+.wg { display: grid; }
+.wg > div { min-width: 0; border-left: 1px solid var(--color-border); position: relative; }
+.wg > .lab { border-left: 0; }
+.wg > .ww { border-left: 1px solid var(--color-border); }
+.wg > .tot { border-left: 1px solid var(--color-border-strong); }
+.hd { background: var(--color-surface-readonly); padding: 6px 8px; display: grid; grid-template-rows: 17px 21px 15px 16px; align-items: baseline;
+  text-align: right; border-bottom: 1px solid var(--color-border); }
+.hd.lab { color: var(--color-text-muted); font-size: 12px; padding-right: 10px; }
+.hd .l1 { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-end; gap: 4px; align-items: center; }
+.hd .l2 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.hd .l3 { font-size: 11px; }
+.hd .l4 { display: flex; align-items: center; gap: 4px; justify-content: flex-end; font-size: 11px; color: var(--color-text-muted); }
+.hd .l4 .mb { flex: 1; min-width: 14px; max-width: 60px; }
+.hd .wh { font-size: 11px; color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; line-height: 1.15; white-space: normal; }
+.hd .wh small { display: block; font-size: 10.5px; text-decoration: none; color: var(--color-text-subtle); }
+.mb { height: 5px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.mb i { display: block; height: 100%; }
+.pr { min-height: 30px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums; }
+.pr.lab { justify-content: flex-start; gap: 6px; padding-left: 12px; white-space: nowrap; overflow: hidden; }
+.pr.lab .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pr.lab .rcv { margin-left: auto; font-size: 11px; color: var(--color-text-subtle); padding-left: 6px; }
+.pr.ro { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.pr.rest { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.pr.rest.lab { font-style: italic; }
+.pr.cover { background: var(--color-surface-readonly); color: var(--color-text-muted); font-size: 12px; }
+.pr.cover.lab { font-style: normal; }
+.pr.in { background: var(--color-surface); }
+.pr.in.focus { box-shadow: inset 0 0 0 2px var(--color-focus); border-radius: 3px; }
+.pr .fromm { font-size: 10px; color: var(--color-text-subtle); margin-right: 5px; }
+.c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
+.addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
+.hi { background: var(--sk-new) !important; }
+
+/* ---------------- month card (new) ---------------- */
+.mcard { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
+.mcard .mh { display: flex; align-items: baseline; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+.mcard .mh b { font-size: 14px; }
+.mcard .mh .rg { color: var(--color-text-muted); font-size: 12px; }
+.mcard .mh .say { color: var(--color-text-subtle); font-size: 12px; margin-left: auto; }
+.mcard .foot { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; display: flex; gap: 14px; align-items: center; }
+
+/* ---------------- month panel ---------------- */
+.mp { width: 288px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 14px; color: var(--color-text); flex: none; }
+.mp h4 { margin: 0 0 2px; font-size: 14px; }
+.mp .sub { font-size: 11.5px; color: var(--color-text-muted); margin-bottom: 8px; }
+.mp .fl { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; min-height: 21px; gap: 8px; }
+.mp .fl .k { color: var(--color-text-muted); }
+.mp .fl.link .k { text-decoration: underline dotted; text-underline-offset: 2px; }
+.mp .hr { border-top: 1px solid var(--color-border); margin: 7px 0; }
+.mp .pj { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; min-height: 22px; font-variant-numeric: tabular-nums; }
+.mp .pj .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp .pj .bar { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: var(--color-project-track); margin-top: -3px; margin-bottom: 3px; }
+.mp .pj .bar i { display: block; height: 100%; border-radius: 2px; }
+
+/* ---------------- booking table ---------------- */
+.bt { border-collapse: collapse; font-size: 12.5px; background: var(--color-surface); color: var(--color-text); }
+.bt th, .bt td { padding: 6px 10px; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bt th { background: var(--color-surface-muted); color: var(--color-text-muted); font-size: 11.5px; font-weight: 600; }
+.bt td.r, .bt th.r { text-align: right; }
+.bt tr.sum td { font-weight: 600; background: var(--color-surface-readonly); }
+.bt .namecell { color: var(--color-text-muted); }
+.note { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; font-size: 12.5px; color: var(--color-text-muted);
+  background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: 6px; max-width: 760px; }
+.note.info { background: var(--color-info-bg); color: var(--color-info-fg); border-color: var(--color-info-border); }
+.note.warn { background: var(--color-warning-bg); color: var(--color-warning-fg); border-color: var(--color-warning-border); }
+.note.ok { background: var(--color-success-bg); color: var(--color-success-fg); border-color: var(--color-success-border); }
+
+/* ---------------- day panel ---------------- */
+.dp { width: 380px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); flex: none; }
+.dp .dh { padding: 12px 14px 8px; border-bottom: 1px solid var(--color-border); }
+.dp .dh b { font-size: 15px; }
+.dp .dh .s { font-size: 12px; color: var(--color-text-muted); }
+.dp .sec2 { padding: 10px 14px; border-bottom: 1px solid var(--color-border); }
+.dp .sec2:last-child { border-bottom: 0; }
+.dp .st { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 6px; text-transform: none; }
+.iv { display: grid; grid-template-columns: 64px 12px 64px 1fr; gap: 6px; align-items: center; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.iv .field { min-width: 0; width: 64px; height: 24px; }
+.iv .kind { font-size: 12px; color: var(--color-text-muted); }
+.res { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.res > div { padding: 2px 0; }
+.res .r { text-align: right; }
+.res .sum { border-top: 1px solid var(--color-border-strong); font-weight: 600; padding-top: 4px; margin-top: 2px; }
+.res .rem { grid-column: 1 / 3; text-align: right; color: var(--color-text-subtle); font-size: 11.5px; margin-top: -3px; }
+.res .strike { text-decoration: line-through; color: var(--color-text-subtle); }
+.res .credit { color: var(--color-accent-fg); }
+.rn { font-size: 12px; padding: 5px 8px; border-radius: 5px; margin-top: 6px; display: flex; gap: 8px; align-items: baseline; }
+.rn.info { background: var(--color-info-bg); color: var(--color-info-fg); }
+.rn.quiet { color: var(--color-text-muted); padding-left: 0; }
+.rn.done { background: var(--color-accent-bg); color: var(--color-accent-fg); }
+.rn .act { margin-left: auto; font-weight: 600; white-space: nowrap; color: var(--color-accent-fg); text-decoration: underline; text-underline-offset: 2px; }
+.rn.info .act { color: var(--color-info-fg); }
+.taken { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-variant-numeric: tabular-nums; }
+.taken .why2 { grid-column: 1 / 3; font-size: 11.5px; color: var(--color-text-muted); margin: -1px 0 2px; }
+
+/* ---------------- day head mini (Timesheet) ---------------- */
+.dayheads { display: flex; gap: 0; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; width: max-content; }
+.dayhead { width: 118px; padding: 6px 8px; background: var(--color-surface-readonly); border-left: 1px solid var(--color-border);
+  display: grid; grid-template-rows: 17px 21px 15px; text-align: right; color: var(--color-text); }
+.dayhead:first-child { border-left: 0; }
+.dayhead .l1 { font-size: 11px; color: var(--color-text-muted); display: flex; justify-content: flex-end; gap: 4px; align-items: center; white-space: nowrap; }
+.dayhead .l2 { font-size: 14px; font-weight: 600; }
+.dayhead .l3 { font-size: 11px; }
+
+/* ---------------- projects list ---------------- */
+.pl { width: 100%; max-width: 980px; border-collapse: collapse; background: var(--color-surface); color: var(--color-text); font-size: 13px;
+  border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+.pl th, .pl td { padding: 7px 12px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.pl th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.pl td.r, .pl th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.pl .grp td { background: var(--color-surface-readonly); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.pl .code { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl .was { display: block; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
+.pl .chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; height: 16px; padding: 0 5px; border-radius: 8px;
+  background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: 10.5px; vertical-align: 1px; }
+.hist { display: grid; grid-template-columns: 130px 120px 1fr 24px; gap: 6px 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.hist .h { font-size: 11.5px; color: var(--color-text-muted); font-weight: 600; }
+.hist .x { color: var(--color-text-subtle); text-align: center; }
+.tl { display: flex; height: 22px; border-radius: 4px; overflow: hidden; font-size: 11px; font-weight: 600; margin: 4px 0 2px; }
+.tl > div { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+.tl .old { background: var(--color-holiday-bg); color: var(--color-text-muted); }
+.tl .newer { background: var(--color-accent-bg); color: var(--color-accent-fg); }
+.tlax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--color-text-subtle); font-variant-numeric: tabular-nums; }
+.lbl { font-size: 12px; color: var(--color-text-muted); margin-bottom: 3px; font-weight: 600; }
+.hint { font-size: 11.5px; color: var(--color-text-subtle); }
+
+</style>
+<script>
+/* Round Y sketches: light / dark switch (remembered between the pages if the browser allows). */
+(function () {
+  var KEY = 'roundY.theme'
+  var saved = null
+  try { saved = localStorage.getItem(KEY) } catch (e) { /* storage blocked: start light */ }
+  var params = new URLSearchParams(location.search)
+  var start = params.get('theme') || saved || 'light'
+  function set(t) {
+    document.documentElement.dataset.theme = t
+    document.querySelectorAll('.toggle button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t) })
+    try { localStorage.setItem(KEY, t) } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var bar = document.createElement('div')
+    bar.className = 'toggle'
+    bar.setAttribute('role', 'group')
+    bar.setAttribute('aria-label', 'Thema')
+    bar.innerHTML = '<button data-t="light">Hell</button><button data-t="dark">Dunkel</button>'
+    document.body.prepend(bar)
+    bar.addEventListener('click', function (e) { var t = e.target.dataset && e.target.dataset.t; if (t) set(t) })
+    set(start)
+  })
+  document.documentElement.dataset.theme = start
+})()
+
+</script>
+<style>
+/* page-only bits */
+.mg { display: grid; }
+.mg > div { min-width: 0; border-left: 1px solid var(--color-border); }
+.mg > .lab { border-left: 0; }
+.mg > .mon { border-left: 1px solid var(--color-border-strong); }
+.mg .hd { grid-template-rows: 17px 21px 16px; }
+.preview { margin-top: 8px; font-size: 12.5px; color: var(--color-text-muted); }
+.preview b { color: var(--color-text); font-weight: 600; }
+.popover { width: 300px; padding: 12px 14px; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 8px;
+  box-shadow: var(--shadow-popover); color: var(--color-text); font-size: 13px; }
+.popover .row { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+.popover .row .k { color: var(--color-text-muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="crumb"><a href="index.html">← Runde Y · Übersicht</a></p>
+  <h1>1 · Stunden für den ganzen Monat eintragen</h1>
+  <p class="intro">Du kannst Projektstunden heute pro Tag oder für die ganze Woche eintragen. Hier geht es um die dritte Stufe:
+    <b>„Dieses Projekt hatte im Oktober 24 h – an welchen Tagen und in welcher Woche, weiß ich nicht.“</b>
+    Drei Vorschläge, jeweils mit demselben erfundenen Beispiel. Die Empfehlung ist gestrichelt umrandet. Ganz unten: <b>Was du entscheiden musst</b>.
+    Oben rechts schaltest du zwischen Hell und Dunkel um.</p>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>So ist es heute</h2>
+    <div class="today-box">
+      <ul>
+        <li>Die Stundenerfassung zeigt einen Kalendermonat. Jede Woche ist eine eigene Karte. In einer Karte trägst du Stunden <b>pro Tag</b> ein oder in der Spalte
+          <b>„Ganze Woche“</b> – das sind Stunden für die Woche, ohne bestimmten Tag.</li>
+        <li>„Ganze Woche“ wird nie auf die Tage geschrieben. Für den <b>Rest</b> („Rest, bleibt auf Kostenstelle“) decken diese Stunden aber den offenen Rest der Tage ab.</li>
+        <li>Eine Woche, die über den Monatswechsel geht, ist zweigeteilt: KW 40 = 28. – 30. Sep (zählt im September) und 1. – 2. Okt (zählt im Oktober).</li>
+        <li>„Für SAP kopieren“ fasst pro Projekt alles zusammen, was im gebuchten Zeitraum liegt. Stunden aus „Ganze Woche“ zählen dabei am ersten Tag ihres Wochenteils.</li>
+        <li>Schon heute verteilt der <b>SAP-Buchungen-Import</b> eine Monatsdatei auf die Wochen (in „Ganze Woche“, nach der Arbeitszeit jeder Woche).</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <h3>Das Beispiel (erfunden)</h3>
+      <p class="cap">Oktober 2026, 177 h gearbeitet. Ausführung Halle 3 hast du pro Tag eingetragen, Angebot Kläranlage Süd an zwei Tagen.
+        Offen sind <b>32 h Rest</b>, verteilt über die Wochen. Jetzt willst du <b>24 h für Angebot Pumpenstation (AG100123)</b> eintragen – nur für den Monat.</p>
+      <div class="stage">
+        <div class="cols">
+          <div style="flex:1;min-width:640px" id="today-weeks"></div>
+          <div id="today-panel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Die drei Vorschläge</h2>
+    <p class="cap">Der eigentliche Unterschied ist eine Frage: <b>Bleiben die 24 h „Monatsstunden“</b> (A) – <b>oder werden sie sofort auf die Wochen verteilt</b>
+      und sind danach ganz normale „Ganze Woche“-Stunden (B und C)? B und C unterscheiden sich nur darin, <b>wo</b> du tippst.</p>
+
+    <!-- ---------------- A ---------------- -->
+    <div class="sec">
+      <div class="stage">
+        <p class="vlabel">A – Monatskarte mit eigenen Monatsstunden <span>· deine Idee, ganz wörtlich</span></p>
+        <p class="vcap">Unter der letzten Woche steht eine Karte <b>„Ganzer Monat“</b>. Sie hat eine Eingabespalte, so wie „Ganze Woche“ in jeder Woche.
+          Die 24 h bleiben <b>dort</b> – sie gehören keiner Woche und keinem Tag. Für den Rest decken sie den offenen Rest der Wochen ab,
+          genauso wie „Ganze Woche“ den Rest der Tage abdeckt.</p>
+        <div class="cols">
+          <div style="flex:1;min-width:640px">
+            <div id="a-weeks"></div>
+            <div id="a-card" style="margin-top:8px"></div>
+          </div>
+          <div id="a-panel"></div>
+        </div>
+        <p class="small-cap" style="margin-top:18px">Eine Woche aufgeklappt (KW 43) – was zeigt sie von den Monatsstunden?</p>
+        <div id="a-week43"></div>
+        <ul class="why">
+          <li><b>Wochen:</b> Balken und Anteil bleiben, wie sie sind (KW 43: 75 %) – die Monatsstunden stecken in keiner Woche. Nur der Rest der Woche wird kleiner:
+            eine neue graue Zeile „Über Ganzer Monat abgedeckt“ sagt, wie viel.</li>
+          <li><b>Schwachstelle:</b> Die Tage zeigen weiter ihren Rest (Fr 6,75). Welcher Tag „abgedeckt“ ist, weiß niemand – also stimmt die Summe der Tage nicht mehr
+            mit dem Rest der Woche überein. Und die Woche sagt 75 %, der Monat 95 %.</li>
+          <li><b>Monatsbereich rechts:</b> zählt die 24 h mit (Auf Projekten 169 h, Rest 8 h, 95 %).</li>
+          <li><b>Geteilte Wochen:</b> kein Problem – der Monat ist der Kalendermonat. Die Septembertage von KW 40 gehören zur Septemberkarte.</li>
+          <li><b>SAP:</b> Oktober buchen enthält die 24 h. <b>Eine Woche</b> buchen enthält sie nicht; ein Hinweis sagt „24 h Ganzer Monat werden mit Oktober gebucht“.</li>
+          <li><b>Neu zu bauen:</b> eine dritte Stufe überall – Speicher, Rest-Abdeckung über zwei Stufen, „gebucht“-Zustand des Monats, SAP-Import (Ersetzen), Auswertung.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ---------------- B ---------------- -->
+    <div class="sec">
+      <div class="rec">
+        <div class="stage">
+          <p class="vlabel">B – Monatskarte, die auf die Wochen verteilt <span>· Empfehlung</span></p>
+          <p class="vcap">Dieselbe Karte unter den Wochen – aber sie ist eine <b>Monatsübersicht</b>: pro Projekt siehst du, was in jeder Woche steht, und rechts die
+            <b>Monatssumme</b>. Nur die Monatssumme ist weiß, also zum Tippen. Tippst du dort 24, <b>verteilt die Karte die 24 h sofort in die Spalte „Ganze Woche“
+            der Wochen</b> – dorthin, wo noch Rest offen ist. Danach sind es ganz normale Wochenstunden: Rest, Prozente, SAP und geteilte Wochen funktionieren wie heute.</p>
+
+          <p class="small-cap">① Projekt hinzufügen, in „Monat“ 24 tippen – noch vor Enter zeigt die Karte, wohin die Stunden gehen</p>
+          <div id="b-card-typing"></div>
+          <div class="preview" id="b-preview"></div>
+
+          <p class="small-cap" style="margin-top:20px">② Nach Enter: die Wochen haben die Stunden in „Ganze Woche“ (rosa hinterlegt = hat sich geändert)</p>
+          <div class="cols">
+            <div style="flex:1;min-width:640px">
+              <div id="b-weeks"></div>
+              <div id="b-card" style="margin-top:8px"></div>
+              <div style="margin-top:12px"><span class="toast">24 h Angebot Pumpenstation auf 5 Wochen verteilt (Ganze Woche) <span class="act">Rückgängig</span></span></div>
+            </div>
+            <div id="b-panel"></div>
+          </div>
+
+          <p class="small-cap" style="margin-top:20px">③ Eine Woche aufgeklappt (KW 43): die 7,57 h stehen in „Ganze Woche“ – der Rest der Tage wird wie heute abgedeckt</p>
+          <div id="b-week43"></div>
+
+          <p class="small-cap" style="margin-top:20px">④ Die geteilte Woche am Monatsanfang (KW 40): nur der Oktoberteil bekommt etwas</p>
+          <div id="b-week40"></div>
+
+          <ul class="why">
+            <li><b>Wie wird verteilt?</b> Nach dem <b>offenen Rest</b> jeder Woche: KW 43 hat am meisten Rest (10,1 h), bekommt also am meisten (7,57 h).
+              Jede Woche behält ein Viertel ihres Rests – keine Woche wird „zu viel“. Keine Hundertstel gehen verloren: die Summe ist genau 24.</li>
+            <li><b>Mehr als der Rest?</b> Tippst du 40 h bei 32 h Rest, füllt die Karte zuerst jeden Rest und verteilt die 8 h darüber nach der Arbeitszeit.
+              Die Vorschau sagt es vorher: „8 h mehr als der Rest des Monats – die Wochen zeigen dann ‚zu viel‘“.</li>
+            <li><b>Später ändern:</b> Monatssumme 24 → 20 nimmt die 4 h <b>nur aus „Ganze Woche“</b> wieder weg, im gleichen Verhältnis
+              (KW 40 3,30 → 2,75 · KW 41 5,40 → 4,50 · …). Stunden an einzelnen Tagen werden nie angefasst. Reicht „Ganze Woche“ nicht, sagt die Karte es:
+              „Nur 6 h stehen in Ganze Woche – die übrigen 4 h stehen an Tagen. Ändere sie dort.“</li>
+            <li><b>Schon gebuchte Wochen</b> bekommen nichts: Die Karte verteilt nur auf Wochen, die noch nicht in SAP gebucht sind, und sagt es
+              („KW 40 ist schon gebucht – verteilt auf KW 41 – 44“).</li>
+            <li><b>Geteilte Wochen:</b> Die Karte ist der Kalendermonat. KW 40 bekommt nur für 1. – 2. Okt etwas. Die Septembertage gehören zur Septemberkarte.</li>
+            <li><b>Rest und Prozente:</b> Alles stimmt überall – Woche (94 %), Monat (95 %), Tage. Die Tagesprozente zählen „Ganze Woche“ wie heute nicht mit.</li>
+            <li><b>SAP:</b> Oktober buchen: Pumpenstation 24 h. Eine Woche buchen (KW 43): Pumpenstation 7,57 h – so wie jede „Ganze Woche“-Stunde.</li>
+            <li><b>Neu zu bauen:</b> nur die Karte und die Verteilung. Die Verteilung gibt es schon (SAP-Import). Nichts Neues im Speicher.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------------- C ---------------- -->
+    <div class="sec">
+      <div class="stage">
+        <p class="vlabel">C – Nur ein Eintrag im Monatsbereich <span>· keine neue Karte</span></p>
+        <p class="vcap">Wie B, aber ohne Karte: Im Monatsbereich rechts („Oktober nach Projekten“) steht unter der Projektliste ein leiser Link
+          <b>„+ Stunden für den ganzen Monat“</b>. Er öffnet ein kleines Fenster: Projekt, Stunden, Vorschau, „Verteilen“. Das Ergebnis ist dasselbe wie bei B.
+          Ändern: Klick auf ein Projekt im Monatsbereich öffnet dasselbe Fenster mit seiner Monatssumme.</p>
+        <div class="cols">
+          <div id="c-panel"></div>
+          <div class="popover">
+            <div style="font-weight:600;margin-bottom:10px">Stunden für den ganzen Monat · Oktober</div>
+            <div class="row"><span class="k">Projekt</span><span class="field wide"><span class="dot d-pumpe" style="margin-right:6px"></span>Angebot Pumpenstation ▾</span></div>
+            <div class="row"><span class="k">Stunden</span><span class="field focus">24</span></div>
+            <div class="preview" style="margin:0 0 10px">Verteilt nach dem offenen Rest der Wochen:<br><b>KW 40</b> 3,30 · <b>KW 41</b> 5,40 · <b>KW 42</b> 2,89 · <b>KW 43</b> 7,57 · <b>KW 44</b> 4,84<br>Danach bleiben 8 h Rest.</div>
+            <div style="display:flex;justify-content:flex-end;gap:8px"><span class="btn">Abbrechen</span><span class="btn primary">Verteilen</span></div>
+          </div>
+        </div>
+        <ul class="why">
+          <li><b>Vorteil:</b> nichts Neues auf dem Bildschirm, die Wochenliste bleibt genau wie heute.</li>
+          <li><b>Nachteil:</b> versteckter. Du siehst nicht auf einen Blick, wie sich ein Projekt über die Wochen verteilt; der Monatsbereich ist schmal
+            und rutscht bei offenem Tagesbereich unter die Wochen.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>„Für SAP kopieren“ – was kommt heraus?</h2>
+    <p class="cap">Beim <b>Monat</b> ist es bei allen drei Vorschlägen dasselbe. Unterschied nur, wenn du eine <b>einzelne Woche</b> buchst.</p>
+    <div class="stage">
+      <div class="cols">
+        <div>
+          <p class="small-cap">SAP-Buchung · Oktober 2026 (A, B und C gleich)</p>
+          <table class="bt">
+            <tr><th>Name</th><th>Sendestelle</th><th>SL-ST-Art</th><th>Empfänger-PSP-Element</th><th class="r">Menge gesamt</th><th>ME</th><th>Text</th></tr>
+            <tr><td class="namecell">Ausführung Halle 3</td><td>K1000</td><td>ING</td><td>AF200456</td><td class="r">138,5</td><td>h</td><td>Muster: Oktober 2026</td></tr>
+            <tr class="hi"><td class="namecell">Angebot Pumpenstation</td><td>K1000</td><td>ING</td><td>AG100123</td><td class="r">24</td><td>h</td><td>Muster: Oktober 2026</td></tr>
+            <tr><td class="namecell">Angebot Kläranlage Süd</td><td>K1000</td><td>ING</td><td>AG100789</td><td class="r">6,5</td><td>h</td><td>Muster: Oktober 2026</td></tr>
+            <tr class="sum"><td colspan="4">Summe</td><td class="r">169</td><td colspan="2"></td></tr>
+          </table>
+        </div>
+        <div>
+          <p class="small-cap">SAP-Buchung · KW 43 – bei B und C</p>
+          <table class="bt">
+            <tr><th>Name</th><th>Empfänger-PSP-Element</th><th class="r">Menge gesamt</th></tr>
+            <tr><td class="namecell">Ausführung Halle 3</td><td>AF200456</td><td class="r">28</td></tr>
+            <tr class="hi"><td class="namecell">Angebot Pumpenstation</td><td>AG100123</td><td class="r">7,57</td></tr>
+            <tr><td class="namecell">Angebot Kläranlage Süd</td><td>AG100789</td><td class="r">2,5</td></tr>
+            <tr class="sum"><td>Summe</td><td></td><td class="r">38,07</td></tr>
+          </table>
+          <p class="small-cap" style="margin-top:14px">SAP-Buchung · KW 43 – bei A</p>
+          <table class="bt">
+            <tr><th>Name</th><th>Empfänger-PSP-Element</th><th class="r">Menge gesamt</th></tr>
+            <tr><td class="namecell">Ausführung Halle 3</td><td>AF200456</td><td class="r">28</td></tr>
+            <tr><td class="namecell">Angebot Kläranlage Süd</td><td>AG100789</td><td class="r">2,5</td></tr>
+            <tr class="sum"><td>Summe</td><td></td><td class="r">30,5</td></tr>
+          </table>
+          <div class="note" style="margin-top:8px;max-width:420px">24 h „Ganzer Monat“ (Angebot Pumpenstation) sind nicht in dieser Woche – sie werden mit Oktober 2026 gebucht.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Vergleich</h2>
+    <table class="rating">
+      <tr><th></th><th>A Monatsstunden</th><th>B Karte verteilt</th><th>C Eintrag im Monatsbereich</th></tr>
+      <tr><td><b>Was die Wochen zeigen</b></td><td class="mid">unverändert + Zeile „Über Ganzer Monat abgedeckt“</td><td class="good">die Stunden in „Ganze Woche“</td><td class="good">wie B</td></tr>
+      <tr><td><b>Rest und Prozente</b></td><td class="mid">Woche 75 %, Monat 95 % – Tagesrest passt nicht zum Wochenrest</td><td class="good">stimmt überall</td><td class="good">wie B</td></tr>
+      <tr><td><b>SAP Monat</b></td><td class="good">24 h</td><td class="good">24 h</td><td class="good">24 h</td></tr>
+      <tr><td><b>SAP Woche</b></td><td class="mid">nicht dabei (Hinweis)</td><td class="good">7,57 h – wie jede Wochenstunde</td><td class="good">wie B</td></tr>
+      <tr><td><b>Geteilte Wochen</b></td><td class="good">kein Thema</td><td class="good">nur der Teil im Monat</td><td class="good">wie B</td></tr>
+      <tr><td><b>„Weiß nicht, welche Woche“ bleibt wahr</b></td><td class="good">ja</td><td class="mid">nein – die Wochen sind geschätzt (wie beim SAP-Import)</td><td class="mid">wie B</td></tr>
+      <tr><td><b>Monatsüberblick pro Projekt</b></td><td class="good">ja</td><td class="good">ja, Woche für Woche</td><td class="bad">nein</td></tr>
+      <tr><td><b>Neu zu lernen / zu bauen</b></td><td class="bad">eine dritte Stufe überall</td><td class="good">eine Karte, die Verteilung gibt es schon</td><td class="good">ein kleines Fenster</td></tr>
+    </table>
+
+    <div class="recbox">
+      <h3>Empfehlung: B – Monatskarte, die auf die Wochen verteilt</h3>
+      Sie sieht aus wie deine Idee (Karte unter den Wochen), bringt aber <b>keine neue Art von Stunden</b>: nach dem Tippen sind es „Ganze Woche“-Stunden. Darum
+      stimmen Rest, Prozente, SAP-Buchung, „gebucht“-Zustand und geteilte Wochen sofort und überall, und du musst nichts Neues verstehen.
+      Monatsdateien aus SAP werden heute schon genauso auf die Wochen verteilt. Als Bonus zeigt die Karte den Monat pro Projekt Woche für Woche.
+      Einziger Preis: die Aufteilung auf die Wochen ist eine Schätzung – für SAP ist das egal, denn du buchst den Monat.
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Was du entscheiden musst</h2>
+    <div class="decide"><ol>
+      <li><b>Welcher Vorschlag?</b>
+        <span class="opt"><b>1a</b> A – Monatsstunden bleiben eigene Stunden</span>
+        <span class="opt"><b>1b</b> B – Monatskarte, die auf die Wochen verteilt <i>(Empfehlung)</i></span>
+        <span class="opt"><b>1c</b> C – nur ein Eintrag im Monatsbereich, verteilt wie B</span></li>
+      <li><b>Wonach verteilen (bei B und C)?</b>
+        <span class="opt"><b>2a</b> nach dem offenen Rest jeder Woche – füllt, wo noch Platz ist <i>(Empfehlung)</i></span>
+        <span class="opt"><b>2b</b> nach der Arbeitszeit jeder Woche – wie der SAP-Import; Wochen ohne Rest können dann „zu viel“ zeigen</span></li>
+      <li><b>Schon in SAP gebuchte Wochen (bei B und C)?</b>
+        <span class="opt"><b>3a</b> bekommen nichts, die Karte sagt es <i>(Empfehlung)</i></span>
+        <span class="opt"><b>3b</b> bekommen ihren Teil und zeigen dann „Nach dem Buchen geändert“</span></li>
+      <li><b>Wann ist die Monatskarte zu sehen (bei A und B)?</b>
+        <span class="opt"><b>4a</b> immer, zugeklappt als eine Zeile wie eine Woche („Ganzer Monat · 3 Projekte · 169 h“); Klick klappt auf <i>(Empfehlung)</i></span>
+        <span class="opt"><b>4b</b> immer aufgeklappt</span>
+        <span class="opt"><b>4c</b> nur über einen Knopf „Monat eintragen“ im Monatskopf</span></li>
+    </ol></div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id)
+const de = (n, keep) => {
+  if (n === null || n === undefined || n === '') return ''
+  let s = (Math.round(n * 100) / 100).toFixed(2)
+  if (!keep) s = s.replace(/\.?0+$/, '')
+  return s.replace('.', ',')
+}
+const pct = (a, b) => Math.round((a / b) * 100) + ' %'
+const W = [
+  { kw: 'KW 40', rg: '1. – 2. Okt', w: 16.40, ot: '+0,4', halle: 12, klaer: 0, pumpe: 3.30 },
+  { kw: 'KW 41', rg: '5. – 9. Okt', w: 41.20, ot: '+2,7', halle: 30, klaer: 4, pumpe: 5.40 },
+  { kw: 'KW 42', rg: '12. – 16. Okt', w: 39.85, ot: '+1,35', halle: 36, klaer: 0, pumpe: 2.89 },
+  { kw: 'KW 43', rg: '19. – 23. Okt', w: 40.60, ot: '+2,1', halle: 28, klaer: 2.5, pumpe: 7.57 },
+  { kw: 'KW 44', rg: '26. – 30. Okt', w: 38.95, ot: '+0,45', halle: 32.5, klaer: 0, pumpe: 4.84 }
+]
+const own = (x) => x.halle + x.klaer
+const restOf = (x) => x.w - own(x)
+
+function line(x, withPumpe, opts = {}) {
+  const p = withPumpe ? x.pumpe : 0
+  const seg = (h, cls) => h > 0 ? `<i style="width:${(h / x.w) * 100}%;background:var(--p-${cls})"></i>` : ''
+  return `<div class="wl ${opts.hi ? 'chg' : ''}">
+    <span class="chev">›</span><span class="kw">${x.kw}</span><span class="rg">${x.rg}</span>
+    <span class="bararea"><span class="sb">${seg(x.halle, 'halle')}${seg(x.klaer, 'klaer')}${seg(p, 'pumpe')}</span>${opts.hint ? `<span class="hint">${opts.hint}</span>` : ''}</span>
+    <span class="n">${de(x.w)} <small>h</small></span><span class="n ot pos">${x.ot}</span><span class="n sh">${pct(own(x) + p, x.w)}</span>
+  </div>`
+}
+const lines = (withPumpe, hi, hintA) => W.map((x) => line(x, withPumpe, { hi, hint: hintA ? hintA(x) : '' })).join('')
+
+function panel(withPumpe, opts = {}) {
+  const halle = 138.5, klaer = 6.5, pumpe = withPumpe ? 24 : 0
+  const on = halle + klaer + pumpe, max = Math.max(halle, pumpe, klaer)
+  const pj = (cls, name, h, hi) => h ? `<div class="pj ${hi ? 'hi' : ''}"><span class="dot d-${cls}"></span><span class="nm">${name}</span><span>${de(h)}</span><span class="bar"><i style="width:${(h / max) * 100}%;background:var(--p-${cls})"></i></span></div>` : ''
+  return `<div class="mp">
+    <h4>Oktober nach Projekten</h4><div class="sub">1. – 31. Okt: der Zeitraum, den du in SAP buchst</div>
+    <div class="fl"><span class="k">Soll</span><span>170</span></div>
+    <div class="fl"><span class="k">Gearbeitet</span><span>177</span></div>
+    <div class="fl"><span class="k">Überstunden</span><span class="pos">+7</span></div>
+    <div class="hr"></div>
+    ${pj('halle', 'Ausführung Halle 3', halle)}${pj('pumpe', 'Angebot Pumpenstation', pumpe, opts.hiPumpe)}${pj('klaer', 'Angebot Kläranlage Süd', klaer)}
+    ${opts.extra || ''}
+    <div class="hr"></div>
+    <div class="fl"><span class="k">Auf Projekten</span><b>${de(on)}</b></div>
+    <div class="fl"><span class="k">Rest, Kostenstelle</span><span>${de(177 - on)}</span></div>
+    <div class="fl"><span class="k">Anteil auf Projekten</span><span>${pct(on, 177)}</span></div>
+    <div style="margin-top:10px"><span class="btn primary">Oktober buchen</span></div>
+  </div>`
+}
+
+/* today */
+$('today-weeks').innerHTML = lines(false)
+$('today-panel').innerHTML = panel(false)
+
+/* month card builder: cols = label | 5 weeks | [ganzer Monat] | Monat/Summe */
+function monthCard(o) {
+  const lab = 270, wk = 78, last = 92
+  const cols = `${lab}px repeat(5, ${wk}px)${o.monthCol ? ` ${last}px` : ''} ${last}px`
+  const head = (x) => `<div class="hd"><span class="l1">${x.kw}</span><span class="l2">${de(x.w)}</span><span class="l3 muted">${o.share(x)}</span></div>`
+  let h = `<div class="mcard"><div class="mh"><b>Ganzer Monat</b><span class="rg">Oktober 2026 · 1. – 31. Okt</span><span class="say">${o.say}</span></div>`
+  h += `<div class="mg" style="grid-template-columns:${cols}">`
+  h += `<div class="hd lab"><span class="l1"></span><span class="l2" style="font-size:12px;font-weight:400">Gearbeitet</span><span class="l3">Auf Projekten</span></div>`
+  h += W.map(head).join('')
+  if (o.monthCol) h += `<div class="hd mon"><span class="l1"><span class="wh">Ganzer Monat</span></span><span class="l2"></span><span class="l3"></span></div>`
+  h += `<div class="hd ${o.monthCol ? '' : 'mon'}"><span class="l1">${o.monthCol ? 'Summe' : '<span class="wh">Monat</span>'}</span><span class="l2">177</span><span class="l3 muted">${o.monthShare}</span></div>`
+  for (const r of o.rows) {
+    h += `<div class="pr lab"><span class="dot d-${r.cls}"></span><span class="nm">${r.name}</span><span class="rcv">${r.rcv}</span></div>`
+    h += r.weeks.map((v, i) => `<div class="pr ro ${r.hiWeeks ? 'hi' : ''}">${v ? de(v) : ''}</div>`).join('')
+    if (o.monthCol) h += `<div class="pr in mon ${r.focus ? 'focus' : ''}">${r.month ?? ''}</div>`
+    h += `<div class="pr ${o.monthCol ? 'ro' : 'in'} mon ${!o.monthCol && r.focus ? 'focus' : ''}">${r.total}</div>`
+  }
+  if (o.cover) {
+    h += `<div class="pr cover lab">Über Ganzer Monat abgedeckt</div>` + o.cover.map((v) => `<div class="pr cover">${de(v)}</div>`).join('')
+    h += `<div class="pr cover"></div><div class="pr cover"></div>`
+  }
+  h += `<div class="pr rest lab">Rest, bleibt auf Kostenstelle</div>` + o.rest.map((v) => `<div class="pr rest">${de(v, true)}</div>`).join('')
+  if (o.monthCol) h += `<div class="pr rest">${o.restMonth}</div>`
+  h += `<div class="pr rest">${o.restTotal}</div>`
+  h += `</div><div class="addp">+ Projekt hinzufügen</div></div>`
+  return h
+}
+const rowsBase = (pumpeWeeks, pumpeMonth, opts = {}) => [
+  { cls: 'halle', name: 'Ausführung Halle 3', rcv: 'AF200456', weeks: W.map((x) => x.halle), total: '138,5', month: '' },
+  { cls: 'klaer', name: 'Angebot Kläranlage Süd', rcv: 'AG100789', weeks: W.map((x) => x.klaer), total: '6,5', month: '' },
+  { cls: 'pumpe', name: 'Angebot Pumpenstation', rcv: 'AG100123', weeks: pumpeWeeks, total: pumpeMonth, month: opts.month, focus: opts.focus, hiWeeks: opts.hiWeeks }
+]
+
+/* A */
+$('a-weeks').innerHTML = lines(false)
+$('a-card').innerHTML = monthCard({
+  monthCol: true, say: 'Stunden für den Monat ohne bestimmte Woche',
+  share: (x) => pct(own(x), x.w), monthShare: '95 %',
+  rows: rowsBase([0, 0, 0, 0, 0], '24', { month: '24', focus: true }).map((r) => r.cls === 'pumpe' ? r : { ...r, month: '' }),
+  cover: W.map((x) => x.pumpe),
+  rest: W.map((x) => restOf(x) - x.pumpe), restMonth: '8,00', restTotal: '8,00'
+})
+$('a-panel').innerHTML = panel(true)
+
+/* expanded KW 43 builder */
+function week43(o) {
+  const days = [
+    { d: 'Mo 19.', w: 8.30, h: 5.5, k: 2.5, rest: 0.30, rb: o.restDays[0] },
+    { d: 'Di 20.', w: 8.45, h: 6, k: 0, rest: 2.45, rb: o.restDays[1] },
+    { d: 'Mi 21.', w: 8.20, h: 8, k: 0, rest: 0.20, rb: o.restDays[2] },
+    { d: 'Do 22.', w: 8.40, h: 8, k: 0, rest: 0.40, rb: o.restDays[3] },
+    { d: 'Fr 23.', w: 7.25, h: 0.5, k: 0, rest: 6.75, rb: o.restDays[4] }
+  ]
+  const ots = ['−0,2', '−0,05', '−0,3', '−0,1', '+2,75']
+  const cols = `260px repeat(5, 92px) 88px 82px`
+  let h = `<div class="wk" style="width:max-content"><div class="wk-h"><span class="kw">KW 43</span><span class="rg">19. – 23. Okt</span><span class="menu">···</span></div><div class="wg" style="grid-template-columns:${cols}">`
+  h += `<div class="hd lab"><span class="l1"></span><span class="l2" style="font-size:12px;font-weight:400">Gearbeitet</span><span class="l3">Überstunden</span><span class="l4">Auf Projekten</span></div>`
+  days.forEach((d, i) => {
+    const sh = Math.round(((d.h + d.k) / d.w) * 100)
+    h += `<div class="hd"><span class="l1">${d.d}</span><span class="l2">${de(d.w)}</span><span class="l3 ${ots[i].startsWith('+') ? 'pos' : 'neg'}">${ots[i]}</span>
+      <span class="l4"><span class="mb"><i style="width:${(d.h / d.w) * 100}%;background:var(--p-halle)"></i><i style="width:${(d.k / d.w) * 100}%;background:var(--p-klaer)"></i></span>${sh} %</span></div>`
+  })
+  h += `<div class="hd ww"><span class="l1"><span class="wh">Ganze Woche</span></span><span class="l2"></span><span class="l3"></span><span class="l4"></span></div>`
+  h += `<div class="hd tot"><span class="l1">Summe</span><span class="l2">40,6</span><span class="l3 pos">+2,1</span><span class="l4">${o.share}</span></div>`
+  const row = (cls, name, rcv, vals, ww, tot, hiWw) => {
+    let r = `<div class="pr lab"><span class="dot d-${cls}"></span><span class="nm">${name}</span><span class="rcv">${rcv}</span></div>`
+    r += vals.map((v) => `<div class="pr in">${v ? de(v) : ''}</div>`).join('')
+    r += `<div class="pr in ww ${hiWw ? 'hi' : ''}">${ww}</div><div class="pr ro tot">${tot}</div>`
+    return r
+  }
+  h += row('halle', 'Ausführung Halle 3', 'AF200456', [5.5, 6, 8, 8, 0.5], '', '28')
+  h += row('klaer', 'Angebot Kläranlage Süd', 'AG100789', [2.5, 0, 0, 0, 0], '', '2,5')
+  if (o.pumpe) h += row('pumpe', 'Angebot Pumpenstation', 'AG100123', [0, 0, 0, 0, 0], '7,57', '7,57', true)
+  if (o.cover) {
+    h += `<div class="pr cover lab hi">Über Ganzer Monat abgedeckt</div>` + days.map(() => `<div class="pr cover hi"></div>`).join('')
+    h += `<div class="pr cover ww hi"></div><div class="pr cover tot hi">7,57</div>`
+  }
+  h += `<div class="pr rest lab">Rest, bleibt auf Kostenstelle</div>` + days.map((d) => `<div class="pr rest">${de(d.rb, true)}</div>`).join('')
+  h += `<div class="pr rest ww">${o.restWw}</div><div class="pr rest tot">${o.restTot}</div>`
+  h += `</div><div class="addp">+ Projekt hinzufügen</div></div>`
+  return h
+}
+$('a-week43').innerHTML = week43({ restDays: [0.30, 2.45, 0.20, 0.40, 6.75], restWw: '10,10', restTot: '2,53', share: '75 %', cover: true })
+
+/* B */
+$('b-card-typing').innerHTML = monthCard({
+  monthCol: false, say: 'Tippe die Monatssumme – sie wird auf „Ganze Woche“ der Wochen verteilt',
+  share: (x) => pct(own(x), x.w), monthShare: '82 %',
+  rows: rowsBase([0, 0, 0, 0, 0], '24', { focus: true }),
+  rest: W.map(restOf), restTotal: '32,00'
+})
+$('b-preview').innerHTML = `Vorschau beim Tippen: <b>24 h nach dem offenen Rest der Wochen</b> → KW 40 <b>3,30</b> · KW 41 <b>5,40</b> · KW 42 <b>2,89</b> · KW 43 <b>7,57</b> · KW 44 <b>4,84</b> · danach bleiben 8 h Rest. <span class="muted">Enter verteilt, Escape bricht ab.</span>`
+$('b-weeks').innerHTML = lines(true, true)
+$('b-card').innerHTML = monthCard({
+  monthCol: false, say: 'Tippe die Monatssumme – sie wird auf „Ganze Woche“ der Wochen verteilt',
+  share: (x) => pct(own(x) + x.pumpe, x.w), monthShare: '95 %',
+  rows: rowsBase(W.map((x) => x.pumpe), '24', { hiWeeks: true }),
+  rest: W.map((x) => restOf(x) - x.pumpe), restTotal: '8,00'
+})
+$('b-panel').innerHTML = panel(true, { hiPumpe: true })
+$('b-week43').innerHTML = week43({ pumpe: true, restDays: [0.08, 0.61, 0.05, 0.10, 1.69], restWw: '2,53', restTot: '2,53', share: '94 %' })
+
+/* B: split week KW 40 */
+;(function () {
+  const days = [
+    { d: 'Mo 28. Sep', w: 8.5, o: true }, { d: 'Di 29. Sep', w: 8.6, o: true }, { d: 'Mi 30. Sep', w: 8.2, o: true },
+    { d: 'Do 1.', w: 8.4, h: 6 }, { d: 'Fr 2.', w: 8.0, h: 6 }
+  ]
+  const cols = `260px repeat(5, 92px) 88px 82px`
+  let h = `<div class="wk" style="width:max-content"><div class="wk-h"><span class="kw">KW 40</span><span class="rg">1. – 2. Okt</span><span class="menu">···</span></div><div class="wg" style="grid-template-columns:${cols}">`
+  h += `<div class="hd lab"><span class="l1"></span><span class="l2" style="font-size:12px;font-weight:400">Gearbeitet</span><span class="l3">Überstunden</span><span class="l4">Auf Projekten</span></div>`
+  days.forEach((d) => { h += `<div class="hd ${d.o ? 'c-oth' : ''}"><span class="l1">${d.d}</span><span class="l2">${de(d.w)}</span><span class="l3"></span><span class="l4">${d.h ? Math.round(d.h / d.w * 100) + ' %' : ''}</span></div>` })
+  h += `<div class="hd ww"><span class="l1"><span class="wh">Ganze Woche<small>1. – 2. Okt</small></span></span><span class="l2"></span><span class="l3"></span><span class="l4"></span></div>`
+  h += `<div class="hd tot"><span class="l1">Summe</span><span class="l2">16,4</span><span class="l3 pos">+0,4</span><span class="l4">93 %</span></div>`
+  const cell = (d, v) => `<div class="pr in ${d.o ? 'c-oth' : ''}">${v ? de(v) : ''}</div>`
+  h += `<div class="pr lab"><span class="dot d-halle"></span><span class="nm">Ausführung Halle 3</span><span class="rcv">AF200456</span></div>` + days.map((d) => cell(d, d.o ? 8 : d.h)).join('') + `<div class="pr in ww"></div><div class="pr ro tot">12</div>`
+  h += `<div class="pr lab"><span class="dot d-pumpe"></span><span class="nm">Angebot Pumpenstation</span><span class="rcv">AG100123</span></div>` + days.map((d) => cell(d, 0)).join('') + `<div class="pr in ww hi">3,3</div><div class="pr ro tot">3,3</div>`
+  h += `<div class="pr rest lab">Rest, bleibt auf Kostenstelle</div>` + ['0,50', '0,60', '0,20', '0,60', '0,50'].map((v, i) => `<div class="pr rest ${days[i].o ? 'c-oth' : ''}">${v}</div>`).join('') + `<div class="pr rest ww">1,10</div><div class="pr rest tot">1,10</div>`
+  h += `</div></div><p class="cap" style="margin-top:8px;color:var(--color-text-muted)">Die Septembertage (schraffiert) zählen im September – die Oktoberkarte verteilt nichts dorthin.
+    Der Teil 1. – 2. Okt bekommt 3,3 h, genau wie der SAP-Import einen Monat auf die Wochenteile verteilt.</p>`
+  $('b-week40').innerHTML = h
+})()
+
+/* C */
+$('c-panel').innerHTML = panel(false, { extra: '<div style="margin-top:6px" class="newbit"><span class="link">+ Stunden für den ganzen Monat</span></div>' })
+</script>
+</body>
+</html>

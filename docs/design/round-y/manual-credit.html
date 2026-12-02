@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skizze Y · Zeit von Hand anrechnen</title>
+<style>
+/*
+ * Round Y sketches - shared styles. Static sketch only (not app code).
+ * Tokens copied from src/renderer/ui/styles/tokens.css (light + dark).
+ * Fictitious data only.
+ */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #eef1f4;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #f6f7f9;
+  --color-surface-sunken: #e7ebef;
+  --color-other-month-hatch: rgba(25, 40, 55, 0.07);
+  --color-hover: rgba(25, 40, 55, 0.06);
+  --color-border: #d9dfe5;
+  --color-border-strong: #b9c2cc;
+  --color-text: #17202a;
+  --color-text-muted: #55616d;
+  --color-text-subtle: #616c78;
+  --color-text-disabled: #9aa4ae;
+  --color-accent: #0e6b60;
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: #0c6157;
+  --color-accent-bg: #e1f1ee;
+  --color-accent-border: #9fcfc6;
+  --color-focus: #0e6b60;
+  --color-warning-fg: #8a5100;
+  --color-warning-bg: #fdf2de;
+  --color-warning-border: #efcd8c;
+  --color-warning-solid: #d48700;
+  --color-danger-fg: #b0212b;
+  --color-danger-bg: #fcebec;
+  --color-danger-border: #f0b6ba;
+  --color-danger-solid: #c62f39;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #1b6a39;
+  --color-success-bg: #e5f4ea;
+  --color-success-border: #a6d7b6;
+  --color-success-solid: #23804a;
+  --color-info-fg: #1d5ea6;
+  --color-info-bg: #e7f0fb;
+  --color-info-border: #b1cdef;
+  --color-flextime-fg: #6a3dae;
+  --color-flextime-bg: #f0eafb;
+  --color-flextime-border: #cdbbef;
+  --color-holiday-bg: #eceff2;
+  --color-dot-ring: rgba(0, 0, 0, 0.12);
+  --color-project-track: #e7ebef;
+  --shadow-popover: 0 4px 16px rgba(15, 25, 35, 0.12), 0 1px 3px rgba(15, 25, 35, 0.08);
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  /* fictitious project colours */
+  --p-halle: #3f7fc9;
+  --p-pumpe: #e08a2e;
+  --p-klaer: #8a63c2;
+
+  /* sketch page around the screens - NOT part of the app */
+  --sk-bg: #dde2e7;
+  --sk-text: #1c2731;
+  --sk-muted: #44515d;
+  --sk-tag: #1c2731;
+  --sk-tag-text: #ffffff;
+  --sk-mark: #c2185b;
+  --sk-new: rgba(214, 51, 108, .10);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f1317;
+  --color-surface: #171c21;
+  --color-surface-raised: #1d2329;
+  --color-surface-muted: #1b2026;
+  --color-surface-sunken: #0b0e11;
+  --color-other-month-hatch: rgba(220, 235, 250, 0.06);
+  --color-hover: rgba(220, 235, 250, 0.06);
+  --color-border: #2a3239;
+  --color-border-strong: #3d4751;
+  --color-text: #e3e8ed;
+  --color-text-muted: #a3aeb9;
+  --color-text-subtle: #8b97a3;
+  --color-text-disabled: #5b6670;
+  --color-accent: #3db5a2;
+  --color-accent-contrast: #04201c;
+  --color-accent-fg: #5fcdb9;
+  --color-accent-bg: #15302c;
+  --color-accent-border: #2a5d55;
+  --color-focus: #5fcdb9;
+  --color-warning-fg: #f0b45c;
+  --color-warning-bg: #2d2313;
+  --color-warning-border: #5d4521;
+  --color-warning-solid: #e09b30;
+  --color-danger-fg: #f2868c;
+  --color-danger-bg: #33191c;
+  --color-danger-border: #6a3034;
+  --color-danger-solid: #c4404a;
+  --color-danger-contrast: #ffffff;
+  --color-success-fg: #72cf93;
+  --color-success-bg: #13291c;
+  --color-success-border: #285a3a;
+  --color-success-solid: #3aa763;
+  --color-info-fg: #7fb2f0;
+  --color-info-bg: #15243a;
+  --color-info-border: #2c4b73;
+  --color-flextime-fg: #bb9df1;
+  --color-flextime-bg: #241c37;
+  --color-flextime-border: #4b3870;
+  --color-holiday-bg: #252c33;
+  --color-dot-ring: rgba(255, 255, 255, 0.22);
+  --color-project-track: #262d34;
+  --shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --p-halle: #5a95db;
+  --p-pumpe: #e59a48;
+  --p-klaer: #a07fd3;
+
+  --sk-bg: #080b0e;
+  --sk-text: #dfe6ec;
+  --sk-muted: #a6b1bb;
+  --sk-tag: #dfe6ec;
+  --sk-tag-text: #0b0f13;
+  --sk-mark: #f06ea0;
+  --sk-new: rgba(240, 110, 160, .14);
+}
+[data-theme] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface)); }
+[data-theme='dark'] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface)); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(--sk-bg); }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-muted); }
+.subtle { color: var(--color-text-subtle); }
+.pos { color: var(--color-success-fg); }
+.neg { color: var(--color-danger-fg); }
+
+/* ---------------- sketch page ---------------- */
+.page { max-width: 1340px; margin: 0 auto; padding: 28px 30px 80px; }
+.page h1 { font-size: 25px; margin: 0 0 6px; }
+.crumb { font-size: 13px; margin: 0 0 10px; }
+.crumb a { color: var(--sk-text); }
+.intro { color: var(--sk-muted); max-width: 940px; margin: 0 0 8px; font-size: 14px; }
+.intro b { color: var(--sk-text); }
+.part { margin-top: 46px; padding-top: 18px; border-top: 2px solid var(--sk-text); }
+.part > h2 { font-size: 21px; margin: 0 0 4px; }
+.sec { margin-top: 34px; }
+.sec > h3 { font-size: 17px; margin: 0 0 4px; }
+.cap { font-size: 14px; color: var(--sk-muted); margin: 0 0 12px; max-width: 1000px; }
+.cap b { color: var(--sk-text); }
+.why { margin: 10px 0 0; padding-left: 18px; color: var(--sk-muted); max-width: 1060px; font-size: 13.5px; }
+.why li { margin: 4px 0; }
+.why b { color: var(--sk-text); }
+.tag { display: inline-block; background: var(--sk-tag); color: var(--sk-tag-text); font-size: 10px; font-weight: 700;
+  letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; vertical-align: 2px; margin-left: 8px; text-transform: uppercase; }
+.rec { outline: 2px dashed var(--sk-text); outline-offset: 5px; border-radius: 8px; }
+.vlabel { font-size: 16px; font-weight: 700; margin: 0 0 4px; color: var(--color-text); }
+.vlabel span { font-weight: 400; color: var(--color-text-muted); font-size: 13.5px; }
+.vcap { font-size: 13.5px; color: var(--color-text-muted); margin: 0 0 12px; max-width: 1000px; }
+.vcap b { color: var(--color-text); }
+.small-cap { font-size: 12px; color: var(--sk-muted); margin: 0 0 6px; font-weight: 600; }
+.stage .small-cap { color: var(--color-text-muted); }
+.toggle { position: fixed; top: 12px; right: 16px; z-index: 50; display: flex; gap: 2px; padding: 2px;
+  background: var(--color-surface-sunken); border-radius: 6px; box-shadow: var(--shadow-popover); }
+.toggle button { font: 500 12px var(--font-sans); border: 0; background: none; color: var(--color-text-muted);
+  padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+.toggle button.on { background: var(--color-surface); color: var(--color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.stage { background: var(--color-bg); color: var(--color-text); padding: 20px; border-radius: 8px; border: 1px solid var(--color-border); overflow-x: auto; }
+.stage + .stage { margin-top: 18px; }
+.cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.cols > * { min-width: 0; }
+.pin { color: var(--sk-mark); font-weight: 700; font-size: 12px; }
+.newbit { outline: 2px dashed var(--sk-mark); outline-offset: 2px; border-radius: 4px; }
+.facts { display: grid; grid-template-columns: 210px 1fr; gap: 0; font-size: 13.5px; background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; margin-top: 14px; max-width: 1100px; }
+.facts > div { padding: 8px 12px; border-bottom: 1px solid var(--color-border); }
+.facts > div:nth-last-child(-n+2) { border-bottom: 0; }
+.facts > .k { background: var(--color-surface-muted); color: var(--color-text-muted); font-weight: 600; font-size: 12.5px; }
+.rating { border-collapse: collapse; font-size: 13.5px; margin-top: 14px; background: var(--color-surface); color: var(--color-text); border-radius: 8px; overflow: hidden; }
+.rating th, .rating td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.rating th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.rating td.good { color: var(--color-success-fg); font-weight: 600; }
+.rating td.mid { color: var(--color-warning-fg); font-weight: 600; }
+.rating td.bad { color: var(--color-danger-fg); font-weight: 600; }
+.recbox { margin-top: 18px; padding: 14px 18px; border-radius: 8px; background: var(--color-accent-bg); color: var(--color-text);
+  border: 1px solid var(--color-accent-border); max-width: 1060px; font-size: 14px; }
+.recbox h3 { margin: 0 0 6px; font-size: 16px; color: var(--color-accent-fg); }
+.recbox ul { margin: 6px 0 0; padding-left: 18px; }
+.recbox li { margin: 3px 0; }
+.decide { margin-top: 14px; font-size: 15px; }
+.decide ol { padding-left: 24px; }
+.decide li { margin: 14px 0; max-width: 1060px; }
+.decide .opt { display: block; color: var(--sk-muted); font-size: 14px; margin-left: 2px; }
+.decide .opt b { color: var(--sk-text); }
+.today-box { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 16px; max-width: 1060px; font-size: 14px; }
+.today-box ul { margin: 6px 0 0; padding-left: 18px; }
+.today-box li { margin: 3px 0; }
+.arrow { font-size: 22px; color: var(--sk-muted); align-self: center; }
+
+/* ---------------- app basics ---------------- */
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1px var(--color-dot-ring); }
+.d-halle { background: var(--p-halle); } .d-pumpe { background: var(--p-pumpe); } .d-klaer { background: var(--p-klaer); }
+.over { display: inline-flex; align-items: center; gap: 3px; background: var(--color-danger-solid); color: var(--color-danger-contrast);
+  font-size: 11px; font-weight: 500; padding: 2px 4px; border-radius: 4px; line-height: 1.2; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px;
+  border: 1px solid var(--color-border-strong); background: var(--color-surface); font: 500 12px var(--font-sans); color: var(--color-text); white-space: nowrap; }
+.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); font-weight: 600; }
+.btn.quiet { border-color: transparent; background: none; color: var(--color-accent-fg); padding: 0 4px; }
+.link { color: var(--color-accent-fg); font-weight: 500; white-space: nowrap; }
+.dlink { color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; }
+.field { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; min-width: 60px; border: 1px solid var(--color-border-strong);
+  border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-variant-numeric: tabular-nums; }
+.field.focus { box-shadow: 0 0 0 2px var(--color-focus); border-color: var(--color-focus); }
+.field.wide { min-width: 140px; }
+.mark { display: inline-flex; align-items: center; gap: 2px; height: 14px; padding: 0 3px; border: 1px solid var(--color-border-strong); border-radius: 3px;
+  color: var(--color-text-muted); font-size: 9px; font-weight: 600; letter-spacing: .04em; line-height: 1; vertical-align: 1px; white-space: nowrap; }
+.mark svg { display: block; }
+.toast { display: inline-flex; align-items: center; gap: 12px; background: var(--color-surface-raised); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); padding: 8px 10px 8px 12px; font-size: 13px; }
+.toast .act { color: var(--color-accent-fg); font-weight: 600; }
+.tt { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: 6px; box-shadow: var(--shadow-popover);
+  padding: 8px 10px; font-size: 12px; color: var(--color-text); max-width: 360px; }
+.tt .row { display: flex; gap: 14px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.tt .k { color: var(--color-text-muted); }
+.tt .sep { border-top: 1px solid var(--color-border); margin: 5px 0; }
+.dlg { background: var(--color-surface-raised); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-popover); }
+.dlg .t { font-weight: 600; font-size: 15px; padding: 14px 16px 4px; }
+.dlg .m { padding: 0 16px 12px; color: var(--color-text-muted); }
+.dlg .b { padding: 0 16px 12px; }
+.dlg .f { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--color-border); }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); }
+.card .ch { padding: 10px 14px; border-bottom: 1px solid var(--color-border); display: flex; align-items: baseline; gap: 10px; }
+.card .ch b { font-size: 14px; }
+.card .cb { padding: 10px 14px; }
+
+/* ---------------- collapsed week line (like WeekLine.module.css) ---------------- */
+.wl { display: grid; grid-template-columns: 16px 4.8em 8.2em minmax(48px, 1fr) 5.4em 4.4em 3.8em; column-gap: 12px;
+  align-items: center; padding: 0 6px 0 4px; min-height: 44px; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 8px; color: var(--color-text); }
+.wl + .wl, .wl + .wk, .wk + .wl, .wk + .wk, .wl + .mcard, .wk + .mcard { margin-top: 8px; }
+.wl .chev { color: var(--color-text-muted); font-size: 12px; }
+.wl .kw { font-weight: 600; white-space: nowrap; }
+.wl .rg { color: var(--color-text-muted); font-size: 12px; white-space: nowrap; }
+.wl .bararea { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb { flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.sb i { display: block; height: 100%; }
+.wl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wl .n.ot, .wl .n.sh { font-size: 12px; }
+.wl .n.sh { color: var(--color-text-muted); }
+.wl .n small { color: var(--color-text-muted); font-size: 11px; }
+.wl .hint { flex: none; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
+.chg { background: var(--sk-new); }
+
+/* ---------------- expanded week card (simplified WeekGrid) ---------------- */
+.wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
+.wk-h { display: flex; align-items: center; gap: 12px; padding: 0 10px; min-height: 40px; border-bottom: 1px solid var(--color-border); }
+.wk-h .kw { font-weight: 600; }
+.wk-h .rg { color: var(--color-text-muted); font-size: 12px; }
+.wk-h .menu { margin-left: auto; color: var(--color-text-muted); letter-spacing: 1px; }
+.wg { display: grid; }
+.wg > div { min-width: 0; border-left: 1px solid var(--color-border); position: relative; }
+.wg > .lab { border-left: 0; }
+.wg > .ww { border-left: 1px solid var(--color-border); }
+.wg > .tot { border-left: 1px solid var(--color-border-strong); }
+.hd { background: var(--color-surface-readonly); padding: 6px 8px; display: grid; grid-template-rows: 17px 21px 15px 16px; align-items: baseline;
+  text-align: right; border-bottom: 1px solid var(--color-border); }
+.hd.lab { color: var(--color-text-muted); font-size: 12px; padding-right: 10px; }
+.hd .l1 { font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-end; gap: 4px; align-items: center; }
+.hd .l2 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.hd .l3 { font-size: 11px; }
+.hd .l4 { display: flex; align-items: center; gap: 4px; justify-content: flex-end; font-size: 11px; color: var(--color-text-muted); }
+.hd .l4 .mb { flex: 1; min-width: 14px; max-width: 60px; }
+.hd .wh { font-size: 11px; color: var(--color-text-muted); text-decoration: underline dotted; text-underline-offset: 2px; line-height: 1.15; white-space: normal; }
+.hd .wh small { display: block; font-size: 10.5px; text-decoration: none; color: var(--color-text-subtle); }
+.mb { height: 5px; border-radius: 3px; background: var(--color-project-track); display: flex; overflow: hidden; }
+.mb i { display: block; height: 100%; }
+.pr { min-height: 30px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums; }
+.pr.lab { justify-content: flex-start; gap: 6px; padding-left: 12px; white-space: nowrap; overflow: hidden; }
+.pr.lab .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pr.lab .rcv { margin-left: auto; font-size: 11px; color: var(--color-text-subtle); padding-left: 6px; }
+.pr.ro { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.pr.rest { background: var(--color-surface-readonly); color: var(--color-text-muted); }
+.pr.rest.lab { font-style: italic; }
+.pr.cover { background: var(--color-surface-readonly); color: var(--color-text-muted); font-size: 12px; }
+.pr.cover.lab { font-style: normal; }
+.pr.in { background: var(--color-surface); }
+.pr.in.focus { box-shadow: inset 0 0 0 2px var(--color-focus); border-radius: 3px; }
+.pr .fromm { font-size: 10px; color: var(--color-text-subtle); margin-right: 5px; }
+.c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
+.addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
+.hi { background: var(--sk-new) !important; }
+
+/* ---------------- month card (new) ---------------- */
+.mcard { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
+.mcard .mh { display: flex; align-items: baseline; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+.mcard .mh b { font-size: 14px; }
+.mcard .mh .rg { color: var(--color-text-muted); font-size: 12px; }
+.mcard .mh .say { color: var(--color-text-subtle); font-size: 12px; margin-left: auto; }
+.mcard .foot { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; display: flex; gap: 14px; align-items: center; }
+
+/* ---------------- month panel ---------------- */
+.mp { width: 288px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 14px; color: var(--color-text); flex: none; }
+.mp h4 { margin: 0 0 2px; font-size: 14px; }
+.mp .sub { font-size: 11.5px; color: var(--color-text-muted); margin-bottom: 8px; }
+.mp .fl { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; min-height: 21px; gap: 8px; }
+.mp .fl .k { color: var(--color-text-muted); }
+.mp .fl.link .k { text-decoration: underline dotted; text-underline-offset: 2px; }
+.mp .hr { border-top: 1px solid var(--color-border); margin: 7px 0; }
+.mp .pj { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; min-height: 22px; font-variant-numeric: tabular-nums; }
+.mp .pj .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp .pj .bar { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: var(--color-project-track); margin-top: -3px; margin-bottom: 3px; }
+.mp .pj .bar i { display: block; height: 100%; border-radius: 2px; }
+
+/* ---------------- booking table ---------------- */
+.bt { border-collapse: collapse; font-size: 12.5px; background: var(--color-surface); color: var(--color-text); }
+.bt th, .bt td { padding: 6px 10px; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bt th { background: var(--color-surface-muted); color: var(--color-text-muted); font-size: 11.5px; font-weight: 600; }
+.bt td.r, .bt th.r { text-align: right; }
+.bt tr.sum td { font-weight: 600; background: var(--color-surface-readonly); }
+.bt .namecell { color: var(--color-text-muted); }
+.note { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; font-size: 12.5px; color: var(--color-text-muted);
+  background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: 6px; max-width: 760px; }
+.note.info { background: var(--color-info-bg); color: var(--color-info-fg); border-color: var(--color-info-border); }
+.note.warn { background: var(--color-warning-bg); color: var(--color-warning-fg); border-color: var(--color-warning-border); }
+.note.ok { background: var(--color-success-bg); color: var(--color-success-fg); border-color: var(--color-success-border); }
+
+/* ---------------- day panel ---------------- */
+.dp { width: 380px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text); flex: none; }
+.dp .dh { padding: 12px 14px 8px; border-bottom: 1px solid var(--color-border); }
+.dp .dh b { font-size: 15px; }
+.dp .dh .s { font-size: 12px; color: var(--color-text-muted); }
+.dp .sec2 { padding: 10px 14px; border-bottom: 1px solid var(--color-border); }
+.dp .sec2:last-child { border-bottom: 0; }
+.dp .st { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 6px; text-transform: none; }
+.iv { display: grid; grid-template-columns: 64px 12px 64px 1fr; gap: 6px; align-items: center; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.iv .field { min-width: 0; width: 64px; height: 24px; }
+.iv .kind { font-size: 12px; color: var(--color-text-muted); }
+.res { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.res > div { padding: 2px 0; }
+.res .r { text-align: right; }
+.res .sum { border-top: 1px solid var(--color-border-strong); font-weight: 600; padding-top: 4px; margin-top: 2px; }
+.res .rem { grid-column: 1 / 3; text-align: right; color: var(--color-text-subtle); font-size: 11.5px; margin-top: -3px; }
+.res .strike { text-decoration: line-through; color: var(--color-text-subtle); }
+.res .credit { color: var(--color-accent-fg); }
+.rn { font-size: 12px; padding: 5px 8px; border-radius: 5px; margin-top: 6px; display: flex; gap: 8px; align-items: baseline; }
+.rn.info { background: var(--color-info-bg); color: var(--color-info-fg); }
+.rn.quiet { color: var(--color-text-muted); padding-left: 0; }
+.rn.done { background: var(--color-accent-bg); color: var(--color-accent-fg); }
+.rn .act { margin-left: auto; font-weight: 600; white-space: nowrap; color: var(--color-accent-fg); text-decoration: underline; text-underline-offset: 2px; }
+.rn.info .act { color: var(--color-info-fg); }
+.taken { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-variant-numeric: tabular-nums; }
+.taken .why2 { grid-column: 1 / 3; font-size: 11.5px; color: var(--color-text-muted); margin: -1px 0 2px; }
+
+/* ---------------- day head mini (Timesheet) ---------------- */
+.dayheads { display: flex; gap: 0; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; width: max-content; }
+.dayhead { width: 118px; padding: 6px 8px; background: var(--color-surface-readonly); border-left: 1px solid var(--color-border);
+  display: grid; grid-template-rows: 17px 21px 15px; text-align: right; color: var(--color-text); }
+.dayhead:first-child { border-left: 0; }
+.dayhead .l1 { font-size: 11px; color: var(--color-text-muted); display: flex; justify-content: flex-end; gap: 4px; align-items: center; white-space: nowrap; }
+.dayhead .l2 { font-size: 14px; font-weight: 600; }
+.dayhead .l3 { font-size: 11px; }
+
+/* ---------------- projects list ---------------- */
+.pl { width: 100%; max-width: 980px; border-collapse: collapse; background: var(--color-surface); color: var(--color-text); font-size: 13px;
+  border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+.pl th, .pl td { padding: 7px 12px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.pl th { background: var(--color-surface-muted); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.pl td.r, .pl th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.pl .grp td { background: var(--color-surface-readonly); font-size: 12px; color: var(--color-text-muted); font-weight: 600; }
+.pl .code { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl .was { display: block; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
+.pl .chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; height: 16px; padding: 0 5px; border-radius: 8px;
+  background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: 10.5px; vertical-align: 1px; }
+.hist { display: grid; grid-template-columns: 130px 120px 1fr 24px; gap: 6px 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.hist .h { font-size: 11.5px; color: var(--color-text-muted); font-weight: 600; }
+.hist .x { color: var(--color-text-subtle); text-align: center; }
+.tl { display: flex; height: 22px; border-radius: 4px; overflow: hidden; font-size: 11px; font-weight: 600; margin: 4px 0 2px; }
+.tl > div { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+.tl .old { background: var(--color-holiday-bg); color: var(--color-text-muted); }
+.tl .newer { background: var(--color-accent-bg); color: var(--color-accent-fg); }
+.tlax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--color-text-subtle); font-variant-numeric: tabular-nums; }
+.lbl { font-size: 12px; color: var(--color-text-muted); margin-bottom: 3px; font-weight: 600; }
+.hint { font-size: 11.5px; color: var(--color-text-subtle); }
+
+</style>
+<script>
+/* Round Y sketches: light / dark switch (remembered between the pages if the browser allows). */
+(function () {
+  var KEY = 'roundY.theme'
+  var saved = null
+  try { saved = localStorage.getItem(KEY) } catch (e) { /* storage blocked: start light */ }
+  var params = new URLSearchParams(location.search)
+  var start = params.get('theme') || saved || 'light'
+  function set(t) {
+    document.documentElement.dataset.theme = t
+    document.querySelectorAll('.toggle button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t) })
+    try { localStorage.setItem(KEY, t) } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var bar = document.createElement('div')
+    bar.className = 'toggle'
+    bar.setAttribute('role', 'group')
+    bar.setAttribute('aria-label', 'Thema')
+    bar.innerHTML = '<button data-t="light">Hell</button><button data-t="dark">Dunkel</button>'
+    document.body.prepend(bar)
+    bar.addEventListener('click', function (e) { var t = e.target.dataset && e.target.dataset.t; if (t) set(t) })
+    set(start)
+  })
+  document.documentElement.dataset.theme = start
+})()
+
+</script>
+<style>
+.pen { display: inline-flex; }
+.uc { width: 640px; }
+.uc table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.uc th, .uc td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.uc th { color: var(--color-text-muted); font-size: 11.5px; font-weight: 600; }
+.uc td.r, .uc th.r { text-align: right; }
+.uc tr.done td { color: var(--color-text-subtle); }
+.uc tr.done td.min { text-decoration: line-through; }
+.chk { display: grid; grid-template-columns: 110px 1fr 70px 70px 70px auto; gap: 0 12px; align-items: baseline; padding: 9px 14px;
+  border-bottom: 1px solid var(--color-border); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.chk.head { color: var(--color-text-muted); font-size: 11.5px; font-weight: 600; padding-top: 6px; padding-bottom: 6px; }
+.chk .r { text-align: right; }
+.chk .s2 { grid-column: 2 / 3; color: var(--color-text-muted); font-size: 12px; }
+.chk.fixed > * { color: var(--color-text-subtle); }
+.chk.fixed .strike { text-decoration: line-through; }
+.lab2 { font-size: 11px; color: var(--color-text-subtle); }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="crumb"><a href="index.html">← Runde Y · Übersicht</a></p>
+  <h1>2 · Zeit von Hand anrechnen, die die Regeln nicht zählen</h1>
+  <p class="intro">Manchmal weißt du: <b>„Diese Minuten streicht die Regel, aber ich bekomme sie angerechnet.“</b> Zum Beispiel, weil du früher anfangen durftest
+    oder weil eine kürzere Pause genehmigt war. Heute kann das nur ein eingelesener SAP-Zeitnachweis richtigstellen. Hier: drei Wege, es <b>im Tag selbst</b> zu sagen –
+    und wie ein späterer SAP-Zeitnachweis deinen Wert ersetzt. Alle Daten sind erfunden. Ganz unten: <b>Was du entscheiden musst</b>.</p>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>So ist es heute</h2>
+    <div class="today-box"><ul>
+      <li>Die <b>Regeln</b> entscheiden, was angerechnet wird: Rahmenzeit (06:45 – 19:00) und Pausenregel (30 min, abgezogen nur über 6 h).</li>
+      <li>Was vor oder nach der Rahmenzeit liegt, sammelt die App als <b>„Gestrichene Zeit“</b> (Link im Monatsbereich, Liste zum Kopieren für die Personalabteilung).</li>
+      <li>Hat SAP anders angerechnet, kann der Tag <b>SAPs Wert behalten</b>: im SAP-Abgleich „SAP-Wert übernehmen“ (oder beim Import alter Zeitnachweise).
+        Der Tag zeigt dann ein kleines <span class="mark">SAP</span>-Zeichen und sagt den Grund („SAP hat vor 06:45 nicht gestrichen: +0,50 h“), mit „zurücksetzen“.</li>
+      <li>Ein Feld zum Eintippen gibt es seit November nicht mehr – es wurde entfernt, weil der SAP-Abgleich den Wert setzt.</li>
+    </ul></div>
+
+    <div class="sec">
+      <h3>Die zwei Beispieltage (erfunden)</h3>
+      <div class="stage">
+        <div class="cols">
+          <div>
+            <p class="small-cap">Tag 1 · Di 13. Okt – früher angefangen, war abgesprochen</p>
+            <div class="dp" id="d1-today"></div>
+          </div>
+          <div>
+            <p class="small-cap">Tag 2 · Mo 26. Okt – nur 20 min Pause, war genehmigt</p>
+            <div class="dp" id="d2-today"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Wo und wie du es sagst</h2>
+
+    <!-- A -->
+    <div class="sec">
+      <div class="rec">
+        <div class="stage">
+          <p class="vlabel">A – „Trotzdem anrechnen“ direkt am Hinweis der Regel <span>· Empfehlung</span></p>
+          <p class="vcap">Jeder Hinweis, der dich Zeit kostet („Gestrichene Zeit: 30 min vor 06:45“, „Pause von 20 min war zu kurz – 10 min abgezogen“), bekommt rechts
+            einen leisen Link <b>„Trotzdem anrechnen“</b>. Ein Klick – kein Tippen, kein Rechnen. Das Ergebnis zeigt die Rechnung ehrlich: der Abzug bleibt stehen,
+            darunter kommt eine eigene Zeile <b>„Von dir angerechnet + 30 min“</b>.
+            TimeLedger merkt sich dabei <b>keine Zahl</b>, sondern: <i>„an diesem Tag gilt der Beginn der Rahmenzeit nicht“</i>. Änderst du später eine Stempelzeit,
+            stimmt der Wert trotzdem.</p>
+          <div class="cols">
+            <div><p class="small-cap">Tag 1 nach dem Klick</p><div class="dp" id="d1-a"></div></div>
+            <div><p class="small-cap">Tag 2 nach dem Klick</p><div class="dp" id="d2-a"></div></div>
+          </div>
+          <ul class="why">
+            <li><b>Zurücknehmen:</b> der Link „zurücknehmen“ in derselben Zeile, oder Strg+Z. Danach ist der Tag wieder genau wie vorher.</li>
+            <li><b>Was geht:</b> alles, was die Regeln benennen – vor der Rahmenzeit, nach der Rahmenzeit, Pause. Das sind deine beiden Beispiele.</li>
+            <li><b>Was nicht geht:</b> „nur 15 der 30 Minuten“. Dafür gäbe es als Notlösung den Link „Anderer Wert…“ von B (Frage 2).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="sec">
+      <div class="stage">
+        <p class="vlabel">B – Den angerechneten Wert eintippen <span>· das frühere Feld, aber mit Erklärung</span></p>
+        <p class="vcap">Im Ergebnis bekommt „Gearbeitet“ einen kleinen Stift. Ein Klick öffnet ein Feld: <b>„Angerechnet [8,75] h“</b>. Während du tippst, sucht die App
+          wie beim SAP-Zeichen den Grund und schreibt ihn darunter („passt zu: vor 06:45 nicht gestrichen“). Geht für jeden Fall – aber du musst den Wert selbst ausrechnen,
+          und eine spätere Änderung der Stempelzeiten ändert ihn nicht mit.</p>
+        <div class="cols">
+          <div><p class="small-cap">Tippen</p><div class="dp" id="d1-b1"></div></div>
+          <div><p class="small-cap">Danach</p><div class="dp" id="d1-b2"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="sec">
+      <div class="stage">
+        <p class="vlabel">C – In der Liste „Gestrichene Zeit“ des Monats <span>· für viele Tage auf einmal</span></p>
+        <p class="vcap">Der Link „Gestrichene Zeit 1,09 h ›“ im Monatsbereich öffnet die Liste der Tage. Jede Zeile bekommt <b>„Anrechnen“</b> – passend, wenn die
+          Personalabteilung dir mehrere Tage auf einmal bestätigt hat. Angerechnete Tage bleiben durchgestrichen in der Liste, mit „zurücknehmen“.
+          <b>Nur für die Rahmenzeit</b> – eine Pause steht nicht in dieser Liste. Darum eher als <b>Zusatz zu A</b> gedacht (Frage 3).</p>
+        <div class="dlg uc">
+          <div class="t">Gestrichene Zeit · Oktober 2026</div>
+          <div class="m">Gearbeitet außerhalb der Rahmenzeit 06:45 – 19:00, nicht angerechnet. Der Pausenabzug gehört nicht dazu.</div>
+          <div class="b"><table>
+            <tr><th>Tag</th><th>Gestempelt</th><th>Gestrichen</th><th class="r">Dauer</th><th></th></tr>
+            <tr class="done"><td>Di 13. Okt</td><td>06:15 – 12:00, 12:30 – 15:30</td><td>06:15 – 06:45</td><td class="r min">30 min</td><td class="r"><span class="lab2">✎ angerechnet</span> <span class="link">zurücknehmen</span></td></tr>
+            <tr><td>Do 15. Okt</td><td>07:30 – 12:00, 12:30 – 19:25</td><td>19:00 – 19:25</td><td class="r">25 min</td><td class="r"><span class="link">Anrechnen</span></td></tr>
+            <tr><td>Mi 28. Okt</td><td>06:35 – 11:50, 12:20 – 16:00</td><td>06:35 – 06:45</td><td class="r">10 min</td><td class="r"><span class="link">Anrechnen</span></td></tr>
+            <tr><td colspan="3"><b>Summe</b> <span class="muted">(ohne angerechnete Tage)</span></td><td class="r"><b>35 min (0,59 h)</b></td><td></td></tr>
+          </table></div>
+          <div class="f"><span class="btn">Als Text kopieren</span><span class="btn">Schließen</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Wie du einen angerechneten Tag wiedererkennst</h2>
+    <p class="cap">Für alle drei Wege gleich. Vorbild ist das <span class="mark">SAP</span>-Zeichen: klein, umrandet, grau – eine Information, keine Warnung.
+      Neu ist ein <b>Stift-Zeichen</b> für „von dir angerechnet“. Es ersetzt an dem Tag die Tasse bzw. die Uhr der Regel, weil dein Wert gilt.</p>
+    <div class="stage">
+      <div class="cols">
+        <div>
+          <p class="small-cap">Wochenkarte, Tagesköpfe (KW 42 und KW 44)</p>
+          <div class="dayheads">
+            <div class="dayhead"><span class="l1">Mo 12.</span><span class="l2">8,42</span><span class="l3 neg">−0,08</span></div>
+            <div class="dayhead hi"><span class="l1"><span class="mark" id="pen1"></span> Di 13.</span><span class="l2">8,75</span><span class="l3 pos">+0,25</span></div>
+            <div class="dayhead"><span class="l1"><span class="mark">SAP</span> Mi 14.</span><span class="l2">8,72</span><span class="l3 pos">+0,22</span></div>
+            <div class="dayhead"><span class="l1" title="Regel: Uhr">◷ Do 15.</span><span class="l2">11</span><span class="l3 pos">+2,5</span></div>
+          </div>
+          <p class="hint" style="margin-top:6px">Di: von dir angerechnet · Mi: SAP-Wert (wie heute) · Do: Regel hat gestrichen (Uhr, wie heute)</p>
+        </div>
+        <div class="tt">
+          <div><b>Von dir angerechnet</b></div>
+          <div>30 min vor 06:45 · Rahmenzeit-Beginn gilt an diesem Tag nicht</div>
+          <div class="sep"></div>
+          <div class="row"><span class="k">Nach deinen Regeln</span><span>8,25 h</span></div>
+          <div class="row"><span class="k">Angerechnet</span><b>8,75 h</b></div>
+          <div class="sep"></div>
+          <div class="k">Ein SAP-Zeitnachweis für diesen Tag ersetzt deinen Wert.</div>
+        </div>
+        <div>
+          <p class="small-cap">Monatsbereich – eine neue Zeile unter „Gestrichene Zeit“</p>
+          <div class="mp">
+            <div class="fl"><span class="k">Soll</span><span>178,5</span></div>
+            <div class="fl"><span class="k">Gearbeitet</span><span>183,4</span></div>
+            <div class="fl"><span class="k">Überstunden</span><span class="pos">+4,9</span></div>
+            <div class="fl link"><span class="k">Gestrichene Zeit</span><span>0,59 h ›</span></div>
+            <div class="fl link"><span class="k">Von SAP anders angerechnet</span><span>+0,22 h ›</span></div>
+            <div class="fl link newbit"><span class="k">Von dir angerechnet</span><span>+0,66 h ›</span></div>
+          </div>
+          <p class="hint" style="margin-top:6px;max-width:288px">Öffnet die Liste der Tage (wie „Von SAP anders angerechnet“), mit „zurücknehmen“ pro Tag.
+            Angerechnete Minuten zählen nicht mehr als gestrichen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Wenn später ein SAP-Zeitnachweis kommt</h2>
+    <p class="cap">SAP gilt für die Vergangenheit. Liest du einen Zeitnachweis ein (Prüfen › SAP-Zeitnachweis, oder Import › alte Zeitnachweise), gibt es für einen
+      Tag mit deinem Wert drei Fälle:</p>
+    <div class="facts">
+      <div class="k">SAP rechnet genauso an</div><div>Dein Wert war richtig. Der Tag wird still zum SAP-Wert (Zeichen <span class="mark">SAP</span> statt Stift). Die Zusammenfassung sagt „1 Handwert von SAP bestätigt“.</div>
+      <div class="k">SAP rechnet anders an</div><div>SAPs Wert ersetzt deinen – <b>nach einem Klick</b> (Empfehlung) oder <b>automatisch</b>. Beides unten.</div>
+      <div class="k">Kein SAP-Wert für den Tag</div><div>Nichts passiert, dein Wert bleibt.</div>
+    </div>
+
+    <div class="sec">
+      <div class="rec">
+        <div class="stage">
+          <p class="vlabel">R1 – Ersetzen nach einem Klick im Abgleich <span>· Empfehlung</span></p>
+          <p class="vcap">Der Tag erscheint als normale Abweichung, mit beiden Werten und dem Knopf, den es schon gibt. Mehrere Tage: ein Knopf für alle.
+            So bleibt die Regel des Abgleichs: <b>nichts ändert sich, ohne dass du klickst</b> – falls du aus Versehen den falschen Monat eingelesen hast.</p>
+          <div class="card" style="max-width:980px">
+            <div class="ch"><b>Abrechnungszeitraum Oktober 2026</b><span class="muted">22 Tage geprüft · 19 stimmen überein · 2 Abweichungen · 1 Handwert von SAP bestätigt</span>
+              <span style="margin-left:auto" class="btn">SAP-Werte übernehmen (2 Tage)</span></div>
+            <div class="chk head"><span>Tag</span><span>Was anders ist</span><span class="r">TimeLedger</span><span class="r">SAP</span><span class="r">Differenz</span><span></span></div>
+            <div class="chk"><span class="link">Di 13. Okt</span><span><span class="mark" data-pen></span> Du hast 30 min vor 06:45 angerechnet – SAP nur 15 min</span><span class="r">8,75</span><span class="r">8,50</span><span class="r neg">−0,25</span><span class="btn">SAP-Wert übernehmen</span>
+              <span class="s2">Grund: SAP hat vor 06:45 nur 15 min nicht gestrichen</span></div>
+            <div class="chk"><span class="link">Do 15. Okt</span><span>SAP hat 0,42 h mehr angerechnet</span><span class="r">11,00</span><span class="r">11,42</span><span class="r pos">+0,42</span><span class="btn">SAP-Wert übernehmen</span>
+              <span class="s2">Grund: SAP hat nach 19:00 nicht gestrichen</span></div>
+          </div>
+          <p class="small-cap" style="margin-top:16px">Danach im Tag (Ergebnis, Tag 1):</p>
+          <div class="dp" style="width:380px" id="d1-sap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="stage">
+        <p class="vlabel">R2 – Automatisch ersetzen, mit Rückgängig</p>
+        <p class="vcap">Beim Einlesen ersetzt SAP deine Werte sofort. Ein Hinweis sagt, welche Tage es waren; Rückgängig holt deine Werte zurück.
+          Weniger Klicks – aber es ändert Daten, ohne dass du sie vorher gesehen hast, und es wäre die einzige Stelle im Abgleich, die das tut.</p>
+        <div class="cols">
+          <span class="toast">2 Handwerte durch SAP ersetzt: Di 13. Okt, Fr 23. Okt <span class="act">Rückgängig</span></span>
+          <div class="note info" style="max-width:520px">Im Abgleich: „2 Tage: dein Handwert wurde durch SAP ersetzt“ – Di 13. Okt 8,75 → 8,50 h · Fr 23. Okt 7,40 → 7,25 h</div>
+        </div>
+        <p class="hint" style="margin-top:8px">Beim Import alter Zeitnachweise wäre es dasselbe; dort bleiben Tage mit Daten heute sonst unangetastet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Vergleich und Empfehlung</h2>
+    <table class="rating">
+      <tr><th></th><th>A „Trotzdem anrechnen“</th><th>B Wert eintippen</th><th>C Liste „Gestrichene Zeit“</th></tr>
+      <tr><td><b>Aufwand</b></td><td class="good">ein Klick</td><td class="mid">rechnen und tippen</td><td class="good">ein Klick, auch für mehrere Tage</td></tr>
+      <tr><td><b>Grund sichtbar</b></td><td class="good">genau – du hast ihn gewählt</td><td class="mid">geraten aus dem Wert</td><td class="good">genau</td></tr>
+      <tr><td><b>Zeiten später geändert</b></td><td class="good">Wert passt sich an</td><td class="bad">Wert bleibt stehen</td><td class="good">passt sich an</td></tr>
+      <tr><td><b>Frühstart / spätes Ende</b></td><td class="good">ja</td><td class="good">ja</td><td class="good">ja</td></tr>
+      <tr><td><b>Kürzere Pause</b></td><td class="good">ja</td><td class="good">ja</td><td class="bad">nein</td></tr>
+      <tr><td><b>Nur ein Teil der Minuten</b></td><td class="bad">nein (Notlösung: B)</td><td class="good">ja</td><td class="bad">nein</td></tr>
+    </table>
+    <div class="recbox">
+      <h3>Empfehlung: A, dazu C als zweiter Weg, und R1</h3>
+      <ul>
+        <li><b>A</b>, weil du genau dort klickst, wo die App sagt, was sie gestrichen hat. Kein Rechnen, der Grund ist klar, und der Wert stimmt auch nach einer Zeitkorrektur.</li>
+        <li><b>C</b> als Zusatz: dieselbe Aktion in der Monatsliste, für den Fall „die Personalabteilung hat mir diese drei Tage bestätigt“.</li>
+        <li><b>R1</b>: SAP ersetzt deinen Wert nach einem Klick („SAP-Werte übernehmen“), stimmt SAP überein, wird der Tag still zum SAP-Wert.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part">
+    <h2>Was du entscheiden musst</h2>
+    <div class="decide"><ol>
+      <li><b>Wie sagst du es dem Tag?</b>
+        <span class="opt"><b>1a</b> A – „Trotzdem anrechnen“ am Hinweis der Regel <i>(Empfehlung)</i></span>
+        <span class="opt"><b>1b</b> B – den angerechneten Wert eintippen</span>
+        <span class="opt"><b>1c</b> C – nur in der Monatsliste „Gestrichene Zeit“</span></li>
+      <li><b>Für seltene Fälle („nur 15 der 30 Minuten“) zusätzlich ein Link „Anderer Wert…“ (B als Notlösung)?</b>
+        <span class="opt"><b>2a</b> ja, klein unter dem Ergebnis</span>
+        <span class="opt"><b>2b</b> nein, braucht es nicht <i>(Empfehlung – lieber einfach, bis so ein Fall wirklich vorkommt)</i></span></li>
+      <li><b>Auch in der Monatsliste „Gestrichene Zeit“ anrechnen können?</b>
+        <span class="opt"><b>3a</b> ja, „Anrechnen“ pro Zeile <i>(Empfehlung)</i></span>
+        <span class="opt"><b>3b</b> nein, nur im Tag</span></li>
+      <li><b>SAP rechnet anders an als du – wann gilt SAP?</b>
+        <span class="opt"><b>4a</b> nach einem Klick im Abgleich, mehrere Tage mit einem Knopf <i>(Empfehlung)</i></span>
+        <span class="opt"><b>4b</b> sofort automatisch, mit Rückgängig</span></li>
+      <li><b>SAP rechnet genauso an wie du?</b>
+        <span class="opt"><b>5a</b> der Tag wird still zum SAP-Wert (SAP-Zeichen statt Stift) <i>(Empfehlung)</i></span>
+        <span class="opt"><b>5b</b> der Tag bleibt „von dir angerechnet“</span></li>
+    </ol></div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id)
+const PEN = '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2L5 13H3v-2z"/></svg>'
+document.querySelectorAll('[data-pen], #pen1').forEach((el) => { el.innerHTML = PEN })
+const penMark = `<span class="mark">${PEN}</span>`
+
+const DAY = {
+  d1: { title: 'Di 13. Okt 2026', sub: 'KW 42 · Büro', iv: [['06:15', '12:00'], ['12:30', '15:30']] },
+  d2: { title: 'Mo 26. Okt 2026', sub: 'KW 44 · Büro', iv: [['07:10', '12:00'], ['12:20', '16:05']] }
+}
+function panel(key, result, notes) {
+  const d = DAY[key]
+  const iv = d.iv.map(([a, b]) => `<div class="iv"><span class="field">${a}</span><span class="muted">–</span><span class="field">${b}</span><span class="kind">Büro ▾</span></div>`).join('')
+  return `<div class="dh"><b>${d.title}</b><div class="s">${d.sub}</div></div>
+    <div class="sec2"><div class="st">Was war dieser Tag?</div><span class="btn primary" style="height:24px">Gearbeitet</span> <span class="muted" style="font-size:12px">Urlaub · Krank · Zeitausgleich · Mehr ▾</span></div>
+    <div class="sec2">${iv}<div class="hint">+ Zeitraum hinzufügen</div></div>
+    <div class="sec2"><div class="st">Ergebnis</div>${result}${notes}</div>`
+}
+const R = (rows) => `<div class="res">${rows}</div>`
+const sum = (k, v) => `<div class="sum">${k}</div><div class="sum r">${v}</div>`
+
+/* today */
+$('d1-today').innerHTML = panel('d1', R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>
+  <div>Außerhalb der Rahmenzeit</div><div class="r">− 30 min</div>
+  ${sum('Gearbeitet', '8,25 h')}<div class="rem">nach deinen Regeln angerechnet</div>
+  <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="neg">−0,25 h</span>')}`),
+  `<div class="rn info">Gestrichene Zeit: 30 min vor 06:45</div><div class="rn quiet">Pause von 30 min – nichts abgezogen</div>`)
+$('d2-today').innerHTML = panel('d2', R(`<div>Gestempelt</div><div class="r">8 h 35 min</div>
+  <div>Pause</div><div class="r">− 10 min</div>
+  ${sum('Gearbeitet', '8,42 h')}<div class="rem">nach deinen Regeln angerechnet</div>
+  <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="neg">−0,08 h</span>')}`),
+  `<div class="rn info">Pause von 20 min war zu kurz – 10 min abgezogen (mindestens 30 min)</div>`)
+
+/* A: before click shows the link; after click */
+$('d1-a').innerHTML = panel('d1', R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>
+  <div>Außerhalb der Rahmenzeit</div><div class="r">− 30 min</div>
+  <div class="credit">${penMark} Von dir angerechnet</div><div class="r credit">+ 30 min</div>
+  ${sum('Gearbeitet', '8,75 h')}<div class="rem">von dir angerechnet · nach deinen Regeln 8,25 h</div>
+  <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="pos">+0,25 h</span>')}`),
+  `<div class="rn done newbit">${penMark} 30 min vor 06:45 – von dir angerechnet <span class="act">zurücknehmen</span></div>
+   <div class="rn quiet">Pause von 30 min – nichts abgezogen</div>
+   <p class="hint" style="margin:10px 0 0">Vorher stand hier: <span style="color:var(--color-info-fg)">Gestrichene Zeit: 30 min vor 06:45</span> <b style="color:var(--color-info-fg);text-decoration:underline">Trotzdem anrechnen</b></p>`)
+$('d2-a').innerHTML = panel('d2', R(`<div>Gestempelt</div><div class="r">8 h 35 min</div>
+  <div>Pause</div><div class="r">− 10 min</div>
+  <div class="credit">${penMark} Von dir angerechnet</div><div class="r credit">+ 10 min</div>
+  ${sum('Gearbeitet', '8,58 h')}<div class="rem">von dir angerechnet · nach deinen Regeln 8,42 h</div>
+  <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="pos">+0,08 h</span>')}`),
+  `<div class="rn done newbit">${penMark} Pause von 20 min – von dir angerechnet, nichts abgezogen <span class="act">zurücknehmen</span></div>
+   <p class="hint" style="margin:10px 0 0">Vorher: <span style="color:var(--color-info-fg)">Pause von 20 min war zu kurz – 10 min abgezogen</span> <b style="color:var(--color-info-fg);text-decoration:underline">Trotzdem anrechnen</b></p>`)
+
+/* B */
+$('d1-b1').innerHTML = panel('d1', R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>
+  <div>Außerhalb der Rahmenzeit</div><div class="r">− 30 min</div>
+  ${sum('Gearbeitet', '8,25 h')}<div class="rem">nach deinen Regeln angerechnet</div>`),
+  `<div style="margin-top:10px;padding:8px;border:1px solid var(--color-border);border-radius:6px" class="newbit">
+     <div style="display:flex;align-items:center;gap:8px"><span>Angerechnet</span><span class="field focus">8,75</span><span>h</span></div>
+     <div class="hint" style="margin-top:6px">passt zu: vor 06:45 nicht gestrichen (+0,50 h)</div>
+     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><span class="btn">Abbrechen</span><span class="btn primary">Übernehmen</span></div></div>`)
+$('d1-b2').innerHTML = panel('d1', R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>
+  <div>Außerhalb der Rahmenzeit</div><div class="r">− 30 min</div>
+  ${sum('Nach deinen Regeln', '8,25 h')}
+  <div class="credit">${penMark} Von dir eingetragen</div><div class="r credit"><b>8,75 h</b></div>
+  <div class="rem" style="text-align:left">vor 06:45 nicht gestrichen: +0,50 h · <span class="link">zurücksetzen</span></div>
+  <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="pos">+0,25 h</span>')}`), '')
+
+/* after SAP replaced (R1) */
+$('d1-sap').innerHTML = `<div class="sec2"><div class="st">Ergebnis</div>${R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>
+  <div>Außerhalb der Rahmenzeit</div><div class="r">− 30 min</div>
+  ${sum('Nach deinen Regeln', '8,25 h')}
+  <div><span class="mark">SAP</span> Aus SAP-Zeitnachweis übernommen</div><div class="r"><b>8,50 h</b></div>
+  <div class="rem" style="text-align:left">SAP hat vor 06:45 nur 15 min nicht gestrichen: +0,25 h · <span class="link">zurücksetzen</span></div>
+  <div class="rem newbit" style="text-align:left;margin-top:2px">ersetzt deinen Wert 8,75 h (von dir angerechnet)</div>`)}</div>`
+</script>
+</body>
+</html>
