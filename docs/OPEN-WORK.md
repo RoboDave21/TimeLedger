@@ -575,7 +575,19 @@ files for EN / MEN projects?
       whose code follows the newest SAP file, so from when which spelling was booked
       is lost. Idea: one project with a dated list of codes ("MAG... until 03/2025,
       AG... since"), shown together in the project list.
-3. **Y3+ - build** what the owner picks from Y2, one package each.
+3. **Y3+ - build** what the owner picks from Y2, one package each. Sketches:
+   `docs/design/round-y/`. Owner's decisions (2026-12-02, "always your recommendation"):
+   - **Y3 month booking:** 1b 2a 3a 4a - a month card below the weeks (collapsed like
+     a week line, click opens) that only sums up and, when typed into, spreads the
+     month total into each week's "Whole week" by the week's free rest; weeks
+     already booked in SAP get nothing (the card says so). No new kind of hours.
+   - **Y4 manual credit:** 1a 2a 3a 4a 5a - "Trotzdem anrechnen" on the rule's note
+     (credits all of it), plus a small "Anderer Wert…" to credit less (owner asked:
+     "only 20 of the 30 min"); also per row in the "Uncredited time" list; SAP that
+     differs replaces it after one click in the SAP check; SAP equal = the day
+     silently becomes the SAP value.
+   - **Y5 AG/MAG history:** all recommendations (variant A, 1a-5a).
+   Order: Y3, Y4, Y5, one after the other.
 
 ## Later (the owner said "later")
 
