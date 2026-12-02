@@ -38,6 +38,8 @@ export const sapCheck = {
     differences: '{count} differences',
     differenceOne: '1 difference',
     fixed: '{count} fixed',
+    confirmedOne: '1 value credited by you confirmed by SAP',
+    confirmed: '{count} values credited by you confirmed by SAP',
     kindOnlyOfficeHome: '{count} only office / home office',
     kindOnly: '{count} only the kind of an interval',
     allAgree: '{count} days checked, everything agrees with TimeLedger.',
@@ -49,7 +51,8 @@ export const sapCheck = {
     notListedOne:
       '1 day with data in TimeLedger lies outside the days the statement lists and was not checked ({range}).',
     takeAllTimes: 'Take all times from SAP ({count} days)',
-    takeAllAbsences: 'Take all absences from SAP ({count} days)'
+    takeAllAbsences: 'Take all absences from SAP ({count} days)',
+    takeAllValues: 'Take SAP values ({count} days)'
   },
   columns: {
     day: 'Day',
@@ -99,6 +102,7 @@ export const sapCheck = {
     takeTimes: 'Times of {day} taken from SAP',
     takeAllTimes: 'Times of {count} days taken from SAP',
     takeValue: '{day}: SAP value taken over',
+    takeAllValues: 'SAP values of {count} days taken over',
     takeKinds: 'Kinds of {count} days taken from SAP',
     takeKindsOne: '{day}: kinds taken from SAP',
     takeAbsence: '{day}: {kind} taken from SAP',
@@ -131,6 +135,8 @@ export const sapCheck = {
     dayKind: 'SAP: {sap}, TimeLedger: {app}',
     creditedLess: 'SAP credited {hours} h less',
     creditedMore: 'SAP credited {hours} h more',
+    creditedManualLess: 'You credited {minutes} by hand - SAP credited {hours} h less',
+    creditedManualMore: 'You credited {minutes} by hand - SAP credited {hours} h more',
     flextimeLower: 'The flextime change is {hours} h lower in SAP',
     flextimeHigher: 'The flextime change is {hours} h higher in SAP',
     transferNote: '(not counting the transfer of {hours} h on this day)',

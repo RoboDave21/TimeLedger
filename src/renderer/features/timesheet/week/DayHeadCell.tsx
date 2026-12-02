@@ -12,7 +12,8 @@
  * deducted time, a clock when time outside the frame was not credited or the
  * core time was not covered; its tooltip has one line per item. A day that
  * keeps SAP's value where it differs from the rules shows the quiet "SAP"
- * mark instead (logic/sapMark.ts: rules, SAP, reason). Hover shows the day's details; click opens the day panel (a working
+ * mark instead (logic/sapMark.ts: rules, SAP, reason); a day with time
+ * credited by hand the quiet pencil mark (logic/dayMark.ts). Hover shows the day's details; click opens the day panel (a working
  * day without times gets a first interval line right away); right-click opens
  * the day menu (office / home office, absences). A day of the neighbouring
  * month (split week) works the same; its title adds the month ("30 Sep") and
@@ -25,7 +26,7 @@ import { parseIsoDate } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
 import { sharePct } from '@shared/stats'
 import type { DayEntry, IsoDate, TimeRules } from '@shared/types'
-import { HoursValue, PROJECT_OTHER_COLOR, SapMark } from '@renderer/common'
+import { HoursValue, ManualMark, PROJECT_OTHER_COLOR, SapMark } from '@renderer/common'
 import { setIntervals, useSapDifference } from '@renderer/data'
 import { holidayDisplayName, useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, SplitBar, Tooltip } from '@renderer/ui'
@@ -163,7 +164,13 @@ export function DayHeadCell(props: DayHeadCellProps) {
                   onMouseEnter={() => setOnIcon(true)}
                   onMouseLeave={() => setOnIcon(false)}
                 >
-                  {mark.icon === 'sap' ? <SapMark /> : <MarkIcon size={12} aria-hidden />}
+                  {mark.icon === 'sap' ? (
+                    <SapMark />
+                  ) : mark.icon === 'manual' ? (
+                    <ManualMark />
+                  ) : (
+                    <MarkIcon size={12} aria-hidden />
+                  )}
                 </span>
               </Tooltip>
             )}

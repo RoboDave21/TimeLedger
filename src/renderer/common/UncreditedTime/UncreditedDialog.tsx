@@ -4,8 +4,9 @@
  * times, the cut pieces and the hours, the total at the bottom. A row opens
  * that day (`onOpenDay`); "Copy as text" puts the list on the clipboard as
  * plain text for an e-mail to HR. A day's time is minutes ("13 min"), the
- * total both ("1 h 25 min (1.42 h)"). Used by the Timesheet month panel and
- * Insights through UncreditedLink.
+ * total both ("1 h 25 min (1.42 h)"). Each row can be credited by hand
+ * ("Credit", UncreditedRowCredit); such a day stays listed with "take back".
+ * Used by the Timesheet month panel and Insights through UncreditedLink.
  */
 import { Copy } from 'lucide-react'
 import type { UncreditedSummary } from '@shared/stats'
@@ -14,6 +15,7 @@ import { formatClockRanges } from '@shared/util'
 import { useSettings, writeClipboardText } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Button, Modal, Table, Td, Th, toast, Tr } from '@renderer/ui'
+import { UncreditedRowCredit } from './UncreditedRowCredit'
 import { dayText, frameText, totalText, uncreditedPlainText } from './uncreditedText'
 import styles from './UncreditedTime.module.css'
 
@@ -71,6 +73,9 @@ export function UncreditedDialog(p: UncreditedDialogProps) {
             <Th>{t('uncredited.columns.clocked')}</Th>
             <Th>{t('uncredited.columns.cut')}</Th>
             <Th numeric>{t('uncredited.columns.duration')}</Th>
+            <Th>
+              <span className="sr-only">{t('manualCredit.listCredit')}</span>
+            </Th>
           </tr>
         </thead>
         <tbody>
@@ -96,6 +101,9 @@ export function UncreditedDialog(p: UncreditedDialogProps) {
               <Td numeric className={styles.duration}>
                 {fmt.minutes(d.minutes)}
               </Td>
+              <Td numeric>
+                <UncreditedRowCredit day={d} />
+              </Td>
             </Tr>
           ))}
           <Tr total>
@@ -103,10 +111,13 @@ export function UncreditedDialog(p: UncreditedDialogProps) {
             <Td numeric className={styles.duration}>
               {totalText(lang, p.summary)}
             </Td>
+            <Td />
           </Tr>
         </tbody>
       </Table>
-      <p className={styles.hint}>{t('uncredited.settledHint')}</p>
+      <p className={styles.hint}>
+        {t('uncredited.settledHint')} {t('uncredited.creditHint')}
+      </p>
     </Modal>
   )
 }

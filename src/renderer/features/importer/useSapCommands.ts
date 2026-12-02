@@ -6,6 +6,7 @@
  */
 import {
   compareStatement,
+  confirmedManualCredits,
   differingDays,
   parseSapStatement,
   sapStatementErrorCode,
@@ -13,7 +14,8 @@ import {
   type DayCheck,
   type KindChange,
   type MissingPayout,
-  type PeriodCheck
+  type PeriodCheck,
+  type SapValue
 } from '@shared/importers'
 import { toIsoDate } from '@shared/calendar'
 import { vacationYearStart } from '@shared/rules'
@@ -29,6 +31,7 @@ import { useVacationYearLabel } from '@renderer/common'
 import { goTo } from '@renderer/app/navStore'
 import {
   cancelSapPayout,
+  confirmManualCredits,
   ensureHolidayYears,
   errorMessage,
   getData,
@@ -42,6 +45,7 @@ import {
   takeSapTimes,
   takeSapTransfer,
   takeSapValue,
+  takeSapValues,
   undo,
   useAppStore
 } from '@renderer/data'
@@ -58,6 +62,7 @@ export interface SapCommands {
   takeTimes: (day: DayCheck) => void
   takeAllTimes: (days: { date: IsoDate; intervals: TimeInterval[] }[]) => void
   takeValue: (day: DayCheck) => void
+  takeAllValues: (values: SapValue[]) => void
   takeKinds: (days: { date: IsoDate; changes: KindChange[] }[]) => void
   takeAbsences: (days: { date: IsoDate; type: AbsenceType }[]) => void
   takeTransfer: (transfer: StatementTransfer) => void
@@ -68,13 +73,28 @@ export interface SapCommands {
   openDay: (date: IsoDate) => void
 }
 
-/** Shows the checked statement; remembers which days differ right now (to show them as fixed later). */
+/**
+ * Shows the checked statement; remembers which days differ right now (to show
+ * them as fixed later). Days whose time credited by hand SAP credits the same
+ * become SAP's value right away (one undo step) - the only change made without
+ * a click, because no figure changes.
+ */
 function showStatement(statement: SapStatement, fileName: string | null): void {
   // Targets depend on the holidays: make sure the years of the statement have them.
   const years = statement.periods.flatMap((p) => [p.from, p.to].map((d) => Number(d.slice(0, 4))))
   ensureHolidayYears([...new Set(years)])
-  const checks: PeriodCheck[] = compareStatement(getData(), statement, useAppStore.getState().today)
-  setSap({ status: 'ready', fileName, statement, initial: differingDays(checks) })
+  const check = (): PeriodCheck[] =>
+    compareStatement(getData(), statement, useAppStore.getState().today)
+  let checks = check()
+  const confirmed = confirmedManualCredits(checks)
+  if (confirmed.length > 0 && confirmManualCredits(confirmed)) checks = check()
+  setSap({
+    status: 'ready',
+    fileName,
+    statement,
+    initial: differingDays(checks),
+    confirmed: confirmed.map((v) => v.date)
+  })
 }
 
 export function useSapCommands(): SapCommands {
@@ -132,6 +152,9 @@ export function useSapCommands(): SapCommands {
         t('sapCheck.done.takeValue', { day: fmt.dateShort(day.date) })
       )
     },
+
+    takeAllValues: (values) =>
+      run(() => takeSapValues(values), t('sapCheck.done.takeAllValues', { count: values.length })),
 
     takeKinds: (days) =>
       run(

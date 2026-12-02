@@ -1,4 +1,4 @@
-import type { ClockMinutes, Hc, IsoDate } from './units'
+import type { ClockMinutes, Hc, IsoDate, Minutes } from './units'
 
 /**
  * What a clocked interval counts as.
@@ -81,6 +81,28 @@ export interface Allocation {
 export type WorkedOverrideSource = 'sapStatement' | 'legacyExcel'
 
 /**
+ * A time rule that can take minutes from a day: work before the frame start,
+ * work after the frame end, the break deduction.
+ */
+export type ManualCreditRule = 'frameStart' | 'frameEnd' | 'break'
+
+/**
+ * How much of what a rule took the owner credits by hand ("Credit anyway"):
+ * 'all' = everything that rule takes that day (follows later clock edits), or
+ * a number of whole minutes ("Other value…": 20 of the 30 min). Never more
+ * than the rule takes: the day computation caps it.
+ */
+export type ManualCreditAmount = 'all' | Minutes
+
+/**
+ * Time credited by hand per rule, set by the owner in the day panel or the
+ * month's list of uncredited time. Separate from workedOverrideHc (the time
+ * system's value): a taken-over value wins, and taking SAP's value removes
+ * this. See docs/features/time-rules.md ("Credited by you").
+ */
+export type ManualCredit = Partial<Record<ManualCreditRule, ManualCreditAmount>>
+
+/**
  * Everything the user recorded for one calendar day.
  * Days without any data are simply absent from storage.
  */
@@ -106,6 +128,11 @@ export interface DayEntry {
    * workedOverrideHc.
    */
   workedOverrideCoreTimeHc?: Hc
+  /**
+   * Minutes the rules took that the owner credits anyway ("Credited by you").
+   * Ignored while workedOverrideHc is set.
+   */
+  manualCredit?: ManualCredit
   /** Free comment for the day ("Bemerkung"). */
   note?: string
   allocations: Allocation[]

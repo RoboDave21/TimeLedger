@@ -45,6 +45,11 @@ export type SapState =
        * per period (`from|to`): shown as fixed (struck through) once they agree.
        */
       initial: Record<string, Record<IsoDate, DayDiff[]>>
+      /**
+       * Days whose time credited by hand SAP credits the same: stored as SAP's
+       * value when the statement was loaded (one undo step), counted per period.
+       */
+      confirmed: IsoDate[]
     }
 
 interface ImportUiState {

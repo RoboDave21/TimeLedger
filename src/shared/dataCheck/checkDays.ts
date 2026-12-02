@@ -19,6 +19,7 @@ import {
   YEAR_RE,
   type Place
 } from './basics'
+import { isCreditAmount, MANUAL_CREDIT_RULES } from '../rules/manualCredit'
 
 export function checkAllocation(v: unknown, place: Place): void {
   const a = obj(v, place)
@@ -35,6 +36,15 @@ function checkInterval(v: unknown, place: Place): void {
   if (i.end !== null) clock(i.end, at(place, 'end'))
   oneOf(i.kind, INTERVAL_KINDS, at(place, 'kind'))
   optStr(i.note, at(place, 'note'))
+}
+
+/** Time credited by hand: per rule 'all' or whole minutes above 0. */
+function checkManualCredit(v: unknown, place: Place): void {
+  for (const [rule, amount] of Object.entries(obj(v, place))) {
+    const rulePlace = at(place, rule)
+    oneOf(rule, MANUAL_CREDIT_RULES, rulePlace)
+    if (!isCreditAmount(amount)) fail(rulePlace)
+  }
 }
 
 /** One day stored under `key` (its date). */
@@ -57,6 +67,7 @@ export function checkDay(key: string, v: unknown, place: Place): void {
   if (d.workedOverrideSource !== undefined)
     oneOf(d.workedOverrideSource, ['sapStatement', 'legacyExcel'], at(place, 'workedOverrideSource'))
   optCount(d.workedOverrideCoreTimeHc, at(place, 'workedOverrideCoreTimeHc'))
+  if (d.manualCredit !== undefined) checkManualCredit(d.manualCredit, at(place, 'manualCredit'))
   optStr(d.note, at(place, 'note'))
 }
 

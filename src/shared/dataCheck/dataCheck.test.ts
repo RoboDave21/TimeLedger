@@ -50,6 +50,13 @@ describe('data check', () => {
       `days › ${DAY} › intervals › 1 › kind`
     )
     expect(set({ workedOverrideHc: -1 })).toBe(`days › ${DAY} › workedOverrideHc`)
+    // Time credited by hand: known rules, 'all' or whole minutes above 0.
+    expect(set({ manualCredit: { frameStart: 'all', break: 20 } })).toBeNull()
+    expect(set({ manualCredit: { lunch: 'all' } })).toBe(`days › ${DAY} › manualCredit › lunch`)
+    expect(set({ manualCredit: { frameEnd: 2.5 } })).toBe(
+      `days › ${DAY} › manualCredit › frameEnd`
+    )
+    expect(set({ manualCredit: 'all' })).toBe(`days › ${DAY} › manualCredit`)
     // An open interval and an end before the start are what the app may hold (shown as issues).
     expect(set({ intervals: [{ start: 480, end: null, kind: 'office' }] })).toBeNull()
     expect(set({ intervals: [{ start: 600, end: 480, kind: 'office' }] })).toBeNull()

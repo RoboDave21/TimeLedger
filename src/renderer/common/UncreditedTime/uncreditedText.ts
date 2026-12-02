@@ -55,7 +55,10 @@ export function totalText(lang: Language, summary: UncreditedSummary): string {
   })
 }
 
-/** The list as plain text: a title line, one line per day, the total. */
+/**
+ * The list as plain text: a title line, one line per day, the total. Days
+ * whose cut time is all credited by hand are left out (nothing to raise).
+ */
 export function uncreditedPlainText(
   lang: Language,
   summary: UncreditedSummary,
@@ -67,7 +70,7 @@ export function uncreditedPlainText(
       period: periodLabel,
       frame: frameText(lang, rules)
     }),
-    ...summary.days.map((d) => dayLine(lang, d)),
+    ...summary.days.filter((d) => d.minutes > 0).map((d) => dayLine(lang, d)),
     translate(lang, 'uncredited.text.total', { total: totalText(lang, summary) })
   ]
   return lines.join('\n')

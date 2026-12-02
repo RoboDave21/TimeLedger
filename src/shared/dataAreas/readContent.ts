@@ -107,6 +107,8 @@ function day(v: Obj): DayEntry {
     d.workedOverrideSource = v.workedOverrideSource as DayEntry['workedOverrideSource']
   if (typeof v.workedOverrideCoreTimeHc === 'number')
     d.workedOverrideCoreTimeHc = v.workedOverrideCoreTimeHc
+  // Checked by checkAllDays: only known rules with 'all' or whole minutes.
+  if (isObj(v.manualCredit)) d.manualCredit = { ...v.manualCredit } as DayEntry['manualCredit']
   if (isStr(v.note)) d.note = v.note
   return d
 }

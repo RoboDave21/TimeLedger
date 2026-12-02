@@ -22,6 +22,8 @@ export { weekdayAverages } from './weekdayAverages'
 export type { WeekdayAverage } from './weekdayAverages'
 export { collectUncredited, uncreditedOf, NO_UNCREDITED } from './uncreditedTime'
 export type { UncreditedDay, UncreditedSummary } from './uncreditedTime'
+export { collectManualCredits, NO_MANUAL_CREDITS } from './manualCredits'
+export type { ManualCreditDay, ManualCreditSummary } from './manualCredits'
 export {
   collectSapDifferences,
   sapDifferenceOf,

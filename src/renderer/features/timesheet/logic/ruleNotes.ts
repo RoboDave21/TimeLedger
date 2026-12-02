@@ -5,19 +5,40 @@
  * not covered ("Core time not covered: 13:30-13:52"). Shown in the day panel,
  * the day tooltip and the small mark of the day header. The language is the
  * first parameter. See docs/features/time-rules.md (rules 3-5, core time).
+ * A note about time a rule took carries `credit` (that rule, what it took,
+ * what is credited by hand) for "Credit anyway"; once credited, its text says
+ * so ("30 min before 06:45 - credited by you", tone 'credited').
  */
 import { REASON_TOLERANCE_HC, type DayComputed } from '@shared/rules'
-import type { Language, TimeInterval, TimeRules } from '@shared/types'
+import type { Language, ManualCreditRule, Minutes, TimeInterval, TimeRules } from '@shared/types'
 import { formatClockRanges } from '@shared/util'
 import { formatFor, translate, type MessageKey, type MessageParams } from '@renderer/i18n'
 import { takenFrom } from './dayResult'
 
-/** 'info' when the rule cost credited time (worth noticing), 'quiet' otherwise. */
-export type RuleNoteTone = 'info' | 'quiet'
+/**
+ * 'info' when the rule cost credited time (worth noticing), 'credited' when
+ * that time is credited by hand (pencil mark), 'quiet' otherwise.
+ */
+export type RuleNoteTone = 'info' | 'quiet' | 'credited'
+
+/** What a note's rule took and what of it is credited by hand. */
+export interface NoteCredit {
+  rule: ManualCreditRule
+  takenMin: Minutes
+  creditedMin: Minutes
+}
 
 export interface RuleNote {
   text: string
   tone: RuleNoteTone
+  /** Only on a note about time a rule took, on a day without a taken-over value. */
+  credit?: NoteCredit
+}
+
+/** The credit of one rule, or undefined on a day with a taken-over value. */
+function creditOf(day: DayComputed, rule: ManualCreditRule): NoteCredit | undefined {
+  if (day.isOverridden) return undefined
+  return { rule, takenMin: day.ruleTakenMin[rule], creditedMin: day.manualCreditByRule[rule] }
 }
 
 /** Closed intervals with end after start (the ones the rules use). */
@@ -50,6 +71,16 @@ export function breakNote(
     }
   }
   if (deducted > 0) {
+    const credit = creditOf(day, 'break')
+    if (credit && credit.creditedMin > 0) {
+      const full = credit.creditedMin >= deducted
+      const text = t(full ? 'manualCredit.note.breakAll' : 'manualCredit.note.breakPart', {
+        credited: f.minutes(credit.creditedMin),
+        deducted: f.minutes(deducted)
+      })
+      return { text, tone: 'credited', credit }
+    }
+    const withCredit = (note: RuleNote): RuleNote => (credit ? { ...note, credit } : note)
     // Only part of the minimum was deducted: the rule applies to the time over the limit.
     const partial = deducted < minBreak - taken
     const withLimit = (text: string): string =>
@@ -60,7 +91,7 @@ export function breakNote(
         deducted: f.minutes(deducted),
         minimum: f.minutes(minBreak)
       })
-      return { text: withLimit(text), tone: 'info' }
+      return withCredit({ text: withLimit(text), tone: 'info' })
     }
     // Gaps outside the break window do not count: say where the break must be.
     const text =
@@ -71,7 +102,7 @@ export function breakNote(
             deducted: f.minutes(deducted)
           })
         : t('day.rules.noBreakClocked', { deducted: f.minutes(deducted) })
-    return { text: withLimit(text), tone: 'info' }
+    return withCredit({ text: withLimit(text), tone: 'info' })
   }
   if (taken >= minBreak) {
     return { text: t('day.rules.breakTaken', { taken: f.minutes(taken) }), tone: 'quiet' }
@@ -98,7 +129,8 @@ function sapDiffers(day: DayComputed): boolean {
  * says that it counts as settled. Empty when nothing was cut. A day that keeps
  * SAP's value where it differs from the rules says only "settled": what the
  * rules cut would contradict the reason under SAP's value ("SAP did not cut
- * after 19:00").
+ * after 19:00"). Minutes credited by hand change the note to "30 min before
+ * 06:45 - credited by you" (or "20 of 30 min ...").
  */
 export function frameCutNotes(lang: Language, day: DayComputed, rules: TimeRules): RuleNote[] {
   if (day.frameCutMin === 0) return []
@@ -108,20 +140,25 @@ export function frameCutNotes(lang: Language, day: DayComputed, rules: TimeRules
   }
   if (sapDiffers(day)) return [settled]
   const f = formatFor(lang)
-  let before = 0
-  let after = 0
-  for (const p of day.frameCutPieces) {
-    if (rules.frameStart !== null && p.start < rules.frameStart) before += p.end - p.start
-    else after += p.end - p.start
-  }
   const notes: RuleNote[] = []
-  if (before > 0 && rules.frameStart !== null) {
-    const params = { minutes: f.minutes(before), time: f.clock(rules.frameStart) }
-    notes.push({ text: translate(lang, 'day.rules.before', params), tone: 'info' })
-  }
-  if (after > 0 && rules.frameEnd !== null) {
-    const params = { minutes: f.minutes(after), time: f.clock(rules.frameEnd) }
-    notes.push({ text: translate(lang, 'day.rules.after', params), tone: 'info' })
+  const edges = [
+    ['frameStart', rules.frameStart, 'before'],
+    ['frameEnd', rules.frameEnd, 'after']
+  ] as const
+  for (const [rule, time, word] of edges) {
+    const taken = day.ruleTakenMin[rule]
+    if (taken === 0 || time === null) continue
+    const params = { minutes: f.minutes(taken), time: f.clock(time) }
+    const credit = creditOf(day, rule)
+    if (credit && credit.creditedMin > 0) {
+      const part = credit.creditedMin < taken
+      const key = `manualCredit.note.${word}${part ? 'Part' : 'All'}` as const
+      const text = translate(lang, key, { ...params, credited: f.minutes(credit.creditedMin) })
+      notes.push({ text, tone: 'credited', credit })
+    } else {
+      const text = translate(lang, `day.rules.${word}`, params)
+      notes.push({ text, tone: 'info', ...(credit ? { credit } : {}) })
+    }
   }
   if (day.isOverridden) notes.push(settled)
   return notes

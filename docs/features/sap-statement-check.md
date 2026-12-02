@@ -56,10 +56,27 @@ balances next to SAP's stored monthly balances over all years, see
    the SAP mark in the Timesheet), and the summary
    counts it as "behoben"; undo turns it back into a difference, redo fixes it again
    (the comparison always runs on the current data).
-6. Statement days before the first day stored in TimeLedger, TimeLedger days before
+6. **Time credited by hand** (`time-rules.md` "Credited by you"): when SAP credits
+   a day exactly what the rules plus the hand credit give, the check takes SAP's
+   value silently when the statement is shown (`confirmsManual`,
+   `confirmedManualCredits`, action `confirmManualCredits`, one undo step "SAP confirmed
+   your credited time"): the day keeps no hand credit, carries the
+   SAP mark instead of the pencil, and the card's summary says "1 Handwert von SAP
+   bestätigt" / "2 Handwerte von SAP bestätigt". This is the only change the check
+   makes without a click. When SAP credits differently, the day is a normal
+   difference row with the sentence "Du hast 25 min von Hand angerechnet - SAP hat
+   0,42 h weniger angerechnet" (`creditedManualLess` / `…More`) and "SAP-Wert
+   übernehmen"; until then the hand value stays. No "Grund" line follows when SAP
+   credits exactly what the rules alone give (the hand credit is the whole gap), and
+   no frame-cut guess either.
+7. **SAP-Werte übernehmen (n Tage)** in the card header (from two days): takes SAP's
+   value on every "SAP-Wert übernehmen" row of the period, one undo step "Take all
+   values from SAP", toast "SAP-Werte von 4 Tagen übernommen". Each replaces a hand
+   credit on its day.
+8. Statement days before the first day stored in TimeLedger, TimeLedger days before
    the statement's first or after its last listed day, and periods without any data
    in TimeLedger are named in one line, never listed as differences.
-7. Lines that could not be read are listed at the end in the shared problem list
+9. Lines that could not be read are listed at the end in the shared problem list
    (line, day, the line, why, what it means for the check; "Liste kopieren";
    `import-problems.md`).
 
@@ -379,7 +396,8 @@ Per period (`comparePeriod.ts`):
 | **Abwesenheit aus SAP übernehmen** | SAP shows a whole-day absence (a day without stampings, `absenceFix.ts`) and TimeLedger has none or another one, has **no clock times** that day and no public holiday. SAP label -> absence: `Urlaub` -> vacation, `Krank...` -> sick, `Zeitausgl...` / `Gleitz...` / `GLZ` -> flextime off; any other label ("Dienstreis") -> other absence, but only when TimeLedger has no absence at all and SAP credits exactly its target (a label SAP does not credit stays "open the day"). Short-time work ("Do  MA nicht anwesend", `shortTime`) -> Kurzarbeit; a whole day labelled `Seminar/Ku` -> a whole day of training, only when SAP credits exactly its target (it may replace another absence). Holidays ("... nicht anwesend") are not taken | the day's whole-day absence of that type, as the Timesheet's absence switch stores it (`takeAbsenceEntry`); it replaces another or a part-day absence. Project hours and note stay; a taken-over worked value goes (a whole-day absence has no work). The day then agrees (credited time, vacation hours, flextime). Undo step "Take absence from SAP", toast "Mi 21. Okt: Zeitausgleich aus SAP übernommen". With clock times in TimeLedger the row keeps "SAP hat für diesen Tag keine Zeiten" and "Öffne den Tag und prüf ihn" - nothing is overwritten |
 | **Alle Abwesenheiten aus SAP übernehmen (n Tage)** | at least two such days in a period (next to "Alle Zeiten aus SAP übernehmen" in the card header) | the same for all of them, one undo step "Take all absences from SAP", toast "Abwesenheiten von 2 Tagen aus SAP übernommen" |
 | **Arten aus SAP übernehmen** | the group of kind-only days (point 4) | changes only the kind of the intervals with the same start and end to SAP's on all those days; times, notes, project hours, absence and a taken-over value stay. One undo step "Take kinds from SAP", toast "Arten von 3 Tagen aus SAP übernommen" |
-| **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP), with `workedOverrideSource: 'sapStatement'`: the day then says "Aus SAP-Zeitnachweis übernommen" ("Taken from the SAP time statement") and carries the SAP mark with the reason. When the reason is SAP's core-time violation, its hours are kept with the value (`workedOverrideCoreTimeHc`), because only the statement knows them. Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
+| **SAP-Werte übernehmen (n Tage)** | at least two "SAP-Wert übernehmen" rows in a period | the same for all of them (`takeAllValues`, `takeSapValues`), one undo step "Take all values from SAP" |
+| **SAP-Wert übernehmen** | stampings and kind agree, credited time differs, SAP has stampings | removes time credited by hand (`takeValueEntry`); `workedOverrideHc = SAP credited - TimeLedger's absenceCreditHc` (so worked + credited absences = SAP), with `workedOverrideSource: 'sapStatement'`: the day then says "Aus SAP-Zeitnachweis übernommen" ("Taken from the SAP time statement") and carries the SAP mark with the reason. When the reason is SAP's core-time violation, its hours are kept with the value (`workedOverrideCoreTimeHc`), because only the statement knows them. Not offered when that would be negative ("SAP rechnet weniger an, als die Abwesenheit abdeckt"). The day then counts as settled for uncredited time. Project hours stay - more than the new value shows as over-assigned |
 | **Als Gleitzeit-Korrektur übernehmen** | a transfer TimeLedger does not have and the payout setting does not cover | a flextime correction (Settings > Gleitzeit) with the transfer's date, amount and text |
 | **Auszahlung für diesen Monat aufheben** | a month end where the payout setting deducts and SAP booked nothing | adds that month to the months without payout (`payoutSkips`, `payoutSkipMonth`); the row then disappears. Only that month; the rows stay. Toast "Oktober 2026: keine Auszahlung in diesem Monat". Undo step "Cancel monthly payout (SAP check)" |
 | **Korrektur löschen** | a transfer covered by the payout setting that also has a correction of the same date and amount | deletes that correction. Undo step "Delete doubled flextime correction" |
@@ -443,7 +461,7 @@ file, so it takes no drop.
 | ---- | ----- |
 | Result types | `src/shared/types/sapStatement.ts` |
 | Parser | `src/shared/importers/sapStatement/` `parse.ts` (sections, days, periods, provisional section), `dayBuild.ts` (one day from its lines: stampings, figures, whole day, labels), `dayLabels.ts` (short holiday names, known whole-day labels in full words, a day on a calendar holiday), `reprints.ts` (late reprints: remaining vacation unknown, balances from another print of the month), `periodBuild.ts` (new period, totals, lists, day number -> date, end of reading), `weekSums.ts` (week total self-check), `dayLine.ts` (one line of the day table, column positions, old / new layout), `sections.ts` (titles, period, print date, totals, transfers, KUA status, wage types), `tokens.ts` (numbers, dates, labels, holiday vs short-time work), `decode.ts`, `errors.ts`; tests `parse.test.ts` with `statementFixture.ts`, `parseOld.test.ts` with `oldStatementFixture.ts` (old layout 2019, short-time work 2020), `reprints.test.ts` with `reprintFixture.ts` (a late reprint of January 2019 with short holiday names and whole-day labels; the prints of back then in the old layout) |
-| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger, `frameCutReason`), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `absenceFix.ts` ("take absence"), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts` (vacation / sick stampings), `travelStampings.test.ts` (business trip / passive travel stampings, frame cut, whole day of training), `absenceFix.test.ts` (with `compareTestData.ts`, the app data matching the fixture); `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
+| Comparison and fixes | `compareStampings.ts`, `compareDay.ts`, `dayFix.ts` (which fix a differing day gets), `frameCut.ts` (cut time SAP vs TimeLedger, `frameCutReason`), `comparePeriod.ts`, `payoutCheck.ts` (transfers against the monthly payout and corrections), `absenceFix.ts` ("take absence"), `valueFixes.ts` ("take SAP value" for one / all days, the confirmed hand credits; test `manualCredit.test.ts`), `fixes.ts`, `checkTypes.ts`; tests `compare.test.ts`, `payoutCheck.test.ts`, `awayStampings.test.ts` (vacation / sick stampings), `travelStampings.test.ts` (business trip / passive travel stampings, frame cut, whole day of training), `absenceFix.test.ts` (with `compareTestData.ts`, the app data matching the fixture); `vacationRemainingAt` in `src/shared/rules/vacation.ts` |
 | Main process | `src/main/ipc/sapStatementHandlers.ts` (`pickSapStatement`, `readSapStatementFile`), dropped files `src/main/ipc/dropHandlers.ts` |
 | Drag and drop | `src/renderer/ui/FileDrop/` (drop area, drag state, window guard), rules `src/shared/util/fileDrop.ts` + `src/shared/importers/droppedFiles.ts`, preload `openDropped...` |
 | Store actions | `src/renderer/data/actions/sapStatementActions.ts` |

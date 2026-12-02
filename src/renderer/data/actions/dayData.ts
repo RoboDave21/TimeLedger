@@ -11,7 +11,10 @@ export function emptyDay(date: IsoDate): DayEntry {
   return { date, intervals: [], allocations: [] }
 }
 
-/** A day without intervals, absence, override, note or allocations is not stored. */
+/**
+ * A day without intervals, absence, override, note or allocations is not
+ * stored (a credit by hand alone means nothing without clock times).
+ */
 export function isEmptyDay(entry: DayEntry): boolean {
   return (
     entry.intervals.length === 0 &&
@@ -29,6 +32,7 @@ export function sortIntervals(intervals: TimeInterval[]): TimeInterval[] {
 /**
  * Removes undefined optional fields so stored JSON stays clean and comparisons
  * work; a taken-over value's source (and core-time hint) goes with the value.
+ * A credit by hand without any rule left is dropped.
  */
 export function cleanDay(entry: DayEntry): DayEntry {
   const out: DayEntry = {
@@ -45,6 +49,8 @@ export function cleanDay(entry: DayEntry): DayEntry {
     if (entry.workedOverrideCoreTimeHc !== undefined)
       out.workedOverrideCoreTimeHc = entry.workedOverrideCoreTimeHc
   }
+  if (entry.manualCredit !== undefined && Object.keys(entry.manualCredit).length > 0)
+    out.manualCredit = entry.manualCredit
   if (entry.note !== undefined && entry.note !== '') out.note = entry.note
   return out
 }

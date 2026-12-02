@@ -4,6 +4,7 @@
  *   Clocked time          11 h 10 min
  *   Outside frame time       − 13 min     only when something was cut
  *   Break                    − 30 min     only when something was deducted
+ *   Credited by you          + 30 min     only with time credited by hand
  *   (Credited by the rules  10.45 h)      only with a taken-over value,
  *   (Taken from the SAP ... 5.00 h)       followed by that value, named by its source
  *   Training, whole day     8.50 h        only on a whole day of training (its target)
@@ -31,6 +32,7 @@ export type CalcLine =
   | { kind: 'clocked'; min: Minutes }
   | { kind: 'outsideFrame'; min: Minutes }
   | { kind: 'break'; min: Minutes }
+  | { kind: 'manual'; min: Minutes }
   | { kind: 'rules' }
   | { kind: 'taken'; from: TakenFrom }
   | { kind: 'doctor'; min: Minutes }
@@ -61,6 +63,7 @@ export function calculationLines(day: DayComputed, intervals: readonly TimeInter
     lines.push({ kind: 'clocked', min: day.grossMin + day.frameCutMin })
     if (day.frameCutMin > 0) lines.push({ kind: 'outsideFrame', min: day.frameCutMin })
     if (day.breakDeductMin > 0) lines.push({ kind: 'break', min: day.breakDeductMin })
+    if (day.manualCreditMin > 0) lines.push({ kind: 'manual', min: day.manualCreditMin })
   }
   // A whole day of training adds its target as worked (part of the rule result).
   if (day.trainingDayHc > 0) lines.push({ kind: 'trainingDay' })

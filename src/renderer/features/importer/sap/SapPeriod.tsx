@@ -28,7 +28,7 @@ function periodTitle(fmt: Format, from: IsoDate, to: IsoDate): string {
     : fmt.dateRange(from, to)
 }
 
-function summaryParts(t: Translate, m: SapPeriodModel): string[] {
+function summaryParts(t: Translate, m: SapPeriodModel, confirmed: number): string[] {
   const c = m.counts
   const parts = [
     c.checked === 1
@@ -46,6 +46,12 @@ function summaryParts(t: Translate, m: SapPeriodModel): string[] {
         : t('sapCheck.period.kindOnly', { count: c.kindOnly })
     )
   if (c.fixed > 0) parts.push(t('sapCheck.period.fixed', { count: c.fixed }))
+  if (confirmed > 0)
+    parts.push(
+      confirmed === 1
+        ? t('sapCheck.period.confirmedOne')
+        : t('sapCheck.period.confirmed', { count: confirmed })
+    )
   return parts
 }
 
@@ -53,9 +59,11 @@ export interface SapPeriodProps {
   check: PeriodCheck
   /** Days that differed when loaded, with their differences. */
   initial: Record<IsoDate, DayDiff[]>
+  /** How many days of this period had their credit by hand confirmed by SAP on loading. */
+  confirmed: number
 }
 
-export function SapPeriod({ check, initial }: SapPeriodProps) {
+export function SapPeriod({ check, initial, confirmed }: SapPeriodProps) {
   const t = useT()
   const fmt = useFormat()
   const commands = useSapCommands()
@@ -111,9 +119,15 @@ export function SapPeriod({ check, initial }: SapPeriodProps) {
       {t('sapCheck.period.takeAllAbsences', { count: model.takeAbsences.length })}
     </Button>
   )
-  const actions = (takeAll || takeAbsences) && (
+  const takeValues = model.takeValues.length >= 2 && (
+    <Button size="sm" variant="secondary" onClick={() => commands.takeAllValues(model.takeValues)}>
+      {t('sapCheck.period.takeAllValues', { count: model.takeValues.length })}
+    </Button>
+  )
+  const actions = (takeAll || takeAbsences || takeValues) && (
     <>
       {takeAbsences}
+      {takeValues}
       {takeAll}
     </>
   )
@@ -121,7 +135,7 @@ export function SapPeriod({ check, initial }: SapPeriodProps) {
     <Card title={title} actions={actions || undefined}>
       <div className={styles.period}>
         <p className={styles.summary}>
-          {summaryParts(t, model).map((part, i) => (
+          {summaryParts(t, model, confirmed).map((part, i) => (
             <Fragment key={part}>
               {i > 0 && (
                 <span className={styles.summarySep} aria-hidden>

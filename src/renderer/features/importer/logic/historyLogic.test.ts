@@ -41,7 +41,13 @@ describe('the demo data (browser preview)', () => {
 
   it('points to the statement tab only when the month is loaded there', () => {
     const statement = demoSapStatement(TODAY)
-    const ready = { status: 'ready' as const, fileName: null, statement, initial: {} }
+    const ready = {
+      status: 'ready' as const,
+      fileName: null,
+      statement,
+      initial: {},
+      confirmed: []
+    }
     expect(statementHasMonth(ready, '2026-10')).toBe(true)
     expect(statementHasMonth(ready, '2026-09')).toBe(false)
     expect(statementHasMonth({ status: 'idle' }, '2026-10')).toBe(false)

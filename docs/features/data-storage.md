@@ -51,6 +51,12 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
   both - `name: ""` is a project with only its number (created by the SAP bookings
   import, named later; `docs/features/projects.md` "Projects without a name"). No
   version bump: older data always has names.
+- `days-*.json`: a day may carry an optional `manualCredit` (time credited by hand,
+  `docs/features/time-rules.md` "Credited by you"): `{ frameStart?, frameEnd?,
+  break? }`, each `"all"` or whole minutes 1-1440. No version bump: older days have
+  none and load unchanged; the data check refuses other keys or values. An empty
+  credit is never written, and a day holding only a credit is not kept (with nothing
+  else on the day there is nothing a rule took).
 - `bookings.json`: a record may carry an optional `documentNo` (the SAP document
   number(s), "123456789" or "123456789, 123456790"; typed on the SAP Booking screen
   or taken from the file names of the SAP bookings import). Older records have none

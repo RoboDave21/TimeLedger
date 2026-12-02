@@ -82,8 +82,15 @@ export function diffText(lang: Language, diff: DayDiff): string {
       })
     case 'credited': {
       const gap = diff.sapHc - diff.appHc
+      const hours = f.hours(Math.abs(gap))
+      if (diff.manualMin !== undefined) {
+        const minutes = f.minutes(diff.manualMin)
+        const key =
+          gap < 0 ? 'sapCheck.diffs.creditedManualLess' : 'sapCheck.diffs.creditedManualMore'
+        return t(key, { minutes, hours })
+      }
       const key = gap < 0 ? 'sapCheck.diffs.creditedLess' : 'sapCheck.diffs.creditedMore'
-      return t(key, { hours: f.hours(Math.abs(gap)) })
+      return t(key, { hours })
     }
     case 'flextime': {
       const gap = diff.sapHc - diff.appHc

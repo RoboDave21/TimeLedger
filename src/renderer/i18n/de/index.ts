@@ -26,6 +26,7 @@ import { monthCard } from './monthCard'
 import { ui } from './ui'
 import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
+import { manualCredit } from './manualCredit'
 import { updates } from './updates'
 import { saving } from './saving'
 import { dataAreas } from './dataAreas'
@@ -45,6 +46,7 @@ export const de: Messages = {
   monthCard,
   day,
   uncredited,
+  manualCredit,
   sapDiff,
   projects,
   settings,

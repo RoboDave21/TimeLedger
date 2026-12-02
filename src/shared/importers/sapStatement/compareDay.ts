@@ -18,6 +18,8 @@ import { dayFrameCut, frameCutReason } from './frameCut'
  * Rounding differences up to 0,01 h are ignored. A credited difference on a
  * day whose clock times agree names its reason (`rules/creditReason.ts`;
  * when no rule variant fits, SAP's own frame cut where it explains the gap).
+ * Time credited by hand counts as the app's (it is part of Worked); a day
+ * whose hand credit SAP confirms is marked `confirmsManual`.
  */
 
 export const TOLERANCE_HC = 1
@@ -96,7 +98,11 @@ function intervalDiffs(sap: StatementDay, intervals: readonly TimeInterval[]): D
 
 /**
  * Why SAP credited differently: only when the clock times agree (otherwise
- * they explain it) and the day has no taken-over value.
+ * they explain it) and the day has no taken-over value. On a day with time
+ * credited by hand the reason is sought against the plain rules; when SAP
+ * credits exactly the rules' value there is none to name (the row says "you
+ * credited 30 min by hand"), and SAP's own frame cut is not used (it would be
+ * compared with what is left after the credit).
  */
 function creditReason(input: DayInput, diffs: DayDiff[], sapHc: Hc): CreditReason | null {
   const { sap, entry, day } = input
@@ -106,6 +112,8 @@ function creditReason(input: DayInput, diffs: DayDiff[], sapHc: Hc): CreditReaso
     )
   )
   if (!sap || !entry || timesDiffer || day.isOverridden || sap.stampings.length === 0) return null
+  const manual = day.manualCreditMin > 0
+  if (manual && !differ(sapHc, day.ruleWorkedHc + day.absenceCreditHc)) return null
   const found = findCreditReason({
     date: input.date,
     entry,
@@ -113,7 +121,7 @@ function creditReason(input: DayInput, diffs: DayDiff[], sapHc: Hc): CreditReaso
     sapHc,
     coreViolationHc: input.coreViolationHc
   })
-  if (found.kind !== 'unknown') return found
+  if (found.kind !== 'unknown' || manual) return found
   const gap = sapHc - (day.workedHc + day.absenceCreditHc)
   return frameCutReason(dayFrameCut(sap, day), gap) ?? found
 }
@@ -163,7 +171,8 @@ export function compareDay(raw: DayInput): DayCheck {
           kind: 'credited',
           appHc: appCredited,
           sapHc: sapCredited,
-          ...(reason ? { reason } : {})
+          ...(reason ? { reason } : {}),
+          ...(day.manualCreditMin > 0 ? { manualMin: day.manualCreditMin } : {})
         })
       }
     }
@@ -188,6 +197,11 @@ export function compareDay(raw: DayInput): DayCheck {
     : { kind: 'credited' as const, appHc: appCredited, sapHc: sapCredited }
   const differs = diffs.length > 0
   const { fix, noFix } = differs ? chooseFix(input, diffs, appKind, sapCredited) : { fix: null }
+  // SAP agrees with the rules plus the hand credit: the day becomes SAP's value.
+  const confirmed =
+    !differs && day.manualCreditMin > 0 && sapCredited !== null
+      ? Math.max(0, sapCredited - day.absenceCreditHc)
+      : null
   return {
     date: input.date,
     differs,
@@ -197,6 +211,7 @@ export function compareDay(raw: DayInput): DayCheck {
     fix,
     ...(noFix ? { noFix } : {}),
     coreViolationHc,
-    frameCut
+    frameCut,
+    ...(confirmed !== null ? { confirmsManual: { workedHc: confirmed } } : {})
   }
 }

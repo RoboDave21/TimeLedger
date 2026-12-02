@@ -9,6 +9,7 @@ export {
   setDayNote,
   applyDayEntries
 } from './dayActions'
+export { setManualCredit, creditFrameCut, removeManualCredit } from './manualCreditActions'
 export {
   setAllocation,
   setAllocationNote,
@@ -118,6 +119,8 @@ export {
   takeSapKinds,
   takeSapAbsences,
   takeSapValue,
+  takeSapValues,
+  confirmManualCredits,
   takeSapTransfer,
   cancelSapPayout,
   removeDoubledCorrection,

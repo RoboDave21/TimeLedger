@@ -49,7 +49,10 @@ export type CreditReason =
 
 export interface CreditReasonInput {
   date: IsoDate
-  /** The day as stored (a taken-over value is ignored: the rules are what is varied). */
+  /**
+   * The day as stored (a taken-over value and time credited by hand are
+   * ignored: the rules are what is varied).
+   */
   entry: DayEntry
   ctx: DayContext
   /** What SAP credited: worked + credited absences, like `creditedOf`. */
@@ -61,13 +64,13 @@ export interface CreditReasonInput {
 /** Worked + credited absences: the figure SAP's "Ist.Z." is compared with. */
 export const creditedOf = (d: DayComputed): Hc => d.ruleWorkedHc + d.absenceCreditHc
 
-/** The day credited with (some) other rules, never with a taken-over value. */
+/** The day credited with (some) other rules, never with a taken-over value or a credit by hand. */
 export function creditedWith(input: CreditReasonInput, rules?: Partial<TimeRules>): DayComputed {
   const { ctx, entry, date } = input
   const settings = rules
     ? { ...ctx.settings, timeRules: { ...ctx.settings.timeRules, ...rules } }
     : ctx.settings
-  const { workedOverrideHc: _value, ...plain } = entry
+  const { workedOverrideHc: _value, manualCredit: _byHand, ...plain } = entry
   return computeDay(date, plain, { ...ctx, settings })
 }
 

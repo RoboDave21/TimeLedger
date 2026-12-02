@@ -174,3 +174,12 @@ lost. Changed (details `docs/features/data-storage.md`):
   the folder is backed up before the first save. Unreadable JSON (moved aside) and a
   newer format version still stop as before; backup files, area files and the
   move-folder target stay strict.
+
+## 2026-12-02 - `manualCredit` on a day without a format bump
+
+Days may carry an optional `manualCredit` (time credited by hand, see
+`docs/history/time-rules.md` of the same date). It is a new optional field: older days
+load unchanged and an older app ignores it, so the format version stays 2. The data
+check accepts only the keys `frameStart` / `frameEnd` / `break` with `"all"` or whole
+minutes 1-1440. A day holding only a credit is not kept: without times nothing is
+taken, so the credit would mean nothing.

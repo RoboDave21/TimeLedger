@@ -9,6 +9,8 @@ export const uncredited: Messages['uncredited'] = {
     'Außerhalb der Rahmenzeit {frame} gearbeitet und vom Zeiterfassungssystem nicht angerechnet, eine Zeile pro Tag. Der automatische Pausenabzug gehört nicht dazu.',
   settledHint:
     'Tage mit übernommenem Wert (aus dem SAP-Zeitnachweis oder der alten Excel-Datei) gelten als erledigt und stehen nicht in der Liste.',
+  creditHint:
+    'Minuten, die du hier (oder im Tag) anrechnest, zählen nicht mehr als gestrichen; der kopierte Text lässt sie weg.',
   frameStartOnly: 'ab {time}',
   frameEndOnly: 'bis {time}',
   columns: {

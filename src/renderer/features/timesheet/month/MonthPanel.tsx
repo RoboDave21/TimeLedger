@@ -14,7 +14,13 @@ import { useState } from 'react'
 import { PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { parseIsoDate } from '@shared/calendar'
 import type { IsoDate } from '@shared/types'
-import { HoursValue, PROJECT_OTHER_COLOR, SapDiffLink, UncreditedLink } from '@renderer/common'
+import {
+  HoursValue,
+  ManualCreditLink,
+  PROJECT_OTHER_COLOR,
+  SapDiffLink,
+  UncreditedLink
+} from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { IconButton, SplitBar } from '@renderer/ui'
@@ -114,6 +120,11 @@ export function MonthPanel({ model }: MonthPanelProps) {
             />
             <SapDiffLink
               summary={model.sapDiffs}
+              periodLabel={fmt.monthYear(year, month)}
+              onOpenDay={openDay}
+            />
+            <ManualCreditLink
+              summary={model.manualCredits}
               periodLabel={fmt.monthYear(year, month)}
               onOpenDay={openDay}
             />

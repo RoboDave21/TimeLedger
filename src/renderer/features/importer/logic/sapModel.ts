@@ -11,6 +11,7 @@ import {
   takeAllAbsences,
   takeAllKinds,
   takeAllTimes,
+  takeAllValues,
   type DayCheck,
   type DayDiff,
   type PeriodCheck,
@@ -41,6 +42,8 @@ export interface SapPeriodModel {
   takeKinds: ReturnType<typeof takeAllKinds>
   /** What "Take all absences from SAP" writes (days with the "take absence" fix). */
   takeAbsences: ReturnType<typeof takeAllAbsences>
+  /** What "Take SAP values" writes (days with the "take SAP value" fix). */
+  takeValues: ReturnType<typeof takeAllValues>
 }
 
 /** The differences a row shows: the current ones, or the ones when loaded on a fixed row. */
@@ -100,6 +103,7 @@ export function sapPeriodModel(
     allAgree,
     takeAll: takeAllTimes(check),
     takeKinds: takeAllKinds(check),
-    takeAbsences: takeAllAbsences(check)
+    takeAbsences: takeAllAbsences(check),
+    takeValues: takeAllValues(check)
   }
 }

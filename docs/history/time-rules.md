@@ -302,3 +302,44 @@ back to the generated list for a year that has no stored list at all
 that is completely missing - a stored year, also one the user emptied, is taken as it
 is, so edits and "Doch frei" stay the user's word. `holidayYearsNeeded` also counts
 the years of "Whole week" hours.
+
+## 2026-12-02 - Time credited by hand ("Credited by you")
+
+Round Y, variant A with the owner's answers 1a-5a (`docs/design/round-y/manual-credit.html`).
+
+- **Stored per rule on the day, not as one worked value.** `DayEntry.manualCredit =
+  { frameStart?, frameEnd?, break? }`. A single "worked by hand" value would hide
+  which rule the owner disagreed with, could not stay true when clock times change,
+  and would look like SAP's override (which must stay clearly separate: the SAP
+  check, the "SAP" mark and "reset" belong to that one). Per rule, the day panel can
+  show the credit right where the rule took the time, and the month list can say
+  "25 min before 06:45".
+- **Minutes, not Hc.** The brief suggested Hc. The time system sums minutes and
+  converts once (`minutesToHc(gross - break + credit)`); storing hours per rule and
+  adding them would round twice and drift a hundredth from SAP, which would then turn
+  a "SAP agrees" day into a difference. Minutes are also what the panel shows and
+  what the owner types. Hours are still never stored as floating point.
+- **'all' versus a number.** "Credit anyway" stores `'all'`, so the credit follows a
+  later correction of the clock times (it always means "whatever this rule takes").
+  "Other value…" stores minutes, capped live at what the rule takes now, so a
+  shortened day never credits more than was cut. Typing the full amount stores
+  `'all'`; 0 removes the entry.
+- **Override wins.** A taken-over value (SAP, old Excel) ignores the credit, and
+  taking a SAP value removes it from the day: SAP's value is the final word, and a
+  credit left behind would come back after "reset" without the owner asking. A
+  whole-day absence and "Clear day" remove it too.
+- **Silent confirmation (5a) is the only change the check makes without a click.**
+  When SAP credits exactly rules + credit, keeping the hand value would leave a
+  pencil on a day SAP has settled. Showing the statement therefore takes SAP's value
+  on those days in one undo step ("SAP confirmed your credited time") and the card
+  says "n Handwerte von SAP bestätigt". Undo restores the hand credits.
+- **No reason line on a hand-credited day when SAP equals the plain rules.** The
+  reason search would otherwise explain the gap with the rule the owner overrode
+  ("SAP cuts 25 min before 06:45") or guess from SAP's frame cut - both true but
+  misleading, since the sentence above already says "you credited 25 min by hand".
+  The frame-cut guess is skipped on such days for the same reason.
+- **The pencil uses the clock's layout**, not the extra room the SAP mark gets in
+  narrow columns: giving it that room pushed the date out of 1024 px columns.
+- Not done: the import of old years from SAP statements (`sapImport`) leaves days
+  with data untouched, so it neither confirms nor replaces a hand credit; Insights
+  has no "Credited by you" line (its Worked already includes the credit).

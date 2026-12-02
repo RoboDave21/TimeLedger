@@ -5,6 +5,7 @@ import type {
   Hc,
   IntervalKind,
   IsoDate,
+  Minutes,
   StatementDay,
   StatementTransfer,
   TimeInterval
@@ -56,9 +57,10 @@ export type DayDiff =
   /**
    * The credited time differs. `reason`: why SAP credited differently, found by
    * the rule variants (`rules/creditReason.ts`); only on a day whose clock
-   * times agree and that has no taken-over value.
+   * times agree and that has no taken-over value. `manualMin`: minutes the
+   * owner credited by hand on this day (part of appHc), so the row can say so.
    */
-  | { kind: 'credited'; appHc: Hc; sapHc: Hc; reason?: CreditReason }
+  | { kind: 'credited'; appHc: Hc; sapHc: Hc; reason?: CreditReason; manualMin?: Minutes }
   | { kind: 'flextime'; appHc: Hc; sapHc: Hc; transferHc: Hc }
   | { kind: 'target'; appHc: Hc; sapHc: Hc }
   /** SAP reduced the flextime by its core-time violation of that day. */
@@ -106,6 +108,12 @@ export interface DayCheck {
    * "Ist.o.pRZ" value); null on a day with a taken-over value (settled).
    */
   frameCut: { appHc: Hc; sapHc: Hc | null } | null
+  /**
+   * A day with time credited by hand that SAP credits the same: the worked
+   * hours SAP's value gives. The check stores it as SAP's value right away,
+   * without a click (the hand credit is confirmed).
+   */
+  confirmsManual?: { workedHc: Hc }
 }
 
 export interface DateSpan {

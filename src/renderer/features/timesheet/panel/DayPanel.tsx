@@ -69,6 +69,7 @@ function DayPanelContent({ date }: { date: IsoDate }) {
         workedOverrideHc: undefined,
         workedOverrideSource: undefined,
         workedOverrideCoreTimeHc: undefined,
+        manualCredit: undefined,
         note: undefined
       }),
       'clearDay'

@@ -9,6 +9,13 @@ import { SapResults } from './SapResults'
 export function SapFlow() {
   const sap = useImportUi((s) => s.sap)
   if (sap.status === 'ready')
-    return <SapResults fileName={sap.fileName} statement={sap.statement} initial={sap.initial} />
+    return (
+      <SapResults
+        fileName={sap.fileName}
+        statement={sap.statement}
+        initial={sap.initial}
+        confirmed={sap.confirmed}
+      />
+    )
   return <SapEntry />
 }

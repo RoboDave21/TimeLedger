@@ -1,6 +1,7 @@
 /**
  * One quiet, clickable line "Uncredited time 1.25 h" for a period (Timesheet
- * month panel, Insights). Shown only when the period has uncredited time; a
+ * month panel, Insights). Shown only when the period has uncredited time (and
+ * while its list is open, so crediting the last day does not close it); a
  * click opens the list of days (UncreditedDialog). Never a warning colour:
  * it is information the owner may take to HR, not an error.
  */
@@ -37,7 +38,8 @@ export function UncreditedLink({
   const lang = useLanguage()
   const rules = useSettings().timeRules
   const [open, setOpen] = useState(false)
-  if (summary.days.length === 0) return null
+  // Days credited by hand stay in the list (to take it back), but alone they are no line.
+  if (summary.totalMin === 0 && !open) return null
   return (
     <>
       <Tooltip

@@ -103,8 +103,8 @@ export function setAbsenceRange(range: DateRange, type: AbsenceType): AbsenceRan
 }
 
 /**
- * Makes a day a whole-day absence: its clock times, project hours and
- * worked hours from the time system are removed and the absence is set, in
+ * Makes a day a whole-day absence: its clock times, project hours,
+ * worked hours from the time system and time credited by hand are removed and the absence is set, in
  * one undo step (undo restores everything). The day panel asks first. A
  * whole day of training keeps the project hours (its hours are worked).
  */
@@ -119,6 +119,7 @@ export function setWholeDayAbsence(date: IsoDate, type: AbsenceType): boolean {
       workedOverrideHc: undefined,
       workedOverrideSource: undefined,
       workedOverrideCoreTimeHc: undefined,
+      manualCredit: undefined,
       absence
     }),
     'wholeDayAbsence'

@@ -37,6 +37,8 @@ export const sapCheck: Messages['sapCheck'] = {
     differences: '{count} Abweichungen',
     differenceOne: '1 Abweichung',
     fixed: '{count} behoben',
+    confirmedOne: '1 Handwert von SAP bestätigt',
+    confirmed: '{count} Handwerte von SAP bestätigt',
     kindOnlyOfficeHome: '{count} nur Büro/Homeoffice anders',
     kindOnly: '{count} nur die Art eines Zeitraums anders',
     allAgree: '{count} Tage geprüft, alles stimmt mit TimeLedger überein.',
@@ -48,7 +50,8 @@ export const sapCheck: Messages['sapCheck'] = {
     notListedOne:
       '1 Tag mit Daten in TimeLedger liegt außerhalb der Tage im Zeitnachweis und wurde nicht geprüft ({range}).',
     takeAllTimes: 'Alle Zeiten aus SAP übernehmen ({count} Tage)',
-    takeAllAbsences: 'Alle Abwesenheiten aus SAP übernehmen ({count} Tage)'
+    takeAllAbsences: 'Alle Abwesenheiten aus SAP übernehmen ({count} Tage)',
+    takeAllValues: 'SAP-Werte übernehmen ({count} Tage)'
   },
   columns: {
     day: 'Tag',
@@ -98,6 +101,7 @@ export const sapCheck: Messages['sapCheck'] = {
     takeTimes: 'Zeiten vom {day} aus SAP übernommen',
     takeAllTimes: 'Zeiten von {count} Tagen aus SAP übernommen',
     takeValue: '{day}: SAP-Wert übernommen',
+    takeAllValues: 'SAP-Werte von {count} Tagen übernommen',
     takeKinds: 'Arten von {count} Tagen aus SAP übernommen',
     takeKindsOne: '{day}: Arten aus SAP übernommen',
     takeAbsence: '{day}: {kind} aus SAP übernommen',
@@ -131,6 +135,8 @@ export const sapCheck: Messages['sapCheck'] = {
     dayKind: 'SAP: {sap}, TimeLedger: {app}',
     creditedLess: 'SAP hat {hours} h weniger angerechnet',
     creditedMore: 'SAP hat {hours} h mehr angerechnet',
+    creditedManualLess: 'Du hast {minutes} von Hand angerechnet - SAP hat {hours} h weniger angerechnet',
+    creditedManualMore: 'Du hast {minutes} von Hand angerechnet - SAP hat {hours} h mehr angerechnet',
     flextimeLower: 'Die Gleitzeit-Änderung ist in SAP um {hours} h niedriger',
     flextimeHigher: 'Die Gleitzeit-Änderung ist in SAP um {hours} h höher',
     transferNote: '(ohne die Umbuchung von {hours} h an diesem Tag)',

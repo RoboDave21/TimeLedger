@@ -23,9 +23,11 @@ export interface SapResultsProps {
   fileName: string | null
   statement: SapStatement
   initial: Record<string, Record<IsoDate, DayDiff[]>>
+  /** Days whose credit by hand SAP confirmed when the statement was loaded. */
+  confirmed: readonly IsoDate[]
 }
 
-export function SapResults({ fileName, statement, initial }: SapResultsProps) {
+export function SapResults({ fileName, statement, initial, confirmed }: SapResultsProps) {
   const t = useT()
   const commands = useSapCommands()
   const data = useAppStore((s) => s.data)
@@ -60,6 +62,7 @@ export function SapResults({ fileName, statement, initial }: SapResultsProps) {
             key={periodKey(check)}
             check={check}
             initial={initial[periodKey(check)] ?? NO_DAYS}
+            confirmed={confirmed.filter((d) => d >= check.from && d <= check.to).length}
           />
         ))
       )}

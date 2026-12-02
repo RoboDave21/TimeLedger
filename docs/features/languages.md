@@ -141,6 +141,10 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Break | Pause |
 | Frame time | Rahmenzeit |
 | Uncredited time (worked outside the frame time, not credited) | Gestrichene Zeit ("gestrichen"); never for the automatic break deduction - that stays "Pause abgezogen" |
+| Credited by you (time a rule took, credited by hand) | Von dir angerechnet |
+| Credit anyway / Other value… / take back | Trotzdem anrechnen / Anderer Wert… / zurücknehmen |
+| Credit (in the uncredited-time list) | Anrechnen |
+| Value credited by hand (SAP check) | Handwert ("1 Handwert von SAP bestätigt") |
 | Core time | Kernzeit |
 | Interval (clock times) | Zeitraum |
 | On projects | Auf Projekten |

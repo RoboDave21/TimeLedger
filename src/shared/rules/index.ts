@@ -10,6 +10,17 @@ export type { DayContext } from './context'
 export { analyzeIntervals, isCreditedKind, isWorkKind } from './intervals'
 export type { IntervalAnalysis, IntervalIssue } from './intervals'
 export { computeDay } from './dayComputation'
+export {
+  MANUAL_CREDIT_RULES,
+  NO_RULE_MINUTES,
+  appliedCredit,
+  creditedOfAmount,
+  isCreditAmount,
+  ruleTaken,
+  sumRuleMinutes,
+  withRuleCredit
+} from './manualCredit'
+export type { RuleMinutes } from './manualCredit'
 export { coreTimeGaps } from './coreTime'
 export type { CoreGapInput } from './coreTime'
 export { joinTouching, outsideFrame, rangesMinutes, uncoveredParts } from './clockRanges'

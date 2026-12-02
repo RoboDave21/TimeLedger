@@ -20,9 +20,11 @@ import {
 } from '@shared/calendar'
 import {
   collectSapDifferences,
+  collectManualCredits,
   collectUncredited,
   combineSegments,
   summarizeSegmentDays,
+  type ManualCreditSummary,
   type PeriodSummary,
   type SapDifferenceSummary,
   type SegmentSummary,
@@ -67,6 +69,8 @@ export interface MonthModel {
   uncredited: UncreditedSummary
   /** Days that keep SAP's value where it differs from the rules (empty: none). */
   sapDiffs: SapDifferenceSummary
+  /** Days with time credited by hand (empty: none). */
+  manualCredits: ManualCreditSummary
 }
 
 export function useMonthModel(year: number, month: number): MonthModel {
@@ -123,6 +127,7 @@ export function useMonthModel(year: number, month: number): MonthModel {
       .map((s) => s.segment.range.from)
     const uncredited = collectUncredited(computed, (d) => entryOf(days, d)?.intervals ?? [])
     const sapDiffs = collectSapDifferences(computed, (d) => entryOf(days, d), ctx)
+    const manualCredits = collectManualCredits(computed)
     return {
       summary,
       weekStates,
@@ -131,7 +136,8 @@ export function useMonthModel(year: number, month: number): MonthModel {
       shownSummaries,
       changedWeeks,
       uncredited,
-      sapDiffs
+      sapDiffs,
+      manualCredits
     }
   }, [computed, weeksComputed, days, weekDoc, booked, segments, showWeekends, ctx])
   const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
@@ -148,6 +154,7 @@ export function useMonthModel(year: number, month: number): MonthModel {
     segmentSummaries: figures.shownSummaries,
     changedWeeks: figures.changedWeeks,
     uncredited: figures.uncredited,
-    sapDiffs: figures.sapDiffs
+    sapDiffs: figures.sapDiffs,
+    manualCredits: figures.manualCredits
   }
 }

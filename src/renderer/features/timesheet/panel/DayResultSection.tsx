@@ -5,6 +5,7 @@
  *   Clocked            11 h 10 min
  *   Outside frame         − 13 min
  *   Break                 − 30 min
+ *   ✎ Credited by you     + 30 min      time credited by hand (RuleNoteList)
  *   ──────────────────────────
  *   Worked              10.45 h      credited by the rules
  *   Target             − 8.00 h      after 0.50 h absence
@@ -23,11 +24,10 @@
  * how much, so the rest here equals the rest row of the week grid.
  */
 import { Fragment } from 'react'
-import { Info } from 'lucide-react'
 import type { DayComputed } from '@shared/rules'
 import type { IsoDate, TimeInterval } from '@shared/types'
 import { useDayCover, useSapDifference, useSettings } from '@renderer/data'
-import { HoursValue } from '@renderer/common'
+import { HoursValue, ManualMark } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx } from '@renderer/ui'
 import { calculationLines, hasClockedLine, type CalcLine } from '../logic/dayResult'
@@ -35,6 +35,7 @@ import { dayRuleNotes } from '../logic/ruleNotes'
 import { OverBadge } from '../week/OverBadge'
 import { OvertimeValue } from '../week/OvertimeValue'
 import { Minus, ResultLine } from './ResultLine'
+import { RuleNoteList } from './RuleNoteList'
 import { TakenLine } from './TakenLine'
 import styles from './DayResultSection.module.css'
 import panel from './DayPanel.module.css'
@@ -71,6 +72,20 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
             <Minus label={minus}>{fmt.minutes(line.min)}</Minus>
           </ResultLine>
         )
+      case 'manual':
+        return (
+          <ResultLine
+            label={
+              <span className={styles.sapLabel}>
+                <ManualMark />
+                {t('manualCredit.resultLine')}
+              </span>
+            }
+          >
+            <span aria-hidden>{'+ '}</span>
+            {fmt.minutes(line.min)}
+          </ResultLine>
+        )
       case 'trainingDay':
         return (
           <ResultLine label={t('day.result.trainingDay')}>
@@ -98,7 +113,13 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         <ResultLine
           label={t('timesheet.figures.worked')}
           tone={calc.length > 0 ? 'sum' : 'plain'}
-          sub={hasClockedLine(calc) && !day.isOverridden ? t('day.result.creditedSub') : undefined}
+          sub={
+            day.manualCreditMin > 0
+              ? t('manualCredit.workedSub', { hours: fmt.hours(day.ruleWorkedHc) })
+              : hasClockedLine(calc) && !day.isOverridden
+                ? t('day.result.creditedSub')
+                : undefined
+          }
         >
           <HoursValue hc={day.workOnlyHc} unit dimZero={false} />
         </ResultLine>
@@ -129,16 +150,7 @@ export function DayResultSection({ date, day, intervals }: DayResultSectionProps
         )}
       </div>
 
-      {notes.length > 0 && (
-        <ul className={styles.notes}>
-          {notes.map((n) => (
-            <li key={n.text} className={cx(styles.note, n.tone === 'info' && styles.noteInfo)}>
-              {n.tone === 'info' && <Info size={13} aria-hidden className={styles.noteIcon} />}
-              {n.text}
-            </li>
-          ))}
-        </ul>
-      )}
+      <RuleNoteList date={date} notes={notes} />
 
       <div className={cx(styles.table, styles.projects)}>
         <ResultLine label={t('day.result.assigned')}>

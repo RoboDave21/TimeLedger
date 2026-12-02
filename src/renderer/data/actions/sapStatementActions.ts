@@ -3,15 +3,17 @@ import {
   takeAbsenceEntry,
   takeKindsEntry,
   takeTimesEntry,
+  takeValueEntry,
   transferCorrection,
   type KindChange,
-  type MissingPayout
+  type MissingPayout,
+  type SapValue
 } from '@shared/importers'
 import { getDayEntry } from '@shared/rules'
 import type { AbsenceType, Hc, IsoDate, StatementTransfer, TimeInterval } from '@shared/types'
 import { batch } from '../history'
 import { getData } from '../store'
-import { applyDayEntries, updateDay } from './dayActions'
+import { applyDayEntries } from './dayActions'
 import { addAdjustment, removeAdjustment } from './ledgerActions'
 import { setPayoutSkipped, updateSettings } from './settingsActions'
 import { ABSENCE_TYPES, assertDate, assertHc } from './validate'
@@ -61,21 +63,39 @@ export function takeSapAbsences(days: { date: IsoDate; type: AbsenceType }[]): b
 /**
  * Stores the worked hours that make the app credit what SAP credits
  * (workedOverrideHc), and SAP's core-time violation when it explains the gap
- * (the day then names it as the reason).
+ * (the day then names it as the reason). A credit by hand on that day is
+ * replaced: SAP's value counts.
  */
 export function takeSapValue(date: IsoDate, workedHc: Hc, coreTimeHc?: Hc): boolean {
-  assertHc(workedHc, 'Worked hours')
-  if (coreTimeHc !== undefined) assertHc(coreTimeHc, 'Core-time violation')
-  return updateDay(
-    date,
-    (e) => ({
-      ...e,
-      workedOverrideHc: workedHc,
-      workedOverrideSource: 'sapStatement',
-      workedOverrideCoreTimeHc: coreTimeHc
-    }),
-    'sapTakeValue'
-  )
+  return takeSapValues([{ date, workedHc, ...(coreTimeHc !== undefined ? { coreTimeHc } : {}) }])
+}
+
+/** "Take all SAP values" (several days, one undo step); one day = "Take SAP value". */
+export function takeSapValues(values: readonly SapValue[]): boolean {
+  return writeSapValues(values, values.length === 1 ? 'sapTakeValue' : 'sapTakeAllValues')
+}
+
+/**
+ * Days whose credit by hand SAP credits the same: they become SAP's value
+ * without a click when the statement is checked (one undo step).
+ */
+export function confirmManualCredits(values: readonly SapValue[]): boolean {
+  return writeSapValues(values, 'sapConfirmManual')
+}
+
+function writeSapValues(
+  values: readonly SapValue[],
+  label: 'sapTakeValue' | 'sapTakeAllValues' | 'sapConfirmManual'
+): boolean {
+  if (values.length === 0) return false
+  const data = getData()
+  const entries = values.map((v) => {
+    assertDate(v.date)
+    assertHc(v.workedHc, 'Worked hours')
+    if (v.coreTimeHc !== undefined) assertHc(v.coreTimeHc, 'Core-time violation')
+    return takeValueEntry(v.date, getDayEntry(data, v.date), v)
+  })
+  return applyDayEntries(entries, label)
 }
 
 /** Adds SAP's flextime transfer as a flextime correction of the same date and amount. */

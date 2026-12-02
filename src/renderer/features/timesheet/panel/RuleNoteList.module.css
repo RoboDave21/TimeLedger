@@ -1,0 +1,85 @@
+/* The rule notes' credit links and the "Other value…" popover. */
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mark {
+  margin-top: 2px;
+}
+
+/* Quiet text links on the right of a note: "Credit anyway · Other value…". */
+.actions {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  margin-left: auto;
+  padding-left: var(--space-2);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-fg);
+  font: inherit;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+.sep {
+  margin: 0 var(--space-1);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 260px;
+  padding: var(--space-2);
+}
+
+.popoverTitle {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.popoverRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.minutes {
+  width: 56px;
+}
+
+.popoverHint {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.popoverActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1-5);
+}

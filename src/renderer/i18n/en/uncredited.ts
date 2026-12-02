@@ -11,6 +11,8 @@ export const uncredited = {
     'Worked outside the frame time {frame} and not credited by the time system, one line per day. The automatic break deduction is not part of this.',
   settledHint:
     'Days with a taken-over value (from the SAP time statement or the old Excel workbook) count as settled and are not listed.',
+  creditHint:
+    'Minutes you credit here (or in the day) no longer count as uncredited; the copied text leaves them out.',
   frameStartOnly: 'from {time}',
   frameEndOnly: 'until {time}',
   columns: {

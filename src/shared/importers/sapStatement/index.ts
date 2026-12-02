@@ -17,6 +17,8 @@ export {
   payoutSkipMonth,
   carryOverFix
 } from './fixes'
+export { takeValueEntry, takeAllValues, confirmedManualCredits } from './valueFixes'
+export type { SapValue } from './valueFixes'
 export { checkTransfers } from './payoutCheck'
 export { sapStatementErrorMessage, sapStatementErrorCode } from './errors'
 export type {

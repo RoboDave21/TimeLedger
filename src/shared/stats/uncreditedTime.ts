@@ -12,6 +12,9 @@ import { minutesToHc } from '../util/hc'
  * The owner can raise these days with HR, so the list says which days, what
  * was clocked, which pieces were cut and how much. A day with worked hours
  * taken from the time system (workedOverrideHc) counts as settled and is left out (DayComputed.uncreditedMin).
+ * Minutes credited by hand ("Credited by you") no longer count as uncredited:
+ * such a day stays in the list with `creditedMin` (so the list can take the
+ * credit back), its `minutes` are what is still uncredited.
  * The numbers come from the day rules (DayComputed.frameCutPieces), the same
  * computation as the day panel's note.
  */
@@ -22,7 +25,12 @@ export interface UncreditedDay {
   clocked: ClockRange[]
   /** The cut pieces, touching ones joined. */
   pieces: ClockRange[]
+  /** Minutes still uncredited (the cut minutes less those credited by hand). */
   minutes: Minutes
+  /** Cut minutes credited by hand (before the frame start and after its end). */
+  creditedMin: Minutes
+  /** What the frame cut before its start and after its end (for "Credit"). */
+  cut: { frameStart: Minutes; frameEnd: Minutes }
   /** minutes as hours (rounded like every day figure) */
   hc: Hc
 }
@@ -30,7 +38,7 @@ export interface UncreditedDay {
 export interface UncreditedSummary {
   /** Days with uncredited time, by date. */
   days: UncreditedDay[]
-  /** Sum of the days' hours, so the rows of a list add up to it exactly. */
+  /** Sum of the days' hours (still uncredited), so the rows of a list add up to it exactly. */
   totalHc: Hc
   totalMin: Minutes
 }
@@ -60,13 +68,16 @@ export function collectUncredited(
   let totalHc = 0
   let totalMin = 0
   for (const d of days) {
-    if (d.uncreditedMin <= 0) continue
+    const creditedMin = d.manualCreditByRule.frameStart + d.manualCreditByRule.frameEnd
+    if (d.uncreditedMin <= 0 && creditedMin <= 0) continue
     const hc = minutesToHc(d.uncreditedMin)
     out.push({
       date: d.date,
       clocked: clockedWork(intervalsOf(d.date)),
       pieces: joinTouching(d.frameCutPieces),
       minutes: d.uncreditedMin,
+      creditedMin,
+      cut: { frameStart: d.ruleTakenMin.frameStart, frameEnd: d.ruleTakenMin.frameEnd },
       hc
     })
     totalHc += hc

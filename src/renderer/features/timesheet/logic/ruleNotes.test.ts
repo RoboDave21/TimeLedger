@@ -33,14 +33,16 @@ describe('breakNote', () => {
   it('says when no break was clocked and the minimum was deducted', () => {
     expect(note(TUE, [iv('07:00', '16:18')])).toEqual({
       text: 'No break clocked - 30 min deducted automatically',
-      tone: 'info'
+      tone: 'info',
+      credit: { rule: 'break', takenMin: 30, creditedMin: 0 }
     })
   })
 
   it('says when a break was too short', () => {
     expect(note(TUE, [iv('07:00', '11:30'), iv('11:52', '16:00')])).toEqual({
       text: 'Break of 22 min was too short - 8 min deducted (minimum 30 min)',
-      tone: 'info'
+      tone: 'info',
+      credit: { rule: 'break', takenMin: 8, creditedMin: 0 }
     })
   })
 
@@ -84,8 +86,16 @@ describe('frameCutNotes', () => {
     const intervals = [iv('06:30', '11:30'), iv('12:00', '19:13')]
     const day = computeDay(TUE, dayEntry(TUE, intervals), ctx)
     expect(frameCutNotes('en', day, rules)).toEqual([
-      { text: 'Uncredited time: 15 min before 06:45', tone: 'info' },
-      { text: 'Uncredited time: 13 min after 19:00', tone: 'info' }
+      {
+        text: 'Uncredited time: 15 min before 06:45',
+        tone: 'info',
+        credit: { rule: 'frameStart', takenMin: 15, creditedMin: 0 }
+      },
+      {
+        text: 'Uncredited time: 13 min after 19:00',
+        tone: 'info',
+        credit: { rule: 'frameEnd', takenMin: 13, creditedMin: 0 }
+      }
     ])
     expect(frameCutNotes('de', day, rules).map((n) => n.text)).toEqual([
       'Gestrichene Zeit: 15 min vor 06:45',
@@ -165,5 +175,50 @@ describe('core time note and the day mark', () => {
     const settled = [iv('06:30', '11:30'), iv('12:05', '16:30')]
     const day = computeDay(TUE, dayEntry(TUE, settled, { workedOverrideHc: 850 }), ctx)
     expect(dayMark('en', day, rules, settled)).toBeNull()
+  })
+})
+
+describe('time credited by hand', () => {
+  const early = [iv('06:15', '12:00'), iv('12:30', '15:30')]
+  const shortBreak = [iv('07:10', '12:00'), iv('12:20', '16:05')]
+  const credited = (intervals: TimeInterval[], credit: object) =>
+    computeDay(TUE, dayEntry(TUE, intervals, { manualCredit: credit }), ctx)
+
+  it('the frame note says what was credited, all or part', () => {
+    const all = frameCutNotes('en', credited(early, { frameStart: 'all' }), rules)
+    expect(all).toEqual([
+      {
+        text: '30 min before 06:45 - credited by you',
+        tone: 'credited',
+        credit: { rule: 'frameStart', takenMin: 30, creditedMin: 30 }
+      }
+    ])
+    const part = frameCutNotes('de', credited(early, { frameStart: 20 }), rules)
+    expect(part[0]?.text).toBe('20 min von 30 min vor 06:45 - von dir angerechnet')
+  })
+
+  it('the break note says what was credited', () => {
+    const all = credited(shortBreak, { break: 'all' })
+    expect(breakNote('en', all, rules, shortBreak)).toMatchObject({
+      text: 'Break deduction of 10 min credited by you - nothing deducted',
+      tone: 'credited'
+    })
+    const part = credited(shortBreak, { break: 5 })
+    expect(breakNote('de', part, rules, shortBreak)?.text).toBe(
+      '5 min von 10 min Pausenabzug von dir angerechnet'
+    )
+  })
+
+  it('a day with a taken-over value offers no credit', () => {
+    const day = computeDay(TUE, dayEntry(TUE, early, { workedOverrideHc: 850 }), ctx)
+    expect(frameCutNotes('en', day, rules)[0]).not.toHaveProperty('credit')
+  })
+
+  it('the day head shows the pencil instead of the clock', () => {
+    const mark = dayMark('en', credited(early, { frameStart: 20 }), rules, early)
+    expect(mark?.icon).toBe('manual')
+    expect(mark?.lines[0]).toBe('Credited by you: + 20 min')
+    expect(mark?.lines).toContain('0.17 h outside the frame time not credited')
+    expect(dayMark('en', credited(early, {}), rules, early)?.icon).toBe('clock')
   })
 })

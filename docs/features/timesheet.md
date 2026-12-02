@@ -320,6 +320,12 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     `logic/sapMark.ts`); the day tooltip names the reason too. In a column too narrow
     for the mark (1024 px with the day panel open) the mark is left out and the date
     stays (like the month of a split week's other day).
+    A day with **time credited by hand** (`docs/features/time-rules.md`, "Credited by
+    you") shows a quiet **pencil mark** (`ManualMark`, the same outlined pill as the
+    SAP mark, no coloured background) instead of the cup / clock; its tooltip
+    "Credited by you: + 25 min", then the rule lines, then "A SAP time statement for
+    this day replaces your value." A day with SAP's value shows the SAP mark instead.
+    It lays out like the clock (no extra room in narrow columns).
     A settled day (a taken-over worked value) shows no uncredited line. The core-time
     hint is information only: no issue, not counted anywhere, not in week or month
     figures. Hover on the day: clock times, what the rules did, worked
@@ -497,7 +503,13 @@ it, only when the month has days that keep SAP's value where it differs from the
 rules; `SapDiffLink` from `@renderer/common`, built like the uncredited line). It opens the
 list "Von SAP anders angerechnet · März 2019" (`SapDiffDialog`): one sentence what it is,
 one row per day (date = open the day, clocked times, what SAP did differently in short
-words, your rules, SAP, difference), the total, **Copy as text**, Close. And, only
+words, your rules, SAP, difference), the total, **Copy as text**, Close. Below it,
+only when the month has days with time credited by hand, **Credited by you +0.66 h ›**
+("Von dir angerechnet"; `ManualCreditLink`, built the same way; the sum of what the
+credits add to Worked). Its list (`ManualCreditDialog`): one sentence (a SAP time
+statement replaces such a value), one row per day (date = open the day, what was
+credited - "25 min before 06:45", "10 min break" -, hours, **take back**), the total,
+Close; "take back" shows a toast with Undo. And, only
 when the payout setting takes hours off at the end of this month (Settings > Flextime
 > Monthly payout), the line **Payout at month end −10 h** with a small text action
 **Not paid out this month** below it (`month/MonthPayoutLine.tsx`). A click adds the
@@ -513,7 +525,11 @@ the frame time 06:45-19:00, not credited. Click to see the days."). It opens the
 of days (`UncreditedDialog`): title "Uncredited time · November 2026", one sentence on
 what it is (and that the break deduction is not part of it), one row per day (weekday
 and date, clocked times, the uncredited piece(s), hours), the total, a note that days
-with a taken-over value (SAP time statement, old Excel workbook) count as settled, **Copy as text** (plain text in the UI
+with a taken-over value (SAP time statement, old Excel workbook) count as settled and that
+"Credit" credits a day's time anyway, **Credit** per row (all of the day's uncredited time,
+both edges; one undo step, toast "25 min credited on Mon 30 Nov · Undo"; a day whose cut
+is credited stays in the list with "✎ credited 25 min · take back" and counts 0 in the
+total), **Copy as text** (plain text in the UI
 language for an e-mail to HR: a title line, "Mon, 2 Nov 2026: clocked 06:20-11:45,
 12:15-16:10; uncredited 06:20-06:45 = 25 min" per day, "Total: 50 min (0.84 h)") and
 Close. Each day's time is in minutes ("25 min", column "Duration"); the total is in
@@ -717,6 +733,19 @@ badges. From top to bottom:
    in every calculation. The clock-like notation "8:22" is not used for a duration
    anywhere on the Timesheet (day tooltip: "Clocked 9 h 18 min, break deducted 30
    min, credited 8.80 h").
+
+   **Credit anyway** (`panel/RuleNoteList.tsx`): a rule note about time a rule took
+   (before the frame start, after the frame end, the break deduction) has two quiet
+   links on the right: **Credit anyway** ("Trotzdem anrechnen", all of it, one click)
+   and **Other value…** ("Anderer Wert…": a small popover, `CreditValuePopover.tsx`,
+   with the minutes, "of 25 min", 0 to what the rule took; Enter or "Credit"
+   applies, 0 takes it back). Once credited the result keeps the rule's deduction and
+   adds the line **Credited by you + 25 min** (pencil mark) under it; Worked's remark
+   reads "credited by you · by your rules 8.92 h"; the note reads "25 min before 06:45
+   - credited by you" (or "10 of 25 min before 06:45 - credited by you", "Break
+   deduction of 30 min credited by you - nothing deducted") with **Other value…** and
+   **take back**. Every click is one undo step ("Credit time anyway" / "Take back time
+   credited by you"). Not offered on a day with a taken-over value.
 4. **Note**, and **Clear day** in the footer (asks first; project hours are kept).
 
 **Worked:** the clock-time lines (start, end, kind - Office / Home office / Business
@@ -833,6 +862,7 @@ credited time (worth noticing) and a quiet tone otherwise:
 | no break rule that weekday | "No break rule on Fridays" (quiet) |
 | day too short for the rule | "Under 6 h - no break deducted" (quiet) |
 | work outside the frame time | "Uncredited time: 15 min before 06:45", "Uncredited time: 13 min after 19:00" (from the day's `frameCutPieces`, the same pieces the month list shows) |
+| ... credited by hand | "25 min before 06:45 - credited by you", "10 of 25 min after 19:00 - credited by you", "Break deduction of 30 min credited by you - nothing deducted", "10 min of the 30 min break deduction credited by you" (pencil mark; "Other value…" · "take back") |
 | ... and a taken-over worked value | "Settled: the value was taken from the SAP time statement - not counted as uncredited time" (or "... from the old Excel workbook", or "... was taken over" when the source is unknown; quiet). A value from the SAP time statement that differs from the rules shows only this line, not the uncredited-time line - the reason under SAP's value says what SAP cut |
 | core time not covered | "Core time not covered: 13:30-13:52" (quiet, last) |
 
@@ -883,7 +913,9 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │                            old-data conflict), AbsenceRange (several days), SwitchNotice (the notice
 │                            "... will be deleted" before a whole-day absence); DayResultSection +
 │                            TakenLine (a taken-over value; SAP's with mark and reason) +
-│                            ResultLine (the calculation); DayNoteSection
+│                            ResultLine (the calculation) + RuleNoteList (the rule notes with
+│                            "Credit anyway" / "Other value…" / "take back") + CreditValuePopover;
+│                            DayNoteSection
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
 │  ├ weekEdits.ts            week-level hours; fill every day, clear row, clear week (this month's days only)
@@ -900,7 +932,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ rowSwapText.ts          "Change project": what a pick moves, the booked question, the toast
    ├ weekSummary.ts          segment summary + an off week (kinds "Vacation, Holiday", most frequent kind, days), whole vacation days, project hours of a day / week-level row
    ├ ruleNotes.ts            break, uncredited-time and core-time sentences ("No break clocked - ...")
-   ├ dayMark.ts              the one quiet mark of a day head: cup (break only) or clock, tooltip lines
+   ├ dayMark.ts              the one quiet mark of a day head: cup (break only), clock or pencil (credited by you), tooltip lines
    ├ sapMark.ts              tooltip of the "SAP" mark (rules, SAP, reason) - replaces the rule mark
    ├ visibleDays.ts          which day columns are visible (weekend data of the segment only)
    ├ shownSegments.ts        which week segments of a month are shown (+ test)
@@ -908,7 +940,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
    ├ intervals.ts            new-interval defaults, interval problems, intervals as text
    ├ absenceRange.ts         several days: latest allowed end, why an end date is refused, short day names
    ├ dayChoice.ts            the day's answer, missing hours on the target, what a whole-day absence would remove (+ the notice sentence)
-   ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, doctor's visit)
+   ├ dayResult.ts            which lines the result calculation shows (clocked, cut, break, credited by you, doctor's visit)
    ├ dayKinds.ts             the labels: names, interval/absence options (+ "More" choices), day badges, absence lines, kinds the day menu switches
    ├ kindTones.ts            the colour of each kind (which account pays), marks in selects / menus, which days are a tinted whole day off, the tone of an off week
    ├ dayTexts.ts             problem texts, day tooltip lines, day overtime

@@ -132,6 +132,8 @@ export function workedExplanation(lang: Language, day: DayComputed): string | nu
       parts.push(t('day.texts.breakDeducted', { duration: f.minutes(day.breakDeductMin) }))
     parts.push(t('day.texts.credited', { hours: f.hours(day.ruleWorkedHc) }))
   }
+  if (day.manualCreditMin > 0)
+    parts.push(t('manualCredit.explain', { minutes: f.minutes(day.manualCreditMin) }))
   if (day.isOverridden) {
     parts.push(
       t(`day.texts.taken.${takenFrom(day)}`, {

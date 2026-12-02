@@ -27,6 +27,9 @@ Code: `src/shared/rules/` (start at `dayComputation.ts`). All parameters come fr
   (so a forgotten entry does not wreck the balance); it is flagged as `noData`.
 - **Core time** (default Mon-Thu 08:30-11:30 and 13:30-16:00, Fri 08:30-12:00) is
   information only: a day that leaves part of it open gets a quiet hint.
+- The owner may **credit anyway** what a rule took on one day (time before the frame
+  start, after the frame end, the break deduction): all of it or only part. See
+  "Credited by you" below. A SAP time statement for that day replaces it.
 
 ## Worked, Target, Absence, Overtime (the owner's figures)
 
@@ -88,7 +91,9 @@ time data - like the overtime - so Worked - Target = Overtime always adds up.
    `breakDeductMin = clamp(grossMin - breakAppliesAfter, 0, missing)`.
 6. `ruleWorkedHc = minutesToHc(grossMin - breakDeductMin) + trainingDayHc`, where
    `trainingDayHc` = what a whole day of training covers (its target, or `hc` if one
-   were stored) and 0 otherwise; `workedHc = workedOverrideHc ?? ruleWorkedHc`.
+   were stored) and 0 otherwise; `workedHc = workedOverrideHc ?? ruleWorkedHc +
+   manualCreditHc` (time credited by hand, "Credited by you" below; 0 when the day
+   has an override).
 7. Holidays (from the stored holiday list): `targetHc = 0` (`scheduleHc` keeps the
    weekday value).
 8. Absence: a full-day absence (`hc` omitted) covers `targetHc`, a partial one covers
@@ -121,7 +126,8 @@ allocation.
 
 Two more fields are information only and change no figure:
 
-12. `uncreditedMin` = `frameCutMin`, but 0 when `workedOverrideHc` is set (see below).
+12. `uncreditedMin` = `frameCutMin` minus the frame minutes credited by hand, 0 when
+    `workedOverrideHc` is set (see below).
 13. `coreGaps` = the parts of the weekday's core time windows not covered by any closed
     interval (`coreTime.ts`, see below).
 
@@ -213,6 +219,45 @@ the time system. The owner may contest it with HR, so the app collects it:
 - It is never mixed with the **break deduction**: that is normal, cannot be contested
   and is never called "uncredited" / "gestrichen".
 
+## Credited by you ("Von dir angerechnet")
+
+The owner can credit, on one day, time a rule took away: work before the frame start,
+work after the frame end, the break deduction. The day panel's rule notes carry the
+links ("Credit anyway" = all of it, "Other value…" = only part, 0 up to what the rule
+took); the "Uncredited time" list has "Credit" per day (both frame edges at once).
+
+- **Stored** per rule on the day, in minutes: `DayEntry.manualCredit =
+  { frameStart?, frameEnd?, break? }`, each `'all'` or a whole number of minutes.
+  `'all'` follows later clock edits (it always credits what the rule takes now); a
+  number never credits more than the rule takes now (`appliedCredit` caps it).
+  Typing the full amount stores `'all'`; 0 or "take back" removes the rule's entry,
+  and an empty object is left out of the day (`withRuleCredit`).
+- **Computed** (`rules/manualCredit.ts`, in `computeDay`): `ruleTaken` splits the
+  cut pieces into before the frame start / after the frame end and adds the break
+  deduction (`ruleTakenMin`); `manualCreditByRule` = what is credited of each,
+  `manualCreditMin` their sum. The minutes join the day's minutes before the one
+  conversion to hours: `manualCreditHc = minutesToHc(grossMin - breakDeductMin +
+  manualCreditMin) + trainingDayHc - ruleWorkedHc`, so Worked = what the time system
+  would credit with those minutes. `ruleWorkedHc` stays the rules' value.
+- **Counts everywhere:** Worked, overtime, flextime, the work-only hours (booking
+  rest) all read `workedHc`, so they include it. Uncredited time drops by the frame
+  minutes credited (`uncreditedMin`); the "Uncredited time" list still shows a day
+  whose cut is fully credited (with "✎ credited 25 min" and "take back").
+- **Override wins:** a day with a taken-over value (`workedOverrideHc`) ignores the
+  credit; taking a SAP value (one day, all days, or the silent confirmation below)
+  removes it from the day (`takeValueEntry`). A whole-day absence removes it too.
+- **Shown:** the day panel's result keeps the rule's deduction and adds the line
+  "Credited by you + 30 min"; Worked's sub-line reads "credited by you · by your
+  rules 8.92 h"; the note says "30 min before 06:45 - credited by you" with "Other
+  value…" and "take back". The week view's day head gets a quiet pencil mark
+  (no coloured background); the month panel a line "Credited by you +0.66 h" that
+  opens the list of days (`stats/manualCredits.ts`, `collectManualCredits`).
+- **Against SAP** (`docs/features/sap-statement-check.md`): when SAP credits the
+  same as the rules plus the credit, the check silently takes SAP's value (the SAP
+  mark replaces the pencil). When SAP credits differently, the day is listed ("You
+  credited 25 min by hand - SAP credited 0.42 h less") with "Take SAP value"; until
+  then the hand value stays.
+
 ## Core time ("Kernzeit")
 
 `settings.timeRules.coreTimeByWeekday`: up to 3 windows per weekday, Monday first
@@ -283,7 +328,10 @@ the time system deducts flextime for it; the app shows it quietly and counts not
 | `rules/intervals.ts` | rules 1-5 (frame clipping incl. the cut pieces, breaks), `isWorkKind`, `isCreditedKind` |
 | `rules/clockRanges.ts` | spans of a day: parts outside the frame, joining touching pieces, uncovered parts of a window |
 | `rules/coreTime.ts` | `coreTimeGaps` (core time not covered; rule 13) |
-| `rules/dayComputation.ts` | `computeDay`, `DayComputed`, rules 6-13 |
+| `rules/dayComputation.ts` | `computeDay`, rules 6-13 |
+| `rules/dayComputed.ts` | the `DayComputed` and `DayIssue` types |
+| `rules/manualCredit.ts` | time credited by hand: `ruleTaken`, `appliedCredit`, `withRuleCredit`, `isCreditAmount` (+ `manualCredit.test.ts`) |
+| `stats/manualCredits.ts` | days with time credited by hand of a period (`collectManualCredits`) |
 | `rules/newKinds.test.ts` | business trip / passive travel / training intervals, whole days of training and short-time work, their counts |
 | `stats/uncreditedTime.ts` | uncredited time of a period (`collectUncredited`, `uncreditedOf`, `clockedWork`) |
 | `rules/creditReason.ts` | why SAP credited a day differently (`findCreditReason`, `creditedWith`, `CreditReason`); also used by the SAP check and `npm run analyze:sap` |
