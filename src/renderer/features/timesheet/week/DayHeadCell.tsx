@@ -204,8 +204,13 @@ export function DayHeadCell(props: DayHeadCellProps) {
               d.workOnlyHc === 0 && d.allocatedHc === 0 && cell.hidden
             )}
           >
-            <SplitBar size="xs" total={d.workOnlyHc} segments={segments} className={cell.bar} />
-            {share !== null && <span className={cell.share}>{fmt.percent(share)}</span>}
+            <span className={cell.barBox}>
+              <SplitBar size="xs" total={d.workOnlyHc} segments={segments} className={cell.bar} />
+            </span>
+            {/* Always there (also empty): it keeps the room of "100 %", so all bars end alike. */}
+            <span className={cell.share} data-max={fmt.percent(100)}>
+              <span>{share !== null ? fmt.percent(share) : ''}</span>
+            </span>
           </span>
           <span className={styles.lineBadges}>
             <DayKindBadges kinds={badges} />

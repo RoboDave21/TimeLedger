@@ -9,40 +9,44 @@
  * rest" (and its "Rest" hint) is the day's open rest - what the week-level
  * hours of its part do not cover - as the rest row shows it. The name is a
  * field: a click (or F2, or the row menu) changes the row's project
- * (RowProjectSwap). The row menu's actions (change project, fill every day,
- * clear) touch only this month's days and the segment's week-level hours
- * (state/weekEdits.ts, state/rowSwap.ts); its "Edit project" opens the
+ * (RowProjectSwap). The row menu (RowMenu, shared with the "Whole month"
+ * card) - change project, fill every day, clear, remove - touches only this
+ * month's days and the segment's week-level hours (state/weekEdits.ts,
+ * state/rowSwap.ts, state/rowRemove.ts); its "Edit project" opens the
  * project's edit dialog on the Projects screen (Back returns to this month).
  */
 import { memo } from 'react'
-import { ArrowLeftRight, MoreHorizontal, Pencil } from 'lucide-react'
 import {
   bookedDocumentNos,
   bookedHc,
+  bookedIndex,
   type BookedIndex,
   type DayBookingStatus
 } from '@shared/booking'
-import type { WeekSegment } from '@shared/calendar'
+import { addDays, type WeekSegment } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
-import { fullReceiver, type ResolvedTarget } from '@shared/projects'
+import { planRowSwap, type ResolvedTarget } from '@shared/projects'
 import type { Allocation, DayEntry, Hc } from '@shared/types'
-import { goTo } from '@renderer/app/navStore'
-import { batch, fillWeekRemaining, useAppStore } from '@renderer/data'
+import { batch, fillWeekRemaining, getData, useAppStore } from '@renderer/data'
 import { HoursValue } from '@renderer/common'
 import { useLanguage, useT } from '@renderer/i18n'
-import { cx, DropdownMenu, IconButton } from '@renderer/ui'
+import { cx } from '@renderer/ui'
 import { rowLabelParts } from '../logic/rowLabel'
-import { dayName } from '../logic/weekLabel'
+import { swapFooter } from '../logic/rowSwapText'
+import { dayName, weekTitle } from '../logic/weekLabel'
 import { projectHcIn, projectHcOn, projectNoteOn } from '../logic/weekSummary'
 import { useWeekCellFlash } from '../state/monthCardUi'
+import { removeWeekRow } from '../state/rowRemove'
+import { changeRowProject, rowTargetName } from '../state/rowSwap'
 import { openRowSwap, useTimesheetUi } from '../state/timesheetUi'
 import { clearProjectRow, fillEveryDay } from '../state/weekEdits'
 import { GridRow } from './GridRow'
 import { HoursCell } from './HoursCell'
 import { RowLabel } from './RowLabel'
+import { RowMenu } from './RowMenu'
 import { RowProjectSwap } from './RowProjectSwap'
+import { RowTitle } from './RowTitle'
 import grid from './WeekGrid.module.css'
-import styles from './ProjectRow.module.css'
 
 export interface ProjectRowProps {
   segment: WeekSegment
@@ -86,8 +90,6 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const parts = rowLabelParts(project, sub, t('common.unknownProject'), start)
   // Accessible name and tooltip: "Project · Sub-position" (a number-only one by its number).
   const name = sub ? `${parts.name} · ${parts.subName ?? sub.name}` : parts.name
-  const tipName = parts.subName ? `${parts.name} · ${parts.subName}` : parts.name
-  const receiver = project && !parts.nameIsCode ? fullReceiver(project, sub, parts.base) : ''
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
@@ -95,64 +97,50 @@ function ProjectRowImpl(p: ProjectRowProps) {
   // After a spread of the "Whole month" card its changed Whole week cells light up.
   const weekFlash = useWeekCellFlash(start, id)
 
+  // Hours only on the other month's days of a split week: the row stays for them.
+  const onlyOtherMonth =
+    dayTotal + weekHc === 0 && values.some((hc, i) => !p.inSegment[i] && hc > 0)
+  const footerFor = (to: string | null): string => {
+    const data = getData()
+    const plan = planRowSwap(data, segment, id, to, bookedIndex(data.bookings))
+    const names = { from: rowTargetName(id), to: to ? rowTargetName(to) : null }
+    return swapFooter(lang, plan, segment, names)
+  }
+
   const label = (
     <>
       <RowProjectSwap
-        segment={segment}
+        scope={start}
+        recentBefore={addDays(segment.range.to, 1)}
         id={id}
         name={name}
-        title={
-          <>
-            <b>{tipName}</b>
-            {receiver && <div className="num">{receiver}</div>}
-            {sub && !parts.subName && !parts.nameIsCode && (
-              <div>{t('timesheet.row.subUnnamed')}</div>
-            )}
-          </>
-        }
+        title={<RowTitle target={target} parts={parts} />}
         rowIds={p.rowIds}
+        inRowsNote={t('timesheet.swap.inWeek')}
+        footerFor={footerFor}
+        onPick={(to, cell) => void changeRowProject(segment, id, to, cell)}
       >
         <RowLabel parts={parts} color={p.color} muted={project?.status === 'archived'} />
       </RowProjectSwap>
-      <span className={styles.actions}>
-        <DropdownMenu
-          aria-label={t('timesheet.row.actionsLabel', { name })}
-          items={[
-            {
-              label: t('timesheet.swap.menu'),
-              icon: ArrowLeftRight,
-              shortcut: 'F2',
-              onSelect: () => openRowSwap(start, id)
-            },
-            {
-              // The project's page with its edit dialog (e.g. to add a missing name); Back returns here.
-              label: t('timesheet.row.editProject'),
-              icon: Pencil,
-              disabled: !project,
-              onSelect: () => project && goTo('projects', { projectId: project.id })
-            },
-            { type: 'separator' },
-            { label: t('timesheet.row.fillEveryDay'), onSelect: () => fillEveryDay(segment, id) },
-            {
-              label: t('timesheet.row.fillAsWeek'),
-              onSelect: () => batch('fillAsWeekHours', () => fillWeekRemaining(start, id))
-            },
-            {
-              label: t('timesheet.row.clearRow'),
-              disabled: dayTotal === 0 && weekHc === 0,
-              onSelect: () => clearProjectRow(segment, id)
-            }
-          ]}
-          trigger={(props) => (
-            <IconButton
-              {...props}
-              icon={MoreHorizontal}
-              size="sm"
-              label={t('timesheet.row.actions')}
-            />
-          )}
-        />
-      </span>
+      <RowMenu
+        name={name}
+        projectId={project?.id}
+        onChangeProject={() => openRowSwap(start, id)}
+        onFillEveryDay={() => fillEveryDay(segment, id)}
+        onFillAsWeek={() => batch('fillAsWeekHours', () => fillWeekRemaining(start, id))}
+        onClear={() => clearProjectRow(segment, id)}
+        clearDisabled={dayTotal === 0 && weekHc === 0}
+        onRemove={() =>
+          void removeWeekRow(
+            segment,
+            id,
+            name,
+            { kind: 'week', label: weekTitle(lang, segment.monday) },
+            p.rowIds
+          )
+        }
+        removeDisabled={onlyOtherMonth}
+      />
     </>
   )
 

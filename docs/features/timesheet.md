@@ -287,10 +287,19 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     share, same quiet muted style; nothing on a day without worked hours; over 100 %
     shows the real value, as plain as the week's, the rest row carries the over badge;
     week-level hours are not in it - the bar does not show them either), and the
-    segment's share (Total column); then the day badges. The day's number keeps room
-    for "100 %" so the bars of all days end alike; the bar takes what is left (about
-    20 px at the narrowest realistic width, seven days at a 1280 px window) and may use
-    the day's left padding. The week's figures in Total share the lines and baselines of the day
+    segment's share (Total column); then the day badges. Layout of that line (round Z,
+    `week/DayHeadCell.module.css` `.barLine`): the same side padding as the numbers
+    above (about 7 px to both cell edges), an 8 px gap between bar and number, the bar
+    centred on the number's line. The number's box is always as wide as "100 %" in the
+    current language (an invisible copy in the same grid cell, also on a day without a
+    share), so the bars of all days start and end alike. The bar sits in a box that
+    takes the rest of the width; that box is a size container (`day-bar`), and when it
+    is narrower than **32 px** the bar is hidden and only the percentage stays - it
+    never shrinks into a sliver. (The query is on that inner box, not on the day cell:
+    the cell is a subgrid, and containment would switch the subgrid off.) Measured bar
+    lengths, demo data: 1920 px window 101 px (weekends shown 68), 1440 px 46, 1280 px
+    22 (weekends shown: hidden), 1024 px 27 (weekends shown or the day panel open:
+    hidden). The whole day cell stays one button (click opens the day panel). The week's figures in Total share the lines and baselines of the day
     values (the Total header cell is a subgrid like the days; it must not be a size
     container - containment switches the subgrid off). A **whole-day absence** shows
     its name ("Vacation", "Sick", "Flextime off") where the hours would be, like a
@@ -357,12 +366,15 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     month). At rest the row's ⋯ button takes no room; on hover the receiver moves left a little
     for it and for the ▾ of the name field. Tooltip: the full name, the full receiver,
     "Unterposition noch ohne Namen" for a number-only one, then "Projekt tauschen [F2]";
-    row menu: *Change project...* (F2; see "Change the project of a row"), *Edit
+    row menu (`week/RowMenu.tsx`, the same menu as the rows of the "Whole month"
+    card): *Change project...* (F2; see "Change the project of a row"), *Edit
     project* (opens the Projects screen with the project's edit dialog, e.g. to add a
     missing name - `goTo('projects', { projectId })`; disabled for a project that no
     longer exists; Back returns to the Timesheet as it was left: the month, its open
     weeks and the scroll position), *Fill the rest of every day*, *Fill the
-    rest as week hours*, *Clear row* (days and week-level). They act on this month's
+    rest as week hours*, *Clear row* (days and week-level; the emptied row stays),
+    then, set apart and in the danger colour with a trash icon, *Remove row* (see
+    "Remove a row" below). They act on this month's
     days and the segment's week-level hours only: in a split week the other month's
     days are never filled or cleared by them (that month may already be booked, and
     the sums count only this month's part); a row that keeps hours there after *Clear
@@ -416,6 +428,33 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     picking one makes it active again (one undo step, owner's decision 2026-11-23).
     "Create project" stays; a new project with sub-positions adds a row for its first
     one. The new row is focused on today, else on the first day with free hours.
+- **Remove a row** (round Z, owner's request; `state/rowRemove.ts`,
+  `logic/rowRemove.ts`): the row menu's **Remove row** ("Zeile entfernen").
+  - A row with **no hours** in this segment (no day of this month, no Whole week) -
+    e.g. one added by mistake - **goes at once**; a toast "Zeile Plant Beta entfernt"
+    offers **Rückgängig**, which shows it again at its place.
+  - A row **with hours** asks first, in the danger style of the app's questions:
+    "Zeile Plant Alpha aus KW 47 entfernen?" - "Achtung: In dieser Zeile sind 3 h
+    verbucht. Beim Entfernen werden diese Stunden gelöscht." (**Entfernen** /
+    **Abbrechen**, Cancel focused). When some of them are **booked in SAP** it adds
+    "Davon sind 3 h schon in SAP gebucht. Danach zeigt die Woche „Nach dem Buchen
+    geändert“ - dann buchst du in SAP um." Like *Clear row*, booking records are not
+    touched: the week then shows "Changed after booking". Removing deletes the
+    target's hours on this month's days and in Whole week (notes included) as **one
+    undo step** ("Zeile entfernen"); the toast says "Zeile Plant Alpha entfernt · 3 h
+    gelöscht" with **Rückgängig** (Ctrl+Z works too); the row comes back at its place.
+  - **Split week:** the other month's days keep their hours (they count there). If
+    the row has some there, the question says so ("Die Tage im September (28. – 30.
+    Sep) behalten ihre Stunden - ... deshalb bleibt die Zeile für sie stehen.") and the
+    row stays for them; a row with hours *only* there cannot be removed (the entry is
+    disabled).
+  - **Why a removed row stays away:** a row is shown while its target has hours
+    (allocations of 0 are never stored) or while it is in the week's rows added by
+    hand (`added` in `state/timesheetUi.ts`: Add project, *Clear row* and typing in
+    Whole week put it there). Remove takes it out of that list (`hideRow`), so nothing
+    brings it back by itself. The focus goes to the next row's name. Undo of an empty
+    row's removal is only in the toast (nothing changed in the data, so Ctrl+Z has no
+    step for it).
 - **Change the project of a row** (owner's decisions 9A-11A, 2026-11-26; sketch
   `docs/design/kind-colours-and-insights/` part 3): the hours are right, only the
   project is wrong. **The name is itself the field:** calm at rest; on hover (and
@@ -575,7 +614,7 @@ rule is in `docs/DESIGN.md` ("Project colours").
 | Escape | revert what was typed |
 | right-click a cell | Fill the rest (R), Clear, Note... (no note on Whole week) |
 | right-click a day header | Office, Home office, Business trip, Vacation, Sick, Flextime off, Clear absence, Open details |
-| F2 (in a cell or on the row name) | change the row's project (the project search; Escape closes it) |
+| F2 (in a cell, on the row name or in the month card's Month field) | change the row's project (the project search; Escape closes it) |
 | Ctrl+Z / Ctrl+Y | undo / redo (every change, also clearing a row or a vacation week, is one step) |
 
 - Values are free decimals ("8", "8,5", "8.25", "7:30"); 0 or empty removes the allocation.
@@ -640,6 +679,34 @@ week hours.
     (the same picker as a week; the focus goes into the new row's Month field).
   - A week cell = the target's day hours on the segment's own days + its Whole week.
     A click on it opens that week and lights up the target's Whole week cell there.
+  - **The row behaves like a week row** (round Z, owner's rule: two places with a
+    similar function behave the same; `monthCard/MonthRowLabel.tsx`): the name is the
+    "Change project" field (click, Enter / F2 on it, **F2 in the Month field**) and the
+    row has the same ⋯ menu (`week/RowMenu.tsx`), each entry for the whole month:
+    - *Change project...* moves the row's hours of **every week of the month** (days
+      of this month and Whole week, notes along) to the picked target, one undo step
+      (`swapRowTargetIn`). The search marks rows of the card "schon in diesem Monat";
+      its note says "Verschiebt 4 h in KW 45, 47 und 48." or how it adds up ("Legt
+      die Stunden zu ... dazu: 4 h + 14,1 h = 18,1 h. Die Zeile Meetings
+      verschwindet."). Booked hours ask first ("4 h von Meetings in KW 45, 47 und 48
+      sind schon in SAP gebucht. Nach dem Tausch zeigen diese Wochen ..."). The row
+      keeps its place, flashes, toast with Undo, the focus on the new row's name.
+    - *Edit project* as in a week.
+    - *Fill the rest as week hours*: the open rest of the weeks not booked in SAP into
+      their Whole week - the same as typing that month total (same spread, flash and
+      toast; only booked weeks have rest: it asks first; nothing left: a short toast
+      "In diesem Monat ist nichts mehr zuzuweisen").
+    - *Clear row*: the target's hours of the whole month (days of this month and
+      Whole week of every week), one undo step; the emptied row stays - as in a week,
+      no question (also for booked hours).
+    - *Remove row*: as in a week, for the month: an empty row goes at once, a row with
+      hours asks "Zeile Meetings aus dem November entfernen?" with the same warning
+      ("Danach zeigen diese Wochen „Nach dem Buchen geändert“" when booked); it also
+      leaves the expanded weeks' rows added by hand. Undo (toast or Ctrl+Z) brings it
+      back at its place, in the card and in open weeks.
+    - *Fill the rest of every day* is **not** offered: the card works only through
+      Whole week (1b), and filling the days of a whole month would also write into
+      weeks already booked in SAP, which the card otherwise leaves alone (3a).
   - Rest row: per week its rest, or the **over badge** when the week has more on
     projects than worked (each week must add up on its own - another week's rest does
     not make up for it); in Month the month's rest.
@@ -888,7 +955,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ MonthLine.tsx, MonthCardHeader.tsx   collapsed line; header with the booked-weeks note
 │  ├ MonthGrid.tsx           header row, project rows (stable order), rest row, Add project, the typing preview
 │  ├ MonthHeadRow.tsx, MonthRestRow.tsx, MonthWeekCell.tsx (a week's hours; click opens the week)
-│  ├ MonthCardRow.tsx        one target: week cells + the month total field (preview, refusal)
+│  ├ MonthCardRow.tsx        one target: week cells + the month total field (preview, refusal, F2, fill as week hours)
+│  ├ MonthRowLabel.tsx       the row's name as "Change project" field for the month + the shared row menu
 │  └ MonthCard.module.css
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
@@ -908,7 +976,9 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ DayHeadCell.tsx (+ .module.css), dayMenu.ts   one day of the header rows (incl. the one rule mark, the bar with its share; other month: "28. Sep", tooltip); its right-click menu
 │  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures; split week: tooltips naming this month's part)
 │  ├ RowLabel.tsx            the row's label: name left, receiver right (never cut)
-│  ├ RowProjectSwap.tsx      the row's name as a field: "Change project" search (Now, notes, what moves)
+│  ├ RowTitle.tsx            the tooltip of a row's name (week and month card)
+│  ├ RowMenu.tsx             the ⋯ row menu of week rows and month card rows (change, edit, fills, clear, remove)
+│  ├ RowProjectSwap.tsx      the row's name as a field: "Change project" search (Now, notes, what moves; week or month)
 │  ├ ProjectRow.tsx, HoursCell.tsx (day cell or Whole week cell; no frame at rest), RestHint.tsx ("[R] Rest 4.3"), CellNotePopover.tsx, RestRow.tsx (open rest per day, Whole week, Total)
 │  └ AddProjectButton.tsx    "Add project": picker with Recent (5), then all projects
 ├ panel/                     day panel: DayPanel; DayChoiceSection ("What was this day?"), DayTimesSection,
@@ -922,17 +992,20 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 ├ state/
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
 │  ├ weekEdits.ts            week-level hours; fill every day, clear row, clear week (this month's days only)
-│  ├ rowSwap.ts              "Change project": booked question, data change, toast with Undo, focus
+│  ├ rowSwap.ts              "Change project" (week row and month card row): booked question, data change, toast with Undo, focus
+│  ├ rowRemove.ts            "Remove row" (week and month): question, delete as one undo step, out of the added rows, toast with Undo
 │  ├ monthSpread.ts          "Whole month": plan, question for booked weeks, one undo step, flash, toast with Undo
-│  ├ monthCardUi.ts          "Whole month": open per month, added rows, flashing Whole week cells
+│  ├ monthCardUi.ts          "Whole month": open per month, added rows (and where a removed one comes back), the row flash after "Change project", flashing Whole week cells
 │  ├ dayChoice.ts            answers "What was this day?" (on a day with times: the waiting choice, confirm / cancel)
 │  ├ useMonthKeys.ts         PageUp / PageDown
 │  ├ gridFocus.ts            registry of week layouts + focus movement between cells
 │  └ TimesheetMenuProvider.tsx  one shared right-click menu
 └ logic/                     pure functions with tests
    ├ expandedWeeks.ts        which weeks start expanded
-   ├ weekRows.ts             row ids, stable order (a row that replaces another takes its place), "Recent" ids of the Add project picker
+   ├ weekRows.ts             row ids, stable order (a row that replaces another takes its place; a removed row comes back at its place), "Recent" ids of the Add project picker
    ├ rowSwapText.ts          "Change project": what a pick moves, the booked question, the toast
+   ├ monthRowSwapText.ts     "Change project" of a month card row: what moves ("KW 45 – 48"), the booked question
+   ├ rowRemove.ts            "Remove row": empty / ask / not possible, added-rows list helpers, the question and toast (+ test)
    ├ weekSummary.ts          segment summary + an off week (kinds "Vacation, Holiday", most frequent kind, days), whole vacation days, project hours of a day / week-level row
    ├ ruleNotes.ts            break, uncredited-time and core-time sentences ("No break clocked - ...")
    ├ dayMark.ts              the one quiet mark of a day head: cup (break only), clock or pencil (credited by you), tooltip lines

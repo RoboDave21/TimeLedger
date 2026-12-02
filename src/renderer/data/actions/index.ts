@@ -128,6 +128,7 @@ export {
   takeSapCarryOver
 } from './sapStatementActions'
 export { swapRowTarget } from './rowSwapActions'
+export { clearRowHours, swapRowTargetIn } from './rowRemoveActions'
 export { applyMonthSpread } from './monthSpreadActions'
 export {
   exportDataArea,

@@ -13,7 +13,7 @@ import { useToday } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { stableOrder } from '../logic/weekRows'
 import type { MonthModel } from '../month/useMonthModel'
-import { addMonthRow } from '../state/monthCardUi'
+import { addMonthRow, useMonthCardUi } from '../state/monthCardUi'
 import { AddProjectButton } from '../week/AddProjectButton'
 import grid from '../week/WeekGrid.module.css'
 import { MonthCardRow } from './MonthCardRow'
@@ -48,10 +48,15 @@ export function MonthGrid({ model, card, monthKey }: MonthGridProps) {
     return (start: IsoDate): number => byStart.get(start) ?? 0
   }, [model.segments])
 
-  // Rows keep their place while the card stays open (no jumping after a spread).
+  // Rows keep their place while the card stays open (no jumping after a spread);
+  // a removed row comes back at its place with Undo.
   const order = useRef<string[]>([])
+  const place = useMonthCardUi((s) => s.place[monthKey])
   const keys = useMemo(() => card.rows.map((r) => r.key), [card.rows])
-  const rowKeys = useMemo(() => (order.current = stableOrder(order.current, keys)), [keys])
+  const rowKeys = useMemo(
+    () => (order.current = stableOrder(order.current, keys, place)),
+    [keys, place]
+  )
   const byKey = new Map(card.rows.map((r) => [r.key, r]))
 
   const template = [
@@ -82,6 +87,7 @@ export function MonthGrid({ model, card, monthKey }: MonthGridProps) {
               card={card}
               monthKey={monthKey}
               first={i === 0}
+              rowKeys={rowKeys}
               weekOf={weekOf}
               onPreview={onPreview}
             />

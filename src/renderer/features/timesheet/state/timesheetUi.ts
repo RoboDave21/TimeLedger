@@ -10,6 +10,7 @@
 import { create } from 'zustand'
 import type { AbsenceType, IsoDate } from '@shared/types'
 import type { CellPos } from '../logic/gridNav'
+import { withKeyAt, withoutKey } from '../logic/rowRemove'
 import type { RowPlace } from '../logic/weekRows'
 
 /** Section of the day panel that should get the focus when it opens. */
@@ -87,6 +88,28 @@ export function addRows(start: IsoDate, projectIds: string[]): void {
     const next = [...current, ...projectIds.filter((id) => !current.includes(id))]
     return next.length === current.length ? s : { added: { ...s.added, [start]: next } }
   })
+}
+
+/**
+ * "Remove row": the row leaves the rows added to the week (else it would stay
+ * as an empty row); `place` is where Undo brings it back. Returns its place
+ * in the added rows (-1: it was not added by hand).
+ */
+export function hideRow(start: IsoDate, id: string, place?: RowPlace): number {
+  const { list, at } = withoutKey(useTimesheetUi.getState().added[start] ?? NO_IDS, id)
+  useTimesheetUi.setState((s) => ({
+    added: at < 0 ? s.added : { ...s.added, [start]: list },
+    rowPlace: place ? { ...s.rowPlace, [start]: place } : s.rowPlace
+  }))
+  return at
+}
+
+/** Undo of `hideRow` for a row added by hand (`at` >= 0). */
+export function showRowAgain(start: IsoDate, id: string, at: number): void {
+  if (at < 0) return
+  useTimesheetUi.setState((s) => ({
+    added: { ...s.added, [start]: withKeyAt(s.added[start] ?? NO_IDS, id, at) }
+  }))
 }
 
 export function openDayPanel(date: IsoDate, focus: PanelFocus = 'none'): void {

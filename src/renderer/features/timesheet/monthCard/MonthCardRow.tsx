@@ -6,7 +6,8 @@
  * one white input of the row. While a total is typed the row reports the
  * preview (where the hours would go); a total that would need lowering hours
  * on days is refused with the reason. Enter / leaving the field spreads it
- * (state/monthSpread.ts).
+ * (state/monthSpread.ts). The label (MonthRowLabel) has the week rows'
+ * "Change project" field and row menu; F2 in the Month field opens the search.
  */
 import { useEffect, useMemo, useState } from 'react'
 import { projectIdOfKey, resolveTarget } from '@shared/projects'
@@ -16,14 +17,16 @@ import { parseHoursInput } from '@shared/util'
 import { PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
-import { cx, HoursInput } from '@renderer/ui'
+import { cx, HoursInput, toast } from '@renderer/ui'
 import { previewText } from '../logic/monthCardText'
 import { rowLabelParts } from '../logic/rowLabel'
 import type { MonthModel } from '../month/useMonthModel'
+import { useMonthCardUi } from '../state/monthCardUi'
 import { spreadMonthTotal } from '../state/monthSpread'
+import { openRowSwap } from '../state/timesheetUi'
 import grid from '../week/WeekGrid.module.css'
 import cellStyles from '../week/HoursCell.module.css'
-import { RowLabel } from '../week/RowLabel'
+import { MonthRowLabel } from './MonthRowLabel'
 import { MonthWeekCell } from './MonthWeekCell'
 import type { MonthCardModel } from './useMonthCardModel'
 import styles from './MonthCard.module.css'
@@ -37,6 +40,8 @@ export interface MonthCardRowProps {
   card: MonthCardModel
   monthKey: string
   first: boolean
+  /** The card's rows in their order (Change project, Remove row). */
+  rowKeys: readonly string[]
   weekOf: (start: IsoDate) => number
   onPreview: (text: string | null) => void
 }
@@ -47,6 +52,7 @@ export function MonthCardRow({
   card,
   monthKey,
   first,
+  rowKeys,
   weekOf,
   onPreview
 }: MonthCardRowProps) {
@@ -79,6 +85,10 @@ export function MonthCardRow({
   const refusalReason =
     refused?.kind === 'tooLow' ? (previewText(lang, refused, weekOf) ?? undefined) : undefined
 
+  const flash = useMonthCardUi(
+    (s) => s.rowFlash?.monthKey === monthKey && s.rowFlash.key === row.key
+  )
+
   const commit = (hc: Hc | null): void => {
     void spreadMonthTotal({
       key: row.key,
@@ -90,14 +100,33 @@ export function MonthCardRow({
       weekNumberOf: weekOf
     })
   }
+  // "Fill the rest as week hours": the open weeks' rest into their Whole week,
+  // the same as typing that total (only booked weeks have rest: it asks first).
+  const fillAsWeek = (): void => {
+    const rest = (open: boolean) =>
+      weeks.reduce((sum, w) => (open && w.booked ? sum : sum + Math.max(0, w.restHc)), 0)
+    const extra = rest(true) || rest(false)
+    if (extra === 0) toast.info(t('rowMenu.nothingLeftMonth'))
+    else commit(row.totalHc + extra)
+  }
 
   return (
-    <div role="row" className={cx(grid.row, grid.projectRow, first && grid.firstProject)}>
+    <div
+      role="row"
+      className={cx(grid.row, grid.projectRow, first && grid.firstProject, flash && grid.flashRow)}
+    >
       <div role="rowheader" className={grid.label}>
-        <RowLabel
+        <MonthRowLabel
+          row={row}
+          target={target}
           parts={parts}
+          name={name}
           color={model.colors.get(projectIdOfKey(row.key)) ?? PROJECT_OTHER_COLOR}
-          muted={target?.project.status === 'archived'}
+          model={model}
+          monthKey={monthKey}
+          rowKeys={rowKeys}
+          weekOf={weekOf}
+          onFillAsWeek={fillAsWeek}
         />
       </div>
       {model.segments.map((segment, i) => (
@@ -123,6 +152,11 @@ export function MonthCardRow({
             refusalReason={refusalReason}
             onDraft={setDraft}
             onCommit={commit}
+            onKeyDown={(e) => {
+              if (e.key !== 'F2') return
+              e.preventDefault()
+              openRowSwap(monthKey, row.key)
+            }}
             aria-label={t('monthCard.monthInput', { name })}
             data-month-input={row.key}
             className={cellStyles.input}

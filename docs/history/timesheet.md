@@ -785,3 +785,43 @@ Owner's decisions on sketch `docs/design/round-y/month-booking.html`: 1b, 2a, 3a
 - "Expand all / Collapse all" leave the card alone (it is not a week); its open state
   is its own, per month and session.
 
+## 2026-12-02 - Round Z: day bar layout, the month card's row menu, removing a row
+
+Owner's requests after 0.5.13, and the rule for every later change: when two places
+offer a very similar function, they behave completely the same (menu entries,
+shortcuts, questions).
+
+- **Day bar and percentage.** The bar used the day's left padding (2-3 px from the
+  edge) and sat 2 px from the number; "100 %" was wider than the reserved 4.5ch, so
+  bars of full days were 3 px shorter. Now: the same padding on both sides as the
+  numbers, an 8 px gap, and the number's box sized by an invisible "100 %" in the same
+  grid cell (exact in both languages, no `ch` guess). The bar hides below 32 px
+  instead of shrinking: a container query on a box around the bar, because the day
+  cell itself is a subgrid and a size container would switch the subgrid off (the
+  same reason as for the Total head). 32 px (master review, owner: "do not shrink it
+  needlessly"): a 22 px bar at a 1280 px window was still a sliver, so it hides there
+  and at 1024 px; at 1440 px (46 px) and wider it shows.
+- **One row menu for weeks and the month card** (`week/RowMenu.tsx`): the caller says
+  what each entry does in its place. The month card leaves out *Fill the rest of
+  every day* - the card only works through Whole week (1b) and it would write into
+  booked weeks the card otherwise leaves alone (3a). Its *Fill the rest as week
+  hours* is the month spread with the open weeks' rest as the new total, so booked
+  weeks are handled exactly as when typing a total. The name field and F2 got shared
+  too (`RowProjectSwap` takes the note and the pick from the caller), so the month row
+  has the full "Change project" (all weeks of the month, one undo step).
+- **Remove row.** An empty row goes without a question (toast with Undo only - there
+  is no data change, so no undo step); a row with hours asks with the owner's wording
+  and deletes as one undo step. Booked hours: *Clear row* never asked about them
+  (booking records stay, the week shows "Changed after booking"); Remove does the
+  same and only names them in the question it asks anyway. Why rows came back: a row
+  is shown while it has hours or is in the rows added by hand (`added`), and *Clear
+  row* / typing in Whole week add it there on purpose so an emptied row stays while
+  typing. Remove takes it out of that list (and, from the month card, out of the
+  open weeks' lists). A split week's other-month days keep their hours (like Clear
+  row and Change project), so a row with hours only there cannot be removed.
+- **Undo brings a removed row back at its place**, not at the end: `RowPlace` got
+  `before` (for a first row), and the month removal uses the open weeks' registered
+  row order (`weekRowsOf` in `state/gridFocus.ts`).
+- The month card's *Clear row* now keeps the emptied row like the week's does (it
+  would otherwise vanish, since the month card only shows rows with hours or added).
+

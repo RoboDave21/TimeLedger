@@ -22,6 +22,11 @@ export function unregisterWeekLayout(monday: IsoDate, layout: GridWeek): void {
   sorted = null
 }
 
+/** The rows of an expanded week in their order ([] when the week is not open). */
+export function weekRowsOf(start: IsoDate): readonly string[] {
+  return layouts.get(start)?.rows ?? []
+}
+
 function allWeeks(): GridWeek[] {
   sorted ??= [...layouts.values()].sort((a, b) => (a.monday < b.monday ? -1 : 1))
   return sorted

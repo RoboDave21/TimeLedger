@@ -23,6 +23,7 @@ import { bookingColumns, categories, days, errors, holidays, undo } from './doma
 import { shell } from './shell'
 import { timesheet } from './timesheet'
 import { monthCard } from './monthCard'
+import { rowMenu } from './rowMenu'
 import { ui } from './ui'
 import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
@@ -45,6 +46,7 @@ export const de: Messages = {
   errors,
   timesheet,
   monthCard,
+  rowMenu,
   day,
   uncredited,
   manualCredit,

@@ -38,8 +38,11 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: baseline;
   justify-items: end;
-  /* Right: numbers end where the text of an hour field ends (see .cell in WeekGrid). */
-  padding: var(--space-1) calc(var(--space-1) + 1px) var(--space-1-5) var(--space-1);
+  /*
+   * Right: numbers end where the text of an hour field ends (see .cell in
+   * WeekGrid); left the same, so the bar line has even room on both sides.
+   */
+  padding: var(--space-1) calc(var(--space-1) + 1px) var(--space-1-5);
 }
 
 .lineTitle {

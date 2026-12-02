@@ -4,17 +4,22 @@
  * target with their notes (`swapRowTarget`); a target that has a row already
  * gets them added. Only when moved hours are booked in SAP it asks once
  * (they must be rebooked there). The row keeps its place and flashes; a
- * toast offers Undo (also Ctrl+Z - one undo step).
+ * toast offers Undo (also Ctrl+Z - one undo step). A row of the "Whole
+ * month" card does the same for every week of the month
+ * (`changeMonthRowProject`).
  */
 import { bookedIndex } from '@shared/booking'
 import type { WeekSegment } from '@shared/calendar'
-import { planRowSwap, splitTargetKey, targetName } from '@shared/projects'
-import { getData, swapRowTarget, undo } from '@renderer/data'
+import { planRowAcross, planRowSwap, splitTargetKey, targetName } from '@shared/projects'
+import { getData, swapRowTarget, swapRowTargetIn, undo } from '@renderer/data'
 import { getLanguage, translate } from '@renderer/i18n'
 import { confirm, toast } from '@renderer/ui'
 import type { CellPos } from '../logic/gridNav'
+import type { WeekNumberOf } from '../logic/monthCardText'
+import { monthBookedQuestion } from '../logic/monthRowSwapText'
 import { bookedQuestion, swapDoneText } from '../logic/rowSwapText'
 import { focusCellSoon } from './gridFocus'
+import { monthRowSwapped } from './monthCardUi'
 import { rowSwapped } from './timesheetUi'
 
 /** "Plant Alpha · Design" of a target key ('' when unknown). */
@@ -23,10 +28,16 @@ export function rowTargetName(key: string): string {
   return targetName(byId, splitTargetKey(key)) ?? ''
 }
 
-/** The name button of a row (after the change the new row's), focused once it is rendered. */
-function focusNameSoon(start: string, key: string, attempts = 10): void {
+/**
+ * The name button of a row (after the change the new row's), focused once it
+ * is rendered. `start`: the segment start of a week row, the month key of a
+ * row of the "Whole month" card.
+ */
+export function focusNameSoon(start: string, key: string, attempts = 10): void {
   window.setTimeout(() => {
-    const el = document.querySelector<HTMLElement>(`[data-row-swap="${start}|${key}"]`)
+    const el = document.querySelector<HTMLElement>(
+      `[data-row-swap="${CSS.escape(`${start}|${key}`)}"]`
+    )
     if (el) el.focus()
     else if (attempts > 1) focusNameSoon(start, key, attempts - 1)
   }, 30)
@@ -68,4 +79,36 @@ export async function changeRowProject(
     })
   }
   focusBack(to)
+}
+
+/**
+ * "Change project" of a row of the "Whole month" card: the row's hours of
+ * every week of the month move to `to` (one undo step); asks first when moved
+ * hours are booked in SAP. The row keeps its place and flashes; toast with Undo.
+ */
+export async function changeMonthRowProject(
+  monthKey: string,
+  segments: readonly WeekSegment[],
+  from: string,
+  to: string,
+  weekOf: WeekNumberOf
+): Promise<void> {
+  if (from === to) return
+  const lang = getLanguage()
+  const names = { from: rowTargetName(from), to: rowTargetName(to) }
+  const plan = planRowAcross(getData(), segments, from, to, bookedIndex(getData().bookings))
+  if (plan.bookedHc > 0) {
+    const ok = await confirm({
+      ...monthBookedQuestion(lang, plan, names, weekOf),
+      confirmLabel: translate(lang, 'timesheet.swap.bookedConfirm')
+    })
+    if (!ok) return focusNameSoon(monthKey, from)
+  }
+  monthRowSwapped(monthKey, from, to, plan.movedHc === 0)
+  if (plan.movedHc > 0 && swapRowTargetIn(segments, from, to)) {
+    toast.success(swapDoneText(lang, plan, names), {
+      action: { label: translate(lang, 'timesheet.swap.undo'), onClick: () => void undo() }
+    })
+  }
+  focusNameSoon(monthKey, to)
 }

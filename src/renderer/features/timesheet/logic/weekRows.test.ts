@@ -47,6 +47,20 @@ describe('stableOrder', () => {
     // Merged into a row that is there already: the old row just goes.
     expect(stableOrder(['a', 'b', 'c'], ['a', 'c'], { id: 'c', after: 'b' })).toEqual(['a', 'c'])
   })
+  it('puts a removed row back at its place when Undo brings it back', () => {
+    expect(stableOrder(['a', 'c'], ['a', 'c', 'b'], { id: 'b', after: 'a' })).toEqual([
+      'a',
+      'b',
+      'c'
+    ])
+    expect(stableOrder(['b', 'c'], ['b', 'c', 'a'], { id: 'a', before: 'b' })).toEqual([
+      'a',
+      'b',
+      'c'
+    ])
+    // Without a place it comes back at the end.
+    expect(stableOrder(['b', 'c'], ['b', 'c', 'a'])).toEqual(['b', 'c', 'a'])
+  })
   it('returns the same array when nothing changed', () => {
     const prev = ['a', 'b']
     expect(stableOrder(prev, ['b', 'a'])).toBe(prev)
