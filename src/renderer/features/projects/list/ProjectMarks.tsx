@@ -1,9 +1,10 @@
 /**
  * Quiet marks next to a project: no SAP code yet (warning), and possible
- * duplicates (same code, or same name in the category). Icon + tooltip for
+ * duplicates (same code, or same name in the category; an info icon, so it
+ * does not look like a copy button). Icon + tooltip for
  * the mouse, the same text hidden for screen readers.
  */
-import { Copy, TriangleAlert } from 'lucide-react'
+import { Info, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useT } from '@renderer/i18n'
 import { Tooltip, cx } from '@renderer/ui'
@@ -39,11 +40,11 @@ export function SameCodeMark({ hint }: { hint: DuplicateHint }) {
   const t = useT()
   if (hint.sameCode.length === 0) return null
   const names = hint.sameCode.map((p) => projectName(p)).join(', ')
-  return <Mark icon={Copy} text={t('projects.sameCode', { names })} />
+  return <Mark icon={Info} text={t('projects.sameCode', { names })} />
 }
 
 export function SameNameMark({ hint }: { hint: DuplicateHint }) {
   const t = useT()
   if (hint.sameName.length === 0) return null
-  return <Mark icon={Copy} text={t('projects.sameName')} />
+  return <Mark icon={Info} text={t('projects.sameName')} />
 }

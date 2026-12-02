@@ -128,6 +128,14 @@ export {
   takeSapCarryOver
 } from './sapStatementActions'
 export { swapRowTarget } from './rowSwapActions'
+export {
+  mergeProjectPair,
+  onProjectsMerged,
+  keyAfterMerge,
+  keysAfterMerge,
+  keyListsAfterMerge
+} from './projectMergeActions'
+export type { ProjectsMerged } from './projectMergeActions'
 export { clearRowHours, swapRowTargetIn } from './rowRemoveActions'
 export { applyMonthSpread } from './monthSpreadActions'
 export {

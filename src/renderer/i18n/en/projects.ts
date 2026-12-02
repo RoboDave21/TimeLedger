@@ -53,8 +53,45 @@ export const projects = {
   neverUsedTip: 'No hours assigned yet',
   archivedBadge: 'Archived',
   missingCode: 'No receiver yet - this project cannot be booked in SAP until it has one.',
-  sameCode: 'Same receiver as: {names}',
-  sameName: 'Another project in this category has the same name.',
+  sameCode: 'Possible duplicate: the same receiver as {names}. Only a hint - it can be intended.',
+  sameName:
+    'Possible duplicate: another project in this category has the same name. Only a hint - it can be intended.',
+  merge: {
+    hint: 'Same number as {code}',
+    button: 'Merge…',
+    hintTip:
+      '{code} is the same SAP project in another spelling: at a changeover SAP put an "M" in front. Merging makes one project with both spellings - nothing is lost.',
+    menu: 'Merge with {code}…',
+    title: 'Merge projects',
+    description:
+      'Both are one SAP project in two spellings. Afterwards there is one project; "Copy for SAP" uses in each month the spelling of then.',
+    newer: 'Newer spelling',
+    older: 'Older spelling',
+    unnamed: 'no name yet',
+    hours: '{hours} h in total',
+    noHours: 'No hours yet',
+    months: 'Hours {range}',
+    booked: '{hours} h booked in SAP',
+    notBooked: 'Nothing booked in SAP',
+    note: 'Note',
+    noNote: 'No note',
+    keepTitle: 'What stays',
+    allSame: 'Name, category, colour and note are the same - nothing to choose.',
+    colourLike: 'like category',
+    bothNotes: 'Both',
+    resultTitle: 'Result',
+    result: 'One project: {name} · {spellings} · {hours} h',
+    spellingUntil: '{code} until {month}',
+    spellingSince: '{code} since {month}',
+    spellingBetween: '{code} {range}',
+    overlap:
+      '{older} also has hours from {month} on ({hours} h). The change is set to {month}, where {newer} starts: these hours are then booked as {newer}.',
+    moves:
+      'Every hour, "Whole week" and SAP booking of {older} moves to it; hours of both on the same day are added up. {older} is then removed.',
+    later: 'You can change the months later in the project under "Spellings in SAP".',
+    confirm: 'Merge',
+    done: '"{name}" merged: one project with both spellings.'
+  },
   actions: {
     edit: 'Edit',
     archive: 'Archive',

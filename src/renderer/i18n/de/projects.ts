@@ -56,8 +56,46 @@ export const projects: Messages['projects'] = {
   archivedBadge: 'Archiviert',
   missingCode:
     'Noch kein Empfänger - dieses Projekt kann erst in SAP gebucht werden, wenn es einen hat.',
-  sameCode: 'Gleicher Empfänger wie: {names}',
-  sameName: 'Ein anderes Projekt dieser Kategorie hat denselben Namen.',
+  sameCode:
+    'Möglicher Doppelgänger: gleicher Empfänger wie {names}. Nur ein Hinweis - das kann so gewollt sein.',
+  sameName:
+    'Möglicher Doppelgänger: Ein anderes Projekt dieser Kategorie hat denselben Namen. Nur ein Hinweis - das kann so gewollt sein.',
+  merge: {
+    hint: 'Gleiche Nummer wie {code}',
+    button: 'Zusammenlegen…',
+    hintTip:
+      '{code} ist dasselbe SAP-Projekt in einer anderen Schreibweise: SAP hat bei einer Umstellung ein „M“ vorangestellt. Zusammenlegen macht daraus ein Projekt mit beiden Schreibweisen - nichts geht verloren.',
+    menu: 'Mit {code} zusammenlegen…',
+    title: 'Projekte zusammenlegen',
+    description:
+      'Beide sind ein SAP-Projekt in zwei Schreibweisen. Danach gibt es ein Projekt; „Für SAP kopieren“ nimmt in jedem Monat die Schreibweise, die dann galt.',
+    newer: 'Neuere Schreibweise',
+    older: 'Ältere Schreibweise',
+    unnamed: 'noch ohne Namen',
+    hours: '{hours} h insgesamt',
+    noHours: 'Noch keine Stunden',
+    months: 'Stunden {range}',
+    booked: '{hours} h in SAP gebucht',
+    notBooked: 'Nichts in SAP gebucht',
+    note: 'Notiz',
+    noNote: 'Keine Notiz',
+    keepTitle: 'Was bleibt',
+    allSame: 'Name, Kategorie, Farbe und Notiz sind gleich - nichts zu wählen.',
+    colourLike: 'wie Kategorie',
+    bothNotes: 'Beide',
+    resultTitle: 'Ergebnis',
+    result: 'Ein Projekt: {name} · {spellings} · {hours} h',
+    spellingUntil: '{code} bis {month}',
+    spellingSince: '{code} seit {month}',
+    spellingBetween: '{code} {range}',
+    overlap:
+      '{older} hat auch ab {month} Stunden ({hours} h). Der Wechsel kommt auf {month}, wo {newer} beginnt: Diese Stunden werden dann als {newer} gebucht.',
+    moves:
+      'Alle Stunden, „Ganze Woche“ und SAP-Buchungen von {older} gehen darauf über; Stunden beider am selben Tag werden addiert. {older} wird danach entfernt.',
+    later: 'Die Monate kannst du danach im Projekt unter „Schreibweisen in SAP“ ändern.',
+    confirm: 'Zusammenlegen',
+    done: '„{name}“ zusammengelegt: ein Projekt mit beiden Schreibweisen.'
+  },
   actions: {
     edit: 'Bearbeiten',
     archive: 'Archivieren',

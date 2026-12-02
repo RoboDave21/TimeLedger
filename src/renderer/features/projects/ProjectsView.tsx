@@ -1,8 +1,9 @@
 /**
  * The Projects screen: keeps the list of things hours are booked to tidy.
  * A list grouped by category (search, "Which projects" filter, category
- * filter, sortable), the project dialog for creating and editing, and the
- * categories dialog.
+ * filter, sortable), the project dialog for creating and editing, the
+ * categories dialog, and the merge dialog for one SAP project in two
+ * spellings (AG / MAG, merge/MergeDialog.tsx).
  * Docs: docs/features/projects.md.
  */
 import { useEffect, useMemo, useState } from 'react'
@@ -14,6 +15,7 @@ import { useCategories, useProjectUsage, useProjects, useSettings } from '@rende
 import { useT } from '@renderer/i18n'
 import { Button, EmptyState } from '@renderer/ui'
 import { CategoriesDialog } from './categories/CategoriesDialog'
+import { MergeDialog } from './merge/MergeDialog'
 import { ProjectList } from './list/ProjectList'
 import { UnnamedLine } from './list/UnnamedLine'
 import { UnnamedSubsLine } from './list/UnnamedSubsLine'
@@ -41,6 +43,7 @@ export function ProjectsView() {
   const commands = useProjectCommands()
   const [form, setForm] = useState<FormState>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
+  const [merging, setMerging] = useState<{ a: Project; b: Project } | null>(null)
   const params = useNav((s) => s.params)
 
   // Another screen (Insights) asked to open a project: show its edit dialog.
@@ -99,6 +102,7 @@ export function ProjectsView() {
         hints={hints}
         commands={commands}
         onOpen={(project) => setForm({ mode: 'edit', project })}
+        onMerge={(a, b) => setMerging({ a, b })}
       />
     )
   }
@@ -112,7 +116,21 @@ export function ProjectsView() {
       {form && (
         <ProjectFormDialog
           project={form.mode === 'edit' ? form.project : undefined}
+          mergeWith={form.mode === 'edit' ? hints.get(form.project.id)?.mergeWith : undefined}
+          onMerge={(partner) => {
+            if (form.mode !== 'edit') return
+            setForm(null)
+            setMerging({ a: form.project, b: partner })
+          }}
           onClose={() => setForm(null)}
+        />
+      )}
+      {merging && (
+        <MergeDialog
+          a={merging.a}
+          b={merging.b}
+          commands={commands}
+          onClose={() => setMerging(null)}
         />
       )}
       {categoriesOpen && <CategoriesDialog onClose={() => setCategoriesOpen(false)} />}

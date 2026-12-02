@@ -10,6 +10,8 @@ import { flextimeBalance } from '../rules/flextime'
 import { vacationSummary } from '../rules/vacation'
 import { createDemoData } from './demoData'
 import { createRng } from './rng'
+import { DEMO_PAIR_IDS } from './demoSpellingPair'
+import { mergePartners, planMerge } from '../projects'
 
 const TODAY = '2026-11-13'
 
@@ -42,7 +44,7 @@ describe('createDemoData', () => {
   it('has fictitious profile and projects', () => {
     const d = createDemoData(TODAY)
     expect(d.settings.profile.lastName).toBe('Doe')
-    expect(d.projects.projects).toHaveLength(17)
+    expect(d.projects.projects).toHaveLength(19)
     expect(d.projects.projects.filter((p) => p.status === 'archived')).toHaveLength(3)
     expect(d.projects.projects.filter((p) => p.subPositions?.length)).toHaveLength(3)
     expect(d.projects.projects.filter((p) => p.pinned)).toHaveLength(3)
@@ -143,5 +145,21 @@ describe('demo days that keep SAP’s value', () => {
       ['frameEnd', 40],
       ['break', -25]
     ])
+  })
+})
+
+describe('the AG / MAG pair of the demo', () => {
+  it('is offered for merging, with hours on both and one overlapping month', () => {
+    const d = createDemoData(TODAY)
+    const ag = d.projects.projects.find((p) => p.id === DEMO_PAIR_IDS.older)!
+    const mag = d.projects.projects.find((p) => p.id === DEMO_PAIR_IDS.newer)!
+    expect(mergePartners(d.projects.projects).get(ag.id)).toEqual([mag])
+    const plan = planMerge(d, ag, mag)
+    expect([...plan.olderMonths.keys()].sort()).toEqual(['2026-07', '2026-08', '2026-09', '2026-10'])
+    expect(plan.spellings.spellings).toEqual([
+      { code: 'AG100150.010' },
+      { code: 'MAG100150.010', from: '2026-10' }
+    ])
+    expect(plan.spellings.overlap).toEqual(['2026-10'])
   })
 })

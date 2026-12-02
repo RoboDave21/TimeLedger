@@ -91,8 +91,9 @@ export function HistoryItem({ entry, expanded }: { entry: HistoryEntry; expanded
       {expanded && (
         <table id={linesId} className={styles.lines}>
           <tbody>
-            {record.lines.map((line) => (
-              <tr key={targetKey(line)}>
+            {/* Two lines of one target are possible (a change of spelling, merged projects). */}
+            {record.lines.map((line, i) => (
+              <tr key={`${targetKey(line)}@${i}`}>
                 <td>{bookingLineName(line)}</td>
                 <td className={styles.muted}>{line.receiver}</td>
                 <td className={styles.num}>

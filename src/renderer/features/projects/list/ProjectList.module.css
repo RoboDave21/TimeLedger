@@ -253,3 +253,9 @@
   color: var(--color-text-subtle);
   font-size: var(--text-sm);
 }
+
+/* "Same number as MAG100123 · Merge…" under the name (after the dot's width). */
+.mergeLine {
+  margin-top: 2px;
+  padding-left: calc(var(--space-2) + 8px);
+}

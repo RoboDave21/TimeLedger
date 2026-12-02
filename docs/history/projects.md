@@ -235,3 +235,39 @@ only execution projects, ...).
   the browser preview at 1400 px (wide page padding) the controls already ran into the
   Flextime chip. The bar itself may now shrink (`min-width: 0`), so the search gives
   way first.
+
+## 2026-12-02 - Merging AG / MAG pairs into one project (round Z, Z3)
+
+Since 0.5.13 a project remembers its spellings in SAP, but older data still holds
+AG100123 and MAG100123 as two projects. The owner saw only "Ein anderes Projekt
+dieser Kategorie hat denselben Namen." with a copy icon, read it as a button that
+copies, and had no way to bring the two together.
+
+- **A pair** is the same receiver apart from an "M" before AG / AF - the rule the
+  imports already match with (`receiverMatchKey`; the project list import's
+  `matchKey` now calls it, so there is one rule). The same spelling twice stays the
+  ordinary "same receiver" hint: those can be two offers on one PSP element.
+- **The hint** is a line under the name with a merge icon and a text action, not an
+  icon-only mark: the owner did not understand the mark. The generic duplicate marks
+  got an info icon and a tooltip that says "possible duplicate, only a hint"; the
+  other spelling of a pair no longer counts as "same name" (one hint per fact).
+- **The newer spelling's project stays** (its id and receiver): its receiver is the
+  current one, and the spellings end with it. Which name, category, colour and note
+  stay is the owner's choice, preselected from the project used more recently;
+  only fields that differ are asked, so the usual case (same name, same category)
+  is one click. Notes default to "both".
+- **Spellings from the months used** (hours and booked items): the older spelling
+  until the month before the newer one's first month. With an overlap the change
+  still comes where the newer spelling starts - from then on SAP had the new one -
+  and the dialog names the older project's hours that are then booked with the new
+  spelling; the owner can move the month in "Schreibweisen in SAP".
+- **Booking records move along**, items added up per date / target / scope within a
+  record, so the booked state is the same as before; the lines keep the receiver
+  they were copied with (they are history). The booking history keys its lines by
+  target + position now (two lines of one target are possible).
+- **Session state of other screens** (rows added by hand in a week or in the month
+  card, the Insights panel) follows through a small event `onProjectsMerged` in the
+  data layer - features may not import each other. Undo does not move those back:
+  they are empty rows, harmless on the kept project.
+- No data format change and no main-process change: the result only uses fields that
+  exist (`Project.spellings`, rows, records).

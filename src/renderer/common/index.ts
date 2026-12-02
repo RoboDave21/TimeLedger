@@ -58,3 +58,5 @@ export {
   sapReasonShort,
   sapReasonWithDelta
 } from './SapDifference/sapDiffText'
+export { MergeHint } from './ProjectMerge/MergeHint'
+export type { MergeHintProps } from './ProjectMerge/MergeHint'

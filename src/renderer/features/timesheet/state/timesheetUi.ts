@@ -8,6 +8,7 @@
  * change in one week does not re-render the others.
  */
 import { create } from 'zustand'
+import { keyListsAfterMerge, onProjectsMerged } from '@renderer/data'
 import type { AbsenceType, IsoDate } from '@shared/types'
 import type { CellPos } from '../logic/gridNav'
 import { withKeyAt, withoutKey } from '../logic/rowRemove'
@@ -174,3 +175,8 @@ export function rowSwapped(start: IsoDate, from: string, to: string, empty: bool
     }
   })
 }
+
+// Two projects merged (Projects screen): rows added by hand follow the kept project.
+onProjectsMerged((merged) =>
+  useTimesheetUi.setState((s) => ({ added: keyListsAfterMerge(s.added, merged) }))
+)

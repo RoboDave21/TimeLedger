@@ -70,3 +70,21 @@ export { learnSpellings, sameSpellings } from './spellingFacts'
 export type { SpellingFact } from './spellingFacts'
 export { projectMonthHours, spellingUsage } from './spellingUsage'
 export type { SpellingUsage } from './spellingUsage'
+export {
+  receiverMatchKey,
+  hasMSpelling,
+  isMergePair,
+  mergePartners,
+  pairInOrder
+} from './mergePairs'
+export { projectActivity, mergedSpellings } from './mergeSpellings'
+export type { MergedSpellings } from './mergeSpellings'
+export {
+  joinSubPositions,
+  mergeRetarget,
+  retargetAllocations,
+  retargetRecord
+} from './mergeTargets'
+export type { Retarget } from './mergeTargets'
+export { planMerge, mergeProjects, preferredProject, defaultMergeChoices } from './mergeProjects'
+export type { MergeChoices, MergePlan, MergeResult } from './mergeProjects'

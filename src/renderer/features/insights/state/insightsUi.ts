@@ -5,6 +5,7 @@
  * during a session.
  */
 import { create } from 'zustand'
+import { onProjectsMerged } from '@renderer/data'
 import { DEFAULT_TABLE_SORT, nextSort, type SortKey, type TableSort } from '../logic/projectTable'
 import type { InsightsPeriod } from '../logic/period'
 
@@ -52,3 +53,9 @@ export function sortBy(key: SortKey): void {
 export function openProjectPanel(projectId: string | null): void {
   useInsightsUi.setState({ panelProjectId: projectId })
 }
+
+// Two projects merged (Projects screen): a panel open on the removed one shows the kept one.
+onProjectsMerged(({ removedId, keptId }) => {
+  if (useInsightsUi.getState().panelProjectId === removedId)
+    useInsightsUi.setState({ panelProjectId: keptId })
+})

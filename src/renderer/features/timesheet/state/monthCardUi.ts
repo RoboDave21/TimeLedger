@@ -7,6 +7,7 @@
  * expanded weeks.
  */
 import { create } from 'zustand'
+import { keyListsAfterMerge, onProjectsMerged } from '@renderer/data'
 import type { IsoDate } from '@shared/types'
 import { withKeyAt, withoutKey } from '../logic/rowRemove'
 import type { RowPlace } from '../logic/weekRows'
@@ -99,3 +100,8 @@ export function flashWeekCells(key: string, starts: IsoDate[]): void {
 export function useWeekCellFlash(start: IsoDate, key: string): boolean {
   return useMonthCardUi((s) => s.flash?.key === key && s.flash.starts.includes(start))
 }
+
+// Two projects merged (Projects screen): rows added in the card follow the kept project.
+onProjectsMerged((merged) =>
+  useMonthCardUi.setState((s) => ({ added: keyListsAfterMerge(s.added, merged) }))
+)

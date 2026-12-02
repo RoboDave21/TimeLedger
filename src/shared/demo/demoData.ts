@@ -12,6 +12,7 @@ import { demoSapBalances } from './demoSapBalances'
 import { addDemoWeekAllocations } from './demoWeekAllocations'
 import { DEMO_PROJECT_IDS, DEMO_SUB_POSITION_DEFAULTS, demoProjects } from './demoProjects'
 import { createRng } from './rng'
+import { addDemoSpellingPair } from './demoSpellingPair'
 
 /**
  * Fictitious data set for development, screenshots and the browser preview.
@@ -79,6 +80,8 @@ export function createDemoData(today: IsoDate): AppData {
     const key = entry.date.slice(0, 4)
     data.days[key] = { ...(data.days[key] ?? {}), [entry.date]: entry }
   }
+  // An offer kept as two projects, AG and MAG (Projects screen: "Same number as ... · Merge…").
+  addDemoSpellingPair(data, plan.workDates, today)
 
   data.adjustments.flextime.push({
     id: 'adj-demo-1',

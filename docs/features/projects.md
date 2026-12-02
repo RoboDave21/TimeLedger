@@ -45,13 +45,20 @@ archive, restore and delete projects, filter them by category, and manage catego
   - **Archived:** the row is muted and carries an "Archived" badge.
   - **No receiver:** an amber warning icon in the Receiver column - the project cannot
     be booked in SAP until it has one.
-  - **Possible duplicate:** a small copy icon next to the receiver when another project
+  - **Possible duplicate:** a small info icon (not a copy icon - the owner read that
+    as a button that copies something) next to the receiver when another project
     has the same receiver (case and spaces ignored) - except when that receiver is the
     own cost center from the profile: several cost-center items (meetings, training,
     ...) are booked there on purpose, so they get no hint (`logic/duplicateHints.ts`).
-    Next to the name when another project in the same category has the same name.
-    Only a hint - the owner really has such cases (two offers booked to one PSP
-    element).
+    Next to the name when another project in the same category has the same name
+    (not for the other spelling of a pair, see below). The tooltip starts "Möglicher
+    Doppelgänger" and says it is only a hint - the owner really has such cases (two
+    offers booked to one PSP element).
+  - **One SAP project in two spellings** (AG100123 and MAG100123): under the name a
+    quiet line with a merge icon "Gleiche Nummer wie MAG100123" and the text action
+    **Zusammenlegen…** (`common/ProjectMerge/MergeHint.tsx`; the tooltip says SAP put
+    an "M" in front at a changeover and merging loses nothing). In a narrow window
+    the action wraps below the text. See "Merging AG / MAG pairs".
 - **Row actions:** a click or Enter opens the project dialog (`ProjectFormDialog`, edit
   mode: name, code, category, colour). The receiver field has no "optional" mark; its
   hint says it can be added later, but SAP cannot book the hours without it. A
@@ -59,7 +66,8 @@ archive, restore and delete projects, filter them by category, and manage catego
   with both empty the dialog says "Namen oder Empfänger eingeben". Other screens can ask for this dialog with
   `goTo('projects', { projectId })` (Insights' "Open in Projects"). Edit / Archive or Restore / Delete appear as quiet icon
   buttons when the row is hovered or focused, and in the context menu (right click,
-  Shift+F10 or the context-menu key). Closing the menu (Escape, Tab, a click outside)
+  Shift+F10 or the context-menu key); for a pair the menu also has **Mit MAG100123
+  zusammenlegen…**. Closing the menu (Escape, Tab, a click outside)
   puts the focus back on the row, so the arrow keys, Enter and Delete keep working
   (the shared `useContextMenu` does this for every context menu). Delete key = Delete.
 - **Archive / Restore** act at once and show a toast with Undo. Archived projects are no
@@ -261,6 +269,65 @@ Y, variant A: `docs/design/round-y/spelling-history.html`).
 - **Demo:** "Hall 7 Extension" has AF100800 until last-but-one month, MAF100800 since
   last month.
 
+## Merging AG / MAG pairs
+
+Data from before 0.5.13 (spellings were not remembered) can hold one SAP project as
+**two projects**, AG100123 and MAG100123. The Projects screen offers to bring them
+together into one project with a spelling history; nothing is lost.
+
+- **Which projects are a pair** (`@shared/projects` `mergePairs.ts`): the same
+  receiver apart from a leading "M" before AG / AF (case and spaces ignored; the same
+  `receiverMatchKey` the imports match with; AF / MAF projects with sub-positions
+  hold the project number as receiver anyway). The same spelling twice is the
+  ordinary "same receiver" hint, not a pair. A pair shows the merge line in both
+  rows, "Mit … zusammenlegen…" in both row menus, and the same line in the project
+  dialog (edit; it closes and opens the merge dialog).
+- **The merge dialog** (`merge/MergeDialog.tsx`, the standard `Modal`): both projects
+  side by side - older / newer spelling, name with its colour, receiver, category
+  (and "Archived"), hours in total, "Stunden Aug 2026 – Nov 2026", what is booked in
+  SAP, the note (`MergeSide.tsx`, figures `logic/mergeFacts.ts`). **Was bleibt** asks
+  only for the fields that differ - name, category, colour, note (also **Beide**,
+  joined) - as a segmented choice (`MergeChoices.tsx`); preselected is the project
+  used more recently (the newer spelling when both end in the same month). When
+  nothing differs one sentence says so. **Ergebnis** in one line: "Ein Projekt: Pump
+  Station Offer · AG100150.010 bis 10/2026, MAG100150.010 seit 11/2026 · 36 h", the
+  overlap note when there is one (amber), what moves, and that the months can be
+  changed later under "Schreibweisen in SAP". **Zusammenlegen** / **Abbrechen**.
+- **The merge** (`mergeProjects.ts`, `mergeTargets.ts`; one undo step
+  `mergeProjectPair` in `actions/projectMergeActions.ts`; a toast with Undo like
+  Archive / Delete): the project with the newer spelling stays (its id and receiver)
+  and takes everything of the other:
+  - day hours and "Ganze Woche" hours; both in one cell are added up, both notes kept
+    on two lines (`joinNotes`, as "Change project" does);
+  - SAP booking records: the booked items move (two on one date and target in a
+    record are added up), so what was booked for either counts as booked for the kept
+    project; the records' lines keep the receiver they were copied with (history);
+  - sub-positions: joined by ending like the format-2 conversion; the kept one's name
+    and id win, an ending only the other has is added (its id kept);
+  - active if either is, pinned if either is, the earlier creation date; name,
+    category, colour and note as chosen;
+  - session state of other screens that holds project ids follows
+    (`onProjectsMerged`): rows added by hand to a week or to the "Whole month" card,
+    the Insights side panel.
+
+  Then the other project is removed. Undo restores the data exactly (rows added by
+  hand stay on the kept project - they are empty rows).
+- **Spellings** (`mergeSpellings.ts`), from the months each project was used - its
+  hours and its SAP bookings: the older spelling runs until the month before the
+  newer one's first month. When they overlap (the older one also has months from
+  then on), the change still comes where the newer spelling starts and the dialog
+  says so ("AG… hat auch ab 11/2026 Stunden (1,5 h). Der Wechsel kommt auf 11/2026,
+  wo MAG… beginnt: Diese Stunden werden dann als MAG… gebucht."). The newer one
+  without hours: the change comes after the older one's last month; neither with
+  hours: only the newer spelling. Spellings a project already remembers stay on its
+  side of the change. The owner can correct it afterwards in the project dialog's
+  "Schreibweisen in SAP".
+- Data format unchanged (it writes only what already exists: projects with
+  `spellings`, rows, records); the main process is untouched.
+- **Demo:** "Pump Station" (AG100150.010, hours four to two months back and one day
+  last month) and "Pump Station Offer" (MAG100150.010, from last month on) in
+  "Angebote" (`src/shared/demo/demoSpellingPair.ts`).
+
 ## Project colour
 
 The project dialog (new and edit) has one small field **Colour** (German "Farbe"):
@@ -329,7 +396,7 @@ step (no Save button); **Done** closes. Per category, in category order:
 | `ProjectsView.tsx` (+ `.module.css`)                                                          | Screen: list / empty states, which dialog is open                                 |
 | `ProjectsTopBar.tsx`                                                                          | Search, filter, category filter, New project in the top bar                       |
 | `CategoryFilter.tsx`                                                                          | The category filter button and its menu (incl. "Edit categories…")                |
-| `useProjectCommands.ts`                                                                       | Archive / restore / delete with toasts and the "cannot delete" dialog             |
+| `useProjectCommands.ts`                                                                       | Archive / restore / delete / merge with toasts and the "cannot delete" dialog     |
 | `list/ProjectList.tsx` (+ `.module.css`)                                                      | Table, keyboard, context menu                                                     |
 | `list/ListHeader.tsx`, `list/GroupHeader.tsx`, `list/ProjectRow.tsx`, `list/ProjectMarks.tsx` | Column headings (sorting), group headings, one row, the warning / duplicate marks |
 | `list/CodeText.tsx`                                                                           | The receiver in a row; tooltip with the full text when it is cut                  |
@@ -337,11 +404,14 @@ step (no Save button); **Done** closes. Per category, in category order:
 | `state/projectsUi.ts`                                                                         | Session state: search, filter (and the status view before a special one), category filter, sort, collapsed groups |
 | `logic/projectList.ts` (+ test)                                                               | Filter (status and special views), sort, group, visible row order                 |
 | `logic/categoryFilter.ts` (+ test)                                                            | Category filter: chosen categories still existing, counts per category, match     |
-| `logic/duplicateHints.ts` (+ test)                                                            | Same receiver / same name hints                                                   |
+| `logic/duplicateHints.ts` (+ test)                                                            | Same receiver / same name hints, merge partners (AG / MAG)                        |
+| `merge/MergeDialog.tsx` (+ `.module.css`), `merge/MergeSide.tsx`, `merge/MergeChoices.tsx`, `merge/mergeText.ts` | The merge dialog: both projects, what stays, the result line |
+| `logic/mergeFacts.ts` (+ test)                                                                | The merge dialog's figures per project, which fields differ                       |
 | `list/SubPositionRows.tsx` (+ `.module.css`)                                                  | The sub-position rows under a project (and "Without sub-position")                |
 | `list/UnnamedLine.tsx`, `list/UnnamedSubsLine.tsx`                                            | "N projects have no name yet" / "... sub-positions without a name" with "Show only these" (sets the filter) |
 
-The spellings UI lives in `src/renderer/common/Spellings/` (shared by the list row and
+The merge line of a pair is `common/ProjectMerge/MergeHint.tsx` (list row and project
+dialog). The spellings UI lives in `src/renderer/common/Spellings/` (shared by the list row and
 the project dialog): `SpellingLine.tsx`, `SpellingsEditor.tsx`, `SpellingsBar.tsx`,
 `MonthField.tsx`, `useSpellingsEdit.ts`, `spellingText.ts`, `Spellings.module.css`.
 

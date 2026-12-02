@@ -7,7 +7,10 @@
  * typed until the rows are edited). When a project with hours on the
  * project itself gets its first sub-positions, the dialog asks where those
  * hours go before it saves (BareHoursChoice). A stored project with a
- * receiver shows its "Spellings in SAP" (AG / MAG, ../Spellings/). The
+ * receiver shows its "Spellings in SAP" (AG / MAG, ../Spellings/) and, when
+ * another project has the same number in the other spelling, "Same number as
+ * MAG100123 · Merge…" (../ProjectMerge/MergeHint; the Projects screen opens
+ * the merge dialog). The
  * stored `pinned` flag is left as it is (the owner asked for fewer concepts).
  * Used by the timesheet ("Create project" in the picker) and the Projects screen.
  * Mount it only while open (`{open && <ProjectFormDialog ... />}`) so the
@@ -39,6 +42,7 @@ import { ColourPicker } from '../ColourPicker/ColourPicker'
 import { BareHoursChoice } from './BareHoursChoice'
 import { useBareHours } from './useBareHours'
 import { SubPositionEditor } from './SubPositionEditor'
+import { MergeHint } from '../ProjectMerge/MergeHint'
 import { SpellingsEditor } from '../Spellings/SpellingsEditor'
 import { useSpellingsEdit } from '../Spellings/useSpellingsEdit'
 import styles from './ProjectFormDialog.module.css'
@@ -53,6 +57,10 @@ export interface ProjectFormDialogProps {
   initialCategoryId?: string
   /** Called after saving with the project's id. */
   onSaved?: (projectId: string) => void
+  /** Projects with the same number in the other spelling (AG / MAG); shown with "Merge…". */
+  mergeWith?: readonly Project[]
+  /** Opens the merge dialog (the caller closes this one). */
+  onMerge?: (partner: Project) => void
 }
 
 export function ProjectFormDialog({
@@ -60,7 +68,9 @@ export function ProjectFormDialog({
   project,
   initialName = '',
   initialCategoryId,
-  onSaved
+  onSaved,
+  mergeWith,
+  onMerge
 }: ProjectFormDialogProps) {
   const categories = useCategories()
   const subSettings = useSettings().subPositions
@@ -203,6 +213,9 @@ export function ProjectFormDialog({
             />
           </Field>
         </div>
+        {project && onMerge && mergeWith && mergeWith.length > 0 && (
+          <MergeHint partners={mergeWith} onMerge={onMerge} tabbable />
+        )}
         {showSpellings && (
           <Field label={t('spellings.term')}>
             <SpellingsEditor

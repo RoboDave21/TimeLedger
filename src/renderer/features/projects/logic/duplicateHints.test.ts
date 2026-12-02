@@ -31,3 +31,16 @@ describe('duplicateHints', () => {
     expect(duplicateHints([a, b]).size).toBe(0)
   })
 })
+
+describe('merge hints (AG / MAG)', () => {
+  it('offers to merge one number in two spellings instead of the same-name hint', () => {
+    const ag = testProject('ag', { name: 'Pump', code: 'AG100123', categoryId: 'c1' })
+    const mag = testProject('mag', { name: 'Pump', code: 'MAG100123', categoryId: 'c1' })
+    const other = testProject('o', { name: 'Pump', code: 'AB1', categoryId: 'c1' })
+    const hints = duplicateHints([ag, mag, other])
+    expect(hints.get('ag')?.mergeWith.map((p) => p.id)).toEqual(['mag'])
+    expect(hints.get('ag')?.sameName.map((p) => p.id)).toEqual(['o'])
+    expect(hints.get('o')?.mergeWith).toEqual([])
+    expect(hints.get('o')?.sameName.map((p) => p.id)).toEqual(['ag', 'mag'])
+  })
+})

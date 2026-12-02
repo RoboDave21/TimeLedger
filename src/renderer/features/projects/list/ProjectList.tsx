@@ -2,7 +2,8 @@
  * The project table: sortable column headings, one collapsible group per
  * category, the rows. Keyboard: Up/Down/Home/End move between rows, Enter
  * opens the project, Delete deletes (or explains why not), Shift+F10 or the
- * context-menu key opens the row menu. Left/Right on a group heading collapses
+ * context-menu key opens the row menu (with "Merge with MAG100123…" for one
+ * SAP project in two spellings). Left/Right on a group heading collapses
  * or expands it. A project's sub-positions follow its row (SubPositionRows).
  * A long group draws its first rows and "Show all" (MoreRowsRow).
  */
@@ -14,7 +15,7 @@ import {
   type KeyboardEvent,
   type MouseEvent
 } from 'react'
-import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, Merge, Pencil, Trash2 } from 'lucide-react'
 import { fullReceiver } from '@shared/projects'
 import type { Project } from '@shared/types'
 import { useProjectColors } from '@renderer/common'
@@ -37,9 +38,11 @@ export interface ProjectListProps {
   hints: Map<string, DuplicateHint>
   commands: ProjectCommands
   onOpen: (project: Project) => void
+  /** Opens the merge dialog for two spellings of one SAP project. */
+  onMerge: (project: Project, partner: Project) => void
 }
 
-export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProps) {
+export function ProjectList({ groups, hints, commands, onOpen, onMerge }: ProjectListProps) {
   const t = useT()
   const colors = useProjectColors()
   const collapsed = useProjectsUi((s) => s.collapsed)
@@ -84,6 +87,13 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
           icon: Archive,
           onSelect: () => commands.archive(p)
         },
+    ...(hints.get(p.id)?.mergeWith ?? []).map(
+      (partner): MenuEntry => ({
+        label: t('projects.merge.menu', { code: partner.code }),
+        icon: Merge,
+        onSelect: () => onMerge(p, partner)
+      })
+    ),
     { type: 'separator' },
     {
       label: t('projects.actions.delete'),
@@ -156,6 +166,7 @@ export function ProjectList({ groups, hints, commands, onOpen }: ProjectListProp
                       onOpen={() => onOpen(row.project)}
                       onToggleArchive={() => toggleArchive(row.project)}
                       onDelete={() => void commands.remove(row.project)}
+                      onMerge={(partner) => onMerge(row.project, partner)}
                       onContextMenu={(e) => ctx.open(e, menuItems(row.project))}
                     />
                     <SubPositionRows

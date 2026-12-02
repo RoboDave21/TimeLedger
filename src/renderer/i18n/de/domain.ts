@@ -89,6 +89,7 @@ export const undo: Messages['undo'] = {
   clearRow: 'Zeile leeren',
   removeRow: 'Zeile entfernen',
   swapRowProject: 'Projekt einer Zeile tauschen',
+  mergeProjects: 'Projekte zusammenlegen',
   spreadMonthHours: 'Monatsstunden auf die Wochen verteilen',
   // Same wording as the row menu entries that record them.
   fillEveryDay: 'Rest jedes Tages auffüllen',

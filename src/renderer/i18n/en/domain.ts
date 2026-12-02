@@ -88,6 +88,7 @@ export const undo = {
   clearRow: 'Clear row',
   removeRow: 'Remove row',
   swapRowProject: 'Change the project of a row',
+  mergeProjects: 'Merge projects',
   spreadMonthHours: 'Spread month hours over the weeks',
   // Same wording as the row menu entries that record them.
   fillEveryDay: 'Fill the rest of every day',

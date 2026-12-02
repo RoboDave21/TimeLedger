@@ -1,4 +1,4 @@
-import { isUnnamed } from '../../projects'
+import { isUnnamed, receiverMatchKey } from '../../projects'
 import type { Project } from '../../types'
 import type {
   ListDuplicate,
@@ -105,10 +105,8 @@ function duplicateOf(item: ListProject, first: ListProject, target?: NoteTarget)
  * "MAG123456.010" is the same offer as "AG123456.010").
  */
 export function matchKey(code: string): string {
-  return code
-    .replace(/\s+/g, '')
-    .toUpperCase()
-    .replace(/^M(?=A[GF])/, '')
+  // One rule with the merge of AG / MAG projects (@shared/projects mergePairs.ts).
+  return receiverMatchKey(code)
 }
 
 function hasM(code: string): boolean {
