@@ -91,10 +91,37 @@
   font-weight: var(--weight-regular);
 }
 
-/* The mini split bar has no text: centred on the "On projects" line. */
+/*
+ * The "On projects" line: the mini split bar, then the day's share on
+ * projects ("92 %"). The share gives the line its text baseline (the row
+ * label and the week's share sit on it); the bar is centred beside it and
+ * takes the room the number leaves. The number keeps a fixed width
+ * (room for "100 %"), so the bars of all days start and end alike. In a
+ * narrow day the bar may use the day's left padding (as the badges do).
+ */
+.barLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  justify-self: stretch;
+  min-width: 0;
+  margin-left: calc(-1 * var(--space-1));
+}
+
 .bar {
-  align-self: center;
-  width: 100%;
+  flex: 1 1 0;
+}
+
+.share {
+  flex: none;
+  align-self: baseline;
+  min-width: 4.5ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .hidden {

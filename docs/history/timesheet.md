@@ -734,3 +734,21 @@ From two independent reviews of 0.5.2:
   Insights' project panel does. Back already brings the Timesheet back as it was
   left (month snapshot, open weeks in the UI store, scroll position); a navStore test
   now covers this round trip.
+
+## 2026-12-02 - Each day's share on projects next to its mini bar
+
+- **The day's percentage labels its own bar** (owner: the bars alone were confusing).
+  It is the day's own project hours / its worked hours, rounded with `sharePct` and
+  written with `fmt.percent`, like the week's share in Total. Week-level hours
+  ("Whole week") are not spread into it, because the bar does not show them either;
+  a week with mostly Whole week hours therefore shows low day shares and a high
+  week share. If that confuses, the bar and the number should change together.
+- **Nothing on a day without worked hours** (the week's share shows nothing then,
+  too); a day with hours but none on projects shows "0 %", as the week does.
+- **Over 100 % has no warning colour**: the week's share has none either; the rest
+  row's over badge already marks the day.
+- **The number keeps room for "100 %"** (`min-width: 4.5ch`, two-digit values all
+  end alike; "100 %" and more take 3 px of that day's bar). The clickable day now
+  fills its cell (`grid-template-columns: minmax(0, 1fr)` on `.headCell`), and the
+  bar line may use the day's left padding, so the bar keeps about 20 px with seven
+  days at a 1280 px window.

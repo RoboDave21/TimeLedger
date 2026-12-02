@@ -4,8 +4,9 @@
  * labels: weekday and date; the day's worked hours as the one prominent
  * number (or the holiday name, or the name of a whole-day absence in its
  * kind's colour on the column's tint - a part-day absence keeps the hours and
- * shows its badge); its overtime; a mini split bar by project;
- * badges for what the day is besides plain office work ("Home office",
+ * shows its badge); its overtime; a mini split bar by project with the
+ * day's share on projects to its right ("92 %", rounded like the week's
+ * share in Total; nothing without worked hours); badges for what the day is besides plain office work ("Home office",
  * "Vacation", ...). Small icons: a warning for broken clock times, a note,
  * and one quiet rule mark (logic/dayMark.ts): a cup when the break rule
  * deducted time, a clock when time outside the frame was not credited or the
@@ -22,6 +23,7 @@ import { useState } from 'react'
 import { Clock3, Coffee, StickyNote, TriangleAlert } from 'lucide-react'
 import { parseIsoDate } from '@shared/calendar'
 import type { DayComputed } from '@shared/rules'
+import { sharePct } from '@shared/stats'
 import type { DayEntry, IsoDate, TimeRules } from '@shared/types'
 import { HoursValue, PROJECT_OTHER_COLOR, SapMark } from '@renderer/common'
 import { setIntervals, useSapDifference } from '@renderer/data'
@@ -110,6 +112,8 @@ export function DayHeadCell(props: DayHeadCellProps) {
     value: hc,
     color: colors.get(projectId) ?? PROJECT_OTHER_COLOR
   }))
+  // The day's share on projects, rounded like the week's (none without worked hours).
+  const share = sharePct(d.allocatedHc, d.workOnlyHc)
   return (
     <div role="columnheader" className={cx(colClass, styles.headCell)} data-day={d.date}>
       <Tooltip
@@ -186,16 +190,16 @@ export function DayHeadCell(props: DayHeadCellProps) {
           <span className={cx(styles.lineOvertime, cell.overtime)}>
             {overtime !== null && <OvertimeValue hc={overtime} />}
           </span>
-          <SplitBar
-            size="xs"
-            total={d.workOnlyHc}
-            segments={segments}
+          <span
             className={cx(
               styles.lineBar,
-              cell.bar,
+              cell.barLine,
               d.workOnlyHc === 0 && d.allocatedHc === 0 && cell.hidden
             )}
-          />
+          >
+            <SplitBar size="xs" total={d.workOnlyHc} segments={segments} className={cell.bar} />
+            {share !== null && <span className={cell.share}>{fmt.percent(share)}</span>}
+          </span>
           <span className={styles.lineBadges}>
             <DayKindBadges kinds={badges} />
           </span>

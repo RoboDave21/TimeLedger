@@ -24,6 +24,8 @@
 
 /* Two classes to win over the cell defaults (flex, padding) of WeekGrid.module.css. */
 .headRow .headCell {
+  /* The clickable day fills the cell, so the bar and its share have the whole width. */
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-0-5);
 }
 

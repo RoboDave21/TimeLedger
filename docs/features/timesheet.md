@@ -268,7 +268,7 @@ when the list is narrow).
                     Mon 19   Tue 20   Wed 21   Thu 22   Fri 23   Whole week | Total
           Worked     8.3      9.2      8.3      8.3      5.4                |  39.5
         Overtime    -0.2     +0.7     -0.2     -0.2     +0.9                |  +1.0
-     On projects    [bar]    [bar]    [bar]    [bar]    [bar]               |   96%
+     On projects    ▬▬ 100%  ▬▬  92%  ▬▬  91%  ▬▬  91%  ▬▬ 100%             |   96%
                     Home office                                             |
 * Plant Alpha       [  6 ]   [5.2 ]   [    ]   [    ]   [    ]   [  12 ]    |  23.2
 * Offer Omega       [    ]   [  4 ]   [    ]   [    ]   [    ]   [   8 ]    |    12
@@ -282,8 +282,15 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     day") and "Total" as column names; **Worked** - the day's worked hours as the one
     prominent number, and in the Total column the segment's worked hours (large);
     **Overtime** of each day and of the segment (Total column); **On projects** - a
-    mini split bar per day and the segment's share (Total column); then the day
-    badges. The week's figures in Total share the lines and baselines of the day
+    mini split bar per day with the day's own share on projects to its right ("92 %":
+    the day's project hours / its worked hours, rounded and formatted like the week's
+    share, same quiet muted style; nothing on a day without worked hours; over 100 %
+    shows the real value, as plain as the week's, the rest row carries the over badge;
+    week-level hours are not in it - the bar does not show them either), and the
+    segment's share (Total column); then the day badges. The day's number keeps room
+    for "100 %" so the bars of all days end alike; the bar takes what is left (about
+    20 px at the narrowest realistic width, seven days at a 1280 px window) and may use
+    the day's left padding. The week's figures in Total share the lines and baselines of the day
     values (the Total header cell is a subgrid like the days; it must not be a size
     container - containment switches the subgrid off). A **whole-day absence** shows
     its name ("Vacation", "Sick", "Flextime off") where the hours would be, like a
@@ -798,7 +805,7 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ WeekGrid.tsx            rows, stable row order, keyboard layout registration (days + Whole week)
 │  ├ GridRow.tsx, columnClasses.ts, WeekGrid.module.css
 │  ├ DayHeaderRow.tsx        header rows (subgrid lines: weekday, Worked, Overtime, On projects, badges)
-│  ├ DayHeadCell.tsx (+ .module.css), dayMenu.ts   one day of the header rows (incl. the one rule mark; other month: "28. Sep", tooltip); its right-click menu
+│  ├ DayHeadCell.tsx (+ .module.css), dayMenu.ts   one day of the header rows (incl. the one rule mark, the bar with its share; other month: "28. Sep", tooltip); its right-click menu
 │  ├ WeekHeadFigures.tsx     header cells of Whole week (name) and Total (name + the week's figures; split week: tooltips naming this month's part)
 │  ├ RowLabel.tsx            the row's label: name left, receiver right (never cut)
 │  ├ RowProjectSwap.tsx      the row's name as a field: "Change project" search (Now, notes, what moves)
