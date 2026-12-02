@@ -10,7 +10,8 @@
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
-  line-height: 1;
+  /* Not 1: a cut label would lose its descenders (see Button). */
+  line-height: var(--leading-normal);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

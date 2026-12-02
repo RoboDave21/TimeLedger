@@ -47,7 +47,9 @@ function isItem(e: MenuEntry | undefined): e is MenuItemDef {
  * useContextMenu (right click). Keyboard: arrows, Home/End, first letter,
  * Enter/Space to run, Escape/Tab to close. The menu closes before the command runs,
  * except for a checkable entry (`checked` set): it toggles and the menu stays open.
- * When a menu has checkable entries, every entry gets the tick column, so labels line up.
+ * When a menu has checkable entries, every entry gets the tick column, so labels line up;
+ * the same for the icon column: only when an entry has an icon or a dot (a menu of
+ * plain words has no empty gutter before them).
  */
 export function Menu({
   open,
@@ -61,6 +63,7 @@ export function Menu({
   const enabled = items.map((e, i) => (isItem(e) && !e.disabled ? i : -1)).filter((i) => i >= 0)
   const [active, setActive] = useState(-1)
   const checkable = items.some((e) => isItem(e) && e.checked !== undefined)
+  const withIcons = items.some((e) => isItem(e) && (e.icon !== undefined || e.dot !== undefined))
 
   useEffect(() => {
     if (open) setActive(enabled[0] ?? -1)
@@ -134,13 +137,15 @@ export function Menu({
                   {entry.checked && <Check size={14} aria-hidden />}
                 </span>
               )}
-              <span className={styles.icon}>
-                {Icon ? (
-                  <Icon size={16} aria-hidden />
-                ) : entry.dot ? (
-                  <span className={styles.dot} style={{ background: entry.dot }} aria-hidden />
-                ) : null}
-              </span>
+              {withIcons && (
+                <span className={styles.icon}>
+                  {Icon ? (
+                    <Icon size={16} aria-hidden />
+                  ) : entry.dot ? (
+                    <span className={styles.dot} style={{ background: entry.dot }} aria-hidden />
+                  ) : null}
+                </span>
+              )}
               <span className={styles.label}>{entry.label}</span>
               {entry.detail && <span className={styles.detail}>{entry.detail}</span>}
               {entry.shortcut && <span className={styles.shortcut}>{entry.shortcut}</span>}

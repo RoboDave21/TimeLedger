@@ -16,11 +16,11 @@ import {
   type MouseEvent
 } from 'react'
 import { Archive, ArchiveRestore, Merge, Pencil, Trash2 } from 'lucide-react'
-import { fullReceiver } from '@shared/projects'
+import { fullReceiver, spellingsOf } from '@shared/projects'
 import type { Project } from '@shared/types'
-import { useProjectColors } from '@renderer/common'
+import { earlierLine, useProjectColors } from '@renderer/common'
 import { useTargetUsage } from '@renderer/data'
-import { useT } from '@renderer/i18n'
+import { useFormat, useT } from '@renderer/i18n'
 import { useContextMenu, type MenuEntry } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
 import { shownRows, visibleRowIds, type ProjectGroup } from '../logic/projectList'
@@ -52,7 +52,9 @@ export function ProjectList({ groups, hints, commands, onOpen, onMerge }: Projec
   const ids = useMemo(() => visibleRowIds(groups, collapsed, showAll), [groups, collapsed, showAll])
   const [focusId, setFocusId] = useState<string | null>(null)
   const tabbableId = focusId && ids.includes(focusId) ? focusId : ids[0]
-  // The code column gets room for the longest receiver shown, sub-positions too (see .colCode).
+  const fmt = useFormat()
+  // The code column gets room for the longest receiver shown, sub-positions too, and
+  // the quiet "until 10/2026 AG100150.010" line (smaller type: 11 of 12 px; see .colCode).
   const codeChars = useMemo(
     () =>
       Math.max(
@@ -60,11 +62,12 @@ export function ProjectList({ groups, hints, commands, onOpen, onMerge }: Projec
         ...groups.flatMap((g) =>
           g.rows.flatMap((r) => [
             r.project.code.length,
+            Math.ceil(((earlierLine(fmt, t, spellingsOf(r.project)) ?? '').length * 11) / 12),
             ...(r.project.subPositions ?? []).map((s) => fullReceiver(r.project, s).length)
           ])
         )
       ),
-    [groups]
+    [groups, fmt, t]
   )
   const byId = useMemo(
     () => new Map(groups.flatMap((g) => g.rows.map((r) => [r.project.id, r.project]))),

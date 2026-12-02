@@ -189,7 +189,7 @@
   --text-xs: 11px; /* captions, badges */
   --text-sm: 12px; /* secondary text, table headers */
   --text-base: 13px; /* body, controls, table cells */
-  --text-md: 14px; /* emphasised body, modal text */
+  --text-md: 14px; /* emphasised body (day values, card titles) */
   --text-lg: 16px; /* section titles */
   --text-xl: 20px; /* view titles */
   --text-2xl: 26px; /* KPI values */

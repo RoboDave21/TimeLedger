@@ -94,10 +94,12 @@
  *    column stops at 400 px (a long project name with its receiver), and the
  *    day columns and "Whole week" share everything else equally - inside the
  *    frame about 160 px each with weekends hidden, 120 px with weekends shown;
- *  - medium: the day columns stay at 120 px while the label column gives up
- *    room from 400 px down to 196 px;
+ *  - medium: the day columns stay at 88 px while the label column gives up
+ *    room from 400 px down to 270 px (a name like "Simulation Framework" and
+ *    its receiver side by side; round AA2: the days had more room than their
+ *    figures need while names were cut after 8 letters);
  *  - then the day columns shrink: first to 68 px while the
- *    label column keeps 196 px, then the label column gives up room down to
+ *    label column keeps 270 px, then the label column gives up room down to
  *    144 px, then the days shrink down to 52 px ("12.34" still fits).
  * The label column is worked out as if Whole week were a day and Total had
  * 76 px. Then "Whole week" and "Total" always get the same width (owner's
@@ -116,9 +118,9 @@
   overflow-y: hidden;
   scroll-padding-left: var(--ts-label-floor);
   --ts-label-max: 400px;
-  --ts-label-min: 196px;
+  --ts-label-min: 270px;
   --ts-label-floor: 144px;
-  --ts-day-full: 120px;
+  --ts-day-full: 88px;
   --ts-day-comfort: 68px;
   --ts-day-floor: 52px;
   --ts-total-w: 76px;

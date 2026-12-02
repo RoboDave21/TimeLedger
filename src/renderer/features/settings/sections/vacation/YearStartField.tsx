@@ -69,7 +69,7 @@ export function YearStartField() {
           }}
         />
       </span>
-      <span id={hintId} className={styles.subtle}>
+      <span id={hintId} className={styles.muted}>
         {t('settings.vacation.yearStartHint')}
       </span>
     </div>

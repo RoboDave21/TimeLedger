@@ -82,8 +82,9 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* The base text size, like every screen: a Field in a dialog looks exactly like
+     the same Field in Settings (round AA2; it was 14 px). */
   padding: var(--space-2) var(--space-5) var(--space-4);
-  font-size: var(--text-md);
 }
 
 /* Buttons with long labels wrap onto a second line instead of leaving the dialog. */

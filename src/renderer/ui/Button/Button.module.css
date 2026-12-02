@@ -8,7 +8,10 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-weight: var(--weight-medium);
-  line-height: 1;
+  /* The full line height, not 1: the height is fixed and the label centred
+     either way, but a label cut with "..." (overflow: hidden) inside the button
+     would otherwise lose the descenders of g, p, y, j (round AA2). */
+  line-height: var(--leading-normal);
   white-space: nowrap;
   user-select: none;
   transition:

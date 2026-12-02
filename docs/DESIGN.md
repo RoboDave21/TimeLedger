@@ -68,6 +68,15 @@ and `npm run dev:web`). Decisions: `docs/history/design.md`.
 - **Labels and numbers share a baseline.** A label and the number(s) of its line sit
   on one baseline (grid `align-items: baseline`; across cells of a row with CSS
   subgrid), never just centred - texts of different sizes look misaligned otherwise.
+- **Labels and hints look the same everywhere.** A field's label: text colour, base
+  size, medium weight (`Field`); its hint below: muted, `--text-sm`. A section that
+  builds its own stack of several controls under one label copies exactly this look
+  (Settings: `settings.module.css` `.label` / `.muted`); dialogs use the base text size
+  too, so a field in a dialog equals the same field on a screen. Only tiny captions over
+  the single inputs of a row (weekday names) are subtle `--text-sm`.
+- **Text is never clipped vertically.** Controls keep the full line height
+  (`--leading-normal`; never `line-height: 1` on an element whose text may be cut with
+  "..."), so g, p, y, j keep their descenders.
 - **Trim needless zeros** where values are read, not compared in long columns:
   "6", "5.2", "8.37", "39.2 h" (`HoursValue trimZeros`, `HoursInput trimZeros`).
   Percentages are whole numbers.
@@ -309,8 +318,8 @@ screens follow the same rules - consistency matters more than variety.
 | `StatTile` | KPI in a summary row | `label`, `value` (use HoursValue), `sub`, `tone`, `icon` | long lists of figures (Table) |
 | `Tooltip` | short hint on hover/focus | `content`, `shortcut`, `placement`, `describe` | essential info (not seen on touch/SR) |
 | `Popover` | small anchored panel | `open`, `onClose`, `anchor` (element or point), `placement`, `initialFocus` | forms with many fields (Modal/Drawer) |
-| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon` or `dot` (a CSS colour, e.g. a kind's `--color-kind-*-dot`), `detail` (quiet text at the right end, e.g. a count), `shortcut`, `tone: 'danger'`, `disabled`, `checked` (a tickable entry, `menuitemcheckbox`: a tick column for the whole menu, the menu stays open while ticking - a filter with several choices, e.g. the Projects category filter), `{ type: 'separator' }`; closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
-| `Modal` | blocking dialog (footer buttons wrap when their labels are long) | `open`, `onClose`, `title`, `description`, `footer`, `size` sm/md/lg; mark first field `data-autofocus` | yes/no questions (`confirm`), side editing (Drawer) |
+| `Menu`, `DropdownMenu`, `useContextMenu` | command lists | items: `label`, `icon` or `dot` (a CSS colour, e.g. a kind's `--color-kind-*-dot`), `detail` (quiet text at the right end, e.g. a count), `shortcut`, `tone: 'danger'`, `disabled`, `checked` (a tickable entry, `menuitemcheckbox`: a tick column for the whole menu, the menu stays open while ticking - a filter with several choices, e.g. the Projects category filter), `{ type: 'separator' }`; the icon column is there only when an entry of the menu has an icon or dot (a menu of plain words has no empty gutter); closing gives the focus back (to the button, or for a context menu to the element focused when it opened) | choosing a value (Select/Combobox) |
+| `Modal` | blocking dialog (base text size like the screens; footer buttons wrap when their labels are long) | `open`, `onClose`, `title`, `description`, `footer`, `size` sm/md/lg; mark first field `data-autofocus` | yes/no questions (`confirm`), side editing (Drawer) |
 | `Drawer` | side panel next to a list | `open`, `onClose`, `title`, `subtitle`, `footer`, `width`, `modal` (default false) | |
 | `confirm()` | yes/no question, returns `Promise<boolean>` | `title`, `message`, `confirmLabel`, `cancelLabel`, `tone: 'danger'` | when undo exists - prefer acting + toast with Undo |
 | `toast.*` | short feedback after an action | `toast.success/error/info(text, { action, duration })` | errors the user must fix (Banner/Field error) |

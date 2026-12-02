@@ -451,3 +451,39 @@ recommendation for every question (1A-5A).
   the absence dots in the same list.
 - **The day menu keeps dots for absences only:** it was not part of the wish; the
   `Menu` has no edge for a dot yet.
+
+## 2026-12-02 - Polish pass (round AA2)
+
+A careful pass over every screen at 1920 / 1440 / 1280 / 1024 px, light and dark,
+German and English. Fixes went into shared components and tokens where possible.
+
+- **Buttons and badges keep the full line height** (`--leading-normal`, was 1). The
+  height is fixed and the label centred either way, so nothing moves - but a label cut
+  with "..." inside (the Projects category filter showing "Angebote") lost the
+  descender of its "g". Now no button can clip g, p, y, j.
+- **Timesheet label column: names before roomy days.** At 1440 px with the month panel
+  beside the weeks, every day had 98 px while "Simulation Framework" was cut after 8
+  letters. The days now stop growing at 88 px (`--ts-day-full`, was 120) and the label
+  column keeps 270 px before it gives up room (`--ts-label-min`, was 196). Week and
+  month card share the columns, so both changed alike. Kept the receiver right of the
+  name and never cut (owner, 2026-11-26) and the tooltip with name and receiver.
+- **The month card keeps its week dates in German:** at 86 px "KW 47 16.–20." (69.75 px)
+  fits; the hide threshold is 70 px for German and stays 74 px for the longer English
+  "Week 47 16–20" (`:lang(en)`).
+- **Narrow day heads:** the parts that do not fit wrap onto a clipped second line; it
+  started 2 px too high, so the tops of a rule mark or the weekday peeked out under
+  "30. Nov" at 1024 px. A row gap now pushes it fully out of view.
+- **One label style, one hint style.** A field's label looks like `Field`'s label (text
+  colour, base size, medium) also where a section builds its own stack of several
+  controls (Settings: Zeitregeln, Urlaub, Gleitzeit, SAP-Buchungsformat; the SAP-Buchung
+  text field); hints below are muted `--text-sm`. Before, "Pause gilt ab" (a `Field`)
+  stood bigger and darker than its neighbours "Pausenfenster" and "Zählt ab". Small
+  captions above the single inputs of a row (weekday names) stay subtle `--text-sm`.
+- **Dialogs use the base text size** (13 px; the body was 14 px), so a `Field` in a
+  dialog looks exactly like the same field in Settings.
+- **Menus reserve the icon column only when an entry has an icon or a dot**, like the
+  tick column; a menu of plain words (the week's ⋯ menu) no longer starts its text after
+  an empty gutter.
+- **Small cuts:** the overtime panel of "Verlauf" cut its lowest axis label "0" in half
+  (6 px room below the bars now); the Projects receiver column did not count the quiet
+  "bis 10/2026 AG100150.010" line and cut it by 3 px.

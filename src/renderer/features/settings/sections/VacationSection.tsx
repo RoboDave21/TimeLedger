@@ -100,7 +100,7 @@ export function VacationSection() {
             onCommit={(hc) => hc !== null && updateVacationSettings({ entitlementHcPerYear: hc })}
           />
         </span>
-        <span id={`${entitlementId}-hint`} className={styles.subtle}>
+        <span id={`${entitlementId}-hint`} className={styles.muted}>
           {t('settings.vacation.entitlementHint')}
         </span>
       </div>

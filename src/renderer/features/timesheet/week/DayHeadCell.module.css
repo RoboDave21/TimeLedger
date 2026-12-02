@@ -28,7 +28,10 @@
 .titleFit {
   flex-flow: row-reverse wrap;
   justify-content: flex-start;
-  row-gap: 0;
+  /* The clipped second line starts well below the box: the line is 1.2em of the
+     cell's text but its parts are smaller, so without a gap the tops of a
+     wrapped icon or weekday peeked out under the date (round AA2, 1024 px). */
+  row-gap: var(--space-4);
   height: calc(var(--leading-tight) * 1em);
   overflow: clip;
 }
@@ -139,8 +142,16 @@
   justify-self: stretch;
 }
 
-@container week-title (width < 74px) {
+/* The widest German title "KW 47 16.–20." is 69.75 px, the English "Week 47 16–20"
+   about 74 px (measured, round AA2), so German keeps its days at 70 px. */
+@container week-title (width < 70px) {
   .weekDays {
+    display: none;
+  }
+}
+
+@container week-title (width < 74px) {
+  .weekDays:lang(en) {
     display: none;
   }
 }

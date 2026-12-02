@@ -40,7 +40,7 @@ export function BreakFields({ editor }: { editor: TimeRulesEditor }) {
               </label>
             ))}
           </div>
-          <span className={styles.subtle}>{t('settings.timeRules.minBreakHint')}</span>
+          <span className={styles.muted}>{t('settings.timeRules.minBreakHint')}</span>
         </div>
         <Field
           label={t('settings.timeRules.breakAfter')}
@@ -82,7 +82,7 @@ export function BreakFields({ editor }: { editor: TimeRulesEditor }) {
               onCommit={(v) => v !== null && apply({ breakWindowEnd: v })}
             />
           </div>
-          <span className={styles.subtle}>{t('settings.timeRules.windowHint')}</span>
+          <span className={styles.muted}>{t('settings.timeRules.windowHint')}</span>
         </div>
       </div>
     </>

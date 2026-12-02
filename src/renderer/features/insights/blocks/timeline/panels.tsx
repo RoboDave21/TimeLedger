@@ -45,6 +45,8 @@ const LABEL_ROOM = 16
 const X_AXIS_H = 26
 /** Same margins and gap in every panel, so the columns line up. */
 const SIDE = { left: 0, right: 12 }
+/** Below the overtime bars: half a tick label, so the lowest one ("0") is not cut. */
+const BAR_FOOT = 6
 const BAR_GAP = '24%'
 const SYNC_ID = 'insights-timeline'
 
@@ -147,7 +149,7 @@ export function overtimePanel(rows: TimelineRow[], fmt: Format, labelled: boolea
     <ComposedChart
       data={rows}
       syncId={SYNC_ID}
-      margin={{ top: LABEL_ROOM, bottom: 0, ...SIDE }}
+      margin={{ top: LABEL_ROOM, bottom: BAR_FOOT, ...SIDE }}
       barCategoryGap={BAR_GAP}
     >
       <CartesianGrid {...GRID} />
@@ -210,7 +212,7 @@ export function balancePanel(rows: TimelineRow[], fmt: Format): ReactElement {
 function barAxis(overtimes: readonly Hc[], labelled: boolean): AxisScale {
   const scale = hourTicks(overtimes, 4)
   if (!labelled || Math.min(0, ...overtimes) >= 0) return scale
-  const plotPx = PANEL_HEIGHTS[1] - LABEL_ROOM
+  const plotPx = PANEL_HEIGHTS[1] - LABEL_ROOM - BAR_FOOT
   const [low, high] = scale.domain
   const pad = ((high - low) * LABEL_ROOM) / (plotPx - LABEL_ROOM)
   return { ...scale, domain: [low - pad, high] }

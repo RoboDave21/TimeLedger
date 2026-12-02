@@ -44,7 +44,7 @@ export function FrameField({ label, hint, value, fallback, invalid, onChange }: 
           onChange={(checked) => onChange(checked ? fallback : null)}
         />
       </div>
-      <span id={`${id}-hint`} className={styles.subtle}>
+      <span id={`${id}-hint`} className={styles.muted}>
         {hint}
       </span>
     </div>

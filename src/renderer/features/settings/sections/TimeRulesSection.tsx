@@ -88,7 +88,7 @@ export function TimeRulesSection() {
         )}
       </SettingsGroup>
       <SettingsGroup title={t('settings.timeRules.core')}>
-        <p className={styles.subtle}>{t('settings.timeRules.coreHint')}</p>
+        <p className={styles.muted}>{t('settings.timeRules.coreHint')}</p>
         <CoreTimeFields editor={editor} />
         {problem !== null && isCoreProblem(problem) && (
           <p className={styles.error} role="alert">

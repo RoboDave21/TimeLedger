@@ -1115,15 +1115,21 @@ wide to narrow: the label column grows to at most **400 px** (a long project nam
 its receiver) and the day columns and Whole week share everything else equally - in
 the content frame of a 2560 px window about 160 px each with weekends hidden (120 px
 with weekends shown; with the day panel open, where the month panel goes below the
-weeks, about 190 px). With less room the days stay at 120 px while the label column
-gives up room down to 196 px; then the days shrink to 68 px, then the
-label column gives up room (196 -> 144 px), then the days shrink to 52 px ("12.34"
-still fits). The label column is worked out as if Whole week were one more day and
+weeks, about 190 px). With less room the days stay at 88 px while the label column
+gives up room down to 270 px; then the days shrink to 68 px, then the
+label column gives up room (270 -> 144 px), then the days shrink to 52 px ("12.34"
+still fits). (Until round AA2, 2026-12-02, the days stayed at 120 px and the label
+column gave up room down to 196 px: at 1440 px with the month panel beside the weeks
+a name like "Simulation Framework" was cut after 8 letters while every day column had
+98 px. Now: 1440 px label 276 / days 86, with the day panel open 270 / 67; 1280 px
+236 / 66; 1920 px 400 / 154. At 86 px the "Whole month" card still shows its week
+columns' days in German, "KW 47 16.–20.": `DayHeadCell.module.css` hides them below 70 px,
+below 74 px for the longer English "Week 47 16–20".) The label column is worked out as if Whole week were one more day and
 Total had 76 px. **Whole week and Total always have the same width** (owner's decision
 7A, 2026-11-26; `--ts-pair-w`): as wide as a day would be, at least 76 px and at most
 96 px - at 96 px "Ganze Woche" / "1. – 2. Okt" and the badge "0,5 zu viel" stay on one
 line (a two-decimal "0,54 zu viel" still wraps); the days get what is freed (2560 px
-window: days 169, pair 96; 1920: 154 / 96; 1280: 74.5 / 76; 1024: 79 / 79). Only where
+window: days 169, pair 96; 1920: 154 / 96; 1440: 86 / 86; 1280: 66 / 76; 1024: 66 / 76). Only where
 the days are down to 52 px (day panel open on a small window) the pair follows them
 down to 64 px, so the list needs no more room than before (the old minimum: Whole week
 52 px, Total 76 px). Room reserved for extra weekend columns that a week does not use

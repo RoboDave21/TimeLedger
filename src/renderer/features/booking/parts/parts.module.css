@@ -167,9 +167,9 @@
   max-width: 34rem;
 }
 
+/* Like every field label (Field): text colour, base size, medium. */
 .textLabel {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  color: var(--color-text);
   font-weight: var(--weight-medium);
 }
 
@@ -184,10 +184,11 @@
   min-width: 0;
 }
 
+/* Like every field hint (Field's message): muted, small. */
 .textHint {
   margin: 0;
-  color: var(--color-text-subtle);
-  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 /* The optional document number field in the "Mark as booked" question. */

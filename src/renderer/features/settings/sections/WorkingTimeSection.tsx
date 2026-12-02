@@ -27,7 +27,7 @@ export function WorkingTimeSection() {
       <div className={styles.weekdays}>
         {targets.map((hc, i) => (
           <label key={i} className={styles.stack}>
-            <span className={styles.label} aria-hidden>
+            <span className={styles.subtle} aria-hidden>
               {fmt.weekdayShort(i)}
             </span>
             <HoursInput
@@ -40,7 +40,7 @@ export function WorkingTimeSection() {
           </label>
         ))}
         <div className={styles.weekTotal}>
-          <span className={styles.label}>{t('settings.workingTime.perWeek')}</span>
+          <span className={styles.subtle}>{t('settings.workingTime.perWeek')}</span>
           <span className={styles.weekTotalValue}>
             <HoursValue hc={sumHc(targets)} trimZeros unit />
           </span>
