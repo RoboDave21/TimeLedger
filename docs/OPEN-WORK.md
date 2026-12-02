@@ -592,6 +592,24 @@ files for EN / MEN projects?
    the new one? Y5 assumes the old one. `ProjectFormDialog.tsx` is 266 lines: split
    it in a later tidy-up.
 
+### Round Z (owner, 2026-12-02) - one sub-chat after the other
+
+Owner's rule: **similar functions get the complete same behaviour everywhere** (e.g. the
+month card's project rows have the same row menu as a week's).
+1. **Z1 - Timesheet:** day bar + percentage laid out properly (room to the cell edges
+   and to the number; the whole day cell stays clickable); below a window width the
+   bar is hidden (the percentage stays); the month card's project rows get the week's
+   row menu ("…"); a project row can be removed from a week and from the month card -
+   at once when empty, after a warning when it holds hours.
+2. **Z2 - Projects page:** the "Kategorien" button becomes a filter (show only offers /
+   execution / development ...) plus "Kategorien bearbeiten…"; the switch "Projektnamen
+   an den SAP-Buchungstext anhängen" leaves that dialog (moved to Settings > SAP
+   booking, since the SAP import uses it to tell projects on one receiver apart).
+3. **Z3 - Merge AG/MAG duplicates:** existing data holds pairs like AG100123 / MAG100123
+   as two projects (marked "same name"). A clear hint with "Zusammenlegen": one project
+   keeps name / category, takes all hours and bookings, and gets the spelling history
+   from the dates of each one's hours. Undo possible.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
