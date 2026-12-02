@@ -101,3 +101,19 @@ export function isFirstBookedEdit(
 ): boolean {
   return bookedHc > 0 && oldHc === bookedHc && newHc !== oldHc && weekState !== 'changed'
 }
+
+/**
+ * The booked state of several week segments together (the collapsed "Whole
+ * month" line, like a week's): "changed" when any week changed after
+ * booking, "booked" when every week with project hours or bookings is
+ * booked, "partial" when only some are, "none" when nothing is booked.
+ * Weeks with nothing on projects and nothing booked do not count.
+ */
+export function combinedBookingStatus(
+  weeks: readonly { booking: DayBookingStatus; assignedHc: Hc }[]
+): DayBookingStatus {
+  const counted = weeks.filter((w) => w.booking !== 'none' || w.assignedHc > 0)
+  if (counted.some((w) => w.booking === 'changed')) return 'changed'
+  if (counted.length > 0 && counted.every((w) => w.booking === 'booked')) return 'booked'
+  return counted.some((w) => w.booking !== 'none') ? 'partial' : 'none'
+}

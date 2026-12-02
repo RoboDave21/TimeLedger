@@ -1,8 +1,10 @@
 /*
- * Inside one day of the header rows (DayHeadCell): the weekday and date line
- * (other month: with the month), the day's hours or name, its overtime, the
- * mini bar, the small icons and the tooltip. The line tracks and the cell
- * itself are in DayHeaderRow.module.css.
+ * Inside a column head of the header rows (a day: DayHeadCell; a week of the
+ * "Whole month" card: MonthWeekHead): the title line (weekday and date, other
+ * month: with the month; a week: "KW 46" and its days), the hours or name,
+ * the overtime, the small icons and the tooltip. The "On projects" line is in
+ * HeadBarLine.module.css; the line tracks and the cell itself in
+ * DayHeaderRow.module.css.
  */
 .titleLine {
   display: flex;
@@ -91,68 +93,6 @@
   font-weight: var(--weight-regular);
 }
 
-/*
- * The "On projects" line: the mini split bar, then the day's share on
- * projects ("92 %"). The share gives the line its text baseline (the row
- * label and the week's share sit on it); the bar is centred on it. The line
- * keeps the cell's side padding like the numbers above (the day's .head
- * padding), with a clear gap between bar and number.
- * - Bars of all days start and end alike: the number's box is always as wide
- *   as "100 %" (`data-max`, an invisible copy in the same grid cell), also on
- *   a day without a share.
- * - The bar sits in a box that takes the room left; that box is a size
- *   container, and when it is narrower than a readable bar (32 px: a narrow
- *   window, the day panel open) the bar is hidden and only the number stays.
- *   The query is on this inner box, not on the day cell: the cell is a
- *   subgrid, and containment would switch the subgrid off.
- */
-.barLine {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  justify-self: stretch;
-  min-width: 0;
-}
-
-.barBox {
-  container: day-bar / inline-size;
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-@container day-bar (width < 32px) {
-  .bar {
-    display: none;
-  }
-}
-
-.share {
-  display: grid;
-  flex: none;
-  align-self: baseline;
-  justify-items: end;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  line-height: var(--leading-tight);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.share::before,
-.share > * {
-  grid-area: 1 / 1;
-}
-
-/* Reserves the width of "100 %" (in the current language). */
-.share::before {
-  content: attr(data-max);
-  visibility: hidden;
-}
-
-.hidden {
-  visibility: hidden;
-}
-
 .warn {
   flex-shrink: 0;
   align-self: center;
@@ -185,4 +125,28 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-0-5);
+}
+
+/*
+ * A week of the "Whole month" card ("KW 46 9.–13."): "KW 46" always stays;
+ * its days show only when every week's days fit ("KW 47 16.–20."), so all
+ * week columns look alike - the columns are equally wide, and the line is a
+ * size container (it stretches over the column; the query cannot be on the
+ * cell, a subgrid). The days are in the tooltip, too.
+ */
+.weekFit {
+  container: week-title / inline-size;
+  justify-self: stretch;
+}
+
+@container week-title (width < 74px) {
+  .weekDays {
+    display: none;
+  }
+}
+
+/* The booked state of a month card's week ("✓ Gebucht"), on the badge line: as small as a badge. */
+.stateMark {
+  height: 16px;
+  font-size: var(--text-xs);
 }

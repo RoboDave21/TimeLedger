@@ -825,3 +825,55 @@ shortcuts, questions).
 - The month card's *Clear row* now keeps the emptied row like the week's does (it
   would otherwise vanish, since the month card only shows rows with hours or added).
 
+
+## 2026-12-02 - Round AA: the month card built from the week card, a small day bar, Clear row asks for booked hours
+
+Owner's rule: similar things look, read and work exactly the same everywhere. The
+"Whole month" card of round Y/Z was a look-alike with its own header CSS: three
+cramped lines, worked hours neither bold nor large, no Overtime line, a Month column
+that took all the room left (the weeks were as wide as days, so with fewer weeks
+than days the 1fr column grew), and no Total.
+
+- **Built from the week's parts, not copied.** The header row is the week's
+  (`DayHeaderRow.module.css`, five subgrid lines, `HeadCaptions`); a week head is a
+  day head (`week/HeadCell.tsx` is the shared frame, `HeadBarLine` the shared bar
+  line, the same `DayHeadCell.module.css` classes for title, value and overtime); the
+  two right heads are the week's (`InputColHead`, `TotalHead`); rows and the rest row
+  use `GridRow`. A change to a week's look now changes the month card too.
+- **Column widths:** Whole month and Total are exactly `--ts-pair-w` (a week's Whole
+  week and Total), so they stand right below them; the weeks share the room of a
+  week's days (`minmax(0, 1fr)` each) - with five weeks they are exactly as wide as
+  days. (Fixed `--ts-day-w` weeks plus an empty filler column were considered: it
+  would leave a blank gap in every row.)
+- **What has no direct counterpart** keeps its place with the month's value:
+  - Total of a project row repeats the month total - the month has no hours of its
+    own besides its weeks, so the Whole month field and Total always agree. The owner
+    asked for the column, and an empty Total would look broken.
+  - Rest row under Whole month: what a new month total could still spread without
+    any week going over (the weeks' free rest added up) - the counterpart of a
+    week's open rest under Whole week. Total: the month's rest or over badge.
+  - The week head's badge line carries its booked state ("✓ Gebucht") - the title
+    line could not hold "✓ KW 47 16.–20." in a 98 px column (1440 px window), and the
+    collapsed week line shows the same word.
+  - The days of a week ("9.–13.") show only when every week column has room (a
+    container query on the title line; the columns are equally wide), never in some
+    columns and not in others.
+  - The collapsed month line shows the month's range where a week has its range
+    (the project count moved into the accessible name) and the month's booked state
+    where a week shows its own (`combinedBookingStatus`).
+  - The week cells of a project row stay on the read-only tint (they cannot be typed
+    into - "white means type here"); only the Whole month column is white.
+- **The day bar** (replaces round Z's "7 px room, 8 px gap, hidden below 32 px"): the
+  owner still found it too wide and too close to the column edge. It is now at most
+  36 px long and stands right before the percentage (bar + number end where the
+  numbers above end), so the room on the left grows with the column instead of the
+  bar. 6 px gap, at least 6 px extra room on the left; hidden below 16 px - a short
+  bar of fixed length reads as a deliberate element, unlike round Z's stretched
+  sliver, so it may stay at 1280 px (18 px) and 1024 px (23 px).
+- **Clear row asks for booked hours** (owner's yes): same dialog and wording pattern
+  as Remove row, but only when some of the hours are booked in SAP - clearing plain
+  hours is exactly what the user asked for, and a question every time would be noise.
+  Booking records stay untouched (the week then shows "Changed after booking"), as
+  before.
+- `DayHeadCell.tsx` (222 lines) was split while in it: `HeadCell`, `HeadBarLine`,
+  `DayMark`.

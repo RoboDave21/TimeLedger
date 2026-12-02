@@ -13,6 +13,12 @@ export const rowMenu: Messages['rowMenu'] = {
   removeStays:
     'Die Tage im {month} ({range}) behalten ihre Stunden - sie zählen dort, deshalb bleibt die Zeile für sie stehen.',
   removeConfirm: 'Entfernen',
+  clearTitleWeek: 'Zeile {name} in {week} leeren?',
+  clearTitleMonth: 'Zeile {name} im {month} leeren?',
+  clearMessage:
+    'Achtung: In dieser Zeile sind {hours} verbucht. Beim Leeren werden diese Stunden gelöscht.',
+  clearStays: 'Die Tage im {month} ({range}) behalten ihre Stunden - sie zählen dort.',
+  clearConfirm: 'Leeren',
   removed: 'Zeile {name} entfernt',
   removedHours: 'Zeile {name} entfernt · {hours} gelöscht',
   undo: 'Rückgängig',

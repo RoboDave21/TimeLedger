@@ -1,24 +1,24 @@
 /**
  * The label of a row of the "Whole month" card, with the same behaviour as a
  * week row (owner's rule, round Z): the name is the "Change project" field
- * (click, Enter / F2 on it, F2 in the Month field, the row menu) - the row's
+ * (click, Enter / F2 on it, F2 in the Whole month field, the row menu) - the row's
  * hours of every week of the month move - and the shared row menu (RowMenu):
  * change project, edit project, fill the rest as week hours (the month's open
  * rest into the weeks' Whole week, like typing that total), clear the month's
- * hours and remove the row. "Fill the rest of every day" is left out: the
+ * hours (asks first when some are booked in SAP) and remove the row. "Fill the rest of every day" is left out: the
  * card works only through Whole week (owner's decision 1b).
  */
 import { bookedIndex } from '@shared/booking'
 import { addDays } from '@shared/calendar'
 import { planRowAcross, type ResolvedTarget } from '@shared/projects'
 import type { MonthTargetHours } from '@shared/stats'
-import { clearRowHours, getData } from '@renderer/data'
+import { getData } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { monthSwapFooter } from '../logic/monthRowSwapText'
 import type { WeekNumberOf } from '../logic/monthCardText'
 import type { RowLabelParts } from '../logic/rowLabel'
 import type { MonthModel } from '../month/useMonthModel'
-import { addMonthRow } from '../state/monthCardUi'
+import { clearMonthRow } from '../state/rowClear'
 import { removeMonthRow } from '../state/rowRemove'
 import { changeMonthRowProject, rowTargetName } from '../state/rowSwap'
 import { openRowSwap } from '../state/timesheetUi'
@@ -49,6 +49,7 @@ export function MonthRowLabel(p: MonthRowLabelProps) {
   const fmt = useFormat()
   const lang = useLanguage()
   const project = p.target?.project
+  const scope = { kind: 'month', label: fmt.monthName(Number(model.from.slice(5, 7))) } as const
   const footerFor = (to: string | null): string => {
     const data = getData()
     const plan = planRowAcross(data, model.segments, row.key, to, bookedIndex(data.bookings))
@@ -76,21 +77,13 @@ export function MonthRowLabel(p: MonthRowLabelProps) {
         projectId={project?.id}
         onChangeProject={() => openRowSwap(monthKey, row.key)}
         onFillAsWeek={p.onFillAsWeek}
-        onClear={() => {
-          // Like a week's "Clear row": the emptied row stays (until it is removed).
-          addMonthRow(monthKey, row.key)
-          clearRowHours(model.segments, row.key, 'clearRow')
-        }}
+        onClear={() =>
+          // Like a week's "Clear row": asks first for booked hours; the emptied row stays.
+          void clearMonthRow(monthKey, model.segments, row.key, p.name, scope)
+        }
         clearDisabled={row.totalHc === 0}
         onRemove={() =>
-          void removeMonthRow(
-            monthKey,
-            model.segments,
-            row.key,
-            p.name,
-            { kind: 'month', label: fmt.monthName(Number(model.from.slice(5, 7))) },
-            p.rowKeys
-          )
+          void removeMonthRow(monthKey, model.segments, row.key, p.name, scope, p.rowKeys)
         }
       />
     </>

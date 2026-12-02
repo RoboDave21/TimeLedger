@@ -2,19 +2,22 @@
  * A project row of the "Whole month" card: its label (colour dot, name,
  * receiver - RowLabel), its hours in each week of the month (day hours of
  * the week's own days plus Whole week; read-only, a click opens that week
- * and lights up the project's Whole week cell) and the month total as the
- * one white input of the row. While a total is typed the row reports the
+ * and lights up the project's Whole week cell), the month total as the one
+ * white input of the row (where a week row has Whole week) and the read-only
+ * Total - built on the week's GridRow, so it looks exactly like a week row
+ * (Total shows the month total again: the month has no hours besides its
+ * weeks, so nothing else could stand there). While a total is typed the row reports the
  * preview (where the hours would go); a total that would need lowering hours
  * on days is refused with the reason. Enter / leaving the field spreads it
  * (state/monthSpread.ts). The label (MonthRowLabel) has the week rows'
- * "Change project" field and row menu; F2 in the Month field opens the search.
+ * "Change project" field and row menu; F2 in the Whole month field opens the search.
  */
 import { useEffect, useMemo, useState } from 'react'
 import { projectIdOfKey, resolveTarget } from '@shared/projects'
 import { planMonthSpread, type MonthTargetHours } from '@shared/stats'
 import type { Hc, IsoDate } from '@shared/types'
 import { parseHoursInput } from '@shared/util'
-import { PROJECT_OTHER_COLOR } from '@renderer/common'
+import { HoursValue, PROJECT_OTHER_COLOR } from '@renderer/common'
 import { useProjectsById } from '@renderer/data'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { cx, HoursInput, toast } from '@renderer/ui'
@@ -24,12 +27,12 @@ import type { MonthModel } from '../month/useMonthModel'
 import { useMonthCardUi } from '../state/monthCardUi'
 import { spreadMonthTotal } from '../state/monthSpread'
 import { openRowSwap } from '../state/timesheetUi'
+import { GridRow } from '../week/GridRow'
 import grid from '../week/WeekGrid.module.css'
 import cellStyles from '../week/HoursCell.module.css'
 import { MonthRowLabel } from './MonthRowLabel'
 import { MonthWeekCell } from './MonthWeekCell'
 import type { MonthCardModel } from './useMonthCardModel'
-import styles from './MonthCard.module.css'
 
 /** A month total may be as large as the month (31 x 24 h). */
 const MAX_MONTH_HC: Hc = 31 * 2400
@@ -110,25 +113,55 @@ export function MonthCardRow({
     else commit(row.totalHc + extra)
   }
 
+  const label = (
+    <MonthRowLabel
+      row={row}
+      target={target}
+      parts={parts}
+      name={name}
+      color={model.colors.get(projectIdOfKey(row.key)) ?? PROJECT_OTHER_COLOR}
+      model={model}
+      monthKey={monthKey}
+      rowKeys={rowKeys}
+      weekOf={weekOf}
+      onFillAsWeek={fillAsWeek}
+    />
+  )
+  // Built like a week row (GridRow): weeks where a week has its days, the month
+  // total where a week has Whole week, then the read-only Total.
   return (
-    <div
-      role="row"
-      className={cx(grid.row, grid.projectRow, first && grid.firstProject, flash && grid.flashRow)}
+    <GridRow
+      label={label}
+      className={cx(grid.projectRow, first && grid.firstProject, flash && grid.flashRow)}
+      week={
+        <div role="gridcell" className={cx(grid.cell, grid.weekCol)}>
+          <div className={cellStyles.wrap}>
+            <HoursInput
+              size="sm"
+              trimZeros
+              value={row.totalHc > 0 ? row.totalHc : null}
+              maxHc={MAX_MONTH_HC}
+              allowEmpty={false}
+              acceptValue={(hc) => planFor(hc).kind !== 'tooLow'}
+              explainRefusal
+              refusalReason={refusalReason}
+              onDraft={setDraft}
+              onCommit={commit}
+              onKeyDown={(e) => {
+                if (e.key !== 'F2') return
+                e.preventDefault()
+                openRowSwap(monthKey, row.key)
+              }}
+              aria-label={t('monthCard.monthInput', { name })}
+              data-month-input={row.key}
+              className={cellStyles.input}
+            />
+          </div>
+        </div>
+      }
+      total={row.totalHc > 0 && <HoursValue hc={row.totalHc} trimZeros dimZero={false} />}
+      totalLabel={t('timesheet.row.total', { name })}
     >
-      <div role="rowheader" className={grid.label}>
-        <MonthRowLabel
-          row={row}
-          target={target}
-          parts={parts}
-          name={name}
-          color={model.colors.get(projectIdOfKey(row.key)) ?? PROJECT_OTHER_COLOR}
-          model={model}
-          monthKey={monthKey}
-          rowKeys={rowKeys}
-          weekOf={weekOf}
-          onFillAsWeek={fillAsWeek}
-        />
-      </div>
       {model.segments.map((segment, i) => (
         <MonthWeekCell
           key={segment.range.from}
@@ -139,30 +172,6 @@ export function MonthCardRow({
           monthKey={monthKey}
         />
       ))}
-      <div role="gridcell" className={cx(grid.cell, styles.monthCol)}>
-        <div className={cellStyles.wrap}>
-          <HoursInput
-            size="sm"
-            trimZeros
-            value={row.totalHc > 0 ? row.totalHc : null}
-            maxHc={MAX_MONTH_HC}
-            allowEmpty={false}
-            acceptValue={(hc) => planFor(hc).kind !== 'tooLow'}
-            explainRefusal
-            refusalReason={refusalReason}
-            onDraft={setDraft}
-            onCommit={commit}
-            onKeyDown={(e) => {
-              if (e.key !== 'F2') return
-              e.preventDefault()
-              openRowSwap(monthKey, row.key)
-            }}
-            aria-label={t('monthCard.monthInput', { name })}
-            data-month-input={row.key}
-            className={cellStyles.input}
-          />
-        </div>
-      </div>
-    </div>
+    </GridRow>
   )
 }

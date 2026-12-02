@@ -23,16 +23,15 @@ import {
   collectManualCredits,
   collectUncredited,
   combineSegments,
-  summarizeSegmentDays,
   type ManualCreditSummary,
   type PeriodSummary,
   type SapDifferenceSummary,
-  type SegmentSummary,
   type UncreditedSummary
 } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
 import { useProjectColors } from '@renderer/common'
 import { isSegmentShown } from '../logic/shownSegments'
+import { summarizeWeek, type WeekSummary } from '../logic/weekSummary'
 import {
   entryOf,
   useAppStore,
@@ -61,8 +60,8 @@ export interface MonthModel {
    * neighbouring month shown in a split week included (narrow extra columns).
    */
   weekendData: boolean
-  /** Summaries of the shown week segments (parallel to `segments`; the "Whole month" card). */
-  segmentSummaries: SegmentSummary[]
+  /** Summaries of the shown week segments (parallel to `segments`; the "Whole month" card: also vacation days, off weeks). */
+  segmentSummaries: WeekSummary[]
   /** Starts of the shown week segments changed after booking in SAP (amber label). */
   changedWeeks: IsoDate[]
   /** Work outside the frame time that was not credited, per day (empty: nothing cut). */
@@ -94,13 +93,13 @@ export function useMonthModel(year: number, month: number): MonthModel {
   const figures = useMemo(() => {
     const byDate = new Map(computed.map((d) => [d.date, d]))
     const list = segments.map((segment) =>
-      summarizeSegmentDays({
+      summarizeWeek(
         segment,
-        days: segment.dates.map((d) => byDate.get(d)!),
-        entries: segment.dates.map((d) => entryOf(days, d)),
-        weekAllocations: weekDoc[segment.range.from] ?? [],
+        segment.dates.map((d) => byDate.get(d)!),
+        segment.dates.map((d) => entryOf(days, d)),
+        weekDoc[segment.range.from] ?? [],
         booked
-      })
+      )
     )
     const summary = combineSegments(list)
     const shown = segments.filter((segment, i) =>

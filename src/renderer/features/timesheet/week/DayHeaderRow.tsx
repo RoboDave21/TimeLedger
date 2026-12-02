@@ -37,23 +37,33 @@ export interface DayHeaderRowProps {
   part: string | null
 }
 
-export function DayHeaderRow(p: DayHeaderRowProps) {
-  const rules = useSettings().timeRules
+/**
+ * The label column of the header rows: the names of the figure lines,
+ * right-aligned beside the first number (also the "Whole month" card's).
+ */
+export function HeadCaptions() {
   const t = useT()
   return (
+    <div role="rowheader" className={cx(styles.captions, grid.sticky)}>
+      <span className={styles.lineTitle} />
+      <span className={styles.lineValue}>
+        <span className={styles.caption}>{t('timesheet.figures.worked')}</span>
+      </span>
+      <span className={styles.lineOvertime}>
+        <span className={styles.caption}>{t('timesheet.figures.overtime')}</span>
+      </span>
+      <span className={styles.lineBar}>
+        <span className={styles.caption}>{t('timesheet.figures.onProjects')}</span>
+      </span>
+    </div>
+  )
+}
+
+export function DayHeaderRow(p: DayHeaderRowProps) {
+  const rules = useSettings().timeRules
+  return (
     <div role="row" className={cx(grid.row, styles.headRow)}>
-      <div role="rowheader" className={cx(styles.captions, grid.sticky)}>
-        <span className={styles.lineTitle} />
-        <span className={styles.lineValue}>
-          <span className={styles.caption}>{t('timesheet.figures.worked')}</span>
-        </span>
-        <span className={styles.lineOvertime}>
-          <span className={styles.caption}>{t('timesheet.figures.overtime')}</span>
-        </span>
-        <span className={styles.lineBar}>
-          <span className={styles.caption}>{t('timesheet.figures.onProjects')}</span>
-        </span>
-      </div>
+      <HeadCaptions />
       {p.visible.map((d, i) => (
         <DayHeadCell
           key={d.date}

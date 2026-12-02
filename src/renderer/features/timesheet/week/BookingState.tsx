@@ -49,6 +49,22 @@ function StateIcon({ status }: { status: DayBookingStatus }) {
   return <CircleAlert size={14} aria-hidden />
 }
 
+/**
+ * The state's icon and short word ("✓ Booked") in its colour, without a
+ * tooltip: a week of the "Whole month" card names its state in its own
+ * tooltip. Nothing when not booked.
+ */
+export function BookingMark(p: { status: DayBookingStatus; className?: string }) {
+  const t = useT()
+  if (p.status === 'none') return null
+  return (
+    <span className={cx(styles.state, styles[p.status], p.className)} data-booking-state={p.status}>
+      <StateIcon status={p.status} />
+      <span>{bookingWord(t, p.status)}</span>
+    </span>
+  )
+}
+
 /** The word of a state: short ("Booked") or long ("Booked in SAP"). */
 export function bookingWord(t: Translate, status: DayBookingStatus, long = false): string {
   if (status === 'booked')

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { bookedIndex } from '@shared/booking'
+import { bookedIndex, type DayBookingStatus } from '@shared/booking'
 import type { BookedItem, BookingsDoc, DayEntry } from '@shared/types'
-import { cellBookingMark, isFirstBookedEdit, weekBookingDetails } from './weekBooking'
+import {
+  cellBookingMark,
+  combinedBookingStatus,
+  isFirstBookedEdit,
+  weekBookingDetails
+} from './weekBooking'
 
 /** Fictitious targets "a", "b" and "p/s" (a sub-position). */
 
@@ -102,5 +107,21 @@ describe('isFirstBookedEdit', () => {
     // not booked, or nothing changed
     expect(isFirstBookedEdit(0, 300, 0, 'booked')).toBe(false)
     expect(isFirstBookedEdit(400, 400, 400, 'booked')).toBe(false)
+  })
+})
+
+describe('combinedBookingStatus (the collapsed "Whole month" line)', () => {
+  const w = (booking: DayBookingStatus, assignedHc = 100) => ({ booking, assignedHc })
+  it('is booked when every week with hours is booked; empty weeks do not count', () => {
+    expect(combinedBookingStatus([w('booked'), w('booked'), w('none', 0)])).toBe('booked')
+  })
+  it('is partly booked when only some weeks are', () => {
+    expect(combinedBookingStatus([w('booked'), w('none')])).toBe('partial')
+    expect(combinedBookingStatus([w('partial'), w('booked')])).toBe('partial')
+  })
+  it('says changed first, and nothing when nothing is booked', () => {
+    expect(combinedBookingStatus([w('booked'), w('changed'), w('none')])).toBe('changed')
+    expect(combinedBookingStatus([w('none'), w('none', 0)])).toBe('none')
+    expect(combinedBookingStatus([])).toBe('none')
   })
 })

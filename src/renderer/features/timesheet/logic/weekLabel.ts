@@ -44,6 +44,22 @@ export function segmentRangeLabel(
     : rangeLabel(lang, segment.range.from, end)
 }
 
+/**
+ * The days of a week segment by their numbers only, for a narrow column head
+ * of the "Whole month" card (the card names the month): "9.–13." / "9–13",
+ * "30." for a single day. Working days like segmentRangeLabel (a weekend-only
+ * segment: its own days).
+ */
+export function segmentDaysLabel(lang: Language, segment: WeekSegment): string {
+  const end = minDate(segment.range.to, addDays(segment.monday, 4))
+  const to = end < segment.range.from ? segment.range.to : end
+  const num = (d: IsoDate): string => {
+    const day = Number(d.slice(8, 10))
+    return lang === 'de' ? `${day}.` : String(day)
+  }
+  return to === segment.range.from ? num(to) : `${num(segment.range.from)}–${num(to)}`
+}
+
 /** "October 2026" / "Oktober 2026" */
 export function monthTitle(lang: Language, year: number, month: number): string {
   return formatFor(lang).monthYear(year, month)

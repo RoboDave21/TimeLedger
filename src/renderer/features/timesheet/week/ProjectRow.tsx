@@ -10,9 +10,10 @@
  * hours of its part do not cover - as the rest row shows it. The name is a
  * field: a click (or F2, or the row menu) changes the row's project
  * (RowProjectSwap). The row menu (RowMenu, shared with the "Whole month"
- * card) - change project, fill every day, clear, remove - touches only this
+ * card) - change project, fill every day, clear (asks first when hours are
+ * booked in SAP), remove - touches only this
  * month's days and the segment's week-level hours (state/weekEdits.ts,
- * state/rowSwap.ts, state/rowRemove.ts); its "Edit project" opens the
+ * state/rowSwap.ts, state/rowClear.ts, state/rowRemove.ts); its "Edit project" opens the
  * project's edit dialog on the Projects screen (Back returns to this month).
  */
 import { memo } from 'react'
@@ -39,7 +40,8 @@ import { useWeekCellFlash } from '../state/monthCardUi'
 import { removeWeekRow } from '../state/rowRemove'
 import { changeRowProject, rowTargetName } from '../state/rowSwap'
 import { openRowSwap, useTimesheetUi } from '../state/timesheetUi'
-import { clearProjectRow, fillEveryDay } from '../state/weekEdits'
+import { clearWeekRow } from '../state/rowClear'
+import { fillEveryDay } from '../state/weekEdits'
 import { GridRow } from './GridRow'
 import { HoursCell } from './HoursCell'
 import { RowLabel } from './RowLabel'
@@ -128,7 +130,12 @@ function ProjectRowImpl(p: ProjectRowProps) {
         onChangeProject={() => openRowSwap(start, id)}
         onFillEveryDay={() => fillEveryDay(segment, id)}
         onFillAsWeek={() => batch('fillAsWeekHours', () => fillWeekRemaining(start, id))}
-        onClear={() => clearProjectRow(segment, id)}
+        onClear={() =>
+          void clearWeekRow(segment, id, name, {
+            kind: 'week',
+            label: weekTitle(lang, segment.monday)
+          })
+        }
         clearDisabled={dayTotal === 0 && weekHc === 0}
         onRemove={() =>
           void removeWeekRow(

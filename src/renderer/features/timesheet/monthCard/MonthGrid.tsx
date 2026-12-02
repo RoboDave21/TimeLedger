@@ -1,7 +1,8 @@
 /**
- * The grid of the opened "Whole month" card. Columns: label | one per week
- * segment of the month (this month's part of a split week; read-only) |
- * Month (the white input column). Rows: the weeks' figures, one row per
+ * The grid of the opened "Whole month" card, built like a week's grid (the
+ * same rows and cells). Columns: label | one per week segment of the month
+ * (this month's part of a split week; read-only) | Whole month (the white
+ * input column, where a week has Whole week) | Total. Rows: the weeks' figures, one row per
  * project (most hours first, kept in place while the card stays open), the
  * rest, "Add project". Below, while a month total is typed: where the hours
  * would go (the preview; Enter spreads, Escape cancels).
@@ -59,10 +60,14 @@ export function MonthGrid({ model, card, monthKey }: MonthGridProps) {
   )
   const byKey = new Map(card.rows.map((r) => [r.key, r]))
 
+  // Whole month and Total are exactly as wide as a week's Whole week and
+  // Total (--ts-pair-w), so they stand right below them; the weeks share
+  // the room the days of a week have.
   const template = [
     'var(--ts-label-w)',
-    ...model.segments.map(() => 'var(--ts-day-w)'),
-    'minmax(var(--ts-pair-w), 1fr)'
+    ...model.segments.map(() => 'minmax(0, 1fr)'),
+    'var(--ts-pair-w)',
+    'var(--ts-pair-w)'
   ].join(' ')
 
   return (
@@ -75,7 +80,7 @@ export function MonthGrid({ model, card, monthKey }: MonthGridProps) {
         className={grid.grid}
         style={{ '--ts-cols': template } as CSSProperties}
       >
-        <MonthHeadRow model={model} />
+        <MonthHeadRow model={model} monthKey={monthKey} />
         {rowKeys.map((key, i) => {
           const row = byKey.get(key)
           if (!row) return null

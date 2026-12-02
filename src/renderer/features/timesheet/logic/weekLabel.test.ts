@@ -4,6 +4,7 @@ import {
   dayName,
   monthTitle,
   monthWeeksLabel,
+  segmentDaysLabel,
   segmentRangeLabel,
   weekRangeLabel,
   weekTitle
@@ -23,6 +24,15 @@ describe('week labels', () => {
     expect(segmentRangeLabel('en', weekSegmentOf('2026-09-29'))).toBe('28 – 30 Sep')
     // 1 Nov 2026 is a Sunday: a one-day segment.
     expect(segmentRangeLabel('en', weekSegmentOf('2026-11-01'))).toBe('1 Nov')
+  })
+  it('names the days of a week segment by their numbers (a week of the month card)', () => {
+    expect(segmentDaysLabel('de', weekSegmentOf('2026-11-09'))).toBe('9.–13.')
+    expect(segmentDaysLabel('en', weekSegmentOf('2026-11-09'))).toBe('9–13')
+    // A split week: only this month's working days.
+    expect(segmentDaysLabel('de', weekSegmentOf('2026-10-01'))).toBe('1.–2.')
+    expect(segmentDaysLabel('de', weekSegmentOf('2026-11-30'))).toBe('30.')
+    // 1 Nov 2026 is a Sunday: a weekend-only segment names its own day.
+    expect(segmentDaysLabel('de', weekSegmentOf('2026-11-01'))).toBe('1.')
   })
   it('names the month and its weeks', () => {
     expect(monthTitle('en', 2026, 10)).toBe('October 2026')
