@@ -67,8 +67,8 @@
   --sk-muted: #44515d;
   --sk-tag: #1c2731;
   --sk-tag-text: #ffffff;
-  --sk-mark: #c2185b;
-  --sk-new: rgba(214, 51, 108, .10);
+  --sk-mark: #5b6873;
+  --sk-new: transparent;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -123,8 +123,8 @@
   --sk-muted: #a6b1bb;
   --sk-tag: #dfe6ec;
   --sk-tag-text: #0b0f13;
-  --sk-mark: #f06ea0;
-  --sk-new: rgba(240, 110, 160, .14);
+  --sk-mark: #9aa6b1;
+  --sk-new: transparent;
 }
 [data-theme] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface)); }
 [data-theme='dark'] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface)); }
@@ -252,7 +252,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .wl .n.sh { color: var(--color-text-muted); }
 .wl .n small { color: var(--color-text-muted); font-size: 11px; }
 .wl .hint { flex: none; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
-.chg { background: var(--sk-new); }
+.chg { outline: 2px dashed var(--sk-mark); outline-offset: 2px; }
 
 /* ---------------- expanded week card (simplified WeekGrid) ---------------- */
 .wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
@@ -292,7 +292,10 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .pr .fromm { font-size: 10px; color: var(--color-text-subtle); margin-right: 5px; }
 .c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
 .addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
-.hi { background: var(--sk-new) !important; }
+.hi { outline: 2px dashed var(--sk-mark); outline-offset: -3px; }
+tr.hi { outline: none; }
+tr.hi td { border-top: 2px dashed var(--sk-mark); border-bottom: 2px dashed var(--sk-mark); }
+.flash { background: var(--color-accent-bg) !important; color: var(--color-accent-fg); }
 
 /* ---------------- month card (new) ---------------- */
 .mcard { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
@@ -439,21 +442,21 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
       <div class="n">Thema 1</div>
       <h2>Stunden für den ganzen Monat</h2>
       <p>„Dieses Projekt hatte im Oktober 24 h – welche Woche, weiß ich nicht.“ Deine Monatskarte unter den Wochen, und zwei andere Wege.</p>
-      <div class="r">Empfehlung: <b>B – Monatskarte, die auf die Wochen verteilt.</b> Du tippst die Monatssumme, die Karte verteilt sie in „Ganze Woche“ –
+      <div class="r"><b style="color:var(--color-success-fg)">Entschieden: 1b, 4a.</b> Offen: 2, 3.<br>Empfehlung: <b>B – Monatskarte, die auf die Wochen verteilt.</b> Du tippst die Monatssumme, die Karte verteilt sie in „Ganze Woche“ –
         dorthin, wo noch Rest ist. Danach stimmt alles wie heute: Rest, Prozente, SAP, geteilte Wochen.</div>
     </a>
     <a class="topic" href="manual-credit.html">
       <div class="n">Thema 2</div>
       <h2>Zeit von Hand anrechnen</h2>
       <p>Früher angefangen oder kürzere Pause genehmigt: Minuten, die die Regel streicht, die du aber bekommst. Und was ein späterer SAP-Zeitnachweis damit macht.</p>
-      <div class="r">Empfehlung: <b>A – „Trotzdem anrechnen“ direkt am Hinweis der Regel</b> (ein Klick, Stift-Zeichen am Tag), dazu dieselbe Aktion in der Liste
+      <div class="r"><b style="color:var(--color-success-fg)">Entschieden: 4a (R1), Stift-Zeichen ohne Hinterlegung.</b> Offen: 1, 2, 3, 5.<br>Empfehlung: <b>A – „Trotzdem anrechnen“ direkt am Hinweis der Regel</b> (ein Klick, Stift-Zeichen am Tag), dazu dieselbe Aktion in der Liste
         „Gestrichene Zeit“. SAP ersetzt deinen Wert <b>nach einem Klick</b> im Abgleich.</div>
     </a>
     <a class="topic" href="spelling-history.html">
       <div class="n">Thema 3</div>
       <h2>AG und MAG – Schreibweisen</h2>
       <p>Ein Projekt bleibt ein Projekt – aber du siehst, bis wann du auf AG100123 und ab wann auf MAG100123 gebucht hast.</p>
-      <div class="r">Empfehlung: <b>A – Schreibweisen mit Datum, pro Projekt</b>, gefüllt aus den SAP-Buchungsdateien. Leise zweite Zeile in der Projektliste,
+      <div class="r"><b>Noch keine Antwort.</b><br>Empfehlung: <b>A – Schreibweisen mit Datum, pro Projekt</b>, gefüllt aus den SAP-Buchungsdateien. Leise zweite Zeile in der Projektliste,
         Verlauf im Projekt-Dialog, „Für SAP kopieren“ nimmt die Schreibweise des gebuchten Monats.</div>
     </a>
   </div>

@@ -67,8 +67,8 @@
   --sk-muted: #44515d;
   --sk-tag: #1c2731;
   --sk-tag-text: #ffffff;
-  --sk-mark: #c2185b;
-  --sk-new: rgba(214, 51, 108, .10);
+  --sk-mark: #5b6873;
+  --sk-new: transparent;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -123,8 +123,8 @@
   --sk-muted: #a6b1bb;
   --sk-tag: #dfe6ec;
   --sk-tag-text: #0b0f13;
-  --sk-mark: #f06ea0;
-  --sk-new: rgba(240, 110, 160, .14);
+  --sk-mark: #9aa6b1;
+  --sk-new: transparent;
 }
 [data-theme] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface)); }
 [data-theme='dark'] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface)); }
@@ -252,7 +252,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .wl .n.sh { color: var(--color-text-muted); }
 .wl .n small { color: var(--color-text-muted); font-size: 11px; }
 .wl .hint { flex: none; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
-.chg { background: var(--sk-new); }
+.chg { outline: 2px dashed var(--sk-mark); outline-offset: 2px; }
 
 /* ---------------- expanded week card (simplified WeekGrid) ---------------- */
 .wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
@@ -292,7 +292,10 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .pr .fromm { font-size: 10px; color: var(--color-text-subtle); margin-right: 5px; }
 .c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
 .addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
-.hi { background: var(--sk-new) !important; }
+.hi { outline: 2px dashed var(--sk-mark); outline-offset: -3px; }
+tr.hi { outline: none; }
+tr.hi td { border-top: 2px dashed var(--sk-mark); border-bottom: 2px dashed var(--sk-mark); }
+.flash { background: var(--color-accent-bg) !important; color: var(--color-accent-fg); }
 
 /* ---------------- month card (new) ---------------- */
 .mcard { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
@@ -440,6 +443,11 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
   <p class="intro">Manchmal weißt du: <b>„Diese Minuten streicht die Regel, aber ich bekomme sie angerechnet.“</b> Zum Beispiel, weil du früher anfangen durftest
     oder weil eine kürzere Pause genehmigt war. Heute kann das nur ein eingelesener SAP-Zeitnachweis richtigstellen. Hier: drei Wege, es <b>im Tag selbst</b> zu sagen –
     und wie ein späterer SAP-Zeitnachweis deinen Wert ersetzt. Alle Daten sind erfunden. Ganz unten: <b>Was du entscheiden musst</b>.</p>
+  <div class="note ok" style="max-width:1000px;font-size:13.5px;display:block;margin-top:10px">
+    <b>Deine Rückmeldung vom 2.12.2026:</b> <b>R1 / 4a</b> (SAP ersetzt deinen Wert nach einem Klick im Abgleich) und das <b>Stift-Zeichen</b> am Tag – ohne farbige Hinterlegung.
+    <b>Neu auf dieser Seite:</b> bei Vorschlag A siehst du jetzt <b>Schritt für Schritt</b>, wo du klickst (vorher → nachher). Der Tageskopf hat keine Hinterlegung mehr.
+    Noch offen: <b>Frage 1, 2, 3 und 5</b>.</div>
+  <p class="intro" style="margin-top:10px"><b>Grau gestrichelt</b> umrandet ist nur eine Markierung in dieser Skizze („hier ist etwas neu“). In der App gibt es dafür keinen Rahmen und keine Farbe.</p>
 
   <!-- ============================================================ -->
   <section class="part">
@@ -483,9 +491,22 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
             darunter kommt eine eigene Zeile <b>„Von dir angerechnet + 30 min“</b>.
             TimeLedger merkt sich dabei <b>keine Zahl</b>, sondern: <i>„an diesem Tag gilt der Beginn der Rahmenzeit nicht“</i>. Änderst du später eine Stempelzeit,
             stimmt der Wert trotzdem.</p>
-          <div class="cols">
-            <div><p class="small-cap">Tag 1 nach dem Klick</p><div class="dp" id="d1-a"></div></div>
-            <div><p class="small-cap">Tag 2 nach dem Klick</p><div class="dp" id="d2-a"></div></div>
+          <div class="note info" style="display:block;max-width:1000px;font-size:13.5px;margin-bottom:14px"><b>Wo tippst du die Minuten ein?</b> Gar nicht – das ist bei A Absicht.
+            Die Regel sagt dir ja schon, <b>wie viel</b> sie gestrichen hat (30 min vor 06:45, 10 min Pause). Du sagst nur: <b>„Das bekomme ich trotzdem.“</b>
+            Dafür reicht ein Klick auf „Trotzdem anrechnen“ in genau dieser Zeile, im Bereich <b>Ergebnis</b> des Tages (rechts im Tagesbereich, unter den Zeiten).
+            Wer lieber eine Zahl eintippt: das ist Variante B weiter unten.</div>
+
+          <p class="small-cap">Tag 1 · Schritt für Schritt</p>
+          <div class="cols" style="align-items:stretch">
+            <div><p class="small-cap">① Vorher: der Hinweis der Regel hat rechts den Link</p><div class="dp" id="d1-a0"></div></div>
+            <div class="arrow">→</div>
+            <div><p class="small-cap">② Klick auf „Trotzdem anrechnen“ – fertig</p><div class="dp" id="d1-a"></div></div>
+          </div>
+          <p class="small-cap" style="margin-top:22px">Tag 2 · Schritt für Schritt</p>
+          <div class="cols" style="align-items:stretch">
+            <div><p class="small-cap">① Vorher</p><div class="dp" id="d2-a0"></div></div>
+            <div class="arrow">→</div>
+            <div><p class="small-cap">② Nach dem Klick</p><div class="dp" id="d2-a"></div></div>
           </div>
           <ul class="why">
             <li><b>Zurücknehmen:</b> der Link „zurücknehmen“ in derselben Zeile, oder Strg+Z. Danach ist der Tag wieder genau wie vorher.</li>
@@ -544,7 +565,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
           <p class="small-cap">Wochenkarte, Tagesköpfe (KW 42 und KW 44)</p>
           <div class="dayheads">
             <div class="dayhead"><span class="l1">Mo 12.</span><span class="l2">8,42</span><span class="l3 neg">−0,08</span></div>
-            <div class="dayhead hi"><span class="l1"><span class="mark" id="pen1"></span> Di 13.</span><span class="l2">8,75</span><span class="l3 pos">+0,25</span></div>
+            <div class="dayhead"><span class="l1"><span class="mark" id="pen1"></span> Di 13.</span><span class="l2">8,75</span><span class="l3 pos">+0,25</span></div>
             <div class="dayhead"><span class="l1"><span class="mark">SAP</span> Mi 14.</span><span class="l2">8,72</span><span class="l3 pos">+0,22</span></div>
             <div class="dayhead"><span class="l1" title="Regel: Uhr">◷ Do 15.</span><span class="l2">11</span><span class="l3 pos">+2,5</span></div>
           </div>
@@ -648,7 +669,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
   <section class="part">
     <h2>Was du entscheiden musst</h2>
     <div class="decide"><ol>
-      <li><b>Wie sagst du es dem Tag?</b>
+      <li><b>Wie sagst du es dem Tag?</b> <span class="tag">noch offen</span> – bei A jetzt Schritt für Schritt gezeigt
         <span class="opt"><b>1a</b> A – „Trotzdem anrechnen“ am Hinweis der Regel <i>(Empfehlung)</i></span>
         <span class="opt"><b>1b</b> B – den angerechneten Wert eintippen</span>
         <span class="opt"><b>1c</b> C – nur in der Monatsliste „Gestrichene Zeit“</span></li>
@@ -658,8 +679,8 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
       <li><b>Auch in der Monatsliste „Gestrichene Zeit“ anrechnen können?</b>
         <span class="opt"><b>3a</b> ja, „Anrechnen“ pro Zeile <i>(Empfehlung)</i></span>
         <span class="opt"><b>3b</b> nein, nur im Tag</span></li>
-      <li><b>SAP rechnet anders an als du – wann gilt SAP?</b>
-        <span class="opt"><b>4a</b> nach einem Klick im Abgleich, mehrere Tage mit einem Knopf <i>(Empfehlung)</i></span>
+      <li><b>SAP rechnet anders an als du – wann gilt SAP?</b> <span class="tag">entschieden: 4a</span>
+        <span class="opt"><b>4a</b> nach einem Klick im Abgleich, mehrere Tage mit einem Knopf <i>(deine Wahl, R1)</i></span>
         <span class="opt"><b>4b</b> sofort automatisch, mit Rückgängig</span></li>
       <li><b>SAP rechnet genauso an wie du?</b>
         <span class="opt"><b>5a</b> der Tag wird still zum SAP-Wert (SAP-Zeichen statt Stift) <i>(Empfehlung)</i></span>
@@ -701,22 +722,34 @@ $('d2-today').innerHTML = panel('d2', R(`<div>Gestempelt</div><div class="r">8 h
   <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="neg">−0,08 h</span>')}`),
   `<div class="rn info">Pause von 20 min war zu kurz – 10 min abgezogen (mindestens 30 min)</div>`)
 
-/* A: before click shows the link; after click */
+/* A step 1: before the click - the rule note carries the link */
+const LINK = '<span class="act">Trotzdem anrechnen</span>'
+$('d1-a0').innerHTML = panel('d1', R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>
+  <div>Außerhalb der Rahmenzeit</div><div class="r">− 30 min</div>
+  ${sum('Gearbeitet', '8,25 h')}<div class="rem">nach deinen Regeln angerechnet</div>
+  <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="neg">−0,25 h</span>')}`),
+  `<div class="rn info newbit">Gestrichene Zeit: 30 min vor 06:45 ${LINK}</div><div class="rn quiet">Pause von 30 min – nichts abgezogen</div>
+   <div class="tt" style="margin-top:8px">Tooltip am Link: Diese 30 min werden an diesem Tag angerechnet. Mit „zurücknehmen“ jederzeit wieder weg.</div>`)
+$('d2-a0').innerHTML = panel('d2', R(`<div>Gestempelt</div><div class="r">8 h 35 min</div>
+  <div>Pause</div><div class="r">− 10 min</div>
+  ${sum('Gearbeitet', '8,42 h')}<div class="rem">nach deinen Regeln angerechnet</div>
+  <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="neg">−0,08 h</span>')}`),
+  `<div class="rn info newbit">Pause von 20 min war zu kurz – 10 min abgezogen ${LINK}</div>`)
+
+/* A: after the click */
 $('d1-a').innerHTML = panel('d1', R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>
   <div>Außerhalb der Rahmenzeit</div><div class="r">− 30 min</div>
   <div class="credit">${penMark} Von dir angerechnet</div><div class="r credit">+ 30 min</div>
   ${sum('Gearbeitet', '8,75 h')}<div class="rem">von dir angerechnet · nach deinen Regeln 8,25 h</div>
   <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="pos">+0,25 h</span>')}`),
   `<div class="rn done newbit">${penMark} 30 min vor 06:45 – von dir angerechnet <span class="act">zurücknehmen</span></div>
-   <div class="rn quiet">Pause von 30 min – nichts abgezogen</div>
-   <p class="hint" style="margin:10px 0 0">Vorher stand hier: <span style="color:var(--color-info-fg)">Gestrichene Zeit: 30 min vor 06:45</span> <b style="color:var(--color-info-fg);text-decoration:underline">Trotzdem anrechnen</b></p>`)
+   <div class="rn quiet">Pause von 30 min – nichts abgezogen</div>`)
 $('d2-a').innerHTML = panel('d2', R(`<div>Gestempelt</div><div class="r">8 h 35 min</div>
   <div>Pause</div><div class="r">− 10 min</div>
   <div class="credit">${penMark} Von dir angerechnet</div><div class="r credit">+ 10 min</div>
   ${sum('Gearbeitet', '8,58 h')}<div class="rem">von dir angerechnet · nach deinen Regeln 8,42 h</div>
   <div>Soll</div><div class="r">− 8,50 h</div>${sum('Überstunden', '<span class="pos">+0,08 h</span>')}`),
-  `<div class="rn done newbit">${penMark} Pause von 20 min – von dir angerechnet, nichts abgezogen <span class="act">zurücknehmen</span></div>
-   <p class="hint" style="margin:10px 0 0">Vorher: <span style="color:var(--color-info-fg)">Pause von 20 min war zu kurz – 10 min abgezogen</span> <b style="color:var(--color-info-fg);text-decoration:underline">Trotzdem anrechnen</b></p>`)
+  `<div class="rn done newbit">${penMark} Pause von 20 min – von dir angerechnet, nichts abgezogen <span class="act">zurücknehmen</span></div>`)
 
 /* B */
 $('d1-b1').innerHTML = panel('d1', R(`<div>Gestempelt</div><div class="r">8 h 45 min</div>

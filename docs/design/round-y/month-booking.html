@@ -67,8 +67,8 @@
   --sk-muted: #44515d;
   --sk-tag: #1c2731;
   --sk-tag-text: #ffffff;
-  --sk-mark: #c2185b;
-  --sk-new: rgba(214, 51, 108, .10);
+  --sk-mark: #5b6873;
+  --sk-new: transparent;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -123,8 +123,8 @@
   --sk-muted: #a6b1bb;
   --sk-tag: #dfe6ec;
   --sk-tag-text: #0b0f13;
-  --sk-mark: #f06ea0;
-  --sk-new: rgba(240, 110, 160, .14);
+  --sk-mark: #9aa6b1;
+  --sk-new: transparent;
 }
 [data-theme] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 50%, var(--color-surface)); }
 [data-theme='dark'] { --color-surface-readonly: color-mix(in srgb, var(--color-surface-sunken) 75%, var(--color-surface)); }
@@ -252,7 +252,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .wl .n.sh { color: var(--color-text-muted); }
 .wl .n small { color: var(--color-text-muted); font-size: 11px; }
 .wl .hint { flex: none; font-size: 11.5px; color: var(--color-text-subtle); white-space: nowrap; }
-.chg { background: var(--sk-new); }
+.chg { outline: 2px dashed var(--sk-mark); outline-offset: 2px; }
 
 /* ---------------- expanded week card (simplified WeekGrid) ---------------- */
 .wk { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
@@ -292,7 +292,10 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
 .pr .fromm { font-size: 10px; color: var(--color-text-subtle); margin-right: 5px; }
 .c-oth { background-image: repeating-linear-gradient(-45deg, var(--color-other-month-hatch) 0 1px, transparent 1px 6px); color: var(--color-text-muted); }
 .addp { padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
-.hi { background: var(--sk-new) !important; }
+.hi { outline: 2px dashed var(--sk-mark); outline-offset: -3px; }
+tr.hi { outline: none; }
+tr.hi td { border-top: 2px dashed var(--sk-mark); border-bottom: 2px dashed var(--sk-mark); }
+.flash { background: var(--color-accent-bg) !important; color: var(--color-accent-fg); }
 
 /* ---------------- month card (new) ---------------- */
 .mcard { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; color: var(--color-text); }
@@ -427,6 +430,20 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
   box-shadow: var(--shadow-popover); color: var(--color-text); font-size: 13px; }
 .popover .row { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
 .popover .row .k { color: var(--color-text-muted); font-size: 12px; }
+.flow { display: grid; grid-template-columns: 200px 150px 230px 210px 260px; align-items: center; }
+.fbox { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
+.fbox b { font-size: 14px; }
+.fbox span { font-size: 12px; color: var(--color-text-muted); }
+.fbox.ghost { background: none; border: 0; padding: 0 12px; }
+.farrow { text-align: center; font-size: 12px; color: var(--color-text-muted); white-space: nowrap; }
+.rating.logic { max-width: 1240px; }
+.rating.logic td { font-size: 13px; }
+.rating.logic td:first-child { width: 250px; }
+.cmp { border-collapse: collapse; font-size: 13px; background: var(--color-surface); color: var(--color-text); font-variant-numeric: tabular-nums; }
+.cmp th, .cmp td { padding: 6px 12px; border-bottom: 1px solid var(--color-border); text-align: right; white-space: nowrap; }
+.cmp th { background: var(--color-surface-muted); color: var(--color-text-muted); font-size: 12px; font-weight: 600; }
+.cmp td:first-child, .cmp th:first-child { text-align: left; }
+.cmp .grp td { background: var(--color-surface-readonly); color: var(--color-text-muted); font-weight: 600; font-size: 12px; text-align: left; }
 </style>
 </head>
 <body>
@@ -437,6 +454,12 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
     <b>„Dieses Projekt hatte im Oktober 24 h – an welchen Tagen und in welcher Woche, weiß ich nicht.“</b>
     Drei Vorschläge, jeweils mit demselben erfundenen Beispiel. Die Empfehlung ist gestrichelt umrandet. Ganz unten: <b>Was du entscheiden musst</b>.
     Oben rechts schaltest du zwischen Hell und Dunkel um.</p>
+  <div class="note ok" style="max-width:1000px;font-size:13.5px;display:block;margin-top:10px">
+    <b>Deine Rückmeldung vom 2.12.2026:</b> <b>1b</b> (Monatskarte, die auf die Wochen verteilt) und <b>4a</b> (Monatskarte zugeklappt wie eine Woche).
+    Eine Woche buchen enthält den Teil der Monatsstunden, der in dieser Woche liegt – so wie in B. <b>Neu auf dieser Seite:</b>
+    keine rosa Hinterlegung mehr, die zugeklappte Monatszeile, der Abschnitt <a href="#logik">„Wie Tag, Woche und Monat zusammenhängen“</a> und
+    <a href="#fragen23">Frage 2 und 3 mit Zahlen erklärt</a>. Noch offen: <b>Frage 2 und 3</b>.</div>
+  <p class="intro" style="margin-top:10px"><b>Grau gestrichelt</b> umrandet ist nur eine Markierung in dieser Skizze („hier hat sich etwas geändert“). In der App gibt es dafür keinen Rahmen und keine Farbe.</p>
 
   <!-- ============================================================ -->
   <section class="part">
@@ -512,7 +535,7 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
           <div id="b-card-typing"></div>
           <div class="preview" id="b-preview"></div>
 
-          <p class="small-cap" style="margin-top:20px">② Nach Enter: die Wochen haben die Stunden in „Ganze Woche“ (rosa hinterlegt = hat sich geändert)</p>
+          <p class="small-cap" style="margin-top:20px">② Nach Enter: die Wochen haben die Stunden in „Ganze Woche“ (grau gestrichelt = nur in der Skizze: hier hat sich etwas geändert)</p>
           <div class="cols">
             <div style="flex:1;min-width:640px">
               <div id="b-weeks"></div>
@@ -521,6 +544,16 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
             </div>
             <div id="b-panel"></div>
           </div>
+          <ul class="why">
+            <li><b>Was die App nach Enter zeigt:</b> Die Zahlen der Wochen ändern sich (Balken, Prozent), unten erscheint der Hinweis mit <b>Rückgängig</b>.
+              Keine Farbe bleibt stehen – die Wochen sehen danach aus wie jede andere Woche. (Höchstens leuchten aufgeklappte „Ganze Woche“-Zellen
+              eine Sekunde lang leicht in der Akzentfarbe auf, so wie heute eine Zeile nach „Projekt tauschen“.)</li>
+            <li><b>Warum gibt es in B keine Zeile „Über Ganzer Monat abgedeckt“ wie in A?</b> Weil die Stunden in B <b>wirklich in der Spalte „Ganze Woche“</b>
+              jeder Woche stehen. Es gibt nichts zusätzlich abzudecken, also braucht es weder eine Extrazeile noch eine Farbe.</li>
+          </ul>
+
+          <p class="small-cap" style="margin-top:20px">②b Zugeklappt (deine Wahl 4a): die Monatskarte ist eine Zeile unter den Wochen, ein Klick klappt sie auf</p>
+          <div style="max-width:900px" id="b-monthline"></div>
 
           <p class="small-cap" style="margin-top:20px">③ Eine Woche aufgeklappt (KW 43): die 7,57 h stehen in „Ganze Woche“ – der Rest der Tage wird wie heute abgedeckt</p>
           <div id="b-week43"></div>
@@ -569,6 +602,73 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
           <li><b>Nachteil:</b> versteckter. Du siehst nicht auf einen Blick, wie sich ein Projekt über die Wochen verteilt; der Monatsbereich ist schmal
             und rutscht bei offenem Tagesbereich unter die Wochen.</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <section class="part" id="logik">
+    <h2>Wie Tag, Woche und Monat zusammenhängen (Vorschlag B)</h2>
+    <p class="cap">Die Grundregel ist einfach: <b>Stunden stehen nur an zwei Orten – an einem Tag oder in „Ganze Woche“ einer Woche.</b>
+      Die Monatskarte merkt sich nichts Eigenes. Sie <b>zählt zusammen</b>, was in den Wochen steht, und wenn du in ihr tippst, <b>verteilt</b> sie auf die Wochen.
+      Darum ist es egal, von welcher Seite du kommst: Tag, Woche und Monat zeigen immer dieselben Zahlen.</p>
+    <div class="stage">
+      <div class="flow">
+        <div class="fbox"><b>Tag</b><span>Stunden an Mo, Di, …</span></div>
+        <div class="farrow">→ zählt in →</div>
+        <div class="fbox"><b>Woche</b><span>Summe = Tage + „Ganze Woche“</span></div>
+        <div class="farrow">→ zählt in →</div>
+        <div class="fbox"><b>Monat</b><span>Summe = alle Wochenteile im Monat</span></div>
+      </div>
+      <div class="flow" style="margin-top:6px">
+        <div class="fbox ghost"></div><div class="farrow"></div><div class="fbox ghost"></div>
+        <div class="farrow">← verteilt in „Ganze Woche“ ←</div>
+        <div class="fbox ghost"><span>wenn du die Monatssumme tippst</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Fünf Fälle, ausgehend vom Stand nach ② (24 h Pumpenstation verteilt)</h3>
+      <table class="rating logic">
+        <tr><th>Du tippst …</th><th>In der Woche</th><th>In der Monatskarte</th><th>Im Monatsbereich rechts</th></tr>
+        <tr><td><b>① an einem Tag</b><br>KW 43, Fr 23., Ausführung Halle 3: 0,5 → 2,5</td>
+          <td>Zelle Fr 2,5 · Summe Halle 3: 28 → 30 · Rest der Woche 2,53 → 0,53 · 94 % → 99 %</td>
+          <td>KW 43 Halle 3: 28 → 30<br>Monat Halle 3: 138,5 → 140,5</td>
+          <td>Auf Projekten 169 → 171<br>Rest 8 → 6</td></tr>
+        <tr><td><b>② in „Ganze Woche“</b><br>KW 41, Kläranlage Süd: 1,5</td>
+          <td>Ganze Woche 1,5 · Summe Kläranlage 4 → 5,5 · Rest 1,80 → 0,30 · 96 % → 99 %</td>
+          <td>KW 41 Kläranlage: 4 → 5,5<br>Monat Kläranlage: 6,5 → 8</td>
+          <td>Auf Projekten 169 → 170,5<br>Rest 8 → 6,5</td></tr>
+        <tr><td><b>③ in der Monatskarte</b><br>Pumpenstation, Monat: 24</td>
+          <td>Jede Woche bekommt ihren Teil in „Ganze Woche“ (KW 43: 7,57)</td>
+          <td>Neue Zeile Pumpenstation, Monat 24, pro Woche ihr Teil</td>
+          <td>Pumpenstation 24 · Auf Projekten 169</td></tr>
+        <tr><td><b>④ eine verteilte Zahl in der Woche ändern</b><br>KW 43, Ganze Woche, Pumpenstation: 7,57 → 10</td>
+          <td>Ganze Woche 10 · Rest 2,53 → 0,10</td>
+          <td>KW 43 Pumpenstation: 10<br>Monat Pumpenstation: 24 → <b>26,43</b> – die Karte zählt nur zusammen, nichts wird überschrieben</td>
+          <td>Auf Projekten 169 → 171,43<br>Rest 8 → 5,57</td></tr>
+        <tr><td><b>⑤ die Monatssumme kleiner tippen</b><br>Pumpenstation, Monat: 24 → 20</td>
+          <td>Nur „Ganze Woche“ wird kleiner (KW 43: 7,57 → 6,31). Stunden an Tagen bleiben.</td>
+          <td>Monat Pumpenstation 20, pro Woche weniger</td>
+          <td>Auf Projekten 169 → 165<br>Rest 8 → 12</td></tr>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3>⑥ Zu viel – die Woche und der Monat zeigen es sofort</h3>
+      <p class="cap">Du trägst in KW 43 bei „Ganze Woche“ für Kläranlage Süd <b>5 h</b> ein, obwohl die Woche nur noch 2,53 h Rest hat.
+        Dann ist KW 43 um <b>2,47 h</b> überbucht. Das zeigt die App schon heute an allen Stellen mit der roten Marke „zu viel“: in der Wochenzeile,
+        in der Woche und im Monatsbereich („Zu viel zugeordnet“). Neu ist nur die Monatskarte, die es in der Spalte KW 43 genauso zeigt.
+        <b>Wichtig:</b> Der Monat zeigt „zu viel“, <b>auch wenn andere Wochen noch Rest haben</b> – der Rest von KW 41 gleicht KW 43 nicht aus,
+        denn jede Woche muss für sich stimmen.</p>
+      <div class="stage">
+        <div class="cols">
+          <div style="flex:1;min-width:640px">
+            <div id="over-weeks"></div>
+            <div id="over-card" style="margin-top:8px"></div>
+          </div>
+          <div id="over-panel"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -636,21 +736,81 @@ body { font: 13px/1.45 var(--font-sans); color: var(--sk-text); background: var(
   </section>
 
   <!-- ============================================================ -->
+  <section class="part" id="fragen23">
+    <h2>Frage 2 und 3 – mit Zahlen erklärt</h2>
+    <p class="cap">Beide Fragen betreffen nur das Verteilen, also Vorschlag B (deine Wahl). Mit „B und C“ war gemeint: bei B und auch bei C, weil beide gleich verteilen.
+      C ist jetzt ohnehin vom Tisch.</p>
+
+    <div class="sec">
+      <h3>Frage 2 · Wonach werden die 24 h auf die Wochen aufgeteilt?</h3>
+      <p class="cap">Beides ist <b>prozentual</b>. Der Unterschied ist nur, <b>wovon</b> der Prozentsatz genommen wird:</p>
+      <ul class="why" style="margin-bottom:12px">
+        <li><b>2b – nach der Arbeitszeit</b> (so hast du es beschrieben, und so macht es heute der SAP-Import): Eine Woche mit 41,2 h von 177 h bekommt 23 % der 24 h.
+          Egal, wie viel in der Woche schon auf Projekten steht.</li>
+        <li><b>2a – nach dem, was in der Woche noch frei ist</b> (der Rest): Eine Woche mit 7,20 h von 32 h freiem Rest bekommt 22,5 % der 24 h.
+          Eine Woche, die schon fast voll ist, bekommt wenig.</li>
+      </ul>
+      <div class="stage">
+        <table class="cmp">
+          <tr><th></th><th>KW 40</th><th>KW 41</th><th>KW 42</th><th>KW 43</th><th>KW 44</th><th>Monat</th></tr>
+          <tr class="grp"><td colspan="7">Vorher</td></tr>
+          <tr><td>Gearbeitet</td><td>16,4</td><td>41,2</td><td>39,85</td><td>40,6</td><td>38,95</td><td>177</td></tr>
+          <tr><td>Noch frei (Rest)</td><td>4,40</td><td>7,20</td><td>3,85</td><td>10,10</td><td>6,45</td><td>32,00</td></tr>
+          <tr class="grp"><td colspan="7">2a – nach dem freien Rest (Empfehlung)</td></tr>
+          <tr><td>Pumpenstation bekommt</td><td>3,30</td><td>5,40</td><td>2,89</td><td>7,57</td><td>4,84</td><td>24</td></tr>
+          <tr><td>Rest danach</td><td>1,10</td><td>1,80</td><td>0,96</td><td>2,53</td><td>1,61</td><td>8,00</td></tr>
+          <tr class="grp"><td colspan="7">2b – nach der Arbeitszeit</td></tr>
+          <tr><td>Pumpenstation bekommt</td><td>2,22</td><td>5,59</td><td>5,40</td><td>5,51</td><td>5,28</td><td>24</td></tr>
+          <tr><td>Rest danach</td><td>2,18</td><td>1,61</td><td class="hi"><span class="over">1,55 zu viel</span></td><td>4,59</td><td>1,17</td><td>9,55 <span class="over">1,55 zu viel</span></td></tr>
+        </table>
+      </div>
+      <ul class="why">
+        <li>Bei <b>2b</b> bekommt KW 42 5,40 h, hat aber nur 3,85 h frei – sie ist <b>um 1,55 h überbucht</b>, und der Monat zeigt „zu viel“,
+          obwohl im Monat noch 8 h frei wären. Das müsstest du dann von Hand in der Woche korrigieren.</li>
+        <li>Bei <b>2a</b> passiert das nie, solange die Monatssumme in den freien Rest passt. Jede Woche behält denselben Anteil ihres Rests (hier ein Viertel).</li>
+        <li>Für SAP ist es egal – der Monat hat in beiden Fällen 24 h. Es geht nur darum, dass keine Woche rot wird.</li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <h3>Frage 3 · Was ist mit Wochen, die schon in SAP gebucht sind?</h3>
+      <p class="cap">Beispiel: Du hast KW 40 und KW 41 schon als Wochen gebucht. Jetzt trägst du für Pumpenstation <b>16 h</b> im Monat ein.</p>
+      <div class="stage">
+        <table class="cmp">
+          <tr><th></th><th>KW 40 <span class="muted">gebucht</span></th><th>KW 41 <span class="muted">gebucht</span></th><th>KW 42</th><th>KW 43</th><th>KW 44</th><th>Monat</th></tr>
+          <tr><td>Noch frei (Rest)</td><td>4,40</td><td>7,20</td><td>3,85</td><td>10,10</td><td>6,45</td><td>32,00</td></tr>
+          <tr class="grp"><td colspan="7">3a – gebuchte Wochen bekommen nichts (Empfehlung)</td></tr>
+          <tr><td>Pumpenstation bekommt</td><td>–</td><td>–</td><td>3,02</td><td>7,92</td><td>5,06</td><td>16</td></tr>
+          <tr class="grp"><td colspan="7">3b – alle Wochen bekommen ihren Teil</td></tr>
+          <tr><td>Pumpenstation bekommt</td><td class="hi">2,20</td><td class="hi">3,60</td><td>1,93</td><td>5,05</td><td>3,22</td><td>16</td></tr>
+          <tr><td>Danach</td><td><span style="color:var(--color-warning-fg)">Geändert</span></td><td><span style="color:var(--color-warning-fg)">Geändert</span></td><td></td><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+      <ul class="why">
+        <li>Bei <b>3a</b> bleiben die gebuchten Wochen, wie sie in SAP stehen. Die Karte sagt beim Tippen: „KW 40 und 41 sind schon gebucht – verteilt auf KW 42 – 44“.</li>
+        <li>Bei <b>3b</b> zeigen KW 40 und 41 danach „Nach dem Buchen geändert“ (amber), und du müsstest in SAP umbuchen.</li>
+        <li>Da du meistens den <b>ganzen Monat</b> buchst, kommt der Fall selten vor. Ist der ganze Monat schon gebucht, sagt die Karte bei 3a:
+          „Oktober ist schon gebucht – trotzdem verteilen?“ und verteilt erst nach deinem Ja (dann wie 3b).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
   <section class="part">
     <h2>Was du entscheiden musst</h2>
     <div class="decide"><ol>
-      <li><b>Welcher Vorschlag?</b>
+      <li><b>Welcher Vorschlag?</b> <span class="tag">entschieden: 1b</span>
         <span class="opt"><b>1a</b> A – Monatsstunden bleiben eigene Stunden</span>
-        <span class="opt"><b>1b</b> B – Monatskarte, die auf die Wochen verteilt <i>(Empfehlung)</i></span>
+        <span class="opt"><b>1b</b> B – Monatskarte, die auf die Wochen verteilt <i>(deine Wahl)</i></span>
         <span class="opt"><b>1c</b> C – nur ein Eintrag im Monatsbereich, verteilt wie B</span></li>
-      <li><b>Wonach verteilen (bei B und C)?</b>
-        <span class="opt"><b>2a</b> nach dem offenen Rest jeder Woche – füllt, wo noch Platz ist <i>(Empfehlung)</i></span>
-        <span class="opt"><b>2b</b> nach der Arbeitszeit jeder Woche – wie der SAP-Import; Wochen ohne Rest können dann „zu viel“ zeigen</span></li>
-      <li><b>Schon in SAP gebuchte Wochen (bei B und C)?</b>
+      <li><b>Wonach verteilen?</b> <span class="tag">noch offen</span> – oben mit Zahlen erklärt
+        <span class="opt"><b>2a</b> prozentual nach dem freien Rest jeder Woche – keine Woche wird „zu viel“ <i>(Empfehlung)</i></span>
+        <span class="opt"><b>2b</b> prozentual nach der Arbeitszeit jeder Woche – wie der SAP-Import; eine fast volle Woche kann „zu viel“ zeigen</span></li>
+      <li><b>Schon in SAP gebuchte Wochen?</b> <span class="tag">noch offen</span> – oben mit Zahlen erklärt
         <span class="opt"><b>3a</b> bekommen nichts, die Karte sagt es <i>(Empfehlung)</i></span>
         <span class="opt"><b>3b</b> bekommen ihren Teil und zeigen dann „Nach dem Buchen geändert“</span></li>
-      <li><b>Wann ist die Monatskarte zu sehen (bei A und B)?</b>
-        <span class="opt"><b>4a</b> immer, zugeklappt als eine Zeile wie eine Woche („Ganzer Monat · 3 Projekte · 169 h“); Klick klappt auf <i>(Empfehlung)</i></span>
+      <li><b>Wann ist die Monatskarte zu sehen?</b> <span class="tag">entschieden: 4a</span>
+        <span class="opt"><b>4a</b> immer, zugeklappt als eine Zeile wie eine Woche; Klick klappt auf <i>(deine Wahl)</i></span>
         <span class="opt"><b>4b</b> immer aufgeklappt</span>
         <span class="opt"><b>4c</b> nur über einen Knopf „Monat eintragen“ im Monatskopf</span></li>
     </ol></div>
@@ -681,8 +841,20 @@ function line(x, withPumpe, opts = {}) {
   const seg = (h, cls) => h > 0 ? `<i style="width:${(h / x.w) * 100}%;background:var(--p-${cls})"></i>` : ''
   return `<div class="wl ${opts.hi ? 'chg' : ''}">
     <span class="chev">›</span><span class="kw">${x.kw}</span><span class="rg">${x.rg}</span>
-    <span class="bararea"><span class="sb">${seg(x.halle, 'halle')}${seg(x.klaer, 'klaer')}${seg(p, 'pumpe')}</span>${opts.hint ? `<span class="hint">${opts.hint}</span>` : ''}</span>
+    <span class="bararea"><span class="sb">${seg(x.halle, 'halle')}${seg(x.klaer, 'klaer')}${seg(p, 'pumpe')}</span>${opts.over ? overBadge(opts.over) : ''}${opts.hint ? `<span class="hint">${opts.hint}</span>` : ''}</span>
     <span class="n">${de(x.w)} <small>h</small></span><span class="n ot pos">${x.ot}</span><span class="n sh">${pct(own(x) + p, x.w)}</span>
+  </div>`
+}
+const ALERT = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.1" stroke-linecap="round"/></svg>'
+const overBadge = (v) => `<span class="over">${ALERT}${v} zu viel</span>`
+/* collapsed month line (decision 4a): looks like a week line */
+function monthLine(withPumpe) {
+  const halle = 138.5, klaer = 6.5, pumpe = withPumpe ? 24 : 0
+  const seg = (h, cls) => h > 0 ? `<i style="width:${(h / 177) * 100}%;background:var(--p-${cls})"></i>` : ''
+  return `<div class="wl" style="margin-top:8px">
+    <span class="chev">›</span><span class="kw">Ganzer Monat</span><span class="rg">${withPumpe ? 3 : 2} Projekte</span>
+    <span class="bararea"><span class="sb">${seg(halle, 'halle')}${seg(klaer, 'klaer')}${seg(pumpe, 'pumpe')}</span></span>
+    <span class="n">177 <small>h</small></span><span class="n ot pos">+7</span><span class="n sh">${pct(halle + klaer + pumpe, 177)}</span>
   </div>`
 }
 const lines = (withPumpe, hi, hintA) => W.map((x) => line(x, withPumpe, { hi, hint: hintA ? hintA(x) : '' })).join('')
@@ -713,7 +885,7 @@ $('today-panel').innerHTML = panel(false)
 
 /* month card builder: cols = label | 5 weeks | [ganzer Monat] | Monat/Summe */
 function monthCard(o) {
-  const lab = 270, wk = 78, last = 92
+  const lab = 260, wk = 94, last = 92
   const cols = `${lab}px repeat(5, ${wk}px)${o.monthCol ? ` ${last}px` : ''} ${last}px`
   const head = (x) => `<div class="hd"><span class="l1">${x.kw}</span><span class="l2">${de(x.w)}</span><span class="l3 muted">${o.share(x)}</span></div>`
   let h = `<div class="mcard"><div class="mh"><b>Ganzer Monat</b><span class="rg">Oktober 2026 · 1. – 31. Okt</span><span class="say">${o.say}</span></div>`
@@ -724,7 +896,7 @@ function monthCard(o) {
   h += `<div class="hd ${o.monthCol ? '' : 'mon'}"><span class="l1">${o.monthCol ? 'Summe' : '<span class="wh">Monat</span>'}</span><span class="l2">177</span><span class="l3 muted">${o.monthShare}</span></div>`
   for (const r of o.rows) {
     h += `<div class="pr lab"><span class="dot d-${r.cls}"></span><span class="nm">${r.name}</span><span class="rcv">${r.rcv}</span></div>`
-    h += r.weeks.map((v, i) => `<div class="pr ro ${r.hiWeeks ? 'hi' : ''}">${v ? de(v) : ''}</div>`).join('')
+    h += r.weeks.map((v, i) => `<div class="pr ro ${r.hiWeeks || (r.hiIdx && r.hiIdx.includes(i)) ? 'hi' : ''}">${typeof v === 'string' ? v : v ? de(v) : ''}</div>`).join('')
     if (o.monthCol) h += `<div class="pr in mon ${r.focus ? 'focus' : ''}">${r.month ?? ''}</div>`
     h += `<div class="pr ${o.monthCol ? 'ro' : 'in'} mon ${!o.monthCol && r.focus ? 'focus' : ''}">${r.total}</div>`
   }
@@ -732,7 +904,7 @@ function monthCard(o) {
     h += `<div class="pr cover lab">Über Ganzer Monat abgedeckt</div>` + o.cover.map((v) => `<div class="pr cover">${de(v)}</div>`).join('')
     h += `<div class="pr cover"></div><div class="pr cover"></div>`
   }
-  h += `<div class="pr rest lab">Rest, bleibt auf Kostenstelle</div>` + o.rest.map((v) => `<div class="pr rest">${de(v, true)}</div>`).join('')
+  h += `<div class="pr rest lab">Rest, bleibt auf Kostenstelle</div>` + o.rest.map((v) => `<div class="pr rest">${typeof v === 'string' ? v : de(v, true)}</div>`).join('')
   if (o.monthCol) h += `<div class="pr rest">${o.restMonth}</div>`
   h += `<div class="pr rest">${o.restTotal}</div>`
   h += `</div><div class="addp">+ Projekt hinzufügen</div></div>`
@@ -836,6 +1008,38 @@ $('b-week43').innerHTML = week43({ pumpe: true, restDays: [0.08, 0.61, 0.05, 0.1
 
 /* C */
 $('c-panel').innerHTML = panel(false, { extra: '<div style="margin-top:6px" class="newbit"><span class="link">+ Stunden für den ganzen Monat</span></div>' })
+
+/* B: collapsed month line (4a) */
+$('b-monthline').innerHTML = W.slice(3).map((x) => line(x, true)).join('') + monthLine(true)
+
+/* ⑥ over: KW 43 gets 5 h Kläranlage in Ganze Woche */
+;(function () {
+  const W6 = W.map((x) => x.kw === 'KW 43' ? { ...x, klaer: 7.5 } : x)
+  $('over-weeks').innerHTML = W6.map((x) => line(x, true, x.kw === 'KW 43' ? { over: '2,47', hi: true } : {})).join('')
+  const rows = [
+    { cls: 'halle', name: 'Ausführung Halle 3', rcv: 'AF200456', weeks: W.map((x) => x.halle), total: '138,5' },
+    { cls: 'klaer', name: 'Angebot Kläranlage Süd', rcv: 'AG100789', weeks: W6.map((x) => x.klaer), total: '11,5', hiIdx: [3] },
+    { cls: 'pumpe', name: 'Angebot Pumpenstation', rcv: 'AG100123', weeks: W.map((x) => x.pumpe), total: '24' }
+  ]
+  $('over-card').innerHTML = monthCard({
+    monthCol: false, say: 'Tippe die Monatssumme – sie wird auf „Ganze Woche“ der Wochen verteilt',
+    share: (x) => x.kw === 'KW 43' ? '<span class="neg">106 %</span>' : pct(own(x) + x.pumpe, x.w), monthShare: '98 %',
+    rows, rest: [1.10, 1.80, 0.96, overBadge('2,47'), 1.61], restTotal: '5,47'
+  })
+  $('over-panel').innerHTML = `<div class="mp">
+    <h4>Oktober nach Projekten</h4><div class="sub">1. – 31. Okt: der Zeitraum, den du in SAP buchst</div>
+    <div class="fl"><span class="k">Gearbeitet</span><span>177</span></div>
+    <div class="hr"></div>
+    <div class="pj"><span class="dot d-halle"></span><span class="nm">Ausführung Halle 3</span><span>138,5</span></div>
+    <div class="pj"><span class="dot d-pumpe"></span><span class="nm">Angebot Pumpenstation</span><span>24</span></div>
+    <div class="pj hi"><span class="dot d-klaer"></span><span class="nm">Angebot Kläranlage Süd</span><span>11,5</span></div>
+    <div class="hr"></div>
+    <div class="fl"><span class="k">Auf Projekten</span><b>174</b></div>
+    <div class="fl"><span class="k">Rest, Kostenstelle</span><span>5,47</span></div>
+    <div class="fl"><span class="k">Zu viel zugeordnet</span>${overBadge('2,47')}</div>
+    <div class="fl"><span class="k">Anteil auf Projekten</span><span>98 %</span></div>
+  </div>`
+})()
 </script>
 </body>
 </html>
