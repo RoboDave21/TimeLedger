@@ -559,6 +559,10 @@ files for EN / MEN projects?
   chart is rebuilt when its number of layers changes; screen files only).
 - **Colour swap** (2026-11-30): vacation a strong leaf green (own `vacation` tone),
   home office a pale quiet blue. **0.5.11 released 2026-11-30** (screen files only).
+- **Timesheet kind select and project jump** (2026-11-30): colour marks for the places
+  of work, Training no longer offered (old data still shows it), absences ordered
+  flextime / vacation / doctor / sick, "Edit project" in the project row's menu.
+  **0.5.12 released 2026-12-02** (screen files only).
 
 ## Later (the owner said "later")
 
