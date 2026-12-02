@@ -52,6 +52,7 @@ export {
   bookingColumnToText
 } from './clipboard'
 export { bookingLine } from './line'
+export { targetLines, lineKeyOf } from './spellingLines'
 export {
   bookingDifferences,
   createCorrectionRecord,

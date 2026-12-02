@@ -7,8 +7,9 @@
  * come as one file per calendar week. Files of the same period add up.
  * With several files each period's row or block ends with a trash button
  * that takes its file(s) out of this import.
- * Then the lines that are no booking lines (per file), "Mark as booked in
- * SAP" and one button that takes everything over.
+ * Then the lines that are no booking lines (per file), "Only learn the
+ * spellings" when the files show receivers in another spelling (AG / MAG),
+ * "Mark as booked in SAP" and one button that takes everything over.
  * Planned on the current data, exactly like the take-over does
  * (@shared/importers).
  */
@@ -28,6 +29,7 @@ import { useSapBookingsCommands } from '../useSapBookingsCommands'
 import { SapBookingsChoices } from './SapBookingsChoices'
 import { SapBookingsFile } from './SapBookingsFile'
 import { SapBookingsPeriodList } from './SapBookingsPeriodList'
+import { SapLearnSpellings } from './SapLearnSpellings'
 import excel from '../excel/Excel.module.css'
 import styles from './SapBookings.module.css'
 
@@ -77,6 +79,7 @@ export function SapBookingsPreview({ state }: { state: Ready }) {
         ))
       )}
       <ImportProblems problems={problems} files={state.files.map((f) => f.parsed.file)} />
+      <SapLearnSpellings plan={plan} input={input} />
       <div className={excel.footer}>
         <Checkbox
           checked={state.markBooked}

@@ -31,6 +31,7 @@ export {
   useCategoriesById,
   useActiveProjects,
   useProjectUsage,
+  useProjectMonthHours,
   useTargetUsage,
   useRecentProjectIds
 } from './useProjectHooks'

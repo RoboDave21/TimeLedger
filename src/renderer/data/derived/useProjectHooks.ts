@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
+import { projectMonthHours } from '@shared/projects'
 import { projectUsage, recentProjectIds, targetUsage, type ProjectUsage } from '@shared/stats'
-import type { Category, IsoDate, Project } from '@shared/types'
+import type { Category, Hc, IsoDate, Project } from '@shared/types'
 import { useAppStore } from '../store'
 import { activeProjectsSorted, byId, sortedCategories } from './selectors'
 
@@ -43,6 +44,21 @@ export function useProjectUsage(): Map<string, ProjectUsage> {
   const data = useAppStore((s) => s.data)
   const { days, weekAllocations } = data
   return useMemo(() => projectUsage(data), [days, weekAllocations])
+}
+
+/** One shared result for all rows (many list rows ask at once). */
+let monthHoursCache: { key: readonly unknown[]; value: Map<string, Map<string, Hc>> } | null = null
+
+/** Per project: hours per month ("YYYY-MM"), for the hours of each spelling of a receiver. */
+export function useProjectMonthHours(): Map<string, Map<string, Hc>> {
+  const data = useAppStore((s) => s.data)
+  const { days, weekAllocations } = data
+  return useMemo(() => {
+    const key = [days, weekAllocations]
+    if (monthHoursCache?.key.every((k, i) => k === key[i])) return monthHoursCache.value
+    monthHoursCache = { key, value: projectMonthHours(data) }
+    return monthHoursCache.value
+  }, [days, weekAllocations])
 }
 
 /** The same per target key: a project's own hours and each sub-position apart. */

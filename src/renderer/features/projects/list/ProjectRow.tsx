@@ -1,6 +1,7 @@
 /**
  * One project in the list: colour dot, name (archived = muted + badge), code, total hours,
- * last used (a project without a name leaves the name empty - its receiver is in
+ * last used (under the receiver, quietly, the spelling SAP had before - "until
+ * 03/2025 AG100123" - when there was one; a project without a name leaves the name empty - its receiver is in
  * the Receiver column; screen readers hear "AG... - no name yet"), and quiet row actions (Edit, Archive/Restore, Delete) that show on
  * hover and focus. The row is one keyboard stop (arrow keys move between rows,
  * see ProjectList); the action buttons are reached with the mouse or through
@@ -9,7 +10,7 @@
 import type { MouseEvent } from 'react'
 import { ArchiveRestore, Archive, Pencil, Trash2 } from 'lucide-react'
 import { isUnnamed } from '@shared/projects'
-import { CategoryDot, HoursValue } from '@renderer/common'
+import { CategoryDot, HoursValue, SpellingLine } from '@renderer/common'
 import { useFormat, useT } from '@renderer/i18n'
 import { Badge, IconButton, Tooltip, cx } from '@renderer/ui'
 import type { DuplicateHint } from '../logic/duplicateHints'
@@ -79,6 +80,7 @@ export function ProjectRow({
           {project.code ? <CodeText code={project.code} /> : <MissingCodeMark />}
           {hint && <SameCodeMark hint={hint} />}
         </span>
+        <SpellingLine project={project} />
       </td>
       <td className={styles.numCell}>
         <HoursValue hc={totalHc} zeroText="–" />

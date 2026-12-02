@@ -10,7 +10,7 @@ import { demoAllocations } from './demoAllocations'
 import { demoDays } from './demoDays'
 import { demoSapBalances } from './demoSapBalances'
 import { addDemoWeekAllocations } from './demoWeekAllocations'
-import { DEMO_SUB_POSITION_DEFAULTS, demoProjects } from './demoProjects'
+import { DEMO_PROJECT_IDS, DEMO_SUB_POSITION_DEFAULTS, demoProjects } from './demoProjects'
 import { createRng } from './rng'
 
 /**
@@ -38,6 +38,13 @@ export function createDemoData(today: IsoDate): AppData {
   }
   data.settings.vacation.carryOverHcByYear = { [String(year)]: 1500 }
   data.projects.projects = demoProjects()
+  // One project got an "M" in front at the start of last month: SAP had two spellings (Projects screen).
+  const hall7 = data.projects.projects.find((p) => p.id === DEMO_PROJECT_IDS.hall7)!
+  hall7.code = 'MAF100800'
+  hall7.spellings = [
+    { code: 'AF100800' },
+    { code: 'MAF100800', from: addMonths(startOfMonth(today), -1).slice(0, 7) }
+  ]
   data.settings.subPositions = {
     kinds: [{ id: 'kind-1', prefixes: ['AF', 'MAF'], defaults: DEMO_SUB_POSITION_DEFAULTS }]
   }

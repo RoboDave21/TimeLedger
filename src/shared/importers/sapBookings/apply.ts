@@ -1,7 +1,7 @@
 import { bookedIndex, bookedOnDate } from '../../booking/booked'
 import { createCorrectionRecord, type BookingDifference } from '../../booking/correction'
 import { takeBackRecords } from '../../booking/takeBack'
-import { bookingLine } from '../../booking/line'
+import { targetLines } from '../../booking/spellingLines'
 import { periodLabel, type BookingPeriod } from '../../booking/period'
 import { eachDay } from '../../calendar/dates'
 import { resolveTarget, splitTargetKey, targetKey } from '../../projects/targets'
@@ -155,16 +155,18 @@ function bookedRecord(
   const label = periodLabel(period, data.settings.booking.periodLanguage)
   const projects = new Map(data.projects.projects.map((p) => [p.id, p]))
   const categories = new Map(data.projects.categories.map((c) => [c.id, c]))
-  const perTarget = new Map<string, number>()
+  const perTarget = new Map<string, BookedItem[]>()
   for (const item of items) {
     const key = targetKey(item)
-    perTarget.set(key, (perTarget.get(key) ?? 0) + item.hc)
+    perTarget.set(key, [...(perTarget.get(key) ?? []), item])
   }
-  const lines = [...perTarget].flatMap(([key, hc]) => {
+  // With the receiver as SAP spelled it in the period (the spellings are learned first).
+  const lines = [...perTarget].flatMap(([key, list]) => {
     const target = resolveTarget(projects, key)
     if (!target) return []
     const category = categories.get(target.project.categoryId)
-    return [bookingLine(data.settings, label, target.project, category, hc, target.subPosition)]
+    const { project, subPosition } = target
+    return targetLines(data.settings, label, project, category, subPosition, period.range, list)
   })
   const documentNo = documentNosText(file.sources)
   return {

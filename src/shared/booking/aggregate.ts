@@ -13,11 +13,13 @@ import { bookedIndex } from './booked'
 import { collectBookingItems, type BookingWarning } from './items'
 import { periodTotals } from './periodTotals'
 import { periodLabel as labelFor, type BookingPeriod } from './period'
-import { bookingLine } from './line'
+import { targetLines } from './spellingLines'
 
 /**
  * Builds the SAP booking table for a period: allocations (day and week-level)
- * summed per target (a project, or one of its sub-positions: one line each), optionally minus what was already booked, plus warnings
+ * summed per target (a project, or one of its sub-positions: one line each;
+ * two when the period spans a change of the receiver's spelling, see
+ * spellingLines.ts), optionally minus what was already booked, plus warnings
  * and totals. See docs/features/booking-logic.md.
  */
 
@@ -65,11 +67,15 @@ export function buildBooking(
   // Sum items per target; unknown projects / sub-positions are reported and left out.
   const perTarget = new Map<string, Hc>()
   const knownItems: BookedItem[] = []
+  const itemsOf = new Map<string, BookedItem[]>()
   const unknown = new Map<string, Hc>()
   for (const item of items) {
     const key = targetKey(item)
     const map = resolveTarget(projects, key)?.known ? perTarget : unknown
-    if (map === perTarget) knownItems.push(item)
+    if (map === perTarget) {
+      knownItems.push(item)
+      itemsOf.set(key, [...(itemsOf.get(key) ?? []), item])
+    }
     map.set(key, (map.get(key) ?? 0) + item.hc)
   }
   for (const [key, hc] of unknown) {
@@ -86,8 +92,20 @@ export function buildBooking(
       warnings.push({ kind: 'missingCode', ...splitTargetKey(key), hc })
     }
     const category = categories.get(project.categoryId)
-    lines.push(bookingLine(data.settings, label, project, category, hc, subPosition))
+    // The receiver as SAP spelled it then (two lines when the period spans a change).
+    lines.push(
+      ...targetLines(
+        data.settings,
+        label,
+        project,
+        category,
+        subPosition,
+        period.range,
+        itemsOf.get(key) ?? []
+      )
+    )
   }
+  // Stable: two lines of one target stay in date order.
   lines.sort(lineOrder(data, projects))
 
   const totals = periodTotals(data, period.range, today)

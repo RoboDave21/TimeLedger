@@ -106,6 +106,18 @@ center and activity type from the profile, receiver = project code, for a
 sub-position the full receiver (code + ending, `fullReceiver`), unit `h`, personnel number from the profile, text
 as above. `createBookingRecord` snapshots lines and items with the period label.
 
+**Spelling of then** (`spellingLines.ts`, `targetLines`; projects.md "Spellings in
+SAP"): the receiver is the project's spelling **in the month of the hours**
+(`codeInMonth`), not today's. A period within one spelling gives one line as before.
+A period that spans a change of spelling (only a free range can: SAP periods are a
+month or a week, and a week counts in its Thursday's month only in the import) gives
+**one line per spelling** of that target, each with `spellingRange` (the dates it
+covers) and only the items of those dates; the lines' key in the table and in records
+is the target plus "@" + the range's start (`lineKeyOf`). Corrections
+(`correction.ts`) and the per-target aggregation (`aggregate.ts`) go through the same
+function, so a correction of an old month uses the old spelling too. Old records
+without `spellingRange` stay as they are.
+
 ## Corrections after booking (`correction.ts`)
 
 `bookingDifferences(data, range, index?)` lists every (date, project, scope) in the

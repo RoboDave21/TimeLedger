@@ -12,6 +12,7 @@ export {
 export { spreadHc, segmentWeights } from './spread'
 export { matchReceivers } from './match'
 export { receiverKey, lineKey } from './receivers'
+export { periodMonth, withSpellings as withLearnedSpellings } from './spellings'
 export { planSapBookings } from './plan'
 export { existingRows } from './existingHours'
 export { isAmbiguousHours } from './parse'

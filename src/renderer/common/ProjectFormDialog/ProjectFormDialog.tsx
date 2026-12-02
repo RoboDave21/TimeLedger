@@ -6,7 +6,8 @@
  * its kind's default sub-positions from Settings, following the receiver
  * typed until the rows are edited). When a project with hours on the
  * project itself gets its first sub-positions, the dialog asks where those
- * hours go before it saves (BareHoursChoice). The
+ * hours go before it saves (BareHoursChoice). A stored project with a
+ * receiver shows its "Spellings in SAP" (AG / MAG, ../Spellings/). The
  * stored `pinned` flag is left as it is (the owner asked for fewer concepts).
  * Used by the timesheet ("Create project" in the picker) and the Projects screen.
  * Mount it only while open (`{open && <ProjectFormDialog ... />}`) so the
@@ -28,6 +29,7 @@ import {
   isSubPositionReferenced,
   updateProjectMovingBareHours,
   useCategories,
+  useProjectMonthHours,
   useSettings,
   useTargetUsage
 } from '@renderer/data'
@@ -37,6 +39,8 @@ import { ColourPicker } from '../ColourPicker/ColourPicker'
 import { BareHoursChoice } from './BareHoursChoice'
 import { useBareHours } from './useBareHours'
 import { SubPositionEditor } from './SubPositionEditor'
+import { SpellingsEditor } from '../Spellings/SpellingsEditor'
+import { useSpellingsEdit } from '../Spellings/useSpellingsEdit'
 import styles from './ProjectFormDialog.module.css'
 
 export interface ProjectFormDialogProps {
@@ -94,6 +98,11 @@ export function ProjectFormDialog({
   }, [project])
   // Hours on the project itself, when this edit gives it its first sub-positions.
   const bare = useBareHours(project, showSubs, subs)
+  // Spellings of the receiver in SAP (AG / MAG): only for a stored project with a receiver.
+  const spellings = useSpellingsEdit(project)
+  const monthHours = useProjectMonthHours()
+  const showSpellings = project !== undefined && code.trim() !== ''
+  const [spellingErrors, setSpellingErrors] = useState(false)
   const category = categories.find((c) => c.id === categoryId)
   const [nameError, setNameError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -106,6 +115,10 @@ export function ProjectFormDialog({
       setNameError(t('ui.projects.nameMissing'))
       return
     }
+    if (showSpellings && spellings.missingCode) {
+      setSpellingErrors(true)
+      return
+    }
     const moveTo = bare.moveTo()
     if (moveTo === 'missing') {
       setError(t('subPositions.bare.missing'))
@@ -115,9 +128,17 @@ export function ProjectFormDialog({
       let id: string
       const subPositions = showSubs ? subs : undefined
       if (project) {
+        const spellingList = showSpellings ? spellings.toSave(code) : undefined
         updateProjectMovingBareHours(
           project.id,
-          { name, code, categoryId, color, subPositions },
+          {
+            name,
+            code,
+            categoryId,
+            color,
+            subPositions,
+            ...(spellingList ? { spellings: spellingList } : {})
+          },
           moveTo
         )
         id = project.id
@@ -135,7 +156,7 @@ export function ProjectFormDialog({
     <Modal
       open
       onClose={onClose}
-      size={showSubs ? 'md' : 'sm'}
+      size={showSubs || (showSpellings && spellings.rows.length > 1) ? 'md' : 'sm'}
       title={project ? t('ui.projects.editTitle') : t('ui.projects.newTitle')}
       footer={
         <>
@@ -182,6 +203,16 @@ export function ProjectFormDialog({
             />
           </Field>
         </div>
+        {showSpellings && (
+          <Field label={t('spellings.term')}>
+            <SpellingsEditor
+              edit={spellings}
+              code={code.trim()}
+              months={monthHours.get(project.id)}
+              showErrors={spellingErrors}
+            />
+          </Field>
+        )}
         <Field label={t('ui.projects.colour')}>
           <span className={styles.colour}>
             <ColourPicker

@@ -213,6 +213,47 @@ design). The ending is the same for all projects of one number beginning. Offer 
 Old data (format 1) stored such projects with the full receiver as code; the
 conversion to format 2 is described in `docs/features/data-storage.md`.
 
+## Spellings in SAP
+
+SAP changed how it writes some receivers: AG100123 until 03/2025, MAG100123 since
+04/2025 (AF / MAF alike). It is **one project**; it remembers which spelling SAP had
+from when, so a booking of an old month uses the spelling of then (decided in round
+Y, variant A: `docs/design/round-y/spelling-history.html`).
+
+- **Data:** optional `Project.spellings: { code, from? }[]` - oldest first, `from` =
+  the first month ("YYYY-MM") a spelling applies, the first one without (from the
+  beginning). The last one is always the project's `code` (the receiver shown at the
+  top; editing the receiver edits it). A project with one spelling stores nothing.
+  Always read through `spellingsOf(project)` (cleaned: sorted, one per month,
+  neighbours with the same spelling joined, empty codes dropped). Pure logic in
+  `src/shared/projects/spellings.ts` (`codeInMonth`, `receiverOn`, `spellingParts`,
+  the dialog's edits), hours per spelling `spellingUsage.ts`, learning from SAP files
+  `spellingFacts.ts` (see sap-bookings-import.md "Spellings in SAP").
+- **List row** (A1): under the receiver a quiet second line with the spelling before
+  the current one, "bis 03/2025 AG100123" (`common/Spellings/SpellingLine.tsx`). Its
+  tooltip lists every spelling with its range and hours ("AG100123 · Jan 2024 – Mär
+  2025 · 315,5 h", the current one "seit Apr 2025"; a first spelling without hours
+  "von Anfang an").
+- **Dialog** (A2, edit only, when the project has a receiver): field **Schreibweisen
+  in SAP** / **Spellings in SAP** before Colour (`SpellingsEditor.tsx`). With one
+  spelling only the button **+ Frühere Schreibweise** (it suggests the receiver
+  without its leading "M" for AG/AF). With more: a thin time bar (months with hours,
+  `SpellingsBar.tsx`), then one row per spelling - the spelling, "gilt ab" (the first
+  "von Anfang an", the others a month + year pick, `MonthField.tsx`), the range and
+  its hours (live while editing), and an X (not on the last: that is the receiver).
+  An added row has a text field for the spelling; saving waits until it is filled.
+  Removing a spelling gives its months to the one before. The hint below: "„Für SAP
+  kopieren" nimmt in jedem Monat die Schreibweise, die dann galt." The list is saved
+  only when touched (`updateProject` stores it cleaned: `withStoredSpellings`).
+- **Where the spelling of then is used:** the SAP Booking screen and "Copy for SAP"
+  (booking-logic.md), the timesheet's row receiver (timesheet.md), booking records
+  from the SAP bookings import. **Matching** a receiver still ignores a leading "M",
+  so all spellings find the project.
+- The project list import leaves the spellings alone; the SAP bookings import fills
+  them (and "Only learn the spellings" for files imported before).
+- **Demo:** "Hall 7 Extension" has AF100800 until last-but-one month, MAF100800 since
+  last month.
+
 ## Project colour
 
 The project dialog (new and edit) has one small field **Colour** (German "Farbe"):
@@ -270,4 +311,8 @@ button); **Done** closes. Per category, in category order:
 | `list/SubPositionRows.tsx` (+ `.module.css`)                                                  | The sub-position rows under a project (and "Without sub-position")                |
 | `list/UnnamedLine.tsx`, `list/UnnamedSubsLine.tsx`                                            | "N projects have no name yet" / "... sub-positions without a name" with "Show only these" (sets the filter) |
 
-Texts: `i18n/en/projects.ts`, `i18n/de/projects.ts`.
+The spellings UI lives in `src/renderer/common/Spellings/` (shared by the list row and
+the project dialog): `SpellingLine.tsx`, `SpellingsEditor.tsx`, `SpellingsBar.tsx`,
+`MonthField.tsx`, `useSpellingsEdit.ts`, `spellingText.ts`, `Spellings.module.css`.
+
+Texts: `i18n/en/projects.ts`, `i18n/de/projects.ts`; spellings `i18n/*/spellings.ts`.

@@ -4,11 +4,13 @@
  * when it says more than its number - and the receiver right-aligned at the
  * end of the label column, never cut (the name is cut first; in a narrow
  * column a sub-position shows only its ending). A project without a name
- * shows its receiver once, muted, in the name's place.
+ * shows its receiver once, muted, in the name's place. The receiver is spelled
+ * as SAP had it in the row's week (AG100123 before 04/2025, MAG100123 since:
+ * `Project.spellings`, owner's decision 5a of round Y).
  * See docs/features/timesheet.md ("Project rows").
  */
-import { fullReceiver, isUnnamed, projectName } from '@shared/projects'
-import type { Project, SubPosition } from '@shared/types'
+import { codeInMonth, fullReceiver, isUnnamed, monthKeyOf, projectName } from '@shared/projects'
+import type { IsoDate, Project, SubPosition } from '@shared/types'
 
 export interface RowLabelParts {
   /** The project's name; its receiver when it has none (then `nameIsCode`). */
@@ -40,17 +42,26 @@ export function subNameSaysMore(sub: SubPosition): boolean {
 export function rowLabelParts(
   project: Project | undefined,
   sub: SubPosition | undefined,
-  unknownName: string
+  unknownName: string,
+  /** A day of the row's week (or month): the receiver as SAP spelled it then. Default: today's. */
+  date?: IsoDate
 ): RowLabelParts {
   if (!project) return { name: unknownName, nameIsCode: false, subName: null, base: '', ending: '' }
   const subName = sub && subNameSaysMore(sub) ? sub.name.trim() : null
+  const code = date ? codeInMonth(project, monthKeyOf(date)) : project.code
   if (isUnnamed(project))
-    return { name: fullReceiver(project, sub), nameIsCode: true, subName, base: '', ending: '' }
+    return {
+      name: fullReceiver(project, sub, code),
+      nameIsCode: true,
+      subName,
+      base: '',
+      ending: ''
+    }
   return {
     name: projectName(project),
     nameIsCode: false,
     subName,
-    base: project.code.trim(),
+    base: code.trim(),
     ending: sub?.ending ?? ''
   }
 }

@@ -350,8 +350,11 @@ Rest, stays on c...  2.3      0        0.75     0.76     0.49        4.3    |   
     when the name says more than its number; one named only by its number (the SAP
     bookings import names new ones by their ending) shows the number once. In a narrow
     column (below 250 px) a sub-position's receiver shows only its ending (".3.00.07").
-    A project without a name shows its receiver once, muted, in the name's place. At
-    rest the row's ⋯ button takes no room; on hover the receiver moves left a little
+    A project without a name shows its receiver once, muted, in the name's place. The
+    receiver is the **spelling of the week's month** (5a of the spelling history: a
+    project with AG100123 until 03/2025 shows AG100123 in a March 2025 week, MAG100123
+    later; `rowLabelParts(..., date)` with `codeInMonth`; the month card uses its
+    month). At rest the row's ⋯ button takes no room; on hover the receiver moves left a little
     for it and for the ▾ of the name field. Tooltip: the full name, the full receiver,
     "Unterposition noch ohne Namen" for a number-only one, then "Projekt tauschen [F2]";
     row menu: *Change project...* (F2; see "Change the project of a row"), *Edit

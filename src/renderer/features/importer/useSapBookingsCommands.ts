@@ -2,7 +2,8 @@
  * What the SAP bookings buttons do: choose or drop files (several at once, each for
  * its own period), add more files to the preview, read pasted text instead,
  * take everything over (one undo
- * step, confirmed by a toast with "Undo"), cancel. Doc:
+ * step, confirmed by a toast with "Undo"), only learn the spellings of the
+ * receivers (also one undo step), cancel. Doc:
  * docs/features/sap-bookings-import.md.
  */
 import { parseSapBookings, periodRange, type SapBookingsInput } from '@shared/importers'
@@ -10,6 +11,7 @@ import {
   errorMessage,
   getData,
   importSapBookings,
+  learnSapSpellings,
   openDroppedTextFiles,
   pickTextFiles,
   undo
@@ -33,6 +35,8 @@ export interface SapBookingsCommands {
   addFiles: () => Promise<void>
   readText: (text: string) => void
   apply: (input: SapBookingsInput, markBooked: boolean) => void
+  /** "Only learn the spellings": no hour changes (one undo step). */
+  learnSpellings: (input: SapBookingsInput) => void
   cancel: () => void
 }
 
@@ -97,6 +101,22 @@ export function useSapBookingsCommands(): SapBookingsCommands {
         // The note hides by itself after undo.
         action: { label: t('importer.undo'), onClick: () => void undo() }
       })
+    },
+
+    learnSpellings: (input) => {
+      let count: number
+      try {
+        count = learnSapSpellings(input)
+      } catch (err) {
+        toast.error(errorMessage(err))
+        return
+      }
+      setSapBookings({ status: 'idle' })
+      setSapBookingsDone(null)
+      toast.success(
+        count === 1 ? t('spellings.learnedNoteOne') : t('spellings.learnedNote', { count }),
+        { action: { label: t('importer.undo'), onClick: () => void undo() } }
+      )
     },
 
     cancel: () => setSapBookings({ status: 'idle' })

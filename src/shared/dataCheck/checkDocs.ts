@@ -19,6 +19,7 @@ import {
   YEAR_RE,
   type Place
 } from './basics'
+import { isMonthKey } from '../projects/spellings'
 
 function checkCategory(v: unknown, place: Place): void {
   const c = obj(v, place)
@@ -36,6 +37,13 @@ function checkSubPosition(v: unknown, place: Place): void {
   str(s.ending, at(place, 'ending'))
 }
 
+/** A spelling of the receiver: { code, from? } with from "YYYY-MM". */
+function checkSpelling(v: unknown, place: Place): void {
+  const s = obj(v, place)
+  str(s.code, at(place, 'code'))
+  if (s.from !== undefined && !isMonthKey(s.from)) fail(at(place, 'from'))
+}
+
 function checkProject(v: unknown, place: Place): void {
   const p = obj(v, place)
   str(p.id, at(place, 'id'))
@@ -50,6 +58,10 @@ function checkProject(v: unknown, place: Place): void {
   if (p.subPositions !== undefined)
     list(p.subPositions, at(place, 'subPositions')).forEach((s, n) =>
       checkSubPosition(s, at(place, 'subPositions', n))
+    )
+  if (p.spellings !== undefined)
+    list(p.spellings, at(place, 'spellings')).forEach((s, n) =>
+      checkSpelling(s, at(place, 'spellings', n))
     )
 }
 

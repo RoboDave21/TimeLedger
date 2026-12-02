@@ -6,6 +6,7 @@ import { matchReceivers, type SapMatching } from './match'
 import { netByReceiver, planPeriod } from './planPeriod'
 import { isValidPeriod, periodRange } from './period'
 import { earlierImports, targetHours, type SapEarlier } from './reimport'
+import { periodMonth } from './spellings'
 import type {
   SapBookingsFileInput,
   SapBookingsInput,
@@ -50,7 +51,7 @@ export function planSapBookings(
 
   // Which documents were imported before needs the targets (for files without number) ...
   const counted = groups.map((g) => g.sources.filter(isCounted))
-  let matching = matchAll(data, input, groups, counted)
+  let matching = matchAll(data, input, groups, counted, counted)
   const earlier = groups.map((_, i) => findEarlier(data, input, ranges[i], counted[i], matching))
   // ... and "Keep" leaves those out: the receivers of the rest only.
   const keep = groups.map((g) => firstOf(g).mode === 'keep')
@@ -58,7 +59,7 @@ export function planSapBookings(
     keep[i] ? list.filter((s) => !earlier[i].known.has(s.index)) : list
   )
   if (taken.some((list, i) => list.length !== counted[i].length))
-    matching = matchAll(data, input, groups, taken)
+    matching = matchAll(data, input, groups, taken, counted)
 
   const files = groups.map((g, i) => {
     const sources = g.sources.map((s) =>
@@ -89,26 +90,36 @@ export function planSapBookings(
       documents.every((d) => d.kind !== 'conflict') &&
       files.every((f) => f.idle || (f.period !== null && !f.overlapsWith)) &&
       files.some((f) => f.importedHc > 0 || f.removedHc > 0),
+    learnable:
+      matching.changes.spellings.length > 0 && files.every((f) => f.idle || f.period !== null),
     importedHc: files.reduce((s, f) => s + f.importedHc, 0)
   }
 }
 
-/** The matching of every receiver with hours in the files that count. */
+/**
+ * The matching of every receiver with hours in the files that count
+ * (`sources`); the spellings are learned from `learnFrom` (all files that
+ * count, also documents imported before that "Keep" leaves out).
+ */
 function matchAll(
   data: AppData,
   input: SapBookingsInput,
   groups: readonly SapFileGroup[],
-  sources: readonly (readonly SapFileSource[])[]
+  sources: readonly (readonly SapFileSource[])[],
+  learnFrom: readonly (readonly SapFileSource[])[]
 ): SapMatching {
-  const seen = groups.flatMap((g, i) => {
-    const period = input.files[g.indices[0]].period
-    const periodEnd = period && isValidPeriod(period) ? periodRange(period).to : ''
-    const members = sources[i].map((s) => input.files[s.index])
-    return [...netByReceiver(data, members).values()]
-      .filter((n) => n.hc > 0)
-      .map((n) => ({ key: n.key, code: n.code, periodEnd }))
-  })
-  return matchReceivers(data, seen, input.unknown)
+  const seenIn = (lists: readonly (readonly SapFileSource[])[]) =>
+    groups.flatMap((g, i) => {
+      const period = input.files[g.indices[0]].period
+      const valid = period !== null && isValidPeriod(period)
+      const periodEnd = valid ? periodRange(period).to : ''
+      const month = valid ? periodMonth(period) : ''
+      const members = lists[i].map((s) => input.files[s.index])
+      return [...netByReceiver(data, members).values()]
+        .filter((n) => n.hc > 0)
+        .map((n) => ({ key: n.key, code: n.code, periodEnd, month }))
+    })
+  return matchReceivers(data, seenIn(sources), input.unknown, seenIn(learnFrom))
 }
 
 /** The documents of a period imported before (none without a range). */

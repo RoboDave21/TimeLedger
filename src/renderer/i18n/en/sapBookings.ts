@@ -85,9 +85,7 @@ export const sapBookings = {
   badges: {
     new: 'new',
     newSub: 'new sub-position',
-    activates: 'archived, becomes active',
-    spelling: 'yours was {code} - takes the SAP spelling',
-    spellingKept: 'SAP writes {code} - stays, it has later hours'
+    activates: 'archived, becomes active'
   },
   existingRow: 'already entered, stays',
   sums: {

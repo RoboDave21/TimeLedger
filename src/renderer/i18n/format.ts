@@ -84,6 +84,10 @@ export interface Format {
   monthShort: (month: number) => string
   /** "October 2026" / "Oktober 2026" */
   monthYear: (year: number, month: number) => string
+  /** "Oct 2026" / "Okt 2026" */
+  monthShortYear: (year: number, month: number) => string
+  /** "03/2025" (the same in both languages) */
+  monthNumeric: (year: number, month: number) => string
   /** "Mon" / "Mo" for a WeekdayIndex */
   weekdayShort: (weekday: number) => string
   /** "Monday" / "Montag" */
@@ -126,6 +130,8 @@ function makeFormat(language: Language): Format {
     monthName: (m) => uiMonthName(m, language),
     monthShort: (m) => monthShort(m, language),
     monthYear: (y, m) => formatMonthYear(y, m, language),
+    monthShortYear: (y, m) => `${monthShort(m, language)} ${y}`,
+    monthNumeric: (y, m) => `${String(m).padStart(2, '0')}/${y}`,
     weekdayShort: (i) => weekdayShort(i, language),
     weekdayLong: (i) => weekdayLong(i, language),
     weekLabel: (w) => formatWeekLabel(w, language)

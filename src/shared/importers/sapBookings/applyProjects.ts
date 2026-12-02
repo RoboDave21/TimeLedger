@@ -5,13 +5,15 @@ import type { AppData, Category, Project, ProjectsDoc, SubPosition } from '../..
 import { newId } from '../../util/id'
 import { suggestedCategory } from '../projectList/apply'
 import { matchKey } from '../projectList/plan'
+import { projectWithSpellings } from './spellings'
 import type { SapProjectChanges, SapTarget } from './types'
 
 /**
  * The project side of taking over SAP bookings: new projects (active, with
  * only the sub-positions booked, named from the list in Settings, see match.ts),
- * new sub-positions of existing projects, receivers changed to the SAP
- * spelling, archived projects made active. Returns the new projects document
+ * new sub-positions of existing projects, the spellings of receivers SAP
+ * had (and with them the receiver: the newest spelling, see spellings.ts),
+ * archived projects made active. Returns the new projects document
  * and a function that turns a plan target into a target key.
  */
 export function applyProjectChanges(
@@ -20,7 +22,7 @@ export function applyProjectChanges(
   createdAt: string
 ): { projects: ProjectsDoc; keyOf: (target: SapTarget) => string } {
   const doc = data.projects
-  const codeTo = new Map(changes.codeChanges.map((c) => [c.projectId, c.to]))
+  const spellingTo = new Map(changes.spellings.map((c) => [c.projectId, c.after]))
   const activate = new Set(changes.activations)
   const addSubs = new Map<string, SubPosition[]>()
   for (const s of changes.newSubPositions) {
@@ -31,9 +33,9 @@ export function applyProjectChanges(
   }
 
   const projects: Project[] = doc.projects.map((p) => {
-    if (!codeTo.has(p.id) && !activate.has(p.id) && !addSubs.has(p.id)) return p
-    const next: Project = { ...p }
-    if (codeTo.has(p.id)) next.code = codeTo.get(p.id)!
+    if (!spellingTo.has(p.id) && !activate.has(p.id) && !addSubs.has(p.id)) return p
+    const spellings = spellingTo.get(p.id)
+    const next: Project = spellings ? projectWithSpellings(p, spellings) : { ...p }
     if (activate.has(p.id)) next.status = 'active'
     if (addSubs.has(p.id)) next.subPositions = [...(p.subPositions ?? []), ...addSubs.get(p.id)!]
     return next
@@ -52,6 +54,7 @@ export function applyProjectChanges(
       pinned: false,
       createdAt
     }
+    if (u.spellings) project.spellings = u.spellings
     if (u.withSubPositions) {
       // Only the sub-positions booked, named from the list entry with that ending.
       const subs: SubPosition[] = []

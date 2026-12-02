@@ -1,12 +1,13 @@
 /**
  * The booking table: the project name, then the SAP columns "Copy for SAP"
  * fills, in SAP order and with the SAP column labels (the name is not
- * copied), one row per project, plus the total hours.
+ * copied), one row per project (two when the period spans a change of the
+ * receiver's spelling, AG / MAG), plus the total hours.
  * Every column header has a quiet button to copy just that column. Rows
  * expand to the days behind their hours.
  */
 import { Copy } from 'lucide-react'
-import { targetKey } from '@shared/projects'
+import { lineKeyOf } from '@shared/booking'
 import { useBookingColumnLabels } from '@renderer/common'
 import { useSettings } from '@renderer/data'
 import { useT } from '@renderer/i18n'
@@ -57,11 +58,11 @@ export function BookingTable({ model, title }: { model: BookingModel; title: str
       <tbody>
         {lines.map((line) => (
           <BookingRow
-            key={targetKey(line)}
+            key={lineKeyOf(line)}
             line={line}
             items={items}
             columns={columns}
-            expanded={expanded.includes(targetKey(line))}
+            expanded={expanded.includes(lineKeyOf(line))}
           />
         ))}
         {hoursIndex > 0 && (

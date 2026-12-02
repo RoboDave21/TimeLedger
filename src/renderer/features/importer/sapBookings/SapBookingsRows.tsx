@@ -1,14 +1,15 @@
 /**
  * The rows of the spread table: SAP's hours per project / sub-position (with
  * the receiver and what happens to the project: new, new sub-position,
- * archived -> active, receiver spelling), and the hours already entered that
+ * archived -> active, the spellings of its receiver learned: "new spelling
+ * from April 2025 - AG... stays for March 2025 and earlier"), and the hours already entered that
  * stay ("Keep").
  */
-import type { SapExistingRow, SapSpreadRow, SapTarget } from '@shared/importers'
-import { fullReceiver, projectName, resolveTarget } from '@shared/projects'
-import { CategoryDot, HoursValue, useProjectColors } from '@renderer/common'
+import type { SapExistingRow, SapSpellingNote, SapSpreadRow, SapTarget } from '@shared/importers'
+import { fullReceiver, projectName, resolveTarget, shiftMonthKey } from '@shared/projects'
+import { CategoryDot, HoursValue, monthText, useProjectColors } from '@renderer/common'
 import { useCategoriesById, useAppStore } from '@renderer/data'
-import { useT } from '@renderer/i18n'
+import { useFormat, useT } from '@renderer/i18n'
 import { Badge } from '@renderer/ui'
 import styles from './SapBookingsTable.module.css'
 
@@ -36,6 +37,18 @@ export function SapTargetRows({ rows }: { rows: SapSpreadRow[] }) {
 
 function TargetCell({ target }: { target: SapTarget }) {
   const t = useT()
+  const fmt = useFormat()
+  // What taking over changes in the spellings of the receiver (with / without "M").
+  const spellingText = (note: SapSpellingNote): string => {
+    if (note.kind === 'earlier')
+      return t('spellings.earlier', { code: note.code, month: monthText(fmt, note.until, 'long') })
+    if (!note.from) return t('spellings.newCodePlain', { code: note.earlier })
+    return t('spellings.newCode', {
+      month: monthText(fmt, note.from, 'long'),
+      earlier: note.earlier,
+      before: monthText(fmt, shiftMonthKey(note.from, -1), 'long')
+    })
+  }
   const colors = useProjectColors()
   const color = target.projectId ? colors.get(target.projectId) : undefined
   // A new project with only its number shows the number in the name's place.
@@ -60,16 +73,7 @@ function TargetCell({ target }: { target: SapTarget }) {
         target.newSubPosition && <Badge tone="accent">{t('sapBookings.badges.newSub')}</Badge>
       )}
       {target.activates && <Badge>{t('sapBookings.badges.activates')}</Badge>}
-      {target.codeChange && (
-        <span className={styles.note}>
-          {t('sapBookings.badges.spelling', { code: target.codeChange.from })}
-        </span>
-      )}
-      {target.codeKept && (
-        <span className={styles.note}>
-          {t('sapBookings.badges.spellingKept', { code: target.codeKept.sap })}
-        </span>
-      )}
+      {target.spelling && <span className={styles.note}>{spellingText(target.spelling)}</span>}
     </div>
   )
 }

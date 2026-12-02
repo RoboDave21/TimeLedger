@@ -4,7 +4,7 @@
  * (a month or a calendar week, always confirmed by the user), and the plan
  * of what taking it over does. See docs/features/sap-bookings-import.md.
  */
-import type { Hc } from '../../types'
+import type { Hc, ReceiverSpelling } from '../../types'
 
 /** One line of the export with hours on a receiver. */
 export interface SapBookingLine {
@@ -111,10 +111,26 @@ export interface SapTarget {
   newSubPosition: boolean
   /** The project is archived and becomes active. */
   activates: boolean
-  /** The project's receiver is changed to the SAP spelling (with / without "M"). */
-  codeChange?: { from: string; to: string }
-  /** The SAP spelling differs, but the project keeps its own (it has later hours). */
-  codeKept?: { sap: string }
+  /** What taking over changes in the spellings of the project's receiver (with / without "M"). */
+  spelling?: SapSpellingNote
+}
+
+/**
+ * The spellings of a project's receiver after taking over, in a row's words:
+ * - `newCode`: the receiver becomes `code` (from the month `from`; none when
+ *   no earlier month is known); `earlier` stays for the months before;
+ * - `earlier`: the receiver stays; `code` is remembered as the spelling SAP
+ *   had until the month `until`.
+ */
+export type SapSpellingNote =
+  | { kind: 'newCode'; code: string; earlier: string; from?: string }
+  | { kind: 'earlier'; code: string; until: string }
+
+/** A project whose spellings change (its receiver is the last one of `after`). */
+export interface SapSpellingChange {
+  projectId: string
+  before: ReceiverSpelling[]
+  after: ReceiverSpelling[]
 }
 
 /** One row of a file's spread: a target and its hours per week part. */
@@ -160,6 +176,8 @@ export interface SapUnknownProject {
   withSubPositions: boolean
   /** Names of the sub-positions booked ("Plant design", else the ending). */
   subPositionNames: string[]
+  /** The spellings SAP had for it when the files show more than one (the last one is `code`). */
+  spellings?: ReceiverSpelling[]
   choice: SapUnknownChoice
 }
 
@@ -168,7 +186,8 @@ export interface SapProjectChanges {
   newProjects: SapUnknownProject[]
   /** Sub-positions an existing project gets (by ending). */
   newSubPositions: { projectId: string; ending: string; name: string }[]
-  codeChanges: { projectId: string; from: string; to: string }[]
+  /** Projects whose spellings of the receiver change (and with them maybe the receiver). */
+  spellings: SapSpellingChange[]
   /** Archived projects that become active. */
   activations: string[]
 }

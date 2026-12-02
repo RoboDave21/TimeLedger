@@ -59,3 +59,17 @@ describe('rowLabelParts', () => {
     expect(rowLabelParts(undefined, undefined, 'Unknown')).toMatchObject({ name: 'Unknown' })
   })
 })
+
+describe('rowLabelParts: the spelling of the week', () => {
+  const pump = testProject('p', {
+    name: 'Pump station',
+    code: 'MAG100123',
+    spellings: [{ code: 'AG100123' }, { code: 'MAG100123', from: '2025-04' }]
+  })
+
+  it('shows the receiver as SAP spelled it in that week', () => {
+    expect(rowLabelParts(pump, undefined, '?', '2025-03-24').base).toBe('AG100123')
+    expect(rowLabelParts(pump, undefined, '?', '2025-04-07').base).toBe('MAG100123')
+    expect(rowLabelParts(pump, undefined, '?').base).toBe('MAG100123')
+  })
+})

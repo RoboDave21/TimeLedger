@@ -72,6 +72,17 @@ describe('data check', () => {
     expect(problemWith((raw) => (raw.projects.projects[0].color = '#0891B2'))).toBeNull()
   })
 
+  it('takes spellings of a receiver only as { code, from: "YYYY-MM" }', () => {
+    const spell = (spellings: unknown) =>
+      problemWith((raw) => (raw.projects.projects[0].spellings = spellings))
+    expect(spell([{ code: 'AG100123' }, { code: 'MAG100123', from: '2025-04' }])).toBeNull()
+    expect(spell([{ code: 'AG100123', from: 'April 2025' }])).toBe(
+      'projects › projects › 1 › spellings › 1 › from'
+    )
+    expect(spell([{ from: '2025-04' }])).toBe('projects › projects › 1 › spellings › 1 › code')
+    expect(spell('AG100123')).toBe('projects › projects › 1 › spellings')
+  })
+
   it('refuses wrong types in documents (review findings: lists that are no lists, a NaN balance)', () => {
     expect(problemWith((raw) => (raw.projects.projects = 'not-an-array'))).toBe(
       'projects › projects'

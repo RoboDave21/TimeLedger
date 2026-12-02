@@ -53,6 +53,8 @@ describe('date formatting by language', () => {
     expect(de.monthShort(1)).toBe('Jän')
     expect(en.monthName(1)).toBe('January')
     expect(de.monthYear(2026, 10)).toBe('Oktober 2026')
+    expect(de.monthShortYear(2024, 1)).toBe('Jän 2024')
+    expect(en.monthNumeric(2025, 3)).toBe('03/2025')
     expect(de.dateLong('2027-01-04')).toBe('Montag, 4. Jänner 2027')
     expect(en.dateShort('2026-11-09')).toBe('Mon 9 Nov')
   })

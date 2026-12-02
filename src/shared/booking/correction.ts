@@ -3,9 +3,9 @@ import type { AppData, BookedItem, BookingLine, BookingRecord, Hc, IsoDate } fro
 import { newId } from '../util/id'
 import { bookedHc, bookedIndex, type BookedIndex } from './booked'
 import { collectBookingItems } from './items'
-import { bookingLine } from './line'
 import { correctedRecordIds } from './links'
 import { periodLabel, type BookingPeriod } from './period'
+import { targetLines } from './spellingLines'
 
 /**
  * Hours that were booked in SAP and later reduced or removed in TimeLedger,
@@ -74,20 +74,22 @@ export function createCorrectionRecord(
     hc: -d.diffHc,
     ...(d.scope ? { scope: d.scope } : {})
   }))
-  const perTarget = new Map<string, Hc>()
+  const perTarget = new Map<string, { date: IsoDate; hc: Hc }[]>()
   for (const d of differences) {
     const key = targetKey(d)
-    perTarget.set(key, (perTarget.get(key) ?? 0) - d.diffHc)
+    perTarget.set(key, [...(perTarget.get(key) ?? []), { date: d.date, hc: -d.diffHc }])
   }
   const projects = new Map(data.projects.projects.map((p) => [p.id, p]))
   const categories = new Map(data.projects.categories.map((c) => [c.id, c]))
   const lines: BookingLine[] = []
-  for (const [key, hc] of perTarget) {
+  for (const [key, entries] of perTarget) {
     const target = resolveTarget(projects, key)
     if (!target) continue
     const { project, subPosition } = target
     const category = categories.get(project.categoryId)
-    lines.push(bookingLine(data.settings, label, project, category, hc, subPosition))
+    lines.push(
+      ...targetLines(data.settings, label, project, category, subPosition, period.range, entries)
+    )
   }
   return {
     id: newId('bkg'),

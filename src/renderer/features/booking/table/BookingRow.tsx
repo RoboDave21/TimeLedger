@@ -1,19 +1,20 @@
 /**
  * One line of the booking table (one project, or one sub-position: "Project ·
- * Sub-position" with the full receiver) and, when expanded, the days and
- * whole-week entries its hours come from. A click on a day opens the
- * Timesheet at that date.
+ * Sub-position" with the full receiver, as SAP spelled it in the period -
+ * another spelling than today's has a tooltip, ReceiverCell.tsx) and, when
+ * expanded, the days and whole-week entries its hours come from. A click on
+ * a day opens the Timesheet at that date.
  */
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { bookingCell } from '@shared/booking'
+import { bookingCell, lineKeyOf } from '@shared/booking'
 import { weekSegmentOf } from '@shared/calendar'
-import { targetKey } from '@shared/projects'
 import type { BookedItem, BookingColumn, BookingLine } from '@shared/types'
 import { goTo } from '@renderer/app/navStore'
 import { useSettings } from '@renderer/data'
 import { useFormat, useT } from '@renderer/i18n'
 import { Badge, cx, IconButton, Td, Tooltip, Tr } from '@renderer/ui'
 import { sapHours, sourcesOf } from '../logic/lines'
+import { ReceiverCell, SpellingPart } from './ReceiverCell'
 import { toggleLine } from '../state/bookingUi'
 import styles from './BookingTable.module.css'
 
@@ -27,7 +28,7 @@ export interface BookingRowProps {
 export function BookingRow({ line, items, columns, expanded }: BookingRowProps) {
   const t = useT()
   const booking = useSettings().booking
-  const key = targetKey(line)
+  const key = lineKeyOf(line)
   const toggle = (): void => toggleLine(key)
   return (
     <>
@@ -56,10 +57,15 @@ export function BookingRow({ line, items, columns, expanded }: BookingRowProps) 
             >
               {column === 'receiver' && value === '' ? (
                 <Badge tone="warning">{t('booking.table.missing')}</Badge>
-              ) : column === 'name' && line.subPositionName ? (
+              ) : column === 'receiver' ? (
+                <ReceiverCell line={line} value={value} />
+              ) : column === 'name' ? (
                 <>
                   {line.name}
-                  <span className={styles.subName}> · {line.subPositionName}</span>
+                  {line.subPositionName && (
+                    <span className={styles.subName}> · {line.subPositionName}</span>
+                  )}
+                  <SpellingPart line={line} />
                 </>
               ) : (
                 value
@@ -69,7 +75,7 @@ export function BookingRow({ line, items, columns, expanded }: BookingRowProps) 
         })}
       </Tr>
       {expanded &&
-        sourcesOf(items, key).map((item) => (
+        sourcesOf(items, line).map((item) => (
           <SourceRow key={`${item.date}|${item.scope ?? 'day'}`} item={item} columns={columns} />
         ))}
     </>

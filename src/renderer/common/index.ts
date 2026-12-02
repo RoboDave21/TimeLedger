@@ -32,6 +32,17 @@ export type { UncreditedDialogProps } from './UncreditedTime/UncreditedDialog'
 export { useVacationYearLabel } from './vacationYearLabel'
 export { UpdateDot } from './Updates/UpdateDot'
 export { useUpdateRestart } from './Updates/useUpdateRestart'
+export { SpellingLine } from './Spellings/SpellingLine'
+export type { SpellingLineProps } from './Spellings/SpellingLine'
+export { SpellingsEditor } from './Spellings/SpellingsEditor'
+export type { SpellingsEditorProps } from './Spellings/SpellingsEditor'
+export {
+  monthText,
+  untilMonth,
+  spellingRangeText,
+  spellingTipLines,
+  earlierLine
+} from './Spellings/spellingText'
 export { ManualMark } from './ManualCredit/ManualMark'
 export type { ManualMarkProps } from './ManualCredit/ManualMark'
 export { ManualCreditLink } from './ManualCredit/ManualCreditLink'

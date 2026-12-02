@@ -64,6 +64,7 @@ export const undo = {
   importWorkbook: 'Import Excel workbook',
   importProjectList: 'Import project list',
   importSapBookings: 'Import SAP bookings',
+  learnSapSpellings: 'Learn spellings from SAP files',
   importSapStatements: 'Take over SAP time statements',
   sapTakeTimes: 'Take times from SAP',
   sapTakeAllTimes: 'Take all times from SAP',

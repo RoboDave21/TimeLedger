@@ -1,4 +1,4 @@
-import type { Hc, IsoDate } from './units'
+import type { DateRange, Hc, IsoDate } from './units'
 
 /** A public or company holiday. Target hours are 0 on these days. */
 /** Stable ids of the built-in Austrian holidays (the UI translates them). */
@@ -85,6 +85,12 @@ export interface BookingLine {
   unit: string
   personnelNo: string
   text: string
+  /**
+   * Set when the project's receiver had two spellings in the period (AG /
+   * MAG, see `Project.spellings`): this line holds only these days, another
+   * line of the same target the rest.
+   */
+  spellingRange?: DateRange
 }
 
 /**

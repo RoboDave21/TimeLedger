@@ -34,6 +34,21 @@ export interface SubPosition {
   ending: string
 }
 
+/**
+ * One spelling of a project's SAP receiver and the first month it applies.
+ * At a changeover old projects got an "M" in front (AG100123 -> MAG100123):
+ * the project stays one and remembers which spelling SAP had when, so a
+ * booking of an old month uses the spelling of then. See
+ * docs/features/projects.md ("Spellings in SAP"); logic in @shared/projects
+ * (spellings.ts).
+ */
+export interface ReceiverSpelling {
+  /** As SAP wrote it (a project with sub-positions: its number, "AF200456"). */
+  code: string
+  /** First month it applies, "YYYY-MM"; omitted on the first one = from the beginning. */
+  from?: string
+}
+
 export interface Project {
   id: string
   name: string
@@ -54,6 +69,12 @@ export interface Project {
    * project is booked on its own receiver, as before sub-positions existed.
    */
   subPositions?: SubPosition[]
+  /**
+   * The spellings SAP had for the receiver, oldest first (at least two). The
+   * last one is always `code` (kept in step by `spellingsOf`). Omitted = one
+   * spelling, as for most projects.
+   */
+  spellings?: ReceiverSpelling[]
   /** ISO timestamp. */
   createdAt: string
 }

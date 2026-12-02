@@ -54,10 +54,14 @@ export function findSubPosition(
   return project?.subPositions?.find((s) => s.id === id)
 }
 
-/** The SAP receiver of a target: the project's receiver + the sub-position's ending. */
-export function fullReceiver(project: Project, sub?: SubPosition): string {
-  const code = project.code.trim()
-  return sub ? `${code}${sub.ending}` : code
+/**
+ * The SAP receiver of a target: the project's receiver + the sub-position's
+ * ending. `code`: another spelling of the project's receiver (the one SAP
+ * had in a booked month, see spellings.ts).
+ */
+export function fullReceiver(project: Project, sub?: SubPosition, code = project.code): string {
+  const base = code.trim()
+  return sub ? `${base}${sub.ending}` : base
 }
 
 /** A target resolved against the project list. */

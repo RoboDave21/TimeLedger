@@ -82,11 +82,12 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const t = useT()
   const lang = useLanguage()
   const bookings = useAppStore((s) => s.data.bookings)
-  const parts = rowLabelParts(project, sub, t('common.unknownProject'))
+  // The receiver as SAP spelled it in this week (AG / MAG).
+  const parts = rowLabelParts(project, sub, t('common.unknownProject'), start)
   // Accessible name and tooltip: "Project · Sub-position" (a number-only one by its number).
   const name = sub ? `${parts.name} · ${parts.subName ?? sub.name}` : parts.name
   const tipName = parts.subName ? `${parts.name} · ${parts.subName}` : parts.name
-  const receiver = project && !parts.nameIsCode ? fullReceiver(project, sub) : ''
+  const receiver = project && !parts.nameIsCode ? fullReceiver(project, sub, parts.base) : ''
   const values = p.visibleEntries.map((e) => projectHcOn(e, id))
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)

@@ -64,8 +64,9 @@ week" / "Ganze Woche"), spread over the weeks by the worked hours. Approved sket
      importieren, sonst wird nach dem Soll verteilt."
    - **How the hours go into the weeks** (table): one row per project · sub-position
      with its receiver and what happens to it (*new*, *new sub-position*, *archived,
-     becomes active*, "yours was MAF100900 - takes the SAP spelling", "SAP writes ... -
-     stays, it has later hours"); one column per week part ("Week 40", "1 - 4 Oct");
+     becomes active*, the spelling notes "neue Schreibweise ab April 2025 - AF100900
+     bleibt für März 2025 und früher" / "frühere Schreibweise AF100900 bis März 2025 wird
+     gemerkt", see "Spellings in SAP"); one column per week part ("Week 40", "1 - 4 Oct");
      the SAP total set apart. With *Keep* the hours already entered follow as quiet
      rows ("already entered, stays"). Sums: **On projects**, **Worked** (Ist),
      **Rest, stays on cost center**. A week part with more on projects than worked
@@ -189,14 +190,63 @@ choice of the others). Fictitious samples:
   a leading "M". When **several projects share a receiver** (meetings and training
   on one cost center), the project whose name the booking text contains wins (the
   SAP Booking screen appends the name for such categories); else the first active one.
-- **Spelling:** the newest file wins. A project stored as `MAG...` gets `AG...` when
-  SAP writes it so (and vice versa) - unless the project has hours after that file's
-  period (then those were booked with its current spelling and it stays; the row
-  says so).
+- **Spelling:** one project, several spellings over time - see "Spellings in SAP"
+  below.
 - An **archived** project that gets hours becomes active.
 - **New projects** are active, in the category of the user's other offer / execution
   projects (like the project list import), a cost center for a number only, else
   "Other". Execution ones get only the sub-positions booked (see above).
+
+## Spellings in SAP
+
+SAP changed how it writes receivers (AG100123 until 03/2025, MAG100123 since
+04/2025; AF/MAF alike). It is one project; the project remembers which spelling SAP
+had from when (`Project.spellings`, docs/features/projects.md "Spellings in SAP").
+
+- **Facts:** every receiver in a file is a fact "in month M SAP wrote X" for its
+  project. The month of a file is its period's month; a calendar week counts in the
+  month of its **Thursday** (`periodMonth`). Only files that are counted (not skipped,
+  not empty) give facts; the files are read in any order.
+- **Learning** (`learnSpellings` in `src/shared/projects/spellingFacts.ts`): the
+  facts are grouped into runs of one spelling, oldest first; each run applies from
+  its first month, the first one from the beginning. Months the files do not cover
+  keep what the project had (a change set by hand outside the files stays; one inside
+  moves to where SAP shows it).
+  - **The newest still becomes the receiver, as before**: when the files are the
+    newest the project has (no hours after the last file's period), the newest
+    spelling becomes the project's `code`.
+  - When the project **has hours after the files**, those were booked with its
+    current receiver: it stays and applies again from the month after the files.
+  - A project without a history and a single spelling in the files: the old receiver
+    is kept before it only when the files' spelling is the "M" one (the changeover
+    added the "M"); else the files' spelling applies from the beginning
+    (`isMSpellingOf` as the tie-break).
+  - In one month the later fact wins. Month granularity: a change in the middle of a
+    month cannot be expressed.
+- **The rows** say what taking over changes (`spellingNote`): "neue Schreibweise ab
+  Monat - Y bleibt für Vormonat und früher" (the receiver changes; without a month
+  "bei dir Y - wird wie in SAP geschrieben"), "frühere Schreibweise Y bis
+  Monat wird gemerkt" (an older spelling is added).
+- **Booking records** of a period use the spelling of that period's month
+  (`targetLines`, see booking-logic.md).
+- **New projects** from files with both spellings get both (`newProjectSpellings`),
+  their receiver the newest.
+- The **project list import** leaves the spellings alone.
+
+### Only learn the spellings
+
+For files imported before this feature (the old import kept only the newest
+spelling): drop the same files again. When the plan would change a project's
+spellings and every file has a period (`plan.learnable`), a banner above the footer
+offers **Nur die Schreibweisen lernen** / **Only learn the spellings**
+(`SapLearnSpellings.tsx`). When every period is already known (imported before /
+skipped with Keep) it is the main action: "Diese 23 Dateien sind schon übernommen
+(KW 27 2024 – Dezember 2024). An den Stunden ändert sich nichts." with a primary button; otherwise a hint and a secondary
+button next to the normal take-over. It changes **only** the projects' spellings
+(and with them maybe the receiver) - no hour, booking record, project or
+sub-position else (`withLearnedSpellings` = `withSpellings` in `spellings.ts`; data
+action `learnSapSpellings`, its own undo step, toast "Schreibweisen für 1 Projekt
+gelernt. Die Stunden sind gleich geblieben." with Undo).
 
 ## Spreading the hours
 
@@ -286,7 +336,9 @@ list, and in a block's "Gut zu wissen":
   `edges.ts` (a week at a month's edge - of the import or booked before - keeps its
   days: `monthEdges`; + `edges.test.ts`),
   `receivers.ts`
-  (`receiverKey`, `lineKey`, lookups), `match.ts` (`matchReceivers`), `spread.ts`
+  (`receiverKey`, `lineKey`, lookups, `split`, `resolver`), `match.ts`
+  (`matchReceivers`), `spellings.ts` (`periodMonth`, the spelling facts per project,
+  `spellingChanges`, `spellingNote`, `withSpellings`; + `spellings.test.ts`), `spread.ts`
   (`spreadHc`, `segmentWeights`), `plan.ts` (`planSapBookings`: the whole import),
   `planPeriod.ts` (one period: `planPeriod`, `netByReceiver`), `existingHours.ts`
   (`existingRows`), `reimport.ts` (`earlierImports`: imported before, per document),
@@ -301,7 +353,10 @@ list, and in a block's "Gut zu wissen":
   main; a drop takes up to 400 (`MAX_TEXT_FILES`).
 - Data action: `importSapBookings` (`src/renderer/data/actions/sapBookingsActions.ts`,
   undo label `importSapBookings`) - planned on the current data inside the commit.
-- UI: `src/renderer/features/importer/sapBookings/`, state `state/sapBookingsUi.ts`,
+- Data action `learnSapSpellings` (same file, undo label `learnSapSpellings`): only
+  the spellings.
+- UI: `src/renderer/features/importer/sapBookings/` (the banner
+  `SapLearnSpellings.tsx`), state `state/sapBookingsUi.ts`,
   commands `useSapBookingsCommands.ts`, small decisions `logic/sapBookingsModel.ts`
   (+ `sapBookingsLogic.test.ts`), many files `logic/sapBookingsMany.ts` (+
   `sapBookingsMany.test.ts`). Texts: `i18n/*/sapBookings.ts`,

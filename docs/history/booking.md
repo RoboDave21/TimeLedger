@@ -222,3 +222,15 @@ Empfänger-PSP-Element, Menge gesamt, ME, Personalnummer, Text.
   "SendStelle", "SLstArt", "Menge", "PersNr"). English UI labels stay English.
 - With the name always first, the table's "compact" layout (no Name, no Text) and the
   total cell for "Quantity as the first column" could no longer occur and were removed.
+
+## 2026-12-02 - The receiver of then; a period across a change of spelling (Y5)
+
+With spellings of a receiver over time (projects.md "Spellings in SAP"), a booking
+line uses the spelling of its hours' month. A month or week period has one spelling;
+a free range across the change is split into **one line per spelling** (each with
+`spellingRange` and only its own items) instead of one line with a spelling that is
+wrong for part of it - SAP needs the right receiver per booking line. The table's
+line key gets "@" + the part's start so both lines can be expanded and copied on
+their own. A receiver other than today's is marked (dotted underline + tooltip) so
+the owner is not surprised to see the old spelling. Assumption to confirm with SAP:
+an old month is booked with the old spelling.

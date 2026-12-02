@@ -55,7 +55,12 @@ export function MonthCardRow({
   const lang = useLanguage()
   const projectsById = useProjectsById()
   const target = resolveTarget(projectsById, row.key)
-  const parts = rowLabelParts(target?.project, target?.subPosition, t('common.unknownProject'))
+  const parts = rowLabelParts(
+    target?.project,
+    target?.subPosition,
+    t('common.unknownProject'),
+    model.from
+  )
   const name = parts.subName ? `${parts.name} · ${parts.subName}` : parts.name
   const weeks = useMemo(() => card.spreadWeeksFor(row), [card, row])
   const planFor = (hc: Hc) => planMonthSpread(weeks, row.totalHc, hc)

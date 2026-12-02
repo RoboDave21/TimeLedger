@@ -1,12 +1,13 @@
-import type { AppData, IsoDate, Project } from '../../types'
+import { kindForReceiver } from '../../projects/subPositionKinds'
+import type { AppData, IsoDate, Project, SubPositionSettings } from '../../types'
 import { matchKey } from '../projectList/plan'
 import type { SapReceiverSeen } from './match'
 
 /**
  * Keys and lookups behind the matching of SAP receivers (match.ts): the
  * receiver key (with / without "M"), the line key that tells projects on one
- * cost center apart, the newest spelling per receiver, projects by key and
- * the last date each project has hours on.
+ * cost center apart, the newest spelling per receiver, projects by key, the
+ * last date each project has hours on, and which project a receiver belongs to.
  */
 
 /** The key a receiver is matched by: upper case, no spaces, a leading "M" before AG / AF dropped. */
@@ -74,4 +75,45 @@ export function lastHoursByProject(data: AppData): Map<string, IsoDate> {
   for (const [date, list] of Object.entries(data.weekAllocations))
     for (const a of list) if (a.hc > 0) note(a.projectId, date)
   return out
+}
+
+export interface Split {
+  /** The project number ("AF100100") or the whole code. */
+  number: string
+  /** ".3.00.07" for a sub-position, else ''. */
+  ending: string
+}
+
+export function split(code: string, settings: SubPositionSettings): Split {
+  const dot = code.indexOf('.')
+  if (dot < 0 || !kindForReceiver(code, settings)) return { number: code, ending: '' }
+  return { number: code.slice(0, dot), ending: code.slice(dot) }
+}
+
+export interface Resolved {
+  project: Project | undefined
+  parts: Split
+  /** The sub-position's ending ('' when booked on the project itself). */
+  ending: string
+}
+
+/** Which project a receiver (by its line key) belongs to. */
+export function resolver(data: AppData): (key: string, code: string) => Resolved {
+  const settings = data.settings.subPositions
+  const byKey = projectsByKey(data.projects.projects)
+  return (key, code) => {
+    const mark = key.indexOf(PROJECT_MARK)
+    const parts = mark < 0 ? split(code, settings) : { number: code, ending: '' }
+    let project =
+      mark < 0
+        ? byKey.get(receiverKey(parts.number))
+        : data.projects.projects.find((p) => p.id === key.slice(mark + 1))
+    let ending = parts.ending
+    if (!project && ending !== '') {
+      // An old project that still holds the full receiver: booked on itself.
+      project = byKey.get(key)
+      if (project) ending = ''
+    }
+    return { project, parts, ending }
+  }
 }

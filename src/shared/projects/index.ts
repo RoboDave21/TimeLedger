@@ -43,3 +43,28 @@ export { swapInList, planRowSwap, joinNotes } from './rowSwap'
 export { bareHoursOf, withBareHoursMoved } from './bareHours'
 export type { BareHours } from './bareHours'
 export type { RowSwapPlan } from './rowSwap'
+export {
+  isMonthKey,
+  monthKeyOf,
+  shiftMonthKey,
+  firstDayOf,
+  sameSpelling,
+  isMSpellingOf,
+  tidySpellings,
+  spellingsOf,
+  storedSpellings,
+  withStoredSpellings,
+  spellingIn,
+  codeInMonth,
+  receiverOn,
+  spellingParts,
+  withSpellingMonth,
+  withEarlierSpelling,
+  withoutSpelling,
+  suggestedEarlierSpelling
+} from './spellings'
+export type { SpellingPart } from './spellings'
+export { learnSpellings, sameSpellings } from './spellingFacts'
+export type { SpellingFact } from './spellingFacts'
+export { projectMonthHours, spellingUsage } from './spellingUsage'
+export type { SpellingUsage } from './spellingUsage'

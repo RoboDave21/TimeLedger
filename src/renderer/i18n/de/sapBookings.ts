@@ -89,9 +89,7 @@ export const sapBookings: Messages['sapBookings'] = {
   badges: {
     new: 'neu',
     newSub: 'neue Unterposition',
-    activates: 'archiviert, wird aktiv',
-    spelling: 'bei dir {code} - wird wie in SAP geschrieben',
-    spellingKept: 'SAP schreibt {code} - bleibt, es hat spätere Stunden'
+    activates: 'archiviert, wird aktiv'
   },
   existingRow: 'schon eingetragen, bleibt',
   sums: {

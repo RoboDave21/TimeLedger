@@ -1,13 +1,20 @@
-import { kindForReceiver } from '../../projects/subPositionKinds'
 import { listNameForEnding } from '../../projects/subPositionLists'
-import type { AppData, IsoDate, SubPositionSettings } from '../../types'
+import type { AppData, IsoDate } from '../../types'
 import {
   lastHoursByProject,
   newestSpelling,
-  projectsByKey,
-  PROJECT_MARK,
-  receiverKey
+  receiverKey,
+  resolver,
+  split,
+  type Split
 } from './receivers'
+import {
+  addFact,
+  newProjectSpellings,
+  spellingChanges,
+  spellingNote,
+  type ProjectFacts
+} from './spellings'
 import type { SapProjectChanges, SapTarget, SapUnknownChoice, SapUnknownProject } from './types'
 
 /**
@@ -19,9 +26,10 @@ import type { SapProjectChanges, SapTarget, SapUnknownChoice, SapUnknownProject 
  *   new project gets only the sub-positions booked);
  * - any other receiver (offer, cost center) by the whole code, with or
  *   without a leading "M";
- * - the spelling of the newest file wins: a project stored as "MAG..." gets
- *   "AG..." when SAP writes it so now (and vice versa) - unless it has hours
- *   after that file's period, which were booked with its current spelling;
+ * - the spellings SAP wrote are learned per project with each file's month
+ *   (spellings.ts): the newest file's spelling becomes the receiver as before
+ *   (not when the project has hours after it), the old one is kept with its
+ *   months;
  * - an archived project becomes active;
  * - unknown receivers become new projects - with only their number unless the
  *   user types a name - or are skipped (the user's choice).
@@ -33,6 +41,8 @@ export interface SapReceiverSeen {
   code: string
   /** Last day of the file's period ('' = not chosen yet: counts as oldest). */
   periodEnd: IsoDate | ''
+  /** The month the file's spelling counts for ("YYYY-MM", '' = no period yet). */
+  month: string
 }
 
 export interface SapMatching {
@@ -42,28 +52,15 @@ export interface SapMatching {
   changes: SapProjectChanges
 }
 
-interface Split {
-  /** The project number ("AF100100") or the whole code. */
-  number: string
-  /** ".3.00.07" for a sub-position, else ''. */
-  ending: string
-}
-
-function split(code: string, settings: SubPositionSettings): Split {
-  const dot = code.indexOf('.')
-  if (dot < 0 || !kindForReceiver(code, settings)) return { number: code, ending: '' }
-  return { number: code.slice(0, dot), ending: code.slice(dot) }
-}
-
 export function matchReceivers(
   data: AppData,
   seen: readonly SapReceiverSeen[],
-  choices: Readonly<Record<string, SapUnknownChoice>>
+  choices: Readonly<Record<string, SapUnknownChoice>>,
+  /** The receivers whose spellings are learned (default `seen`; also files imported before). */
+  learnFrom: readonly SapReceiverSeen[] = seen
 ): SapMatching {
   const settings = data.settings.subPositions
-  const byKey = projectsByKey(data.projects.projects)
-  const newest = newestSpelling(seen)
-  const lastHours = lastHoursByProject(data)
+  const resolve = resolver(data)
   /** Name of a new sub-position: the list entry with that ending (see listNameForEnding). */
   const defaultName = (ending: string, receiver: string) =>
     listNameForEnding(settings, receiver, ending)
@@ -73,25 +70,12 @@ export function matchReceivers(
   const changes: SapProjectChanges = {
     newProjects: [],
     newSubPositions: [],
-    codeChanges: [],
+    spellings: [],
     activations: []
   }
-  /** Per project: the receiver spelling and period end that decide its code. */
-  const spellingOf = new Map<string, { number: string; periodEnd: string }>()
 
-  for (const [key, { code, periodEnd }] of newest) {
-    const mark = key.indexOf(PROJECT_MARK)
-    const parts = mark < 0 ? split(code, settings) : { number: code, ending: '' }
-    let project =
-      mark < 0
-        ? byKey.get(receiverKey(parts.number))
-        : data.projects.projects.find((p) => p.id === key.slice(mark + 1))
-    let ending = parts.ending
-    if (!project && ending !== '') {
-      // An old project that still holds the full receiver: booked on itself.
-      project = byKey.get(key)
-      if (project) ending = ''
-    }
+  for (const [key, { code }] of newestSpelling(seen)) {
+    const { project, parts, ending } = resolve(key, code)
     if (!project) {
       addUnknown(unknown, key, code, parts, choices, defaultName)
       continue
@@ -119,29 +103,33 @@ export function matchReceivers(
         })
     }
     targets.set(key, target)
-    const number = ending ? parts.number : code
-    const before = spellingOf.get(project.id)
-    if (!before || periodEnd >= before.periodEnd) spellingOf.set(project.id, { number, periodEnd })
   }
 
-  // The newest spelling per project, unless the project has hours after it.
-  for (const [projectId, { number, periodEnd }] of spellingOf) {
-    const project = data.projects.projects.find((p) => p.id === projectId)!
-    if (project.code.trim().toUpperCase() === number) continue
-    // Without a period yet the file counts as oldest: then any later hours keep the code.
-    const later = (lastHours.get(projectId) ?? '') > periodEnd
-    for (const t of targets.values()) {
-      if (t.projectId !== projectId) continue
-      if (later) t.codeKept = { sap: number }
-      else t.codeChange = { from: project.code, to: number }
-    }
-    if (!later) changes.codeChanges.push({ projectId, from: project.code, to: number })
+  // The spellings SAP wrote, per project (new ones by their project key), with each file's month.
+  const facts = new Map<string, ProjectFacts>()
+  for (const { key, code, periodEnd, month } of learnFrom) {
+    if (month === '') continue
+    const { project, parts, ending } = resolve(key, code)
+    const number = ending || (!project && parts.ending) ? parts.number : code
+    const id = project ? project.id : `new:${parts.ending ? receiverKey(parts.number) : key}`
+    addFact(facts, id, { month, code: number }, periodEnd)
+  }
+  changes.spellings = spellingChanges(data.projects.projects, facts, lastHoursByProject(data))
+  for (const change of changes.spellings) {
+    const note = spellingNote(change)
+    if (!note) continue
+    for (const t of targets.values()) if (t.projectId === change.projectId) t.spelling = note
   }
   for (const t of targets.values())
     if (t.activates && t.projectId && !changes.activations.includes(t.projectId))
       changes.activations.push(t.projectId)
 
   for (const u of unknown.values()) {
+    const spellings = newProjectSpellings(facts.get(`new:${u.key}`))
+    if (spellings) {
+      u.spellings = spellings
+      u.code = spellings[spellings.length - 1].code
+    }
     if (!u.choice.create) continue
     changes.newProjects.push(u)
     for (const receiver of u.receivers) {

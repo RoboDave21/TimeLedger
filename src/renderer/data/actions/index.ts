@@ -89,7 +89,7 @@ export {
   defaultLegacyImportOptions
 } from './legacyImportActions'
 export { importProjectLists } from './projectListActions'
-export { importSapBookings } from './sapBookingsActions'
+export { importSapBookings, learnSapSpellings } from './sapBookingsActions'
 export { importSapStatements, type SapStatementsImported } from './sapImportActions'
 export { initStore, replaceAllData, reloadFromDisk, refreshToday } from './dataActions'
 export {

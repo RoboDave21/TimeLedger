@@ -28,12 +28,15 @@ export function visibleColumns(booking: BookingSettings): BookingColumn[] {
 }
 
 /**
- * The items behind one line (its target key: project, or project +
- * sub-position), by date; week-level items after the day item of the same date.
+ * The items behind one line (its target: project, or project + sub-position;
+ * only its days when the period has two spellings of the receiver), by date;
+ * week-level items after the day item of the same date.
  */
-export function sourcesOf(items: readonly BookedItem[], key: string): BookedItem[] {
+export function sourcesOf(items: readonly BookedItem[], line: BookingLine): BookedItem[] {
+  const key = targetKey(line)
+  const range = line.spellingRange
   return items
-    .filter((i) => targetKey(i) === key)
+    .filter((i) => targetKey(i) === key && (!range || (i.date >= range.from && i.date <= range.to)))
     .sort((a, b) =>
       a.date < b.date ? -1 : a.date > b.date ? 1 : (a.scope ? 1 : 0) - (b.scope ? 1 : 0)
     )

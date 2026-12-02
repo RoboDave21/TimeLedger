@@ -1,4 +1,4 @@
-import { lacksNameAndCode, withDefaultSubPositions } from '@shared/projects'
+import { lacksNameAndCode, withDefaultSubPositions, withStoredSpellings } from '@shared/projects'
 import type { AppData, Project, ProjectStatus, SubPosition } from '@shared/types'
 import { newId } from '@shared/util'
 import { UserError } from '../errors'
@@ -85,7 +85,9 @@ export function addProject(input: NewProjectInput): string {
 /**
  * Changes fields of a project. Returns false when the project is unknown or
  * nothing changed. `subPositions` replaces the list; a sub-position that hours
- * or bookings refer to cannot be removed (UserError).
+ * or bookings refer to cannot be removed (UserError). `spellings` (the
+ * spellings of the receiver in SAP) replaces the list too; it is stored
+ * cleaned, its last one always the code (`withStoredSpellings`).
  */
 export function updateProject(id: string, patch: ProjectPatch): boolean {
   if (patch.name !== undefined) patch = { ...patch, name: patch.name.trim() }
@@ -100,7 +102,8 @@ export function updateProject(id: string, patch: ProjectPatch): boolean {
     const index = list.findIndex((p) => p.id === id)
     if (index < 0) return data
     const { color, ...rest } = patch
-    const updated: Project = { ...list[index], ...rest }
+    // Spellings of the receiver: stored cleanly, the last one always the code.
+    const updated: Project = withStoredSpellings({ ...list[index], ...rest })
     assertNameOrCode(updated)
     if ('color' in patch) {
       const own = ownColor(color)

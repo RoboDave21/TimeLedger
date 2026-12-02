@@ -179,3 +179,30 @@ untouched); when some hours are marked as booked the question says that SAP Book
 will show them as changed after booking. Saving and moving are one undo step.
 Only for the *first* sub-positions: a project that already has some and still has
 bare hours shows them as "Without sub-position", as before.
+
+## 2026-12-02 - Spellings of a receiver in SAP (round Y, Y5)
+
+SAP changed AG/AF receivers to MAG/MAF (AG100123 until 03/2025, MAG100123 since
+04/2025). Before, a project had one receiver and the SAP bookings import replaced it
+with the newest spelling, so a booking of an old month copied a spelling SAP did not
+have then. The owner chose variant A of `docs/design/round-y/spelling-history.html`
+with every recommendation: **one project** that remembers which spelling applied
+from which month (1a), the spelling **valid then** for old months (2a - assumed: SAP
+expects the old spelling for an old month; not confirmed whether SAP would also
+accept the new one), a quiet second line under the receiver (3a), re-dropping files
+with "Only learn the spellings" (4a), the timesheet row shows the week's spelling (5a).
+
+- Stored as an optional `Project.spellings: { code, from? }[]` beside `code` rather
+  than replacing `code`: every existing reader of `code` (matching, search, duplicate
+  hints, exports) keeps working with today's receiver, and only the places that need
+  the spelling of a month ask for it (`codeInMonth`). The last entry is always `code`;
+  a project with one spelling stores nothing, so old data and the project list import
+  are unchanged. No format version bump.
+- **Month granularity**: SAP periods are months or weeks; a week counts in the month
+  of its Thursday (ISO rule). A change in the middle of a month cannot be expressed -
+  not needed for the AG/MAG changeover.
+- The dialog edits the list only when touched, and removing a spelling gives its
+  months to the one before; the last spelling (the receiver) cannot be removed there -
+  it changes with the receiver field.
+- Demo: "Hall 7 Extension" (AF100800 -> MAF100800 last month) shows the feature in
+  the browser preview.

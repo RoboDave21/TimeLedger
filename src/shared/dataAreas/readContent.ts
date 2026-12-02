@@ -61,6 +61,12 @@ function project(v: Obj): Project {
       name: s.name as string,
       ending: s.ending as string
     }))
+  const spellings = (v.spellings as Obj[] | undefined) ?? []
+  if (spellings.length > 0)
+    p.spellings = spellings.map((s) => ({
+      code: s.code as string,
+      ...(isStr(s.from) ? { from: s.from } : {})
+    }))
   return p
 }
 

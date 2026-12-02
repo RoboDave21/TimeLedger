@@ -27,7 +27,7 @@ function setDay(data: AppData, date: IsoDate, projectId: string, hc: Hc): void {
 }
 
 describe('planSapBookings: matching', () => {
-  it('matches with and without "M"; the newest SAP spelling wins both ways', () => {
+  it('matches with and without "M"; the newest SAP spelling wins both ways, the old one is kept', () => {
     const p = plan(sapData(), [
       fileInput([
         { code: 'AG100100.010', hours: '10' },
@@ -38,29 +38,40 @@ describe('planSapBookings: matching', () => {
     const f = p.files[0]
     expect(rowOf(f, 'AG100100.010')?.target).toMatchObject({
       projectId: 'prj-pump',
-      codeChange: { from: 'MAG100100.010', to: 'AG100100.010' }
+      spelling: { kind: 'newCode', code: 'AG100100.010', earlier: 'MAG100100.010', from: '2026-10' }
     })
     expect(rowOf(f, 'MAG100200.020')?.target).toMatchObject({
       projectId: 'prj-filter',
       activates: true,
-      codeChange: { from: 'AG100200.020', to: 'MAG100200.020' }
+      spelling: { kind: 'newCode', code: 'MAG100200.020', earlier: 'AG100200.020', from: '2026-10' }
     })
     expect(rowOf(f, 'AF100400.3.00.07')?.target).toMatchObject({
       projectId: 'prj-hall',
       newSubPosition: true,
       subPositionName: 'Plant design',
-      codeChange: { from: 'MAF100400', to: 'AF100400' }
+      spelling: { kind: 'newCode', code: 'AF100400', earlier: 'MAF100400', from: '2026-10' }
     })
-    expect(p.changes.codeChanges).toHaveLength(3)
+    expect(p.changes.spellings.find((c) => c.projectId === 'prj-hall')?.after).toEqual([
+      { code: 'MAF100400' },
+      { code: 'AF100400', from: '2026-10' }
+    ])
+    expect(p.changes.spellings).toHaveLength(3)
     expect(p.changes.activations).toEqual(['prj-filter'])
   })
 
-  it('keeps the stored spelling when the project has hours after the file', () => {
+  it('keeps the stored spelling when the project has hours after the file, the old one is learned', () => {
     const data = sapData()
     setDay(data, '2026-11-05', 'prj-pump', 200)
-    const f = plan(data, [fileInput([{ code: 'AG100100.010', hours: '10' }])]).files[0]
-    expect(f.rows[0].target.codeKept).toEqual({ sap: 'AG100100.010' })
-    expect(f.rows[0].target.codeChange).toBeUndefined()
+    const p = plan(data, [fileInput([{ code: 'AG100100.010', hours: '10' }])])
+    expect(p.files[0].rows[0].target.spelling).toEqual({
+      kind: 'earlier',
+      code: 'AG100100.010',
+      until: '2026-10'
+    })
+    expect(p.changes.spellings[0].after).toEqual([
+      { code: 'AG100100.010' },
+      { code: 'MAG100100.010', from: '2026-11' }
+    ])
   })
 
   it('finds sub-positions by ending and plans a missing one', () => {

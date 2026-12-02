@@ -114,5 +114,11 @@ export interface SapBookingsPlan {
    * number is in two files with different lines, and something changes.
    */
   ready: boolean
+  /**
+   * "Only learn the spellings" can be done: every file with booking lines has
+   * a period and some project's spellings of its receiver change
+   * (`changes.spellings`). Hours stay as they are.
+   */
+  learnable: boolean
   importedHc: Hc
 }

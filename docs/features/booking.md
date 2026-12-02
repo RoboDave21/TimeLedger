@@ -85,6 +85,12 @@ the copied format) are in `docs/features/booking-logic.md`. Code:
   below its label, so all columns fit at 1024 px without scrolling sideways. A code
   longer than 20 characters may wrap too. The name always comes first, so the total's
   label stands left of the sum.
+  **Spelling of then** (projects.md "Spellings in SAP"): the receiver is the
+  project's spelling in the period's month. A receiver other than today's has a
+  dotted underline and the tooltip "Schreibweise bis September 2026 – heute
+  MAF100800.3.00.07" (`table/ReceiverCell.tsx`). A free period across a change gives
+  two rows for that target, the name followed by "· bis 30. Sep" / "· ab 1. Okt";
+  each row's sources show only its own days.
   **Change format** opens Settings > SAP booking format. Every column header has a
   quiet copy button for just that column (one value per line). A row (click, or its
   chevron button) expands to the days and whole-week entries its hours come from;
@@ -159,7 +165,7 @@ project itself keep their own line with the project number.
 | Top-bar period controls | `BookingTopBar.tsx` |
 | Header, figures, notes, text field, custom range | `parts/BookingHeader.tsx`, `parts/BookingFigures.tsx`, `parts/PeriodNotes.tsx`, `parts/BookingTextField.tsx`, `parts/CustomRangeFields.tsx`, `parts/parts.module.css` |
 | Attention banners | `attention/AttentionList.tsx`, `attention/OverAssignedBanner.tsx`, `attention/UnknownTargetsBanner.tsx`, `attention/DifferencesBanner.tsx`, `attention/Attention.module.css` |
-| Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/BookingTable.module.css` |
+| Table card, table, rows with sources | `table/BookingTableCard.tsx`, `table/BookingTable.tsx`, `table/BookingRow.tsx`, `table/ReceiverCell.tsx` (receiver of then, "· bis / ab" name part), `table/BookingTable.module.css` |
 | Period name in the UI language | `usePeriodTitle.ts`, `logic/periodTitle.ts` (+ test) |
 | History | `history/BookingHistory.tsx`, `history/HistoryItem.tsx`, `history/DocumentNoLine.tsx` (document number: copy, edit, add), `history/TakeBackAllChoice.tsx` ("take back all bookings of this period" in the question), `history/BookingHistory.module.css` |
 | Document number field of "Mark as booked" | `parts/DocumentNoField.tsx` |

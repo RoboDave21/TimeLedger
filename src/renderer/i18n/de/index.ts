@@ -27,6 +27,7 @@ import { ui } from './ui'
 import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
 import { manualCredit } from './manualCredit'
+import { spellings } from './spellings'
 import { updates } from './updates'
 import { saving } from './saving'
 import { dataAreas } from './dataAreas'
@@ -47,6 +48,7 @@ export const de: Messages = {
   day,
   uncredited,
   manualCredit,
+  spellings,
   sapDiff,
   projects,
   settings,

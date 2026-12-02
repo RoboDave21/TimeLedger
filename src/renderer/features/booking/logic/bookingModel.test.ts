@@ -104,11 +104,15 @@ describe('lines helpers', () => {
     expect(sapHours(-300, { ...booking, decimalSeparator: '.' })).toBe('-3')
   })
   it('lists the sources of a line by date, week-level after day hours', () => {
-    const items = model(sample()).table.items
-    expect(sourcesOf(items, 'a')).toEqual([
+    const { items, lines } = model(sample()).table
+    const line = lines.find((l) => l.projectId === 'a')!
+    expect(sourcesOf(items, line)).toEqual([
       { date: '2026-10-05', projectId: 'a', hc: 500 },
       { date: '2026-10-05', projectId: 'a', hc: 200, scope: 'week' },
       { date: '2026-10-13', projectId: 'a', hc: 500 }
     ])
+    // A line of one spelling (a period across AG / MAG) has only its days.
+    const part = { ...line, spellingRange: { from: '2026-10-06', to: '2026-10-31' } }
+    expect(sourcesOf(items, part).map((i) => i.date)).toEqual(['2026-10-13'])
   })
 })

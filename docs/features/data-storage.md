@@ -51,6 +51,17 @@ without Electron) plus thin Electron wiring in `src/main/` (`appPaths.ts`,
   both - `name: ""` is a project with only its number (created by the SAP bookings
   import, named later; `docs/features/projects.md` "Projects without a name"). No
   version bump: older data always has names.
+- `projects.json`: a project may carry optional `spellings` - the spellings of its
+  receiver over time, `[{ code, from? }]`, oldest first, `from` a month "YYYY-MM"
+  (`docs/features/projects.md` "Spellings in SAP"). Only stored with two or more;
+  the last is always the project's `code`. No version bump: older projects have none
+  and have one spelling. The data check refuses a spelling without a text `code` or
+  with a `from` that is not "YYYY-MM"; `readContent` (Settings > Data areas) copies
+  it; main stores projects as they come (nothing to strip).
+- `bookings.json`: a booking line may carry optional `spellingRange` (`{ from, to }`)
+  when its period spans a change of spelling and the target was split into one line
+  per spelling (`docs/features/booking-logic.md` "Spelling of then"). Older lines have
+  none. No version bump.
 - `days-*.json`: a day may carry an optional `manualCredit` (time credited by hand,
   `docs/features/time-rules.md` "Credited by you"): `{ frameStart?, frameEnd?,
   break? }`, each `"all"` or whole minutes 1-1440. No version bump: older days have

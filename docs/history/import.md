@@ -735,3 +735,25 @@ import's problem list.
 - **Area import: no guessing on a shared receiver.** Id, then receiver + name, then
   a receiver only one project has, then name; otherwise the user chooses (or "new
   project") and the import waits for the choice.
+
+## 2026-12-02 - SAP bookings import learns the spellings of receivers (Y5)
+
+The import kept only the newest spelling of a receiver (`codeChange` / `codeKept`
+notes and badges). It now **learns a history** (`Project.spellings`) from each file's
+period. Rules, chosen to stay close to what the import did before:
+
+- **The newest still becomes the receiver** when the files are the newest the project
+  has; when the project has hours after the files, its current receiver stays and
+  applies again from the month after them (those hours were booked with it).
+- Facts are grouped into runs of one spelling; the first run applies "from the
+  beginning". Months outside the files keep what the project had, so re-dropping a
+  few files never erases a change set by hand elsewhere.
+- **"M" as tie-break**: a project without a history meeting a single spelling keeps
+  its old receiver before it only when the files' spelling is the "M" one (the
+  changeover added it). Otherwise the files' spelling applies from the beginning -
+  assuming SAP never removed an "M".
+- Matching still ignores a leading "M", so both spellings find the project.
+- **Only learn the spellings**: the owner's old files were imported before this
+  feature. Re-dropping them shows (with Keep, everything "imported before") a banner
+  that changes nothing but the spellings - its own undo step, no hours, no records.
+  Offered only when every file has a period (the month must be known).
