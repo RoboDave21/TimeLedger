@@ -564,6 +564,19 @@ files for EN / MEN projects?
   flextime / vacation / doctor / sick, "Edit project" in the project row's menu.
   **0.5.12 released 2026-12-02** (screen files only).
 
+### Round Y (owner, 2026-12-02) - one sub-chat after the other
+
+1. **Y1 - day percentage** next to each day's "On projects" bar in the expanded week.
+2. **Y2 - design sketches** (HTML, several variants with examples, owner picks):
+   a) **Book a whole month** (today only per week: e.g. a month card below the weeks);
+   b) **Manually credited hours** - credit time the rules do not count, by hand; a
+      later SAP time statement that differs replaces the manual value;
+   c) **AG / MAG spelling history** - today AG and MAG are merged into one project
+      whose code follows the newest SAP file, so from when which spelling was booked
+      is lost. Idea: one project with a dated list of codes ("MAG... until 03/2025,
+      AG... since"), shown together in the project list.
+3. **Y3+ - build** what the owner picks from Y2, one package each.
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
