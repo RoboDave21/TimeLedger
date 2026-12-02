@@ -37,7 +37,7 @@ filled in (default `"{lastName}: {period}"` -> `Doe: Oktober 2026`). For categor
 with `appendProjectNameToText` (cost-center items such as Meetings) ` - <project
 name>` is appended. Line breaks in names become single spaces.
 `exampleBookingText` (`textExample.ts`) builds an example with the real template for
-explanations in the UI (Settings, categories dialog), with sample names while the
+explanations in the UI (Settings > SAP booking format), with sample names while the
 profile is empty.
 
 ## Already booked (`booked.ts`, `segmentStatus.ts`)

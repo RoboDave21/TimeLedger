@@ -241,3 +241,14 @@ The top bar's tooltip ("about 22.6 days ... 1 day = 8.50 h") and Settings > Vaca
 owner manages vacation purely in hours (192.50 h a year, any amount, even 1 h); the
 conversion was misleading (Friday is shorter, so 192.50 h are 25 working days, not
 22.6) and is removed with its texts and `daysTenths`.
+
+## 2026-12-02 - "Add the project name" moved to SAP booking format (round Z, Z2)
+
+The per-category switch "Add the project name to the SAP booking text" lived in the
+Projects categories dialog, where the owner found it out of place. It is a booking
+text rule, so it moved to Settings > SAP booking format as "Project name in the
+booking text": one checkbox per category with a short explanation and a live example.
+The data stays `Category.appendProjectNameToText` (nothing converted): the SAP
+bookings import relies on it to tell projects on one receiver apart, and
+`bookingText` appends the name. The example takes the first ticked category's first
+active named project, so it shows a real case (e.g. "Meetings") rather than a sample.

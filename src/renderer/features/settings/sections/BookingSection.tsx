@@ -1,7 +1,8 @@
 /**
  * Settings > SAP booking format: the booking text template (placeholders
  * explained, live preview), the language of the period, the decimal
- * separator, which of SAP's seven columns "Copy for SAP" fills (one switched
+ * separator, for which categories the project name is added to the text
+ * (`booking/AppendNameGroup.tsx`), which of SAP's seven columns "Copy for SAP" fills (one switched
  * off stays an empty cell), the header row, and a preview of one copied line.
  */
 import {
@@ -20,6 +21,7 @@ import { toggleColumn } from '../logic/sapPreview'
 import { showSection } from '../state/settingsUi'
 import { WarningLine } from '../parts/WarningLine'
 import { SettingsGroup, SettingsSection } from '../parts/SettingsSection'
+import { AppendNameGroup } from './booking/AppendNameGroup'
 import { BookingPreview } from './booking/BookingPreview'
 import blocks from '../parts/blocks.module.css'
 import styles from '../parts/settings.module.css'
@@ -96,6 +98,7 @@ export function BookingSection() {
           </Field>
         </div>
       </div>
+      <AppendNameGroup periodLabel={period} />
       <SettingsGroup title={t('settings.booking.columns')} hint={t('settings.booking.columnsHint')}>
         <div className={blocks.columnList}>
           {SAP_COLUMNS.map((column) => {

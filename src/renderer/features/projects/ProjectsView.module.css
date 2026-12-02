@@ -8,6 +8,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  /* May shrink with the top-bar slot, so the search gets shorter instead of the
+     controls running into the status chips. */
+  min-width: 0;
 }
 
 /* "Which projects": one steady width (no jump when the view changes), enough for
@@ -24,20 +27,62 @@
   flex-shrink: 1;
 }
 
-@media (max-width: 1280px) {
-  .categoriesLabel {
+/* Category filter: the label names the choice; a long one is cut with "..." (the
+   tooltip and the open menu show it in full). */
+.categoryFilter {
+  flex: none;
+}
+
+.categoryLabel {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* While a category filter is on, the button shows it like a pressed state. */
+.categoryFilterOn {
+  border-color: var(--color-focus);
+}
+
+/* Less room next to the status chips (smaller window): New project and the category
+   filter without a choice show only their icon (name in the tooltip). */
+@container topbar-slot (max-width: 600px) {
+  .newProjectLabel,
+  .categoryIdle {
     display: none;
   }
 }
 
-/* Too little room next to the status chips (small window): New project shows only its icon. */
-@container topbar-slot (max-width: 440px) {
-  .newProjectLabel {
+/* Little room: a narrower "Which projects" and search; a chosen category keeps its
+   name, the folder icon makes room for it. */
+@container topbar-slot (max-width: 480px) {
+  .filter {
+    width: 8.5rem;
+  }
+
+  .search {
+    min-width: 5rem;
+  }
+
+  .categoryFilterOn > span > svg:first-child {
     display: none;
   }
 
-  .filter {
-    width: 9rem;
+  .categoryLabel {
+    max-width: 6rem;
+  }
+}
+
+/* Very little room: the category filter shows only its icon even with a choice (the
+   tooltip names it; the coloured edge shows that a filter is on). */
+@container topbar-slot (max-width: 400px) {
+  .categoryLabel {
+    display: none;
+  }
+
+  .categoryFilterOn > span > svg:first-child {
+    display: block;
   }
 }
 

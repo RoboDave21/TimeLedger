@@ -182,7 +182,13 @@ export const settings: Messages['settings'] = {
     templateMissing: 'Der Buchungstext darf nicht leer sein.',
     preview: 'Sieht so aus: {text}',
     appendNote:
-      'Kategorien mit „Projektnamen anhängen“ ergänzen „ - Projektname“ (einstellbar unter Projekte > Kategorien).',
+      'Bei manchen Kategorien kommt „ - Projektname“ dazu (siehe „Projektname im Buchungstext“ weiter unten).',
+    appendTitle: 'Projektname im Buchungstext',
+    appendHint:
+      'Mehrere Posten auf einem Empfänger - Besprechungen, Schulung, ... auf deiner Kostenstelle - unterscheidet SAP nur am Text. Bei den hier angehakten Kategorien kommt „ - Projektname“ an den Buchungstext. Auch der Import der SAP-Buchungen nutzt das, um das richtige Projekt zu finden.',
+    appendFor: 'Projektnamen anhängen bei:',
+    appendExample: 'Beispiel: {text}',
+    appendNone: 'Keine Kategorie angehakt: Buchungstexte bekommen keinen Projektnamen.',
     periodLanguage: 'Sprache des Zeitraums',
     periodLanguageHint: 'Monatsnamen im Buchungstext; unabhängig von der Sprache der App.',
     decimal: 'Dezimaltrennzeichen',

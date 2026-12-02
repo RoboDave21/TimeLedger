@@ -1,14 +1,16 @@
 /**
  * Controls of the Projects screen in the app's top bar: search, "Which
  * projects" (Active / Archived / All, then the special views Without a name /
- * Without a receiver / Sub-positions without a name), Categories, New project. In narrow windows the search gets
- * shorter and Categories shows only its icon (name in the tooltip); when the
- * top bar still has too little room, New project shows only its icon too.
+ * Without a receiver / Sub-positions without a name), the category filter
+ * (with "Edit categories…"), New project. In narrow windows the search gets
+ * shorter; when the top bar still has too little room, New project and an
+ * unused category filter show only their icon (name in the tooltip).
  */
-import { FolderTree, Plus, Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { TopBarActions } from '@renderer/common'
 import { useT } from '@renderer/i18n'
 import { Button, Select, TextInput, Tooltip } from '@renderer/ui'
+import { CategoryFilter } from './CategoryFilter'
 import type { ProjectFilter } from './logic/projectList'
 import { setFilter, setQuery, useProjectsUi } from './state/projectsUi'
 import styles from './ProjectsView.module.css'
@@ -56,16 +58,7 @@ export function ProjectsTopBar({ onNewProject, onCategories }: ProjectsTopBarPro
             { value: 'unnamedSubs', label: t('projects.filter.unnamedSubs') }
           ]}
         />
-        <Tooltip content={t('projects.categoriesButton')}>
-          <Button
-            size="sm"
-            icon={FolderTree}
-            onClick={onCategories}
-            aria-label={t('projects.categoriesButton')}
-          >
-            <span className={styles.categoriesLabel}>{t('projects.categoriesButton')}</span>
-          </Button>
-        </Tooltip>
+        <CategoryFilter onEditCategories={onCategories} />
         <Tooltip content={t('projects.newProject')}>
           <Button
             size="sm"

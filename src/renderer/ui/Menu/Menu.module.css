@@ -53,6 +53,20 @@
   flex: 1;
 }
 
+/* The tick of a checkable entry (a filter with several choices). */
+.check {
+  display: flex;
+  width: 14px;
+  color: var(--color-text);
+}
+
+.detail {
+  margin-left: var(--space-4);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 .shortcut {
   margin-left: var(--space-4);
   color: var(--color-text-subtle);

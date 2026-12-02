@@ -1,51 +1,31 @@
 /**
  * Dialog to manage categories: rename, recolour, reorder, add, delete (only
  * when empty). Every change applies at once and is one undo step, so there is
- * no Save button. Mount only while open.
+ * no Save button. Opened from the category filter's "Edit categories…".
+ * Mount only while open.
  */
 import { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { exampleBookingText, periodForMonth, periodLabel } from '@shared/booking'
 import type { Category } from '@shared/types'
 import { nextFreeColor } from '@renderer/common'
-import {
-  addCategory,
-  deleteCategory,
-  undo,
-  useCategories,
-  useProjects,
-  useSettings,
-  useToday
-} from '@renderer/data'
+import { addCategory, deleteCategory, undo, useCategories, useProjects } from '@renderer/data'
 import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
 import { Button, Modal, toast } from '@renderer/ui'
 import { CategoryItem } from './CategoryItem'
 import styles from './CategoriesDialog.module.css'
-import { isUnnamed } from '@shared/projects'
 
 export function CategoriesDialog({ onClose }: { onClose: () => void }) {
   const t = useT()
   const language = useLanguage()
   const categories = useCategories()
   const projects = useProjects()
-  const settings = useSettings()
-  const today = useToday()
   const [addedId, setAddedId] = useState<string | null>(null)
 
-  const projectsByCategory = useMemo(() => {
-    const map = new Map<string, string[]>()
-    for (const p of projects)
-      if (!isUnnamed(p)) map.set(p.categoryId, [...(map.get(p.categoryId) ?? []), p.name])
+  const countByCategory = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const p of projects) map.set(p.categoryId, (map.get(p.categoryId) ?? 0) + 1)
     return map
   }, [projects])
-
-  const period = periodLabel(periodForMonth(today), settings.booking.periodLanguage)
-  const exampleFor = (category: Category): string =>
-    exampleBookingText(settings, {
-      periodLabel: period,
-      projectName: projectsByCategory.get(category.id)?.[0] ?? t('common.sample.project'),
-      appendProjectName: category.appendProjectNameToText
-    })
 
   const add = (): void => {
     const id = addCategory({
@@ -57,7 +37,7 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
 
   const remove = (category: Category): void => {
     const name = categoryDisplayName(category, language)
-    const count = projectsByCategory.get(category.id)?.length ?? 0
+    const count = countByCategory.get(category.id) ?? 0
     if (count > 0) {
       toast.info(t('projects.categories.notEmpty', { name, count }))
       return
@@ -72,7 +52,6 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
     <Modal
       open
       onClose={onClose}
-      size="lg"
       title={t('projects.categories.title')}
       description={t('projects.categories.description')}
       footer={
@@ -91,10 +70,9 @@ export function CategoriesDialog({ onClose }: { onClose: () => void }) {
           <CategoryItem
             key={c.id}
             category={c}
-            projectCount={projectsByCategory.get(c.id)?.length ?? 0}
+            projectCount={countByCategory.get(c.id) ?? 0}
             first={i === 0}
             last={i === categories.length - 1}
-            example={exampleFor(c)}
             autoFocus={c.id === addedId}
             onDelete={() => remove(c)}
           />

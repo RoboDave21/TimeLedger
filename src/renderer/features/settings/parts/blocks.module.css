@@ -31,6 +31,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* "Add the project name for:" - one checkbox per category, in a row that wraps. */
+.appendList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5) var(--space-5);
+}
+
 .columnList {
   display: grid;
   /* SAP order top to bottom, then the second column */

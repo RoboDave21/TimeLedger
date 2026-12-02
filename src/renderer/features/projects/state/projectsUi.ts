@@ -1,6 +1,6 @@
 /**
- * View state of the Projects screen (search, "Which projects" filter, sort,
- * collapsed groups, groups that show all their rows).
+ * View state of the Projects screen (search, "Which projects" filter, category
+ * filter, sort, collapsed groups, groups that show all their rows).
  * Kept in a small store so it survives switching screens during a session;
  * it is not saved to disk.
  */
@@ -20,6 +20,8 @@ interface ProjectsUiState {
   filter: ProjectFilter
   /** The status view to go back to when a special view is left ("Show all again"). */
   statusBefore: StatusFilter
+  /** Category filter: the chosen category ids ('' = without category); empty = all. */
+  categoryKeys: ReadonlySet<string>
   sort: SortState
   /** Category ids of collapsed groups ('' = projects without a known category). */
   collapsed: ReadonlySet<string>
@@ -31,6 +33,7 @@ export const useProjectsUi = create<ProjectsUiState>()(() => ({
   query: '',
   filter: 'active',
   statusBefore: 'active',
+  categoryKeys: new Set<string>(),
   sort: DEFAULT_SORT,
   collapsed: new Set<string>(),
   showAll: new Set<string>()
@@ -52,6 +55,18 @@ export function setFilter(filter: ProjectFilter): void {
     statusBefore: isSpecialFilter(current) ? statusBefore : current,
     showAll: new Set<string>()
   })
+}
+
+/** The category filter: the chosen categories (empty = all). Long groups are drawn shortened again. */
+export function setCategoryKeys(categoryKeys: ReadonlySet<string>): void {
+  useProjectsUi.setState({ categoryKeys, showAll: new Set<string>() })
+}
+
+/** "Show all projects" of the empty state: no search, all projects, all categories. */
+export function resetProjectFilters(): void {
+  setQuery('')
+  setFilter('all')
+  setCategoryKeys(new Set<string>())
 }
 
 /** The quiet lines' "Show only these" / "Show all again": a special view on or off. */

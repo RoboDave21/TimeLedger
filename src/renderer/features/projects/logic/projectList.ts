@@ -2,7 +2,7 @@
  * The project list of the Projects screen as pure functions: filter ("Which
  * projects": active / archived / all, or one of the special views - without
  * a name, without a receiver, with sub-positions without a name) and search
- * text, sort (name, hours or last used; a project without a name sorts by its
+ * text, the category filter (`categoryFilter.ts`), sort (name, hours or last used; a project without a name sorts by its
  * receiver) and group by category in category order. Components only render
  * the result.
  */
@@ -109,17 +109,25 @@ export interface ProjectListInput {
   filter: ProjectFilter
   query: string
   sort: SortState
+  /**
+   * Category filter: the chosen category ids ('' = without category, see
+   * `categoryFilter.ts`); empty or missing = all categories.
+   */
+  categoryKeys?: ReadonlySet<string>
 }
 
 /** Filtered, sorted projects grouped by category (empty groups left out). */
 export function buildProjectGroups(input: ProjectListInput): ProjectGroup[] {
   const known = new Set(input.categories.map((c) => c.id))
+  const keys = input.categoryKeys ?? new Set<string>()
   const byCategory = new Map<string | null, ProjectRow[]>()
   for (const project of input.projects) {
     if (!matchesFilter(project, input.filter) || !matchesSearch(project, input.query)) continue
+    const key = known.has(project.categoryId) ? project.categoryId : null
+    // '' is the filter key of "Without category" (NO_CATEGORY_KEY).
+    if (keys.size > 0 && !keys.has(key ?? '')) continue
     const u = input.usage.get(project.id)
     const row: ProjectRow = { project, totalHc: u?.totalHc ?? 0, lastUsed: u?.lastDate ?? null }
-    const key = known.has(project.categoryId) ? project.categoryId : null
     const list = byCategory.get(key) ?? []
     list.push(row)
     byCategory.set(key, list)

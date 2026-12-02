@@ -131,10 +131,19 @@ the note stays a few seconds or until the next keystroke).
    app does not know ("{unknown}") are listed in a quiet warning under the field;
    saving stays possible (`unknownPlaceholders`). A live "Looks like: Doe: November
    2026" line shows the real result - with an empty last name ": November 2026" - plus
-   the note on the categories' "add the project name" option and, when the profile
+   a note that some categories add " - project name" (see below) and, when the profile
    misses something, the profile note with **Open profile**. Then the **language of
    the period** (Deutsch / English, independent of the app language); the **decimal
-   separator**; the **columns of "Copy for SAP"**: SAP's seven columns as checkboxes in
+   separator**; **Project name in the booking text** ("Projektname im Buchungstext",
+   `sections/booking/AppendNameGroup.tsx`): a short explanation (items on one receiver,
+   such as meetings and training on the own cost center, are told apart in SAP only by
+   their text; the SAP bookings import uses it too), then "Add the project name for:"
+   with one checkbox per category in category order (`Category.appendProjectNameToText`;
+   each tick is one undo step) and a live "Example: Doe: November 2026 - Meetings"
+   (the first ticked category's first active named project, else a sample name,
+   `logic/appendName.ts`; nothing ticked: "No category ticked: booking texts get no
+   project name"). Until round Z this was a switch per category in the Projects
+   categories dialog. Then the **columns of "Copy for SAP"**: SAP's seven columns as checkboxes in
    SAP order with the SAP column labels (the last checked one cannot be unchecked; the
    hint says every copied line has all seven columns, a column switched off stays an
    empty cell so nothing shifts, and the project name is shown in the booking table but

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import { Check, type LucideIcon } from 'lucide-react'
 import { cx } from '../internal/cx'
 import type { Placement } from '../internal/position'
 import type { Anchor } from '../internal/useFloatingPosition'
@@ -14,8 +14,16 @@ export interface MenuItemDef {
   dot?: string
   /** Hint like "Ctrl+D" (display only - the shortcut itself is handled elsewhere). */
   shortcut?: string
+  /** Quiet text at the right end, e.g. a count ("12"). */
+  detail?: string
   tone?: 'danger'
   disabled?: boolean
+  /**
+   * Makes the entry checkable (a tick when true; `menuitemcheckbox` for screen
+   * readers). Checkable entries keep the menu open, so several can be ticked
+   * in a row (a filter with several choices).
+   */
+  checked?: boolean
   onSelect: () => void
 }
 
@@ -37,7 +45,9 @@ function isItem(e: MenuEntry | undefined): e is MenuItemDef {
 /**
  * A list of commands in a popover. Usually opened via DropdownMenu (button) or
  * useContextMenu (right click). Keyboard: arrows, Home/End, first letter,
- * Enter/Space to run, Escape/Tab to close. The menu closes before the command runs.
+ * Enter/Space to run, Escape/Tab to close. The menu closes before the command runs,
+ * except for a checkable entry (`checked` set): it toggles and the menu stays open.
+ * When a menu has checkable entries, every entry gets the tick column, so labels line up.
  */
 export function Menu({
   open,
@@ -50,6 +60,7 @@ export function Menu({
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const enabled = items.map((e, i) => (isItem(e) && !e.disabled ? i : -1)).filter((i) => i >= 0)
   const [active, setActive] = useState(-1)
+  const checkable = items.some((e) => isItem(e) && e.checked !== undefined)
 
   useEffect(() => {
     if (open) setActive(enabled[0] ?? -1)
@@ -59,7 +70,7 @@ export function Menu({
   }, [open, active])
 
   const run = (item: MenuItemDef): void => {
-    onClose()
+    if (item.checked === undefined) onClose()
     item.onSelect()
   }
 
@@ -110,13 +121,19 @@ export function Menu({
                 refs.current[i] = el
               }}
               type="button"
-              role="menuitem"
+              role={entry.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+              aria-checked={entry.checked}
               tabIndex={i === active ? 0 : -1}
               disabled={entry.disabled}
               className={cx(styles.item, entry.tone === 'danger' && styles.danger)}
               onPointerMove={() => !entry.disabled && i !== active && setActive(i)}
               onClick={() => run(entry)}
             >
+              {checkable && (
+                <span className={styles.check}>
+                  {entry.checked && <Check size={14} aria-hidden />}
+                </span>
+              )}
               <span className={styles.icon}>
                 {Icon ? (
                   <Icon size={16} aria-hidden />
@@ -125,6 +142,7 @@ export function Menu({
                 ) : null}
               </span>
               <span className={styles.label}>{entry.label}</span>
+              {entry.detail && <span className={styles.detail}>{entry.detail}</span>}
               {entry.shortcut && <span className={styles.shortcut}>{entry.shortcut}</span>}
             </button>
           )

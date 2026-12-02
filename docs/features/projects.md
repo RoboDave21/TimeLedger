@@ -1,7 +1,7 @@
 # Projects
 
 The screen that keeps the list of things hours are booked to tidy: create, edit,
-archive, restore and delete projects, and manage categories. Code:
+archive, restore and delete projects, filter them by category, and manage categories. Code:
 `src/renderer/features/projects/`. Decisions: `docs/history/projects.md`.
 
 ## What the user sees
@@ -16,14 +16,18 @@ archive, restore and delete projects, and manage categories. Code:
   projects of a project list import are archived; what is missing is the same
   either way). One value, one filter (`filter` in `state/projectsUi.ts`,
   `matchesFilter` in `logic/projectList.ts`); the search narrows any of them.
-  **Categories** and the primary **New project**. Below 1280 px window width the search gets shorter and Categories
-  shows only its icon (name in the tooltip). When the top bar still has too little
-  room next to the status chips (a small window, e.g. 1024 px), New project shows only
-  its "+" icon too (name in the tooltip) - measured on the top-bar slot
-  (`@container topbar-slot`), so it never runs into the Flextime chip. In the
-  tightest slot (under 360 px, 1024 px next to the window buttons) the search is
-  5rem wide. Search, filter, sort and collapsed groups
-  are remembered while the app runs (`state/projectsUi.ts`), not saved.
+  Then the **category filter** (see "Category filter" below) and the primary **New
+  project**. The search gets shorter in narrow windows. The rest adapts to the room
+  actually left next to the status chips (measured on the top-bar slot,
+  `@container topbar-slot`, so nothing runs into the Flextime chip): under 600 px New
+  project and the category filter without a choice show only their icon (name in the
+  tooltip); under 480 px "Which projects" is narrower and a chosen category keeps its
+  name but loses the folder icon; under 400 px the category filter is icon-only even
+  with a choice (the tooltip names it, the coloured edge shows a filter is on); under
+  360 px (1024 px next to the window buttons) the search is 5rem wide. Search,
+  "Which projects", the category filter, sort and collapsed groups are remembered
+  while the app runs - also when leaving the screen and coming back
+  (`state/projectsUi.ts`) - not saved.
 - **The list** is grouped by category in category order (each group heading is a
   button: collapse / expand, with the number of projects; Left / Right also work).
   Projects whose category no longer exists come last under "Without category".
@@ -76,7 +80,10 @@ archive, restore and delete projects, and manage categories. Code:
   (`GROUP_ROW_LIMIT`, `shownRows` in `logic/projectList.ts`, `list/MoreRowsRow.tsx`).
 - **Empty state** (no projects at all): one sentence, **New project** and **Go to
   Import** (opens Import > Project list). When the search or filter hides everything: "No matching projects" with
-  **Show all projects** (clears the search, filter All - also from a special view).
+  **Show all projects** (clears the search, filter All - also from a special view -
+  and the category filter). With a category filter on, the title is "No projects in
+  this selection" ("Keine Projekte in dieser Auswahl") with the same button
+  (`resetProjectFilters`).
 - **Pinning is not shown anywhere** (the owner asked for fewer concepts). The data field
   `Project.pinned` stays; the project dialog no longer offers it and the only picker
   (timesheet "Add project") already hides the Pinned group.
@@ -266,10 +273,33 @@ is used wherever the project is coloured (`docs/DESIGN.md`, "Project colours").
 Saving the dialog is one undo step (`updateProject`; `color: null` removes the own
 colour). Old data without the field loads unchanged and follows its category.
 
+## Category filter
+
+The button after "Which projects" filters the list by category
+(`CategoryFilter.tsx`, pure logic `logic/categoryFilter.ts`). It reads **All
+categories** ("Alle Kategorien"), the name of the one chosen category ("Offers"), or
+"2 categories" ("2 Kategorien"); while a filter is on its edge is coloured. A click
+(or Down) opens a normal drop-down menu (`DropdownMenu`, the app's menu style):
+
+- **All categories** - ticked when nothing is chosen; picking it resets the filter.
+- one **tickable entry per category**, in category order, with its colour dot and the
+  number of projects that "Which projects" and the search let through (so it says
+  what the list will show; a category with none shows 0). Projects whose category no
+  longer exists appear as **Without category** at the end, only when there are such
+  projects. Several categories can be ticked; the menu stays open while ticking
+  (Space / Enter / click), Escape or a click outside closes it.
+- below a line **Edit categories…** ("Kategorien bearbeiten…") - opens the categories
+  dialog.
+
+The list then shows only the groups of the chosen categories; the filter combines
+with the search and "Which projects". A chosen category that is deleted drops out of
+the filter (`activeCategoryKeys`); when none is left, the filter is off.
+
 ## Categories dialog
 
-Opened with **Categories**. Every change applies at once and is one undo step (no Save
-button); **Done** closes. Per category, in category order:
+Opened with **Edit categories…** in the category filter: a normal centred dialog
+(`Modal`, like the app's other dialogs). Every change applies at once and is one undo
+step (no Save button); **Done** closes. Per category, in category order:
 
 - **Colour** - a button with the colour dot opens a small palette of ten fixed colours
   (`ColourPicker` and `palette.ts` in `@renderer/common`, shared with the project
@@ -282,15 +312,13 @@ button); **Done** closes. Per category, in category order:
   is not saved: the old name comes back and a short note below the field says "Not
   saved. A category needs a name." Built-in categories show their translated default
   name (`categoryDisplayName`) until renamed.
-- **Number of projects**, **Move up / Move down**, **Delete** - only when the category
-  has no projects; otherwise a toast explains: "To delete the category, first move
-  its projects to another category."
-  Deleting shows an Undo toast.
-- The switch **"Add the project name to the SAP booking text"** with a live example
-  built from the real template and profile (`exampleBookingText` in `@shared/booking`):
-  "Example: Doe: November 2026 - Meetings" (the category's first project, or a sample
-  project name). An empty profile name is shown as it is (": November 2026 - ...") -
-  the same as a real booking.
+- **Number of projects** (all of them, archived and without a name included),
+  **Move up / Move down**, **Delete** - only when the category has no projects;
+  otherwise a toast explains: "To delete the category, first move its projects to
+  another category." Deleting shows an Undo toast.
+- Whether a category's booking text gets the project name is no longer set here but
+  in **Settings > SAP booking format > Project name in the booking text**
+  (`settings.md`).
 - **Add category** (footer) adds "New category" with the next unused palette colour and
   puts the cursor into its name with the text selected, so typing replaces it.
 
@@ -299,14 +327,16 @@ button); **Done** closes. Per category, in category order:
 | File                                                                                          | Purpose                                                                           |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `ProjectsView.tsx` (+ `.module.css`)                                                          | Screen: list / empty states, which dialog is open                                 |
-| `ProjectsTopBar.tsx`                                                                          | Search, filter, Categories, New project in the top bar                            |
+| `ProjectsTopBar.tsx`                                                                          | Search, filter, category filter, New project in the top bar                       |
+| `CategoryFilter.tsx`                                                                          | The category filter button and its menu (incl. "Edit categories…")                |
 | `useProjectCommands.ts`                                                                       | Archive / restore / delete with toasts and the "cannot delete" dialog             |
 | `list/ProjectList.tsx` (+ `.module.css`)                                                      | Table, keyboard, context menu                                                     |
 | `list/ListHeader.tsx`, `list/GroupHeader.tsx`, `list/ProjectRow.tsx`, `list/ProjectMarks.tsx` | Column headings (sorting), group headings, one row, the warning / duplicate marks |
 | `list/CodeText.tsx`                                                                           | The receiver in a row; tooltip with the full text when it is cut                  |
 | `categories/CategoriesDialog.tsx` (+ `.module.css`), `categories/CategoryItem.tsx`            | The categories dialog (colour button: `ColourPicker` in `@renderer/common`)       |
-| `state/projectsUi.ts`                                                                         | Session state: search, filter (and the status view before a special one), sort, collapsed groups |
+| `state/projectsUi.ts`                                                                         | Session state: search, filter (and the status view before a special one), category filter, sort, collapsed groups |
 | `logic/projectList.ts` (+ test)                                                               | Filter (status and special views), sort, group, visible row order                 |
+| `logic/categoryFilter.ts` (+ test)                                                            | Category filter: chosen categories still existing, counts per category, match     |
 | `logic/duplicateHints.ts` (+ test)                                                            | Same receiver / same name hints                                                   |
 | `list/SubPositionRows.tsx` (+ `.module.css`)                                                  | The sub-position rows under a project (and "Without sub-position")                |
 | `list/UnnamedLine.tsx`, `list/UnnamedSubsLine.tsx`                                            | "N projects have no name yet" / "... sub-positions without a name" with "Show only these" (sets the filter) |

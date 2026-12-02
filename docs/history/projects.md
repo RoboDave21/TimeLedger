@@ -206,3 +206,32 @@ with "Only learn the spellings" (4a), the timesheet row shows the week's spellin
   it changes with the receiver field.
 - Demo: "Hall 7 Extension" (AF100800 -> MAF100800 last month) shows the feature in
   the browser preview.
+
+## 2026-12-02 - The Categories button becomes a category filter (round Z, Z2)
+
+The owner found the Categories button odd: it opened the category management (a
+dialog that rises in), with the switch "Add the project name to the SAP booking text"
+in it, while what he wanted from the button was to **filter** the list (only offers,
+only execution projects, ...).
+
+- The button is now a filter like "Which projects": a normal `DropdownMenu` with one
+  tickable entry per category, "All categories" to reset, and "Edit categories…"
+  below a line. No new component: the shared `Menu` got `checked` (a
+  `menuitemcheckbox`; the menu stays open while ticking, so several can be chosen in a
+  row) and `detail` (the count). A `Select` could not hold several choices or the
+  "Edit categories…" command.
+- **Counts follow the other filters** (Which projects, search), so the number says
+  what the list will show after ticking; the categories dialog still counts all
+  projects. The dialog now counts projects without a name too (before it counted only
+  named ones, a side effect of building the example text).
+- The filter lives in `projectsUi` like the other view state: kept while the app runs
+  and when coming back to the screen, not saved. A deleted category drops out of the
+  filter instead of leaving an empty list behind.
+- The categories dialog was already the standard `Modal` (the same "rise" animation as
+  every dialog); it stays one, now opened only through "Edit categories…", and is
+  medium-sized because the switch line is gone.
+- The top bar needed new steps (`@container topbar-slot` 600 / 480 / 400 px): a filter
+  label naming the choice is wider than the old icon-only Categories button, and in
+  the browser preview at 1400 px (wide page padding) the controls already ran into the
+  Flextime chip. The bar itself may now shrink (`min-width: 0`), so the search gives
+  way first.

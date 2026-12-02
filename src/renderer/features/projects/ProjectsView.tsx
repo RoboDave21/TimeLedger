@@ -1,7 +1,8 @@
 /**
  * The Projects screen: keeps the list of things hours are booked to tidy.
- * A list grouped by category (search, "Which projects" filter, sortable), the
- * project dialog for creating and editing, and the categories dialog.
+ * A list grouped by category (search, "Which projects" filter, category
+ * filter, sortable), the project dialog for creating and editing, and the
+ * categories dialog.
  * Docs: docs/features/projects.md.
  */
 import { useEffect, useMemo, useState } from 'react'
@@ -17,9 +18,10 @@ import { ProjectList } from './list/ProjectList'
 import { UnnamedLine } from './list/UnnamedLine'
 import { UnnamedSubsLine } from './list/UnnamedSubsLine'
 import { duplicateHints } from './logic/duplicateHints'
+import { activeCategoryKeys } from './logic/categoryFilter'
 import { buildProjectGroups } from './logic/projectList'
 import { ProjectsTopBar } from './ProjectsTopBar'
-import { setFilter, setQuery, useProjectsUi } from './state/projectsUi'
+import { resetProjectFilters, useProjectsUi } from './state/projectsUi'
 import { useProjectCommands } from './useProjectCommands'
 import styles from './ProjectsView.module.css'
 
@@ -35,6 +37,7 @@ export function ProjectsView() {
   const query = useProjectsUi((s) => s.query)
   const filter = useProjectsUi((s) => s.filter)
   const sort = useProjectsUi((s) => s.sort)
+  const chosenCategories = useProjectsUi((s) => s.categoryKeys)
   const commands = useProjectCommands()
   const [form, setForm] = useState<FormState>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
@@ -47,9 +50,13 @@ export function ProjectsView() {
     // Only `params` (a new object per navigation): later project edits must not reopen it.
   }, [params])
 
+  const categoryKeys = useMemo(
+    () => activeCategoryKeys(chosenCategories, categories),
+    [chosenCategories, categories]
+  )
   const groups = useMemo(
-    () => buildProjectGroups({ projects, categories, usage, filter, query, sort }),
-    [projects, categories, usage, filter, query, sort]
+    () => buildProjectGroups({ projects, categories, usage, filter, query, sort, categoryKeys }),
+    [projects, categories, usage, filter, query, sort, categoryKeys]
   )
   const hints = useMemo(() => duplicateHints(projects, costCenter), [projects, costCenter])
 
@@ -75,21 +82,14 @@ export function ProjectsView() {
       />
     )
   } else if (groups.length === 0) {
+    // A category filter on: "No projects in this selection" (the reset clears it too).
+    const byCategory = categoryKeys.size > 0
     content = (
       <EmptyState
         icon={SearchX}
-        title={t('projects.noMatchTitle')}
-        text={t('projects.noMatchText')}
-        action={
-          <Button
-            onClick={() => {
-              setQuery('')
-              setFilter('all')
-            }}
-          >
-            {t('projects.showAll')}
-          </Button>
-        }
+        title={t(byCategory ? 'projects.noMatchInSelection' : 'projects.noMatchTitle')}
+        text={t(byCategory ? 'projects.noMatchInSelectionText' : 'projects.noMatchText')}
+        action={<Button onClick={resetProjectFilters}>{t('projects.showAll')}</Button>}
       />
     )
   } else {

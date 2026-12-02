@@ -24,7 +24,13 @@ export const projects: Messages['projects'] = {
     count: '{count} Projekte haben Unterpositionen ohne Namen.'
   },
   newProject: 'Neues Projekt',
-  categoriesButton: 'Kategorien',
+  categoryFilter: {
+    all: 'Alle Kategorien',
+    several: '{count} Kategorien',
+    label: 'Kategoriefilter: {current}',
+    menu: 'Kategorien zeigen',
+    edit: 'Kategorien bearbeiten…'
+  },
   listLabel: 'Projekte',
   columns: {
     name: 'Name',
@@ -76,6 +82,9 @@ export const projects: Messages['projects'] = {
   noMatchTitle: 'Keine passenden Projekte',
   noMatchText: 'Versuche eine andere Suche oder zeige alle Projekte, auch archivierte.',
   showAll: 'Alle Projekte zeigen',
+  noMatchInSelection: 'Keine Projekte in dieser Auswahl',
+  noMatchInSelectionText:
+    'Die gewählten Kategorien haben keine Projekte, die zur Suche und zu „Welche Projekte“ passen.',
   categories: {
     title: 'Kategorien',
     description:
@@ -99,8 +108,6 @@ export const projects: Messages['projects'] = {
     moveUp: 'Nach oben',
     moveDown: 'Nach unten',
     delete: 'Kategorie löschen',
-    appendName: 'Projektnamen an den SAP-Buchungstext anhängen',
-    appendExample: 'Beispiel: {text}',
     add: 'Kategorie hinzufügen',
     newName: 'Neue Kategorie',
     notEmpty:

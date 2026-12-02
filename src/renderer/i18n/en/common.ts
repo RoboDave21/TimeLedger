@@ -12,7 +12,5 @@ export const common = {
   none: 'None',
   optional: 'optional',
   unknownProject: 'Unknown project',
-  languageNames: { en: 'English', de: 'Deutsch' },
-  /** Sample values for examples of the SAP booking text while the profile is empty. */
-  sample: { project: 'Training' }
+  languageNames: { en: 'English', de: 'Deutsch' }
 }

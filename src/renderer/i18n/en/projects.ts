@@ -22,7 +22,13 @@ export const projects = {
     count: '{count} projects have sub-positions without a name.'
   },
   newProject: 'New project',
-  categoriesButton: 'Categories',
+  categoryFilter: {
+    all: 'All categories',
+    several: '{count} categories',
+    label: 'Category filter: {current}',
+    menu: 'Show categories',
+    edit: 'Edit categories…'
+  },
   listLabel: 'Projects',
   columns: {
     name: 'Name',
@@ -73,6 +79,9 @@ export const projects = {
   noMatchTitle: 'No matching projects',
   noMatchText: 'Try another search, or show all projects including archived ones.',
   showAll: 'Show all projects',
+  noMatchInSelection: 'No projects in this selection',
+  noMatchInSelectionText:
+    'The chosen categories have no projects that match the search and "Which projects".',
   categories: {
     title: 'Categories',
     description:
@@ -96,8 +105,6 @@ export const projects = {
     moveUp: 'Move up',
     moveDown: 'Move down',
     delete: 'Delete category',
-    appendName: 'Add the project name to the SAP booking text',
-    appendExample: 'Example: {text}',
     add: 'Add category',
     newName: 'New category',
     notEmpty:

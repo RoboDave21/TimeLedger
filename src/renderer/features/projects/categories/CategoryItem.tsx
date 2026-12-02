@@ -1,14 +1,14 @@
 /**
  * One category in the categories dialog: colour, name (saved on Enter / leaving
- * the field), number of projects, move up / down, delete; below it the switch
- * "Add the project name to the SAP booking text" with a live example.
+ * the field), number of projects, move up / down, delete. (Whether the SAP
+ * booking text gets the project name is set in Settings > SAP booking format.)
  */
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
 import type { Category } from '@shared/types'
 import { ColourPicker } from '@renderer/common'
 import { moveCategory, updateCategory } from '@renderer/data'
 import { categoryDisplayName, useLanguage, useT } from '@renderer/i18n'
-import { CommitTextInput, IconButton, Switch } from '@renderer/ui'
+import { CommitTextInput, IconButton } from '@renderer/ui'
 import styles from './CategoriesDialog.module.css'
 
 export interface CategoryItemProps {
@@ -16,8 +16,6 @@ export interface CategoryItemProps {
   projectCount: number
   first: boolean
   last: boolean
-  /** The booking text this category would produce (follows the switch). */
-  example: string
   autoFocus?: boolean
   onDelete: () => void
 }
@@ -27,7 +25,6 @@ export function CategoryItem({
   projectCount,
   first,
   last,
-  example,
   autoFocus,
   onDelete
 }: CategoryItemProps) {
@@ -78,17 +75,6 @@ export function CategoryItem({
             label={t('projects.categories.delete')}
             onClick={onDelete}
           />
-        </span>
-      </div>
-      <div className={styles.appendLine}>
-        <Switch
-          size="sm"
-          checked={category.appendProjectNameToText}
-          onChange={(on) => updateCategory(category.id, { appendProjectNameToText: on })}
-          label={t('projects.categories.appendName')}
-        />
-        <span className={styles.example}>
-          {t('projects.categories.appendExample', { text: example })}
         </span>
       </div>
     </li>

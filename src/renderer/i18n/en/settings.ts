@@ -180,7 +180,13 @@ export const settings = {
     templateMissing: 'The booking text must not be empty.',
     preview: 'Looks like: {text}',
     appendNote:
-      'Categories with "Add the project name" append " - project name" (set in Projects > Categories).',
+      'For some categories " - project name" is added (see "Project name in the booking text" below).',
+    appendTitle: 'Project name in the booking text',
+    appendHint:
+      'Several items booked to one receiver - meetings, training, ... on your cost center - can only be told apart in SAP by their text. For the categories ticked here, " - project name" is added to the booking text. The import of SAP bookings uses it too, to find the right project.',
+    appendFor: 'Add the project name for:',
+    appendExample: 'Example: {text}',
+    appendNone: 'No category ticked: booking texts get no project name.',
     periodLanguage: 'Language of the period',
     periodLanguageHint: 'Month names in the booking text; independent of the app language.',
     decimal: 'Decimal separator',
