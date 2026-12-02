@@ -614,6 +614,17 @@ language menu still types "✓" into its label (could use the Menu's new `checke
 "Clear row" does not warn about booked hours (Remove row does) - owner to decide;
 `ProjectFormDialog.tsx` 279 lines and `DayHeadCell.tsx` 222 lines: split.
 
+### Round AA (owner, 2026-12-02) - design refinement, one after the other
+
+1. **AA1 - Timesheet:** the "Ganzer Monat" card must look, read and work exactly like
+   a week card (same header lines Worked / Overtime / On projects with the same type
+   sizes and spacing, the month column as wide as "Whole week", the Total / sum
+   column back); the day's mini bar still too wide and too close to the column edge;
+   "Clear row" warns about booked hours like "Remove row" (owner: yes).
+2. **AA2 - Polish pass over the whole app:** nothing cut off (e.g. the "g" of
+   "Angebote" in the category filter button), consistent spacing, nothing cramped -
+   "refined, as if someone worked on it for a long time".
+
 ## Later (the owner said "later")
 
 - Carry the green theme further through the whole app (after the icon).
