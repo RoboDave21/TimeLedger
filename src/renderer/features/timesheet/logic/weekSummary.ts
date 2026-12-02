@@ -51,7 +51,7 @@ export function summarizeWeek(
 }
 
 /** Overtime shown for a week, or null for a week without worked hours and without effect. */
-export function weekOvertimeHc(s: SegmentSummary): Hc | null {
+export function weekOvertimeHc(s: Pick<SegmentSummary, 'workedHc' | 'overtimeHc'>): Hc | null {
   return s.workedHc > 0 || s.overtimeHc !== 0 ? s.overtimeHc : null
 }
 

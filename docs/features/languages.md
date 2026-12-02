@@ -148,6 +148,7 @@ Neutral and short, no formal address ("Sie"); where an address cannot be avoided
 | Rest, stays on cost center | Rest, bleibt auf Kostenstelle |
 | Rest, cost center | Rest, Kostenstelle |
 | Whole week | Ganze Woche |
+| Whole month (the card below the weeks) | Ganzer Monat |
 | this week (current week) | diese Woche |
 | no times yet | noch keine Zeiten |
 | Changed after booking | Nach dem Buchen geändert |

@@ -34,6 +34,7 @@ import { cx, DropdownMenu, IconButton } from '@renderer/ui'
 import { rowLabelParts } from '../logic/rowLabel'
 import { dayName } from '../logic/weekLabel'
 import { projectHcIn, projectHcOn, projectNoteOn } from '../logic/weekSummary'
+import { useWeekCellFlash } from '../state/monthCardUi'
 import { openRowSwap, useTimesheetUi } from '../state/timesheetUi'
 import { clearProjectRow, fillEveryDay } from '../state/weekEdits'
 import { GridRow } from './GridRow'
@@ -90,6 +91,8 @@ function ProjectRowImpl(p: ProjectRowProps) {
   const dayTotal = values.reduce((sum, hc, i) => (p.inSegment[i] ? sum + hc : sum), 0)
   const weekHc = projectHcIn(p.weekAllocations, id)
   const flash = useTimesheetUi((s) => s.rowFlash?.start === start && s.rowFlash.id === id)
+  // After a spread of the "Whole month" card its changed Whole week cells light up.
+  const weekFlash = useWeekCellFlash(start, id)
 
   const label = (
     <>
@@ -168,7 +171,7 @@ function ProjectRowImpl(p: ProjectRowProps) {
           rowName={name}
           remainingHc={p.segmentRestHc}
           ariaLabel={t('timesheet.row.weekCell', { name })}
-          className={cx(grid.cell, grid.weekCol)}
+          className={cx(grid.cell, grid.weekCol, weekFlash && grid.flash)}
         />
       }
       total={

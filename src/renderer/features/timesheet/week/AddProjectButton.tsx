@@ -44,6 +44,8 @@ export interface AddProjectButtonProps {
   today: IsoDate
   /** Projects already shown as rows (excluded from the picker). */
   shownIds: string[]
+  /** Instead of adding a week row: what a pick does (the "Whole month" card adds its own row). */
+  onAdd?: (key: string) => void
 }
 
 export function AddProjectButton(p: AddProjectButtonProps) {
@@ -59,6 +61,7 @@ export function AddProjectButton(p: AddProjectButtonProps) {
   }, [open, p.recentBefore, p.shownIds])
 
   const add = (projectId: string): void => {
+    if (p.onAdd) return p.onAdd(projectId)
     addRows(p.weekKey, [projectId])
     const date = focusDateForNewRow(p.visible, p.today)
     if (date) focusCellSoon({ date, projectId })

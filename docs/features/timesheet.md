@@ -594,6 +594,65 @@ So "Monday exact, the rest of the week in Whole week" covers Tuesday to Friday a
 leaves Monday on its own; a week booked only in Whole week shows rest 0 everywhere.
 The month panel, Booking and Insights add up per segment / month and are unchanged.
 
+### Whole month (below the weeks)
+
+Owner's decisions 1b, 2a, 3a, 4a (2026-12-02; sketch
+`docs/design/round-y/month-booking.html`, variant B). **The card is only a convenient
+way to fill the weeks' Whole week - not a new kind of hours.** Hours live only on days
+or in a segment's Whole week; the card stores nothing of its own and adds them up.
+So rest, shares, the booked state, split weeks and SAP booking work as for any Whole
+week hours.
+
+- **Below the last week card**, always there, **collapsed like a week** (4a): one line
+  "Whole month · 9 projects", the month's split bar by project (the over badge when
+  some week is over-assigned), then worked, overtime and share. A click opens it; the
+  open state is kept per month for the session (`state/monthCardUi.ts`).
+- **Opened**: the header names the month and its range, one quiet sentence says how it
+  works, and - when weeks are booked in SAP - which ones and where a new total goes
+  ("KW 45 – 48 sind schon in SAP gebucht – verteilt auf KW 49."; all booked: "November
+  ist schon in SAP gebucht – eine neue Monatssumme fragt zuerst."). The grid:
+  label | one **read-only column per week segment** (this month's part of a split
+  week; as wide as a day; tinted) | **Month** (the one white input column).
+  - Header row: per week "KW 45" (a small green check when booked in SAP; tooltip:
+    its range, "day hours and Whole week"), its worked hours and share; Month: the
+    month's worked hours and share.
+  - One row per target (project or sub-position) with hours in the month, most first
+    (kept in place while the card stays open), then rows added with **Add project**
+    (the same picker as a week; the focus goes into the new row's Month field).
+  - A week cell = the target's day hours on the segment's own days + its Whole week.
+    A click on it opens that week and lights up the target's Whole week cell there.
+  - Rest row: per week its rest, or the **over badge** when the week has more on
+    projects than worked (each week must add up on its own - another week's rest does
+    not make up for it); in Month the month's rest.
+- **Typing a month total** (Enter, Tab or leaving the field) spreads the **difference**
+  into the weeks' Whole week (`@shared/stats` `planMonthSpread`, largest remainder in
+  hundredths - the parts add up exactly):
+  - **More:** in proportion to each week's **free rest** (worked - everything on
+    projects) (2a), so no week gets "over" while the total fits the month's rest.
+    Example (sketch): rests 4,40 / 7,20 / 3,85 / 10,10 / 6,45, 24 h ->
+    3,30 / 5,40 / 2,89 / 7,57 / 4,84, 8 h rest left. Beyond the rest every week is
+    filled and the excess goes by worked hours (target hours, then days, when nothing
+    was worked yet); the weeks then show "over" as usual.
+  - **Less:** only out of Whole week, in proportion to what each week has there
+    (24 -> 20: 3,30 -> 2,75 ...). Day hours are never touched. When Whole week does not
+    hold enough, the field refuses the total with the reason ("Nicht gespeichert. Nur
+    3,5 h stehen in „Ganze Woche“ – die übrigen 1,5 h stehen an Tagen. Ändere sie dort.").
+  - **Weeks booked in SAP** (any booked hours; booking state not "none") get nothing
+    and lose nothing (3a). When only booked weeks could take it (every week booked,
+    or the open ones have neither rest nor work; lowering that needs booked weeks'
+    Whole week) the app asks first ("Trotzdem verteilen" / "Trotzdem ändern"); after a
+    yes they take part (lowering: the open weeks first) and then show "Changed after
+    booking" as usual.
+  - **While typing**, before Enter, a line below the card says where the hours go
+    ("3,5 h nach dem offenen Rest der Wochen → KW 49 3,50 · danach bleiben 46,51 h
+    Rest. Enter verteilt, Escape bricht ab.").
+  - **Afterwards:** one undo step ("Monatsstunden auf die Wochen verteilen"); a toast
+    "24 h Angebot Pumpenstation auf 5 Wochen verteilt (Ganze Woche)" with **Undo**; the
+    changed Whole week cells flash briefly in the card and in expanded weeks.
+- Changing a spread number in a week later is normal week editing; the card just
+  shows the new sums. "Copy for SAP" and the Booking screen need nothing new: the
+  hours are ordinary Whole week hours (a week booked alone contains its part).
+
 ### Day panel (right side, non-modal)
 
 Stays open while other days are clicked; previous / next day buttons (weekends are
@@ -790,6 +849,14 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ MonthBookingFooter.tsx  "121 h of 162.7 h booked" / "KW 46 changed after booking" (opens it), Book October
 │  ├ MonthTimeBlock.tsx      Target / Worked / Absence / Overtime at the top of the panel (+ the Uncredited time line)
 │  └ MonthPayoutLine.tsx     the month's flextime payout and its "not paid out this month" switch
+├ monthCard/                 "Whole month" card below the weeks (stores nothing; spreads into Whole week)
+│  ├ MonthCard.tsx           collapsed MonthLine or MonthCardHeader + MonthGrid
+│  ├ useMonthCardModel.ts    rows per target and week (monthTargetHours), added rows, what the spread needs per week
+│  ├ MonthLine.tsx, MonthCardHeader.tsx   collapsed line; header with the booked-weeks note
+│  ├ MonthGrid.tsx           header row, project rows (stable order), rest row, Add project, the typing preview
+│  ├ MonthHeadRow.tsx, MonthRestRow.tsx, MonthWeekCell.tsx (a week's hours; click opens the week)
+│  ├ MonthCardRow.tsx        one target: week cells + the month total field (preview, refusal)
+│  └ MonthCard.module.css
 ├ week/
 │  ├ WeekSection.tsx         memoised; one card per week: collapsed WeekLine or WeekHeader + WeekGrid
 │  ├ useWeekModel.ts         narrow store subscription (own 7 days, week-level rows of both parts of a split week); segment summary, rest caps per day, each shown day's open rest after its part's week cover
@@ -821,6 +888,8 @@ TimesheetView.tsx            selected month (local state), year strip, banner, w
 │  ├ timesheetUi.ts          Zustand UI store: expanded weeks per month, added rows, panel day, flash
 │  ├ weekEdits.ts            week-level hours; fill every day, clear row, clear week (this month's days only)
 │  ├ rowSwap.ts              "Change project": booked question, data change, toast with Undo, focus
+│  ├ monthSpread.ts          "Whole month": plan, question for booked weeks, one undo step, flash, toast with Undo
+│  ├ monthCardUi.ts          "Whole month": open per month, added rows, flashing Whole week cells
 │  ├ dayChoice.ts            answers "What was this day?" (on a day with times: the waiting choice, confirm / cancel)
 │  ├ useMonthKeys.ts         PageUp / PageDown
 │  ├ gridFocus.ts            registry of week layouts + focus movement between cells

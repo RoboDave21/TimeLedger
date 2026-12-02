@@ -752,3 +752,36 @@ From two independent reviews of 0.5.2:
   fills its cell (`grid-template-columns: minmax(0, 1fr)` on `.headCell`), and the
   bar line may use the day's left padding, so the bar keeps about 20 px with seven
   days at a 1280 px window.
+
+## 2026-12-02 - "Whole month" card: a typed month total spreads into Whole week
+
+Owner's decisions on sketch `docs/design/round-y/month-booking.html`: 1b, 2a, 3a, 4a.
+
+- **No month-level hours in storage (1b).** The card adds up days and Whole week and
+  writes only Whole week (`applyMonthSpread`, one `commit`, so Undo takes the whole
+  spread back). Variant A (own month hours) would have needed a third level
+  everywhere (rest cover, booked state, SAP import, Insights), and the week's share
+  would no longer have matched the month's.
+- **Spread by the free rest (2a), not by worked hours** like the SAP bookings import:
+  by worked hours a nearly full week gets "over" although the month still has room
+  (sketch: KW 42 1,55 over with 8 h free). Only the excess beyond the month's rest
+  goes by worked hours - then "over" is unavoidable and shown as usual.
+- **Only the difference is spread**, so hours already in a week stay where the owner
+  put them. Lowering takes back only out of Whole week, in proportion to what each
+  week has there; day hours are never changed. A total that would need day hours is
+  refused in the field with the reason (useRefusal), not partly applied.
+- **Booked weeks (3a)** = segments with any booked hours (`booking !== 'none'`,
+  partly booked and changed included): adding there would only create work in SAP.
+  When nothing else can take it, the card asks first instead of refusing (the sketch's
+  "trotzdem verteilen?"); lowering then empties the open weeks' Whole week first and
+  takes only the remainder from booked ones. A month whose only open weeks have no
+  work and no rest counts as "nothing free" too, so the hours do not all land in, for
+  example, a vacation week.
+- **The preview is a line below the card**, not a popover, as in the sketch; it reuses
+  the field's draft (`HoursInput` got `onDraft`, `acceptValue`, `refusalReason`).
+- The week cells of the card are read-only and open the week on a click; editing a
+  spread number happens in the week (owner: changing a spread number afterwards is
+  normal week editing).
+- "Expand all / Collapse all" leave the card alone (it is not a week); its open state
+  is its own, per month and session.
+

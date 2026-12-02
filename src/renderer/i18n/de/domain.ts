@@ -83,6 +83,7 @@ export const undo: Messages['undo'] = {
   clearWeekHours: 'Wochenstunden entfernen',
   clearRow: 'Zeile leeren',
   swapRowProject: 'Projekt einer Zeile tauschen',
+  spreadMonthHours: 'Monatsstunden auf die Wochen verteilen',
   // Same wording as the row menu entries that record them.
   fillEveryDay: 'Rest jedes Tages auffüllen',
   fillAsWeekHours: 'Rest als Wochenstunden auffüllen',

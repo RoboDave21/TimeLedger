@@ -1,7 +1,7 @@
 /**
  * The Timesheet screen: always one month. A year strip to pick the month,
  * the month's weeks (collapsed to one line or expanded to the grid), the
- * month panel "October by project" on the right and the day panel.
+ * "Whole month" card below them, the month panel "October by project" on the right and the day panel.
  * See docs/features/timesheet.md.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
@@ -13,6 +13,7 @@ import { Banner, Button, cx } from '@renderer/ui'
 import { defaultExpandedWeeks } from './logic/expandedWeeks'
 import { MonthHeader } from './month/MonthHeader'
 import { MonthPanel } from './month/MonthPanel'
+import { MonthCard } from './monthCard/MonthCard'
 import { useMonthModel } from './month/useMonthModel'
 import { YearStrip } from './month/YearStrip'
 import { DayPanel, PANEL_WIDTH } from './panel/DayPanel'
@@ -171,6 +172,7 @@ export function TimesheetView() {
                     colors={model.colors}
                   />
                 ))}
+                <MonthCard model={model} monthKey={key} />
               </div>
             </div>
           </div>

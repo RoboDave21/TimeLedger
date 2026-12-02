@@ -9,11 +9,15 @@ import { HoursValue } from '@renderer/common'
 import { useFormat, useLanguage, useT } from '@renderer/i18n'
 import { Tooltip } from '@renderer/ui'
 import { overtimeTip } from '../logic/dayTexts'
-import { weekOvertimeHc, type WeekSummary } from '../logic/weekSummary'
+import { weekOvertimeHc } from '../logic/weekSummary'
+import type { TimeFigures } from '@shared/stats'
 import { OvertimeValue } from './OvertimeValue'
 import styles from './WeekLine.module.css'
 
-export function WeekFigures({ summary }: { summary: WeekSummary }) {
+/** A week's summary, or the month's (the collapsed "Whole month" line). */
+export type LineFigures = TimeFigures & { sharePct: number | null }
+
+export function WeekFigures({ summary }: { summary: LineFigures }) {
   const overtime = weekOvertimeHc(summary)
   const lang = useLanguage()
   const t = useT()

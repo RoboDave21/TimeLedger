@@ -6,7 +6,8 @@
  * project colours (stable, see useProjectColors), the state of each
  * segment for choosing which weeks start expanded, and the month's
  * uncredited time (work outside the frame time, not credited) and its days
- * that keep SAP's value where SAP credited differently.
+ * that keep SAP's value where SAP credited differently. The summaries of the
+ * shown segments feed the "Whole month" card.
  */
 import { useMemo } from 'react'
 import {
@@ -24,6 +25,7 @@ import {
   summarizeSegmentDays,
   type PeriodSummary,
   type SapDifferenceSummary,
+  type SegmentSummary,
   type UncreditedSummary
 } from '@shared/stats'
 import type { IsoDate } from '@shared/types'
@@ -57,6 +59,8 @@ export interface MonthModel {
    * neighbouring month shown in a split week included (narrow extra columns).
    */
   weekendData: boolean
+  /** Summaries of the shown week segments (parallel to `segments`; the "Whole month" card). */
+  segmentSummaries: SegmentSummary[]
   /** Starts of the shown week segments changed after booking in SAP (amber label). */
   changedWeeks: IsoDate[]
   /** Work outside the frame time that was not credited, per day (empty: nothing cut). */
@@ -113,12 +117,22 @@ export function useMonthModel(year: number, month: number): MonthModel {
         fullyBooked: s.booking === 'booked'
       }))
     const weekendData = weeksComputed.some((d) => d.isWeekend && d.hasData)
+    const shownSummaries = list.filter((s) => shownStarts.has(s.segment.range.from))
     const changedWeeks = list
       .filter((s) => s.booking === 'changed' && shownStarts.has(s.segment.range.from))
       .map((s) => s.segment.range.from)
     const uncredited = collectUncredited(computed, (d) => entryOf(days, d)?.intervals ?? [])
     const sapDiffs = collectSapDifferences(computed, (d) => entryOf(days, d), ctx)
-    return { summary, weekStates, weekendData, shown, changedWeeks, uncredited, sapDiffs }
+    return {
+      summary,
+      weekStates,
+      weekendData,
+      shown,
+      shownSummaries,
+      changedWeeks,
+      uncredited,
+      sapDiffs
+    }
   }, [computed, weeksComputed, days, weekDoc, booked, segments, showWeekends, ctx])
   const starts = useMemo(() => figures.shown.map((s) => s.range.from), [figures.shown])
 
@@ -131,6 +145,7 @@ export function useMonthModel(year: number, month: number): MonthModel {
     colors,
     weekStates: figures.weekStates,
     weekendData: figures.weekendData,
+    segmentSummaries: figures.shownSummaries,
     changedWeeks: figures.changedWeeks,
     uncredited: figures.uncredited,
     sapDiffs: figures.sapDiffs

@@ -125,6 +125,7 @@ export {
   takeSapCarryOver
 } from './sapStatementActions'
 export { swapRowTarget } from './rowSwapActions'
+export { applyMonthSpread } from './monthSpreadActions'
 export {
   exportDataArea,
   pickDataAreaFile,

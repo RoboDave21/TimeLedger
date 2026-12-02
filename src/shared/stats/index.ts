@@ -41,3 +41,13 @@ export type {
   FlexChainYear,
   VacationChainYear
 } from './chainTypes'
+export { planMonthSpread } from './monthSpread'
+export type {
+  ExcessBasis,
+  MonthSpreadOptions,
+  MonthSpreadPlan,
+  SpreadWeek,
+  WeekChange
+} from './monthSpread'
+export { monthTargetHours } from './monthRows'
+export type { MonthRowsSegment, MonthTargetHours } from './monthRows'

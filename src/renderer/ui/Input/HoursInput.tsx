@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, Ref } from 'react'
+import { useEffect, type InputHTMLAttributes, type Ref } from 'react'
 import { formatHc, MAX_HOURS_HC, parseHoursInput } from '@shared/util'
 import { useFormat, useT } from '@renderer/i18n'
 import type { Hc } from '@shared/types'
@@ -29,6 +29,12 @@ export interface HoursInputProps extends Omit<
   invalid?: boolean
   /** When Enter or leaving rejects the text, say why below the field (useRefusal). */
   explainRefusal?: boolean
+  /** An extra check: a value it refuses is treated like unreadable text (marked, not saved). */
+  acceptValue?: (hc: Hc) => boolean
+  /** The reason the refusal note gives instead of the input hint (with `explainRefusal`). */
+  refusalReason?: string
+  /** The text while it is being changed (null: not editing, or unchanged). */
+  onDraft?: (text: string | null) => void
   ref?: Ref<HTMLInputElement>
 }
 
@@ -51,6 +57,9 @@ export function HoursInput({
   size = 'md',
   invalid: invalidProp,
   explainRefusal,
+  acceptValue,
+  refusalReason,
+  onDraft,
   className,
   onKeyDown,
   onFocus,
@@ -62,11 +71,14 @@ export function HoursInput({
   const fmt = useFormat()
   const max = formatHc(maxHc ?? MAX_HOURS_HC, { trimZeros: true, separator: fmt.decimalSeparator })
   const hint = allowNegative ? t('ui.signedHoursHint', { max }) : t('ui.hoursHint', { max })
-  const refusal = useRefusal(explainRefusal ? hint : undefined)
-  const { invalid, inputProps } = useCommitInput<Hc>({
+  const refusal = useRefusal(explainRefusal ? (refusalReason ?? hint) : undefined)
+  const { invalid, dirty, inputProps } = useCommitInput<Hc>({
     value,
     format: (hc) => formatHc(hc, { decimals, trimZeros, separator: fmt.decimalSeparator }),
-    parse: (text) => parseHoursInput(text, maxHc, allowNegative),
+    parse: (text) => {
+      const hc = parseHoursInput(text, maxHc, allowNegative)
+      return hc !== null && acceptValue && !acceptValue(hc) ? null : hc
+    },
     onCommit,
     allowEmpty,
     onRefuse: refusal.refuse,
@@ -75,6 +87,8 @@ export function HoursInput({
     onFocus,
     onBlur
   })
+  const draft = dirty ? inputProps.value : null
+  useEffect(() => onDraft?.(draft), [draft, onDraft])
   return (
     <>
       <input

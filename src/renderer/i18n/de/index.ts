@@ -22,6 +22,7 @@ import { subPositions } from './subPositions'
 import { bookingColumns, categories, days, errors, holidays, undo } from './domain'
 import { shell } from './shell'
 import { timesheet } from './timesheet'
+import { monthCard } from './monthCard'
 import { ui } from './ui'
 import { sapDiff } from './sapDiff'
 import { uncredited } from './uncredited'
@@ -41,6 +42,7 @@ export const de: Messages = {
   undo,
   errors,
   timesheet,
+  monthCard,
   day,
   uncredited,
   sapDiff,
