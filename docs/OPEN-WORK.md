@@ -621,6 +621,12 @@ language menu still types "✓" into its label (could use the Menu's new `checke
    sizes and spacing, the month column as wide as "Whole week", the Total / sum
    column back); the day's mini bar still too wide and too close to the column edge;
    "Clear row" warns about booked hours like "Remove row" (owner: yes).
+   **AA1-AA3 built; 0.5.15 released 2026-12-03** (screen files only). The first build
+   (2026-12-02) split its uploads over three draft releases during a GitHub Actions
+   outage; the asset check stopped it before "latest". Fix that worked: delete every
+   draft with the tag (`gh release delete v… -R RoboDave21/timeledger-releases --yes`,
+   repeat until "release not found"), cancel a stuck run, then re-push the tag
+   (`git push origin :refs/tags/v…` and `git push origin v…`).
 2. **AA2 - Polish pass over the whole app:** nothing cut off (e.g. the "g" of
    "Angebote" in the category filter button), consistent spacing, nothing cramped -
    "refined, as if someone worked on it for a long time".
