@@ -3,6 +3,11 @@
 Desktop app for recording working hours, assigning them to projects and preparing
 SAP bookings. Windows, Electron, no administrator rights needed.
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Built for people who clock in and out in one system (for example GFOS), book their hours
+onto projects in SAP, and are tired of doing the arithmetic between the two by hand.
+
 ## What it does
 
 - Records clock-in / clock-out times per day (typed in or pasted from the time system).
@@ -64,3 +69,11 @@ npm run icons
 
 All data is stored as plain JSON files in one folder (see Settings -> Data in the
 app). Nothing is sent anywhere. Back up or sync that folder as you like.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Please open an issue first for larger changes.
+
+## License
+
+[MIT](LICENSE)

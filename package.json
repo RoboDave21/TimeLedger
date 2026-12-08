@@ -3,6 +3,7 @@
   "productName": "TimeLedger",
   "version": "0.5.15",
   "description": "Track working hours, assign them to projects and prepare SAP bookings.",
+  "license": "MIT",
   "author": "David Grbic",
   "private": true,
   "main": "./out/main/index.js",
