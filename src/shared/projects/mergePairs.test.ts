@@ -16,11 +16,20 @@ describe('which projects are a pair', () => {
     expect(isMergePair(testProject('f', { code: 'AF200456' }), testProject('m', { code: 'MAF200456' }))).toBe(true)
   })
 
+  it('matches EN / MEN like AG / MAG (the same changeover), the M only before EN and a digit', () => {
+    expect(receiverMatchKey('MEN 300 056')).toBe('EN300056')
+    expect(hasMSpelling('MEN300056.010')).toBe(true)
+    expect(isMergePair(testProject('e', { code: 'EN300056' }), testProject('m', { code: 'MEN300056' }))).toBe(true)
+    // A code that merely starts with the letters M-E-N is left alone.
+    expect(receiverMatchKey('MENX1')).toBe('MENX1')
+    expect(hasMSpelling('MENX1')).toBe(false)
+  })
+
   it('is no pair: the same spelling twice, another number, no receiver, other beginnings', () => {
     expect(isMergePair(ag, testProject('x', { code: 'ag100123' }))).toBe(false)
     expect(isMergePair(ag, testProject('x', { code: 'MAG100124' }))).toBe(false)
     expect(isMergePair(testProject('a', { code: '' }), testProject('b', { code: '' }))).toBe(false)
-    // Only AG / AF got the "M" (a cost center or other PSP elements did not).
+    // Only AG / AF / EN got the "M" (a cost center or other PSP elements did not).
     expect(isMergePair(testProject('a', { code: 'DE1' }), testProject('b', { code: 'MDE1' }))).toBe(false)
     expect(isMergePair(ag, ag)).toBe(false)
   })

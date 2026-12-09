@@ -252,7 +252,7 @@ Y, variant A: `docs/design/round-y/spelling-history.html`).
 - **Dialog** (A2, edit only, when the project has a receiver): field **Schreibweisen
   in SAP** / **Spellings in SAP** before Colour (`SpellingsEditor.tsx`). With one
   spelling only the button **+ Frühere Schreibweise** (it suggests the receiver
-  without its leading "M" for AG/AF). With more: a thin time bar (months with hours,
+  without its leading "M" for AG/AF/EN). With more: a thin time bar (months with hours,
   `SpellingsBar.tsx`), then one row per spelling - the spelling, "gilt ab" (the first
   "von Anfang an", the others a month + year pick, `MonthField.tsx`), the range and
   its hours (live while editing), and an X (not on the last: that is the receiver).
@@ -276,7 +276,7 @@ Data from before 0.5.13 (spellings were not remembered) can hold one SAP project
 together into one project with a spelling history; nothing is lost.
 
 - **Which projects are a pair** (`@shared/projects` `mergePairs.ts`): the same
-  receiver apart from a leading "M" before AG / AF (case and spaces ignored; the same
+  receiver apart from a leading "M" before AG / AF, or before EN and a digit (MEN = EN, since 2026-12-09; case and spaces ignored; the same
   `receiverMatchKey` the imports match with; AF / MAF projects with sub-positions
   hold the project number as receiver anyway). The same spelling twice is the
   ordinary "same receiver" hint, not a pair. A pair shows the merge line in both

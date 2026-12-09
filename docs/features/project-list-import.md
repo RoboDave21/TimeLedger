@@ -84,7 +84,7 @@ changed. Decisions: `docs/history/import.md`.
   notes it already has). When the first line matched a project the user already has
   with a name, that project stays untouched.
 - **Already in TimeLedger:** matched by the number with and without a leading "M"
-  (`MAG100100.010` = `AG100100.010`; spaces and case ignored). An AF project with
+  (`MAG100100.010` = `AG100100.010`, likewise MAF / AF and MEN / EN; spaces and case ignored). An AF project with
   sub-positions holds only its project number as receiver, so it matches too. The
   existing project keeps its name, receiver, status, colour and category - and its
   spellings in SAP (`Project.spellings`, projects.md): the list never changes them.

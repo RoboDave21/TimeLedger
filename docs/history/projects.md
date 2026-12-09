@@ -271,3 +271,15 @@ copies, and had no way to bring the two together.
   they are empty rows, harmless on the kept project.
 - No data format change and no main-process change: the result only uses fields that
   exist (`Project.spellings`, rows, records).
+
+## 2026-12-09 - EN / MEN count as one project, like AG / MAG
+
+The owner imported his projects and saw no merge offer for EN300056 / MEN300056
+(fictitious number here), while AF / MAF worked. The leading-"M" rule
+(`receiverMatchKey`) only knew AG and AF. EN got the "M" at the same changeover (his
+sub-position settings already treat EN and MEN as one kind), so the rule now also
+drops an "M" before "EN" - only when a digit follows, so a code that merely starts
+with the letters MEN is not touched. The same rule drives the imports' matching
+(project list, SAP bookings, data areas) and the merge offer, so all of them now
+treat EN / MEN alike. The project list import's own copy of the check now uses
+`hasMSpelling`, so there is one rule.

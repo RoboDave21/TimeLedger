@@ -1,4 +1,4 @@
-import { isUnnamed, receiverMatchKey } from '../../projects'
+import { hasMSpelling, isUnnamed, receiverMatchKey } from '../../projects'
 import type { Project } from '../../types'
 import type {
   ListDuplicate,
@@ -101,7 +101,7 @@ function duplicateOf(item: ListProject, first: ListProject, target?: NoteTarget)
 
 /**
  * The number a receiver stands for: spaces removed, upper case, and an "M"
- * in front of AG / AF dropped (old projects got an "M" at a changeover:
+ * in front of AG / AF / EN dropped (old projects got an "M" at a changeover:
  * "MAG123456.010" is the same offer as "AG123456.010").
  */
 export function matchKey(code: string): string {
@@ -110,7 +110,7 @@ export function matchKey(code: string): string {
 }
 
 function hasM(code: string): boolean {
-  return /^M(?=A[GF])/i.test(code.trim())
+  return hasMSpelling(code)
 }
 
 /** A name for comparing: case and spaces ignored, a trailing "- Kopie" / "- Copy" dropped. */

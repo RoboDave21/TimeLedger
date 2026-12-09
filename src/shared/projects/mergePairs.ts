@@ -2,7 +2,8 @@ import type { Project } from '../types'
 
 /**
  * Projects that are one SAP project in two spellings: at a changeover SAP
- * put an "M" in front of old receivers (AG100123 -> MAG100123, AF -> MAF).
+ * put an "M" in front of old receivers (AG100123 -> MAG100123, AF -> MAF,
+ * EN -> MEN).
  * Data from before the spellings were remembered (0.5.13) can hold both as
  * two projects; the Projects screen offers to merge them (mergeProjects.ts).
  * Doc: docs/features/projects.md ("Merging AG / MAG pairs").
@@ -10,13 +11,15 @@ import type { Project } from '../types'
 
 /**
  * The key a receiver is matched by: upper case, no spaces, a leading "M"
- * before AG / AF dropped (the same rule as the imports' matching).
+ * before AG / AF / EN dropped (the same rule as the imports' matching). EN
+ * only before a digit ("MEN3056" = "EN3056"), so a code that merely starts
+ * with the letters MEN is not touched.
  */
 export function receiverMatchKey(code: string): string {
   return code
     .replace(/\s+/g, '')
     .toUpperCase()
-    .replace(/^M(?=A[GF])/, '')
+    .replace(/^M(?=A[GF]|EN\d)/, '')
 }
 
 const plain = (code: string): string => code.replace(/\s+/g, '').toUpperCase()
