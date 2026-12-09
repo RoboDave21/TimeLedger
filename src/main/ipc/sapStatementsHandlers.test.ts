@@ -66,12 +66,17 @@ describe('reading many SAP time statements', () => {
     expect(batch.tooMany).toEqual(['f400.txt', 'f401.txt'])
   })
 
+  // Writes and reads 401 real files: on a busy machine that took over the default
+  // 5 s now and then (a flaky "1 failed"), so this test gets more time.
   it('names the files of a folder beyond the limit as too many, not as "no statement"', async () => {
     const dir = await tempDir()
-    for (let i = 0; i <= MAX_SAP_STATEMENT_FILES; i++)
-      await writeFile(join(dir, `f${String(i).padStart(3, '0')}.txt`), 'x')
+    await Promise.all(
+      Array.from({ length: MAX_SAP_STATEMENT_FILES + 1 }, (_, i) =>
+        writeFile(join(dir, `f${String(i).padStart(3, '0')}.txt`), 'x')
+      )
+    )
     const batch = await readSapStatementFolder(dir)
     expect(batch.tooMany).toEqual(['f400.txt'])
     expect(batch.unreadable).not.toContain('f400.txt')
-  })
+  }, 30_000)
 })

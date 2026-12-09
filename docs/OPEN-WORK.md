@@ -628,9 +628,9 @@ language menu still types "✓" into its label (could use the Menu's new `checke
    repeat until "release not found"), cancel a stuck run, then re-push the tag
    (`git push origin :refs/tags/v…` and `git push origin v…`).
    **2026-12-09:** EN / MEN now count as one project like AG / MAG (merge offer,
-   import matching); pushed, not released. A **flaky test** showed "1 failed" in 2
-   of about 17 full runs (busy machine) and could not be caught by name afterwards -
-   if it shows again, note which test (probably a timing / timeout one).
+   import matching). The flaky test was `sapStatementsHandlers.test.ts` (writes 401
+   files, sometimes over the 5 s limit on a busy machine): files now written in
+   parallel, 30 s limit. **0.5.16 released 2026-12-09** (screen files only).
 2. **AA2 - Polish pass over the whole app:** nothing cut off (e.g. the "g" of
    "Angebote" in the category filter button), consistent spacing, nothing cramped -
    "refined, as if someone worked on it for a long time".
